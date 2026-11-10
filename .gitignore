@@ -1,0 +1,47 @@
+# Unreal Engine generated folders
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Packaged builds (upload these to itch.io, don't commit)
+Packaged/
+Archive/
+*.zip
+
+# IDE / project files (regenerated from the .uproject)
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.sdf
+*.suo
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.xcodeproj
+*.xcworkspace
+
+# Compiled / debug files
+*.pdb
+*.o
+*.lib
+*.dll
+*.exe
+*.dylib
+*.so
+*.ilk
+*.exp
+
+# Local editor state
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Local agent config (machine-specific)
+.claude/settings.local.json
