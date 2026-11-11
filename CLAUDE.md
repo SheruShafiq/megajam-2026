@@ -151,7 +151,13 @@ Ambition/innovation · Theme · Fun · Gameplay · Visuals · Level design & pro
   apart into one sheet (`tools/sheet.py`). PIL, numpy, ImageMagick and ffmpeg are installed.
 - **Git Bash mangles arguments that start with `/Game/`**: prefix the command with
   `MSYS_NO_PATHCONV=1`, or call from PowerShell.
-- **Engine.** UE 5.9 here is the "MegaJam Preview" (unstable by Epic's own description). No NVIDIA
-  DLSS or NvRTX build exists for 5.9 (both stop at 5.8), so the RTX Award is out of reach on this
-  engine unless NVIDIA ships one. Known 5.9 issues that touch us: scripted Blueprint root swaps and
-  Deformer Graph undo can crash the editor; never package with `-NoCleanStage`.
+- **Engine.** UE 5.9 here is the "MegaJam Preview" (unstable by Epic's own description). Known 5.9
+  issues that touch us: scripted Blueprint root swaps and Deformer Graph undo can crash the editor;
+  never package with `-NoCleanStage`.
+- **DLSS (RTX Award).** NVIDIA's DLSS 4.5 plugin officially stops at UE 5.8, but a parallel session
+  ported 8.7.2 to 5.9 on 2026-11-11 (format casts, descriptors restamped; see DEVLOG) and DLSS Super
+  Resolution ran in the 5.9 editor on the 4090. Still unproven: a packaged Shipping build with DLSS.
+  The ported plugin goes into the jam project's `Plugins` folder after the start, with a TSR fallback
+  for non-RTX machines (rule 7f).
+- **Two editors cannot share an MCP port.** A second editor (another session's probe) silently loses
+  the bind. Only one session drives the jam project's editor; probes use their own port.
