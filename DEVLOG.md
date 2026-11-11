@@ -32,6 +32,8 @@ No gameplay, levels or art assets were created before the jam.
 | 2026-11-11 | `tools/editor.ps1`: unattended editor build, start, stop and restart | Script |
 | 2026-11-11 | `CLAUDE.md`: spend rules, notes from the Official Rules PDF, tool facts | Agent configuration |
 | 2026-11-11 | Research digests gathered by Claude subagents (parry timing data, character-swap systems, limited animation, UE 5.9 rendering, partner tools); reference reading, no game content | Prompts and notes |
+| 2026-11-11 | `tools/new_project.ps1`, `tools/jam_start.ps1`: write an empty C++ project (no template content) and run the first minutes of the jam in one command. Both refuse to run before the contest period; rehearsed on throwaway projects in a temp folder, since deleted | Script |
+| 2026-11-11 | `.gitignore` and `.gitattributes` tuned for an Unreal project in a subfolder: keeps the game icon under `Build/`, ignores per-user content and Python caches, and drops the LFS `lockable` flag that would have made assets read-only after each commit | Version control config |
 
 ## Tools used
 Fill in as they're actually used in the game (needed for the "Tools you used" field and partner prizes).

@@ -1,21 +1,37 @@
-# Unreal Engine generated folders
+# The Unreal project lives in a subfolder of this repo (<repo>/<GameName>/). Patterns without a
+# slash in the middle match at any depth; the Build rules use **/ so they reach the project folder.
+
+# ---- Unreal Engine: generated folders (project and plugins) ----
 Binaries/
-Build/
 DerivedDataCache/
 Intermediate/
 Saved/
-Plugins/**/Binaries/
-Plugins/**/Intermediate/
 
-# Packaged builds (upload these to itch.io, don't commit)
+# Build/ is mostly generated, but it also holds the game's icon and a few hand-made files.
+**/Build/*
+!**/Build/*/
+**/Build/*/**
+!**/Build/**/*.ico
+!**/Build/**/*.icns
+!**/Build/*/PakBlacklist*.txt
+!**/Build/*/PakDenylist*.txt
+
+# Per-user scratch content
+**/Content/Developers/
+**/Content/Collections/
+
+# ---- Packaged builds and archives (uploaded to itch.io by a person, never committed) ----
 Packaged/
 Archive/
 *.zip
+*.7z
 
-# IDE / project files (regenerated from the .uproject)
+# ---- IDE and project files (regenerated from the .uproject) ----
 .vs/
 .vscode/
 .idea/
+.fleet/
+.vsconfig
 *.sln
 *.slnx
 *.sdf
@@ -26,7 +42,9 @@ Archive/
 *.xcodeproj
 *.xcworkspace
 
-# Compiled / debug files
+# ---- Compiler and debugger output found outside the folders above ----
+# Third-party DLLs that come with a vendor plugin (for example the DLSS port) are not versioned
+# either: the plugin is restored by its script, and the dev log says where it came from.
 *.pdb
 *.o
 *.lib
@@ -36,12 +54,20 @@ Archive/
 *.so
 *.ilk
 *.exp
+*.dmp
 
-# Local editor state
+# ---- Editor, OS and tool noise ----
 *.tmp
 *.log
+*.bak
 .DS_Store
 Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
 
-# Local agent config (machine-specific)
+# ---- Local agent config (machine-specific) ----
 .claude/settings.local.json
+
+# Tracked on purpose: generated/ (raw AI outputs, kept with their prompts as the record of what
+# each tool made) and devlog/ (the dev log's pictures, research and generation log).
