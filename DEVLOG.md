@@ -44,4 +44,5 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 
 ### 2026-11-11 (pre-jam)
 - Set up UE 5.9. First test project failed to compile: UE 5.9 bans the MSVC 14.51 toolchain
-  that VS 2026 ships by default. Fix: install the MSVC 14.50 component through the VS Installer.
+  that VS 2026 ships by default. Fix: installed the MSVC 14.50 component through the VS Installer;
+  TestProject editor target then compiled successfully.
