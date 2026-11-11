@@ -84,8 +84,15 @@ read the logs.
 - Result: 24 modules compile against 5.9, and a headless 5.9 editor on an RTX 4090 loads DLSS-SR
   8.7.2, Streamline 8.7.2 and NIS; `NVSDK_NGX_D3D12_Init` with EngineVersion=5.9 returns Success;
   Streamline reports Reflex, DeepDVC and DLSS-FG as supported and loaded.
-- Not yet shown: DLSS actually rendering a frame, and a packaged Shipping build. Multi Frame Generation
-  needs an RTX 50 card and cannot be tested on the 4090.
+- Render test (offscreen, 1920x1080, Epic's template level, UE 5.9, RTX 4090): A native, B TSR at 50%,
+  C DLSS at 50%. Only C's log shows `Creating NGX DLSS Feature SrcRect=960x540 DestRect=1920x1080`, so
+  DLSS Super Resolution ran and upscaled 540p to 1080p; A and B create no DLSS feature. PSNR against
+  native: TSR 45.6 dB, DLSS 47.2 dB. The template floor is soft and static, so this does not show
+  whether DLSS looks better than TSR; that needs a detailed, moving scene in the real game.
+  The 4090 reports DLSS modes Ultra Performance 33%, Performance 50%, Balanced 58%, Quality 67%, DLAA 100%.
+  ![Same crop: native, TSR 50%, DLSS 50%](devlog/img/2026-11-11-dlss-probe-compare.png)
+- Not yet shown: a packaged Shipping build with DLSS, and Frame Generation actually presenting frames.
+  Multi Frame Generation needs an RTX 50 card and cannot be tested on the 4090.
 - The NVIDIA RTX SDK license allows shipping these DLLs in an application with "material additional
   functionality". Modified plugin source stays out of the repo until the jam project exists.
 
