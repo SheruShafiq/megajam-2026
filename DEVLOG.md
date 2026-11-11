@@ -23,7 +23,12 @@ No gameplay, levels or art assets were created before the jam.
 | 2026-11-11 | `tools/package.ps1`: command-line Windows package (BuildCookRun), zip with one top folder, 1 GB size check | Script |
 | 2026-11-11 | `tools/smoke.ps1`: extracts a packaged zip to a clean folder, starts the game, captures frames, checks for a clean exit | Script |
 | 2026-11-11 | `tools/blender/pipeline_probe.py`: Blender to Unreal export test on a throwaway shape (a bent column; a tool test, never game content) | Script |
-| 2026-11-11 | `devlog/img/2026-11-11-*.png`: four pictures of the tool tests below (Epic's template level and the throwaway shape) | Documentation |
+| 2026-11-11 | `devlog/img/2026-11-11-*.png`: pictures of the tool tests below (Epic's template level, Epic's mannequin and the throwaway shape) | Documentation |
+| 2026-11-11 | `tools/pose/posekit.py`, `ue_dump_skeleton.py`, `ue_write_anim.py`, `pose_shot.py`: pose solver (body targets to bone rotations), animation writer and pose photographer. The tool only: no pose or animation is stored | Script |
+| 2026-11-11 | `tools/strip.py`, `tools/sheet.py`: motion strip (slowed play, rapid stills) and contact sheet | Script |
+| 2026-11-11 | `tools/editor.ps1`: unattended editor build, start, stop and restart | Script |
+| 2026-11-11 | `CLAUDE.md`: spend rules, notes from the Official Rules PDF, tool facts | Agent configuration |
+| 2026-11-11 | Research digests gathered by Claude subagents (parry timing data, character-swap systems, limited animation, UE 5.9 rendering, partner tools); reference reading, no game content | Prompts and notes |
 
 ## Tools used
 Fill in as they're actually used in the game (needed for the "Tools you used" field and partner prizes).
@@ -32,6 +37,14 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 |---|---|
 | Unreal Engine 5.9 | Engine |
 | Claude Code (Claude Fable 5.2 leading; Opus and Sonnet 5.5 for setup) + Unreal MCP | Coding agent driving the editor |
+
+## Generation ledger (paid AI calls)
+Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits. Every paid call is logged with
+its cost and what is left. fal jobs log themselves to `devlog/fal-generations.jsonl` (`tools/fal.py`);
+Meshy, Rodin and any other tool are logged here by hand.
+
+| Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
+|---|---|---|---|---|---|---|
 
 ## Sourced assets (non-original, with license)
 Add every non-original asset the moment it's imported. AI-generated content isn't a sourced asset.
@@ -95,3 +108,39 @@ Claude Code) did the rest and wrote this entry. Nothing here is game content.
   facing -Y in Blender faces +Y in Unreal.
   ![The probe in Blender](devlog/img/2026-11-11-probe-in-blender.png)
   ![Both imports posed in Unreal](devlog/img/2026-11-11-probe-in-unreal.png)
+
+#### Four more proofs before the start (tools only, on the throwaway TestProject)
+The human said "go for your proofs"; Claude (Fable 5.2) ran them. Nothing here is game content.
+
+**4. C++ changes go live without restarting the editor.**
+- Claude edited a function in the template character, called the editor's Live Coding compile
+  through the MCP, started play mode and measured the result: 9 seconds to compile, change
+  confirmed in play 2 seconds later.
+- A new property plus a brand-new actor class (new files): 16 seconds, both usable at once.
+- Catch: Live Coding leaves the DLL on disk stale, so a real build has to run before packaging.
+
+**5. A pose can be authored as a picture, not as joint numbers.**
+- The earlier project failed on poses written blind as dozens of joint angles. `tools/pose/posekit.py`
+  takes a pose as a few targets in the side-on picture (hips, chest, head, hands, feet, in
+  centimetres forward/left/up) and solves all the bones: two-bone IK for the limbs, the twist
+  spread along the spine, heel lift pivoting on the ball of the foot, finger curl.
+- It checks itself offline (targets hit exactly, bone lengths unchanged), writes the result as a
+  real AnimSequence through the editor's Python, and photographs it from a duel camera.
+- First attempt, six targets, on Epic's mannequin (a throwaway test pose, not kept):
+  ![A stance solved from six targets, side and front](devlog/img/2026-11-11-pose-from-six-targets.png)
+
+**6. Motion can be judged frame by frame without video.**
+- The editor only records video while its window is on screen. `tools/strip.py` slows the game to
+  a fifth, drives the inputs and grabs a still about every 20 ms of game time, then tiles them:
+  ![A jump as twelve stills about 21 ms apart](devlog/img/2026-11-11-motion-strip.png)
+
+**7. The editor restarts unattended.**
+- `tools/editor.ps1 -Action restart`: exit, rebuild the editor target, relaunch, wait until tools
+  answer. Under a minute with warm shader caches.
+- Problem found: UnrealBuildTool refused to build ("Live Coding is active") for a moment after the
+  editor had already exited. Fix: wait for the Live Coding console to close, and retry.
+
+**The rules, read in full.** Claude read the Official Rules PDF (updated Nov 5). Two things changed
+how we work: sourced assets "will not be reviewed or scored" (15c), so anything we want judged is
+generated or made by us; and a team may not submit more than once (2), so there is one upload to
+the jam, at the end.

@@ -1,0 +1,105 @@
+<#
+.SYNOPSIS
+  Build, start, stop or restart the Unreal editor for a project, unattended.
+
+.DESCRIPTION
+  Tool script prepared before the jam (Official Rules 7h). It holds no game content.
+
+  Live Coding patches the running editor but leaves the project's DLL on disk stale, so after a
+  live-coding session the editor target needs a real build before the next launch or package.
+
+    .\tools\editor.ps1 -Project <uproject> -Action build      build the editor target (editor must be closed)
+    .\tools\editor.ps1 -Project <uproject> -Action start      launch the editor and wait for its MCP server
+    .\tools\editor.ps1 -Project <uproject> -Action stop       ask the editor to exit (discarding unsaved changes
+                                                              only with -DiscardUnsaved), then wait for it
+    .\tools\editor.ps1 -Project <uproject> -Action restart    stop, build, start
+
+  "start" waits until http://127.0.0.1:<Port>/mcp answers, which needs bAutoStartServer=True in
+  the project's Config/DefaultEditorPerProjectUserSettings.ini.
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)][string]$Project,
+    [Parameter(Mandatory = $true)][ValidateSet('build', 'start', 'stop', 'restart')][string]$Action,
+    [string]$Engine = 'C:\Program Files\Epic Games\UE_5.9',
+    [int]$Port = 8000,
+    [int]$StartTimeoutSeconds = 900,
+    [switch]$DiscardUnsaved
+)
+
+$ErrorActionPreference = 'Stop'
+$Project = (Resolve-Path -LiteralPath $Project).Path
+$name = [IO.Path]::GetFileNameWithoutExtension($Project)
+$tools = $PSScriptRoot
+
+function Get-Editor {
+    @(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" | Where-Object { $_.CommandLine -like "*$name.uproject*" })
+}
+
+function Test-Mcp {
+    $client = New-Object Net.Sockets.TcpClient
+    try { $client.Connect('127.0.0.1', $Port); return $client.Connected } catch { return $false } finally { $client.Dispose() }
+}
+
+function Stop-Editor {
+    if ((Get-Editor).Count -eq 0) { Write-Host 'editor: not running'; return }
+    $json = if ($DiscardUnsaved) { '{\"bDiscardUnsavedChanges\": true}' } else { '{}' }
+    & python (Join-Path $tools 'uemcp.py') tool EditorToolset.EditorAppToolset.ExitEditor $json | Out-Host
+    $deadline = (Get-Date).AddSeconds(120)
+    while ((Get-Editor).Count -gt 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+    if ((Get-Editor).Count -gt 0) { throw 'The editor did not exit (unsaved changes? rerun with -DiscardUnsaved, or save first).' }
+    # The Live Coding console outlives the editor by a moment and blocks UnrealBuildTool while it does.
+    while (@(Get-Process -Name 'LiveCodingConsole' -ErrorAction SilentlyContinue).Count -gt 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+    Write-Host 'editor: stopped'
+}
+
+function Build-Editor {
+    if ((Get-Editor).Count -gt 0) { throw 'Close the editor before building its target (it locks the project DLL).' }
+    $started = Get-Date
+    $build = Join-Path $Engine 'Engine\Build\BatchFiles\Build.bat'
+    $log = Join-Path $env:TEMP "editor-build-$name.log"
+    foreach ($attempt in 1..4) {
+        $proc = Start-Process -FilePath $build -ArgumentList "${name}Editor Win64 Development -Project=`"$Project`" -WaitMutex -NoHotReload" `
+            -NoNewWindow -Wait -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+        # A Live Coding session that is still closing makes UnrealBuildTool refuse; wait and try again.
+        if ($proc.ExitCode -eq 0 -or -not (Select-String -LiteralPath $log -Pattern 'Live Coding is active' -Quiet)) { break }
+        Write-Host "build: Live Coding still closing, retry $attempt"
+        Start-Sleep -Seconds 5
+    }
+    $seconds = [math]::Round(((Get-Date) - $started).TotalSeconds)
+    if ($proc.ExitCode -ne 0) {
+        Write-Host "BUILD FAILED (exit $($proc.ExitCode)) after $seconds s. Errors:"
+        Select-String -LiteralPath $log -Pattern 'error ' | Select-Object -First 30 | ForEach-Object { $_.Line }
+        exit $proc.ExitCode
+    }
+    Write-Host "build: OK in $seconds s ($(Get-Content -LiteralPath $log | Select-Object -Last 1))"
+}
+
+function Start-Editor {
+    if ((Get-Editor).Count -gt 0) { Write-Host 'editor: already running'; return }
+    $started = Get-Date
+    Start-Process -FilePath (Join-Path $Engine 'Engine\Binaries\Win64\UnrealEditor.exe') -ArgumentList "`"$Project`"" | Out-Null
+    $deadline = $started.AddSeconds($StartTimeoutSeconds)
+    while (-not (Test-Mcp) -and (Get-Date) -lt $deadline) {
+        if ((Get-Editor).Count -eq 0 -and ((Get-Date) - $started).TotalSeconds -gt 20) { throw 'The editor process exited during startup.' }
+        Start-Sleep -Seconds 2
+    }
+    if (-not (Test-Mcp)) { throw "The editor's MCP server did not answer on port $Port within $StartTimeoutSeconds s." }
+    Write-Host "editor: MCP port open after $([math]::Round(((Get-Date) - $started).TotalSeconds)) s; waiting for the map to finish loading"
+    # The server answers before the editor is usable: tools are refused while a slow task (map load, shaders) runs.
+    $ready = $false
+    while (-not $ready -and (Get-Date) -lt $deadline) {
+        & python (Join-Path $tools 'uemcp.py') tool SceneCaptureToolset.SceneCaptureToolset.ListWorlds 2>$null | Out-Null
+        $ready = ($LASTEXITCODE -eq 0)
+        if (-not $ready) { Start-Sleep -Seconds 2 }
+    }
+    if (-not $ready) { throw "The editor never became ready for tool calls within $StartTimeoutSeconds s." }
+    Write-Host "editor: ready for tool calls after $([math]::Round(((Get-Date) - $started).TotalSeconds)) s"
+}
+
+switch ($Action) {
+    'build' { Build-Editor }
+    'start' { Start-Editor }
+    'stop' { Stop-Editor }
+    'restart' { Stop-Editor; Build-Editor; Start-Editor }
+}

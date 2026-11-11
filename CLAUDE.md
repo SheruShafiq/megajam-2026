@@ -62,6 +62,32 @@ Re-check both if anything seems to have changed (they post rule updates in a cha
 - [ ] Pre-jam declarations
 - [ ] NVIDIA questions answered, only if going for the RTX Award
 
+## Spend rules — partner credits are small and cannot be topped up
+Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits (expires Nov 20) · Tripo 3,000
+credits if claimed · Anthropic API $25. Apply to every agent and subagent:
+- No paid generation before the contest period starts (it would be pre-jam content anyway).
+- Every paid call needs a named place in the game first. One attempt, look at the result, then
+  decide. No blind retries, no batches of variations.
+- Cheapest tier first (preview/draft); refine only the keeper.
+- Prefer free routes when they are equal: in-engine materials, Niagara, MetaSounds, Blender scripts.
+- Log each call: fal jobs log themselves through `tools/fal.py` (`devlog/fal-generations.jsonl`); log
+  Meshy, Rodin and anything else in `DEVLOG.md` → "Generation ledger" (prompt, cost, budget left).
+- Stop and ask the user when a budget is under 20%. Never top up or buy anything without their yes.
+
+## Read from the Official Rules PDF on 2026-11-11 (last updated Nov 5)
+- 15(c): sourced assets "will not be reviewed or scored"; AI-generated content is not a sourced
+  asset. So library audio or Fab meshes earn nothing on Audio/Visuals. Generate or make what we
+  want scored.
+- 2: "Entrants are not permitted to submit a Submission more than once." Test uploads on the
+  user's own itch.io page; submit to the jam exactly once, when final.
+- 1(b): UE entries "must be packaged for Windows". The rules do not name a build configuration;
+  Shipping is our choice. The jam page's "(development build)" bracket sits after iOS.
+- 7(h): scripts and prompt libraries may be prepared early, and Epic "may ask Entrants to provide
+  these materials, or their version control history". Keep every pre-jam script in this repo.
+- 8: no depiction of "any illegal activity or substance", nothing unsuitable for age 13+.
+- 9: Ambition is "scored on the Submission itself"; disclosed AI use is context only. Ties are
+  broken by double weight on Fun Factor.
+
 ## Coaching — what raises the score (judged 1–5 each)
 Ambition/innovation · Theme · Fun · Gameplay · Visuals · Level design & progression · Audio.
 - Scope small, finish, then polish. A complete 5–10 minute experience beats a broken big one.

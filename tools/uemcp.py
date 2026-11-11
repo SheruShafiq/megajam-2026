@@ -12,8 +12,9 @@ bAutoStartServer=True in Config/DefaultEditorPerProjectUserSettings.ini).
   python tools/uemcp.py toolset <Toolset>            one line per tool in a toolset
   python tools/uemcp.py schema <Toolset.Tool>        a tool's description and input schema
   python tools/uemcp.py tool <Toolset.Tool> [json]   call a toolset tool (through call_tool)
-  python tools/uemcp.py py <file.py>                 run a Python file inside the editor (execute_python);
-                                                     prints the value of the file's last expression
+  python tools/uemcp.py py <file.py> [json-args]     run a Python file inside the editor (execute_python);
+                                                     prints the value of the file's last expression; json-args
+                                                     reach the script as the dict ARGS
 
 Images and audio in a result are written to --out (default: the system temp folder) and
 their paths printed, so a frame can be opened and looked at.
@@ -82,6 +83,34 @@ class Client:
         if "error" in message:
             raise RuntimeError(json.dumps(message["error"], indent=1))
         return message.get("result", {})
+
+    def run_python_file(self, path, args=None):
+        """Run a Python file in the editor (execute_python). With args, the script sees them as ARGS."""
+        with open(path, "r", encoding="utf-8-sig") as handle:
+            source = handle.read()
+        if args is not None:
+            source = "import json as _json\nARGS = _json.loads(" + repr(json.dumps(args)) + ")\n" + source
+        return self.request("tools/call", {"name": "call_tool", "arguments": {
+            "toolset_name": PYTHON_TOOLSET, "tool_name": "execute_python",
+            "arguments": {"script": {"content": source, "language": "Python"}}}})
+
+    def python(self, path, args=None):
+        """run_python_file, returning the script's last expression as Python data."""
+        result = self.run_python_file(path, args)
+        texts = [b.get("text", "") for b in result.get("content", []) if b.get("type") == "text"]
+        if result.get("isError"):
+            raise RuntimeError(f"{path}: " + " ".join(texts))
+        if not texts:
+            return None
+        value = texts[0]
+        for _ in range(2):  # the value arrives as {"returnValue": "<json string>"}
+            try:
+                value = json.loads(value) if isinstance(value, str) else value
+            except ValueError:
+                break
+            if isinstance(value, dict) and set(value) == {"returnValue"}:
+                value = value["returnValue"]
+        return value
 
     def tool(self, full_name, arguments=None, save_to=None):
         """Call Toolset.Tool from a script; returns its returnValue (or the raw text).
@@ -199,11 +228,7 @@ def main():
             print(json.dumps(described["errors"], indent=1))
         return 0
     if opts.command == "py":  # run a Python file inside the editor; prints the value of its last expression
-        with open(opts.name, "r", encoding="utf-8-sig") as handle:
-            source = handle.read()
-        result = client.request("tools/call", {"name": "call_tool", "arguments": {
-            "toolset_name": PYTHON_TOOLSET, "tool_name": "execute_python",
-            "arguments": {"script": {"content": source, "language": "Python"}}}})
+        result = client.run_python_file(opts.name, read_args(opts.args) if opts.args else None)
         return show(result, opts.out, "py")
     if opts.command == "tool":
         toolset, _, tool = opts.name.rpartition(".")
