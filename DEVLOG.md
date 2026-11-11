@@ -16,6 +16,7 @@ No gameplay, levels or art assets were created before the jam.
 | 2026-11-11 | Unreal Engine 5.9 + Visual Studio toolchain setup; throwaway `TestProject` (not used in the game) | Tool setup |
 | 2026-11-11 | Meshy installed as a global CLI (`meshy-cli`), logged in with the user's own account; the Meshy MCP server was tried first and dropped in favour of the CLI. No assets generated pre-jam | Tool setup |
 | 2026-11-11 | fal API key stored in the user environment variable `FAL_KEY` (not in the repo). Key check sent an empty request that queued one default-prompt flux image; output never retrieved, saved or used. No fal assets exist | Tool setup |
+| 2026-11-11 | `tools/fal.py`: shell client for fal generation (search, price, run, fetch) with a $ cap, a pre-jam guard and a per-job log in `devlog/fal-generations.jsonl`. Tool only; no assets generated | Script |
 | 2026-11-11 | Hyper3D (Rodin) installed as a global CLI (`@hyper3d/cli`), logged in with the user's own account; chosen over its MCP server for scriptability. No assets generated pre-jam | Tool setup |
 | 2026-11-11 | Unreal editor MCP server set to start with the editor (`bAutoStartServer=True` in the throwaway project's `Config/DefaultEditorPerProjectUserSettings.ini`) | MCP settings |
 | 2026-11-11 | `tools/uemcp.py`: shell client for the editor's MCP server (list toolsets, call tools, run editor Python, save captured frames) | Script |
