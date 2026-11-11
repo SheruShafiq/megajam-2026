@@ -14,6 +14,7 @@ No gameplay, levels or art assets were created before the jam.
 | 2026-11-11 | `CLAUDE.md`: jam rules and checklist for AI coding agents | Agent configuration |
 | 2026-11-11 | This `DEVLOG.md` template | Documentation |
 | 2026-11-11 | Unreal Engine 5.9 + Visual Studio toolchain setup; throwaway `TestProject` (not used in the game) | Tool setup |
+| 2026-11-11 | Meshy MCP server added to `.mcp.json` (API key read from the `MESHY_API_KEY` env var, not stored). No assets generated pre-jam | Tool setup |
 
 ## Tools used
 Fill in as they're actually used in the game (needed for the "Tools you used" field and partner prizes).
