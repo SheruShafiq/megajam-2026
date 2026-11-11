@@ -86,3 +86,25 @@ Ambition/innovation · Theme · Fun · Gameplay · Visuals · Level design & pro
 - Unreal MCP: enable "All Toolsets" plugin; server at `http://127.0.0.1:8000/mcp`;
   generate `.mcp.json` via Editor Preferences → Agentic Workflows → Model Context Protocol.
 - Git + LFS is set up; binary/asset types are tracked via `.gitattributes`.
+
+## Tool facts proven on 2026-11-11 (details in DEVLOG.md)
+- **The editor's MCP server is off by default**, even with the plugin on. Put this in the project's
+  `Config/DefaultEditorPerProjectUserSettings.ini` so it starts with the editor:
+  `[/Script/ModelContextProtocol.ModelContextProtocolSettings]` then `bAutoStartServer=True`.
+- If the session's `unreal` connector is down, `python tools/uemcp.py` reaches the same server from a
+  shell: `toolset <Toolset>`, `schema <Toolset.Tool>`, `tool <Toolset.Tool> '<json>'`, `py <file.py>`.
+  The server shows four meta-tools; 112 toolsets sit behind `list_toolsets` / `call_tool`.
+  Editor Python is `editor_toolset.toolsets.python_scripting.PythonScriptingTools.execute_python`
+  (call its `read_me` once first; look APIs up with `get_symbol` as `Class.member`).
+- **Seeing.** `SceneCaptureToolset.CaptureGameViewport` during play is the frame to judge looks on;
+  it works with the editor minimised. Offscreen `Capture` has no Lumen history (black shadows), so
+  use it for layout only. Video recording needs the editor window visible on a screen.
+- **Driving.** `EditorAppToolset.StartPIE` / `StopPIE`, `InputToolset.ApplyInput` with Enhanced Input
+  action paths. Skeletal mesh bounds do not follow the pose; read bones with `AnimPoseExtensions`.
+- **Packaging.** `tools/package.ps1 -Project <uproject> -ZipName TeamName_GameName`, then
+  `tools/smoke.ps1 -Zip <zip> -Views <views.json>` (needs the AgentLook plugin enabled) runs the
+  build from a clean folder and saves its screenshots. Baseline: the bare template is 389 MB zipped
+  and packages in under 6 minutes.
+- **Blender to Unreal.** Skeletal assets travel as GLB with `export_anim_slide_to_zero=True`: exact
+  positions, bone scale 1. Blender FBX arrives with bone scale 100; do not use it for skeletons.
+  Blender (x, y, z) metres become Unreal (100x, -100y, 100z) centimetres.
