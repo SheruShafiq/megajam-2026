@@ -7,6 +7,7 @@ its server is started (Editor Preferences > Agentic Workflows > Model Context Pr
 bAutoStartServer=True in Config/DefaultEditorPerProjectUserSettings.ini).
 
   python tools/uemcp.py info                         server and project the editor has open
+  python tools/uemcp.py ready [ProjectName]          exit 0 once that project's editor accepts tool calls
   python tools/uemcp.py list                         native MCP tools
   python tools/uemcp.py call <tool> [json-args]      call a top-level tool; json-args may be @file.json or - (stdin)
   python tools/uemcp.py toolset <Toolset>            one line per tool in a toolset
@@ -29,7 +30,19 @@ import time
 import urllib.error
 import urllib.request
 
-URL = os.environ.get("UE_MCP_URL", "http://127.0.0.1:8000/mcp")
+def default_url():
+    """UE_MCP_URL if set, else the `unreal` server in the repo's .mcp.json, else the engine's default port."""
+    if os.environ.get("UE_MCP_URL"):
+        return os.environ["UE_MCP_URL"]
+    config = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".mcp.json")
+    try:
+        with open(config, "r", encoding="utf-8-sig") as handle:
+            return json.load(handle)["mcpServers"]["unreal"]["url"]
+    except (OSError, KeyError, ValueError):
+        return "http://127.0.0.1:8000/mcp"
+
+
+URL = default_url()
 PYTHON_TOOLSET = "editor_toolset.toolsets.python_scripting.PythonScriptingTools"
 EXT = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "audio/wav": ".wav", "audio/ogg": ".ogg"}
 
@@ -174,7 +187,7 @@ def show(result, out_dir, label):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["info", "list", "call", "tool", "toolset", "schema", "py"])
+    parser.add_argument("command", choices=["info", "ready", "list", "call", "tool", "toolset", "schema", "py"])
     parser.add_argument("name", nargs="?")
     parser.add_argument("args", nargs="?")
     parser.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "uemcp"))
@@ -191,6 +204,18 @@ def main():
 
     if opts.command == "info":
         print(json.dumps(client.info, indent=1))
+        return 0
+    if opts.command == "ready":  # exit 0 only when this project's editor answers and accepts tool calls
+        project = client.info.get("_meta", {}).get("com.epicgames.unrealengine/instance", {}).get("projectName")
+        if opts.name and project != opts.name:
+            print(f"another project answers on this port: {project}")
+            return 4
+        try:
+            client.tool("SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {})
+        except RuntimeError as err:
+            print("busy:", str(err)[:160])
+            return 5
+        print("ready:", project)
         return 0
     if opts.command == "list":
         cursor, tools = None, []

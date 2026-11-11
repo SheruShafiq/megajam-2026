@@ -22,7 +22,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Project,
     [Parameter(Mandatory = $true)][ValidateSet('build', 'start', 'stop', 'restart')][string]$Action,
     [string]$Engine = 'C:\Program Files\Epic Games\UE_5.9',
-    [int]$Port = 8000,
+    [int]$Port = 0,
     [int]$StartTimeoutSeconds = 900,
     [switch]$DiscardUnsaved
 )
@@ -31,6 +31,13 @@ $ErrorActionPreference = 'Stop'
 $Project = (Resolve-Path -LiteralPath $Project).Path
 $name = [IO.Path]::GetFileNameWithoutExtension($Project)
 $tools = $PSScriptRoot
+if ($Port -eq 0) {
+    # The project's own setting decides the port; the engine default is 8000.
+    $Port = 8000
+    $ini = Join-Path (Split-Path -Parent $Project) 'Config\DefaultEditorPerProjectUserSettings.ini'
+    if ((Test-Path -LiteralPath $ini) -and ((Get-Content -LiteralPath $ini -Raw) -match 'ServerPortNumber=(\d+)')) { $Port = [int]$Matches[1] }
+}
+$env:UE_MCP_URL = "http://127.0.0.1:$Port/mcp"   # so the uemcp.py calls below talk to this project's editor
 
 function Get-Editor {
     @(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" | Where-Object { $_.CommandLine -like "*$name.uproject*" })
@@ -44,7 +51,16 @@ function Test-Mcp {
 function Stop-Editor {
     if ((Get-Editor).Count -eq 0) { Write-Host 'editor: not running'; return }
     $json = if ($DiscardUnsaved) { '{\"bDiscardUnsavedChanges\": true}' } else { '{}' }
-    & python (Join-Path $tools 'uemcp.py') tool EditorToolset.EditorAppToolset.ExitEditor $json | Out-Host
+    cmd /c "python `"$(Join-Path $tools 'uemcp.py')`" ready $name >nul 2>nul"
+    if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq 5) {
+        cmd /c "python `"$(Join-Path $tools 'uemcp.py')`" tool EditorToolset.EditorAppToolset.ExitEditor `"$json`" 2>&1" | Out-Host
+    }
+    elseif ($DiscardUnsaved) {
+        # The editor's MCP server is not answering (for example its port was taken at startup): end the process.
+        Write-Host 'editor: MCP not answering; ending the process'
+        Get-Editor | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    }
+    else { throw "The editor's MCP server is not answering, so it cannot be asked to exit. Close it by hand, or rerun with -DiscardUnsaved to end the process." }
     $deadline = (Get-Date).AddSeconds(120)
     while ((Get-Editor).Count -gt 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
     if ((Get-Editor).Count -gt 0) { throw 'The editor did not exit (unsaved changes? rerun with -DiscardUnsaved, or save first).' }
@@ -80,18 +96,16 @@ function Start-Editor {
     $started = Get-Date
     Start-Process -FilePath (Join-Path $Engine 'Engine\Binaries\Win64\UnrealEditor.exe') -ArgumentList "`"$Project`"" | Out-Null
     $deadline = $started.AddSeconds($StartTimeoutSeconds)
-    while (-not (Test-Mcp) -and (Get-Date) -lt $deadline) {
-        if ((Get-Editor).Count -eq 0 -and ((Get-Date) - $started).TotalSeconds -gt 20) { throw 'The editor process exited during startup.' }
-        Start-Sleep -Seconds 2
-    }
-    if (-not (Test-Mcp)) { throw "The editor's MCP server did not answer on port $Port within $StartTimeoutSeconds s." }
-    Write-Host "editor: MCP port open after $([math]::Round(((Get-Date) - $started).TotalSeconds)) s; waiting for the map to finish loading"
-    # The server answers before the editor is usable: tools are refused while a slow task (map load, shaders) runs.
+    # The server answers before the editor is usable (tools are refused while the map loads), and another
+    # program may hold the port for a moment, so ask the server itself: right project, and accepting calls.
     $ready = $false
     while (-not $ready -and (Get-Date) -lt $deadline) {
-        & python (Join-Path $tools 'uemcp.py') tool SceneCaptureToolset.SceneCaptureToolset.ListWorlds 2>$null | Out-Null
-        $ready = ($LASTEXITCODE -eq 0)
-        if (-not $ready) { Start-Sleep -Seconds 2 }
+        if ((Get-Editor).Count -eq 0 -and ((Get-Date) - $started).TotalSeconds -gt 20) { throw 'The editor process exited during startup.' }
+        Start-Sleep -Seconds 2
+        if (Test-Mcp) {
+            cmd /c "python `"$(Join-Path $tools 'uemcp.py')`" ready $name >nul 2>nul"
+            $ready = ($LASTEXITCODE -eq 0)
+        }
     }
     if (-not $ready) { throw "The editor never became ready for tool calls within $StartTimeoutSeconds s." }
     Write-Host "editor: ready for tool calls after $([math]::Round(((Get-Date) - $started).TotalSeconds)) s"

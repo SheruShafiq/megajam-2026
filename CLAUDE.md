@@ -109,8 +109,10 @@ Ambition/innovation · Theme · Fun · Gameplay · Visuals · Level design & pro
 - UE 5.9 at `C:\Program Files\Epic Games\UE_5.9`. VS Community 2026 at
   `C:\Program Files\Microsoft Visual Studio\18\Community`. UE 5.9 rejects MSVC 14.51;
   it needs the **MSVC 14.50** toolset (component `Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64`).
-- Unreal MCP: enable "All Toolsets" plugin; server at `http://127.0.0.1:8000/mcp`;
-  generate `.mcp.json` via Editor Preferences → Agentic Workflows → Model Context Protocol.
+- Unreal MCP: enable "All Toolsets" plugin. The jam project serves at `http://127.0.0.1:18059/mcp`
+  (set by `tools/new_project.ps1`, matched by `.mcp.json`). The engine default, 8000, is avoided:
+  another program held it once and the editor's server silently failed to start. The throwaway
+  TestProject still uses 8000 (`UE_MCP_URL=http://127.0.0.1:8000/mcp python tools/uemcp.py ...`).
 - Git + LFS is set up; binary/asset types are tracked via `.gitattributes`.
 
 ## Tool facts proven on 2026-11-11 (details in DEVLOG.md)
@@ -134,3 +136,22 @@ Ambition/innovation · Theme · Fun · Gameplay · Visuals · Level design & pro
 - **Blender to Unreal.** Skeletal assets travel as GLB with `export_anim_slide_to_zero=True`: exact
   positions, bone scale 1. Blender FBX arrives with bone scale 100; do not use it for skeletons.
   Blender (x, y, z) metres become Unreal (100x, -100y, 100z) centimetres.
+- **C++ loop.** `LiveCodingToolset.CompileLiveCoding` through the MCP: a changed function is live in
+  about 9 s, a new class or property in about 16 s, no editor restart. Live Coding leaves the DLL on
+  disk stale, so run `tools/editor.ps1 -Action restart` (exit, build, relaunch; under a minute)
+  before packaging or after a crash. `tools/editor.ps1 -Action start` waits until tools answer.
+- **New project.** `tools/new_project.ps1 -Name <Name>` writes an empty C++ project (no template
+  content) with MCP and toolsets on; it refuses to run before the contest period. Keep the project
+  path short: UnrealBuildTool fails past 260 characters.
+- **Poses.** `tools/pose/posekit.py` solves a pose from a few targets written as [forward, left, up]
+  in cm (hips, chest, head, hands, feet); `tools/pose/pose_shot.py` writes it as an AnimSequence and
+  photographs it side-on. Dump a skeleton first with `tools/pose/ue_dump_skeleton.py`. The default
+  bone names are the Unreal mannequin's; pass a `BoneMap` for another rig.
+- **Motion.** `tools/strip.py` slows play, drives inputs and tiles stills about 20 ms of game time
+  apart into one sheet (`tools/sheet.py`). PIL, numpy, ImageMagick and ffmpeg are installed.
+- **Git Bash mangles arguments that start with `/Game/`**: prefix the command with
+  `MSYS_NO_PATHCONV=1`, or call from PowerShell.
+- **Engine.** UE 5.9 here is the "MegaJam Preview" (unstable by Epic's own description). No NVIDIA
+  DLSS or NvRTX build exists for 5.9 (both stop at 5.8), so the RTX Award is out of reach on this
+  engine unless NVIDIA ships one. Known 5.9 issues that touch us: scripted Blueprint root swaps and
+  Deformer Graph undo can crash the editor; never package with `-NoCleanStage`.
