@@ -18,6 +18,8 @@ No gameplay, levels or art assets were created before the jam.
 | 2026-11-11 | fal API key stored in the user environment variable `FAL_KEY` (not in the repo). Key check sent an empty request that queued one default-prompt flux image; output never retrieved, saved or used. No fal assets exist | Tool setup |
 | 2026-11-11 | `tools/fal.py`: shell client for fal generation (search, price, run, fetch) with a $ cap, a pre-jam guard and a per-job log in `devlog/fal-generations.jsonl`. Tool only; no assets generated | Script |
 | 2026-11-11 | Hyper3D (Rodin) installed as a global CLI (`@hyper3d/cli`), logged in with the user's own account; chosen over its MCP server for scriptability. No assets generated pre-jam | Tool setup |
+| 2026-11-11 | Tripo CLI (`tripo-cli`) installed by the user; Tripo UE Bridge plugin zip downloaded to Downloads but not installed anywhere. No assets generated pre-jam | Tool setup |
+| 2026-11-11 | NVIDIA DLSS 4.5 plugin 8.7.2 (UE 5.8 package, 757 MB) downloaded from NVIDIA and tried in a throwaway probe project outside this repo (see Log). Nothing from it is in the repo or any game | Tool test |
 | 2026-11-11 | Unreal editor MCP server set to start with the editor (`bAutoStartServer=True` in the throwaway project's `Config/DefaultEditorPerProjectUserSettings.ini`) | MCP settings |
 | 2026-11-11 | `tools/uemcp.py`: shell client for the editor's MCP server (list toolsets, call tools, run editor Python, save captured frames) | Script |
 | 2026-11-11 | `tools/package.ps1`: command-line Windows package (BuildCookRun), zip with one top folder, 1 GB size check | Script |
@@ -69,6 +71,23 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 - Set up UE 5.9. First test project failed to compile: UE 5.9 bans the MSVC 14.51 toolchain
   that VS 2026 ships by default. Fix: installed the MSVC 14.50 component through the VS Installer;
   TestProject editor target then compiled successfully.
+
+#### NVIDIA DLSS 4.5 on UE 5.9 (tool test, throwaway project outside the repo)
+Goal: a feature that qualifies for the NVIDIA RTX Award. NVIDIA's DLSS 4.5 plugin (8.7.2) lists
+UE 5.5-5.8 only, and the NvRTX branches stop at 5.8. We run 5.9, so we tested whether the
+5.8 plugin can be ported. Who did what: the human approved the download; Claude did the port and
+read the logs.
+- The 5.8 sources fail on 5.9 in two shallow ways: UE 5.9 statically checks printf formats (the plugin
+  prints enums and int64 with `%d`/`%u`), and the plugin descriptors say `EngineVersion 5.8.0`, which
+  makes UE skip them in unattended runs. Fixes: 9 one-line format casts, `bValidateFormatStrings = false`
+  in the probe's targets, descriptors restamped to 5.9.0. No logic changed.
+- Result: 24 modules compile against 5.9, and a headless 5.9 editor on an RTX 4090 loads DLSS-SR
+  8.7.2, Streamline 8.7.2 and NIS; `NVSDK_NGX_D3D12_Init` with EngineVersion=5.9 returns Success;
+  Streamline reports Reflex, DeepDVC and DLSS-FG as supported and loaded.
+- Not yet shown: DLSS actually rendering a frame, and a packaged Shipping build. Multi Frame Generation
+  needs an RTX 50 card and cannot be tested on the 4090.
+- The NVIDIA RTX SDK license allows shipping these DLLs in an application with "material additional
+  functionality". Modified plugin source stays out of the repo until the jam project exists.
 
 #### Three proofs before the start (tools only, on the throwaway TestProject)
 Who did what: the human opened the editor and answered three questions. Claude (Fable 5.2, in
