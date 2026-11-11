@@ -166,6 +166,26 @@ The human said "go for your proofs"; Claude (Fable 5.2) ran them. Nothing here i
 - Problem found: UnrealBuildTool refused to build ("Live Coding is active") for a moment after the
   editor had already exited. Fix: wait for the Live Coding console to close, and retry.
 
+**8. The first hour was rehearsed end to end.**
+- `tools/new_project.ps1` writes an empty C++ project: no template content, MCP and toolsets on. It
+  refuses to run before the contest period; the rehearsal used a throwaway name in a temp folder and
+  was deleted afterwards.
+- Timings on the throwaway: created in seconds, built in 54 s, editor ready for tool calls in 19 s
+  with all 112 toolsets, Shipping package in 1.5 minutes, smoke test passed from a clean folder.
+- The empty package is still 385 MB zipped: the engine's default map and default plugins are most of
+  it. Trimming that is a day-two packaging job, not a risk to the 1 GB limit.
+- Three problems found and fixed in the tools:
+  - A project path longer than 260 characters fails the build. Rule: keep the project path short.
+  - The editor's MCP server silently failed to start: another editor (a parallel session's probe) held
+    port 8000. The jam project now uses its own port, 18059, and `tools/editor.ps1` asks the server
+    which project it serves before trusting it.
+  - PowerShell treated a tool's stderr as a fatal error and killed the wait loop.
+
+**Research before design.** Five Claude research agents gathered sourced reference data while the
+proofs ran: parry timing windows and anti-mash rules, character-swap systems, limited animation and
+impact numbers, Unreal 5.9 rendering notes, and what each partner tool does and costs. Digest:
+`devlog/research/2026-11-11-pre-jam-research.md`. It is reference reading, not a design.
+
 **The rules, read in full.** Claude read the Official Rules PDF (updated Nov 5). Two things changed
 how we work: sourced assets "will not be reviewed or scored" (15c), so anything we want judged is
 generated or made by us; and a team may not submit more than once (2), so there is one upload to
