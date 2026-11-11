@@ -31,6 +31,7 @@ No gameplay, levels or art assets were created before the jam.
 | 2026-11-11 | `tools/strip.py`, `tools/sheet.py`: motion strip (slowed play, rapid stills) and contact sheet | Script |
 | 2026-11-11 | `tools/editor.ps1`: unattended editor build, start, stop and restart | Script |
 | 2026-11-11 | `CLAUDE.md`: spend rules, notes from the Official Rules PDF, tool facts | Agent configuration |
+| 2026-11-11 | `PLAN.md`: design outline and four-day plan written after the theme reveal (planning, no game content, no in-game text) | Plan |
 | 2026-11-11 | Research digests gathered by Claude subagents (parry timing data, character-swap systems, limited animation, UE 5.9 rendering, partner tools); reference reading, no game content | Prompts and notes |
 | 2026-11-11 | `tools/new_project.ps1`, `tools/jam_start.ps1`: write an empty C++ project (no template content) and run the first minutes of the jam in one command. Both refuse to run before the contest period; rehearsed on throwaway projects in a temp folder, since deleted | Script |
 | 2026-11-11 | `.gitignore` and `.gitattributes` tuned for an Unreal project in a subfolder: keeps the game icon under `Build/`, ignores per-user content and Python caches, and drops the LFS `lockable` flag that would have made assets read-only after each commit | Version control config |
@@ -98,6 +99,24 @@ read the logs.
   Multi Frame Generation needs an RTX 50 card and cannot be tested on the 4090.
 - The NVIDIA RTX SDK license allows shipping these DLLs in an application with "material additional
   functionality". Modified plugin source stays out of the repo until the jam project exists.
+
+#### Theme reveal and brainstorm: "Director's Cut" (planning only, no game content)
+- Claude's first proposal carried over the human's earlier fighting-game ideas with film edits as
+  moves. The human asked to forget the old project and look at the theme alone, so Claude listed
+  fourteen readings of it.
+- The human's own first idea won: a short version that leaves questions, then a director's cut that
+  replays it with scenes restored. Claude's objections: judges may never reach the second pass,
+  replays are boring, and a mystery is expensive. Answer: a ninety-second first cut made of fragments,
+  with the missing scenes being the gameplay.
+- The human pitched the assassin, the court and the public image of a monster. Claude refused one
+  part on the rules: forced on-screen killing of pleading innocents is not Teen (rule 8). Fix both
+  agreed on: the cut lands before the blow, so the edit is the liar.
+- The human: he must really have killed them, with reasons. Claude: they were handlers placed in his
+  life. The human added the court opening with a gavel on every charge and a final rampage; Claude
+  added a parry-only first phase because he will not fight back, which doubles as the tutorial.
+- The human overruled Claude on the rampage's location: a second place, a fever dream of faceless
+  figures. It is cheaper than Claude's street and safer for the rating.
+- The plan is in `PLAN.md`. Working title "As Charged".
 
 #### Three proofs before the start (tools only, on the throwaway TestProject)
 Who did what: the human opened the editor and answered three questions. Claude (Fable 5.2, in
