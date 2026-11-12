@@ -322,6 +322,23 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 	LastPoseLayer.CopyBonesFrom(Output.Pose);
 	bHaveLast = true;
 
+	// A held key is a statue. Measured on Nov 12 (Scripts/motion_probe.py): in the first duel no bone of the accused
+	// moved a millimetre on 86 % of frames, and the human saw it as a character that lags. So a key never stands
+	// alone: the standing clip's own movement (what it is now, less what it was at its start: breath, the sway
+	// of a body keeping its balance) is laid over whatever stance the game asked for.
+	if (!Frame.bPoseIsIdle && Frame.Library && Frame.Idle && Frame.Idle->GetPlayLength() > 0.1f)
+	{
+		FPoseContext Now(Output), Start(Output);
+		Sample(Frame.Idle, FMath::Fmod(Frame.IdleTime, Frame.Idle->GetPlayLength()), Now, true);
+		Sample(Frame.Idle, 0.0f, Start, true);
+		for (const FCompactPoseBoneIndex Bone : Output.Pose.ForEachBoneIndex())
+		{
+			const FQuat Turn = Now.Pose[Bone].GetRotation() * Start.Pose[Bone].GetRotation().Inverse();
+			Output.Pose[Bone].SetRotation((Turn * Output.Pose[Bone].GetRotation()).GetNormalized());
+			Output.Pose[Bone].AddToTranslation(Now.Pose[Bone].GetTranslation() - Start.Pose[Bone].GetTranslation());
+		}
+	}
+
 	// Walking: the whole body, or the hips and legs under a stance the pose layer keeps.
 	if (Frame.Stride > 0.001f && Frame.Idle && Frame.Walk[0])
 	{

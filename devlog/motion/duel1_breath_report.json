@@ -1,0 +1,106 @@
+{
+ "frames": 1200,
+ "seconds": 20.0,
+ "fps": 60,
+ "freeze_frames": 18,
+ "freezes": [
+  {
+   "at": 4.58,
+   "ms": 67
+  },
+  {
+   "at": 8.35,
+   "ms": 67
+  },
+  {
+   "at": 11.9,
+   "ms": 33
+  },
+  {
+   "at": 12.77,
+   "ms": 67
+  },
+  {
+   "at": 16.53,
+   "ms": 67
+  }
+ ],
+ "p": {
+  "frames_seen": 1200,
+  "still_percent": 14.5,
+  "still_runs_over_100ms": 14,
+  "longest_still": [
+   {
+    "at": 3.05,
+    "ms": 250
+   },
+   {
+    "at": 10.75,
+    "ms": 250
+   },
+   {
+    "at": 18.48,
+    "ms": 250
+   },
+   {
+    "at": 6.53,
+    "ms": 217
+   },
+   {
+    "at": 14.27,
+    "ms": 150
+   },
+   {
+    "at": 1.0,
+    "ms": 117
+   }
+  ],
+  "pops": [],
+  "pop_count": 0,
+  "capsule_jumps": [],
+  "capsule_jump_count": 0,
+  "spins": [],
+  "spin_count": 0,
+  "walk_judder": 0.0,
+  "walk_frames": 0
+ },
+ "e": {
+  "frames_seen": 1200,
+  "still_percent": 2.5,
+  "still_runs_over_100ms": 0,
+  "longest_still": [
+   {
+    "at": 0.82,
+    "ms": 83
+   },
+   {
+    "at": 1.03,
+    "ms": 83
+   },
+   {
+    "at": 0.3,
+    "ms": 50
+   },
+   {
+    "at": 0.95,
+    "ms": 33
+   },
+   {
+    "at": 1.17,
+    "ms": 33
+   },
+   {
+    "at": 4.65,
+    "ms": 33
+   }
+  ],
+  "pops": [],
+  "pop_count": 0,
+  "capsule_jumps": [],
+  "capsule_jump_count": 0,
+  "spins": [],
+  "spin_count": 0,
+  "walk_judder": 0.028,
+  "walk_frames": 548
+ }
+}

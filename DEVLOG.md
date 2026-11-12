@@ -1323,6 +1323,11 @@ the steps that morning.
     a keyed stance like a statue and twitches into each parry, next to a body driven by clips that never stops.
     Hand-keyed poses, blended or not, are dead between keys. The number to beat from here on is zero statue
     frames, and the tool checks it for every new move.
+    A first, cheap step went in at once (17:45 local, in the source, not in the package he plays tonight): the
+    standing clip's own movement, what it is now less what it was at its start, is laid over every held key.
+    Measured again: identical frames 31.9 % to 14.5 %, the longest hold 0.72 s to 0.25 s. And the chart barely
+    changes: a breath is not a fighting stance, and next to her he still hardly moves. The real cure stays a
+    stance that is itself a clip.
 
     ![Movement of the fastest bone per frame: the accused above, the wife below; red is the hit-freeze](devlog/img/2026-11-12-motion-probe-duel1.png)
   - **The art test** (the second session; Claude Opus 5.5 working from the lead's written art direction). The
