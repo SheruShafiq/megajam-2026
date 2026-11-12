@@ -636,7 +636,7 @@ the jam, at the end.
   `devlog/audio/2026-11-12-roof-and-last-charge-mix.mp3` (45 s).
   Also set: the game keeps sounding when its window is not in front, so a recording of it for the
   submission video cannot come out silent.
-- **04:36 ET (09:34 UTC). Seventh package: icon, picture and mix confirmed in the Shipping build.**
+- **04:34 ET (09:34 UTC). Seventh package: icon, picture and mix confirmed in the Shipping build.**
   Packaged in 54 s (396.6 MB zipped). From a clean folder, as a first launch, it reached the end
   card in 205 s with no crash. Both executables carry the gavel icon (extracted and compared), the
   start-up picture is staged, and the frame record is clean now that the test's own screenshots
