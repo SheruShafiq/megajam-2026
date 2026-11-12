@@ -11,11 +11,12 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 AACDirector::AACDirector()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	PrimaryActorTick.bTickEvenWhenPaused = true;
 }
 
 void AACDirector::BeginPlay()
@@ -49,8 +50,9 @@ void AACDirector::BeginPlay()
 			CrowdHome.Add(It->GetActorTransform());
 		}
 	}
-	// A map without a court is a rehearsal room.
-	const int32 Wish = CVarACBeat.GetValueOnGameThread();
+	// A map without a court is a rehearsal room. A packaged build can be started at a beat: -ACBeat=11
+	int32 Wish = CVarACBeat.GetValueOnGameThread();
+	FParse::Value(FCommandLine::Get(), TEXT("ACBeat="), Wish);
 	LastBeatWish = Wish;
 	if (Wish >= 0 && Wish < static_cast<int32>(EACBeat::Count))
 	{
@@ -247,6 +249,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	bWaitingForButton = false;
 	Black = 0.0f;
 	ClearText();
+	Hint.Reset();
 	if (!bKeepStage)
 	{
 		ClearStage();
@@ -678,6 +681,12 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelOne:
+		// The whole lesson, in one line, until the first blow is met.
+		if (Wife && Wife->GetParriedCount() > 0)
+		{
+			bTaughtParry = true;
+		}
+		Hint = bTaughtParry ? TEXT("") : TEXT("SPACE or LEFT MOUSE as the blow lands");
 		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
 			NextStep();
@@ -710,6 +719,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
+		Hint = After(14.0f) ? TEXT("") : TEXT("The same button stops a bullet.   RIGHT MOUSE aim   LEFT MOUSE fire: at him, never at her");
 		if (Brother && Brother->HasFled())
 		{
 			bBrotherGone = true;
@@ -749,6 +759,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
+		Hint = After(9.0f) ? TEXT("") : TEXT("The sword is out: every blow you meet now costs them");
 		if (Brother && Brother->HasFled())
 		{
 			bBrotherGone = true;
@@ -922,6 +933,7 @@ void AACDirector::TickBeat(float Step)
 		const AActor* Stairs = Find(TEXT("Mark_HomeStairs"));
 		const float ToTable = Player && Table ? FVector::Dist2D(Player->GetActorLocation(), Table->GetActorLocation()) : 0.0f;
 		const float ToStairs = Player && Stairs ? FVector::Dist2D(Player->GetActorLocation(), Stairs->GetActorLocation()) : 0.0f;
+		Hint = StepIndex < 2 ? TEXT("W A S D walk   MOUSE look   SHIFT hurry") : TEXT("");
 		if (StepIndex == 0 && After(1.0f))
 		{
 			Say(TEXT("HIS WIFE"), TEXT("You are late. Sit, it is still warm."));

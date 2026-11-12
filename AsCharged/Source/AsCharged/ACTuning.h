@@ -23,3 +23,4 @@ extern TAutoConsoleVariable<float> CVarACStageGap;
 extern TAutoConsoleVariable<int32> CVarACBeat;
 extern TAutoConsoleVariable<int32> CVarACShowTiming;
 extern TAutoConsoleVariable<int32> CVarACStageWho;
+extern TAutoConsoleVariable<float> CVarACMouseSens;

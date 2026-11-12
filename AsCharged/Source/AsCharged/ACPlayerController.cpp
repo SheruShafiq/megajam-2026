@@ -3,6 +3,8 @@
 #include "ACDirector.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
+#include "ACTuning.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
@@ -105,6 +107,16 @@ void AACPlayerController::SetupInputComponent()
 	Input->BindAction(SprintAction, ETriggerEvent::Completed, this, &AACPlayerController::OnSprintEnd);
 	Input->BindAction(FireAction, ETriggerEvent::Started, this, &AACPlayerController::OnFire);
 	Input->BindAction(ParryAction, ETriggerEvent::Started, this, &AACPlayerController::OnParry);
+
+	// Pause and quit are plain keys that also work while paused.
+	for (const FKey& Key : { EKeys::Escape, EKeys::P, EKeys::Gamepad_Special_Right })
+	{
+		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnPauseKey).bExecuteWhenPaused = true;
+	}
+	for (const FKey& Key : { EKeys::Q, EKeys::Gamepad_Special_Left })
+	{
+		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnQuitKey).bExecuteWhenPaused = true;
+	}
 }
 
 void AACPlayerController::OnMove(const FInputActionValue& Value)
@@ -119,7 +131,7 @@ void AACPlayerController::OnLook(const FInputActionValue& Value)
 {
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		Body->InputLook(Value.Get<FVector2D>() * MouseDegreesPerUnit);
+		Body->InputLook(Value.Get<FVector2D>() * MouseDegreesPerUnit * CVarACMouseSens.GetValueOnGameThread());
 	}
 }
 
@@ -174,6 +186,19 @@ void AACPlayerController::OnFire(const FInputActionValue& Value)
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
 		Body->InputFire();
+	}
+}
+
+void AACPlayerController::OnPauseKey()
+{
+	SetPause(!IsPaused());
+}
+
+void AACPlayerController::OnQuitKey()
+{
+	if (IsPaused())
+	{
+		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
 	}
 }
 

@@ -26,7 +26,7 @@ public:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
 
-	UPROPERTY(EditAnywhere, Category = "AC") float MouseDegreesPerUnit = 1.0f;
+	UPROPERTY(EditAnywhere, Category = "AC") float MouseDegreesPerUnit = 2.2f;
 	UPROPERTY(EditAnywhere, Category = "AC") float StickDegreesPerSecond = 150.0f;
 
 private:
@@ -41,6 +41,8 @@ private:
 	void OnParry(const FInputActionValue& Value);
 	void BuildMappings();
 	bool FilmTakesButton() const;
+	void OnPauseKey();
+	void OnQuitKey();
 
 	UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
 	UPROPERTY() TObjectPtr<UInputAction> MoveAction;

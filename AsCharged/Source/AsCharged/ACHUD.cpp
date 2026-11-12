@@ -173,6 +173,10 @@ void AACHUD::DrawHUD()
 			const float Pulse = 0.55f + 0.45f * FMath::Abs(FMath::Sin(static_cast<float>(RealNow) * 3.0f));
 			TextAt(FString::Printf(TEXT("[ %s ]"), *Director->Prompt), W * 0.5f, H * 0.92f, 2.2f * S, FLinearColor(Paper.R, Paper.G, Paper.B, Pulse));
 		}
+		if (!Director->Hint.IsEmpty())
+		{
+			TextAt(Director->Hint, W * 0.5f, H * 0.955f, 1.5f * S, FLinearColor(Paper.R, Paper.G, Paper.B, 0.75f));
+		}
 		if (Director->CountShown >= 0)
 		{
 			// The fourth count, counted. Top right, large, where a film's timecode would sit.
@@ -185,6 +189,16 @@ void AACHUD::DrawHUD()
 		if (SinceFlash < 0.12f)
 		{
 			DrawRect(FLinearColor(1, 1, 1, 1.0f - SinceFlash / 0.12f), 0, 0, W, H);
+		}
+	}
+
+	if (const APlayerController* PC = GetOwningPlayerController())
+	{
+		if (PC->IsPaused())
+		{
+			DrawRect(FLinearColor(0, 0, 0, 0.72f), 0, 0, W, H);
+			TextAt(TEXT("HELD"), W * 0.5f, H * 0.40f, 5.0f * S, Paper);
+			TextAt(TEXT("ESC  go on        Q  leave"), W * 0.5f, H * 0.52f, 2.0f * S, Paper);
 		}
 	}
 

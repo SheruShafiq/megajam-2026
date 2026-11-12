@@ -376,7 +376,7 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		}
 		if (bMeterEnabled)
 		{
-			Meter = FMath::Min(1.0f, Meter + (Attack.bHeavy ? 0.3f : 0.18f));
+			Meter = FMath::Min(1.0f, Meter + (Attack.bHeavy ? 0.2f : 0.11f));
 		}
 		if (bSwordOut && From && (bLastOfString || Attack.Kind == EACAttackKind::Shot))
 		{

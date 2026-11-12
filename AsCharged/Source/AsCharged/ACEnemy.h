@@ -79,7 +79,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "AC") bool bImmuneToShots = false;
 	/** Fights with a pistol from a distance instead of closing in. */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bRanged = false;
-	UPROPERTY(EditAnywhere, Category = "AC") float KeepDistance = 520.0f;
+	UPROPERTY(EditAnywhere, Category = "AC") float KeepDistance = 330.0f;
 
 protected:
 	virtual void OnStrideKey(int32 Step, int32 Count) override;

@@ -313,7 +313,8 @@ void AACEnemy::Tick(float DeltaSeconds)
 
 	case EACEnemyMode::Approach:
 	{
-		const bool bInPlace = bRanged ? (Distance >= KeepDistance - 80.0f && Distance <= 1200.0f) : Distance <= EngageRange;
+		// A gunman who has been backing off for a while shoots anyway: a wall is behind him.
+		const bool bInPlace = bRanged ? ((Distance >= KeepDistance - 80.0f || Since > 1.2f) && Distance <= 1400.0f) : Distance <= EngageRange;
 		if (Player->IsDead())
 		{
 			SetMode(EACEnemyMode::Idle);
