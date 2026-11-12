@@ -367,11 +367,11 @@ void AACHUD::DrawHUD()
 		static int32 HeardRow = -1, HeardPage = -1;
 		if (FACMenu::Get().Page != HeardPage)
 		{
-			UACSoundBank::Play(this, TEXT("ui_paper"), 0.8f, 1.0f, 0.08f);
+			UACSoundBank::Play(this, TEXT("ui_paper"), 0.45f, 1.0f, 0.08f);
 		}
 		else if (FACMenu::Get().Row != HeardRow)
 		{
-			UACSoundBank::Play(this, TEXT("ui_key"), 0.45f, 1.0f, 0.1f);
+			UACSoundBank::Play(this, TEXT("ui_key"), 0.26f, 1.0f, 0.1f);
 		}
 		HeardRow = FACMenu::Get().Row;
 		HeardPage = FACMenu::Get().Page;
@@ -626,7 +626,7 @@ void AACHUD::DrawHUD()
 				if (Down >= 1.0f && !bStampHeard)
 				{
 					bStampHeard = true;
-					UACSoundBank::Play(this, TEXT("ui_stamp"), 1.0f);
+					UACSoundBank::Play(this, TEXT("ui_stamp"), 0.5f);
 					Director->MenuKick = 1.0f;   // the desk takes the blow
 				}
 			}
@@ -634,13 +634,17 @@ void AACHUD::DrawHUD()
 		// One key's click for each letter as it lands.
 		if (Typed > KeysTyped)
 		{
-			UACSoundBank::Play(this, TEXT("ui_key"), 0.5f, 1.0f, 0.12f);
+			UACSoundBank::Play(this, TEXT("ui_key"), 0.26f, 1.0f, 0.12f);
 		}
 		KeysTyped = Typed;
 	}
 	else if (!Director || !Director->bMenu)
 	{
 		KeysTyped = 0;
+	}
+	if (Director && Director->bMenuClosing && Director->MenuFade > 0.0f)
+	{
+		DrawRect(FLinearColor(0, 0, 0, Director->MenuFade), 0, 0, W, H);   // the bench going dark, words and all
 	}
 
 	if (Director && !(Director->bMenuScene && Director->bMenu))
@@ -795,7 +799,7 @@ void AACHUD::DrawHUD()
 	// arrows and the pad steer, Enter takes, Escape goes back. No letter is bound to a choice.
 	if (APlayerController* Hands = GetOwningPlayerController())
 	{
-		const bool bTitleMenu = Director && Director->bMenu && !Hands->IsPaused();
+		const bool bTitleMenu = Director && Director->bMenu && !Director->bMenuClosing && !Hands->IsPaused();
 		const bool bHeld = Hands->IsPaused();
 		const bool bWant = bHeld || FACMenu::Get().IsOpen() || bTitleMenu;
 		FACMenuInput& Input = FACMenuInput::Get();
@@ -873,7 +877,7 @@ void AACHUD::DrawHUD()
 					}
 					else
 					{
-						UACSoundBank::Play(this, TEXT("ui_stamp"), 0.9f);
+						UACSoundBank::Play(this, TEXT("ui_stamp"), 0.45f);
 						Mine->MenuAct(bTitleMenu, Act);
 						MenuChoice = 0;
 					}

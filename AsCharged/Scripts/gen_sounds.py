@@ -71,6 +71,8 @@ SOUNDS = {
              "A wooden bedroom door thrown open hard: the handle turns, the door swings and knocks once against a wall, close, a small room, no voices"),
     "slow": ("sfx", "the frame holds: time slows for a beat after a bullet is knocked away or slipped", 1.2,
              "A short soft low whoosh that falls in pitch, as if the air slowed down, then silence, subtle, no music, no voices"),
+    "gallery": ("sfx", "the public gallery murmuring: the film's first seconds, a court session already running", 9.0,
+                "A crowded old courtroom public gallery murmuring: many low voices talking over each other, indistinct, no clear words, a cough, shuffling feet, benches creaking, reverberant stone room, no music"),
     "kneel": ("sfx", "a body going down on its knees: her guard breaking, each figure of the last charge", 1.0,
               "A body dropping to its knees on a wooden floor: two dull thumps and a rustle of cloth, close and dry, no voice"),
 

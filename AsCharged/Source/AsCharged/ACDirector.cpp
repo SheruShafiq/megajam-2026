@@ -2,6 +2,7 @@
 
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
+#include "Components/StaticMeshComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/CameraActor.h"
 #include "AudioDevice.h"
@@ -1008,7 +1009,10 @@ void AACDirector::Score()
 	float RoomLevel = 0.5f;
 	switch (Beat)
 	{
+	case EACBeat::Title:
+		Music = TEXT("music_court"); Room = TEXT("amb_court"); MusicLevel = 0.32f; RoomLevel = 0.35f; break;   // the menu is not silent
 	case EACBeat::CourtOpen:
+		Room = TEXT("amb_court"); break;   // the film begins in the dark with the room only: the music waits for the first count
 	case EACBeat::Charge1:
 	case EACBeat::Charge2:
 	case EACBeat::Charge3:
@@ -1208,13 +1212,17 @@ void AACDirector::TickBeat(float Step)
 		// menu"). Three lines under the rule, by key or by pointer; nothing begins until he says so.
 		if (StepIndex == 1)
 		{
-			// He chose to begin: the judge brings the gavel down, and where it lands the film starts.
-			Card(TEXT(""), TEXT(""));
-			Black = bMenuScene ? 0.0f : 1.0f;
+			// He chose to begin. The bench goes dark over a second and the music with it; the film starts out of
+			// that dark. (The first version cut straight from the stamp to black: "exceedingly abrupt", the human.)
+			bMenu = true;          // the papers keep their words while they go dark
+			bMenuClosing = true;
+			Black = 0.0f;
 			bBars = false;
-			if (After(GavelLands))
+			MenuFade = FMath::Clamp((StepTime - 0.35f) / 1.1f, 0.0f, 1.0f);
+			if (After(2.0f))
 			{
-				Gavel();
+				bMenuClosing = false;
+				MenuFade = 0.0f;
 				GoTo(EACBeat::CourtOpen);
 			}
 			break;
@@ -1274,7 +1282,7 @@ void AACDirector::TickBeat(float Step)
 			{
 				if (MenuHeard >= 0)
 				{
-					UACSoundBank::Play(this, TEXT("ui_paper"), 0.8f, 1.0f, 0.08f);
+					UACSoundBank::Play(this, TEXT("ui_paper"), 0.45f, 1.0f, 0.08f);
 				}
 				MenuHeard = MenuChosen;
 			}
@@ -1291,38 +1299,105 @@ void AACDirector::TickBeat(float Step)
 		}
 		if (bMenu && Pressed(TEXT("")))
 		{
-			if (bMenuScene && Judge)
-			{
-				GavelLands = SwingGavel(Judge);
-				bMenu = false;
-				NextStep();
-			}
-			else
-			{
-				Gavel();
-				GoTo(EACBeat::CourtOpen);
-			}
+			UACSoundBank::Music(this, NAME_None, 0.0f, 1.4f);   // the music leaves with the light
+			NextStep();
 		}
 		break;
 
 	case EACBeat::CourtOpen:
+		// The film's first seconds, as the human gave them (Nov 12): "darkness followed by a sound of hammer, we see
+		// the gravel pressing against the the sound block ... an ongoing court session, we drop in mid dialogue".
 		if (StepIndex == 0)
 		{
+			Black = 1.0f;
 			Place(Player, TEXT("Mark_Dock"));
 			if (Player)
 			{
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
-			Cut(TEXT("Shot_CourtWide"), TEXT("Mark_Dock"));
+			UACSoundBank::Play(this, TEXT("gallery"), 0.5f);
+			GavelLands = SwingGavel(Judge);   // in the dark: only its landing is heard
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(1.4f))
+		else if (StepIndex == 1)
+		{
+			Black = 1.0f;
+			if (After(GavelLands))
+			{
+				Gavel();
+				// The picture opens on the gavel where it has just landed, held there.
+				APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+				const UStaticMeshComponent* Thing = Judge ? Judge->RightThing() : nullptr;
+				if (PC && Thing && Judge)
+				{
+					const FVector Middle = Thing->Bounds.Origin;
+					const FVector Head = Middle + (Middle - Judge->GetActorLocation()).GetSafeNormal2D() * Thing->Bounds.SphereRadius * 0.5f;
+					if (AActor* Block = Find(TEXT("SoundBlock")))
+					{
+						// The block stands from the bench up to the gavel, so the head rests on it wherever this body's arm ends.
+						static float BenchTop = 0.0f;
+						if (BenchTop == 0.0f)
+						{
+							BenchTop = Block->GetActorLocation().Z - 2.5f;
+						}
+						const float Tall = FMath::Clamp(Thing->Bounds.GetBox().Min.Z - BenchTop + 0.6f, 4.0f, 26.0f);
+						Block->SetActorScale3D(FVector(0.19f, 0.19f, Tall / 100.0f));
+						Block->SetActorLocation(FVector(Head.X, Head.Y, BenchTop + Tall * 0.5f));
+					}
+					Judge->CustomTimeDilation = 0.0f;   // his arm stays down for the length of the shot
+					if (!PreviewCam)
+					{
+						FActorSpawnParameters Params;
+						Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+						PreviewCam = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, Params);
+					}
+					if (PreviewCam)
+					{
+						PreviewCam->GetCameraComponent()->SetFieldOfView(30.0f);
+						PreviewCam->GetCameraComponent()->SetConstraintAspectRatio(false);
+						const FVector From = Head + FVector(-104.0f, 58.0f, 20.0f);
+						PreviewCam->SetActorLocationAndRotation(From, (Head + FVector(0, 0, -3.0f) - From).Rotation());
+						bOwnsCamera = true;
+						bBars = true;
+						if (UACCombatSubsystem* Walls = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+						{
+							Walls->SetFilmHoldsCamera(true);
+						}
+						PC->SetViewTarget(PreviewCam);
+						if (PC->PlayerCameraManager)
+						{
+							PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+						}
+					}
+				}
+				NextStep();
+			}
+		}
+		else if (StepIndex == 2)
+		{
+			Black = 0.0f;   // the dark lifts with the blow
+			if (After(0.5f))
+			{
+				Say(TEXT("THE COURT"), TEXT("...and if the gallery cannot be quiet, the gallery will be cleared."));
+			}
+			if (After(3.4f))
+			{
+				if (Judge)
+				{
+					Judge->CustomTimeDilation = 1.0f;
+				}
+				ClearText();
+				Cut(TEXT("Shot_CourtWide"), TEXT("Mark_Dock"));
+				NextStep();
+			}
+		}
+		else if (StepIndex == 3 && After(1.4f))
 		{
 			Speak(TEXT("THE COURT"), TEXT("The accused will stand and hear the charges."), TEXT("vo_stand"));
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(3.9f))
+		else if (StepIndex == 4 && After(3.9f))
 		{
 			GoTo(EACBeat::Charge1);
 		}

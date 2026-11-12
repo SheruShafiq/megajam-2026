@@ -569,7 +569,9 @@ for tag, py, turn in (("Menu_Begin", -40, 4), ("Menu_Settings", 0, -3), ("Menu_L
     sheet = box("Court_" + tag, COURT, (598, py, 240.9), (40, 28, 0.5), paper, rot=(0, turn, 0), shadow=False)
     sheet.set_editor_property("tags", [unreal.Name(tag)])
     sheet.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)   # the chosen sheet slides toward the reader
-box("Court_SoundBlock", COURT, (638, -100, 243.3), (17, 17, 5), wood, mesh=CYLINDER)   # under the gavel, where it lands
+block = box("Court_SoundBlock", COURT, (638, -100, 243.3), (17, 17, 5), wood, mesh=CYLINDER)   # the game slides it under the gavel as it lands
+block.set_editor_property("tags", [unreal.Name("SoundBlock")])
+block.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
 menu_light = spot("Court_MenuLamp", COURT, (560, 10, 330), (600, 0, 240), 55.0, (1.0, 0.84, 0.62), 34.0, 400.0)
 shot("Shot_Menu", COURT, (522, 0, 366), (612, 0, 240), 70.0)
 judge = fighter("Judge", "/Script/AsCharged.ACExtra", COURT, (668, 0), 180, unreal.ACBody.FACELESS, "Judge")

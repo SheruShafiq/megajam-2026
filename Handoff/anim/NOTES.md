@@ -421,3 +421,20 @@ Delivered: `bodies/clyde_v2_ue.glb`, `bodies/vee_v3_ue.glb`, their landmarks, sh
   0.24 m) so the existing grip fits: `held/meshes/PistolClyde.glb`. Grips from the measured fists (`ue_fist_centre.py`)
   by the rule used for the other bodies: Clyde (-0.27, -3.32, 7.84) cm, Vee (-0.42, -3.87, 7.92), r_fist rotation of
   the accused and the wife.
+
+### Clyde v2's coat skirt as real-time cloth (2026-11-13, 01:15-02:00 local)
+Unreal's own cloth (Chaos Cloth, a Dataflow-built cloth asset), all by script through the editor's tools:
+- **The skirt as a section.** `scripts/split_skirt.py --cut 0.95`: below 0.95 m his fused mesh falls into exactly two
+  pieces by position (glTF seam copies joined): the legs (12,679 faces) and the coat skirt (4,190 faces, 0.44-0.95 m),
+  which gets its own material slot (a copy named CoatSkirt; with the same material the importer merged the slots).
+  It also writes the skirt's top 6 cm (the band, pinned) and the rest of the skirt as two plain meshes.
+- **The cloth graph** (`art/scripts/ue_cloth_setup.py`, `ue_cloth_graph.py`): the engine's "Skeletal Mesh Cloth"
+  template, both imports reading section 1. The pinned band is not painted by hand: band and lower skirt are imported
+  as static meshes, the band selected whole ("Pin"), the two merged, and that selection transferred by position onto
+  the skirt (349 of 2,174 points; a band alone transferred onto every point). A weight map from it (0 pinned, 1 free)
+  drives max distance 0-40 cm; the long-range tethers hang from the pinned points; the body's physics asset (made for
+  it) is what the cloth collides with. Built with the terminal's Refresh, bound to LOD 0 section 1.
+- **Seen in motion** (`art/scripts/film_cloth.py`: play-in-editor, time slowed to 0.1, frames read with their game time,
+  the video at real speed): `art/clyde_coat_cloth.mp4`. The panels hang and swing while the legs stride behind them.
+- Not yet: the stiffness, damping and collision values are the template's; tune after a person has seen it. Vee's
+  trousers and hair could take the same path (her hair is fused to her head, so it needs its own split first).

@@ -65,6 +65,8 @@ public:
 	void SetBody(EACBody NewBody);
 	EACPose GetShownPose() const { return ShownPose; }
 	EACHeld GetHeldRight() const { return HeldRight; }
+	/** The thing in the right hand, as it is drawn (for a camera that wants to look at it). */
+	UStaticMeshComponent* RightThing() const { return RightItem; }
 
 	/** Pose stage (a tool for writing poses): hold one key whatever the game asks for. */
 	void LockPose(EACPose Pose, bool bMoveToIt = false);
