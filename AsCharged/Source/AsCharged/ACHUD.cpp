@@ -1,6 +1,7 @@
 #include "ACHUD.h"
 
 #include "ACCombatSubsystem.h"
+#include "ACDirector.h"
 #include "ACEnemy.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
@@ -12,6 +13,10 @@
 
 void AACHUD::TextAt(const FString& Text, float CentreX, float Y, float Scale, const FLinearColor& Color)
 {
+	if (Text.IsEmpty())
+	{
+		return;
+	}
 	UFont* Font = GEngine ? GEngine->GetLargeFont() : nullptr;
 	float Width = 0.0f;
 	float Height = 0.0f;
@@ -31,21 +36,31 @@ void AACHUD::DrawHUD()
 	const float H = Canvas->ClipY;
 	const float S = H / 1080.0f;
 	const double RealNow = FPlatformTime::Seconds();
+	const FLinearColor Paper(0.93f, 0.91f, 0.86f, 1.0f);
 
 	const AACPlayer* Player = Cast<AACPlayer>(GetOwningPawn());
 	const UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const AACGameMode* GameMode = GetWorld()->GetAuthGameMode<AACGameMode>();
+	const AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr;
 	const bool bInCut = Combat && Combat->IsInCut();
+	const bool bFilm = Director && Director->OwnsCamera();
+	const bool bBars = bInCut || (Director && Director->bBars);
 
-	// The cut wears film bars; they snap on with the cut.
-	if (bInCut)
+	// The film's black: title cards sit on it.
+	if (Director && Director->Black > 0.0f)
 	{
-		const float Bar = H * 0.115f;
+		DrawRect(FLinearColor(0, 0, 0, FMath::Clamp(Director->Black, 0.0f, 1.0f)), 0, 0, W, H);
+	}
+
+	// Every composed shot wears film bars; they snap on with the cut.
+	const float Bar = H * 0.115f;
+	if (bBars)
+	{
 		DrawRect(FLinearColor::Black, 0, 0, W, Bar);
 		DrawRect(FLinearColor::Black, 0, H - Bar, W, Bar);
 	}
 
-	if (Player)
+	if (Player && !bFilm && Player->GetAgency() == EACAgency::Fight)
 	{
 		// Health: five marks, bottom left.
 		const float Mark = 26.0f * S;
@@ -75,7 +90,7 @@ void AACHUD::DrawHUD()
 
 		// Parry timing, while the feel is being tuned.
 		const float SinceParry = static_cast<float>(RealNow - Player->LastParryStamp);
-		if (SinceParry < 1.1f)
+		if (SinceParry < 1.1f && CVarACShowTiming.GetValueOnGameThread() != 0)
 		{
 			const float Window = CVarACParryWindow.GetValueOnGameThread();
 			FString Readout;
@@ -101,38 +116,68 @@ void AACHUD::DrawHUD()
 
 		if (RealNow - Player->RefuseStamp < 1.2)
 		{
-			TextAt(TEXT("He will not."), W * 0.5f, H * 0.62f, 1.6f * S, FLinearColor(0.9f, 0.9f, 0.9f, 1));
+			TextAt(TEXT("He will not."), W * 0.5f, H * 0.62f, 2.4f * S, FLinearColor(0.9f, 0.9f, 0.9f, 1));
 		}
-	}
 
-	// The nearest fighter's guard, top centre, and the line they are saying.
-	const AACEnemy* Nearest = nullptr;
-	float NearestDistance = 2200.0f;
-	if (Player)
-	{
+		// The nearest fighter's guard, top centre, and the line they are saying.
+		const AACEnemy* Nearest = nullptr;
+		float NearestDistance = 2200.0f;
 		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
 		{
 			const float Distance = FVector::Dist(It->GetActorLocation(), Player->GetActorLocation());
-			if (!It->IsDown() && Distance < NearestDistance)
+			if (!It->IsDown() && !It->IsDormant() && Distance < NearestDistance)
 			{
 				NearestDistance = Distance;
 				Nearest = *It;
 			}
 		}
-	}
-	if (Nearest)
-	{
-		if (!bInCut && Nearest->MaxPosture > 0.0f)
+		if (Nearest)
 		{
-			const float BarWidth = 420.0f * S;
-			const float Top = 64.0f * S;
-			DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
-			const float Fill = BarWidth * FMath::Clamp(Nearest->GetPosture01(), 0.0f, 1.0f);
-			DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), W * 0.5f - Fill * 0.5f, Top, Fill, 6.0f * S);
+			if (!bInCut && Nearest->MaxPosture > 0.0f)
+			{
+				const float BarWidth = 420.0f * S;
+				const float Top = 64.0f * S;
+				DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
+				const float Fill = BarWidth * FMath::Clamp(Nearest->GetPosture01(), 0.0f, 1.0f);
+				DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), W * 0.5f - Fill * 0.5f, Top, Fill, 6.0f * S);
+			}
+			if (RealNow - Nearest->GetLineStamp() < 3.4 && !Nearest->GetCurrentLine().IsEmpty())
+			{
+				TextAt(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.90f : 0.86f), 2.4f * S, Paper);
+			}
 		}
-		if (RealNow - Nearest->GetLineStamp() < 3.2 && !Nearest->GetCurrentLine().IsEmpty())
+	}
+
+	if (Director)
+	{
+		const bool bOnBlack = Director->Black >= 0.99f;
+		if (bOnBlack)
 		{
-			TextAt(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.905f : 0.87f), 1.5f * S, FLinearColor(0.95f, 0.93f, 0.88f, 1));
+			// A title card: small line above, large line below, in the middle of the dark.
+			TextAt(Director->CardSmall, W * 0.5f, H * 0.40f, 2.4f * S, Paper);
+			TextAt(Director->CardLarge, W * 0.5f, H * (Director->CardSmall.IsEmpty() ? 0.44f : 0.49f), 5.2f * S, Paper);
+		}
+		else
+		{
+			// Over a picture: a lower third.
+			TextAt(Director->CardSmall, W * 0.5f, H * 0.665f, 2.2f * S, FLinearColor(0.85f, 0.2f, 0.16f, 1.0f));
+			TextAt(Director->CardLarge, W * 0.5f, H * 0.72f, 4.0f * S, Paper);
+		}
+		if (!Director->Line.IsEmpty())
+		{
+			TextAt(Director->Speaker, W * 0.5f, H * 0.775f, 1.6f * S, FLinearColor(0.85f, 0.2f, 0.16f, 1.0f));
+			TextAt(Director->Line, W * 0.5f, H * 0.815f, 2.6f * S, Paper);
+		}
+		if (!Director->Prompt.IsEmpty())
+		{
+			const float Pulse = 0.55f + 0.45f * FMath::Abs(FMath::Sin(static_cast<float>(RealNow) * 3.0f));
+			TextAt(FString::Printf(TEXT("[ %s ]"), *Director->Prompt), W * 0.5f, H * 0.92f, 2.2f * S, FLinearColor(Paper.R, Paper.G, Paper.B, Pulse));
+		}
+		// The gavel: one white frame that dies fast.
+		const float SinceFlash = static_cast<float>(RealNow - Director->FlashStamp);
+		if (SinceFlash < 0.12f)
+		{
+			DrawRect(FLinearColor(1, 1, 1, 1.0f - SinceFlash / 0.12f), 0, 0, W, H);
 		}
 	}
 
@@ -145,12 +190,12 @@ void AACHUD::DrawHUD()
 			DrawRect(FLinearColor(0, 0, 0, FMath::Clamp(Dead / 0.12f, 0.0f, 1.0f)), 0, 0, W, H);
 			if (Dead > 0.35f)
 			{
-				TextAt(TEXT("CUT"), W * 0.5f, H * 0.44f, 4.0f * S, FLinearColor(0.92f, 0.9f, 0.85f, 1));
+				TextAt(TEXT("CUT"), W * 0.5f, H * 0.44f, 4.0f * S, Paper);
 			}
 		}
 		else if (GameMode->TakeAge() < 1.6f && GameMode->GetTake() > 1)
 		{
-			TextAt(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.2f, 3.0f * S, FLinearColor(0.92f, 0.9f, 0.85f, 1));
+			TextAt(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.2f, 3.0f * S, Paper);
 		}
 	}
 }

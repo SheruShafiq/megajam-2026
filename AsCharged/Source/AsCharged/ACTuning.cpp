@@ -30,3 +30,7 @@ TAutoConsoleVariable<int32> CVarACStagePoseB(TEXT("ac.StagePoseB"), -1,
 	TEXT("Pose stage: hold the first fighter on this pose key. -1: off."));
 TAutoConsoleVariable<float> CVarACStageGap(TEXT("ac.StageGap"), 150.0f,
 	TEXT("Pose stage: distance between the two bodies in cm."));
+TAutoConsoleVariable<int32> CVarACBeat(TEXT("ac.Beat"), -1,
+	TEXT("Jump the film to a beat (see EACBeat; 0 is the practice room). -1: play from the title."));
+TAutoConsoleVariable<int32> CVarACShowTiming(TEXT("ac.ShowTiming"), 1,
+	TEXT("1: show how early or late each parry was (for tuning)."));

@@ -43,6 +43,18 @@ BODIES = {
         "anim": "A_Wife_Poses",
         "folder": "/Game/Characters/Wife/Anims",
     },
+    "brother": {
+        "skeleton": "AsCharged/Poses/brother_skeleton.json",
+        "mesh": "/Game/Characters/Brother/brother_ue/SkeletalMeshes/SK_Brother.SK_Brother",
+        "anim": "A_Brother_Poses",
+        "folder": "/Game/Characters/Brother/Anims",
+    },
+    "faceless": {
+        "skeleton": "AsCharged/Poses/faceless_skeleton.json",
+        "mesh": "/Game/Characters/Faceless/faceless_ue/SkeletalMeshes/SK_Faceless.SK_Faceless",
+        "anim": "A_Faceless_Poses",
+        "folder": "/Game/Characters/Faceless/Anims",
+    },
 }
 
 FIND_DUMMY = """
@@ -143,6 +155,13 @@ def write_header(names, fps, skeleton):
     ]
     lines += [f"\t{name}," for name in names]
     lines += ["\tCount,", "};", "", f"inline constexpr float ACPoseFps = {float(fps):.1f}f;"]
+    lines += ["", "/** Pose names in key order, for things that are posed by name (level actors, tools). */",
+              "inline const TCHAR* const ACPoseNames[] = {"]
+    lines += [f'\tTEXT("{name}"),' for name in names]
+    lines += ["};", "", "inline EACPose ACPoseByName(FName Name)", "{",
+              "\tfor (int32 Index = 0; Index < static_cast<int32>(EACPose::Count); ++Index)", "\t{",
+              "\t\tif (Name == ACPoseNames[Index])", "\t\t{", "\t\t\treturn static_cast<EACPose>(Index);", "\t\t}", "\t}",
+              "\treturn static_cast<EACPose>(0);", "}"]
     lines += grip_lines(skeleton) + [""]
     text = "\n".join(lines)
     old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
@@ -160,6 +179,7 @@ def main():
     parser.add_argument("--body", default="accused", choices=sorted(BODIES))
     parser.add_argument("--only", help="comma-separated pose names to photograph (all are always baked)")
     parser.add_argument("--no-shots", action="store_true")
+    parser.add_argument("--header-only", action="store_true", help="write ACPoses.h and stop (needs no editor)")
     parser.add_argument("--out", help="folder for the sheet (default: devlog/poses)")
     parser.add_argument("--view", default="side", choices=["side", "front", "back"])
     parser.add_argument("--width", type=float, default=300.0)
@@ -182,6 +202,10 @@ def main():
             for part in spec.values():
                 if isinstance(part, dict) and "pos" in part:
                     part["pos"] = [value * scale for value in part["pos"]]
+
+    if opts.header_only:
+        write_header(names, fps, posekit.Skeleton.load(os.path.join(REPO, BODIES["accused"]["skeleton"])))
+        return
 
     solved = []
     for name in names:

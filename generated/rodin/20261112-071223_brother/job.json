@@ -1,0 +1,79 @@
+{
+  "name": "brother",
+  "place": "the brother: joins the duel with a pistol, the roof chase, the second fragment",
+  "prompt": "full body stylized adult man standing in A-pose, arms held away from the body, stocky strong build, shaved head, short dark beard, worn brown leather jacket over a grey shirt, dark jeans, heavy boots, simple clean shapes, flat hand-painted colours, low detail, hard watchful face",
+  "generate": {
+    "tier": "Gen-2.5-Medium",
+    "mesh_mode": "Quad",
+    "format": "glb"
+  },
+  "rigging": {
+    "bone_template": "human_UE",
+    "skinning": "shell",
+    "rig_format": "fbx"
+  },
+  "tool": "Hyper3D Rodin Gen-2.5 via hyper3d CLI",
+  "generation_id": "8217b75b-a695-4a4d-b940-c3df648147a8",
+  "model_url": null,
+  "model_files": [
+    {
+      "path": "model_base_basic_pbr.glb",
+      "role": "model",
+      "bytes": 6203980
+    },
+    {
+      "path": "model_base_basic_shaded.glb",
+      "role": "model",
+      "bytes": 3113104
+    }
+  ],
+  "rig_generation_id": "963e5de1-8ae1-4e5b-ad44-068796f98400",
+  "rig_url": null,
+  "rig_files": [
+    {
+      "path": "rigged_base_basic_pbr.fbx",
+      "role": "model",
+      "bytes": 6178716
+    },
+    {
+      "path": "rigged_base_basic_shaded.fbx",
+      "role": "model",
+      "bytes": 3704252
+    },
+    {
+      "path": "rigged_base.fbx",
+      "role": "model",
+      "bytes": 1356892
+    },
+    {
+      "path": "rigged_texture_diffuse.png",
+      "role": "texture",
+      "bytes": 1969860
+    },
+    {
+      "path": "rigged_texture_metallic.png",
+      "role": "texture",
+      "bytes": 636180
+    },
+    {
+      "path": "rigged_texture_normal.png",
+      "role": "texture",
+      "bytes": 1510909
+    },
+    {
+      "path": "rigged_texture_pbr.png",
+      "role": "texture",
+      "bytes": 1696128
+    },
+    {
+      "path": "rigged_texture_roughness.png",
+      "role": "texture",
+      "bytes": 698488
+    },
+    {
+      "path": "rigged_shaded.png",
+      "role": "texture",
+      "bytes": 2344206
+    }
+  ]
+}

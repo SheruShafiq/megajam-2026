@@ -11,6 +11,16 @@ class USkeletalMesh;
 class UStaticMesh;
 class UStaticMeshComponent;
 
+/** The cast. Each body has its own mesh and its own pose library, baked from the one pose set. */
+UENUM()
+enum class EACBody : uint8
+{
+	Accused,
+	Wife,
+	Brother,
+	Faceless,
+};
+
 UENUM()
 enum class EACHeld : uint8
 {
@@ -18,6 +28,7 @@ enum class EACHeld : uint8
 	Sword,
 	SheathedSword,
 	Pistol,
+	Gavel,
 };
 
 /**
@@ -38,6 +49,8 @@ public:
 	/** Step through Count keys from First, one key for every CmPerKey of ground covered. */
 	void ShowStride(EACPose First, int32 Count, float CmPerKey, float DeltaSeconds);
 	void Hold(EACHeld Right, EACHeld Left);
+	/** Change who this is. A body that is not made yet falls back to the accused's. */
+	void SetBody(EACBody NewBody);
 	EACPose GetShownPose() const { return ShownPose; }
 
 	/** Pose stage (a tool for writing poses): hold one key whatever the game asks for. */
@@ -51,6 +64,7 @@ public:
 	/** A flash on the blade just before a blow lands. */
 	void SetGlint(bool bOn);
 
+	UPROPERTY(EditAnywhere, Category = "AC|Body") EACBody Body = EACBody::Accused;
 	UPROPERTY(EditAnywhere, Category = "AC|Body") TObjectPtr<UAnimSequence> PoseLibrary;
 	UPROPERTY(VisibleAnywhere, Category = "AC|Body") TObjectPtr<UStaticMeshComponent> RightItem;
 	UPROPERTY(VisibleAnywhere, Category = "AC|Body") TObjectPtr<UStaticMeshComponent> LeftItem;
@@ -62,8 +76,6 @@ protected:
 	/** A stride cycle moved on to this key (0-based within the cycle). */
 	virtual void OnStrideKey(int32 Step, int32 Count) {}
 
-	/** Constructor only: give this kind of fighter another body and its pose library. */
-	void UseBody(USkeletalMesh* Body, UAnimSequence* Library);
 
 private:
 	UStaticMesh* MeshFor(EACHeld Held) const;
@@ -71,6 +83,7 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> SwordMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> SheathedSwordMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> PistolMesh;
+	UPROPERTY() TObjectPtr<UStaticMesh> GavelMesh;
 
 	EACPose ShownPose = EACPose::Count;
 	float StrideDistance = 0.0f;

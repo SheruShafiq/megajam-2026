@@ -21,6 +21,15 @@ enum class EACPlayerMode : uint8
 	Dead,
 };
 
+/** How much of the accused the player holds. In court and in the fragments: one button, no body. */
+UENUM()
+enum class EACAgency : uint8
+{
+	None,
+	Walk,
+	Fight,
+};
+
 /** The accused. Heavy, slow, over the shoulder. One button answers every blow. */
 UCLASS()
 class ASCHARGED_API AACPlayer : public AACFighter
@@ -45,6 +54,9 @@ public:
 
 	/** Back to the start of the scene for another take. */
 	void ResetForTake(const FTransform& Start);
+
+	void SetAgency(EACAgency NewAgency);
+	EACAgency GetAgency() const { return Agency; }
 
 	bool IsAiming() const { return bAiming; }
 	bool IsDead() const { return Mode == EACPlayerMode::Dead; }
@@ -86,6 +98,7 @@ private:
 	double Now() const;
 
 	EACPlayerMode Mode = EACPlayerMode::Free;
+	EACAgency Agency = EACAgency::Fight;
 	double ModeStamp = 0.0;
 	double ParryPressStamp = -100.0;
 	double LastHitStamp = -100.0;

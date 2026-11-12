@@ -36,9 +36,7 @@ AACEnemy::AACEnemy()
 	Move->MaxWalkSpeed = WalkSpeed;
 	Move->MaxAcceleration = 900.0f;
 
-	static ConstructorHelpers::FObjectFinder<USkeletalMesh> WifeBody(TEXT("/Game/Characters/Wife/wife_ue/SkeletalMeshes/SK_Wife.SK_Wife"));
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> WifePoses(TEXT("/Game/Characters/Wife/Anims/A_Wife_Poses.A_Wife_Poses"));
-	UseBody(WifeBody.Object, WifePoses.Object);
+	Body = EACBody::Wife;
 
 	AIControllerClass = AAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
@@ -89,6 +87,51 @@ void AACEnemy::ResetForTake()
 	bLastParried = false;
 	SetMode(EACEnemyMode::Idle);
 	ModeTime = 0.6f;
+}
+
+void AACEnemy::SetDormant(bool bDormant)
+{
+	bIsDormant = bDormant;
+	SetActorHiddenInGame(bDormant);
+	SetActorEnableCollision(!bDormant);
+	GetCharacterMovement()->StopMovementImmediately();
+	if (bDormant)
+	{
+		SetGlint(false);
+	}
+}
+
+void AACEnemy::BeginPhaseOne()
+{
+	using K = EACAttackKind;
+	auto String = [](std::initializer_list<FACAttack> Blows, float Rest, const TCHAR* Line)
+	{
+		FACAttackString Out;
+		Out.Attacks = Blows;
+		Out.RestAfter = Rest;
+		Out.Line = Line;
+		return Out;
+	};
+	// One new blow at a time, then pairs, then the long ones. What she says is the story.
+	Strings = {
+		String({ FACAttack(K::Cut, 0.95f, 0.50f) }, 1.5f, TEXT("They said you would refuse.")),
+		String({ FACAttack(K::Sweep, 0.90f, 0.50f) }, 1.4f, TEXT("")),
+		String({ FACAttack(K::Cut, 0.78f, 0.32f), FACAttack(K::Sweep, 0.50f, 0.50f) }, 1.5f, TEXT("I asked them for one more year.")),
+		String({ FACAttack(K::Thrust, 0.90f, 0.55f) }, 1.4f, TEXT("")),
+		String({ FACAttack(K::Heavy, 1.25f, 0.65f) }, 1.5f, TEXT("Draw it. Please.")),
+		String({ FACAttack(K::Sweep, 0.74f, 0.30f), FACAttack(K::Cut, 0.46f, 0.30f), FACAttack(K::Thrust, 0.62f, 0.55f) }, 1.6f, TEXT("")),
+		String({ FACAttack(K::Cut, 0.68f, 0.28f), FACAttack(K::Cut, 0.42f, 0.32f), FACAttack(K::Heavy, 1.05f, 0.65f) }, 1.6f, TEXT("Do not make me be slow.")),
+	};
+	bStringsInOrder = true;
+	bRepeatStringOnHit = true;
+	bImmuneToShots = true;
+	MaxPosture = 12.0f;
+	BrokenTime = 6.0f;
+	WakeRange = 0.0f;
+	Hold(EACHeld::Sword, EACHeld::None);
+	StartTransform = GetActorTransform();
+	ResetForTake();
+	ModeTime = 1.8f;   // a breath before the first blow
 }
 
 double AACEnemy::Now() const
@@ -154,7 +197,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	AACPlayer* Player = FindPlayer();
-	if (!Player || Mode == EACEnemyMode::Down || IsPoseLocked())
+	if (!Player || Mode == EACEnemyMode::Down || IsPoseLocked() || bIsDormant)
 	{
 		return;
 	}
@@ -363,6 +406,10 @@ void AACEnemy::Strike()
 	{
 		// A blow that lands or whiffs ends the string: the player gets room to breathe.
 		AttackIndex = Strings[StringIndex].Attacks.Num();
+		if (bRepeatStringOnHit && Result == EACAttackResult::Hit)
+		{
+			--StringIndex;   // the same string comes again
+		}
 		if (Combat)
 		{
 			// Hold the frame on the hit for a breath, then cut back.

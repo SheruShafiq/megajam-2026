@@ -20,3 +20,5 @@ extern TAutoConsoleVariable<int32> CVarACCutOnWindup;
 extern TAutoConsoleVariable<int32> CVarACStagePoseA;
 extern TAutoConsoleVariable<int32> CVarACStagePoseB;
 extern TAutoConsoleVariable<float> CVarACStageGap;
+extern TAutoConsoleVariable<int32> CVarACBeat;
+extern TAutoConsoleVariable<int32> CVarACShowTiming;

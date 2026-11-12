@@ -18,8 +18,10 @@ import uemcp  # noqa: E402
 BODIES = {
     "accused": ("generated/rodin/20261112-060735_accused/accused_ue.glb", "/Game/Characters/Accused", "SK_Accused"),
     "wife": ("generated/rodin/20261112-063507_wife/wife_ue.glb", "/Game/Characters/Wife", "SK_Wife"),
+    "brother": ("generated/rodin/20261112-071223_brother/brother_ue.glb", "/Game/Characters/Brother", "SK_Brother"),
+    "faceless": ("generated/rodin/20261112-071431_faceless/faceless_ue.glb", "/Game/Characters/Faceless", "SK_Faceless"),
 }
-PROPS = ["Sword", "SheathedSword", "Pistol"]
+PROPS = ["Sword", "SheathedSword", "Pistol", "Gavel"]
 
 SAVE = """
 import unreal
@@ -33,7 +35,7 @@ saved
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--only", default="accused,wife,props")
+    parser.add_argument("--only", default="accused,wife,brother,faceless,props")
     opts = parser.parse_args()
     wanted = opts.only.split(",")
     client = uemcp.Client(timeout=600)

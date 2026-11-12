@@ -35,6 +35,10 @@ public:
 	/** Cut back now (the defender was hit, or the fight moved on). */
 	void CancelExchange();
 
+	/** Sets are built like stage sets: a wall between a camera and its subject is lifted out (it keeps its shadow). */
+	void LiftWallsBetween(const FVector& From, const FVector& To);
+	void RestoreWalls();
+
 	/** Blades meet here: the sound, and a flash of light. */
 	void Clash(const FVector& Where, bool bHeavy);
 
@@ -50,6 +54,7 @@ private:
 	UPROPERTY() TObjectPtr<ACameraActor> CutCamera;
 	UPROPERTY() TObjectPtr<APointLight> ClashLight;
 	float ClashGlow = 0.0f;
+	TArray<TWeakObjectPtr<AActor>> LiftedWalls;
 	TWeakObjectPtr<AActor> CutDefender;
 	TWeakObjectPtr<AActor> CutAttacker;
 

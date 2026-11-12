@@ -40,6 +40,7 @@ private:
 	void OnFire(const FInputActionValue& Value);
 	void OnParry(const FInputActionValue& Value);
 	void BuildMappings();
+	bool FilmTakesButton() const;
 
 	UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
 	UPROPERTY() TObjectPtr<UInputAction> MoveAction;

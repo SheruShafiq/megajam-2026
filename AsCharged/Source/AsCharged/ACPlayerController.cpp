@@ -1,5 +1,7 @@
 #include "ACPlayerController.h"
 
+#include "ACDirector.h"
+#include "ACGameMode.h"
 #include "ACPlayer.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -165,14 +167,29 @@ void AACPlayerController::OnSprintEnd(const FInputActionValue& Value)
 
 void AACPlayerController::OnFire(const FInputActionValue& Value)
 {
+	if (FilmTakesButton())
+	{
+		return;
+	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
 		Body->InputFire();
 	}
 }
 
+bool AACPlayerController::FilmTakesButton() const
+{
+	const AACGameMode* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode<AACGameMode>() : nullptr;
+	AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr;
+	return Director && Director->OnButton();
+}
+
 void AACPlayerController::OnParry(const FInputActionValue& Value)
 {
+	if (FilmTakesButton())
+	{
+		return;
+	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
 		Body->InputParry();

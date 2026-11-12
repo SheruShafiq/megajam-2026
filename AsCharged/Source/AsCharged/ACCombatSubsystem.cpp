@@ -8,6 +8,7 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/PointLight.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -70,7 +71,7 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	const double Now = FPlatformTime::Seconds();
 	const float Base = FMath::Clamp(CVarACTimeScale.GetValueOnGameThread(), 0.01f, 4.0f);
 	// Effect clocks run at base speed, so a slowed game (for frame-by-frame captures) slows them too.
-	const float Step = FMath::Min(static_cast<float>(Now - LastRealSeconds), 0.1f) * Base;
+	const float Step = FMath::Min(static_cast<float>(Now - LastRealSeconds), 0.25f) * Base;
 	LastRealSeconds = Now;
 
 	if (ClashLight && ClashGlow > 0.0f)
@@ -106,6 +107,37 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	}
 
 	UGameplayStatics::SetGlobalTimeDilation(World, FMath::Max(Base * Effect, 0.0001f));
+}
+
+void UACCombatSubsystem::LiftWallsBetween(const FVector& From, const FVector& To)
+{
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		if (!It->ActorHasTag(TEXT("Cutaway")) || It->IsHidden())
+		{
+			continue;
+		}
+		const FBox Box = It->GetComponentsBoundingBox().ExpandBy(4.0f);
+		FVector HitPoint, HitNormal;
+		float HitTime = 0.0f;
+		if (Box.IsInside(From) || FMath::LineExtentBoxIntersection(Box, From, To, FVector::ZeroVector, HitPoint, HitNormal, HitTime))
+		{
+			It->SetActorHiddenInGame(true);
+			LiftedWalls.Add(*It);
+		}
+	}
+}
+
+void UACCombatSubsystem::RestoreWalls()
+{
+	for (const TWeakObjectPtr<AActor>& Wall : LiftedWalls)
+	{
+		if (Wall.IsValid())
+		{
+			Wall->SetActorHiddenInGame(false);
+		}
+	}
+	LiftedWalls.Reset();
 }
 
 void UACCombatSubsystem::Hitstop(float Seconds)
@@ -148,6 +180,7 @@ void UACCombatSubsystem::CancelExchange()
 	}
 	bInCut = false;
 	TailLeft = -1.0f;
+	RestoreWalls();
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
 	{
 		SetView(PC->GetPawn());
@@ -206,6 +239,13 @@ void UACCombatSubsystem::PlaceCutCamera()
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(ACCutCamera), false);
 	Query.AddIgnoredActor(Defender);
 	Query.AddIgnoredActor(Attacker);
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		if (It->ActorHasTag(TEXT("Cutaway")))
+		{
+			Query.AddIgnoredActor(*It);   // stage walls never stop this camera: they are lifted out instead
+		}
+	}
 	const FCollisionShape Probe = FCollisionShape::MakeSphere(28.0f);
 	// A side is good when the lens sees both fighters and the space between them: three swept lines.
 	// The nearest thing in the way decides how far in the camera has to come.
@@ -245,6 +285,10 @@ void UACCombatSubsystem::PlaceCutCamera()
 
 	const FRotator Facing = (LookAt - Best).Rotation();
 	CutCamera->SetActorLocationAndRotation(Best, Facing);
+	RestoreWalls();
+	LiftWallsBetween(Best, A);
+	LiftWallsBetween(Best, B);
+	LiftWallsBetween(Best, LookAt);
 	// Pulled in by a wall: widen the lens so both figures still fit.
 	const float Lens = BestClear < Distance - 1.0f ? FMath::Clamp(38.0f * Distance / FMath::Max(BestClear - 45.0f, 150.0f), 38.0f, 85.0f) : 38.0f;
 	CutCamera->GetCameraComponent()->SetFieldOfView(Lens);

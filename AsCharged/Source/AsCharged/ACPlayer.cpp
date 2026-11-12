@@ -193,20 +193,42 @@ void AACPlayer::OnStrideKey(int32 Step, int32 Count)
 	}
 }
 
+void AACPlayer::SetAgency(EACAgency NewAgency)
+{
+	Agency = NewAgency;
+	if (Agency != EACAgency::Fight)
+	{
+		bAiming = false;
+	}
+	if (Agency == EACAgency::None)
+	{
+		bSprinting = false;
+		MoveInput = FVector2D::ZeroVector;
+		GetCharacterMovement()->StopMovementImmediately();
+	}
+}
+
 void AACPlayer::InputMove(const FVector2D& Value)
 {
-	MoveInput = Value;
+	if (Agency != EACAgency::None)
+	{
+		MoveInput = Value;
+	}
 }
 
 void AACPlayer::InputLook(const FVector2D& Degrees)
 {
+	if (Agency == EACAgency::None)
+	{
+		return;
+	}
 	AddControllerYawInput(Degrees.X);
 	AddControllerPitchInput(Degrees.Y);
 }
 
 void AACPlayer::InputAim(bool bDown)
 {
-	bAiming = bDown && Mode != EACPlayerMode::Dead;
+	bAiming = bDown && Mode != EACPlayerMode::Dead && Agency == EACAgency::Fight;
 }
 
 void AACPlayer::InputSprint(bool bDown)
@@ -216,6 +238,10 @@ void AACPlayer::InputSprint(bool bDown)
 
 void AACPlayer::InputParry()
 {
+	if (Agency != EACAgency::Fight)
+	{
+		return;
+	}
 	if (Mode == EACPlayerMode::Dead || Mode == EACPlayerMode::Stagger)
 	{
 		// A press just after being hit: tell the player how late it was.
@@ -246,6 +272,10 @@ void AACPlayer::InputParry()
 
 void AACPlayer::InputFire()
 {
+	if (Agency != EACAgency::Fight)
+	{
+		return;
+	}
 	if (Mode == EACPlayerMode::Dead || Mode == EACPlayerMode::Stagger)
 	{
 		return;

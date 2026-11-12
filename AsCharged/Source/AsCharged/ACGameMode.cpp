@@ -1,6 +1,7 @@
 #include "ACGameMode.h"
 
 #include "ACCombatSubsystem.h"
+#include "ACDirector.h"
 #include "ACEnemy.h"
 #include "ACHUD.h"
 #include "ACPlayer.h"
@@ -34,6 +35,7 @@ void AACGameMode::StartPlay()
 		Dummy->Destroy();
 	}
 	Super::StartPlay();
+	Director = GetWorld()->SpawnActor<AACDirector>();
 }
 
 float AACGameMode::TakeAge() const
@@ -138,5 +140,9 @@ void AACGameMode::Retake()
 	if (AACPlayer* Player = Cast<AACPlayer>(UGameplayStatics::GetPlayerPawn(this, 0)))
 	{
 		Player->ResetForTake(Checkpoint);
+	}
+	if (Director && Director->GetBeat() != EACBeat::Rehearsal)
+	{
+		Director->RestartBeat();   // the scene is set again from its marks
 	}
 }

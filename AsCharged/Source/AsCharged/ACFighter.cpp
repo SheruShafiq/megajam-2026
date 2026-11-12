@@ -12,7 +12,7 @@
 
 AACFighter::AACFighter()
 {
-	static ConstructorHelpers::FObjectFinder<USkeletalMesh> Body(TEXT("/Game/Characters/Accused/accused_ue/SkeletalMeshes/SK_Accused.SK_Accused"));
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> DefaultBody(TEXT("/Game/Characters/Accused/accused_ue/SkeletalMeshes/SK_Accused.SK_Accused"));
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> Library(TEXT("/Game/Characters/Accused/Anims/A_Accused_Poses.A_Accused_Poses"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sword(TEXT("/Game/Props/Sword/StaticMeshes/SM_Sword.SM_Sword"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sheathed(TEXT("/Game/Props/SheathedSword/StaticMeshes/SM_SheathedSword.SM_SheathedSword"));
@@ -20,12 +20,13 @@ AACFighter::AACFighter()
 	SwordMesh = Sword.Object;
 	SheathedSwordMesh = Sheathed.Object;
 	PistolMesh = Pistol.Object;
+	GavelMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Gavel/StaticMeshes/SM_Gavel.SM_Gavel"), nullptr, LOAD_NoWarn);
 	PoseLibrary = Library.Object;
 
 	GetCapsuleComponent()->InitCapsuleSize(34.0f, BodyHalfHeight);
 
 	USkeletalMeshComponent* BodyMesh = GetMesh();
-	BodyMesh->SetSkeletalMeshAsset(Body.Object);
+	BodyMesh->SetSkeletalMeshAsset(DefaultBody.Object);
 	BodyMesh->SetRelativeLocation(FVector(0, 0, -BodyHalfHeight));
 	BodyMesh->SetRelativeRotation(FRotator(0, -90, 0));   // the body is modelled facing +Y
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -54,27 +55,55 @@ AACFighter::AACFighter()
 	Glint->SetCastShadows(false);
 }
 
-void AACFighter::UseBody(USkeletalMesh* Body, UAnimSequence* Library)
+void AACFighter::SetBody(EACBody NewBody)
 {
-	if (Body && Library)
+	static const TCHAR* Meshes[] = {
+		TEXT("/Game/Characters/Accused/accused_ue/SkeletalMeshes/SK_Accused.SK_Accused"),
+		TEXT("/Game/Characters/Wife/wife_ue/SkeletalMeshes/SK_Wife.SK_Wife"),
+		TEXT("/Game/Characters/Brother/brother_ue/SkeletalMeshes/SK_Brother.SK_Brother"),
+		TEXT("/Game/Characters/Faceless/faceless_ue/SkeletalMeshes/SK_Faceless.SK_Faceless"),
+	};
+	static const TCHAR* Libraries[] = {
+		TEXT("/Game/Characters/Accused/Anims/A_Accused_Poses.A_Accused_Poses"),
+		TEXT("/Game/Characters/Wife/Anims/A_Wife_Poses.A_Wife_Poses"),
+		TEXT("/Game/Characters/Brother/Anims/A_Brother_Poses.A_Brother_Poses"),
+		TEXT("/Game/Characters/Faceless/Anims/A_Faceless_Poses.A_Faceless_Poses"),
+	};
+	int32 Index = static_cast<int32>(NewBody);
+	USkeletalMesh* NewMesh = LoadObject<USkeletalMesh>(nullptr, Meshes[Index], nullptr, LOAD_NoWarn);
+	UAnimSequence* Library = LoadObject<UAnimSequence>(nullptr, Libraries[Index], nullptr, LOAD_NoWarn);
+	if (!NewMesh || !Library)
 	{
-		GetMesh()->SetSkeletalMeshAsset(Body);
-		PoseLibrary = Library;
+		Index = 0;   // not cast yet: the accused stands in
+		NewMesh = LoadObject<USkeletalMesh>(nullptr, Meshes[0]);
+		Library = LoadObject<UAnimSequence>(nullptr, Libraries[0]);
+	}
+	if (!NewMesh || !Library)
+	{
+		return;
+	}
+	Body = NewBody;
+	PoseLibrary = Library;
+	USkeletalMeshComponent* BodyMesh = GetMesh();
+	BodyMesh->SetSkeletalMeshAsset(NewMesh);
+	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	BodyMesh->SetAnimation(PoseLibrary);
+	BodyMesh->SetPlayRate(0.0f);
+	BodyMesh->Stop();
+	const EACPose Shown = ShownPose;
+	ShownPose = EACPose::Count;
+	if (Shown != EACPose::Count)
+	{
+		BodyMesh->SetPosition(static_cast<float>(Shown) / ACPoseFps, false);
+		ShownPose = Shown;
 	}
 }
 
 void AACFighter::BeginPlay()
 {
 	Super::BeginPlay();
-	USkeletalMeshComponent* BodyMesh = GetMesh();
-	if (PoseLibrary)
-	{
-		BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-		BodyMesh->SetAnimation(PoseLibrary);
-		BodyMesh->SetPlayRate(0.0f);
-		BodyMesh->Stop();
-	}
 	ShownPose = EACPose::Count;
+	SetBody(Body);
 }
 
 void AACFighter::ShowPose(EACPose Pose)
@@ -118,6 +147,7 @@ UStaticMesh* AACFighter::MeshFor(EACHeld Held) const
 	case EACHeld::Sword: return SwordMesh;
 	case EACHeld::SheathedSword: return SheathedSwordMesh;
 	case EACHeld::Pistol: return PistolMesh;
+	case EACHeld::Gavel: return GavelMesh;
 	default: return nullptr;
 	}
 }

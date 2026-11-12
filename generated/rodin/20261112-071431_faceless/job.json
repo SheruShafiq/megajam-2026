@@ -1,0 +1,79 @@
+{
+  "name": "faceless",
+  "place": "the faceless figures: the court gallery, and every enemy of the last charge",
+  "prompt": "full body stylized adult figure standing in A-pose, arms held away from the body, average build, plain dark grey business suit, white shirt, narrow black tie, black shoes, the head is a completely smooth blank oval like a tailor's mannequin with no face at all, no eyes, no nose, no mouth, no hair, simple clean shapes, flat hand-painted colours, low detail",
+  "generate": {
+    "tier": "Gen-2.5-Medium",
+    "mesh_mode": "Quad",
+    "format": "glb"
+  },
+  "rigging": {
+    "bone_template": "human_UE",
+    "skinning": "shell",
+    "rig_format": "fbx"
+  },
+  "tool": "Hyper3D Rodin Gen-2.5 via hyper3d CLI",
+  "generation_id": "a73be218-db4d-4417-ae8b-70cc9050a20a",
+  "model_url": null,
+  "model_files": [
+    {
+      "path": "model_base_basic_pbr.glb",
+      "role": "model",
+      "bytes": 6640868
+    },
+    {
+      "path": "model_base_basic_shaded.glb",
+      "role": "model",
+      "bytes": 3000948
+    }
+  ],
+  "rig_generation_id": "f33453bb-099c-475c-9e2e-139940996301",
+  "rig_url": null,
+  "rig_files": [
+    {
+      "path": "rigged_base_basic_pbr.fbx",
+      "role": "model",
+      "bytes": 6634908
+    },
+    {
+      "path": "rigged_base_basic_shaded.fbx",
+      "role": "model",
+      "bytes": 3581452
+    },
+    {
+      "path": "rigged_base.fbx",
+      "role": "model",
+      "bytes": 1367436
+    },
+    {
+      "path": "rigged_texture_diffuse.png",
+      "role": "texture",
+      "bytes": 1899735
+    },
+    {
+      "path": "rigged_texture_metallic.png",
+      "role": "texture",
+      "bytes": 497427
+    },
+    {
+      "path": "rigged_texture_normal.png",
+      "role": "texture",
+      "bytes": 2125892
+    },
+    {
+      "path": "rigged_texture_pbr.png",
+      "role": "texture",
+      "bytes": 1595011
+    },
+    {
+      "path": "rigged_texture_roughness.png",
+      "role": "texture",
+      "bytes": 738025
+    },
+    {
+      "path": "rigged_shaded.png",
+      "role": "texture",
+      "bytes": 2210870
+    }
+  ]
+}

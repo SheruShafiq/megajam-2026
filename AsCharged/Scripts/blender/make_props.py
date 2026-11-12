@@ -96,7 +96,14 @@ build("Pistol", [
     (GUN, 0.004, 0.030, 0.010, 0.056, 0.064),
 ])
 
-for name in ("Sword", "SheathedSword", "Pistol"):
+# Gavel: the handle runs out of the thumb side of the fist (+X), the head sits at its end.
+build("Gavel", [
+    (WRAP, -0.060, 0.200, 0.022, -0.011, 0.011),
+    (BLACK, 0.200, 0.262, 0.056, -0.066, 0.066),
+    (BRASS, 0.196, 0.266, 0.060, -0.010, 0.010),
+])
+
+for name in ("Sword", "SheathedSword", "Pistol", "Gavel"):
     bpy.ops.object.select_all(action="DESELECT")
     obj = bpy.data.objects[name]
     obj.select_set(True)

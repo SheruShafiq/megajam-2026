@@ -38,7 +38,7 @@ def main():
 
     pose_set = os.path.join(REPO, "AsCharged", "Poses", "fighter.json")
     if opts.bake:
-        for body in ("accused", "wife"):
+        for body in ("accused", "wife", "brother", "faceless"):
             result = subprocess.run([sys.executable, os.path.join(HERE, "bake_poses.py"), "--set", pose_set, "--body", body, "--no-shots"],
                                     capture_output=True, text=True)
             for line in (result.stdout + result.stderr).splitlines():

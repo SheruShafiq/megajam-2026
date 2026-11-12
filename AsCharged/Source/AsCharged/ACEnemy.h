@@ -35,6 +35,11 @@ public:
 
 	void TakeShot(float Damage, const FVector& Where, const FVector& Direction);
 	void ResetForTake();
+	/** Off the stage: unseen, untouchable, asleep. */
+	void SetDormant(bool bDormant);
+	bool IsDormant() const { return bIsDormant; }
+	/** The first phase of the duel: she teaches the four blows, he will not answer. Starts where she stands. */
+	void BeginPhaseOne();
 
 	bool IsDown() const { return Mode == EACEnemyMode::Down; }
 	bool IsBroken() const { return Mode == EACEnemyMode::Broken; }
@@ -86,6 +91,9 @@ private:
 	bool bTellShown = false;
 	bool bLastParried = false;
 	bool bSwingHeard = false;
+	bool bIsDormant = false;
+	/** A blow that lands sends her back to the start of the same string: the lesson repeats. */
+	bool bRepeatStringOnHit = false;
 	EACPose BrokenClash = EACPose::E_Clash;
 	FTransform StartTransform;
 	FString CurrentLine;
