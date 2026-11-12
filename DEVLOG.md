@@ -232,16 +232,18 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 02:55 ET / 08:55 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 03:15 ET / 09:15 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
-> twice now (latest: 202 s, 39 pictures, no crash; fourth package of the day, 397 MB zipped).
+> three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
 > one-button fragments, the director's cut (home, her duel in three phases, the brother's bullets,
 > the draw, both falls, the roof, the fire), the fourth count as a montage where every press is a
 > kill and a cut, and the plea, "As charged."
-> New since 02:30: the roof is now a pistol duel (aim, fire, stop his bullets); in the bedroom the
-> brother will not fire through his sister, so where you stand matters; and the wide frame can no
-> longer get stuck behind furniture.
+> New since 02:30: the roof is a pistol duel (aim, fire, stop his bullets); in the bedroom the
+> brother will not fire through his sister, so where you stand matters; the wide frame can no
+> longer get stuck behind furniture; the shoulder camera no longer ends up in the back of his head
+> when he is pushed to a wall; and the on-screen lettering is designed now (no font was downloaded:
+> it is the engine's own, in four cuts). Question 4 below still stands if you want a different face.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -478,3 +480,33 @@ the jam, at the end.
   Nov 10 and no hotfix for Windows; its known issues are the ones already in `CLAUDE.md`
   (stale content from incremental packaging is why we never use `-NoCleanStage`). No answer yet on
   DLSS with 5.9. The first daily livestream is today at 2 PM ET.
+- **03:00-03:15 ET. Lettering, without a download** (commit `d1b4fa4`). The title was small plain
+  type on black, and it is the first thing a judge sees. A font download needs the human's yes,
+  so the question was what the engine's own font can do. It ships in four cuts (Light, Regular,
+  Italic, Bold). The rule set, now in `ACHUD.cpp`:
+  - Light, wide open, capitals: what the film calls itself (the title, THE DIRECTOR'S CUT, HELD).
+  - Bold, small, wide open, capitals, red: labels (the count, who is speaking, the key to press).
+  - Italic: anything a person says. Regular: what the court writes down, and instructions.
+  - A short red rule separates two thoughts on a card.
+  Problem: the canvas's text item ignored letter spacing (it sets letters one by one), so the first
+  try came out untracked and off centre. Fix: shape the line with the engine's text shaper first,
+  then give the canvas the finished row of glyphs.
+
+  ![The cards and lines in the new lettering](devlog/img/2026-11-12-lettering.png)
+  ![The same in the packaged Shipping build](devlog/img/2026-11-12-lettering-packaged.png)
+- **03:05 ET. Two faults found by playing badly on purpose.** Every test so far had the game
+  parrying for itself. Run with no input at all (what a first-time player's first ten seconds look
+  like) it showed:
+  - **The camera in the back of his head.** Each blow knocks the accused back; after two he is at
+    the wall, and the shoulder camera folded up against it until his head filled the frame. The
+    walls were meant to let that camera through (and be lifted out of its way), but the setting was
+    made on the level by script and did not survive the level being saved: static meshes take their
+    collision back from the mesh asset on load. Now it is set in code when play starts. The camera
+    steps outside the room and the wall, its window and its door are lifted.
+
+    ![Before and after, the same moment](devlog/img/2026-11-12-camera-at-the-wall.png)
+  - **A test switch that stayed on.** After a self-play run in the editor, the next press of Play
+    would have had the game still playing itself. Every play session now starts with it off.
+  Lesson kept: test the failure path, not only the success path.
+- **03:12 ET. Fifth package, third packaged self-play:** 92 s to package, end card reached in
+  202 s, 39 pictures, no crash. The lettering renders the same in Shipping.
