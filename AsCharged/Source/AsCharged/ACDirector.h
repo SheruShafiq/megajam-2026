@@ -131,6 +131,10 @@ private:
 	TSet<TWeakObjectPtr<AACEnemy>> HandSaw;
 	/** One line in the log per beat: seconds, blows met, blows taken, the take number. */
 	void HandReport();
+	/** Self-play keeps the frame times of every beat: how many frames, their sum, the worst, how many ran long. */
+	struct FBeatFrames { int32 Count = 0; double Sum = 0.0; double Worst = 0.0; int32 Over16 = 0; int32 Over33 = 0; };
+	FBeatFrames Frames[32];
+	void WriteFrameReport() const;
 	int32 StatParried = 0;
 	int32 StatStruck = 0;
 	double StatStamp = 0.0;

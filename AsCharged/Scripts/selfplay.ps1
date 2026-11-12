@@ -30,6 +30,12 @@ $name = [IO.Path]::GetFileNameWithoutExtension($exe.Name)
 $shots = Join-Path $env:LOCALAPPDATA "$name\Saved\Screenshots"
 if (Test-Path $shots) { Remove-Item $shots -Recurse -Force }
 $crashes = Join-Path $env:LOCALAPPDATA "$name\Saved\Crashes"
+# A judge's machine has never run the game: remove the settings a previous run saved, so this is a first launch
+# (the game then measures the machine and picks its picture quality, as it will for them).
+$config = Join-Path $env:LOCALAPPDATA "$name\Saved\Config"
+if (Test-Path $config) { Remove-Item $config -Recurse -Force }
+$frames = Join-Path $env:LOCALAPPDATA "$name\Saved\selfplay_frames.txt"
+if (Test-Path $frames) { Remove-Item $frames -Force }
 $crashesBefore = if (Test-Path $crashes) { (Get-ChildItem $crashes).Count } else { 0 }
 
 $w, $h = $Resolution.Split('x')
@@ -62,6 +68,11 @@ foreach ($file in $files) { Copy-Item $file.FullName (Join-Path $out $file.Name)
 $last = if ($files.Count) { $files[-1].Name } else { '(none)' }
 Write-Host "game seen: $seen; ran $seconds s; timed out: $timedOut; new crash reports: $($crashesAfter - $crashesBefore); pictures: $($files.Count); last: $last"
 Write-Host "pictures in $out"
+if (Test-Path $frames) {
+    Copy-Item $frames (Join-Path $out 'selfplay_frames.txt')
+    Write-Host '--- frame times (ms), beat by beat ---'
+    Get-Content $frames | Write-Host
+}
 if ($seen -and -not $timedOut -and ($crashesAfter -eq $crashesBefore) -and ($last -match 'beat23')) { Write-Host 'SELFPLAY OK: reached the end card'; exit 0 }
 Write-Host 'SELFPLAY FAILED'
 exit 1

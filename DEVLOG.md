@@ -232,7 +232,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 03:50 ET / 09:50 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 04:15 ET / 10:15 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -246,6 +246,8 @@ the jam, at the end.
 > it is the engine's own, in four cuts). Question 4 below still stands if you want a different face.
 > Also new (03:50 ET): a simulated player with human reaction times now plays the duels for me, and
 > the first duel's opening blows are eased because of what it showed. Numbers in the log below.
+> Also new (04:15 ET): on its first launch on a machine the game now measures it and picks its own
+> picture quality (judges' machines are not a 4090); you can still press 1 2 3 while the game is held.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -552,3 +554,25 @@ the jam, at the end.
   through; that was the first time the roof's retake ran, and it works. The help a player can earn
   by falling now goes to six steps instead of four.
   The human's hands still decide whether any of this is fun.
+- **03:55-04:15 ET. The picture fits the machine** (this commit). Every test so far ran on an RTX
+  4090 at the fullest quality, and nothing chose a quality for anyone else. Now, on its first
+  launch on a machine, the game runs the engine's hardware benchmark once (about a second, under
+  the title card), sets each quality group from the result, turns vertical sync on (a film with
+  hard cuts should not tear) and saves the choice. The held card shows the level and 1 2 3 still
+  change it. `-ACQuality=N` forces a level for a test run without saving.
+  The self-play script now starts from a true first launch (it removes the settings an earlier run
+  saved) and the game writes its frame times beat by beat when it quits.
+  - First launch here: the benchmark chose the fullest level; mean frame 5.0 ms over 36,000 frames
+    at about 1730 x 1120. The 200 ms spikes in the first record were the test's own screenshots;
+    those frames are now left out.
+  - The two lightest levels were run too and the look holds (the court loses its haze, the rest
+    is close). Their frame times are not quoted: a second editor was open by accident during
+    those runs (see next entry), so the numbers are not clean. To be run again on a quiet machine.
+
+  ![Lightest level above, the next one below](devlog/img/2026-11-12-quality-levels.png)
+- **10:05 local. Two editors.** The human came back, found a crash dialog and pressed its restart
+  button, which opened a second editor on the project next to the one Claude was driving. Two
+  editors on one project is the situation `CLAUDE.md` warns about (one of them silently loses the
+  tool connection, and both can save the level). The second one had changed nothing; it was closed
+  and the first carried on. Which exit produced the crash dialog is not known yet: the only crash
+  folder on disk is from 06:56, hours earlier.

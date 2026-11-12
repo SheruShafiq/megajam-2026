@@ -12,6 +12,7 @@
 #include "Engine/Font.h"
 #include "EngineUtils.h"
 #include "Fonts/FontCache.h"
+#include "GameFramework/GameUserSettings.h"
 #include "Fonts/SlateFontInfo.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/SlateRenderer.h"
@@ -263,7 +264,10 @@ void AACHUD::DrawHUD()
 			Type(TEXT("HELD"), W * 0.5f, H * 0.345f, 104.0f, Paper, TEXT("Light"), 460);
 			Rule(W * 0.5f, H * 0.485f, 64.0f * S, Red);
 			Type(TEXT("ESC   go on            Q   leave"), W * 0.5f, H * 0.52f, 28.0f, Paper, TEXT("Regular"), 40);
-			Type(TEXT("1   2   3     picture quality, lighter to fuller"), W * 0.5f, H * 0.58f, 21.0f, Faded(Paper, 0.7f), TEXT("Regular"), 40);
+			const UGameUserSettings* Settings = UGameUserSettings::GetGameUserSettings();
+			const int32 Level = Settings ? Settings->GetOverallScalabilityLevel() : -1;
+			const FString Now = Level >= 1 && Level <= 3 ? FString::Printf(TEXT("     now %d"), Level) : (Level == 0 ? FString(TEXT("     now lightest")) : FString(TEXT("     now fitted to this machine")));
+			Type(TEXT("1   2   3     picture quality, lighter to fuller") + Now, W * 0.5f, H * 0.58f, 21.0f, Faded(Paper, 0.7f), TEXT("Regular"), 40);
 		}
 	}
 

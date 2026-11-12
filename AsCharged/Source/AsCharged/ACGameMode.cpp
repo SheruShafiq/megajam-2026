@@ -9,7 +9,10 @@
 #include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "EngineUtils.h"
+#include "GameFramework/GameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 namespace
 {
@@ -25,8 +28,37 @@ AACGameMode::AACGameMode()
 	TakeStamp = FPlatformTime::Seconds();
 }
 
+/**
+ * The judges' machines are not this one. On the first launch the game measures the machine once
+ * (about a second, under the title card) and picks the picture quality for it; the choice is saved.
+ * The player can still change it while the game is held (1 2 3). -ACQuality=N forces a level for a test run.
+ */
+static void FitPictureToMachine()
+{
+	UGameUserSettings* Settings = UGameUserSettings::GetGameUserSettings();
+	if (!Settings || GIsEditor)
+	{
+		return;
+	}
+	int32 Forced = -1;
+	if (FParse::Value(FCommandLine::Get(), TEXT("ACQuality="), Forced))
+	{
+		Settings->SetOverallScalabilityLevel(FMath::Clamp(Forced, 0, 3));
+		Settings->ApplyNonResolutionSettings();   // not saved: a test run leaves no trace
+		return;
+	}
+	if (Settings->GetLastGPUBenchmarkResult() < 0.0f)
+	{
+		Settings->RunHardwareBenchmark(10, 1.0f, 1.0f);
+		Settings->ApplyHardwareBenchmarkResults();   // sets each quality group from the measurement, and saves
+		Settings->SetVSyncEnabled(true);             // a film with hard cuts should not tear
+		Settings->ApplySettings(false);
+	}
+}
+
 void AACGameMode::StartPlay()
 {
+	FitPictureToMachine();
 	// Tuning switches do not carry over from the last session: every play starts as the game.
 	CVarACStagePoseA->Set(-1, ECVF_SetByConsole);   // console priority, or a value typed last session would win
 	CVarACStagePoseB->Set(-1, ECVF_SetByConsole);   // console priority, or a value typed last session would win
@@ -35,6 +67,7 @@ void AACGameMode::StartPlay()
 	CVarACTimeScale->Set(1.0f, ECVF_SetByConsole);   // console priority, or a value typed last session would win
 	CVarACBeat->Set(-1, ECVF_SetByConsole);   // console priority, or a value typed last session would win
 	CVarACAutoPlay->Set(0, ECVF_SetByConsole);   // a test run must never leave the next play session playing itself
+	CVarACAutoHuman->Set(0, ECVF_SetByConsole);
 
 	// Pose dummies are for the editor's pose photographs; they have no place in the game.
 	TArray<AActor*> Dummies;

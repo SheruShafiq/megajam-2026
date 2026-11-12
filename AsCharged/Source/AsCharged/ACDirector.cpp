@@ -16,6 +16,13 @@
 #include "Misc/Parse.h"
 #include "UnrealClient.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "GameFramework/GameUserSettings.h"
+#include "Misc/App.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "GenericPlatform/GenericPlatformMisc.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/Engine.h"
 
 AACDirector::AACDirector()
 {
@@ -433,6 +440,37 @@ void AACDirector::Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName)
 	}
 }
 
+void AACDirector::WriteFrameReport() const
+{
+	FString Text;
+	const UGameUserSettings* Settings = UGameUserSettings::GetGameUserSettings();
+	FVector2D Size(0, 0);
+	if (GEngine && GEngine->GameViewport)
+	{
+		GEngine->GameViewport->GetViewportSize(Size);
+	}
+	Text += FString::Printf(TEXT("gpu: %s\n"), *FPlatformMisc::GetPrimaryGPUBrand());
+	Text += FString::Printf(TEXT("picture: %d x %d, quality %d (-1 means mixed), measured cpu %.0f gpu %.0f\n"),
+		static_cast<int32>(Size.X), static_cast<int32>(Size.Y),
+		Settings ? Settings->GetOverallScalabilityLevel() : -9,
+		Settings ? Settings->GetLastCPUBenchmarkResult() : -1.0f, Settings ? Settings->GetLastGPUBenchmarkResult() : -1.0f);
+	Text += TEXT("beat  frames  mean_ms  worst_ms  over_16ms  over_33ms\n");
+	int32 Count = 0;
+	double Sum = 0.0;
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Frames); ++Index)
+	{
+		const FBeatFrames& Row = Frames[Index];
+		if (Row.Count > 0)
+		{
+			Text += FString::Printf(TEXT("%4d  %6d  %7.2f  %8.1f  %9d  %9d\n"), Index, Row.Count, 1000.0 * Row.Sum / Row.Count, 1000.0 * Row.Worst, Row.Over16, Row.Over33);
+			Count += Row.Count;
+			Sum += Row.Sum;
+		}
+	}
+	Text += FString::Printf(TEXT(" all  %6d  %7.2f\n"), Count, Count > 0 ? 1000.0 * Sum / Count : 0.0);
+	FFileHelper::SaveStringToFile(Text, *(FPaths::ProjectSavedDir() / TEXT("selfplay_frames.txt")));
+}
+
 void AACDirector::HandReport()
 {
 	if (!(bAutoPlay || CVarACAutoPlay.GetValueOnGameThread() != 0) || Beat == EACBeat::Count)
@@ -552,6 +590,24 @@ void AACDirector::AutoPlayTick(float Step)
 		}
 	}
 
+	// Frame times, beat by beat. The first half second of a beat is left out: a cut loads things once.
+	const int32 BeatIndex = static_cast<int32>(Beat);
+	static int32 FramesToSkip = 0;   // a screenshot costs a fifth of a second: those frames are the test's, not the game's
+	if (FramesToSkip > 0)
+	{
+		--FramesToSkip;
+	}
+	else if (BeatIndex >= 0 && BeatIndex < UE_ARRAY_COUNT(Frames) && BeatClock > 0.5f)
+	{
+		const double Frame = FApp::GetDeltaTime();
+		FBeatFrames& Row = Frames[BeatIndex];
+		++Row.Count;
+		Row.Sum += Frame;
+		Row.Worst = FMath::Max(Row.Worst, Frame);
+		Row.Over16 += Frame > 0.0167 ? 1 : 0;
+		Row.Over33 += Frame > 0.0334 ? 1 : 0;
+	}
+
 	// A picture of every beat, and a few more in the long ones.
 	if (bAutoShots)
 	{
@@ -561,10 +617,12 @@ void AACDirector::AutoPlayTick(float Step)
 			++ShotsThisBeat;
 			const FString Name = FString::Printf(TEXT("auto_%03d_beat%02d"), ShotsTaken++, static_cast<int32>(Beat));
 			FScreenshotRequest::RequestScreenshot(Name, true, false);
+			FramesToSkip = 4;
 		}
 	}
 	if (bAutoQuit && Beat == EACBeat::End && BeatClock > 4.0f)
 	{
+		WriteFrameReport();
 		UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
 	}
 }
