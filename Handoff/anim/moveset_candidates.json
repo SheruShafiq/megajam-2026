@@ -1,0 +1,33 @@
+{
+  "about": "Shopping list from the Meshy animation library for a real sword move-set (IDs only; nothing bought). Read from the free catalog on 2026-11-12 18:00. The catalog gives names and categories only: length and looping are known for clips already bought (measured after retargeting), otherwise 'unknown' and 'likely' from the name. Choosing between alternates needs one look at each: the catalog's preview animations (small GIFs on cdn.meshy.ai) would settle it without spending, but downloading them needs the human's yes. Cost when bought: 3 credits per action per body rig, up to 10 actions per request; the wife's, the faceless's and the accused's Meshy rigs already exist (task ids in Handoff/anim/NOTES.md). Licence: as for the blows, a clip is applied to each body's own Meshy rig (Meshy ToS 2.3, 3.1), so a sourced asset, logged as such. No true sideways strafe exists in the library: left and right steps are best made by mirroring one clip in the engine.",
+  "accused": {
+    "combat_idle_loop": {"pick": 89, "name": "Combat Idel (sic)", "length": "unknown", "loops": "likely", "alternates": [[575, "Combat Idle Turn Left", "a turn, not a loop"]]},
+    "walk_with_guard": {"pick": 21, "name": "Walk Fight Forward", "length": "unknown", "loops": "likely", "alternates": [[20, "Walk Fight Back", "the backward pair"], [546, "Walk Backward with Sword", "backward, sword held"]]},
+    "light_cuts_that_chain": {"pick": [219, 97, 240], "names": ["Right-hand Sword Slash", "Left Slash", "Thrust Slash"],
+                              "lengths_s": [1.50, 3.17, 3.00], "loops": "no",
+                              "note": "Bought and measured: 219 lands at 0.52 s, 97 at 0.73 s (a second swing at 1.35 s), 240 at 0.72 s. They were made separately, so chaining means blending each into the next at its land + about 0.2 s. Alternates are single clips that already chain:",
+                              "alternates": [[105, "Triple Combo Attack", "three blows in one clip, length unknown"], [92, "Double Combo Attack", "two blows"], [241, "Weapon Combo 2", "length unknown"], [202, "Weapon Combo 1", "length unknown"]]},
+    "heavy": {"pick": 102, "name": "Sword Judgment", "length_s": 4.33, "t_raised_s": 0.83, "t_land_s": 0.98, "loops": "no", "note": "bought and seen: the best read of all from the player's camera", "alternates": [[221, "Charged Upward Slash", "upward, length unknown"], [242, "Charged Slash", "seen: low, blade hidden; not recommended"]]},
+    "block_idle_loop": {"pick": 147, "name": "Sword Parry", "length": "unknown", "loops": "unknown: may be a single parry, not a held block", "alternates": [[138, "Block1", "Block1 to Block10 (138-146) are unnamed blocks; one look needed to tell sword from fist"], [139, "Block2", ""], [140, "Block3", ""]]},
+    "block_hit": {"pick": 148, "name": "Sword Parry Backward", "length_s": 1.33, "loops": "no", "note": "bought and seen: a parry that gives ground, blade visible", "alternates": [[151, "Sword Parry Backward 1", ""], [152, "Sword Parry Backward 2", ""], [153, "Sword Parry Backward 3", ""]]},
+    "parry_or_deflect": {"pick": 147, "name": "Sword Parry", "length": "unknown", "loops": "no", "alternates": [[149, "Two-handed Parry", "fits his sheathed sword held in both hands in duels one and two"], [154, "Sword Parry Backward 4", ""], [155, "Sword Parry Backward 5", ""]]},
+    "dodge_left": {"pick": 156, "name": "Stand Dodge", "length": "unknown", "direction": "unknown: one look needed", "alternates": [[157, "Stand Dodge 1", ""], [162, "Stand Dodge 2", ""], [164, "Stand Dodge 3", ""]]},
+    "dodge_right": {"pick": "mirror of dodge_left", "note": "or whichever of 156/157/162/164 goes the other way"},
+    "step_back": {"pick": 543, "name": "Step Back", "length": "unknown", "alternates": [[20, "Walk Fight Back", "a guarded backward walk"]]},
+    "hit_front_light": {"pick": 178, "name": "Hit Reaction", "length": "unknown", "alternates": [[174, "Face Punch Reaction", ""], [179, "Hit Reaction 1", ""], [171, "Hit Reaction to Waist", ""]]},
+    "hit_front_heavy": {"pick": 175, "name": "Face Punch Reaction 1", "length": "unknown", "alternates": [[7, "BeHit FlyUp", "knocked off the feet: too big for most hits"], [176, "Face Punch Reaction 2", ""]], "also_owned": "A_Stagger (generated, ours): two steps back and recover, 1.97 s"}
+  },
+  "wife": {
+    "combat_idle_loop": {"pick": 89, "name": "Combat Idel (sic)", "length": "unknown", "loops": "likely"},
+    "block_idle_loop": {"pick": 147, "name": "Sword Parry", "loops": "unknown", "alternates": [[138, "Block1", ""]]},
+    "block_hit": {"pick": 148, "name": "Sword Parry Backward", "length_s": 1.33, "note": "already bought for her: /Game/Anim/Wife/A_Atk_Parried"},
+    "hit_front": {"pick": 178, "name": "Hit Reaction", "length": "unknown", "alternates": [[174, "Face Punch Reaction", ""]]}
+  },
+  "faceless": {
+    "combat_idle_loop": {"pick": 89, "name": "Combat Idel (sic)", "length": "unknown", "loops": "likely"},
+    "block_idle_loop": {"pick": 147, "name": "Sword Parry", "loops": "unknown", "alternates": [[138, "Block1", ""]]},
+    "block_hit": {"pick": 148, "name": "Sword Parry Backward", "length_s": 1.33, "note": "already bought for them: /Game/Anim/Faceless/A_Atk_Parried"},
+    "hit_front": {"pick": 178, "name": "Hit Reaction", "length": "unknown", "alternates": [[174, "Face Punch Reaction", ""]]}
+  },
+  "cost_if_bought_as_picked": "accused: 89, 21, 20, 102 (already owned on his rig? no: his rig has only 219), 147, 148, 149, 156, 543, 178, 175, 97, 240 = 13 actions, 39 credits (two requests); wife: 89, 147, 178 = 9 credits; faceless: 89, 147, 178 = 9 credits. About 57 credits in all, Meshy balance 1,028. If attempt 2 of the accused is chosen, its body needs its own Meshy rig first (5 credits) and the clips go on that rig."
+}

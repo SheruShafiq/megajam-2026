@@ -10,6 +10,7 @@ enum class EACAttackResult : uint8
 	Missed,
 	Hit,
 	Parried,
+	Blocked,   // stopped on a guard that was simply up: no opening, and the guard wears
 };
 
 /** The four blows. One button answers all of them; the pose tells the player when, not which. */
@@ -80,6 +81,24 @@ struct FACAttack
 		Copy.Ease = Steps;
 		return Copy;
 	}
+};
+
+/**
+ * One blow of the accused's own. The player chooses when (Nov 12: "the player acts"); the game only makes the
+ * clip's moment of contact fall ToLand after the press, steps him into reach, and asks who the blade found.
+ */
+struct FACMove
+{
+	const TCHAR* Clip;     // the body's clip for it
+	float LandInClip;      // where in that clip the blade arrives
+	float ToLand;          // from the press to the blade arriving
+	float Recover;         // after it lands, before he is his own again
+	float NextAfter;       // after it lands, before a blow pressed ahead may begin
+	float Damage;
+	float Posture;         // what it costs a guard that stops it
+	float Reach;           // his middle to theirs at the moment it lands
+	float StepMax;         // how far he may step in to make that reach
+	bool bCrush;           // goes through a guard
 };
 
 /** A run of blows with one rest at the end: the unit the player learns to read. */

@@ -32,6 +32,9 @@ def main():
     parser.add_argument("--beat", type=int, default=-1, help="start at this beat (default: from the title)")
     parser.add_argument("--until", type=int, default=22, help="stop when this beat has ended")
     parser.add_argument("--timeout", type=float, default=600.0)
+    parser.add_argument("--fps", type=int, default=60,
+                        help="fixed frame step for the run (t.OverrideFPS): the editor in the background runs at about 11 real frames "
+                             "a second, which no timing can be read from; with this each frame is exactly 1/fps of game time. 0: off")
     parser.add_argument("--still", help="save the game's picture here if the run times out")
     opts = parser.parse_args()
 
@@ -42,7 +45,8 @@ def main():
     start = os.path.getsize(LOG) if os.path.exists(LOG) else 0
     client.tool("EditorToolset.EditorAppToolset.StartPIE", {})
     time.sleep(1.5)
-    for command in ("ac.AutoPlay 1", "ac.AutoHuman %d" % opts.reaction) + (("ac.Beat %d" % opts.beat,) if opts.beat >= 0 else ()):
+    steps = ("t.OverrideFPS %d" % opts.fps,) if opts.fps > 0 else ()
+    for command in steps + ("ac.AutoPlay 1", "ac.AutoHuman %d" % opts.reaction) + (("ac.Beat %d" % opts.beat,) if opts.beat >= 0 else ()):
         client.tool("ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": command})
 
     began = time.time()
@@ -59,6 +63,8 @@ def main():
             client.tool("SceneCaptureToolset.SceneCaptureToolset.CaptureGameViewport", {}, save_to=opts.still)
         except Exception as error:  # the picture is a help, not the result
             print("still failed:", error)
+    if opts.fps > 0:
+        client.tool("ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": "t.OverrideFPS 0"})   # the editor keeps it otherwise
     client.tool("EditorToolset.EditorAppToolset.StopPIE", {})
 
     print("hand %d ms: %s after %.0f s" % (opts.reaction, "finished" if done else "TIMED OUT", time.time() - began))

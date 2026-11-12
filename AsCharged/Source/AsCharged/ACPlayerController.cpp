@@ -185,10 +185,11 @@ void AACPlayerController::OnAimStart(const FInputActionValue& Value)
 {
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		// Hold to aim, or (settings) press once to raise the pistol and again to lower it.
-		const bool bLatch = FACSettings::Get().Choice(TEXT("aimmode")) > 0;
+		// The left hand: the guard, held. With the pistol up it is the aim instead: hold, or (settings) press once to
+		// raise it and again to lower it.
+		const bool bLatch = Body->GetTool() == EACTool::Pistol && FACSettings::Get().Choice(TEXT("aimmode")) > 0;
 		bAimLatched = bLatch ? !bAimLatched : false;
-		Body->InputAim(bLatch ? bAimLatched : true);
+		Body->InputSecondary(bLatch ? bAimLatched : true);
 	}
 }
 
@@ -196,9 +197,9 @@ void AACPlayerController::OnAimEnd(const FInputActionValue& Value)
 {
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		if (FACSettings::Get().Choice(TEXT("aimmode")) == 0)
+		if (!(Body->GetTool() == EACTool::Pistol && FACSettings::Get().Choice(TEXT("aimmode")) > 0))
 		{
-			Body->InputAim(false);
+			Body->InputSecondary(false);
 		}
 	}
 }
@@ -227,7 +228,7 @@ void AACPlayerController::OnFire(const FInputActionValue& Value)
 	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		Body->InputFire();
+		Body->InputPrimary();
 	}
 }
 
@@ -405,6 +406,6 @@ void AACPlayerController::OnParry(const FInputActionValue& Value)
 	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		Body->InputParry();
+		Body->InputDodge();
 	}
 }

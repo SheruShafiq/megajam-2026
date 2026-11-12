@@ -14,11 +14,13 @@ UENUM()
 enum class EACPlayerMode : uint8
 {
 	Free,
-	Parry,          // the press is live
-	ParryRecover,   // the press met nothing: a short wait before the next
-	Deflect,        // a parry landed: held pose
+	Guard,      // the guard is up and held; its first moments stop a blow dead (the parry)
+	GuardHit,   // a blow landed on the held guard: a beat in which he can only hold
+	Deflect,    // a blow was met in time: the attacker is thrown off, and the next move is his to choose
 	Stagger,
 	Dead,
+	Attack,     // a blow of his own is in the air
+	Dodge,      // a quick step out of the line
 };
 
 /** How much of the accused the player holds. In court and in the fragments: one button, no body. */
@@ -30,7 +32,29 @@ enum class EACAgency : uint8
 	Fight,
 };
 
-/** The accused. Heavy, slow, over the shoulder. One button answers every blow. */
+/** What his hands are doing the work with. The scene decides what he has; where he has two, he chooses. */
+UENUM()
+enum class EACTool : uint8
+{
+	Sheath,   // the sword stays in its sheath: he guards with it and will not cut
+	Sword,    // drawn: he cuts and guards
+	Pistol,   // raised: he aims and fires; his only defence is his feet
+};
+
+/**
+ * The accused, in the player's hands. Until Nov 12 he had one verb, a button pressed on time, and the human
+ * called it what it was ("player agency looks and feels non existent"). Now he acts:
+ *
+ *   primary     left mouse / right trigger    sword: a cut, and the next press chains (three in a run)
+ *                                             pistol: fire        sheathed: he will not
+ *   secondary   right mouse / left trigger    sword or sheath: the guard, held. Raised just before a blow lands it
+ *                                             throws the blow off (the parry). pistol: aim
+ *   step        Space / A                     a quick step where he is heading (back, if nowhere): nothing touches him mid-step
+ *   swap        X / wheel / Y                 sheath or pistol, where the scene allows both
+ *
+ * Nothing here takes the camera or moves him by itself. A cut turns him to the nearest enemy in front of where he
+ * means to go and steps him into reach; that is all the help he gets.
+ */
 UCLASS()
 class ASCHARGED_API AACPlayer : public AACFighter
 {
@@ -44,29 +68,36 @@ public:
 	// Input, forwarded by the controller.
 	void InputMove(const FVector2D& Value);
 	void InputLook(const FVector2D& Degrees);
-	void InputAim(bool bDown);
 	void InputSprint(bool bDown);
-	void InputFire();
+	void InputPrimary();
+	void InputSecondary(bool bDown);
+	void InputDodge();
+	void InputSwap();
+	/** The test hands: the guard raised for a moment (a tap), the pistol raised, a shot. */
 	void InputParry();
+	void InputAim(bool bDown);
+	void InputFire();
 
-	/** An enemy's blow arrives now. Answers whether it was parried. */
+	/** An enemy's blow arrives now. Answers whether it was parried, blocked, or landed. */
 	EACAttackResult ReceiveAttack(AACEnemy* From, const FACAttack& Attack, bool bLastOfString);
 
 	/** Back to the start of the scene for another take. */
 	void ResetForTake(const FTransform& Start);
 
 	void SetAgency(EACAgency NewAgency);
-	/** The sword is out: a parried string is answered with a cut, a parried bullet goes back. */
-	void DrawSword();
-	void SheatheSword();
+	void UseTool(EACTool NewTool);
+	EACTool GetTool() const { return bSwordOut ? EACTool::Sword : (bPistolUp ? EACTool::Pistol : EACTool::Sheath); }
+	void DrawSword() { UseTool(EACTool::Sword); }
+	void SheatheSword() { UseTool(EACTool::Sheath); }
 	bool IsSwordOut() const { return bSwordOut; }
 	void SetMeter(float Value) { Meter = FMath::Clamp(Value, 0.0f, 1.0f); }
 	EACAgency GetAgency() const { return Agency; }
 
 	bool IsAiming() const { return bAiming; }
-	/** The parry button was pressed and is still live right now. */
+	/** The guard went up a moment ago and would stop a blow dead right now. */
 	bool IsParryLive() const;
-	/** How long a press holds the guard, in seconds: the tuning value, what retakes have earned, and the ease of the blow coming in. */
+	bool IsGuarding() const { return Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::GuardHit; }
+	/** How long a raised guard stops a blow dead, in seconds: the tuning value, what retakes have earned, and the ease of the blow coming in. */
 	float ParryWindow() const;
 	/** Set by whoever is winding up: the ease of that blow. */
 	float IncomingEase = 0.0f;
@@ -76,6 +107,8 @@ public:
 	int32 GetHealth() const { return Health; }
 	int32 GetMaxHealth() const { return MaxHealth; }
 	float GetMeter() const { return Meter; }
+	/** How worn the held guard is: 0 fresh, 1 it gives way. */
+	float GetGuardWear() const { return GuardWear; }
 	EACPlayerMode GetMode() const { return Mode; }
 
 	/** Scene rules. Phase one of the duel: he will not raise the gun at her. */
@@ -86,11 +119,14 @@ public:
 	float LastParryLead = -1.0f;
 	double LastParryStamp = 0.0;
 	bool bLastParryGood = false;
-	/** Pressed as the blow landed (within a few frames): worth more. */
+	/** Raised as the blow landed (within a few frames): worth more. */
 	bool bLastParryPerfect = false;
 	/** Counted for the test hand's report: blows met and blows taken since play began. */
 	int32 ParriedTotal = 0;
 	int32 StruckTotal = 0;
+	int32 BlockedTotal = 0;
+	int32 DodgedTotal = 0;
+	int32 LandedTotal = 0;
 	/** "He will not." */
 	double RefuseStamp = -100.0;
 	double ShotStamp = -100.0;
@@ -102,6 +138,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "AC|Move") float WalkSpeed = 170.0f;
 	UPROPERTY(EditAnywhere, Category = "AC|Move") float SprintSpeed = 360.0f;
 	UPROPERTY(EditAnywhere, Category = "AC|Move") float AimSpeed = 95.0f;
+	UPROPERTY(EditAnywhere, Category = "AC|Move") float GuardSpeed = 120.0f;
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") float FireInterval = 0.55f;
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") float GunDamage = 1.0f;
 	UPROPERTY(EditAnywhere, Category = "AC") int32 MaxHealth = 5;
@@ -115,10 +152,23 @@ private:
 	void Die();
 	double Now() const;
 
+	/** The enemy a blow or a guard should turn to: the nearest one in front of where he means to go. */
+	AACEnemy* FindTarget(float Within, float HalfAngleDegrees) const;
+	FVector WishDirection() const;
+	void BeginMove(int32 Index);
+	void LandMove();
+	void RaiseGuard();
+	void Fire();
+
 	EACPlayerMode Mode = EACPlayerMode::Free;
 	EACAgency Agency = EACAgency::Fight;
 	double ModeStamp = 0.0;
 	double ParryPressStamp = -100.0;
+	double GuardPressStamp = -100.0;   // when the guard button last went down
+	double ParryLockUntil = 0.0;       // a parry that met nothing: no press buys its moments again before this
+	bool bFreshPress = false;          // that press has not been spent on a guard yet
+	bool bParryOpen = false;           // the moments bought by the last press are still running
+	double GuardTapUntil = -100.0;     // a tap from a test hand: the guard comes down by itself then
 	double LastHitStamp = -100.0;
 	double LastFireStamp = -100.0;
 	double InvulnerableUntil = 0.0;
@@ -126,11 +176,30 @@ private:
 	float Meter = 0.0f;
 	float AimBlend = 0.0f;
 	float RecoilPitch = 0.0f;
+	float GuardWear = 0.0f;
 	bool bAiming = false;
 	bool bSwordOut = false;
-	double RiposteStamp = -100.0;
-	double HitRealStamp = -100.0;
+	bool bPistolUp = false;
+	bool bGuardHeld = false;
 	bool bSprinting = false;
+	double HitRealStamp = -100.0;
 	FVector2D MoveInput = FVector2D::ZeroVector;
-	EACAttackKind ParryKind = EACAttackKind::Cut;   // which guard the parry shows: the one that answers the incoming blow
+	FVector2D LastMoveInput = FVector2D::ZeroVector;   // the last direction asked for, kept a moment (a step is pressed after the key)
+	double LastMoveStamp = -100.0;
+	EACAttackKind ParryKind = EACAttackKind::Cut;      // which guard shows: the one that answers the incoming blow
+
+	// His own blow.
+	int32 MoveIndex = -1;
+	bool bMoveLanded = false;
+	bool bMoveSwung = false;
+	bool bRiposte = false;             // this blow answers one just thrown off: it finds her open and counts double
+	double PrimaryStamp = -100.0;      // the last press of the primary button (a press ahead of time is kept a moment)
+	double DeflectedStamp = -100.0;
+	TWeakObjectPtr<AACEnemy> MoveTarget;
+	FVector MoveStep = FVector::ZeroVector;   // ground still to cover before the blade arrives
+	float MoveToLand = 0.3f;
+
+	// The step.
+	FVector DodgeDirection = FVector::ForwardVector;
+	double DodgeStamp = -100.0;
 };

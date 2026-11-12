@@ -115,7 +115,10 @@ void AACFighter::SetBody(EACBody NewBody)
 	Clips.Reset();
 	for (const TCHAR* Name : { TEXT("Hit_Light"), TEXT("Hit_Heavy"), TEXT("Pistol_Fire"), TEXT("Pistol_Aim"), TEXT("Death_A"), TEXT("Death_B"),
 		TEXT("Atk_Cut"), TEXT("Atk_Sweep"), TEXT("Atk_Thrust"), TEXT("Atk_Heavy"), TEXT("Atk_Parried"), TEXT("Atk_Riposte"),
-		TEXT("Plead"), TEXT("Stagger"), TEXT("Fall_Knees"), TEXT("Fall_Back") })
+		TEXT("Plead"), TEXT("Stagger"), TEXT("Fall_Knees"), TEXT("Fall_Back"),
+		// The move-set (Nov 12): a living stance, held guards, a guard struck, steps aside and back, blows taken.
+		TEXT("Stance"), TEXT("Guard"), TEXT("Guard_Two"), TEXT("Guard_Hit"), TEXT("Dodge_L"), TEXT("Dodge_R"), TEXT("Dodge_B"), TEXT("Dodge_F"),
+		TEXT("Hit_Front"), TEXT("Hit_Hard") })
 	{
 		if (UAnimSequence* Found = Clip(Name))
 		{
@@ -139,12 +142,37 @@ UACAnimInstance* AACFighter::Anim() const
 	return Cast<UACAnimInstance>(GetMesh()->GetAnimInstance());
 }
 
-void AACFighter::PutPose(EACPose Pose, float BlendSeconds)
+void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 {
 	ShownPose = Pose;
 	if (UACAnimInstance* Motion = Anim())
 	{
-		Motion->SetPose(PoseLibrary, static_cast<float>(Pose) / ACPoseFps, BlendSeconds, Pose == EACPose::Idle);
+		// A stance this body has as a clip is shown as the clip, looping: a keyed stance is dead between keys.
+		const TCHAR* Living = nullptr;
+		const bool bSwordInHand = RightItem && SwordMesh && RightItem->GetStaticMesh() == SwordMesh;
+		if (bLiving)
+		{
+			switch (Pose)
+			{
+			case EACPose::Ready: case EACPose::E_Guard:
+				Living = bSwordInHand ? TEXT("Stance") : nullptr;
+				break;
+			case EACPose::Parry: case EACPose::ParryLow: case EACPose::ParrySide: case EACPose::ParryHigh:
+				Living = bSwordInHand ? TEXT("Guard") : TEXT("Guard_Two");   // the drawn blade, or the sheath in both hands
+				break;
+			default:
+				break;
+			}
+		}
+		const TObjectPtr<UAnimSequence>* Clip = Living ? Clips.Find(Living) : nullptr;
+		if (Clip && *Clip)
+		{
+			Motion->SetPoseClip(*Clip, BlendSeconds);
+		}
+		else
+		{
+			Motion->SetPose(PoseLibrary, static_cast<float>(Pose) / ACPoseFps, BlendSeconds, Pose == EACPose::Idle);
+		}
 	}
 }
 
@@ -238,7 +266,7 @@ void AACFighter::LockPose(EACPose Pose, bool bMoveToIt)
 	// At a cut the body is simply found in its pose. Inside a held shot it moves there.
 	if (Pose != ShownPose)
 	{
-		PutPose(Pose, bMoveToIt ? ACBlendFor(Pose) * 1.5f : 0.0f);
+		PutPose(Pose, bMoveToIt ? ACBlendFor(Pose) * 1.5f : 0.0f, false);
 	}
 }
 
@@ -295,6 +323,11 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 {
 	RightItem->SetStaticMesh(MeshFor(Right));
 	LeftItem->SetStaticMesh(MeshFor(Left));
+	// What is in the hands decides which stance clip a pose means: show the current pose again.
+	if (!bPoseLocked && ShownPose != EACPose::Count)
+	{
+		PutPose(ShownPose, 0.2f);
+	}
 }
 
 FVector AACFighter::RightItemPoint(float Along, float Forward) const

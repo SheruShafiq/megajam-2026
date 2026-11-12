@@ -1,0 +1,360 @@
+{
+ "Accused": {
+  "Stance": {
+   "length_s": 1.667,
+   "loop_seam_cm": 0.0,
+   "root_travel_cm": [
+    -0.0,
+    0.0
+   ],
+   "pelvis_travel_cm": [
+    -0.0,
+    -0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.0,
+    "t_land": 0.66,
+    "peak_m_s": 0.2
+   },
+   "pelvis_fastest_s": 1.67,
+   "pelvis_fastest_cm_s": 5.0,
+   "pelvis_side_max_cm": -1.2,
+   "side": "right (-X)",
+   "side_clear_80pct_s": 0.66
+  },
+  "Guard": {
+   "length_s": 1.833,
+   "loop_seam_cm": 0.2,
+   "root_travel_cm": [
+    -0.0,
+    -0.0
+   ],
+   "pelvis_travel_cm": [
+    0.0,
+    -0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.27,
+    "t_land": 0.27,
+    "peak_m_s": 0.2
+   },
+   "pelvis_fastest_s": 0.28,
+   "pelvis_fastest_cm_s": 4.0,
+   "pelvis_side_max_cm": -0.3,
+   "side": "right (-X)",
+   "side_clear_80pct_s": 1.27
+  },
+  "Guard_Two": {
+   "length_s": 1.333,
+   "loop_seam_cm": 0.4,
+   "root_travel_cm": [
+    -0.0,
+    -0.0
+   ],
+   "pelvis_travel_cm": [
+    -0.0,
+    -0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.15,
+    "t_land": 0.15,
+    "peak_m_s": 1.7
+   },
+   "pelvis_fastest_s": 0.32,
+   "pelvis_fastest_cm_s": 46.0,
+   "pelvis_side_max_cm": 1.8,
+   "side": "left (+X)",
+   "side_clear_80pct_s": 0.7
+  },
+  "Guard_Hit": {
+   "length_s": 1.333,
+   "loop_seam_cm": 0.5,
+   "root_travel_cm": [
+    0.0,
+    0.0
+   ],
+   "pelvis_travel_cm": [
+    -0.0,
+    0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.17,
+    "t_land": 0.3,
+    "peak_m_s": 3.1
+   },
+   "pelvis_fastest_s": 0.23,
+   "pelvis_fastest_cm_s": 32.0,
+   "pelvis_side_max_cm": 6.7,
+   "side": "left (+X)",
+   "side_clear_80pct_s": 0.32
+  },
+  "Dodge_L": {
+   "length_s": 1.4,
+   "loop_seam_cm": 0.2,
+   "root_travel_cm": [
+    0.0,
+    0.2
+   ],
+   "pelvis_travel_cm": [
+    0.0,
+    0.2
+   ],
+   "hand_r": {
+    "t_raised": 0.29,
+    "t_land": 0.29,
+    "peak_m_s": 3.1
+   },
+   "pelvis_fastest_s": 0.39,
+   "pelvis_fastest_cm_s": 46.0,
+   "pelvis_side_max_cm": -12.3,
+   "side": "right (-X)",
+   "side_clear_80pct_s": 0.42
+  },
+  "Dodge_B": {
+   "length_s": 0.867,
+   "loop_seam_cm": 0.9,
+   "root_travel_cm": [
+    0.0,
+    -48.0
+   ],
+   "pelvis_travel_cm": [
+    0.0,
+    -47.9
+   ],
+   "hand_r": {
+    "t_raised": 0.0,
+    "t_land": 0.47,
+    "peak_m_s": 1.1
+   },
+   "pelvis_fastest_s": 0.47,
+   "pelvis_fastest_cm_s": 85.0,
+   "pelvis_side_max_cm": -2.5,
+   "side": "right (-X)",
+   "side_clear_80pct_s": 0.13
+  },
+  "Hit_Front": {
+   "length_s": 1.633,
+   "loop_seam_cm": 0.1,
+   "root_travel_cm": [
+    90.0,
+    -0.0
+   ],
+   "pelvis_travel_cm": [
+    90.0,
+    -0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.17,
+    "t_land": 0.17,
+    "peak_m_s": 2.1
+   },
+   "pelvis_fastest_s": 0.32,
+   "pelvis_fastest_cm_s": 163.0,
+   "pelvis_side_max_cm": 90.0,
+   "side": "left (+X)",
+   "side_clear_80pct_s": 0.74
+  },
+  "Hit_Hard": {
+   "length_s": 4.5,
+   "loop_seam_cm": 0.1,
+   "root_travel_cm": [
+    -0.0,
+    0.0
+   ],
+   "pelvis_travel_cm": [
+    -0.0,
+    -0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.0,
+    "t_land": 2.32,
+    "peak_m_s": 3.3
+   },
+   "pelvis_fastest_s": 2.38,
+   "pelvis_fastest_cm_s": 61.0,
+   "pelvis_side_max_cm": -9.1,
+   "side": "right (-X)",
+   "side_clear_80pct_s": 2.6
+  },
+  "Atk_Cut": {
+   "length_s": 1.5,
+   "loop_seam_cm": 0.0,
+   "root_travel_cm": [
+    -0.0,
+    0.0
+   ],
+   "pelvis_travel_cm": [
+    0.0,
+    0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.33,
+    "t_land": 0.52,
+    "peak_m_s": 15.2
+   },
+   "pelvis_fastest_s": 0.38,
+   "pelvis_fastest_cm_s": 66.0,
+   "pelvis_side_max_cm": -5.2,
+   "side": "right (-X)",
+   "side_clear_80pct_s": 0.77
+  },
+  "Atk_Sweep": {
+   "length_s": 3.167,
+   "loop_seam_cm": 0.0,
+   "root_travel_cm": [
+    0.0,
+    -0.0
+   ],
+   "pelvis_travel_cm": [
+    0.0,
+    0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.48,
+    "t_land": 0.73,
+    "peak_m_s": 9.3
+   },
+   "pelvis_fastest_s": 1.37,
+   "pelvis_fastest_cm_s": 71.0,
+   "pelvis_side_max_cm": 6.0,
+   "side": "left (+X)",
+   "side_clear_80pct_s": 1.47
+  },
+  "Atk_Thrust": {
+   "length_s": 3.0,
+   "loop_seam_cm": 0.0,
+   "root_travel_cm": [
+    21.8,
+    -18.0
+   ],
+   "pelvis_travel_cm": [
+    21.8,
+    -18.0
+   ],
+   "hand_r": {
+    "t_raised": 0.5,
+    "t_land": 0.72,
+    "peak_m_s": 10.0
+   },
+   "pelvis_fastest_s": 2.27,
+   "pelvis_fastest_cm_s": 157.0,
+   "pelvis_side_max_cm": 27.1,
+   "side": "left (+X)",
+   "side_clear_80pct_s": 2.27
+  },
+  "Atk_Heavy": {
+   "length_s": 4.333,
+   "loop_seam_cm": 57.7,
+   "root_travel_cm": [
+    -26.5,
+    98.3
+   ],
+   "pelvis_travel_cm": [
+    -26.6,
+    98.3
+   ],
+   "hand_r": {
+    "t_raised": 0.83,
+    "t_land": 0.98,
+    "peak_m_s": 20.8
+   },
+   "pelvis_fastest_s": 0.82,
+   "pelvis_fastest_cm_s": 154.0,
+   "pelvis_side_max_cm": -38.9,
+   "side": "right (-X)",
+   "side_clear_80pct_s": 1.05
+  }
+ },
+ "Wife": {
+  "Stance": {
+   "length_s": 1.667,
+   "loop_seam_cm": 0.0,
+   "root_travel_cm": [
+    -0.0,
+    0.0
+   ],
+   "pelvis_travel_cm": [
+    -0.0,
+    0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.0,
+    "t_land": 0.66,
+    "peak_m_s": 0.2
+   },
+   "pelvis_fastest_s": 1.67,
+   "pelvis_fastest_cm_s": 4.0,
+   "pelvis_side_max_cm": -1.1,
+   "side": "right (-X)",
+   "side_clear_80pct_s": 0.66
+  },
+  "Hit_Front": {
+   "length_s": 1.633,
+   "loop_seam_cm": 0.2,
+   "root_travel_cm": [
+    83.6,
+    -0.0
+   ],
+   "pelvis_travel_cm": [
+    83.6,
+    -0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.17,
+    "t_land": 0.17,
+    "peak_m_s": 1.9
+   },
+   "pelvis_fastest_s": 0.32,
+   "pelvis_fastest_cm_s": 155.0,
+   "pelvis_side_max_cm": 83.6,
+   "side": "left (+X)",
+   "side_clear_80pct_s": 0.74
+  }
+ },
+ "Faceless": {
+  "Stance": {
+   "length_s": 1.667,
+   "loop_seam_cm": 0.0,
+   "root_travel_cm": [
+    0.0,
+    0.0
+   ],
+   "pelvis_travel_cm": [
+    0.0,
+    -0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.0,
+    "t_land": 0.69,
+    "peak_m_s": 0.2
+   },
+   "pelvis_fastest_s": 1.67,
+   "pelvis_fastest_cm_s": 5.0,
+   "pelvis_side_max_cm": -1.2,
+   "side": "right (-X)",
+   "side_clear_80pct_s": 0.66
+  },
+  "Hit_Front": {
+   "length_s": 1.633,
+   "loop_seam_cm": 0.2,
+   "root_travel_cm": [
+    92.5,
+    -0.0
+   ],
+   "pelvis_travel_cm": [
+    92.5,
+    -0.0
+   ],
+   "hand_r": {
+    "t_raised": 0.17,
+    "t_land": 0.17,
+    "peak_m_s": 2.1
+   },
+   "pelvis_fastest_s": 0.32,
+   "pelvis_fastest_cm_s": 168.0,
+   "pelvis_side_max_cm": 92.5,
+   "side": "left (+X)",
+   "side_clear_80pct_s": 0.74
+  }
+ }
+}

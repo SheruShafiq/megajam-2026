@@ -94,7 +94,9 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> GavelMesh;
 
 	UACAnimInstance* Anim() const;
-	void PutPose(EACPose Pose, float BlendSeconds);
+	/** bLiving: where this body has the stance as a clip (a fighting stance, a held guard), show the clip. A pose
+	 *  the film has locked is always the key itself. */
+	void PutPose(EACPose Pose, float BlendSeconds, bool bLiving = true);
 
 	/** This body's one-shot clips, by name (kept here so they stay loaded). */
 	UPROPERTY() TMap<FName, TObjectPtr<UAnimSequence>> Clips;

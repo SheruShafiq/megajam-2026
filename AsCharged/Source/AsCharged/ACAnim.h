@@ -37,6 +37,8 @@ struct FACAnimFrame
 	int32 PoseSerial = 0;        // changes when the key changes: the blend starts again from the pose then shown
 	float PoseAlpha = 1.0f;      // 0 at the change, 1 when the key is reached
 	bool bPoseIsIdle = false;    // the key asked for is "stand": the idle clip breathes instead of a still key
+	const UAnimSequence* PoseClip = nullptr;   // the stance asked for exists as a living clip: it loops here instead of a key
+	float PoseClipTime = 0.0f;
 
 	// Walking. The clips, copied as plain pointers (the instance keeps them alive).
 	const UAnimSequence* Walk[4] = {};
@@ -113,6 +115,9 @@ class ASCHARGED_API UACAnimInstance : public UAnimInstance
 public:
 	/** The key to show from now on; BlendSeconds to get there. Quick for a blow, slower for a stance. */
 	void SetPose(UAnimSequence* Library, float Time, float BlendSeconds, bool bIsIdle);
+	/** A stance that exists as a clip (a fighting stance, a held guard): it loops in the pose layer, reached by the
+	 *  same blend as a key. Hand-keyed stances are dead between keys; measured Nov 12, they were 86 % of his frames. */
+	void SetPoseClip(UAnimSequence* Clip, float BlendSeconds);
 	/** Walk this frame. bStance: keep the pose layer on the upper body. */
 	void SetStride(bool bWalking, bool bStance);
 	void SetGait(const FACGait& NewGait) { Gait = NewGait; }
@@ -139,7 +144,9 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> Library;
 	UPROPERTY() FACGait Gait;
 	UPROPERTY() TObjectPtr<UAnimSequence> Action;
+	UPROPERTY() TObjectPtr<UAnimSequence> PoseClip;
 
+	float PoseClipTime = 0.0f;
 	float PoseTime = 0.0f;
 	int32 PoseSerial = 0;
 	float PoseBlend = 0.14f;

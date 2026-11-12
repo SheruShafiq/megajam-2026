@@ -1,0 +1,10 @@
+{
+  "Sword": {"prompt": "a plain one-handed straight sword: a long narrow double-edged steel blade, a simple straight brass cross-guard, a handle wrapped in dark oxblood leather, a small round brass pommel; a painted figurine prop, simplified slightly angular planes, matte hand-painted surfaces, no fine detail, no engraving",
+            "grip_space": "blade along +X, handle at -X, guard at x 0.095..0.107, edge toward +Z", "bounds_m": [-0.162, 0.880, -0.030, 0.030, -0.036, 0.036], "long": "x", "guard_side": "-x"},
+  "SheathedSword": {"prompt": "a one-handed straight sword in its plain black lacquered scabbard with a small brass tip, a simple straight brass cross-guard, a handle wrapped in dark oxblood leather, a small round brass pommel; a painted figurine prop, simplified slightly angular planes, matte hand-painted surfaces, no fine detail",
+                    "grip_space": "handle toward +X, scabbard toward -X, guard at x 0.060..0.072", "bounds_m": [-0.772, 0.332, -0.030, 0.030, -0.036, 0.036], "long": "x", "guard_side": "+x"},
+  "Pistol": {"prompt": "a compact plain handgun with simple slab sides, dark gunmetal, a short barrel and a plain grip; a painted figurine prop, simplified slightly angular planes, matte hand-painted surfaces, no logos, no engraving, no fine detail",
+             "grip_space": "barrel along +Z, top of the slide toward +X, grip in the fist at the origin", "bounds_m": [-0.085, 0.070, -0.016, 0.016, -0.045, 0.165], "long": "z"},
+  "Gavel": {"prompt": "a judge's gavel: a slim dark wooden handle and a round black lacquered head with two thin brass bands; a painted figurine prop, simplified slightly angular planes, matte hand-painted surfaces, no fine detail",
+            "grip_space": "handle out of the thumb side (+X), the head at its end, head's own axis along Z", "bounds_m": [-0.060, 0.266, -0.030, 0.030, -0.066, 0.066], "long": "x", "head_side": "+x"}
+}

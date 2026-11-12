@@ -280,10 +280,18 @@ void AACHUD::DrawHUD()
 				DrawRect(FLinearColor(0.1f, 0.1f, 0.1f, 0.6f), Left, Bottom + Mark * 0.62f, MeterWidth, 5.0f * S);
 				DrawRect(FLinearColor(0.85f, 0.12f, 0.1f, 0.95f), Left, Bottom + Mark * 0.62f, MeterWidth * Player->GetMeter(), 5.0f * S);
 			}
-			if (Player->IsAiming())
+			if (Player->GetGuardWear() > 0.02f)
 			{
+				// The held guard, wearing: a thin line over the marks that fills toward the moment it gives way.
+				const float WearWidth = 5.0f * Mark + 4.0f * Gap;
+				DrawRect(FLinearColor(0.1f, 0.1f, 0.1f, 0.6f), Left, Bottom - 12.0f * S, WearWidth, 4.0f * S);
+				DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), Left, Bottom - 12.0f * S, WearWidth * FMath::Clamp(Player->GetGuardWear(), 0.0f, 1.0f), 4.0f * S);
+			}
+			if (Player->IsAiming() || (Player->bGunAllowed && Player->GetTool() != EACTool::Sword))
+			{
+				// Where a shot will go: bright with the pistol raised, faint when it would be fired from the hip.
 				const float Dot = 5.0f * S;
-				DrawRect(FLinearColor(1, 1, 1, 0.9f), W * 0.5f - Dot * 0.5f, H * 0.5f - Dot * 0.5f, Dot, Dot);
+				DrawRect(FLinearColor(1, 1, 1, Player->IsAiming() ? 0.9f : 0.4f), W * 0.5f - Dot * 0.5f, H * 0.5f - Dot * 0.5f, Dot, Dot);
 			}
 		}
 
@@ -344,6 +352,13 @@ void AACHUD::DrawHUD()
 				DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
 				const float Fill = BarWidth * FMath::Clamp(Nearest->GetPosture01(), 0.0f, 1.0f);
 				DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), W * 0.5f - Fill * 0.5f, Top, Fill, 6.0f * S);
+				if (Nearest->bSpentBreaks)
+				{
+					// Her strength, under her guard: it only goes one way.
+					const float Left01 = FMath::Clamp(Nearest->GetHealth01(), 0.0f, 1.0f);
+					DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f), W * 0.5f - BarWidth * 0.5f, Top + 10.0f * S, BarWidth, 4.0f * S);
+					DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f), W * 0.5f - BarWidth * 0.5f, Top + 10.0f * S, BarWidth * Left01, 4.0f * S);
+				}
 			}
 			if (RealNow - Nearest->GetLineStamp() < 3.4 && !Nearest->GetCurrentLine().IsEmpty())
 			{

@@ -81,6 +81,9 @@ void AACEnemy::ResetForTake()
 	bAwake = false;
 	bTellShown = false;
 	bFled = false;
+	bSpent = false;
+	bLastBlocked = false;
+	BlocksInARow = 0;
 	CurrentLine.Reset();
 	GetCharacterMovement()->StopMovementImmediately();
 	SetActorTransform(StartTransform, false, nullptr, ETeleportType::TeleportPhysics);
@@ -123,7 +126,8 @@ void AACEnemy::BeginPhaseOne()
 	bStringsInOrder = true;
 	bRepeatStringOnHit = true;
 	bImmuneToShots = true;
-	MaxPosture = 12.0f;
+	bSpentBreaks = false;
+	MaxPosture = 9.0f;        // a blow thrown off costs her one or two, one stopped on his guard a half, one that finds air one
 	BrokenTime = 6.0f;
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
@@ -146,6 +150,7 @@ void AACEnemy::BeginPhaseTwo()
 	bStringsInOrder = true;
 	bRepeatStringOnHit = false;
 	bImmuneToShots = true;
+	bSpentBreaks = false;
 	MaxPosture = 0.0f;       // she does not break while he will not strike
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
@@ -167,8 +172,10 @@ void AACEnemy::BeginPhaseThree()
 	bStringsInOrder = true;
 	bRepeatStringOnHit = false;
 	bImmuneToShots = true;
-	MaxPosture = 12.0f;
-	BrokenTime = 30.0f;      // she stays down: the scene takes over
+	MaxPosture = 5.0f;       // her guard: it breaks for a moment, and then his blade finds her
+	BrokenTime = 2.6f;
+	MaxHealth = 14.0f;       // her strength: when it is gone she sinks to her knees and the scene takes over
+	bSpentBreaks = true;
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
 	Hold(EACHeld::Sword, EACHeld::None);
@@ -190,6 +197,7 @@ void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 	bStringsInOrder = true;
 	bRepeatStringOnHit = false;
 	bImmuneToShots = false;
+	bSpentBreaks = false;
 	MaxPosture = 0.0f;
 	MaxHealth = InMaxHealth;
 	WakeRange = 0.0f;
@@ -209,7 +217,10 @@ void AACEnemy::SetMode(EACEnemyMode NewMode)
 {
 	if (NewMode == EACEnemyMode::Flinch && Mode != EACEnemyMode::Flinch)
 	{
-		PlayClip(TEXT("Hit_Light"), 0.05f, 0.2f);
+		if (!PlayClip(TEXT("Hit_Front"), 0.05f, 0.2f))
+		{
+			PlayClip(TEXT("Hit_Light"), 0.05f, 0.2f);
+		}
 	}
 	else if (NewMode != EACEnemyMode::Windup && NewMode != EACEnemyMode::Recover && NewMode != EACEnemyMode::Flinch)
 	{
@@ -234,6 +245,7 @@ void AACEnemy::EndTurn()
 			Combat->ReleaseAttack(this);
 		}
 	}
+	bCountering = false;
 }
 
 AACPlayer* AACEnemy::FindPlayer() const
@@ -241,13 +253,51 @@ AACPlayer* AACEnemy::FindPlayer() const
 	return Cast<AACPlayer>(UGameplayStatics::GetPlayerPawn(this, 0));
 }
 
+const FACAttackString* AACEnemy::CurrentString() const
+{
+	if (bCountering)
+	{
+		return &Counter;
+	}
+	return Strings.IsValidIndex(StringIndex) ? &Strings[StringIndex] : nullptr;
+}
+
 const FACAttack* AACEnemy::CurrentAttack() const
 {
-	if (!Strings.IsValidIndex(StringIndex) || !Strings[StringIndex].Attacks.IsValidIndex(AttackIndex))
+	const FACAttackString* Run = CurrentString();
+	return Run && Run->Attacks.IsValidIndex(AttackIndex) ? &Run->Attacks[AttackIndex] : nullptr;
+}
+
+void AACEnemy::BeginCounter()
+{
+	// He has been hammering on her guard: she answers between his blows, and quickly.
+	bCountering = true;
+	Counter.Attacks = { FACAttack(K::Cut, 0.46f, 0.50f) };
+	Counter.RestAfter = 0.9f;
+	Counter.Line.Reset();
+	AttackIndex = 0;
+	BlocksInARow = 0;
+	BeginAttack();
+}
+
+void AACEnemy::Spend(float Amount, EACPose Clash)
+{
+	Posture += Amount;
+	if (MaxPosture <= 0.0f || Posture < MaxPosture || Mode == EACEnemyMode::Broken || Mode == EACEnemyMode::Down || bSpent)
 	{
-		return nullptr;
+		return;
 	}
-	return &Strings[StringIndex].Attacks[AttackIndex];
+	BrokenClash = Clash;
+	EndTurn();
+	SetGlint(false);
+	UACSoundBank::Play(this, TEXT("kneel"), 0.9f);
+	SetMode(EACEnemyMode::Broken);
+	ModeTime = BrokenTime;
+	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Combat->Hitstop(CVarACHitstopFinal.GetValueOnGameThread());
+		Combat->EndExchange(CVarACCutTail.GetValueOnGameThread());
+	}
 }
 
 void AACEnemy::BeginString()
@@ -435,13 +485,18 @@ void AACEnemy::Tick(float DeltaSeconds)
 		{
 			Pose = Since < ClashHold ? Look.Clash : EACPose::E_Thrown;
 		}
+		else if (bLastBlocked && !bShot)
+		{
+			Pose = Since < ClashHold ? Look.Clash : GuardPose;   // stopped on his guard: the blade comes back, she is not thrown
+		}
 		else
 		{
 			Pose = Since < StruckHold ? Look.Through : (bShot ? Look.Windup : GuardPose);
 		}
 		if (Since >= ModeTime)
 		{
-			if (Strings.IsValidIndex(StringIndex) && AttackIndex + 1 < Strings[StringIndex].Attacks.Num())
+			const FACAttackString* Run = CurrentString();
+			if (Run && AttackIndex + 1 < Run->Attacks.Num())
 			{
 				++AttackIndex;
 				BeginAttack();
@@ -449,7 +504,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 			}
 			else
 			{
-				const float Rest = Strings.IsValidIndex(StringIndex) ? Strings[StringIndex].RestAfter : 1.0f;
+				const float Rest = Run ? Run->RestAfter : 1.0f;
 				EndTurn();
 				SetMode(EACEnemyMode::Idle);
 				ModeTime = Rest;
@@ -508,7 +563,9 @@ void AACEnemy::Strike()
 		return;
 	}
 	const FACAttack Attack = *AttackPtr;
-	const bool bLast = AttackIndex == Strings[StringIndex].Attacks.Num() - 1;
+	const FACAttackString* Run = CurrentString();
+	const int32 RunLength = Run ? Run->Attacks.Num() : 0;
+	const bool bLast = AttackIndex == RunLength - 1;
 	const bool bShot = Attack.Kind == K::Shot;
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 
@@ -539,6 +596,7 @@ void AACEnemy::Strike()
 	SetGlint(false);
 	bTellShown = false;
 	bLastParried = Result == EACAttackResult::Parried;
+	bLastBlocked = Result == EACAttackResult::Blocked;
 	if (bLastParried && !bShot)
 	{
 		// Her blade is stopped: she is thrown back off it (the clip from just after its own contact, 0.17 s in).
@@ -572,28 +630,29 @@ void AACEnemy::Strike()
 			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy || bLast || Player->bLastParryPerfect);
 		}
 		++ParriedCount;
-		Posture += (Attack.bHeavy ? 2.0f : 1.0f) + (Player->bLastParryPerfect ? 0.5f : 0.0f);   // a blow met exactly costs her more
-		if (MaxPosture > 0.0f && Posture >= MaxPosture)
+		// A blow met exactly costs her more.
+		Spend((Attack.bHeavy ? 2.0f : 1.0f) + (Player->bLastParryPerfect ? 0.5f : 0.0f), ACLookFor(Attack.Kind).Clash);
+	}
+	else if (Result == EACAttackResult::Blocked)
+	{
+		// Stopped on a guard that was simply up: the string goes on, and she has spent a little of herself on it.
+		if (Combat && !bShot)
 		{
-			BrokenClash = ACLookFor(Attack.Kind).Clash;
-			EndTurn();
-			UACSoundBank::Play(this, TEXT("kneel"), 0.9f);
-			SetMode(EACEnemyMode::Broken);
-			ModeTime = BrokenTime;
-			if (Combat)
-			{
-				Combat->Hitstop(CVarACHitstopFinal.GetValueOnGameThread());
-				Combat->EndExchange(CVarACCutTail.GetValueOnGameThread());
-			}
+			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy);
 		}
+		Spend(0.5f, ACLookFor(Attack.Kind).Clash);
 	}
 	else
 	{
 		// A blow that lands or whiffs ends the string: the player gets room to breathe.
-		AttackIndex = Strings[StringIndex].Attacks.Num();
-		if (bRepeatStringOnHit && Result == EACAttackResult::Hit)
+		AttackIndex = RunLength;
+		if (bRepeatStringOnHit && Result == EACAttackResult::Hit && !bCountering)
 		{
 			--StringIndex;   // the same string comes again
+		}
+		if (Result == EACAttackResult::Missed && !bShot)
+		{
+			Spend(1.0f, ACLookFor(Attack.Kind).Through);   // a blade that finds nothing costs her too: he was not there
 		}
 		if (Combat)
 		{
@@ -601,6 +660,128 @@ void AACEnemy::Strike()
 			Combat->EndExchange(Result == EACAttackResult::Hit ? 0.30f : 0.10f);
 		}
 	}
+}
+
+bool AACEnemy::IsOpen() const
+{
+	if (Mode == EACEnemyMode::Down || bIsDormant || bSpent)
+	{
+		return false;
+	}
+	if (bRanged || Mode == EACEnemyMode::Broken || Mode == EACEnemyMode::Flinch || Mode == EACEnemyMode::Recover)
+	{
+		return true;
+	}
+	const FACAttack* Blow = CurrentAttack();
+	return Mode == EACEnemyMode::Windup && !bTellShown && !(Blow && Blow->bHeavy);
+}
+
+EACAttackResult AACEnemy::TakeBlow(AACPlayer* From, float Damage, float PostureDamage, bool bCrush)
+{
+	if (Mode == EACEnemyMode::Down || bIsDormant || bSpent)
+	{
+		return EACAttackResult::Missed;
+	}
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+	const double T = Now();
+	bAwake = true;
+	const FVector Away = From ? (GetActorLocation() - From->GetActorLocation()).GetSafeNormal2D() : -GetActorForwardVector();
+	if (bRanged)
+	{
+		// A man with a pistol has no guard against a blade.
+		TakeShot(Damage, GetActorLocation(), Away);
+		return EACAttackResult::Hit;
+	}
+
+	// What she is doing decides what his blade finds.
+	const FACAttack* Blow = CurrentAttack();
+	const bool bEarly = Mode == EACEnemyMode::Windup && !bTellShown && !(Blow && Blow->bHeavy);   // still drawing back: it stops her
+	const bool bCommitted = Mode == EACEnemyMode::Windup && !bEarly;                             // past that: she takes it and hers still comes
+	// Standing ready she stops anything, the finishing blow too; that one costs her guard most of what it has.
+	const bool bGuarded = Mode == EACEnemyMode::Idle || Mode == EACEnemyMode::Approach;
+
+	if (bGuarded)
+	{
+		BlocksInARow = T - LastBlockStamp < 1.6 ? BlocksInARow + 1 : 1;
+		LastBlockStamp = T;
+		if (!PlayClip(TEXT("Guard_Hit"), 0.04f, 0.22f))
+		{
+			PlayClip(TEXT("Atk_Parried"), 0.05f, 0.25f, false, false, 0.17f);   // the same giving of ground as when her own blow is thrown off
+		}
+		AddActorWorldOffset(Away * 26.0f, true);
+		Spend(PostureDamage, EACPose::E_Clash);
+		if (Mode != EACEnemyMode::Broken && BlocksInARow >= 2 && Combat && Combat->RequestAttack(this))
+		{
+			BeginCounter();
+		}
+		return EACAttackResult::Blocked;
+	}
+
+	Health -= Mode == EACEnemyMode::Broken ? Damage * 1.5f : Damage;
+	UACSoundBank::Play(this, TEXT("hit"), 0.9f, 1.05f, 0.05f);
+	AddActorWorldOffset(Away * (bCrush ? 55.0f : 28.0f), true);
+	if (Health <= 0.0f)
+	{
+		Health = 0.0f;
+		EndTurn();
+		SetGlint(false);
+		if (bSpentBreaks)
+		{
+			// She has nothing left: to her knees, and there she stays until the scene moves on.
+			bSpent = true;
+			BrokenClash = EACPose::Reel;
+			UACSoundBank::Play(this, TEXT("kneel"), 0.9f);
+			SetMode(EACEnemyMode::Broken);
+			ModeTime = 30.0f;
+			PlayClip(TEXT("Fall_Knees"), 0.1f, 0.3f, true);
+		}
+		else
+		{
+			SetMode(EACEnemyMode::Down);
+			if (!PlayClip(TEXT("Death_A"), 0.08f, 0.3f, true))
+			{
+				ShowPose(EACPose::Down);
+			}
+			GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
+		if (Combat)
+		{
+			Combat->EndExchange(0.3f);
+		}
+		return EACAttackResult::Hit;
+	}
+	if (bCommitted)
+	{
+		return EACAttackResult::Hit;   // it cut her, and her own blow is still on its way
+	}
+	if (Mode == EACEnemyMode::Broken)
+	{
+		if (!PlayClip(TEXT("Hit_Front"), 0.05f, 0.2f))
+		{
+			PlayClip(TEXT("Hit_Light"), 0.05f, 0.2f);
+		}
+		return EACAttackResult::Hit;   // still broken: the clock of that runs on
+	}
+	// Open, or caught drawing back: his blow stops whatever she was doing.
+	if (Mode == EACEnemyMode::Windup && Combat)
+	{
+		Combat->EndExchange(0.15f);
+	}
+	EndTurn();
+	SetGlint(false);
+	bTellShown = false;
+	BlocksInARow = 0;
+	Mode = EACEnemyMode::Idle;   // so that the flinch below always starts its clip afresh
+	SetMode(EACEnemyMode::Flinch);
+	ModeTime = bCrush ? 0.66f : 0.50f;
+	if (bCrush)
+	{
+		if (!PlayClip(TEXT("Hit_Hard"), 0.05f, 0.25f))
+		{
+			PlayClip(TEXT("Hit_Heavy"), 0.05f, 0.25f);
+		}
+	}
+	return EACAttackResult::Hit;
 }
 
 void AACEnemy::TakeRiposte(float PostureDamage)

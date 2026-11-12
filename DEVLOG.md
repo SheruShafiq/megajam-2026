@@ -63,6 +63,8 @@ Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-12 11:53-11:58 | Meshy animate, library actions on each body's own Meshy rig (second session, on the lead's go, ceiling 60) | the sword move-set of the bedroom duel, so the accused stops being a statue between blows and can act: for him a fighting stance (89), two held guards (147 drawn blade, 149 the sheath in both hands), a guard struck (148), a step aside (156) and back (543), two blows taken (178, 175), two more cuts (97, 240) and the heavy one (102); for the wife and the faceless a fighting stance and a blow taken | chosen by eye from the library's free previews; list and alternates in `Handoff/anim/moveset_candidates.json`, choices in `Handoff/anim/NOTES.md` | 45 credits (3 an action: 11 + 2 + 2) | 983 | Bought; retargeting and measuring under way. Sourced assets (Meshy's library), logged as such when they are imported |
+| 2026-11-12 11:42-11:48 | Hyper3D Rodin generate, four calls (second session) | the things held in hands, so that they are held: sword, sheathed sword, pistol, gavel, replacing the box-built ones | prompts in `Handoff/held/pieces.json` | 2.0 credits (0.5 each) | about 420 | Generated; not fitted or judged yet |
 | 2026-11-12 11:02-11:10 | Hyper3D Rodin generate, six calls, Gen-2.5-Medium, raw mesh, 8,000 faces (second session) | the bedroom's furniture, replacing the scaled boxes of the first day: bed, wardrobe, nightstand with its lamp, chair, dresser, curtains on their rod | one prompt a piece in `Handoff/props/pieces.json`, in the voice of the bodies' prompts ("simple clean shapes, flat hand-painted colours, low detail") | 3.0 credits (0.5 each) | 424.0 after these | **Kept**, waiting for the art direction: the bed was made both ways first, and the generated one beat the scripted one plainly (`Handoff/props/sheet/bed_scripted_vs_generated.png`). Ceiling was 40 credits |
 | 2026-11-12 11:17, 11:25 | fal: nano-banana-pro, two images (second session; each in `devlog/fal-generations.jsonl`) | the accused, art test: the concept image that guides Rodin's image-to-3D | written from the art direction; attempt 1 "painted figurine style at night ... no photographic detail", attempt 2 "a carved and hand-painted wooden statuette", large planes, a smooth mask-like face (full prompts in `Handoff/art/prompts/accused_concept_v1.json`, `_v2.json`) | $0.30 ($0.15 each) | about $29.06 of $30 | Attempt 1 **not kept** (a photographic face went in, so a photographic face came out); attempt 2 **kept** as the picture put to the human |
 | 2026-11-12 11:18-11:38 | Hyper3D Rodin: generate from an image, Gen-2.5-High, quad mesh; then rigging (`human_UE`); twice (second session) | the accused, art test attempts 1 and 2: the player's body, on screen in every scene | the two concept images above (`generated/fal/accused_concept_v1`, `_v2`) | 2.0 credits (0.5 a generate, 0.5 a rig) | about 422 by that session's reading | Attempt 2 is the candidate; the human decides on the picture. Ceiling for the test was 25 credits |
@@ -1343,3 +1345,40 @@ the steps that morning.
     is not used. Cost: 2 Rodin credits and $0.30. The human says yes or no to the picture.
 
     ![Left to right: today's accused, attempt 1, attempt 2, the failed variant. Plain light, one warm lamp, faces, hands, attempt 2 walking and cutting](devlog/img/2026-11-12-art-test-accused-v2.png)
+- **17:10 UTC (18:10 local). The player acts: a move-set where there was one button.** Written while the human
+  was on his way home, built at 18:04 local, tried in the editor only. He has not played it: as this is written
+  he is playing the 17:30 build, the old one.
+  - **Two hands, two buttons.** Left mouse is the right hand: a cut with the drawn sword, chained up to three by
+    pressing again (the third hits harder and costs a guard most of what it has); a shot with the pistol where
+    the scene allows one; nothing while the sword is sheathed ("He will not."). Right mouse is the left hand: the
+    guard, held. Raised within a fifth of a second before a blow it throws the blow off (the parry that used to
+    be the whole game), and a cut begun right after comes quicker and counts double: the riposte is his to
+    make now, not the game's. Space is a step: two metres where he is heading, or back, with a quarter of a second
+    in which nothing touches him. With the pistol raised (the roof) right mouse aims and his feet are his defence.
+  - **Nothing takes the camera or moves him by itself.** A cut turns him to the nearest enemy in front of where
+    he means to go and steps him into reach; that is all the help there is. A press made a moment too soon is
+    kept and obeyed when he is free.
+  - **A held guard is not free.** Each blow on it wears it (a line over his health marks), a heavy one twice as
+    much; worn out, it gives way and leaves him open. It covers his front only. A guard raised on time turns
+    into the blow from any side, because in the bedroom two people attack him from two sides.
+  - **She answers him.** Standing ready she stops his cuts, and each wears her guard; hammered on twice, she cuts
+    back between his blows. Caught early in a wind-up, thrown off by a parry, or with her guard broken, she is
+    open and the blade lands. Committed to a blow she takes his and still delivers hers. Her guard breaks for a
+    moment (2.6 s) and mends; her strength (14) runs out for good, and then she sinks to her knees and the scene
+    takes over. The film's condition for ending the third phase was "her guard is broken"; it is "she is spent".
+  - **Phase one still teaches defence only** (he will not draw on her), but anything that costs her now moves it
+    on: a blow thrown off, a blow stopped on his guard, a blow that finds air because he was not there.
+  - **A stance can be a clip.** The pose layer of the animation code takes a looping clip in place of a key
+    (`SetPoseClip`), for the fighting stance and the two held guards the second session bought from Meshy's
+    library and is retargeting. Keyed stances were the 86 % statue.
+  - **Tested so far, by scripts only.** The three cuts chain (picture). The duel plays through with the perfect
+    test hand: 29 s, 17 s and 6.5 s for the three phases, the last far too short, hence her strength from 10 to
+    14 and a guard that also stops the finishing blow. The human-speed hand (300 ms) took 28 blows and fell
+    five times across the three phases, in a run whose timing means little: the editor in the background draws
+    11 frames a second. `hand.py` now plays at a fixed frame step like the motion probe. Two rules changed
+    after that run and are not built yet: a timed guard need not face the blow, and the test hand cuts only
+    when she is open.
+  - **Not done.** The bought stance, guard, step and hit clips are not in yet; the step borrows the jogging
+    clips; the roof's new defence (the step) is untested; no person has played any of it.
+
+  ![His first chained cuts, from the side: the press, the step in, the blade round, and the next](devlog/img/2026-11-12-moveset-first-chain.png)

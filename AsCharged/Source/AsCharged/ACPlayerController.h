@@ -12,9 +12,12 @@ struct FInputActionValue;
  * Keys and sticks. The actions are small assets (so tools can press them);
  * the mappings are built here, in code, where they can be read and diffed.
  *
- *   Move    WASD / left stick          Look   mouse / right stick
- *   Aim     right mouse / left trigger Fire   left mouse / right trigger (gun down: parry)
- *   Parry   Space / right shoulder     Hurry  Shift / left stick click
+ *   Move       WASD / left stick             Look   mouse / right stick
+ *   Primary    left mouse / right trigger    the right hand: a cut with the sword, a shot with the pistol
+ *   Secondary  right mouse / left trigger    the left hand: the guard (raised on time, a parry); with the pistol up, aim
+ *   Step       Space / A / right shoulder    a quick step out of the line
+ *   Hurry      Shift / left stick click
+ * (The action assets keep their first names, IA_Fire, IA_Aim, IA_Parry: tools press them by path.)
  */
 UCLASS()
 class ASCHARGED_API AACPlayerController : public APlayerController

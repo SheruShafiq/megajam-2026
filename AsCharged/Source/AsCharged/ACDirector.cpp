@@ -312,6 +312,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Player->SetAgency(EACAgency::Fight);
 			Player->bGunAllowed = true;
 			Player->bMeterEnabled = true;
+			Player->DrawSword();   // the practice room is where the whole move-set is tried (ac.Tool changes hands)
 		}
 		break;
 
@@ -427,7 +428,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Place(Player, TEXT("Mark_Roof_Accused"));
 			Place(Brother, TEXT("Mark_Roof_Brother"));
 			Player->ResetForTake(Player->GetActorTransform());
-			Player->SheatheSword();           // the sword stays downstairs: the roof is settled with pistols
+			Player->UseTool(EACTool::Pistol); // the sword stays downstairs: the roof is settled with pistols
 			Player->bGunAllowed = true;
 			Player->bMeterEnabled = false;
 			Brother->SetDormant(false);
@@ -515,7 +516,8 @@ void AACDirector::HandReport()
 	{
 		return;
 	}
-	const double RealNow = FPlatformTime::Seconds();
+	// The game's own clock, undilated: under a fixed frame step (t.OverrideFPS, the test tools) wall time means nothing.
+	const double RealNow = GetWorld()->GetRealTimeSeconds();
 	UE_LOG(LogTemp, Display, TEXT("ACSTAT beat=%d seconds=%.1f met=%d taken=%d take=%d hand=%d"),
 		static_cast<int32>(Beat), StatStamp > 0.0 ? RealNow - StatStamp : 0.0,
 		Player->ParriedTotal - StatParried, Player->StruckTotal - StatStruck, GameMode->GetTake(), CVarACAutoHuman.GetValueOnGameThread());
@@ -654,6 +656,25 @@ void AACDirector::AutoPlayTick(float Step)
 			if (FVector::Dist2D(Here, Stairs->GetActorLocation()) > 90.0f)
 			{
 				Player->AddMovementInput((Goal - Here).GetSafeNormal2D(), 1.0f);
+			}
+		}
+	}
+
+	// The sword is out: the test hand cuts at whoever is in reach and not about to strike.
+	if (Player && Player->IsSwordOut() && Player->GetAgency() == EACAgency::Fight && Beat != EACBeat::Rampage)
+	{
+		// It cuts when she is open, as a person who has learned the fight does, and now and then tries her guard.
+		static float AutoCut = 0.0f;
+		AutoCut += Step;
+		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+		{
+			const bool bWorthIt = It->IsOpen() ? AutoCut > 0.2f : (AutoCut > 2.2f && !It->IsTelling());
+			if (bWorthIt && !It->IsDormant() && !It->IsDown() && !It->IsSpent()
+				&& FVector::Dist2D(It->GetActorLocation(), Player->GetActorLocation()) < 300.0f)
+			{
+				AutoCut = 0.0f;
+				Player->InputPrimary();
+				break;
 			}
 		}
 	}
@@ -1085,7 +1106,7 @@ void AACDirector::TickBeat(float Step)
 		{
 			bTaughtParry = true;
 		}
-		Hint = bTaughtParry ? TEXT("") : TEXT("SPACE or LEFT MOUSE as the blow lands");
+		Hint = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("RIGHT MOUSE guard: raised as the blow lands, it throws the blow off   SPACE step aside");
 		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
 			NextStep();
@@ -1118,7 +1139,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(16.0f) ? TEXT("") : TEXT("The same button stops a bullet. He will not fire through her.   RIGHT MOUSE aim   LEFT MOUSE fire: at him, never at her");
+		Hint = After(18.0f) ? TEXT("") : TEXT("RIGHT MOUSE the guard stops a bullet too, raised on time   LEFT MOUSE fire: at him, never at her   He will not fire through her");
 		if (Brother && Brother->HasFled())
 		{
 			bBrotherGone = true;
@@ -1158,12 +1179,12 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
-		Hint = After(9.0f) ? TEXT("") : TEXT("The sword is out: every blow you meet now costs them");
+		Hint = After(16.0f) ? TEXT("") : TEXT("LEFT MOUSE cut, and again to follow   Throw her blow off, then cut: that one counts double");
 		if (Brother && Brother->HasFled())
 		{
 			bBrotherGone = true;
 		}
-		if (StepIndex == 0 && Wife && Wife->IsBroken())
+		if (StepIndex == 0 && Wife && Wife->IsSpent())
 		{
 			NextStep();
 		}
@@ -1252,7 +1273,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Hint = After(12.0f) ? TEXT("") : TEXT("RIGHT MOUSE aim   LEFT MOUSE fire   SPACE stops his bullets");
+			Hint = After(14.0f) ? TEXT("") : TEXT("RIGHT MOUSE aim   LEFT MOUSE fire   SPACE step out of his line as he fires");
 			if (Brother && Brother->HasFled())
 			{
 				Hint.Reset();

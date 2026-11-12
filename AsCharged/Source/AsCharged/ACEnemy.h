@@ -21,8 +21,12 @@ enum class EACEnemyMode : uint8
 
 /**
  * A fighter who attacks in strings the player learns to read: blades up close, or a pistol from across the room.
- * Stepped poses: the wind-up snaps up and holds, the blow snaps through. The hold is the tell.
  * Only one fighter attacks at a time (the combat subsystem hands out the turn).
+ *
+ * Since the accused can strike back (Nov 12), she also answers him. Standing ready she stops his cuts on her
+ * guard, and each one wears it; hammered on twice, she cuts back between his blows. Caught early in a wind-up,
+ * thrown off by a parry, or with her guard broken, she is open and his blade lands. Committed to a blow she
+ * takes his and still delivers hers.
  */
 UCLASS()
 class ASCHARGED_API AACEnemy : public AACFighter
@@ -35,8 +39,10 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	void TakeShot(float Damage, const FVector& Where, const FVector& Direction);
-	/** The accused answered a parried blow with the drawn sword (or sent a bullet back). */
+	/** A bullet sent back off the accused's drawn blade. */
 	void TakeRiposte(float PostureDamage);
+	/** The accused's own blade arrives. Answers what became of it: it landed, or she stopped it. */
+	EACAttackResult TakeBlow(AACPlayer* From, float Damage, float PostureDamage, bool bCrush);
 	void ResetForTake();
 	/** Off the stage: unseen, untouchable, asleep. */
 	void SetDormant(bool bDormant);
@@ -56,6 +62,10 @@ public:
 	/** The glint is showing: the blow is about to land. */
 	bool IsTelling() const { return Mode == EACEnemyMode::Windup && bTellShown; }
 	bool IsBroken() const { return Mode == EACEnemyMode::Broken; }
+	/** Her strength is gone and the scene takes over. Not the same as a guard broken for a moment. */
+	bool IsSpent() const { return bSpent; }
+	/** His blade would land on her now: thrown off, struck, broken, or caught while still drawing back. */
+	bool IsOpen() const;
 	bool HasFled() const { return bFled; }
 	EACEnemyMode GetMode() const { return Mode; }
 	float GetPosture01() const { return MaxPosture > 0.0f ? Posture / MaxPosture : 0.0f; }
@@ -75,6 +85,8 @@ public:
 	UPROPERTY(EditAnywhere, Category = "AC") float BrokenTime = 2.6f;
 	/** Strings run in order when true (a taught sequence); picked at random otherwise. */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bStringsInOrder = true;
+	/** At no health this fighter sinks to her knees and stays (the scene goes on from there) instead of going down. */
+	UPROPERTY(EditAnywhere, Category = "AC") bool bSpentBreaks = false;
 	/** Stands and waits until the player comes this close. 0: always awake. */
 	UPROPERTY(EditAnywhere, Category = "AC") float WakeRange = 900.0f;
 	/** Shots do nothing (a scene rule: he will not fire on her). */
@@ -94,6 +106,11 @@ private:
 	void EndTurn();
 	void Say(const FString& Words);
 	const FACAttack* CurrentAttack() const;
+	/** The run of blows being delivered: one of Strings, or the quick answer to a hammered guard. */
+	const FACAttackString* CurrentString() const;
+	void BeginCounter();
+	/** She spends some of herself (on his guard, on a parry, on thin air). When it is all gone her guard breaks. */
+	void Spend(float Amount, EACPose Clash);
 	AACPlayer* FindPlayer() const;
 	double Now() const;
 
@@ -109,6 +126,12 @@ private:
 	bool bAwake = false;
 	bool bTellShown = false;
 	bool bLastParried = false;
+	bool bLastBlocked = false;
+	bool bSpent = false;
+	bool bCountering = false;
+	int32 BlocksInARow = 0;
+	double LastBlockStamp = -100.0;
+	FACAttackString Counter;
 	bool bSwingHeard = false;
 	bool bIsDormant = false;
 	bool bFled = false;

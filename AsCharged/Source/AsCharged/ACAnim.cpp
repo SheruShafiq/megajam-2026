@@ -44,15 +44,30 @@ namespace
 
 void UACAnimInstance::SetPose(UAnimSequence* NewLibrary, float Time, float BlendSeconds, bool bIsIdle)
 {
-	if (NewLibrary == Library && FMath::IsNearlyEqual(Time, PoseTime, 0.001f) && bIsIdle == bPoseIsIdle)
+	if (!PoseClip && NewLibrary == Library && FMath::IsNearlyEqual(Time, PoseTime, 0.001f) && bIsIdle == bPoseIsIdle)
 	{
 		return;
 	}
+	PoseClip = nullptr;
 	Library = NewLibrary;
 	PoseTime = Time;
 	PoseBlend = BlendSeconds;
 	PoseClock = 0.0f;
 	bPoseIsIdle = bIsIdle;
+	++PoseSerial;
+}
+
+void UACAnimInstance::SetPoseClip(UAnimSequence* Clip, float BlendSeconds)
+{
+	if (Clip == PoseClip)
+	{
+		return;
+	}
+	PoseClip = Clip;
+	PoseClipTime = 0.0f;
+	PoseBlend = BlendSeconds;
+	PoseClock = 0.0f;
+	bPoseIsIdle = false;
 	++PoseSerial;
 }
 
@@ -100,6 +115,7 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	Super::NativeUpdateAnimation(DeltaSeconds);
 	PoseClock += DeltaSeconds;
 	IdleTime += DeltaSeconds;
+	PoseClipTime += DeltaSeconds;
 
 	if (const APawn* Body = TryGetPawnOwner())
 	{
@@ -178,6 +194,8 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	Frame.PoseSerial = Body->PoseSerial;
 	Frame.PoseAlpha = Body->PoseBlend <= 0.0f ? 1.0f : FMath::Clamp(Body->PoseClock / Body->PoseBlend, 0.0f, 1.0f);
 	Frame.bPoseIsIdle = Body->bPoseIsIdle;
+	Frame.PoseClip = Body->PoseClip;
+	Frame.PoseClipTime = Body->PoseClipTime;
 
 	const bool bGait = Body->Gait.IsUsable();
 	for (int32 Way = 0; Way < 4; ++Way)
@@ -287,7 +305,11 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 	Output.ResetToRefPose();
 
 	// The pose layer: the key the game asked for, reached from wherever this layer was when it asked.
-	if (Frame.bPoseIsIdle && Frame.Idle)
+	if (Frame.PoseClip && Frame.PoseClip->GetPlayLength() > 0.05f)
+	{
+		Sample(Frame.PoseClip, FMath::Fmod(Frame.PoseClipTime, Frame.PoseClip->GetPlayLength()), Output, true);
+	}
+	else if (Frame.bPoseIsIdle && Frame.Idle)
 	{
 		Sample(Frame.Idle, FMath::Fmod(Frame.IdleTime, Frame.Idle->GetPlayLength()), Output, true);
 	}
@@ -326,7 +348,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 	// moved a millimetre on 86 % of frames, and the human saw it as a character that lags. So a key never stands
 	// alone: the standing clip's own movement (what it is now, less what it was at its start: breath, the sway
 	// of a body keeping its balance) is laid over whatever stance the game asked for.
-	if (!Frame.bPoseIsIdle && Frame.Library && Frame.Idle && Frame.Idle->GetPlayLength() > 0.1f)
+	if (!Frame.PoseClip && !Frame.bPoseIsIdle && Frame.Library && Frame.Idle && Frame.Idle->GetPlayLength() > 0.1f)
 	{
 		FPoseContext Now(Output), Start(Output);
 		Sample(Frame.Idle, FMath::Fmod(Frame.IdleTime, Frame.Idle->GetPlayLength()), Now, true);

@@ -146,6 +146,33 @@ Sheets: `sheets/<Body>_Gen_*.png`. These clips move the hips, not the root: the 
 so either lock the body's place at the end or move the capsule with the hips.
 Text-to-motion output is Customer Output owned on a paid plan (Terms 3.2), so these may go on any body.
 
+### The sword move-set, bought (18:00-18:10 local; retargeting and measurements wait for the lead's word)
+Chosen by eye from the library's preview animations (downloaded to `D:\t\gen\meshy_previews`, strips in
+`D:\t\gen\meshy_strips`; lengths below are from the previews' frame timing, which matched the clips already bought).
+| For | Action | Name | Preview length | Why this one |
+|---|---|---|---|---|
+| accused, wife, faceless | 89 | Combat Stance ("Combat Idel") | 1.73 s | the only sword stance; loops; the left arm is held up as if carrying a shield |
+| accused | 147 | Sword Parry | 1.84 s | a near-still hold, blade raised at the right shoulder: the held guard and the drawn-sword parry in one |
+| accused | 149 | Two-handed Parry | 1.36 s | a near-still hold, both hands before the chest: the sheathed sword across the body |
+| accused | 148 | Sword Parry Backward | 1.36 s | the block hit: gives ground, blade visible (owned already for the wife and the faceless) |
+| accused | 156 | Stand Dodge | 1.44 s | a lean aside and back to stance; mirror it for the other side |
+| accused | 543 | Step Back | 0.92 s | a short guarded step back |
+| accused, wife, faceless | 178 | Hit Reaction | 1.64 s | a light recoil and recovery |
+| accused | 175 | Face Punch Reaction 1 | 4.39 s | the heavy hit: the head snaps, he staggers and recovers |
+| accused | 97, 240 | Left Slash, Thrust Slash | 3.23, 2.92 s | the light chain with 219 (owned): Right-hand Sword Slash, Left Slash, Thrust |
+| accused | 102 | Sword Judgment | 4.43 s | the heavy |
+Not taken: Block1 to Block10 (138-146) are boxing guards with fists, wrong for a sword; the ready-made combos 92 and
+105 are sword-and-shield; Weapon Combo 2 (241) is unarmed. No true sideways strafe exists in the library.
+| Time (local) | Meshy animate | Rig | Actions | Cost | Balance after |
+|---|---|---|---|---|---|
+| ~18:05 | accused, request 1 | `01a1d072-4dbd-77a5-b176-c16712bea048` | 89, 147, 148, 149, 156, 543, 178, 175, 97, 240 | 30 | 998 |
+| ~18:06 | accused, request 2 | same | 102 | 3 | 995 |
+| ~18:07 | wife | `01a1d043-7712-7376-9ab2-c80b17a5f6dc` | 89, 178 | 6 | 989 |
+| ~18:08 | faceless | `01a1d071-ee82-7282-b81d-465bf40a4d6a` | 89, 178 | 6 | 983 |
+Total 45 credits of the lead's ceiling of 60. Task ids in `meshy_moveset_log.jsonl`; files in `D:\t\gen\moveset_*`.
+Caution: these were applied to the current accused's Meshy rig. If attempt 2 of the art test becomes the accused,
+the clean licence route is a Meshy rig of that body (5 credits) and the same 11 actions on it (33 credits).
+
 ### Foot strikes in the locomotion clips (for the lead's foot sync)
 A strike is where the foot stops swinging forward relative to the hips and starts carrying the body
 (`scripts/ue_footstrikes.py`, 120 samples a second). Fractions of the clip; the same on every body.

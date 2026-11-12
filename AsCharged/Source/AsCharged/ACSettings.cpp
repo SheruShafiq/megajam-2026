@@ -368,12 +368,14 @@ void FACSettings::Build()
 	AddChoice(PageControls, TEXT("invert"), TEXT("Look up and down"), { TEXT("Standard"), TEXT("Inverted") }, 0,
 		TEXT("Inverted: pull back to look up."));
 	AddChoice(PageControls, TEXT("aimmode"), TEXT("Aiming"), { TEXT("Hold"), TEXT("Press to switch") }, 0,
-		TEXT("Hold the aim button, or press once to raise the pistol and again to lower it."));
+		TEXT("With the pistol raised: hold the aim button, or press once to raise it and again to lower it."));
 	const TCHAR* Keys[][2] = {
-		{ TEXT("Parry (the one button)"), TEXT("SPACE   LEFT MOUSE   pad: right shoulder") },
 		{ TEXT("Walk"), TEXT("W A S D   pad: left stick") },
 		{ TEXT("Look"), TEXT("MOUSE   pad: right stick") },
-		{ TEXT("Aim, then fire"), TEXT("RIGHT then LEFT MOUSE   pad: triggers") },
+		{ TEXT("Right hand: cut, or fire"), TEXT("LEFT MOUSE   pad: right trigger") },
+		{ TEXT("Left hand: guard (on time, a parry), or aim"), TEXT("RIGHT MOUSE   pad: left trigger") },
+		{ TEXT("Step aside"), TEXT("SPACE   pad: A or right shoulder") },
+		{ TEXT("The film's button"), TEXT("SPACE   LEFT MOUSE   pad: A") },
 		{ TEXT("Hurry"), TEXT("SHIFT   pad: left stick click") },
 		{ TEXT("Hold the film"), TEXT("ESC   P   pad: start") },
 	};
@@ -396,7 +398,7 @@ void FACSettings::Build()
 			}
 		};
 	AddChoice(PagePlay, TEXT("timing"), TEXT("Timing readout"), OffOn, 0,
-		TEXT("After each parry, shows how many milliseconds early or late the press was."))
+		TEXT("After each blow met, shows how many milliseconds early or late the guard went up."))
 		.Apply = [](float NewValue) { CVarACShowTiming->Set(NewValue > 0.5f ? 1 : 0, ECVF_SetByConsole); };
 	AddChoice(PagePlay, TEXT("hints"), TEXT("Key hints"), OffOn, 1,
 		TEXT("The small line at the foot of the picture that says which keys do what."));
