@@ -234,7 +234,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 04:28 ET / 10:28 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 04:52 ET / 10:52 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -255,6 +255,10 @@ the jam, at the end.
 > bullet-deflect lifted, the whole mix 3.5 dB up. Two clips to listen to without playing:
 > `devlog/audio/2026-11-12-court-mix.mp3` and `devlog/audio/2026-11-12-roof-and-last-charge-mix.mp3`.
 > The game also has an icon and a start-up picture now.
+> Direction from Sheru at about 10:40 local: no more audio work or audio spend while he cannot
+> listen; put the time into environment, lighting, art style, gameplay and UI. Stylised, not
+> realistic; use the dark, with small bright lights; use NVIDIA's ray tracing features.
+> Since then every set has been dressed (court, kitchen, bedroom, roof, yard): pictures in the log.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -716,3 +720,31 @@ Steps to add it to the game (day 3):
    `<Game>/Plugins/DLSS*/`, `<Game>/Plugins/NIS/`, `<Game>/Plugins/Streamline*/`.
 9. When it ships: add the plugin to "Sourced assets" (NVIDIA RTX SDK license) and to "Tools used",
    and answer the NVIDIA questions on the submission form.
+- **09:40 UTC (10:40 local). Direction from the human.** In his words: "Don't bother too much with
+  Audio just now or waste our budget generating audio, since I can't sit and play and listen to
+  the audio and give feedback. Focus more on a gorgeous envoirnemnt, gameplay, UI, artstyle,
+  lighting etc. Things that you on your own can do best!" And on the look: stylised, not
+  realistic; use darkness, which hides flaws and looks good with small bright lights in it; use
+  NVIDIA's ray tracing features. This matches the look the game already has (painted flats, heavy
+  shadow, few colours), so the answer is to push it further, not to change it.
+- **09:20-09:52 UTC. Every set dressed** (this commit). The look book showed which sets were
+  weakest: the court (murky, and it frames the whole film), the roof (a bare slab), the yard.
+  - **Court.** A brass ring on the canopy behind the judge: from the dock it sits behind his blank
+    head like a halo, and it is the only ornament in the room. Two lamps on the bench (the only
+    warm light), two long red banners, panelling and five tall night windows down each side, a red
+    runner with brass edges from the dock to the bench, a bar rail in front of the gallery, a
+    border let into the floor, three lamps hung high.
+  - **Roof.** Seams in the tar and standing water; the stair hut they came up by, its door open
+    and a warm bulb over it (the one warm thing up there, and a rim light for the far fighter);
+    vents, a pipe run, a red beacon on the mast; a nearer ring of lower roofs with lit windows so
+    the city is around the roof and not only far away. Everything tall is still on the far side.
+  - **Yard.** A gate, bushes under the windows, a second tree, a lamp post, a chimney.
+  The level is 925 pieces now (487 this morning), all placed by `make_sets.py`.
+  Not good yet: the standing water reads as dark patches, not reflections. That is what ray
+  traced reflections are for; it is the next job, together with DLSS.
+  Also from the other session: a packaged Shipping build with the ported DLSS plugin launches
+  with DLSS on and falls back cleanly without it (its entry is above, commit `7591308`).
+
+  ![The court](devlog/img/2026-11-12-court-dressed.png)
+  ![The roof duel](devlog/img/2026-11-12-roof-dressed.png)
+  ![The second and third fragments](devlog/img/2026-11-12-fragments-dressed.png)

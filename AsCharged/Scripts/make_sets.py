@@ -345,6 +345,8 @@ glow_moon = glow("Moon", (0.85, 0.92, 1.0), 14.0)
 glow_city = glow("City", (1.0, 0.70, 0.36), 6.0)
 glow_soft = glow("Soft", (1.0, 0.82, 0.58), 3.0)
 mirror = paint("Mirror", (0.30, 0.33, 0.38), 0.12)
+wet = paint("Wet", (0.018, 0.022, 0.03), 0.04)
+glow_red = glow("Red", (1.0, 0.10, 0.06), 10.0)
 curtain = paint("Curtain", (0.13, 0.10, 0.09), 0.95)   # dark cloth: under the moon lamp a pale one burnt out
 
 # ------------------------------------------------------------------------------------------------ the practice room (beat 0)
@@ -380,6 +382,45 @@ box("Court_DockCap", COURT, (-130, 0, 106), (22, 178, 6), wood)
 for row in range(3):
     for side in (-1, 1):
         box("Court_Gallery_%d_%s" % (row, "L" if side > 0 else "R"), COURT, (-520 - row * 110, side * 430, 24), (56, 420, 48), wood_dark)
+# The court is the frame of the whole film: it has to look like a place with power in it.
+# Behind the judge's blank head, a brass ring: the only ornament, and it reads as a halo from the dock.
+box("Court_Emblem_Ring", COURT, (851, 0, 338), (156, 156, 4), brass, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
+box("Court_Emblem_Field", COURT, (848.4, 0, 338), (132, 132, 2), wood_dark, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
+box("Court_Emblem_Bar", COURT, (846.5, 0, 338), (3, 9, 118), brass, shadow=False)
+for side in (-1, 1):
+    tag = "L" if side > 0 else "R"
+    # two long banners, the red of the title cards' rule
+    box("Court_Banner_%s" % tag, COURT, (872, side * 250, 410), (4, 74, 440), rug)
+    box("Court_BannerRod_%s" % tag, COURT, (870, side * 250, 634), (5, 92, 5), brass, shadow=False)
+    # a lamp at each end of the bench: the only warm light in the room
+    box("Court_BenchLampStem_%s" % tag, COURT, (600, side * 190, 252), (4, 4, 28), brass, shadow=False)
+    box("Court_BenchLampShade_%s" % tag, COURT, (600, side * 190, 272), (20, 20, 15), glow_warm, mesh=SPHERE, shadow=False)
+    lamp("Court_BenchLamp_%s" % tag, COURT, (590, side * 190, 262), 70.0, (1.0, 0.76, 0.46), 420.0, shadows=False)
+    # panelling along the side walls, and tall windows above it
+    box("Court_Wainscot_%s" % tag, COURT, (0, side * 696, 86), (1740, 6, 172), wood_dark)
+    box("Court_WainscotCap_%s" % tag, COURT, (0, side * 694, 174), (1740, 10, 6), wood, shadow=False)
+    for i in range(5):
+        window("Court_SideWindow_%s_%d" % (tag, i), COURT, (-640 + i * 320, side * 698, 440), 92, 340, "y", glow_night, black)
+    # brass edges of the runner
+    box("Court_RunnerEdge_%s" % tag, COURT, (215, side * 77, 1.0), (700, 4, 2), brass, shadow=False)
+box("Court_Runner", COURT, (215, 0, 0.8), (700, 150, 1.6), rug)
+box("Court_WainscotBack", COURT, (-896, 0, 86), (6, 1340, 172), wood_dark)
+# the bar: a rail between the court and those who watch, open in the middle
+for side in (-1, 1):
+    tag = "L" if side > 0 else "R"
+    box("Court_BarRail_%s" % tag, COURT, (-390, side * 380, 96), (10, 580, 8), wood)
+    for i in range(6):
+        box("Court_BarPost_%s_%d" % (tag, i), COURT, (-390, side * (100 + i * 110), 48), (7, 7, 96), wood_dark)
+# a border let into the floor
+for side in (-1, 1):
+    box("Court_Inlay_Y_%s" % ("L" if side > 0 else "R"), COURT, (100, side * 520, 0.6), (1500, 10, 1.2), stone_light, shadow=False)
+    box("Court_Inlay_X_%s" % ("F" if side > 0 else "B"), COURT, (100 + side * 750, 0, 0.6), (10, 1050, 1.2), stone_light, shadow=False)
+# three lamps hung high down the middle
+for i in range(3):
+    x = -520 + i * 420
+    box("Court_Pendant_%d" % i, COURT, (x, 0, 560), (64, 64, 8), glow_cold, mesh=CYLINDER, shadow=False)
+    box("Court_PendantCord_%d" % i, COURT, (x, 0, 662), (1.5, 1.5, 196), black, shadow=False)
+    lamp("Court_PendantLight_%d" % i, COURT, (x, 0, 540), 150.0, (0.66, 0.76, 1.0), 900.0, shadows=False)
 spot("Court_Shaft", COURT, (840, 0, 690), (-230, 0, 40), 26000.0, (0.74, 0.84, 1.0), 26.0, 3200.0)
 lamp("Court_Fill", COURT, (0, 0, 700), 420.0, (0.55, 0.65, 0.9), 2600.0, shadows=False)
 lamp("Court_DockLamp", COURT, (-205, 0, 330), 620.0, (1.0, 0.84, 0.62), 620.0)
@@ -539,6 +580,41 @@ for i in range(22):
         wx = bx * nearer - side * math.sin(angle)
         wy = by * nearer + side * math.cos(angle)
         box("Roof_Tower_%d_Win_%d" % (i, k), ROOF, (wx, wy, top - random.uniform(60, 900)), (4, 16, 22), glow_city, rot=(0, math.degrees(angle), 0), shadow=False)
+# The roof is an arena and was a bare slab. Everything tall still stands on the far side (the camera's side
+# stays clear), and the floor gets seams and standing water for the moon and the city to lie in.
+for i, x in enumerate(range(-600, 700, 200)):
+    box("Roof_Seam_%d" % i, ROOF, (x, 0, 0.3), (3, 960, 0.6), black, shadow=False)
+for i, (px, py, sx, sy) in enumerate([(-170, 150, 250, 150), (240, -110, 190, 120), (500, 190, 280, 170), (-480, 250, 180, 130), (40, 330, 160, 100)]):
+    box("Roof_Puddle_%d" % i, ROOF, (px, py, 0.5), (sx, sy, 0.6), wet, mesh=CYLINDER, shadow=False)
+# the stair hut they came up by: a door left open, a warm bulb over it, the one warm thing up here
+box("Roof_Hut", ROOF, (390, -400, 118), (260, 150, 236), stone)
+box("Roof_HutRoof", ROOF, (390, -396, 240), (286, 176, 10), dark)
+box("Roof_HutDoorway", ROOF, (390, -323, 104), (92, 5, 204), glow_soft, shadow=False)
+box("Roof_HutDoor", ROOF, (452, -290, 104), (6, 70, 204), wood_dark, rot=(0, 24, 0))
+box("Roof_HutBulb", ROOF, (390, -318, 222), (10, 10, 10), glow_warm, mesh=SPHERE, shadow=False)
+lamp("Roof_HutLight", ROOF, (390, -280, 200), 260.0, (1.0, 0.72, 0.42), 700.0)
+# vents and a pipe run along the far wall; a red beacon on the mast
+for i, vx in enumerate((600, 520)):
+    box("Roof_Vent_%d" % i, ROOF, (vx, -420 + i * 70, 36), (56, 56, 72), dark)
+    box("Roof_VentCap_%d" % i, ROOF, (vx, -420 + i * 70, 78), (72, 72, 8), stone)
+box("Roof_Pipe", ROOF, (-60, -468, 30), (10, 10, 1150), dark, rot=(90, 0, 0), mesh=CYLINDER)
+box("Roof_Pipe_Up", ROOF, (-630, -468, 62), (10, 10, 70), dark, mesh=CYLINDER)
+box("Roof_Beacon", ROOF, (-560, -420, 384), (9, 9, 9), glow_red, mesh=SPHERE, shadow=False)
+lamp("Roof_BeaconLight", ROOF, (-560, -420, 384), 40.0, (1.0, 0.12, 0.08), 500.0, shadows=False)
+# a nearer ring of lower roofs, so the city is around the roof and not only far away
+for i in range(18):
+    angle = random.uniform(0, 6.283)
+    distance = random.uniform(1500, 2500)
+    bx, by = distance * math.cos(angle), distance * math.sin(angle)
+    width, top = random.uniform(300, 620), random.uniform(-650, 150)
+    box("Roof_Near_%d" % i, ROOF, (bx, by, top - 1200), (width, width, 2400), black, rot=(0, math.degrees(angle), 0), shadow=False)
+    for k in range(random.randint(6, 16)):
+        nearer = (distance - width / 2 - 6) / distance
+        side = random.uniform(-0.44, 0.44) * width
+        wx = bx * nearer - side * math.sin(angle)
+        wy = by * nearer + side * math.cos(angle)
+        box("Roof_Near_%d_Win_%d" % (i, k), ROOF, (wx, wy, top - random.uniform(40, 700)), (4, 20, 28),
+            glow_city if random.random() < 0.7 else glow_cold, rot=(0, math.degrees(angle), 0), shadow=False)
 lamp("Roof_Moonlight", ROOF, (560, -900, 780), 30000.0, (0.58, 0.70, 1.0), 3400.0)
 lamp("Roof_Bounce", ROOF, (420, 900, 320), 2600.0, (0.42, 0.54, 0.95), 2400.0, shadows=False)
 lamp("Roof_CityGlow", ROOF, (1500, -200, -300), 9000.0, (1.0, 0.62, 0.34), 2600.0, shadows=False)
@@ -574,6 +650,21 @@ box("Front_FenceRail_R", FRONT, (-340, 420, 70), (900, 4, 6), wood_dark)
 box("Front_Tree_Trunk", FRONT, (-420, 640, 190), (26, 26, 380), black, rot=(4, 0, -6))
 box("Front_Tree_Branch_A", FRONT, (-400, 600, 420), (14, 14, 240), black, rot=(0, 0, 38))
 box("Front_Tree_Branch_B", FRONT, (-450, 700, 400), (12, 12, 200), black, rot=(20, 0, -40))
+# the yard: a gate, bushes under the windows, a second tree, a lamp post by the path
+box("Front_GatePost_L", FRONT, (-800, -70, 60), (12, 12, 120), wood_dark)
+box("Front_GatePost_R", FRONT, (-800, 70, 60), (12, 12, 120), wood_dark)
+box("Front_Gate", FRONT, (-830, 96, 50), (5, 90, 84), wood_dark, rot=(0, 62, 0))
+for i, (by, bw) in enumerate([(-360, 190), (-170, 120), (190, 130), (370, 200)]):
+    box("Front_Bush_%d" % i, FRONT, (300, by, 34), (70, bw, 68), ground)
+    box("Front_BushTop_%d" % i, FRONT, (296, by + 14, 74), (54, bw * 0.6, 26), ground)
+box("Front_Tree2_Trunk", FRONT, (-560, -620, 170), (22, 22, 340), black, rot=(-5, 0, 5))
+box("Front_Tree2_Branch_A", FRONT, (-585, -590, 380), (12, 12, 210), black, rot=(0, 0, -36))
+box("Front_Tree2_Branch_B", FRONT, (-540, -660, 360), (10, 10, 180), black, rot=(-24, 0, 34))
+box("Front_LampPost", FRONT, (-420, -110, 150), (7, 7, 300), black)
+box("Front_LampArm", FRONT, (-420, -85, 296), (5, 50, 5), black)
+box("Front_LampHead", FRONT, (-420, -62, 288), (16, 16, 12), glow_cold, mesh=SPHERE, shadow=False)
+lamp("Front_LampLight", FRONT, (-420, -62, 276), 240.0, (0.66, 0.78, 1.0), 800.0)
+box("Front_Chimney", FRONT, (400, -420, 720), (70, 90, 160), house_wall)
 lamp("Front_Night", FRONT, (-700, -500, 700), 2200.0, (0.50, 0.62, 1.0), 2800.0)
 lamp("Front_Porchlight", FRONT, (250, 0, 236), 130.0, (1.0, 0.78, 0.5), 520.0)
 fire("Front_Fire_Door", FRONT, (300, 0, 150), 3400.0, 34.0)
