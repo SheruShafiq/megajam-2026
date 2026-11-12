@@ -664,3 +664,55 @@ the jam, at the end.
 
   ![Before (left) and after (right): the kitchen door, the bedroom](devlog/img/2026-11-12-rooms-dressed-before-after.png)
   ![The dressed bedroom through the blades-and-bullets phase](devlog/img/2026-11-12-bedroom-dressed-duel.png)
+
+#### DLSS in a packaged Shipping build (throwaway project outside the repo, no game content)
+Who did what: the lead Claude session asked for it; a second Claude session (Fable 5.2) did it in
+`D:\t\DlssProbe`; the human approved re-downloading NVIDIA's zip. Nothing from it is in the game yet.
+- Setup: an empty C++ project from `tools/new_project.ps1 -PreJamTest`, NVIDIA's DLSS 4.5 plugin
+  8.7.2 (UE 5.8 package) extracted into its `Plugins` folder, `tools/dlss59-port.ps1` applied, only
+  the `DLSS` plugin enabled in the `.uproject`. A few lines of C++ write the plugin's own answers
+  (supported, enabled) to a text file, because a Shipping build compiles its log out.
+- Both packages built while the game's editor was open (`-ubtargs=-NoHotReloadFromIDE`):
+  bare project 1.7 min, with DLSS 2.4 min (24 plugin modules compiled).
+- Size: zip 375.1 MB without, 424.5 MB with: **DLSS adds 49.4 MB to the zip** (103.8 MB on disk).
+  Ten DLLs are staged: `nvngx_dlss.dll` 56 MB, `nvngx_dlssd.dll` 27 MB (ray reconstruction), and
+  12 MB of Streamline DLLs that come with the plugin's dependency. The exe grows 7 MB.
+- `tools/smoke.ps1` on the DLSS zip, from a clean folder, RTX 4090: started, three views captured,
+  exited by itself, no crash. The views set console variables: native, TSR at 50%, DLSS at 50%.
+  The status file reads `support=Supported enabled=1` once `r.NGX.DLSS.Enable=1` is set.
+- Is DLSS really doing the upscale? The TSR-50 and DLSS-50 frames differ by 43.7 dB PSNR. In the
+  three runs below, where DLSS cannot load, the same two views differ by 49.2 to 49.5 dB (only the
+  clouds drift). So the third frame comes from a different upscaler when DLSS is available.
+  Not shown: an NGX log line saying so (no log in Shipping), and any judgement of image quality
+  (the test scene is a flat checkerboard).
+- Fallback (rule 7f), same package, same views, three ways of taking DLSS away:
+  `-ngxdisable`; the two `nvngx_dlss*.dll` files deleted; the build's whole `Plugins` folder deleted.
+  Each time: `support=NotSupported enabled=0`, no crash, three frames, clean exit, and the 50% view
+  is upscaled by TSR. Setting `r.NGX.DLSS.Enable=1` on such a machine does nothing harmful.
+  Not tested: a PC with a non-NVIDIA or pre-RTX card. The plugin answers that case in code
+  (`NotSupportedIncompatibleHardware`), but no such machine was available.
+
+Steps to add it to the game (day 3):
+1. Close the editor. Extract only the `Plugins/` folder of
+   `2026.07.21_UE5.8_DLSS4.5Plugin_v8.7.2.zip` into `<Game>/Plugins/` (a copy of the zip is at
+   `D:\t\dl\plugin.zip`; URL in the header of `tools/dlss59-port.ps1`).
+2. `.\tools\dlss59-port.ps1 -PluginsDir <Game>\Plugins`
+3. Both `Source/*.Target.cs`: add `bValidateFormatStrings = false;`
+4. `.uproject`: add `{ "Name": "DLSS", "Enabled": true }`. Nothing else: frame generation, Reflex
+   and NIS stay off. The folders `StreamlineNGXCommon` and `StreamlineCore` must stay on disk (DLSS
+   depends on the first); the other folders were on disk for this test and were not tried without.
+5. `.\tools\editor.ps1 -Action restart` (rebuilds the editor target with the plugin), then package.
+   With an editor open, UnrealBuildTool needs `-NoHotReloadFromIDE`; `tools/package.ps1` does not
+   pass it, so package with the editor closed or add `-ubtargs=-NoHotReloadFromIDE` there.
+6. In the game: turn it on with `r.NGX.DLSS.Enable 1` plus `r.ScreenPercentage` (67 = Quality,
+   50 = Performance), and only when `UDLSSLibrary::IsDLSSSupported()` is true (module
+   `DLSSBlueprint`); otherwise leave TSR alone. Give the player a toggle: the RTX Award wants the
+   feature visible, and the fallback needs no code.
+7. Path length: the longest path in the test project was 169 characters under `D:\t\DlssProbe`
+   (14 characters of root). A project root of 31 characters would reach about 186: inside the limit.
+8. Git: the `.gitignore` already drops `*.dll`, `*.lib`, `*.pdb`, `Binaries/` and `Intermediate/`,
+   which is 299 MB of the plugin. What remains is 33 MB of NVIDIA's source and documents. Keep it
+   out as well, since the script restores it; add to `.gitignore`:
+   `<Game>/Plugins/DLSS*/`, `<Game>/Plugins/NIS/`, `<Game>/Plugins/Streamline*/`.
+9. When it ships: add the plugin to "Sourced assets" (NVIDIA RTX SDK license) and to "Tools used",
+   and answer the NVIDIA questions on the submission form.
