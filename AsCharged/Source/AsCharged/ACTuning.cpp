@@ -42,5 +42,7 @@ TAutoConsoleVariable<int32> CVarACVoice(TEXT("ac.Voice"), 1,
 	TEXT("1: the court speaks its lines aloud. 0: text only."));
 TAutoConsoleVariable<int32> CVarACAutoPlay(TEXT("ac.AutoPlay"), 0,
 	TEXT("Testing: the film plays itself (presses its own button, parries, walks). Also -ACAutoPlay on the command line."));
+TAutoConsoleVariable<int32> CVarACAutoHuman(TEXT("ac.AutoHuman"), 0,
+	TEXT("Testing, with ac.AutoPlay: the test hand stops being perfect. It presses this many milliseconds (on average) after it sees a tell, like a person reacting, and now and then not at all. 0: the perfect hand."));
 TAutoConsoleVariable<float> CVarACLateGrace(TEXT("ac.LateGrace"), 0.07f,
 	TEXT("Seconds a blow waits for a press that comes just after it should have landed."));

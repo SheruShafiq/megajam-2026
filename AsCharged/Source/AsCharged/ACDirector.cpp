@@ -208,6 +208,7 @@ bool AACDirector::Pressed(const TCHAR* What)
 
 void AACDirector::GoTo(EACBeat NewBeat, bool bKeepStage)
 {
+	HandReport();
 	Beat = NewBeat;
 	EnterBeat(bKeepStage);
 }
@@ -432,10 +433,70 @@ void AACDirector::Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName)
 	}
 }
 
+void AACDirector::HandReport()
+{
+	if (!(bAutoPlay || CVarACAutoPlay.GetValueOnGameThread() != 0) || Beat == EACBeat::Count)
+	{
+		return;
+	}
+	const AACPlayer* Player = Accused();
+	const AACGameMode* GameMode = GetWorld()->GetAuthGameMode<AACGameMode>();
+	if (!Player || !GameMode)
+	{
+		return;
+	}
+	const double RealNow = FPlatformTime::Seconds();
+	UE_LOG(LogTemp, Display, TEXT("ACSTAT beat=%d seconds=%.1f met=%d taken=%d take=%d hand=%d"),
+		static_cast<int32>(Beat), StatStamp > 0.0 ? RealNow - StatStamp : 0.0,
+		Player->ParriedTotal - StatParried, Player->StruckTotal - StatStruck, GameMode->GetTake(), CVarACAutoHuman.GetValueOnGameThread());
+	StatParried = Player->ParriedTotal;
+	StatStruck = Player->StruckTotal;
+	StatStamp = RealNow;
+}
+
 void AACDirector::AutoPlayTick(float Step)
 {
 	AACPlayer* Player = Accused();
-	CVarACAutoParry->Set(0.1f, ECVF_SetByConsole);
+	const int32 Human = CVarACAutoHuman.GetValueOnGameThread();
+	if (Human <= 0)
+	{
+		CVarACAutoParry->Set(0.1f, ECVF_SetByConsole);   // the perfect hand: every blow is met
+	}
+	else if (Player)
+	{
+		// The hand with nerves. It answers a tell the way a person does: a reaction time later, a little
+		// different every time, and now and then not at all. It tests what a perfect hand cannot:
+		// being hit, falling, the retake, and whether the film can still be finished.
+		CVarACAutoParry->Set(-1.0f, ECVF_SetByConsole);
+		const double T = GetWorld()->GetTimeSeconds();
+		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+		{
+			const bool bTelling = It->IsTelling();
+			const bool bSeen = HandSaw.Contains(*It);
+			if (bTelling && !bSeen)
+			{
+				HandSaw.Add(*It);
+				if (FMath::FRand() > 0.04f)
+				{
+					const float Mean = Human / 1000.0f;
+					const float Bell = FMath::Sqrt(-2.0f * FMath::Loge(FMath::Max(FMath::FRand(), 1.e-6f))) * FMath::Cos(2.0f * PI * FMath::FRand());
+					HandPresses.Add(T + FMath::Max(0.15f, Mean + Mean * 0.16f * Bell));
+				}
+			}
+			else if (!bTelling && bSeen)
+			{
+				HandSaw.Remove(*It);
+			}
+		}
+		for (int32 Index = HandPresses.Num() - 1; Index >= 0; --Index)
+		{
+			if (T >= HandPresses[Index])
+			{
+				HandPresses.RemoveAtSwap(Index);
+				Player->InputParry();
+			}
+		}
+	}
 
 	// The button: pressed a moment after the film asks for it. Faster in the last charge.
 	if (bWaitingForButton)

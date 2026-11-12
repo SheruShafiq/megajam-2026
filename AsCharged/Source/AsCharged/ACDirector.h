@@ -126,6 +126,14 @@ private:
 	int32 ShotsTaken = 0;
 	int32 ShotsThisBeat = 0;
 	void AutoPlayTick(float Step);
+	/** The test hand with nerves (ac.AutoHuman): presses it has decided on and not yet made, and whom it has seen. */
+	TArray<double> HandPresses;
+	TSet<TWeakObjectPtr<AACEnemy>> HandSaw;
+	/** One line in the log per beat: seconds, blows met, blows taken, the take number. */
+	void HandReport();
+	int32 StatParried = 0;
+	int32 StatStruck = 0;
+	double StatStamp = 0.0;
 	double LastReal = 0.0;
 	int32 LastBeatWish = -1;
 

@@ -62,12 +62,24 @@ struct FACAttack
 	UPROPERTY(EditAnywhere) bool bHeavy = false;
 	/** Step toward the target as the blow lands, in cm. */
 	UPROPERTY(EditAnywhere) float Lunge = 40.0f;
+	/**
+	 * A teaching blow: each step shows the tell 30 ms earlier and holds the parry 35 ms longer
+	 * (the same steps a retake gives). The first blows of the film carry four; the last carry none.
+	 */
+	UPROPERTY(EditAnywhere) float Ease = 0.0f;
 
 	FACAttack() {}
 	FACAttack(EACAttackKind InKind, float InWindup, float InRecover)
 		: Kind(InKind), Windup(InWindup), Recover(InRecover),
 		  Range(InKind == EACAttackKind::Shot ? 3000.0f : 230.0f), bHeavy(InKind == EACAttackKind::Heavy),
 		  Lunge(InKind == EACAttackKind::Shot ? 0.0f : (InKind == EACAttackKind::Heavy || InKind == EACAttackKind::Thrust ? 60.0f : 40.0f)) {}
+
+	FACAttack Eased(float Steps) const
+	{
+		FACAttack Copy = *this;
+		Copy.Ease = Steps;
+		return Copy;
+	}
 };
 
 /** A run of blows with one rest at the end: the unit the player learns to read. */

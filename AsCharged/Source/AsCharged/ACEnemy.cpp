@@ -109,12 +109,14 @@ void AACEnemy::BeginPhaseOne()
 {
 	// One new blow at a time, then pairs, then the long ones. What she says is the story.
 	Strings = {
-		String({ FACAttack(K::Cut, 0.95f, 0.50f) }, 1.5f, TEXT("They said you would refuse.")),
-		String({ FACAttack(K::Sweep, 0.90f, 0.50f) }, 1.4f),
-		String({ FACAttack(K::Cut, 0.78f, 0.32f), FACAttack(K::Sweep, 0.50f, 0.50f) }, 1.5f, TEXT("I asked them for one more year.")),
-		String({ FACAttack(K::Thrust, 0.90f, 0.55f) }, 1.4f),
-		String({ FACAttack(K::Heavy, 1.25f, 0.65f) }, 1.5f, TEXT("Draw it. Please.")),
-		String({ FACAttack(K::Sweep, 0.74f, 0.30f), FACAttack(K::Cut, 0.46f, 0.30f), FACAttack(K::Thrust, 0.62f, 0.55f) }, 1.6f),
+		// The first blows are eased (an earlier tell, a longer guard) and the ease runs out by the end:
+		// the first parry a player ever makes should land, and the last of this phase should be earned.
+		String({ FACAttack(K::Cut, 0.95f, 0.50f).Eased(4) }, 1.5f, TEXT("They said you would refuse.")),
+		String({ FACAttack(K::Sweep, 0.90f, 0.50f).Eased(4) }, 1.4f),
+		String({ FACAttack(K::Cut, 0.78f, 0.32f).Eased(3), FACAttack(K::Sweep, 0.50f, 0.50f).Eased(3) }, 1.5f, TEXT("I asked them for one more year.")),
+		String({ FACAttack(K::Thrust, 0.90f, 0.55f).Eased(2) }, 1.4f),
+		String({ FACAttack(K::Heavy, 1.25f, 0.65f).Eased(2) }, 1.5f, TEXT("Draw it. Please.")),
+		String({ FACAttack(K::Sweep, 0.74f, 0.30f).Eased(1), FACAttack(K::Cut, 0.46f, 0.30f).Eased(1), FACAttack(K::Thrust, 0.62f, 0.55f).Eased(1) }, 1.6f),
 		String({ FACAttack(K::Cut, 0.68f, 0.28f), FACAttack(K::Cut, 0.42f, 0.32f), FACAttack(K::Heavy, 1.05f, 0.65f) }, 1.6f, TEXT("Do not make me be slow.")),
 	};
 	bRanged = false;
@@ -268,6 +270,11 @@ void AACEnemy::BeginAttack()
 	bSwingHeard = false;
 	SetGlint(false);
 	SetMode(EACEnemyMode::Windup);
+	if (AACPlayer* Player = FindPlayer())
+	{
+		const FACAttack* Attack = CurrentAttack();
+		Player->IncomingEase = Attack ? Attack->Ease : 0.0f;
+	}
 }
 
 void AACEnemy::Tick(float DeltaSeconds)
@@ -361,7 +368,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 		if (const FACAttack* Attack = CurrentAttack())
 		{
 			const bool bShot = Attack->Kind == K::Shot;
-			if (!bTellShown && Since >= Attack->Windup - CVarACTellLead.GetValueOnGameThread() - AACGameMode::TellBonusFor(this))
+			if (!bTellShown && Since >= Attack->Windup - CVarACTellLead.GetValueOnGameThread() - AACGameMode::TellBonusFor(this) - 0.03f * Attack->Ease)
 			{
 				bTellShown = true;
 				SetGlint(true);

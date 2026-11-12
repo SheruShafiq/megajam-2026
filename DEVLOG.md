@@ -232,7 +232,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 03:15 ET / 09:15 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 03:50 ET / 09:50 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -244,6 +244,8 @@ the jam, at the end.
 > longer get stuck behind furniture; the shoulder camera no longer ends up in the back of his head
 > when he is pushed to a wall; and the on-screen lettering is designed now (no font was downloaded:
 > it is the engine's own, in four cuts). Question 4 below still stands if you want a different face.
+> Also new (03:50 ET): a simulated player with human reaction times now plays the duels for me, and
+> the first duel's opening blows are eased because of what it showed. Numbers in the log below.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -510,3 +512,43 @@ the jam, at the end.
   Lesson kept: test the failure path, not only the success path.
 - **03:12 ET. Fifth package, third packaged self-play:** 92 s to package, end card reached in
   202 s, 39 pictures, no crash. The lettering renders the same in Shipping.
+- **03:20-03:50 ET. A hand with nerves** (this commit). Claude cannot press a button in real time,
+  and the self-play hand is perfect: it meets every blow, so it never sees a hit, a fall or a
+  retake. Two faults had just been found by playing badly on purpose, so the bad player became a
+  tool. `ac.AutoHuman N` makes the test hand answer each tell N milliseconds later on average
+  (spread 16 %, never under 150 ms), and one time in twenty-five not at all. The game logs one line
+  per beat (seconds, blows met, blows taken, take number); `AsCharged/Scripts/hand.py` runs it and
+  prints the table. It is a sanity check with an assumed hand, not a measurement of people: a real
+  player also reads the wind-up and the rhythm, which this hand does not, and a real player does
+  not know what the glint means on the first blow, which this hand does.
+
+  First runs, duels and roof (blows met / taken, retakes):
+
+  | hand | first duel | blades and bullets | sword out | roof | all |
+  |---|---|---|---|---|---|
+  | 250 ms | 8 / 1, 0 | 7 / 0, 0 | 9 / 2, 0 | 10 / 0, 0 | 92 % met, 0 retakes |
+  | 300 ms | 15 / 6, 1 | 7 / 0, 0 | 9 / 2, 0 | not run | 79 %, 1 retake |
+  | 350 ms | 13 / 13, 2 | 13 / 6, 1 | 8 / 2, 0 | 7 / 1, 0 | 65 %, 3 retakes |
+
+  Reading: nothing got stuck, every retake path that ran came back correctly. But the falls were
+  in the wrong place. The first duel is where a player learns the one button and decides whether
+  they like it, and the slow hand fell twice there and spent 103 seconds in it.
+  Decision: **the first blows are eased.** Each blow can carry "ease" steps; a step shows the tell
+  30 ms earlier and holds the guard 35 ms longer (the same step a retake gives). Her first two
+  blows carry four, then three, two, two, one, and her last string none. The first parry anyone
+  makes should land; the last of the phase should be earned.
+
+  After easing:
+
+  | hand | first duel | blades and bullets | sword out | roof | all |
+  |---|---|---|---|---|---|
+  | 300 ms | 9 / 0, 0 | 7 / 0, 0 | 9 / 4, 0 | 5 / 3, 0 | 81 %, 0 retakes |
+  | 350 ms | 9 / 3, 0 | 11 / 8, 1 | 14 / 11, 2 | 9 / 1, 0 | 65 %, 3 retakes |
+  | 350 ms, whole film from the title | 8 / 0, 0 | 8 / 8, 1 | 12 / 4, 1 | 9 / 6, 1 | 67 %, 3 retakes, done in 238 s |
+
+  The slow hand still falls three times, but later, where the fight is meant to bite, and the
+  first duel takes it 30 to 42 seconds instead of 103.
+  A 480 ms hand on the roof (worse than anyone who will play this) fell five times and then got
+  through; that was the first time the roof's retake ran, and it works. The help a player can earn
+  by falling now goes to six steps instead of four.
+  The human's hands still decide whether any of this is fun.

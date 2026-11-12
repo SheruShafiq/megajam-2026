@@ -164,7 +164,7 @@ void AACGameMode::Retake()
 {
 	DiedStamp = -1.0;
 	++Take;
-	Assist = FMath::Min(Assist + 1, 4);
+	Assist = FMath::Min(Assist + 1, 6);   // six falls is the most the film asks of anyone before it gives all the help it has
 	TakeStamp = FPlatformTime::Seconds();
 	UACSoundBank::Play(this, TEXT("slate"), 0.9f);
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())

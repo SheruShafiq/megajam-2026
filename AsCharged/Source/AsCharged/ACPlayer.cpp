@@ -98,7 +98,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 	switch (Mode)
 	{
 	case EACPlayerMode::Parry:
-		if (T - ParryPressStamp > CVarACParryWindow.GetValueOnGameThread() + AACGameMode::WindowBonusFor(this))
+		if (T - ParryPressStamp > ParryWindow())
 		{
 			SetMode(EACPlayerMode::ParryRecover);
 		}
@@ -224,9 +224,14 @@ void AACPlayer::SetAgency(EACAgency NewAgency)
 	}
 }
 
+float AACPlayer::ParryWindow() const
+{
+	return CVarACParryWindow.GetValueOnGameThread() + AACGameMode::WindowBonusFor(this) + 0.035f * IncomingEase;
+}
+
 bool AACPlayer::IsParryLive() const
 {
-	return Mode == EACPlayerMode::Parry && Now() - ParryPressStamp <= CVarACParryWindow.GetValueOnGameThread() + AACGameMode::WindowBonusFor(this) + 0.02;
+	return Mode == EACPlayerMode::Parry && Now() - ParryPressStamp <= ParryWindow() + 0.02;
 }
 
 void AACPlayer::InputMove(const FVector2D& Value)
@@ -366,11 +371,12 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 	const float Lead = static_cast<float>(T - ParryPressStamp);
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 
-	if (Mode == EACPlayerMode::Parry && Lead <= CVarACParryWindow.GetValueOnGameThread() + AACGameMode::WindowBonusFor(this) + 0.02f)
+	if (Mode == EACPlayerMode::Parry && Lead <= ParryWindow() + 0.02f)
 	{
 		LastParryLead = Lead;
 		LastParryStamp = FPlatformTime::Seconds();
 		bLastParryGood = true;
+		++ParriedTotal;
 		bLastParryPerfect = Lead <= 0.075f && CVarACAutoParry.GetValueOnGameThread() < 0.0f;
 		ParryKind = Attack.Kind;
 		SetMode(EACPlayerMode::Deflect);
@@ -422,6 +428,7 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 {
 	const double T = Now();
 	Health -= Attack.Damage;
+	++StruckTotal;
 	LastHitStamp = T;
 	HitRealStamp = FPlatformTime::Seconds();
 	InvulnerableUntil = T + MercyTime;

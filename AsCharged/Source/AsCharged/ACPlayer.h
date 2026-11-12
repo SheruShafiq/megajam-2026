@@ -66,6 +66,10 @@ public:
 	bool IsAiming() const { return bAiming; }
 	/** The parry button was pressed and is still live right now. */
 	bool IsParryLive() const;
+	/** How long a press holds the guard, in seconds: the tuning value, what retakes have earned, and the ease of the blow coming in. */
+	float ParryWindow() const;
+	/** Set by whoever is winding up: the ease of that blow. */
+	float IncomingEase = 0.0f;
 	/** Real seconds since he was last struck (for the HUD's flash). */
 	float SinceHitReal() const { return static_cast<float>(FPlatformTime::Seconds() - HitRealStamp); }
 	bool IsDead() const { return Mode == EACPlayerMode::Dead; }
@@ -84,6 +88,9 @@ public:
 	bool bLastParryGood = false;
 	/** Pressed as the blow landed (within a few frames): worth more. */
 	bool bLastParryPerfect = false;
+	/** Counted for the test hand's report: blows met and blows taken since play began. */
+	int32 ParriedTotal = 0;
+	int32 StruckTotal = 0;
 	/** "He will not." */
 	double RefuseStamp = -100.0;
 	double ShotStamp = -100.0;

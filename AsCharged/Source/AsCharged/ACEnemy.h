@@ -53,6 +53,8 @@ public:
 	void BeginGunman(float InFleeHealth);
 
 	bool IsDown() const { return Mode == EACEnemyMode::Down; }
+	/** The glint is showing: the blow is about to land. */
+	bool IsTelling() const { return Mode == EACEnemyMode::Windup && bTellShown; }
 	bool IsBroken() const { return Mode == EACEnemyMode::Broken; }
 	bool HasFled() const { return bFled; }
 	EACEnemyMode GetMode() const { return Mode; }

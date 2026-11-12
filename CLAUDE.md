@@ -197,6 +197,9 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   in thousandths). The plain canvas text item ignores letter spacing, so `Type` shapes the line first.
 - **Test the failure path.** Self-play parries everything. Also run a beat with no input (`strip.py --console "ac.Beat 11"`
   without `ac.AutoPlay 1`): that is how the camera-in-the-head fault and the stuck test switch were found.
+- **A hand with nerves.** `python AsCharged/Scripts/hand.py --reaction 300 [--beat 11 --until 18]` plays the film in the
+  editor with human reaction times (`ac.AutoHuman`) and prints blows met, blows taken and retakes per beat. Run it after
+  any change to timing, attack strings or the retake code. Per-blow teaching ease is `FACAttack(...).Eased(steps)`.
 - **The wide frame** never moves in for an obstacle: tall furniture covering a fighter is hidden for the shot, and a
   lifted wall takes what hangs on it. New tall set pieces need no tagging; walls still need `cutaway=True`.
 - **Rules still to watch at submission:** the end card's credit line and the team name are the human's to set;
