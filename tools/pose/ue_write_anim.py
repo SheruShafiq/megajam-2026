@@ -8,7 +8,10 @@ if mesh is None:
     raise RuntimeError("no SkeletalMesh at " + ARGS["mesh"])
 skeleton = mesh.get_editor_property("skeleton")
 path = ARGS["folder"] + "/" + ARGS["name"]
-anim = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+# Ask for the asset itself: the asset registry can say "not there" for a moment after a re-import in the same folder.
+anim = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else unreal.find_asset(path)
+if anim is None:
+    anim = unreal.load_asset(path)
 created = anim is None
 if created:
     factory = unreal.AnimSequenceFactory()

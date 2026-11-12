@@ -13,10 +13,12 @@
 #include "Kismet/GameplayStatics.h"
 #include "UObject/ConstructorHelpers.h"
 
+#include <initializer_list>
+
 namespace
 {
 	const float StruckHold = 0.20f;
-	const float ClashHold = 0.07f;    // the blades stay met for a breath before she is thrown off
+	const float ClashHold = 0.12f;    // the blades stay met for a breath before she is thrown off
 	const float RestDistance = 300.0f;
 	const float FlinchTime = 0.28f;
 }
@@ -41,20 +43,24 @@ AACEnemy::AACEnemy()
 	AIControllerClass = AAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
-	// The practice partner: four strings, in order, easiest first.
-	FACAttackString One;
-	One.Attacks = { FACAttack(TEXT("Cut"), 0.80f, 0.45f) };
-	One.RestAfter = 1.3f;
-	FACAttackString Two;
-	Two.Attacks = { FACAttack(TEXT("Cut"), 0.72f, 0.30f), FACAttack(TEXT("Cut"), 0.42f, 0.45f) };
-	Two.RestAfter = 1.3f;
-	FACAttackString Heavy;
-	Heavy.Attacks = { FACAttack(TEXT("Heavy"), 1.20f, 0.60f, true, 70.0f) };
-	Heavy.RestAfter = 1.4f;
-	FACAttackString Three;
-	Three.Attacks = { FACAttack(TEXT("Cut"), 0.70f, 0.28f), FACAttack(TEXT("Cut"), 0.40f, 0.28f), FACAttack(TEXT("Cut"), 0.58f, 0.50f) };
-	Three.RestAfter = 1.5f;
-	Strings = { One, Two, Heavy, Three };
+	// The practice partner: strings in order, easiest first, each blow kind met once before they mix.
+	using K = EACAttackKind;
+	auto String = [](std::initializer_list<FACAttack> Blows, float Rest)
+	{
+		FACAttackString Out;
+		Out.Attacks = Blows;
+		Out.RestAfter = Rest;
+		return Out;
+	};
+	Strings = {
+		String({ FACAttack(K::Cut, 0.80f, 0.45f) }, 1.3f),
+		String({ FACAttack(K::Sweep, 0.80f, 0.45f) }, 1.3f),
+		String({ FACAttack(K::Cut, 0.72f, 0.30f), FACAttack(K::Sweep, 0.46f, 0.45f) }, 1.3f),
+		String({ FACAttack(K::Thrust, 0.85f, 0.50f) }, 1.3f),
+		String({ FACAttack(K::Heavy, 1.20f, 0.60f) }, 1.4f),
+		String({ FACAttack(K::Sweep, 0.70f, 0.28f), FACAttack(K::Cut, 0.44f, 0.28f), FACAttack(K::Thrust, 0.60f, 0.50f) }, 1.5f),
+		String({ FACAttack(K::Cut, 0.66f, 0.26f), FACAttack(K::Cut, 0.40f, 0.30f), FACAttack(K::Heavy, 1.00f, 0.60f) }, 1.6f),
+	};
 }
 
 void AACEnemy::BeginPlay()
@@ -148,7 +154,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	AACPlayer* Player = FindPlayer();
-	if (!Player || Mode == EACEnemyMode::Down)
+	if (!Player || Mode == EACEnemyMode::Down || IsPoseLocked())
 	{
 		return;
 	}
@@ -214,11 +220,12 @@ void AACEnemy::Tick(float DeltaSeconds)
 				bSwingHeard = true;
 				UACSoundBank::Play(this, TEXT("swing"), 0.7f, Attack->bHeavy ? 0.8f : 1.0f, 0.06f);
 			}
-			Pose = Attack->bHeavy ? EACPose::E_HeavyWindup : (bTellShown ? EACPose::E_Tell : EACPose::E_Windup);
+			const FACAttackLook& Look = ACLookFor(Attack->Kind);
+			Pose = bTellShown ? Look.Tell : Look.Windup;
 			if (Since >= Attack->Windup)
 			{
-				Pose = Attack->bHeavy ? EACPose::E_HeavyStrike : EACPose::E_Strike;
 				Strike();
+				Pose = bLastParried ? Look.Clash : Look.Through;
 			}
 		}
 		else
@@ -230,15 +237,14 @@ void AACEnemy::Tick(float DeltaSeconds)
 
 	case EACEnemyMode::Recover:
 	{
-		const bool bHeavy = CurrentAttack() && CurrentAttack()->bHeavy;
-		const EACPose Through = bHeavy ? EACPose::E_HeavyStrike : EACPose::E_Strike;
+		const FACAttackLook& Look = ACLookFor(GetAttackKind());
 		if (bLastParried)
 		{
-			Pose = Since < ClashHold ? Through : EACPose::E_Thrown;
+			Pose = Since < ClashHold ? Look.Clash : EACPose::E_Thrown;
 		}
 		else
 		{
-			Pose = Since < StruckHold ? Through : EACPose::E_Guard;
+			Pose = Since < StruckHold ? Look.Through : EACPose::E_Guard;
 		}
 		if (Since >= ModeTime)
 		{
@@ -246,7 +252,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 			{
 				++AttackIndex;
 				BeginAttack();
-				Pose = EACPose::E_Windup;
+				Pose = ACLookFor(GetAttackKind()).Windup;
 			}
 			else
 			{
@@ -267,7 +273,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 		break;
 
 	case EACEnemyMode::Broken:
-		Pose = Since < ClashHold ? EACPose::E_Strike : (Since < 0.45f ? EACPose::E_Thrown : EACPose::E_Broken);
+		Pose = Since < ClashHold ? BrokenClash : (Since < 0.45f ? EACPose::E_Thrown : EACPose::E_Broken);
 		if (Since >= ModeTime)
 		{
 			Posture = 0.0f;
@@ -343,9 +349,9 @@ void AACEnemy::Strike()
 		Posture += Attack.bHeavy ? 2.0f : 1.0f;
 		if (MaxPosture > 0.0f && Posture >= MaxPosture)
 		{
+			BrokenClash = ACLookFor(Attack.Kind).Clash;
 			SetMode(EACEnemyMode::Broken);
 			ModeTime = BrokenTime;
-			AttackIndex = Strings[StringIndex].Attacks.Num();   // the string is over
 			if (Combat)
 			{
 				Combat->Hitstop(CVarACHitstopFinal.GetValueOnGameThread());

@@ -125,7 +125,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 
 	const UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const bool bInCut = Combat && Combat->IsInCut();
-	const bool bCanMove = (Mode == EACPlayerMode::Free || Mode == EACPlayerMode::Parry || Mode == EACPlayerMode::ParryRecover) && !bInCut;
+	const bool bCanMove = (Mode == EACPlayerMode::Free || Mode == EACPlayerMode::Parry || Mode == EACPlayerMode::ParryRecover) && !bInCut && !IsPoseLocked();
 
 	UCharacterMovementComponent* Move = GetCharacterMovement();
 	Move->MaxWalkSpeed = bAiming ? AimSpeed : (bSprinting ? SprintSpeed : WalkSpeed);
@@ -162,9 +162,9 @@ void AACPlayer::Tick(float DeltaSeconds)
 	{
 	case EACPlayerMode::Dead: ShowPose(EACPose::Down); break;
 	case EACPlayerMode::Stagger: ShowPose(EACPose::Reel); break;
-	case EACPlayerMode::Deflect: ShowPose(EACPose::Deflect); break;
+	case EACPlayerMode::Deflect: ShowPose(ACLookFor(ParryKind).Deflect); break;
 	case EACPlayerMode::Parry:
-	case EACPlayerMode::ParryRecover: ShowPose(EACPose::Parry); break;
+	case EACPlayerMode::ParryRecover: ShowPose(ACLookFor(ParryKind).Parry); break;
 	default:
 		if (bAiming)
 		{
@@ -232,6 +232,15 @@ void AACPlayer::InputParry()
 		return;   // mashing buys nothing
 	}
 	ParryPressStamp = Now();
+	// The guard he raises is the one that answers what is coming at him.
+	ParryKind = EACAttackKind::Cut;
+	if (const UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		if (const AACEnemy* Attacker = Cast<AACEnemy>(Combat->GetAttacker()))
+		{
+			ParryKind = Attacker->GetAttackKind();
+		}
+	}
 	SetMode(EACPlayerMode::Parry);
 }
 
@@ -308,6 +317,7 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		LastParryLead = Lead;
 		LastParryStamp = FPlatformTime::Seconds();
 		bLastParryGood = true;
+		ParryKind = Attack.Kind;
 		SetMode(EACPlayerMode::Deflect);
 		if (From)
 		{

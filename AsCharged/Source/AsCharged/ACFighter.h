@@ -40,6 +40,11 @@ public:
 	void Hold(EACHeld Right, EACHeld Left);
 	EACPose GetShownPose() const { return ShownPose; }
 
+	/** Pose stage (a tool for writing poses): hold one key whatever the game asks for. */
+	void LockPose(EACPose Pose);
+	void UnlockPose() { bPoseLocked = false; }
+	bool IsPoseLocked() const { return bPoseLocked; }
+
 	/** A point along the thing in the right hand (cm from the fist): a blade's middle, a muzzle. */
 	FVector RightItemPoint(float Along, float Forward = 0.0f) const;
 
@@ -70,4 +75,5 @@ private:
 	EACPose ShownPose = EACPose::Count;
 	float StrideDistance = 0.0f;
 	int32 LastStrideStep = -1;
+	bool bPoseLocked = false;
 };

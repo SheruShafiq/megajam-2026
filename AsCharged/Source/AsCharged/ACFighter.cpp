@@ -49,7 +49,7 @@ AACFighter::AACFighter()
 	Glint->SetRelativeLocation(FVector(55, 0, 0));
 	Glint->SetIntensityUnits(ELightUnits::Candelas);
 	Glint->SetIntensity(0.0f);
-	Glint->SetAttenuationRadius(420.0f);
+	Glint->SetAttenuationRadius(260.0f);
 	Glint->SetLightColor(FLinearColor(1.0f, 0.86f, 0.62f));
 	Glint->SetCastShadows(false);
 }
@@ -79,7 +79,7 @@ void AACFighter::BeginPlay()
 
 void AACFighter::ShowPose(EACPose Pose)
 {
-	if (Pose == ShownPose || Pose == EACPose::Count)
+	if (bPoseLocked || Pose == ShownPose || Pose == EACPose::Count)
 	{
 		return;
 	}
@@ -87,8 +87,20 @@ void AACFighter::ShowPose(EACPose Pose)
 	GetMesh()->SetPosition(static_cast<float>(Pose) / ACPoseFps, false);
 }
 
+void AACFighter::LockPose(EACPose Pose)
+{
+	// Set every frame while staged, so a pose that was just baked again shows at once.
+	bPoseLocked = true;
+	ShownPose = Pose;
+	GetMesh()->SetPosition(static_cast<float>(Pose) / ACPoseFps, false);
+}
+
 void AACFighter::ShowStride(EACPose First, int32 Count, float CmPerKey, float DeltaSeconds)
 {
+	if (bPoseLocked)
+	{
+		return;
+	}
 	StrideDistance += GetVelocity().Size2D() * DeltaSeconds;
 	const int32 Step = FMath::FloorToInt(StrideDistance / FMath::Max(CmPerKey, 1.0f)) % FMath::Max(Count, 1);
 	if (Step != LastStrideStep)
@@ -123,5 +135,5 @@ FVector AACFighter::RightItemPoint(float Along, float Forward) const
 
 void AACFighter::SetGlint(bool bOn)
 {
-	Glint->SetIntensity(bOn ? 260.0f : 0.0f);
+	Glint->SetIntensity(bOn ? 38.0f : 0.0f);
 }

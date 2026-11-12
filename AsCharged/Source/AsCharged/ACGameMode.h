@@ -34,4 +34,6 @@ private:
 	int32 Take = 1;
 	double TakeStamp = 0.0;
 	double DiedStamp = -1.0;
+	bool bStaging = false;
+	void StagePoses(int32 PoseA, int32 PoseB);
 };

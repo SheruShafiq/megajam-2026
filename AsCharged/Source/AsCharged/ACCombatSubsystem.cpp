@@ -42,7 +42,7 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Light->SetMobility(EComponentMobility::Movable);
 		Light->SetIntensityUnits(ELightUnits::Candelas);
 		Light->SetIntensity(0.0f);
-		Light->SetAttenuationRadius(700.0f);
+		Light->SetAttenuationRadius(520.0f);
 		Light->SetLightColor(FLinearColor(1.0f, 0.82f, 0.55f));
 		Light->SetCastShadows(false);
 	}
@@ -76,7 +76,7 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	if (ClashLight && ClashGlow > 0.0f)
 	{
 		ClashGlow = FMath::Max(0.0f, ClashGlow - Step / 0.16f);
-		ClashLight->PointLightComponent->SetIntensity(ClashGlow * ClashGlow * 2600.0f);
+		ClashLight->PointLightComponent->SetIntensity(ClashGlow * ClashGlow * 520.0f);
 	}
 
 	float Effect = 1.0f;

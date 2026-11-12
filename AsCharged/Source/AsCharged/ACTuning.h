@@ -17,3 +17,6 @@ extern TAutoConsoleVariable<float> CVarACTellLead;
 extern TAutoConsoleVariable<int32> CVarACGod;
 extern TAutoConsoleVariable<float> CVarACAutoParry;
 extern TAutoConsoleVariable<int32> CVarACCutOnWindup;
+extern TAutoConsoleVariable<int32> CVarACStagePoseA;
+extern TAutoConsoleVariable<int32> CVarACStagePoseB;
+extern TAutoConsoleVariable<float> CVarACStageGap;

@@ -43,6 +43,8 @@ public:
 	float GetHealth01() const { return MaxHealth > 0.0f ? Health / MaxHealth : 0.0f; }
 	int32 GetParriedCount() const { return ParriedCount; }
 	const FString& GetCurrentLine() const { return CurrentLine; }
+	/** The blow being wound up or just delivered. */
+	EACAttackKind GetAttackKind() const { return CurrentAttack() ? CurrentAttack()->Kind : EACAttackKind::Cut; }
 	double GetLineStamp() const { return LineStamp; }
 
 	UPROPERTY(EditAnywhere, Category = "AC") TArray<FACAttackString> Strings;
@@ -84,6 +86,7 @@ private:
 	bool bTellShown = false;
 	bool bLastParried = false;
 	bool bSwingHeard = false;
+	EACPose BrokenClash = EACPose::E_Clash;
 	FTransform StartTransform;
 	FString CurrentLine;
 	double LineStamp = -100.0;

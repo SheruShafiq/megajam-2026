@@ -24,3 +24,9 @@ TAutoConsoleVariable<float> CVarACAutoParry(TEXT("ac.AutoParry"), -1.0f,
 	TEXT("Testing: every blow is met as if the button had been pressed this many seconds before it. -1: off."));
 TAutoConsoleVariable<int32> CVarACCutOnWindup(TEXT("ac.CutOnWindup"), 1,
 	TEXT("1: the side view comes up as the attacker commits, so every blow is read side-on. 0: it comes up on the first parry."));
+TAutoConsoleVariable<int32> CVarACStagePoseA(TEXT("ac.StagePoseA"), -1,
+	TEXT("Pose stage: hold the accused on this pose key, facing the first fighter, in the duel frame. -1: off."));
+TAutoConsoleVariable<int32> CVarACStagePoseB(TEXT("ac.StagePoseB"), -1,
+	TEXT("Pose stage: hold the first fighter on this pose key. -1: off."));
+TAutoConsoleVariable<float> CVarACStageGap(TEXT("ac.StageGap"), 150.0f,
+	TEXT("Pose stage: distance between the two bodies in cm."));

@@ -98,4 +98,5 @@ private:
 	bool bAiming = false;
 	bool bSprinting = false;
 	FVector2D MoveInput = FVector2D::ZeroVector;
+	EACAttackKind ParryKind = EACAttackKind::Cut;   // which guard the parry shows: the one that answers the incoming blow
 };

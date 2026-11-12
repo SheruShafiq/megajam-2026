@@ -6,6 +6,7 @@
 #include "ACPlayer.h"
 #include "ACPlayerController.h"
 #include "ACSoundBank.h"
+#include "ACTuning.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -63,9 +64,60 @@ void AACGameMode::Tick(float DeltaSeconds)
 		SetCheckpoint(Player->GetActorTransform());
 		TakeStamp = FPlatformTime::Seconds();
 	}
+	const int32 StageA = CVarACStagePoseA.GetValueOnGameThread();
+	const int32 StageB = CVarACStagePoseB.GetValueOnGameThread();
+	if (StageA >= 0 || StageB >= 0)
+	{
+		StagePoses(StageA, StageB);
+	}
+	else if (bStaging)
+	{
+		bStaging = false;
+		if (Player)
+		{
+			Player->UnlockPose();
+		}
+		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+		{
+			It->UnlockPose();
+			It->ResetForTake();
+		}
+		if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+		{
+			Combat->CancelExchange();
+		}
+	}
 	if (DiedStamp >= 0.0 && FPlatformTime::Seconds() - DiedStamp > CutToRetake)
 	{
 		Retake();
+	}
+}
+
+void AACGameMode::StagePoses(int32 PoseA, int32 PoseB)
+{
+	// A tool for writing poses: both bodies held on chosen keys, facing each other, in the duel frame.
+	AACPlayer* Player = Cast<AACPlayer>(UGameplayStatics::GetPlayerPawn(this, 0));
+	AACEnemy* Other = nullptr;
+	for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+	{
+		Other = *It;
+		break;
+	}
+	if (!Player || !Other)
+	{
+		return;
+	}
+	bStaging = true;
+	const int32 Last = static_cast<int32>(EACPose::Count) - 1;
+	const FVector Base = Checkpoint.GetLocation();
+	const FVector Along = Checkpoint.GetRotation().GetForwardVector().GetSafeNormal2D();
+	Player->SetActorLocationAndRotation(Base, Along.Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+	Other->SetActorLocationAndRotation(Base + Along * CVarACStageGap.GetValueOnGameThread(), (-Along).Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+	Player->LockPose(static_cast<EACPose>(FMath::Clamp(PoseA, 0, Last)));
+	Other->LockPose(static_cast<EACPose>(FMath::Clamp(PoseB, 0, Last)));
+	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Combat->BeginExchange(Player, Other);
 	}
 }
 

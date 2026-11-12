@@ -39,6 +39,7 @@ public:
 	void Clash(const FVector& Where, bool bHeavy);
 
 	bool IsInCut() const { return bInCut; }
+	AActor* GetAttacker() const { return bInCut ? CutAttacker.Get() : nullptr; }
 	/** 0 at the cut, rises while the side view is up. For the HUD's bars. */
 	float CutAge() const { return CutClock; }
 

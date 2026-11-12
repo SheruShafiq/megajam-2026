@@ -65,6 +65,42 @@ if root:
     root.roll = 0.0
 bpy.ops.object.mode_set(mode="OBJECT")
 
+# Clean the automatic skin weights, by two plain rules (the generated rig lets each leg pull on the
+# other and on the clothes above it, which webs the trousers and tears the hem in a deep lunge):
+#   1. a vertex clearly on one side of the body takes no weight from the other side's leg bones;
+#   2. a vertex above the hip line takes no weight from any leg bone.
+# Weights are then renormalised. A vertex left with nothing is given to the pelvis.
+LEG = ("thigh", "calf", "foot", "ball")
+pelvis_z = (armature.matrix_world @ armature.data.bones["pelvis"].head_local).z
+cleaned = {"cross": 0, "above": 0}
+for o in meshes:
+    names = {g.index: g.name for g in o.vertex_groups}
+    pelvis_group = o.vertex_groups.get("pelvis")
+    for v in o.data.vertices:
+        co = o.matrix_world @ v.co
+        drop = []
+        for g in v.groups:
+            name = names[g.group]
+            if not name.startswith(LEG) or g.weight <= 0.0:
+                continue
+            side = name[-2:]
+            if co.z > pelvis_z + 0.015:
+                drop.append(g.group)
+                cleaned["above"] += 1
+            elif (side == "_r" and co.x > 0.012) or (side == "_l" and co.x < -0.012):
+                drop.append(g.group)          # the character's left is +X (it faces -Y)
+                cleaned["cross"] += 1
+        for index in drop:
+            o.vertex_groups[index].remove([v.index])
+        total = sum(g.weight for g in v.groups)
+        if total <= 1e-6:
+            if pelvis_group:
+                pelvis_group.add([v.index], 1.0, "REPLACE")
+        else:
+            for g in v.groups:
+                g.weight = g.weight / total
+print("PREP weights: %d cross-leg and %d above-hip leg weights removed" % (cleaned["cross"], cleaned["above"]))
+
 if diffuse:
     image = bpy.data.images.load(os.path.abspath(diffuse))
     for o in meshes:

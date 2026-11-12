@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "ACPoses.h"
 #include "ACTypes.generated.h"
 
 UENUM()
@@ -11,13 +12,45 @@ enum class EACAttackResult : uint8
 	Parried,
 };
 
+/** The four blows. One button answers all of them; the pose tells the player when, not which. */
+UENUM()
+enum class EACAttackKind : uint8
+{
+	Cut,      // down from the shoulder
+	Sweep,    // flat, from the hip
+	Thrust,   // straight in
+	Heavy,    // both hands, from overhead
+};
+
+/** How a blow looks on both bodies, beat by beat. */
+struct FACAttackLook
+{
+	EACPose Windup;    // attacker: drawn back
+	EACPose Tell;      // attacker: the last coil, with the glint
+	EACPose Clash;     // attacker: stopped on the guard (parried)
+	EACPose Through;   // attacker: the blow carried through (it landed, or met air)
+	EACPose Parry;     // defender: the guard that answers it
+	EACPose Deflect;   // defender: the blow thrown off
+};
+
+inline const FACAttackLook& ACLookFor(EACAttackKind Kind)
+{
+	static const FACAttackLook Looks[] = {
+		{ EACPose::E_Windup, EACPose::E_Tell, EACPose::E_Clash, EACPose::E_Strike, EACPose::Parry, EACPose::Deflect },
+		{ EACPose::E_SweepWindup, EACPose::E_SweepTell, EACPose::E_SweepClash, EACPose::E_SweepStrike, EACPose::ParryLow, EACPose::DeflectLow },
+		{ EACPose::E_ThrustWindup, EACPose::E_ThrustTell, EACPose::E_ThrustClash, EACPose::E_ThrustStrike, EACPose::ParrySide, EACPose::DeflectSide },
+		{ EACPose::E_HeavyWindup, EACPose::E_HeavyTell, EACPose::E_HeavyClash, EACPose::E_HeavyStrike, EACPose::ParryHigh, EACPose::DeflectHigh },
+	};
+	return Looks[static_cast<int32>(Kind)];
+}
+
 /** One blow. Times are in game seconds. */
 USTRUCT()
 struct FACAttack
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere) FName Name = TEXT("Cut");
+	UPROPERTY(EditAnywhere) EACAttackKind Kind = EACAttackKind::Cut;
 	/** From the start of the wind-up to the moment the blow lands. */
 	UPROPERTY(EditAnywhere) float Windup = 0.70f;
 	/** After the blow, before the next action. */
@@ -29,8 +62,9 @@ struct FACAttack
 	UPROPERTY(EditAnywhere) float Lunge = 40.0f;
 
 	FACAttack() {}
-	FACAttack(FName InName, float InWindup, float InRecover, bool bInHeavy = false, float InLunge = 40.0f)
-		: Name(InName), Windup(InWindup), Recover(InRecover), bHeavy(bInHeavy), Lunge(InLunge) {}
+	FACAttack(EACAttackKind InKind, float InWindup, float InRecover)
+		: Kind(InKind), Windup(InWindup), Recover(InRecover), bHeavy(InKind == EACAttackKind::Heavy),
+		  Lunge(InKind == EACAttackKind::Heavy || InKind == EACAttackKind::Thrust ? 60.0f : 40.0f) {}
 };
 
 /** A run of blows with one rest at the end: the unit the player learns to read. */
