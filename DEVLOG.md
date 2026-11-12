@@ -45,8 +45,9 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 |---|---|
 | Unreal Engine 5.9 | Engine |
 | Claude Code (Claude Fable 5.2 leading; Opus and Sonnet 5.5 for setup) + Unreal MCP | Coding agent driving the editor |
-| Hyper3D Rodin (Gen-2.5, text to 3D, and its rigging on the Unreal skeleton) | The bodies of the accused and the wife |
-| Blender 5.1 (scripted, background mode) | Normalising generated bodies; modelling the sword, sheathed sword and pistol from boxes |
+| Hyper3D Rodin (Gen-2.5, text to 3D, and its rigging on the Unreal skeleton) | The bodies of the whole cast: the accused, the wife, the brother, the faceless figures (judge, gallery, the last charge) |
+| Blender 5.1 (scripted, background mode) | Normalising generated bodies; cleaning their skin weights by rule; modelling the sword, sheathed sword, pistol and gavel from boxes |
+| fal (ElevenLabs sound effects v3) | Every sound effect so far: blade, pistol, footsteps, the gavel, the slate |
 
 ## Generation ledger (paid AI calls)
 Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits (the account showed 431 on Nov 12: 416 subscription + 15 regular; we still plan against 208). Every paid call is logged with
@@ -59,6 +60,11 @@ Meshy, Rodin and any other tool are logged here by hand.
 | 2026-11-12 00:12 | Hyper3D Rodin (rigging) | the accused: the player's body, on screen in every scene | see generated/rodin/20261112-060735_accused/job.json | 0.5 credits (same late balance) | 430.0 credits | **Kept**: 68-bone Unreal mannequin skeleton, bone scale 1, 16.9k triangles |
 | 2026-11-12 00:35 | Hyper3D Rodin (generate) | the wife: the duel partner in the director's cut, and the figure in the first fragment | full body stylized adult woman standing in A-pose, arms held away from the body, slim build, dark hair tied back in a low bun, plain cream knitted sweater with long sleeves, dark fitted trousers, flat shoes, simple clean shapes, flat hand-painted colours, low detail, calm composed face | 0.5 credits | 429.5 credits | **Kept**: cream sweater, hair in a bun, same style family as the accused |
 | 2026-11-12 00:36 | Hyper3D Rodin (rigging) | the wife: the duel partner in the director's cut, and the figure in the first fragment | full body stylized adult woman standing in A-pose, arms held away from the body, slim build, dark hair tied back in a low bun, plain cream knitted sweater with long sleeves, dark fitted trousers, flat shoes, simple clean shapes, flat hand-painted colours, low detail, calm composed face | 0.5 credits | 429.0 credits | **Kept**: same 68-bone skeleton, scaled to 1.66 m |
+| 2026-11-12 01:12 | Hyper3D Rodin (generate) | the brother: joins the duel with a pistol, the roof chase, the second fragment | full body stylized adult man standing in A-pose, arms held away from the body, stocky strong build, shaved head, short dark beard, worn brown leather jacket over a grey shirt, dark jeans, heavy boots, simple clean shapes, flat hand-painted colours, low detail, hard watchful face | 0.5 credits | 428.5 credits | **Kept**: stocky, shaved head, beard, leather jacket |
+| 2026-11-12 01:14 | Hyper3D Rodin (rigging) | the brother: joins the duel with a pistol, the roof chase, the second fragment | full body stylized adult man standing in A-pose, arms held away from the body, stocky strong build, shaved head, short dark beard, worn brown leather jacket over a grey shirt, dark jeans, heavy boots, simple clean shapes, flat hand-painted colours, low detail, hard watchful face | 0.5 credits | 428.0 credits | **Kept**: same skeleton, scaled to 1.82 m |
+| 2026-11-12 01:14 | Hyper3D Rodin (generate) | the faceless figures: the court gallery, and every enemy of the last charge | full body stylized adult figure standing in A-pose, arms held away from the body, average build, plain dark grey business suit, white shirt, narrow black tie, black shoes, the head is a completely smooth blank oval like a tailor's mannequin with no face at all, no eyes, no nose, no mouth, no hair, simple clean shapes, flat hand-painted colours, low detail | 0.5 credits | 427.5 credits | **Kept**: grey suit, black tie, a smooth blank head |
+| 2026-11-12 01:15 | Hyper3D Rodin (rigging) | the faceless figures: the court gallery, and every enemy of the last charge | full body stylized adult figure standing in A-pose, arms held away from the body, average build, plain dark grey business suit, white shirt, narrow black tie, black shoes, the head is a completely smooth blank oval like a tailor's mannequin with no face at all, no eyes, no nose, no mouth, no hair, simple clean shapes, flat hand-painted colours, low detail | 0.5 credits | 427.0 credits | **Kept**: same skeleton, scaled to 1.78 m |
+| 2026-11-12 00:52-00:58 | fal: ElevenLabs sound effects v3 (11 jobs, each in `devlog/fal-generations.jsonl`) | nine named sounds: parry, heavy parry, swing, tell, hit, pistol, footstep, gavel, slate | one line each, in `AsCharged/Scripts/gen_sounds.py` | $0.022 in all | about $29.98 of $30 | **Kept** nine. Two first attempts (swing, slate, 0.6 s) came back silent and were asked again at 1.0 s; the silent files are kept in `generated/fal/*_silent` |
 
 ## Sourced assets (non-original, with license)
 Add every non-original asset the moment it's imported. AI-generated content isn't a sourced asset.
@@ -223,15 +229,21 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 00:55 ET / 06:55 local).** In the first hour: the project exists, and
-> two generated, rigged bodies (the accused and the wife) fight in a grey room. He walks heavy and
-> over the shoulder, aims and fires a pistol, and parries with one button. When she commits to an
-> attack the film cuts hard to a flat side-on frame and stays there for the exchange (picture below).
-> All motion is held poses written as targets, no animation graph. Cost so far: 2 Rodin credits.
-> **To play:** open `AsCharged/AsCharged.uproject`, press Play. WASD, mouse, Space or left click to
-> parry, right mouse to aim, left mouse to fire while aiming, Shift to hurry. Type `ac.` in the
-> console (`) to see the feel numbers. **What I need from you:** ten minutes of play and one answer:
-> is the parry fun? Next for me: her parry-only phase with lines, sound, sparks, pose clean-up.
+> **Status for Sheru (updated 01:30 ET / 07:30 local).** Ninety minutes in, the game has its spine
+> and plays from the title: the court reads three counts; each gavel cuts to a one-button fragment
+> (his wife on her knees, his brother at the roof's edge, the house); then "That is the cut the court
+> was shown" and the director's cut begins with her duel, where she teaches four blows and he will
+> not strike. The whole cast is generated and rigged (accused, wife, brother, and a faceless suited
+> figure who is the judge, the gallery and the last charge's crowd). Nine sounds are in.
+> Cost so far: 4 Rodin credits of 208, $0.02 of fal's $30. Everything is grey boxes; no look pass yet.
+> **To play:** open `AsCharged/AsCharged.uproject`, press Play. Space is the one button. In the duel:
+> WASD, mouse, Space or left click to parry. Console (`): `ac.Beat 0` is the practice room,
+> `ac.Beat 10` jumps to the duel, `ac.ShowTiming 0` hides the timing readout.
+> **What I need from you:** play the duel for ten minutes and tell me if the parry is fun, and
+> listen to the sounds for a minute (I can only read their waveforms).
+> Still to build today: the brother with his pistol, the sword coming out, the roof, the fire,
+> the last charge, the verdict. One loose end for you: an empty folder `D:\c` was created by a
+> path mistake of mine (a safety check stops me deleting it); it holds nothing, delete it when you like.
 >
 > ![First duel frame](devlog/img/2026-11-12-first-duel-frame.png)
 
@@ -294,3 +306,36 @@ the jam, at the end.
     (one command), and nothing calls "save everything" any more.
 
   ![First fight, real bodies](devlog/img/2026-11-12-first-fight-strip.png)
+- **00:52-00:58 ET. First sounds** (commit `a369432`). Nine effects, one fal job per named place,
+  about two cents in all. Claude cannot hear, so each file is judged by its picture: waveform,
+  spectrogram, peak and loudness (`tools/audio_check.py`). That caught two files that came back
+  silent (peak -58 dBFS); both were asked again with a longer duration and were fine. The human's
+  ears are still the real test.
+  - Problem: Python could not complete the certificate chain of fal's download host. Fix: the
+    download falls back to `curl`, which uses the Windows certificate store. Verification stays on.
+  - Problem: the editor crashed on play after a live patch that added a class and members.
+    Rule since then: a header change gets a full rebuild and restart (about 40 s); only function
+    bodies are patched live.
+- **01:00-01:11 ET. Four blows, four guards** (commit `3abc987`). A "pose stage" was added to the
+  game itself: two console variables hold both bodies on chosen pose keys in the duel frame, and a
+  script photographs any list of pairs. Writing a pose became: edit a few numbers, bake, look.
+  With it Claude wrote the cut, the flat sweep, the thrust and the overhead chop, each as wind-up,
+  tell, the blow stopped on the guard, and the blow carried through, with the guard that answers
+  each. The parry button stays one button; the body shows the right guard.
+
+  ![Four attacks, beat by beat](devlog/img/2026-11-12-four-attacks.png)
+- **01:11-01:27 ET. The film's spine** (commit `98bdeee`). A director object runs the game as beats.
+  Court, count, gavel, fragment, three times; then the turn. Sets are separate grey rooms that
+  nothing connects: the film moves by cutting. A wall between a camera and its subject is lifted
+  out of the picture and keeps its shadow, so rooms can be shot from outside like stage sets.
+  The judge raises the gavel through each count: the same wind-up and blow as the duel.
+  How this shows the theme: the first act is the theatrical cut, built from the same poses and
+  rooms the director's cut will play in full; the player presses the button that the court calls guilt.
+  - Decision: the judge and the gallery are the faceless figure too. The court and the network
+    wear the same suit; the last charge will be fought against the same body.
+  - Problem: the film ran three times too slow in captures. The editor throttles itself to a few
+    frames a second when its window is not in front, and the film's clock capped long frames.
+    Fix: throttling off in the project's editor settings, and a higher cap.
+
+  ![The first act](devlog/img/2026-11-12-film-first-act.png)
+  ![Into the director's cut](devlog/img/2026-11-12-directors-cut-duel.png)
