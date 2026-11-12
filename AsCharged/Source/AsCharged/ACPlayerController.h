@@ -46,6 +46,9 @@ private:
 	bool FilmTakesButton() const;
 	/** The title is up as a menu and nothing is in front of it. */
 	bool OnTitleMenu() const;
+	/** A three-line menu's choice was taken: 0 begin or go on, 1 settings, 2 leave. */
+	void MenuAct(bool bTitle, int32 Choice);
+	friend class AACHUD;   // the HUD reads the menu's input and tells the hands what was chosen
 	void OnPauseKey();
 	void OnQuitKey();
 	void OnQualityLow();

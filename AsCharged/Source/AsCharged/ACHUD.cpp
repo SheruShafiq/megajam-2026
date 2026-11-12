@@ -1,6 +1,7 @@
 #include "ACHUD.h"
 
 #include "ACLaunch.h"
+#include "ACMenuSurface.h"
 #include "ACUpscale.h"
 
 #include "ACCombatSubsystem.h"
@@ -513,7 +514,6 @@ void AACHUD::DrawHUD()
 		Rule(W * 0.5f, H * 0.158f, 64.0f * S, Red);
 		static const TCHAR* Words[] = { TEXT("BEGIN"), TEXT("SETTINGS"), TEXT("ADJOURN") };
 		static const TCHAR* Heads[] = { TEXT("indictment"), TEXT("order of the court"), TEXT("motion") };
-		static const TCHAR* KeysFor[] = { TEXT("SPACE"), TEXT("S"), TEXT("Q") };
 		const FLinearColor Ink(0.05f, 0.04f, 0.04f, 1.0f);
 		for (int32 Index = 0; Index < 3; ++Index)
 		{
@@ -529,17 +529,14 @@ void AACHUD::DrawHUD()
 			PaperAt[Index] = FVector2D(At.X, At.Y);
 			PaperHalf[Index] = FVector2D(13.0f * Cm, 15.0f * Cm);
 			bPapersDrawn = true;
-			float PointX = 0.0f, PointY = 0.0f;
-			const APlayerController* Pointer = GetOwningPlayerController();
-			if (Pointer && Pointer->GetMousePosition(PointX, PointY) && HeldLineAt(FVector2D(PointX, PointY), 0.645f) == Index)
+			if (MenuChoice == Index)
 			{
-				// The paper under the pointer is marked the way a clerk marks one: a red rule under its word.
+				// The chosen paper is marked the way a clerk marks one: a red rule under its word.
 				DrawRect(FLinearColor(0.72f, 0.12f, 0.1f, 1.0f), At.X - 9.0f * Cm, At.Y - 1.75f * Cm, 18.0f * Cm, FMath::Max(2.0f, 0.3f * Cm));
 			}
 			Type(Heads[Index], At.X, At.Y - 9.5f * Cm, 1.45f * Px, FLinearColor(Ink.R, Ink.G, Ink.B, 0.75f), TEXT("TypedItalic"));
 			Type(Words[Index], At.X, At.Y - 6.5f * Cm, 3.3f * Px, Ink, TEXT("TypedBold"), 140);
 			DrawRect(FLinearColor(Ink.R, Ink.G, Ink.B, 0.5f), At.X - 9.0f * Cm, At.Y - 1.6f * Cm, 18.0f * Cm, FMath::Max(1.0f, 0.08f * Cm));
-			Type(KeysFor[Index], At.X, At.Y + 0.2f * Cm, 1.5f * Px, FLinearColor(0.55f, 0.1f, 0.08f, 1.0f), TEXT("TypedBold"), 200);
 		}
 	}
 
@@ -641,9 +638,11 @@ void AACHUD::DrawHUD()
 			Rule(W * 0.5f, H * 0.485f, 64.0f * S, Red);
 			// three lines, like the lines of a slate
 			const float Column = W * 0.5f - 96.0f * S;
-			Keycap(TEXT("ESC"), TEXT("go on"), W * 0.5f, H * 0.525f, 1.0f, Column);
-			Keycap(TEXT("S"), TEXT("settings"), W * 0.5f, H * 0.580f, 1.0f, Column);
-			Keycap(TEXT("Q"), TEXT("leave"), W * 0.5f, H * 0.635f, 1.0f, Column);
+			static const TCHAR* HeldWords[] = { TEXT("go on"), TEXT("settings"), TEXT("leave") };
+			for (int32 Index = 0; Index < 3; ++Index)
+			{
+				TypeAt(HeldWords[Index], Column, H * (0.525f + 0.055f * Index), 30.0f, Index == MenuChoice ? Paper : Faded(Paper, 0.55f), TEXT("Typed"), 0, -1);
+			}
 		}
 	}
 
@@ -673,43 +672,75 @@ void AACHUD::DrawHUD()
 		}
 	}
 
-	// A held film has a pointer, and it works: the settings were built for keys, and the human could not use them
-	// ("can't interact with it mouse at all": there was no pointer to see). Play has none and keeps the mouse for the camera.
+	// A menu owns the mouse and the keys while it is up (ACMenuSurface): the pointer chooses, a click takes, the
+	// arrows and the pad steer, Enter takes, Escape goes back. No letter is bound to a choice.
 	if (APlayerController* Hands = GetOwningPlayerController())
 	{
 		const bool bTitleMenu = Director && Director->bMenu && !Hands->IsPaused();
-		const bool bPointer = Hands->IsPaused() || FACMenu::Get().IsOpen() || bTitleMenu;
-		if (Hands->bShowMouseCursor != bPointer)
+		const bool bHeld = Hands->IsPaused();
+		const bool bWant = bHeld || FACMenu::Get().IsOpen() || bTitleMenu;
+		FACMenuInput& Input = FACMenuInput::Get();
+		Input.Show(GetWorld(), bWant);
+		if (bWant)
 		{
-			Hands->bShowMouseCursor = bPointer;
-			if (bPointer)
-			{
-				FInputModeGameAndUI Mode;
-				Mode.SetHideCursorDuringCapture(false);
-				Mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
-				Hands->SetInputMode(Mode);
-			}
-			else
-			{
-				Hands->SetInputMode(FInputModeGameOnly());
-			}
-		}
-		float MouseX = 0.0f, MouseY = 0.0f;
-		if (bPointer && Hands->GetMousePosition(MouseX, MouseY))
-		{
+			FVector2D Point;
+			const bool bPoint = Input.Point(Point);
+			const bool bMoved = Input.TakeMoved();
+			EACMenuKey Key;
 			if (FACMenu::Get().IsOpen())
 			{
-				FACMenu::Get().Mouse(FVector2D(MouseX, MouseY), false);   // the row under the pointer is the row
+				if (bPoint && bMoved)
+				{
+					FACMenu::Get().Mouse(Point, false);   // the row under the pointer is the row
+				}
+				while (Input.TakeClick())
+				{
+					if (bPoint)
+					{
+						FACMenu::Get().Mouse(Point, true);
+					}
+				}
+				while (Input.TakeKey(Key))
+				{
+					FACMenu::Get().Key(Key);
+				}
 			}
 			else
 			{
-				// On the held screen the line under the pointer is underlined: it can be clicked.
 				const float Top = bTitleMenu ? 0.645f : 0.525f;
-				const int32 Over = bTitleMenu && bPapersDrawn ? -1 : HeldLineAt(FVector2D(MouseX, MouseY), Top);   // the bench's papers mark themselves
-				const float Lines[] = { Top, Top + 0.055f, Top + 0.110f };
-				if (Over >= 0)
+				int32 Act = -1;
+				if (bPoint && bMoved)
 				{
-					DrawRect(Red, W * 0.5f - 96.0f * S, H * Lines[Over] + 40.0f * S, 250.0f * S, 2.0f * S);
+					const int32 Over = HeldLineAt(Point, Top);
+					MenuChoice = Over >= 0 ? Over : MenuChoice;
+				}
+				while (Input.TakeClick())
+				{
+					const int32 Over = bPoint ? HeldLineAt(Point, Top) : -1;
+					if (Over >= 0)
+					{
+						MenuChoice = Over;
+						Act = Over;
+					}
+				}
+				while (Input.TakeKey(Key))
+				{
+					if (Key == EACMenuKey::Up || Key == EACMenuKey::Left) { MenuChoice = (MenuChoice + 2) % 3; }
+					else if (Key == EACMenuKey::Down || Key == EACMenuKey::Right) { MenuChoice = (MenuChoice + 1) % 3; }
+					else if (Key == EACMenuKey::Accept) { Act = MenuChoice; }
+					else if (Key == EACMenuKey::Back && bHeld) { Act = 0; }   // Escape lets go of a held film
+				}
+				if (bHeld)
+				{
+					DrawRect(Red, W * 0.5f - 96.0f * S, H * (Top + 0.055f * MenuChoice) + 40.0f * S, 200.0f * S, 2.0f * S);
+				}
+				if (Act >= 0)
+				{
+					if (AACPlayerController* Mine = Cast<AACPlayerController>(Hands))
+					{
+						Mine->MenuAct(bTitleMenu, Act);
+					}
+					MenuChoice = 0;
 				}
 			}
 		}

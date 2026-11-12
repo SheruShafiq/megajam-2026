@@ -311,7 +311,7 @@ void AACPlayerController::BindMenuKeys()
 		{
 			FACMenu::Get().Key(EACMenuKey::Down);
 		}
-		else if (IsPaused() || OnTitleMenu())
+		else if (false)
 		{
 			FACMenu::Get().Open(GetWorld());
 		}
@@ -322,30 +322,6 @@ void AACPlayerController::BindMenuKeys()
 		if (FACMenu::Get().IsOpen() && GetMousePosition(X, Y))
 		{
 			FACMenu::Get().Mouse(FVector2D(X, Y), true);
-		}
-		else if (OnTitleMenu() && GetMousePosition(X, Y))
-		{
-			// The title's three lines, clicked.
-			const AACHUD* Screen = Cast<AACHUD>(GetHUD());
-			switch (Screen ? Screen->HeldLineAt(FVector2D(X, Y), 0.645f) : -1)
-			{
-			case 0: FilmTakesButton(); break;
-			case 1: FACMenu::Get().Open(GetWorld()); break;
-			case 2: UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false); break;
-			default: break;
-			}
-		}
-		else if (IsPaused() && GetMousePosition(X, Y))
-		{
-			// The held screen's three lines, clicked.
-			const AACHUD* Screen = Cast<AACHUD>(GetHUD());
-			switch (Screen ? Screen->HeldLineAt(FVector2D(X, Y)) : -1)
-			{
-			case 0: SetPause(false); break;
-			case 1: FACMenu::Get().Open(GetWorld()); break;
-			case 2: UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false); break;
-			default: break;
-			}
 		}
 	});
 }
@@ -422,9 +398,29 @@ void AACPlayerController::OnQuitKey()
 		FACMenu::Get().Key(EACMenuKey::PagePrev);   // Q and E turn the pages
 		return;
 	}
-	if (IsPaused() || OnTitleMenu())
+	if (false)   // leaving is a line of the menu now, not a letter
 	{
 		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
+	}
+}
+
+void AACPlayerController::MenuAct(bool bTitle, int32 Choice)
+{
+	if (Choice == 1)
+	{
+		FACMenu::Get().Open(GetWorld());
+	}
+	else if (Choice == 2)
+	{
+		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
+	}
+	else if (bTitle)
+	{
+		FilmTakesButton();   // begin
+	}
+	else
+	{
+		SetPause(false);
 	}
 }
 

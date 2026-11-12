@@ -27,7 +27,9 @@ floor.set_actor_scale3d(unreal.Vector(12, 12, 0.1))
 floor.static_mesh_component.set_material(0, EAL.load_asset(ARGS.get("floor", "/Game/Look/MI_FloorWood")))
 dark = ARGS.get("dark", True)
 for a in eas.get_all_level_actors():
-    if isinstance(a, (unreal.DirectionalLight, unreal.SkyLight, unreal.SkyAtmosphere, unreal.ExponentialHeightFog)):
+    # The probe map is an open world: its landscape rises through the stage floor and buried the feet. Hide it too.
+    if isinstance(a, (unreal.DirectionalLight, unreal.SkyLight, unreal.SkyAtmosphere, unreal.ExponentialHeightFog,
+                      unreal.LandscapeStreamingProxy, unreal.WorldPartitionHLOD)):
         a.set_is_temporarily_hidden_in_editor(dark)
         for comp in a.get_components_by_class(unreal.SceneComponent):
             try:

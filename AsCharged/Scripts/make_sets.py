@@ -568,9 +568,9 @@ paper = paint("Paper", (0.80, 0.76, 0.66), 0.85)
 for tag, py, turn in (("Menu_Begin", -40, 4), ("Menu_Settings", 0, -3), ("Menu_Leave", 38, 6)):
     sheet = box("Court_" + tag, COURT, (598, py, 240.9), (40, 28, 0.5), paper, rot=(0, turn, 0), shadow=False)
     sheet.set_editor_property("tags", [unreal.Name(tag)])
-box("Court_SoundBlock", COURT, (606, 84, 243.3), (17, 17, 5), wood, mesh=CYLINDER)
+box("Court_SoundBlock", COURT, (638, -100, 243.3), (17, 17, 5), wood, mesh=CYLINDER)   # under the gavel, where it lands
 menu_light = spot("Court_MenuLamp", COURT, (560, 10, 330), (600, 0, 240), 55.0, (1.0, 0.84, 0.62), 34.0, 400.0)
-shot("Shot_Menu", COURT, (540, 14, 352), (603, 14, 240), 70.0)
+shot("Shot_Menu", COURT, (522, 0, 366), (612, 0, 240), 70.0)
 judge = fighter("Judge", "/Script/AsCharged.ACExtra", COURT, (668, 0), 180, unreal.ACBody.FACELESS, "Judge")
 judge.set_actor_location(V(COURT, 668, 0, 150 + 92), False, True)
 judge.set_editor_property("StartPose", "Preside")

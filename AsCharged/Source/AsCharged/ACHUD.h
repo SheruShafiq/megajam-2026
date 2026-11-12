@@ -47,4 +47,6 @@ public:
 	FVector2D PaperAt[3];
 	FVector2D PaperHalf[3];
 	bool bPapersDrawn = false;
+	/** Which of a three-line menu's lines is chosen (the title's papers, the held screen's lines). */
+	int32 MenuChoice = 0;
 };

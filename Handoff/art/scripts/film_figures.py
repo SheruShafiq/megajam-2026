@@ -101,7 +101,8 @@ def main():
                     "instance": {"refPath": st["held"][b["label"]] + ".StaticMeshComponent0"},
                     "values": json.dumps({"bVisible": bool(show), "bHiddenInGame": not show})})
             held_shown = show
-        ang = math.radians(-20 + 40 * t / total)          # a slow drift round the pair
+        # a slow drift round the pair, ending at three-quarters: the sight-line aim hides the face from the front
+        ang = math.radians(-20 + 75 * (0.5 - 0.5 * math.cos(math.pi * t / total)))
         r = 600.0
         cam = [O[0] + r * math.sin(ang), O[1] + r * math.cos(ang), O[2] + 150]
         tgt = [O[0], O[1], O[2] + 88]
