@@ -372,8 +372,9 @@ void FACSettings::Build()
 	const TCHAR* Keys[][2] = {
 		{ TEXT("Walk"), TEXT("W A S D   pad: left stick") },
 		{ TEXT("Look"), TEXT("MOUSE   pad: right stick") },
-		{ TEXT("Right hand: cut, or fire"), TEXT("LEFT MOUSE   pad: right trigger") },
-		{ TEXT("Left hand: guard (on time, a parry), or aim"), TEXT("RIGHT MOUSE   pad: left trigger") },
+		{ TEXT("Right hand: the pistol"), TEXT("LEFT MOUSE   pad: right trigger") },
+		{ TEXT("Left hand: the knife (raised on time, it knocks a blow or a bullet away)"), TEXT("RIGHT MOUSE   pad: left trigger") },
+		{ TEXT("Reload"), TEXT("R   pad: X") },
 		{ TEXT("Step aside"), TEXT("SPACE   pad: A or right shoulder") },
 		{ TEXT("The film's button"), TEXT("SPACE   LEFT MOUSE   pad: A") },
 		{ TEXT("Hurry"), TEXT("SHIFT   pad: left stick click") },

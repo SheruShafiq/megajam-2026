@@ -245,6 +245,24 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   self-play and prints loudness and peak per beat. `python AsCharged/Scripts/gen_sounds.py --remaster` converts every sound
   again from the files already paid for (it never generates), then run `import_audio.py`. Targets: speech -19 LUFS, whole
   film about -21, last charge about -17, no peak above -1 dBFS. Levels live in `ACDirector::Score` and `ACSoundBank.cpp`.
+- **How he fights (the human's choice, Nov 12 evening): pistol in the right hand, knife in the left.** Left mouse fires
+  (six rounds, R reloads), right mouse raises the knife (on time: a bullet or a blade is knocked away, the frame holds,
+  the next shot is steady and counts double; held: blades only, and it wears), Space is a step. No aim button. No
+  katanas anywhere: the wife has a knife. `EACTool::Knife` is the scheme in every fight; `Sword` survives only in the
+  last charge until that is remade; `ac.Tool knife|sword|pistol` switches for tests. He will not shoot anyone with
+  `bImmuneToShots` (the shot is refused). Enemies answer in kind: `AACEnemy::IsOpen`, `TakeBlow`, `TakeShot`, `Spend`.
+- **Things are held.** Per-body grips live in `AACFighter::SetBody` (from `Handoff/held/grips.json`: r_fist, l_fist);
+  finger curls are one-frame clips `A_Grip_<Thing>_<R|L>` laid over the fingers last (`UACAnimInstance::SetGrip`);
+  held models are generated and imported with `import_assets.py --only held` into `/Game/Props/Held`. A raised pistol
+  is always the clip `A_Pistol_Aim` (the keyed Aim pose held the hand thumb-down). Action clips never move the root.
+- **Nobody leaves a set.** The player steps 24 cm, does not walk off ledges, is shoved along the ground (never
+  launched), and a fall below the sets ends the take. A parapet lower than the step height is a ramp off the roof.
+- **Builds reach the human's laptop over the home network**: `python -m http.server 8765 --bind 192.168.2.72
+  --directory Packaged/share` (he said yes to this on Nov 12; one folder, builds only), zip copied there as
+  `AsCharged_HHMM.zip`. He plays through a video stream otherwise, and timing cannot be judged through one.
+- **Test hands play at a fixed frame step** (`hand.py --fps 30|60`, `motion_probe.py`): the editor in the background
+  draws about 11 frames a second and no timing can be read from that. The film's effect clocks use the application's
+  frame time for the same reason.
 - **Motion by measurement.** `python AsCharged/Scripts/motion_probe.py --beat N --seconds S [--human 300] [--name x]`
   plays at a fixed 60 steps a second and counts, per fighter: still frames (the pose of the frame before, a statue),
   pops, capsule jumps, spins, hit-freezes; chart and report in `devlog/motion`. Nov 12, first duel: the accused under

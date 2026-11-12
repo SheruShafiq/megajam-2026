@@ -65,6 +65,10 @@ struct FACAnimFrame
 	bool bActionUpperOnly = false;
 	int32 ActionSerial = 0;      // changes when a clip starts: the picture cross-fades from what it showed then
 	float ActionAlpha = 1.0f;    // 0 at the start of that cross-fade, 1 when it is over
+
+	// Hands that hold: one-frame clips of curled fingers, laid over the fingers of a hand with something in it.
+	const UAnimSequence* GripRight = nullptr;
+	const UAnimSequence* GripLeft = nullptr;
 };
 
 struct FACAnimProxy : public FAnimInstanceProxy
@@ -92,6 +96,8 @@ private:
 	bool bHaveFinal = false;
 	TArray<float> Upper;              // per bone: 1 from the first spine bone up, 0 for hips and legs
 	TArray<float> LeftArm;            // per bone: most of 1 down the left arm, 0 elsewhere
+	TArray<bool> FingersRight;        // per bone: everything below the right hand bone
+	TArray<bool> FingersLeft;
 	uint16 UpperSerial = 0;
 	bool bUpperBuilt = false;
 };
@@ -130,6 +136,9 @@ public:
 	void PlayAction(UAnimSequence* Clip, float BlendIn = 0.08f, float BlendOut = 0.2f, bool bHold = false, bool bUpperOnly = false,
 		float StartTime = 0.0f, float LandTime = -1.0f, float SecondsToLand = 0.0f);
 	void StopAction(float BlendOut = 0.2f);
+	/** The fingers of a hand that holds something: a one-frame clip of the curl for that thing, or null for an open hand.
+	 *  Every clip drives the fingers open, so the curl is laid over all of them, last. */
+	void SetGrip(UAnimSequence* Right, UAnimSequence* Left) { GripRight = Right; GripLeft = Left; }
 	bool IsActionPlaying() const { return Action != nullptr && !bActionEnding; }
 
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
@@ -145,6 +154,8 @@ private:
 	UPROPERTY() FACGait Gait;
 	UPROPERTY() TObjectPtr<UAnimSequence> Action;
 	UPROPERTY() TObjectPtr<UAnimSequence> PoseClip;
+	UPROPERTY() TObjectPtr<UAnimSequence> GripRight;
+	UPROPERTY() TObjectPtr<UAnimSequence> GripLeft;
 
 	float PoseClipTime = 0.0f;
 	float PoseTime = 0.0f;

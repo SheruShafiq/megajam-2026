@@ -63,6 +63,9 @@ Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-12 12:35 | fal: Google Lyria 3.5 (in `devlog/fal-generations.jsonl`) | the duel music, again: the bedroom fight and the roof. The first was taiko and wooden clacks; the human on hearing it: "weirdly happy and very japnese??? It's one hell of a sad scene." | "Instrumental film score cue for a tragic fight between a husband and wife at night. Slow and grieving, never heroic. A felt upright piano plays sparse single notes ... a solo cello line ... No drum kit ... no folk or ethnic instruments ... 58 bpm" (whole prompt in `AsCharged/Scripts/gen_sounds.py`) | $0.10 | about $28.95 of $30 after the next row too | In the game; the human has the file to listen to. The first track is kept as `generated/fal/music_duel_v1_taiko` |
+| 2026-11-12 12:44 | fal: ElevenLabs sound effects v3, five jobs (each in `devlog/fal-generations.jsonl`) | the pistol fight: a bullet passing close, the reload, the click of an empty pistol, a bullet stopped by cover, the cloth and shoe of a fast step | one line each in `AsCharged/Scripts/gen_sounds.py` (whizz, reload, dry, thud_wood, cloth) | $0.012 in all | about $28.95 of $30 | All five came back audible; not yet heard by a person |
+| 2026-11-12 12:25-12:50 | Meshy (second session, on the lead's yes): text-to-motion for the judge's gavel strike (3); a Meshy rig for the brother and his two step clips (11); the accused's reload, library action 170 (3) | the judge is seen to strike ("He never actually hits his gravel??"); the roof duel: the brother's steps and the accused's reload | prompts and task ids in `Handoff/anim/NOTES.md` | 17 credits | 966 | **Kept**: the strike (and a second version of it with the wrist bent, so the gavel meets the bench); steps and reload going into the game |
 | 2026-11-12 11:53-11:58 | Meshy animate, library actions on each body's own Meshy rig (second session, on the lead's go, ceiling 60) | the sword move-set of the bedroom duel, so the accused stops being a statue between blows and can act: for him a fighting stance (89), two held guards (147 drawn blade, 149 the sheath in both hands), a guard struck (148), a step aside (156) and back (543), two blows taken (178, 175), two more cuts (97, 240) and the heavy one (102); for the wife and the faceless a fighting stance and a blow taken | chosen by eye from the library's free previews; list and alternates in `Handoff/anim/moveset_candidates.json`, choices in `Handoff/anim/NOTES.md` | 45 credits (3 an action: 11 + 2 + 2) | 983 | Bought; retargeting and measuring under way. Sourced assets (Meshy's library), logged as such when they are imported |
 | 2026-11-12 11:42-11:48 | Hyper3D Rodin generate, four calls (second session) | the things held in hands, so that they are held: sword, sheathed sword, pistol, gavel, replacing the box-built ones | prompts in `Handoff/held/pieces.json` | 2.0 credits (0.5 each) | about 420 | Generated; not fitted or judged yet |
 | 2026-11-12 11:02-11:10 | Hyper3D Rodin generate, six calls, Gen-2.5-Medium, raw mesh, 8,000 faces (second session) | the bedroom's furniture, replacing the scaled boxes of the first day: bed, wardrobe, nightstand with its lamp, chair, dresser, curtains on their rod | one prompt a piece in `Handoff/props/pieces.json`, in the voice of the bodies' prompts ("simple clean shapes, flat hand-painted colours, low detail") | 3.0 credits (0.5 each) | 424.0 after these | **Kept**, waiting for the art direction: the bed was made both ways first, and the generated one beat the scripted one plainly (`Handoff/props/sheet/bed_scripted_vs_generated.png`). Ceiling was 40 credits |
@@ -254,6 +257,24 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
+> **Now (19:25 local, Nov 12): a build for your laptop, with the fights on pistol and knife.**
+> On the laptop open `http://192.168.2.72:8765`, take the newest `AsCharged_HHMM.zip`, extract it, run
+> `AsCharged.exe`. It is packaged, and it played itself to the end card (202 s, 8.9 ms a frame).
+> **Controls:** WASD and mouse; **left mouse** fires the pistol (six rounds, **R** reloads); **right mouse** raises
+> the knife: on time it knocks a bullet or her blade away and your next shot is steady, held it only stops
+> blades; **Space** is a quick step; Shift hurries; Esc holds the film (S settings, Q quit); **M** marks a moment
+> for me. He will not shoot his wife until the story turns.
+> **New tonight:** the katana is gone (she has a knife), the judge strikes his gavel, the duel music is the sad
+> piece you liked, things sit in closed hands, six pistol sounds, cover on the roof, and you can no longer
+> fall off it. **Not done:** no person has played this build; the bedroom is still its old size and the sets
+> are still boxes (kitchen and court furniture are being generated); the last charge still uses the sword.
+> **Your call:** the faceless figure as the look for the whole cast (picture below), yes or no.
+> Spent so far: about 14 Rodin credits of 420, 150 Meshy of 1,100, $1.05 of fal's $30.
+>
+> ![No mouths: today's accused, attempt 2, and the faceless figure](devlog/img/2026-11-12-art-test-accused-faceless.png)
+> ![The packaged build playing itself: the knife fight, the brother at the door, she is no longer spared, the roof](devlog/img/2026-11-12-knife-and-pistol-selfplay.png)
+>
+> *Earlier today, for the record:*
 > **Status for Sheru (updated 14:44 UTC / 15:44 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
@@ -1410,3 +1431,70 @@ the steps that morning.
   The sword move-set of the entry above was finished twenty minutes before these notes arrived, on a premise he
   had not confirmed. It is committed as history; the step, the timing code and the test tools carry over, the
   blades may not.
+- **18:20 UTC (19:20 local). His answer to the brainstorm, and the evening it started: pistol and knife.**
+  The lead had recommended pistols only, with a timed step in place of a parry. He kept the parry and found it a
+  better home. First an armoured jacket raised against bullets, as a film he likes does it; then: "Iam happy to
+  do some super human assasins as well, parrying bullets away with your knife sounds AWESOME too. Or maybe the
+  gun itself has something to deflect the bullets away with??" The lead's answer: the knife. (The jacket is one
+  film's signature, and these bodies have no jacket that can be lifted; the gun would give one hand two jobs.)
+  It also turned out to be the smallest change, because the code written before his notes already had a guard
+  hand and a gun hand.
+  - **How he fights now, everywhere:** the pistol in his right hand (left mouse; six rounds, R reloads), a knife
+    held reversed in his left (right mouse). Raised on time the knife knocks a bullet or her blade away: sparks,
+    the frame holds for a beat on a bullet, and the shot he answers with is steady and counts double. Simply
+    held, it stops blades and wears; it does not stop bullets. Space is a step, about 1.3 m, with a quarter of
+    a second in which nothing touches him. There is no aim button; the dot is always there.
+  - **The wife has a knife**, not a sword (her own clips, closing to 118 cm instead of 178; the library has no
+    knife attacks). He will not shoot her: a shot with the pistol on her is refused, not wasted ("He will not.").
+    When the story turns ("He raises it.", once "He draws.") she is no longer spared, and she fights like him:
+    standing ready she knocks a plain shot away, which wears her guard; shot at twice she comes in at a run; a
+    steady shot, or one that finds her open, lands. The two pictures of her end (the court's still and the
+    night's own) show a pistol on her now, and in the dark there is one shot.
+  - **The brother and the roof.** Bullets stop at whatever stands between two people (three pieces of cover on
+    the roof, none on the opening line), and he moves until he has a clear line instead of firing into it. An
+    ordinary hit no longer breaks his aim: until tonight any hit did, so the roof was won by holding the
+    trigger and he never fired a shot. Only a steady shot staggers him.
+  - **Found by the test hand, and it would have found the human in his first minute on the roof:** the parapet
+    is 44 cm and the engine lets a character step up 45, so he could walk onto it and off the building, or be
+    thrown over by a blow, and then fall for ever (a black frame with a health bar on it). He steps 24 cm now,
+    does not walk off edges, is shoved along the ground instead of launched, and a fall ends the take.
+  - **Things are held** (his review, point 3). The second session measured why they were not: the shared grip
+    put a handle 7 cm from the hand bone, mid-palm, where on these bodies the knuckles are 16 cm out. Each body
+    has its own grip now, and a one-frame finger curl per thing and hand is laid over the fingers last of all
+    (every clip drives them open). Pistol, gavel and knife are generated models (Rodin), fitted to the handle.
+    The keyed aim held the hand thumb-down, so the pistol hung upside down: the aim is a clip now, the pistol at
+    rest has its own stance clear of the thigh, and the guard is a clip built on the aim.
+  - **The judge strikes.** A generated clip, upper body, begun so that the gavel's head meets the bench as the
+    sound falls, and held on screen for a third of a second before the cut. (As generated the wrist stayed
+    straight and the gavel never touched the desk; the second session bent it.)
+  - **Sound.** The duel music is a slow piece for piano, cello and low strings, from a prompt that says what the
+    scene is; he has heard it: "I like the soundtrack alot, as to how it plays out in the game we'll see."
+    Five sounds for the pistol fight (a bullet passing, the reload, the empty click, a bullet into cover, the
+    cloth of a step).
+  - **Tested by script** (fixed frame step, so the numbers mean something): the roof with a hand that reacts in
+    250 ms: four bullets of four knocked away, the duel over in 12 s, nobody off the roof. The bedroom with a
+    300 ms hand: 26 s, 16 s and 43 s for the three phases, 18 blows met of 26, one retake (it was 5 retakes and
+    28 blows taken this afternoon with the sword rules). No person has played any of it yet.
+    Packaged at 19:21 local: the build played itself from a clean folder to the end card in 202 s at 8.9 ms
+    a frame, no frame over 33 ms (picture: four of its own screenshots).
+  - **Faces.** He asked how characters would speak without lip sync. They cannot have it at a quality that
+    survives a close-up: the engine's audio-driven faces need MetaHuman heads, and these are one-piece generated
+    figures. He then proposed figures with no mouths at all, like a design from an earlier project of his. The
+    lead will not copy that design or take anything from that project (it names an existing character, and it
+    is not jam work), but the idea is already here: the judge has no face. One test body was made tonight, the
+    accused as a dressed wooden figure with a smooth head (picture). His call.
+  - **Where he tests.** He was playing through a video stream. Builds now go to his own laptop over the home
+    network (a file server on this machine that offers one folder), and that laptop is also the clean machine
+    the submission checklist asks for.
+  - **Is the engine being used to the full?** He asked. No. Of the 128 toolsets its agent interface offers
+    tonight this project uses about a dozen (Python, scene capture, play and input, live coding, Niagara, mesh
+    import, console). Not used: the Blueprint DSL, Control Rig, physics assets (a body that falls as a body
+    instead of a clip that stops half way), cloth, PCG, State Tree, Sequencer, MetaSound authoring, Texture
+    Graph, UMG. The toon shading model new in 5.9 is probed and not in. And the generators are barely touched:
+    about 12 of 420 Rodin credits, 150 of 1,100 Meshy, $1 of fal's $30.
+
+  ![From the packaged build's own run: her knife, his brother at the door, the pistol on her, the roof](devlog/img/2026-11-12-knife-and-pistol-selfplay.png)
+  ![The judge strikes: raised, coming down, on the bench](devlog/img/2026-11-12-gavel-strike.png)
+  ![The pistol in a closed fist: per-body grip and finger curl (the second session's close-ups)](devlog/img/2026-11-12-pistol-in-the-fist.png)
+  ![The knife guard and the flick that knocks a bullet away](devlog/img/2026-11-12-knife-guard-closeup.png)
+  ![No mouths: today's accused, attempt 2, and the faceless figure](devlog/img/2026-11-12-art-test-accused-faceless.png)

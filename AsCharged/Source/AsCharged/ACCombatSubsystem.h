@@ -28,6 +28,10 @@ public:
 
 	/** Freeze the game for a moment (seconds measured at base speed). */
 	void Hitstop(float Seconds);
+	/** The frame holds: the game runs at Speed for Seconds (of the watcher's time), then eases back. The player's
+	 *  hands and camera are not slowed with it. */
+	void SlowBeat(float Seconds, float Speed);
+	bool IsFrameHeld() const { return SlowLeft > 0.0f; }
 
 	/** An attack on the player begins. The game notes who attacks; the picture stays over the player's shoulder
 	 *  and his feet stay his own (the human's ruling, Nov 12: no cutting away from play). With ac.Cut 1 it also
@@ -87,6 +91,8 @@ private:
 
 	double LastRealSeconds = 0.0;
 	float HitstopLeft = 0.0f;
+	float SlowLeft = 0.0f;
+	float SlowSpeed = 1.0f;
 	float TailLeft = -1.0f;   // < 0: no tail running
 	/** The exchange as the game knows it, with the camera left alone: who attacks, and how long after the last blow that stands. */
 	TWeakObjectPtr<AActor> FightAttacker;

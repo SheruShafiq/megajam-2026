@@ -95,6 +95,9 @@ private:
 	void Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName);
 	void ClearText() { CardSmall.Reset(); CardLarge.Reset(); Speaker.Reset(); Line.Reset(); Prompt.Reset(); }
 	void Gavel();
+	/** The judge raises the gavel and brings it down (a clip, upper body); the sound belongs at the moment it lands.
+	 *  Answers how many seconds from now that is. From: where in the swing to begin (0: from the bench). */
+	float SwingGavel(AACFighter* Who, float From = 0.0f);
 	/** Hard cut to a camera placed in the set, looking at a mark; walls in the way are lifted out. */
 	void Cut(FName ShotTag, FName FocusTag);
 	void CutToPlayer();
@@ -121,6 +124,9 @@ private:
 	bool bAutoPlay = false;
 	bool bAutoShots = false;
 	bool bAutoQuit = false;
+	float GavelLands = 0.9f;   // seconds from the judge's swing beginning to the gavel landing
+	int32 StatBlocked = 0;
+	int32 StatDodged = 0;
 	float AutoHold = 0.0f;
 	float BeatClock = 0.0f;
 	int32 ShotsTaken = 0;

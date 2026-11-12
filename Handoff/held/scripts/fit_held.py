@@ -47,6 +47,42 @@ bpy.context.view_layer.objects.active = meshes[0]
 if len(meshes) > 1:
     bpy.ops.object.join()
 obj = bpy.context.active_object
+if "--drop-plates" in argv:
+    # a generator sometimes adds a stand or a sound block (a flat plate) to a hand-held thing: split the loose parts
+    # and drop every part shaped like a plate (thinnest side under a fifth of the middle, middle over half the longest)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.separate(type="LOOSE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    parts = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    keep = []
+    dims = {}
+    for o in parts:
+        co = [v.co for v in o.data.vertices]
+        dims[o.name] = sorted(max(c[i] for c in co) - min(c[i] for c in co) for i in range(3))
+    platey = {n for n, d in dims.items() if d[0] < 0.2 * d[1] and d[1] > 0.5 * d[2] and len(bpy.data.objects[n].data.vertices) > 30}
+    longest_solid = max(d[2] for n, d in dims.items() if n not in platey)
+    for o in parts:
+        co = [v.co for v in o.data.vertices]
+        d = dims[o.name]
+        # only a plate longer than the thing itself is a stand or a block (a flat ring, like a brass band, is shorter)
+        plate = o.name in platey and d[2] > longest_solid
+        if len(co) < 10:   # stray specks (a handful of loose triangles) also go: they fake a wide end
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        print("HELD part %s: %d verts, dims %.3f %.3f %.3f%s" % (o.name, len(co), d[0], d[1], d[2], "  PLATE, dropped" if plate else ""))
+        if plate:
+            bpy.data.objects.remove(o, do_unlink=True)
+        else:
+            keep.append(o)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in keep:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = keep[0]
+    if len(keep) > 1:
+        bpy.ops.object.join()
+    obj = bpy.context.active_object
 for o in list(bpy.context.scene.objects):
     if o is not obj:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -84,10 +120,11 @@ lo, hi = extents()
 L = long_axis
 bins = 40
 width = [0.0] * bins
+ctr = (lo + hi) / 2   # measured about the cross-section's centre, so an off-centre model does not fake a wide end
 for v in me.vertices:
     t = (v.co[L] - lo[L]) / max(hi[L] - lo[L], 1e-9)
     k = min(int(t * bins), bins - 1)
-    other = [v.co[i] for i in range(3) if i != L]
+    other = [v.co[i] - ctr[i] for i in range(3) if i != L]
     width[k] = max(width[k], abs(other[0]) + abs(other[1]))
 peak = max(range(bins), key=lambda k: width[k])
 peak_pos = lo[L] + (peak + 0.5) / bins * (hi[L] - lo[L])
@@ -102,6 +139,12 @@ elif head_side:  # the head (widest slice) goes to head_side
 if flip:
     rot = Matrix.Rotation(3.14159265, 4, "Z" if L != 2 else "X")
     me.transform(rot)
+if "--flip-long" in argv:   # end for end along the long axis, turning about the remaining (non-thin) axis
+    other = ({0, 1, 2} - {L, 1}).pop()
+    me.transform(Matrix.Rotation(3.14159265, 4, "XYZ"[other]))
+    flip = not flip
+if "--flip-edge" in argv:   # turn it over about its own long axis: a blade's edge and spine change sides
+    me.transform(Matrix.Rotation(3.14159265, 4, "XYZ"[L]))
 print("HELD %s: guard/head slice at %.0f%% of the length, flipped %s" % (name, 100 * peak / bins, flip))
 
 # 3. Exact bounds.

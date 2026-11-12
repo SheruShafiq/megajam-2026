@@ -287,6 +287,19 @@ void AACHUD::DrawHUD()
 				DrawRect(FLinearColor(0.1f, 0.1f, 0.1f, 0.6f), Left, Bottom - 12.0f * S, WearWidth, 4.0f * S);
 				DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), Left, Bottom - 12.0f * S, WearWidth * FMath::Clamp(Player->GetGuardWear(), 0.0f, 1.0f), 4.0f * S);
 			}
+			if (Player->bGunAllowed && Player->GetTool() != EACTool::Sword)
+			{
+				// Rounds, bottom right: one short upright mark each; they come back one by one as he reloads.
+				const int32 Full = Player->GetMaxRounds();
+				const float Back = Player->GetReload01();
+				const int32 Shown = Back > 0.0f ? FMath::FloorToInt(Back * Full) : Player->GetRounds();
+				for (int32 Index = 0; Index < Full; ++Index)
+				{
+					const bool bThere = Index < Shown;
+					DrawRect(bThere ? FLinearColor(0.92f, 0.9f, 0.85f, Back > 0.0f ? 0.5f : 0.95f) : FLinearColor(0.2f, 0.2f, 0.2f, 0.6f),
+						W - 60.0f * S - (Full - Index) * 14.0f * S, Bottom - 8.0f * S, 8.0f * S, Mark * 0.42f + 8.0f * S);
+				}
+			}
 			if (Player->IsAiming() || (Player->bGunAllowed && Player->GetTool() != EACTool::Sword))
 			{
 				// Where a shot will go: bright with the pistol raised, faint when it would be fired from the hip.

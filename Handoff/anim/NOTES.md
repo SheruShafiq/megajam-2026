@@ -173,6 +173,38 @@ Total 45 credits of the lead's ceiling of 60. Task ids in `meshy_moveset_log.jso
 Caution: these were applied to the current accused's Meshy rig. If attempt 2 of the art test becomes the accused,
 the clean licence route is a Meshy rig of that body (5 credits) and the same 11 actions on it (33 credits).
 
+### The move-set, retargeted and measured (2026-11-12, 18:10-19:30 local)
+**Root bone at hip height, fixed.** Every Meshy-library clip came through retargeting with the root bone at 72-95 cm
+(34 clips: the accused's move-set, Wife `A_Lib_*`, Wife and Faceless `A_Atk_*`, `A_Atk_Parried`, `A_Stance`,
+`A_Hit_Front`). Rewritten with the root on the floor and every other bone where it was
+(`scripts/mirror_clip.py --no-mirror --root-floor`); `scripts/ue_root_height.py` now finds none off the floor.
+`A_Hit_Front` (accused, wife, faceless) also plays on the spot (`--in-place`): its source carried the body 84-92 cm
+sideways. `mirror_clip.py` also bakes left-right mirrors and cuts (`--from-s/--to-s`).
+| Body | Clip | Length | Measured |
+|---|---|---|---|
+| Accused | Dodge_R (156) | 1.40 s | pelvis 12.3 cm to his right, clear (80 %) at 0.42 s, seam 0.2 cm |
+| Accused | Dodge_L (mirror bake) | 1.40 s | 12.3 cm to his left, clear at 0.42 s |
+| Accused | Dodge_B (543) | 0.87 s | root and pelvis 48.0 cm straight back, 80 % by 0.13 s, seam 0.9 cm |
+| Accused | Guard_Hit (148) | 1.33 s | impact (pelvis fastest) 0.23 s |
+| Accused | Hit_Front (178) | 1.63 s | in place now |
+| Accused | Hit_Hard (175) | 4.50 s | root still, pelvis sways 9 cm |
+| Brother | Dodge_R (156), Dodge_L (mirror), Dodge_B (543) | 1.40, 1.40, 0.87 s | 11.5 cm aside, clear at 0.42 s; back 44.8 cm |
+| Accused | Reload (170 "Standing Reload") | 3.30 s | gun hand still at the chest; the left hand leaves the gun at 0.6 s, low at his left side 0.9-1.35 s (the magazine), in at about 1.5 s, up over the gun 1.8-2.1 s (the slide), back on the gun by 2.55 s |
+| Faceless | Gavel_Strike (text-to-motion, cut 0.60-1.85 s of `A_Gen_Gavel`) | 1.25 s | seated (pelvis 43-44 cm, feet still); hand top 0.72 s, fastest 2.6 m/s at 0.99 s, **impact 1.16 s**; ends 5 cm above its start |
+
+| Time (local) | Meshy | What for | Task | Cost | Balance |
+|---|---|---|---|---|---|
+| 18:27 | text-to-motion swift 2 s | the judge's gavel strike | `01a1d0ca-f0f9-752d-98ba-9b8bedb24635` | 3 | 980 |
+| 18:30 | rigging, the brother (1.82 m) | his steps for the roof duel | `01a1d0cf-8ad0-7281-a742-5fc33c97b559` | 5 | 975 |
+| 18:31 | animate 156, 543 on the brother | his steps | `01a1d0cf-ffbe-760e-8cc5-19fcce6c8753` | 6 | 969 |
+| 18:32 | animate 170 on the accused | the reload, one attempt | `01a1d0d0-ba24-77d1-93fe-2ef1f1c2baf8` | 3 | 966 |
+Approved by the lead (14 credits; the wife's steps and reload, 9 more, wait for the human's word on pistols).
+The gavel prompt: "A judge sits upright on a chair behind a desk holding a small wooden gavel in the right hand
+resting on the desk. He lifts the gavel up to shoulder height, then brings it down once firmly onto the desk, then
+rests the hand back where it started. The legs and hips stay seated and still." Sheets: `sheets/Faceless_Gen_Gavel.png`,
+`sheets/Accused_Reload.png`. Licence as before: library clips on each body's own Meshy rig (Terms 2.3, 3.1);
+text-to-motion is owned Customer Output (3.2).
+
 ### Foot strikes in the locomotion clips (for the lead's foot sync)
 A strike is where the foot stops swinging forward relative to the hips and starts carrying the body
 (`scripts/ue_footstrikes.py`, 120 samples a second). Fractions of the clip; the same on every body.

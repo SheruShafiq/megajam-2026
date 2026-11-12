@@ -36,21 +36,22 @@ enum class EACAgency : uint8
 UENUM()
 enum class EACTool : uint8
 {
-	Sheath,   // the sword stays in its sheath: he guards with it and will not cut
-	Sword,    // drawn: he cuts and guards
-	Pistol,   // raised: he aims and fires; his only defence is his feet
+	Knife,    // the knife in his left hand is his guard; the pistol in his right fires where the scene lets it (the human's
+	          // choice, Nov 12: "parrying bullets away with your knife sounds AWESOME"). This is how he fights everywhere.
+	Sword,    // the first day's drawn sword: he cuts and guards. Left for the last charge until that is remade.
+	Pistol,   // the pistol raised and aimed, no guard: not used by the film any more (ac.Tool pistol)
 };
 
 /**
  * The accused, in the player's hands. Until Nov 12 he had one verb, a button pressed on time, and the human
  * called it what it was ("player agency looks and feels non existent"). Now he acts:
  *
- *   primary     left mouse / right trigger    sword: a cut, and the next press chains (three in a run)
- *                                             pistol: fire        sheathed: he will not
- *   secondary   right mouse / left trigger    sword or sheath: the guard, held. Raised just before a blow lands it
- *                                             throws the blow off (the parry). pistol: aim
- *   step        Space / A                     a quick step where he is heading (back, if nowhere): nothing touches him mid-step
- *   swap        X / wheel / Y                 sheath or pistol, where the scene allows both
+ *   primary     left mouse / right trigger    the right hand. sword: a cut, and the next press chains (three in a run)
+ *                                             pistol: fire (six rounds; R reloads)    where the scene forbids it: he will not
+ *   secondary   right mouse / left trigger    the left hand. sword or sheath: the guard, held. Raised just before a blow
+ *                                             lands it throws the blow off (the parry). pistol raised: aim
+ *   step        Space / A                     a quick step where he is heading (back, if nowhere): nothing touches him
+ *                                             mid-step. A blow that passes him holds the frame, and his next shot is steady
  *
  * Nothing here takes the camera or moves him by itself. A cut turns him to the nearest enemy in front of where he
  * means to go and steps him into reach; that is all the help he gets.
@@ -72,7 +73,7 @@ public:
 	void InputPrimary();
 	void InputSecondary(bool bDown);
 	void InputDodge();
-	void InputSwap();
+	void InputReload();
 	/** The test hands: the guard raised for a moment (a tap), the pistol raised, a shot. */
 	void InputParry();
 	void InputAim(bool bDown);
@@ -86,9 +87,9 @@ public:
 
 	void SetAgency(EACAgency NewAgency);
 	void UseTool(EACTool NewTool);
-	EACTool GetTool() const { return bSwordOut ? EACTool::Sword : (bPistolUp ? EACTool::Pistol : EACTool::Sheath); }
+	EACTool GetTool() const { return bSwordOut ? EACTool::Sword : (bPistolUp ? EACTool::Pistol : EACTool::Knife); }
 	void DrawSword() { UseTool(EACTool::Sword); }
-	void SheatheSword() { UseTool(EACTool::Sheath); }
+	void SheatheSword() { UseTool(EACTool::Knife); }
 	bool IsSwordOut() const { return bSwordOut; }
 	void SetMeter(float Value) { Meter = FMath::Clamp(Value, 0.0f, 1.0f); }
 	EACAgency GetAgency() const { return Agency; }
@@ -97,6 +98,10 @@ public:
 	/** The guard went up a moment ago and would stop a blow dead right now. */
 	bool IsParryLive() const;
 	bool IsGuarding() const { return Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::GuardHit; }
+	/** A blow has just passed him: his next shot is steady. (For the HUD.) */
+	bool IsSteady() const;
+	/** He is mid-step and nothing can touch him right now. */
+	bool IsSlipLive() const;
 	/** How long a raised guard stops a blow dead, in seconds: the tuning value, what retakes have earned, and the ease of the blow coming in. */
 	float ParryWindow() const;
 	/** Set by whoever is winding up: the ease of that blow. */
@@ -109,6 +114,10 @@ public:
 	float GetMeter() const { return Meter; }
 	/** How worn the held guard is: 0 fresh, 1 it gives way. */
 	float GetGuardWear() const { return GuardWear; }
+	/** Rounds in the pistol, and how far a reload has come (0 none running, up to 1). */
+	int32 GetRounds() const { return Rounds; }
+	int32 GetMaxRounds() const { return MaxRounds; }
+	float GetReload01() const;
 	EACPlayerMode GetMode() const { return Mode; }
 
 	/** Scene rules. Phase one of the duel: he will not raise the gun at her. */
@@ -141,6 +150,8 @@ public:
 	UPROPERTY(EditAnywhere, Category = "AC|Move") float GuardSpeed = 120.0f;
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") float FireInterval = 0.55f;
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") float GunDamage = 1.0f;
+	UPROPERTY(EditAnywhere, Category = "AC|Gun") int32 MaxRounds = 6;
+	UPROPERTY(EditAnywhere, Category = "AC|Gun") float ReloadTime = 1.5f;
 	UPROPERTY(EditAnywhere, Category = "AC") int32 MaxHealth = 5;
 
 protected:
@@ -151,6 +162,8 @@ private:
 	void TakeHit(AACEnemy* From, const FACAttack& Attack);
 	void Die();
 	double Now() const;
+	/** Driven back along the ground (a blow taken, or stopped on the guard): never off his feet, never off a roof. */
+	void Shove(const FVector& Away, float Speed);
 
 	/** The enemy a blow or a guard should turn to: the nearest one in front of where he means to go. */
 	AACEnemy* FindTarget(float Within, float HalfAngleDegrees) const;
@@ -202,4 +215,8 @@ private:
 	// The step.
 	FVector DodgeDirection = FVector::ForwardVector;
 	double DodgeStamp = -100.0;
+	double SteadyUntil = -100.0;       // a blow just passed him: until then his next shot is steady and counts double
+	int32 Rounds = 6;
+	double ReloadStamp = -100.0;       // when the reload under way began; negative: none
+	void BeginReload();
 };

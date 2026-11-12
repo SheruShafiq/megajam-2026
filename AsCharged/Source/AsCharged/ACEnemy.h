@@ -109,6 +109,8 @@ private:
 	/** The run of blows being delivered: one of Strings, or the quick answer to a hammered guard. */
 	const FACAttackString* CurrentString() const;
 	void BeginCounter();
+	/** Nothing left: down for good, or (the wife) to her knees while the scene takes over. */
+	void Fall();
 	/** She spends some of herself (on his guard, on a parry, on thin air). When it is all gone her guard breaks. */
 	void Spend(float Amount, EACPose Clash);
 	AACPlayer* FindPlayer() const;
@@ -130,6 +132,7 @@ private:
 	bool bSpent = false;
 	bool bCountering = false;
 	int32 BlocksInARow = 0;
+	double RushUntil = -100.0;   // shot at from a distance: until then she closes the ground at a run
 	double LastBlockStamp = -100.0;
 	FACAttackString Counter;
 	bool bSwingHeard = false;

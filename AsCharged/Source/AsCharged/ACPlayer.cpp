@@ -16,6 +16,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
 
 namespace
 {
@@ -39,10 +40,10 @@ namespace
 	const float PressKept = 0.28f;       // a press that comes a moment too soon is kept this long and then obeyed
 
 	const float DodgeTime = 0.40f;
-	const float DodgeSafeFrom = 0.02f;   // nothing touches him between these two moments of the step
+	const float DodgeSafeFrom = 0.0f;    // nothing touches him between these two moments of the step
 	const float DodgeSafeTo = 0.28f;
-	const float DodgeSpeed = 660.0f;     // about two metres in all
-	const float DodgeEndSpeed = 200.0f;
+	const float DodgeSpeed = 430.0f;     // a step, about 1.3 m: the clips are leans and short steps, not dashes
+	const float DodgeEndSpeed = 120.0f;
 	const float DodgeAgain = 0.62f;      // from the start of one step to the start of the next
 
 	// The accused's own blows, a run of three. Each is a library clip paced so that its moment of contact falls
@@ -57,13 +58,13 @@ namespace
 
 	// ac.Tool sheath|sword|pistol: put a tool in his hands (testing; the film sets it scene by scene).
 	FAutoConsoleCommandWithWorldAndArgs GACToolCommand(
-		TEXT("ac.Tool"), TEXT("Testing: what the accused fights with. sheath, sword or pistol."),
+		TEXT("ac.Tool"), TEXT("Testing: what the accused fights with. knife (and pistol: how the film has him), sword, or pistol (aimed, no guard)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 		{
 			AACPlayer* Player = World ? Cast<AACPlayer>(UGameplayStatics::GetPlayerPawn(World, 0)) : nullptr;
 			if (Player && Args.Num() > 0)
 			{
-				Player->UseTool(Args[0].StartsWith(TEXT("sw")) ? EACTool::Sword : (Args[0].StartsWith(TEXT("p")) ? EACTool::Pistol : EACTool::Sheath));
+				Player->UseTool(Args[0].StartsWith(TEXT("sw")) ? EACTool::Sword : (Args[0].StartsWith(TEXT("p")) ? EACTool::Pistol : EACTool::Knife));
 			}
 		}));
 }
@@ -85,6 +86,11 @@ AACPlayer::AACPlayer()
 	Move->GroundFriction = 6.0f;
 	Move->JumpZVelocity = 0.0f;
 	Move->AirControl = 0.0f;
+	// The roof's parapet is 44 cm and the engine lets a man step up 45: he could walk onto it and off the building,
+	// and a blow could throw him over (found by the test hand on Nov 12; he then fell for ever). He steps over a
+	// door sill and no more, and does not walk off an edge.
+	Move->MaxStepHeight = 24.0f;
+	Move->bCanWalkOffLedges = false;
 
 	Boom = CreateDefaultSubobject<USpringArmComponent>(TEXT("Boom"));
 	Boom->SetupAttachment(RootComponent);
@@ -114,12 +120,18 @@ void AACPlayer::BeginPlay()
 {
 	Super::BeginPlay();
 	Health = MaxHealth;
-	UseTool(EACTool::Sheath);
+	UseTool(EACTool::Knife);
 }
 
 double AACPlayer::Now() const
 {
 	return GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+}
+
+void AACPlayer::Shove(const FVector& Away, float Speed)
+{
+	// Along the ground: a launch puts him in the air, and a man in the air goes over parapets.
+	GetCharacterMovement()->AddImpulse(FVector(Away.X, Away.Y, 0.0f).GetSafeNormal() * Speed, true);
 }
 
 void AACPlayer::SetMode(EACPlayerMode NewMode)
@@ -132,9 +144,9 @@ void AACPlayer::SetMode(EACPlayerMode NewMode)
 	{
 		PlayClip(TEXT("Guard_Hit"), 0.04f, 0.2f);    // the guard is driven back (a body without the clip keeps its guard pose)
 	}
-	else if (Mode == EACPlayerMode::Attack && NewMode != EACPlayerMode::Attack)
+	else if ((Mode == EACPlayerMode::Attack && NewMode != EACPlayerMode::Attack) || (Mode == EACPlayerMode::Dodge && NewMode != EACPlayerMode::Stagger))
 	{
-		StopClip(0.22f);                             // his blow is over: back to his own stance
+		StopClip(0.22f);                             // his blow, or his step, is over: back to his own stance
 	}
 	if (NewMode != EACPlayerMode::Attack)
 	{
@@ -152,8 +164,9 @@ void AACPlayer::UseTool(EACTool NewTool)
 	{
 		bAiming = false;
 	}
-	// The pistol hangs in his right hand until the sword replaces it; the sheath stays in his left either way.
-	Hold(bSwordOut ? EACHeld::Sword : EACHeld::Pistol, EACHeld::SheathedSword);
+	// The pistol in his right hand, the knife in his left. (The first day's sword, where a scene still draws it,
+	// takes the right hand, with its sheath in the left.)
+	Hold(bSwordOut ? EACHeld::Sword : EACHeld::Pistol, bSwordOut ? EACHeld::SheathedSword : EACHeld::Knife);
 }
 
 FVector AACPlayer::WishDirection() const
@@ -313,6 +326,17 @@ void AACPlayer::Tick(float DeltaSeconds)
 		break;
 	}
 
+	if (Mode != EACPlayerMode::Dead && GetActorLocation().Z < -400.0f)
+	{
+		Die();   // off the set altogether: the take is over
+	}
+
+	if (ReloadStamp >= 0.0 && T - ReloadStamp >= ReloadTime)
+	{
+		ReloadStamp = -100.0;
+		Rounds = MaxRounds;
+	}
+
 	// The moments a press bought have run out and met nothing.
 	if (bParryOpen && T - ParryPressStamp > ParryWindow() + 0.02)
 	{
@@ -368,7 +392,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 	MoveInput = FVector2D::ZeroVector;
 
 	// The camera comes in over the shoulder when the gun is up.
-	AimBlend = FMath::FInterpTo(AimBlend, bAiming ? 1.0f : 0.0f, DeltaSeconds, 9.0f);
+	AimBlend = FMath::FInterpTo(AimBlend, bAiming ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), 9.0f);   // not slowed with a held frame
 	Boom->TargetArmLength = FMath::Lerp(BoomLength, BoomLengthAim, AimBlend);
 	Boom->SocketOffset.Y = FMath::Lerp(ShoulderOffset, ShoulderOffsetAim, AimBlend);
 	Camera->SetFieldOfView(FMath::Lerp(Lens, LensAim, AimBlend));
@@ -453,6 +477,41 @@ float AACPlayer::ParryWindow() const
 	return CVarACParryWindow.GetValueOnGameThread() + AACGameMode::WindowBonusFor(this) + 0.035f * IncomingEase;
 }
 
+bool AACPlayer::IsSteady() const
+{
+	return Now() < SteadyUntil;
+}
+
+bool AACPlayer::IsSlipLive() const
+{
+	return Mode == EACPlayerMode::Dodge && Now() - ModeStamp <= DodgeSafeTo;
+}
+
+float AACPlayer::GetReload01() const
+{
+	return ReloadStamp < 0.0 ? 0.0f : FMath::Clamp(static_cast<float>(Now() - ReloadStamp) / FMath::Max(ReloadTime, 0.1f), 0.0f, 1.0f);
+}
+
+void AACPlayer::BeginReload()
+{
+	if (ReloadStamp >= 0.0 || Rounds >= MaxRounds)
+	{
+		return;
+	}
+	ReloadStamp = Now();
+	bAiming = false;   // both hands are busy
+	PlayPaced(TEXT("Reload"), 2.55f, ReloadTime, true);   // the clip's hands are back on the gun at 2.55 s: that moment is when the reload ends
+	UACSoundBank::Play(this, TEXT("reload"), 0.8f, 1.0f, 0.03f);
+}
+
+void AACPlayer::InputReload()
+{
+	if (Agency == EACAgency::Fight && !bSwordOut && bGunAllowed && Mode != EACPlayerMode::Dead)
+	{
+		BeginReload();
+	}
+}
+
 bool AACPlayer::IsParryLive() const
 {
 	return Mode == EACPlayerMode::Guard && Now() - ParryPressStamp <= ParryWindow() + 0.02;
@@ -517,7 +576,7 @@ void AACPlayer::InputSecondary(bool bDown)
 	if (GetTool() == EACTool::Pistol)
 	{
 		bGuardHeld = false;
-		bAiming = bDown && Mode != EACPlayerMode::Dead;
+		bAiming = bDown && Mode != EACPlayerMode::Dead && ReloadStamp < 0.0;
 		return;
 	}
 	bGuardHeld = bDown;
@@ -560,7 +619,7 @@ void AACPlayer::InputParry()
 
 void AACPlayer::InputAim(bool bDown)
 {
-	bAiming = bDown && Mode != EACPlayerMode::Dead && Agency == EACAgency::Fight && GetTool() == EACTool::Pistol;
+	bAiming = bDown && Mode != EACPlayerMode::Dead && Agency == EACAgency::Fight && GetTool() == EACTool::Pistol && ReloadStamp < 0.0;
 }
 
 void AACPlayer::InputFire()
@@ -702,9 +761,14 @@ void AACPlayer::InputDodge()
 	// A body with step clips uses the one that goes that way; without them its feet do what feet do at that speed.
 	const FVector Local = GetActorTransform().InverseTransformVectorNoScale(Direction);
 	const TCHAR* Clip = FMath::Abs(Local.X) >= FMath::Abs(Local.Y) ? (Local.X >= 0.0f ? TEXT("Dodge_F") : TEXT("Dodge_B")) : (Local.Y >= 0.0f ? TEXT("Dodge_R") : TEXT("Dodge_L"));
-	PlayClip(Clip, 0.05f, 0.18f);
+	// The side clips are a lean out of the line and back (clear at 0.42 s of 1.4): the lean is brought forward to
+	// the moment that matters, a seventh of a second after the press. The back step is 0.87 s long.
+	if (!PlayPaced(Clip, Clip[6] == TEXT('B') ? 0.30f : 0.42f, 0.14f, false, 0.05f, 0.2f))
+	{
+		PlayClip(Clip, 0.05f, 0.18f);
+	}
 	UACSoundBank::Play(this, TEXT("step"), 0.6f, 0.86f, 0.05f);
-	UACSoundBank::Play(this, TEXT("swing"), 0.22f, 0.7f, 0.05f);   // cloth
+	UACSoundBank::Play(this, TEXT("cloth"), 0.6f, 1.0f, 0.06f);
 }
 
 void AACPlayer::Fire()
@@ -716,19 +780,25 @@ void AACPlayer::Fire()
 	}
 	const UACCombatSubsystem* Cut = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const double T = Now();
-	if (T - LastFireStamp < FireInterval || !Controller || (Cut && Cut->IsInCut()))
+	if ((T - LastFireStamp < FireInterval && T >= SteadyUntil) || !Controller || (Cut && Cut->IsInCut()) || ReloadStamp >= 0.0)
 	{
 		return;
+	}
+	if (Rounds <= 0)
+	{
+		UACSoundBank::Play(this, TEXT("dry"), 0.7f, 1.0f, 0.03f);
+		BeginReload();
+		return;
+	}
+	const bool bSteady = T < SteadyUntil;
+	if (Mode == EACPlayerMode::Dodge && bSteady)
+	{
+		SetMode(EACPlayerMode::Free);   // the blow has passed: he answers out of the step itself
 	}
 	if (Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::GuardHit || Mode == EACPlayerMode::Dodge || Mode == EACPlayerMode::Attack)
 	{
 		return;   // one thing at a time: the guard hand and the gun hand share a body
 	}
-	LastFireStamp = T;
-	ShotStamp = FPlatformTime::Seconds();
-	UACSoundBank::Play(this, TEXT("pistol"), 0.9f, 1.0f, 0.03f);
-	PlayClip(TEXT("Pistol_Fire"), 0.04f, 0.2f, false, true);
-
 	FVector ViewLocation;
 	FRotator ViewRotation;
 	Controller->GetPlayerViewPoint(ViewLocation, ViewRotation);
@@ -736,6 +806,20 @@ void AACPlayer::Fire()
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(ACShot), false, this);
 	FHitResult Hit;
 	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, Query);
+	if (const AACEnemy* Spared = bHit ? Cast<AACEnemy>(Hit.GetActor()) : nullptr)
+	{
+		if (Spared->bImmuneToShots)
+		{
+			RefuseStamp = FPlatformTime::Seconds();   // the pistol is on someone he will not shoot: he does not
+			return;
+		}
+	}
+	LastFireStamp = T;
+	--Rounds;
+	ShotStamp = FPlatformTime::Seconds();
+	UACSoundBank::Play(this, TEXT("pistol"), 0.9f, 1.0f, 0.03f);
+	PlayClip(TEXT("Pistol_Fire"), 0.04f, 0.2f, false, true);
+
 	const FVector Target = bHit ? Hit.ImpactPoint : End;
 	const FVector Muzzle = RightItemPoint(4.9f, 17.0f);
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
@@ -746,10 +830,11 @@ void AACPlayer::Fire()
 	{
 		if (AACEnemy* Enemy = Cast<AACEnemy>(Hit.GetActor()))
 		{
-			Enemy->TakeShot(GunDamage, Target, (Target - Muzzle).GetSafeNormal());
+			Enemy->TakeShot(bSteady ? GunDamage * 2.0f : GunDamage, Target, (Target - Muzzle).GetSafeNormal());
 		}
 	}
-	const float Kick = 2.4f;
+	SteadyUntil = -100.0;   // one steady shot for one blow slipped
+	const float Kick = bSteady ? 0.8f : 2.4f;
 	FRotator Rotation = Controller->GetControlRotation();
 	Rotation.Pitch += Kick;
 	Controller->SetControlRotation(Rotation);
@@ -780,6 +865,15 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		{
 			Meter = FMath::Min(1.0f, Meter + 0.08f);
 		}
+		// The frame holds on it (the game slows; his hands do not), and what he does next he does steadily: a
+		// shot fired before the frame lets go cannot miss its mark by his own hand and counts double.
+		if (Combat)
+		{
+			Combat->SlowBeat(0.55f, 0.3f);
+		}
+		SteadyUntil = T + 0.50;      // game seconds: the held frame and a little after
+		LastFireStamp = -100.0;      // the pistol is ready now
+		UACSoundBank::Play(this, TEXT("swing"), 0.5f, 1.5f, 0.04f);   // the air where he was
 		return EACAttackResult::Missed;
 	}
 
@@ -834,10 +928,19 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 				Combat->Tracer(GetActorLocation() + GetActorForwardVector() * 42.0f + FVector(0, 0, 44.0f), From->GetActorLocation() + FVector(0, 0, 30.0f));
 			}
 		}
+		// Whatever he knocks away, a bullet or her blade, the shot he answers with is steady. On a bullet the frame
+		// holds as well.
+		SteadyUntil = T + (bShot ? 0.50 : 0.75);
+		LastFireStamp = -100.0;
+		PlayClip(TEXT("Deflect_Knife"), 0.03f, 0.2f, false, true);
+		if (bShot && Combat)
+		{
+			Combat->SlowBeat(0.5f, 0.3f);
+		}
 		if (Combat)
 		{
 			Combat->BeginExchange(this, From);
-			Combat->Hitstop(bLastOfString ? CVarACHitstopFinal.GetValueOnGameThread() : CVarACHitstop.GetValueOnGameThread());
+			Combat->Hitstop(bShot ? 0.04f : (bLastOfString ? CVarACHitstopFinal.GetValueOnGameThread() : CVarACHitstop.GetValueOnGameThread()));
 			if (bLastOfString)
 			{
 				Combat->EndExchange(CVarACCutTail.GetValueOnGameThread());
@@ -857,8 +960,7 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		GuardWear += Attack.bHeavy ? 0.5f : 0.26f;
 		if (From)
 		{
-			const FVector Away = (GetActorLocation() - From->GetActorLocation()).GetSafeNormal2D();
-			LaunchCharacter(Away * (Attack.bHeavy ? 300.0f : 170.0f), true, false);
+			Shove(GetActorLocation() - From->GetActorLocation(), Attack.bHeavy ? 520.0f : 320.0f);
 		}
 		if (bMeterEnabled)
 		{
@@ -906,8 +1008,7 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 	UACSoundBank::Play(this, TEXT("hit"), 1.0f, 1.0f, 0.05f);
 	if (From)
 	{
-		const FVector Away = (GetActorLocation() - From->GetActorLocation()).GetSafeNormal2D();
-		LaunchCharacter(Away * (Attack.bHeavy ? 520.0f : 320.0f), true, false);
+		Shove(GetActorLocation() - From->GetActorLocation(), Attack.bHeavy ? 760.0f : 520.0f);
 	}
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
@@ -949,6 +1050,9 @@ void AACPlayer::ResetForTake(const FTransform& Start)
 	PrimaryStamp = -100.0;
 	DeflectedStamp = -100.0;
 	DodgeStamp = -100.0;
+	SteadyUntil = -100.0;
+	ReloadStamp = -100.0;
+	Rounds = MaxRounds;
 	MoveTarget = nullptr;
 	StopClip(0.0f);
 	GetCharacterMovement()->StopMovementImmediately();

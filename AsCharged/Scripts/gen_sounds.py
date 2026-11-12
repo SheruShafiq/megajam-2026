@@ -53,6 +53,17 @@ SOUNDS = {
              "A sword being unsheathed fast: one loud bright metallic shing, a rising scrape of steel that rings out and fades, close and dry, no voices"),
     "ricochet": ("sfx", "a bullet turned aside by his guard", 1.0,
                  "A bullet ricocheting off steel: a sharp metallic ping with a short falling whine, close and dry, no voices"),
+    # The pistol fight (Nov 12, evening; the human: "Sound effects are much needed").
+    "whizz": ("sfx", "a bullet that misses him: he stepped out of its line", 1.0,
+              "A single bullet passing very close to the ear: a sharp snap and a quick falling whine, close and dry, no gunshot, no voices"),
+    "reload": ("sfx", "the accused reloading his pistol", 1.8,
+               "A pistol reloaded quickly: the empty magazine drops out, a full magazine is pushed in with a solid click, the slide is racked once, close and dry, no gunshot, no voices"),
+    "dry": ("sfx", "the trigger pulled on an empty pistol", 1.0,
+            "A pistol hammer falling on an empty chamber: one small dry metallic click, close and dry, no gunshot, no voices"),
+    "thud_wood": ("sfx", "a bullet stopped by cover: a chimney, a wardrobe, a door frame", 1.0,
+                  "A single bullet hitting a thick wooden plank at close range: one short hard crack and a spray of splinters, close and dry, no gunshot, no voices"),
+    "cloth": ("sfx", "the accused stepping fast out of a line of fire", 1.0,
+              "A man in a heavy suit jacket sidestepping fast once: a quick rustle of cloth and one leather shoe scuffing a floor, close and dry, no voices"),
     "kneel": ("sfx", "a body going down on its knees: her guard breaking, each figure of the last charge", 1.0,
               "A body dropping to its knees on a wooden floor: two dull thumps and a rustle of cloth, close and dry, no voice"),
 
@@ -74,7 +85,10 @@ SOUNDS = {
     "music_home": ("music", "the warm minute at home, and again over the end card", 0,
                    "Instrumental, intimate and warm. A simple slow melody on a felt upright piano with soft room noise, a few gentle sustained strings underneath. Tender, domestic, a little sad. No drums, no vocals. 70 bpm."),
     "music_duel": ("music", "the duel, all three phases, and the roof", 0,
-                   "Instrumental duel music. Dry taiko and frame drums in a steady tense pattern, a low bowed double bass ostinato, sharp wooden clacks, sparse and rhythmic with space between the hits, tension rising slowly. No melody, no vocals. 96 bpm, steady so it can loop."),
+                   # Nov 12, evening: the first version was taiko, frame drums and wooden clacks at 96 bpm. The human, on
+                   # hearing it: "weirdly happy and very japnese??? It's one hell of a sad scene." It is the home theme's own
+                   # piano now, breaking.
+                   "Instrumental film score cue for a tragic fight between a husband and wife at night. Slow and grieving, never heroic. A felt upright piano plays sparse single notes far apart in a minor key, under a solo cello line that aches and holds long notes. Low sustained strings swell and recede with held dissonance. A very quiet slow pulse like a heartbeat on a muffled bass drum. Intimate, close, restrained, a lot of air. No drum kit, no rhythmic percussion patterns, no folk or ethnic instruments, no brass, no vocals. 58 bpm, steady from start to end so it can loop."),
     "music_charge": ("music", "the last charge", 0,
                      "Instrumental, furious and relentless. Pounding distorted drums, low strings driving in fast repeated notes, heavy brass stabs, a choir of wordless low voices swelling behind. Dark and cathartic. No lyrics. 150 bpm, full intensity from the first bar."),
 

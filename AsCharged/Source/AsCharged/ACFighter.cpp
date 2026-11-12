@@ -90,6 +90,25 @@ void AACFighter::SetBody(EACBody NewBody)
 	}
 	Body = NewBody;
 	PoseLibrary = Library;
+
+	// Where a held thing sits in this body's hands. Until the evening of Nov 12 all four bodies shared the accused's
+	// pair, and that put the handle mid-palm, 7 cm from the hand bone, where on these bodies the knuckles are 16 cm
+	// out: everything was seen beside the hand, not in it (the human's review, point 3). Measured per body by the
+	// second session (Handoff/held/grips.json: r_fist, l).
+	static const FTransform RightGrips[] = {
+		FTransform(FQuat(0.011961, 0.050466, 0.027595, 0.998273), FVector(0.6, -2.5, 11.5)),      // accused
+		FTransform(FQuat(0.032871, -0.005445, -0.028576, 0.999036), FVector(-0.9, -4.0, 7.7)),    // wife
+		FTransform(FQuat(-0.002664, 0.006125, 0.054483, 0.998492), FVector(-1.8, -4.2, 10.9)),    // brother
+		FTransform(FQuat(0.034289, -0.047843, -0.139674, 0.988447), FVector(-1.6, -3.284, 7.205)), // faceless
+	};
+	static const FTransform LeftGrips[] = {
+		FTransform(FQuat(-0.003648, -0.016993, 0.999754, 0.013776), FVector(0.18, -2.6, 11.51)),      // accused (l_fist)
+		FTransform(FQuat(0.040134, -0.048162, 0.997088, 0.043427), FVector(0.93, -4.24, 7.58)),       // wife
+		FTransform(FQuat(-0.024125, -0.013433, 0.999433, 0.019261), FVector(1.74, -4.45, 10.79)),     // brother
+		FTransform(FQuat(0.013495, 0.025366, -0.993256, 0.112323), FVector(0.51, -3.32, 7.35)),       // faceless
+	};
+	RightItem->SetRelativeTransform(RightGrips[Index]);
+	LeftItem->SetRelativeTransform(LeftGrips[Index]);
 	USkeletalMeshComponent* BodyMesh = GetMesh();
 	BodyMesh->SetSkeletalMeshAsset(NewMesh);
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
@@ -118,7 +137,10 @@ void AACFighter::SetBody(EACBody NewBody)
 		TEXT("Plead"), TEXT("Stagger"), TEXT("Fall_Knees"), TEXT("Fall_Back"),
 		// The move-set (Nov 12): a living stance, held guards, a guard struck, steps aside and back, blows taken.
 		TEXT("Stance"), TEXT("Guard"), TEXT("Guard_Two"), TEXT("Guard_Hit"), TEXT("Dodge_L"), TEXT("Dodge_R"), TEXT("Dodge_B"), TEXT("Dodge_F"),
-		TEXT("Hit_Front"), TEXT("Hit_Hard") })
+		TEXT("Hit_Front"), TEXT("Hit_Hard"), TEXT("Gavel_Strike"), TEXT("Gavel_Strike_Held"), TEXT("Reload"), TEXT("Pistol_Rest"),
+		// Fingers closed on a thing, one frame each: A_Grip_<Thing>_<R|L>.
+		TEXT("Grip_Pistol_R"), TEXT("Grip_Pistol_L"), TEXT("Grip_Gavel_R"), TEXT("Grip_Sword_R"), TEXT("Grip_Sheath_L"),
+		TEXT("Grip_Knife_L"), TEXT("Grip_Knife_R"), TEXT("Guard_Knife"), TEXT("Deflect_Knife") })
 	{
 		if (UAnimSequence* Found = Clip(Name))
 		{
@@ -129,6 +151,7 @@ void AACFighter::SetBody(EACBody NewBody)
 	{
 		Motion->SetGait(Gait);
 	}
+	RefreshGrip();
 	const EACPose Shown = ShownPose;
 	ShownPose = EACPose::Count;
 	if (Shown != EACPose::Count)
@@ -157,12 +180,23 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 			case EACPose::Ready: case EACPose::E_Guard:
 				Living = bSwordInHand ? TEXT("Stance") : nullptr;
 				break;
+			case EACPose::Idle: case EACPose::G_Ready:
+				// A pistol at rest: the arm carried clear of the thigh (in the plain idle the gun sinks into the leg).
+				Living = RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh ? TEXT("Pistol_Rest") : nullptr;
+				break;
 			case EACPose::Parry: case EACPose::ParryLow: case EACPose::ParrySide: case EACPose::ParryHigh:
-				Living = bSwordInHand ? TEXT("Guard") : TEXT("Guard_Two");   // the drawn blade, or the sheath in both hands
+				// The drawn blade; or the knife in the left hand, raised across the body; or the sheath in both hands.
+				Living = bSwordInHand ? TEXT("Guard") : (HeldLeft == EACHeld::Knife ? TEXT("Guard_Knife") : TEXT("Guard_Two"));
 				break;
 			default:
 				break;
 			}
+		}
+		// A raised pistol is always the aiming clip, in play and in the film's own shots: the keyed aim held the hand
+		// thumb-down (measured by the second session on Nov 12), so the pistol hung upside down in it.
+		if (Pose == EACPose::Aim || Pose == EACPose::Fire)
+		{
+			Living = TEXT("Pistol_Aim");
 		}
 		const TObjectPtr<UAnimSequence>* Clip = Living ? Clips.Find(Living) : nullptr;
 		if (Clip && *Clip)
@@ -178,13 +212,18 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 
 bool AACFighter::PlayBlow(const TCHAR* Name, float LandTime, float SecondsToLand)
 {
+	return PlayPaced(Name, LandTime, SecondsToLand, false, 0.14f, 0.3f);
+}
+
+bool AACFighter::PlayPaced(const TCHAR* Name, float LandTime, float SecondsToLand, bool bUpperOnly, float BlendIn, float BlendOut)
+{
 	UACAnimInstance* Motion = Anim();
 	const TObjectPtr<UAnimSequence>* Found = Clips.Find(Name);
 	if (!Motion || !Found || !*Found)
 	{
 		return false;
 	}
-	Motion->PlayAction(*Found, 0.14f, 0.3f, false, false, 0.0f, LandTime, SecondsToLand);
+	Motion->PlayAction(*Found, BlendIn, BlendOut, false, bUpperOnly, 0.0f, LandTime, SecondsToLand);
 	return true;
 }
 
@@ -235,6 +274,18 @@ static float ACBlendFor(EACPose Pose)
 void AACFighter::BeginPlay()
 {
 	Super::BeginPlay();
+	// The generated pistol and gavel (Rodin, fitted by the second session to the handle point and lengths of the
+	// box-built ones they replace). Loaded here, not in the constructor: a script imports them.
+	if (UStaticMesh* Found = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Held/Pistol/StaticMeshes/SM_HeldPistol.SM_HeldPistol"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+	{
+		PistolMesh = Found;
+	}
+	if (UStaticMesh* Found = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Held/Gavel/StaticMeshes/SM_HeldGavel.SM_HeldGavel"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+	{
+		GavelMesh = Found;
+	}
+	KnifeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Held/Knife_Reverse/StaticMeshes/SM_HeldKnife.SM_HeldKnife"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	KnifeForwardMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Held/Knife_Forward/StaticMeshes/SM_HeldKnifeFwd.SM_HeldKnifeFwd"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	ShownPose = EACPose::Count;
 	SetBody(Body);
 }
@@ -315,14 +366,44 @@ UStaticMesh* AACFighter::MeshFor(EACHeld Held) const
 	case EACHeld::SheathedSword: return SheathedSwordMesh;
 	case EACHeld::Pistol: return PistolMesh;
 	case EACHeld::Gavel: return GavelMesh;
+	case EACHeld::Knife: return KnifeMesh ? KnifeMesh : SheathedSwordMesh;   // a project without the knife yet: the sheathed sword stands in
+	case EACHeld::KnifeForward: return KnifeForwardMesh ? KnifeForwardMesh : SwordMesh;
 	default: return nullptr;
+	}
+}
+
+void AACFighter::RefreshGrip()
+{
+	static const TCHAR* Things[] = { TEXT(""), TEXT("Sword"), TEXT("Sheath"), TEXT("Pistol"), TEXT("Gavel"), TEXT("Knife"), TEXT("Knife") };   // by EACHeld
+	const auto Curl = [this](EACHeld Held, const TCHAR* Hand) -> UAnimSequence*
+	{
+		if (Held == EACHeld::None)
+		{
+			return nullptr;
+		}
+		// A body without this thing's own curl closes its hand as on a pistol: closed beats open.
+		for (const TCHAR* Thing : { Things[static_cast<int32>(Held)], TEXT("Pistol") })
+		{
+			if (const TObjectPtr<UAnimSequence>* Found = Clips.Find(FName(*FString::Printf(TEXT("Grip_%s_%s"), Thing, Hand))))
+			{
+				return *Found;
+			}
+		}
+		return nullptr;
+	};
+	if (UACAnimInstance* Motion = Anim())
+	{
+		Motion->SetGrip(Curl(HeldRight, TEXT("R")), Curl(HeldLeft, TEXT("L")));
 	}
 }
 
 void AACFighter::Hold(EACHeld Right, EACHeld Left)
 {
+	HeldRight = Right;
+	HeldLeft = Left;
 	RightItem->SetStaticMesh(MeshFor(Right));
 	LeftItem->SetStaticMesh(MeshFor(Left));
+	RefreshGrip();
 	// What is in the hands decides which stance clip a pose means: show the current pose again.
 	if (!bPoseLocked && ShownPose != EACPose::Count)
 	{

@@ -1,0 +1,7 @@
+{
+ "name": "thud_wood",
+ "kind": "sfx",
+ "place": "a bullet stopped by cover: a chimney, a wardrobe, a door frame",
+ "prompt": "A single bullet hitting a thick wooden plank at close range: one short hard crack and a spray of splinters, close and dry, no gunshot, no voices",
+ "seconds": 1.0
+}

@@ -82,6 +82,7 @@ void AACEnemy::ResetForTake()
 	bTellShown = false;
 	bFled = false;
 	bSpent = false;
+	RushUntil = -100.0;
 	bLastBlocked = false;
 	BlocksInARow = 0;
 	CurrentLine.Reset();
@@ -131,7 +132,8 @@ void AACEnemy::BeginPhaseOne()
 	BrokenTime = 6.0f;
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
-	Hold(EACHeld::Sword, EACHeld::None);
+	Hold(EACHeld::KnifeForward, EACHeld::None);
+	EngageRange = 150.0f;   // a knife: closer than a sword's length
 	StartTransform = GetActorTransform();
 	ResetForTake();
 	ModeTime = 1.8f;   // a breath before the first blow
@@ -154,7 +156,8 @@ void AACEnemy::BeginPhaseTwo()
 	MaxPosture = 0.0f;       // she does not break while he will not strike
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
-	Hold(EACHeld::Sword, EACHeld::None);
+	Hold(EACHeld::KnifeForward, EACHeld::None);
+	EngageRange = 150.0f;   // a knife: closer than a sword's length
 	StartTransform = GetActorTransform();
 	ResetForTake();
 	ModeTime = 2.2f;
@@ -171,14 +174,15 @@ void AACEnemy::BeginPhaseThree()
 	bRanged = false;
 	bStringsInOrder = true;
 	bRepeatStringOnHit = false;
-	bImmuneToShots = true;
-	MaxPosture = 5.0f;       // her guard: it breaks for a moment, and then his blade finds her
+	bImmuneToShots = false;  // he has raised it: she is no longer spared
+	MaxPosture = 5.0f;       // her guard: it breaks for a moment, and then he finds her
 	BrokenTime = 2.6f;
 	MaxHealth = 14.0f;       // her strength: when it is gone she sinks to her knees and the scene takes over
 	bSpentBreaks = true;
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
-	Hold(EACHeld::Sword, EACHeld::None);
+	Hold(EACHeld::KnifeForward, EACHeld::None);
+	EngageRange = 150.0f;   // a knife: closer than a sword's length
 	StartTransform = GetActorTransform();
 	ResetForTake();
 	ModeTime = 1.6f;
@@ -365,6 +369,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const float Since = static_cast<float>(Now() - ModeStamp);
+	GetCharacterMovement()->MaxWalkSpeed = Now() < RushUntil ? WalkSpeed * 2.3f : WalkSpeed;
 	const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
 	const float Distance = ToPlayer.Size2D();
 	const FVector Direction = ToPlayer.GetSafeNormal2D();
@@ -422,14 +427,24 @@ void AACEnemy::Tick(float DeltaSeconds)
 			{
 				// He will not fire through anyone: with another fighter in the line, he holds and shifts.
 				FCollisionQueryParams Query(SCENE_QUERY_STAT(ACLineOfFire), false, this);
+				Query.AddIgnoredActor(Player);
 				FHitResult Hit;
 				const FVector From = GetActorLocation() + FVector(0, 0, 40.0f);
 				const FVector To = Player->GetActorLocation() + FVector(0, 0, 30.0f);
-				if (GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Query) && Cast<AACEnemy>(Hit.GetActor()))
+				if (GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Query))
 				{
 					bClear = false;
 					const FVector Sideways = FVector::CrossProduct(FVector::UpVector, Direction);
-					AddMovementInput(Sideways * (FMath::Sin(static_cast<float>(Now()) * 0.7f) >= 0.0f ? 1.0f : -1.0f), 0.7f);
+					if (Cast<AACEnemy>(Hit.GetActor()))
+					{
+						AddMovementInput(Sideways * (FMath::Sin(static_cast<float>(Now()) * 0.7f) >= 0.0f ? 1.0f : -1.0f), 0.7f);
+					}
+					else
+					{
+						// Something he is hiding behind: round its nearer edge, closing in a little, until the line is clear.
+						const float Side = FVector::DotProduct(Hit.ImpactNormal, Sideways) >= 0.0f ? 1.0f : -1.0f;
+						AddMovementInput((Sideways * Side + Direction * 0.45f).GetSafeNormal2D(), 1.0f);
+					}
 				}
 			}
 			if (bClear && Combat && Combat->RequestAttack(this))
@@ -444,7 +459,8 @@ void AACEnemy::Tick(float DeltaSeconds)
 		if (const FACAttack* Attack = CurrentAttack())
 		{
 			const bool bShot = Attack->Kind == K::Shot;
-			if (!bTellShown && Since >= Attack->Windup - CVarACTellLead.GetValueOnGameThread() - AACGameMode::TellBonusFor(this) - 0.03f * Attack->Ease)
+			// A shot is announced earlier than a blade: there is no blade to watch coming round.
+			if (!bTellShown && Since >= Attack->Windup - CVarACTellLead.GetValueOnGameThread() - AACGameMode::TellBonusFor(this) - 0.03f * Attack->Ease - (bShot ? 0.16f : 0.0f))
 			{
 				bTellShown = true;
 				SetGlint(true);
@@ -461,7 +477,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 			{
 				// The blow lands now if he has met it or the test hand is on; otherwise it waits a few
 				// frames for a press that is only just late. A press in that wait meets the blow.
-				const bool bMet = Player->IsParryLive() || CVarACAutoParry.GetValueOnGameThread() >= 0.0f;
+				const bool bMet = Player->IsParryLive() || Player->IsSlipLive() || CVarACAutoParry.GetValueOnGameThread() >= 0.0f;
 				if (bMet || Since >= Attack->Windup + CVarACLateGrace.GetValueOnGameThread())
 				{
 					Strike();
@@ -574,7 +590,8 @@ void AACEnemy::Strike()
 	float Distance = ToPlayer.Size2D();
 	// A body with sword clips steps into its blow inside the clip; its capsule stays a sword's length off, or
 	// the two end up in each other's arms (seen from the player's camera, Nov 12).
-	const float Reach = HasClip(TEXT("Atk_Cut")) ? 178.0f : 115.0f;
+	// With a knife she has to come much nearer than with the first day's sword for the same swing to mean anything.
+	const float Reach = GetHeldRight() == EACHeld::KnifeForward ? 118.0f : (HasClip(TEXT("Atk_Cut")) ? 178.0f : 115.0f);
 	if (!bShot && Attack.Lunge > 0.0f && Distance > Reach)
 	{
 		const float Step = FMath::Min(Attack.Lunge, Distance - Reach);
@@ -586,10 +603,28 @@ void AACEnemy::Strike()
 	if (bShot)
 	{
 		UACSoundBank::Play(this, TEXT("pistol"), 0.85f, 1.06f, 0.03f);
+		PlayClip(TEXT("Pistol_Fire"), 0.03f, 0.2f, false, true);   // the kick, over the aiming stance
+	}
+
+	// A bullet stops at whatever stands between them: a chimney, a wardrobe, a wall. (Until Nov 12 it did not,
+	// and there was nowhere on the roof to stand that he could not hit.)
+	bool bCovered = false;
+	FVector CoverPoint = FVector::ZeroVector;
+	const FVector Chest = Player->GetActorLocation() + FVector(0, 0, 30.0f);
+	if (bShot)
+	{
+		FCollisionQueryParams Path(SCENE_QUERY_STAT(ACBulletPath), false, this);
+		Path.AddIgnoredActor(Player);
+		FHitResult Wall;
+		if (GetWorld()->LineTraceSingleByChannel(Wall, Muzzle, Chest, ECC_Visibility, Path) && !Cast<AACEnemy>(Wall.GetActor()))
+		{
+			bCovered = true;
+			CoverPoint = Wall.ImpactPoint;
+		}
 	}
 
 	EACAttackResult Result = EACAttackResult::Missed;
-	if (Distance <= Attack.Range)
+	if (Distance <= Attack.Range && !bCovered)
 	{
 		Result = Player->ReceiveAttack(this, Attack, bLast);
 	}
@@ -605,9 +640,20 @@ void AACEnemy::Strike()
 
 	if (bShot && Combat)
 	{
-		// The bullet is a line of light for two frames: to his guard if he met it, to his chest if he did not.
+		// The bullet is a line of light for two frames: to his guard if he met it, into the cover if something stood
+		// between them, past where he was if he stepped out of its line, to his chest if it found him.
 		const FVector Guard = Player->GetActorLocation() + Player->GetActorForwardVector() * 42.0f + FVector(0, 0, 44.0f);
-		Combat->Tracer(Muzzle, bLastParried ? Guard : Player->GetActorLocation() + FVector(0, 0, 30.0f));
+		const FVector Past = Chest + (Chest - Muzzle).GetSafeNormal() * 1400.0f;
+		Combat->Tracer(Muzzle, bCovered ? CoverPoint : (bLastParried ? Guard : (Result == EACAttackResult::Missed ? Past : Chest)));
+		if (bCovered)
+		{
+			Combat->Sparks(CoverPoint, Muzzle - CoverPoint, 10, 380.0f);
+			UACSoundBank::Play(this, TEXT("thud_wood"), 0.9f, 1.0f, 0.08f);
+		}
+		else if (Result == EACAttackResult::Missed)
+		{
+			UACSoundBank::Play(Player, TEXT("whizz"), 0.8f, 1.0f, 0.08f);
+		}
 		if (bLastParried)
 		{
 			Combat->Sparks(Guard, Muzzle - Guard, 14, 520.0f);
@@ -659,6 +705,37 @@ void AACEnemy::Strike()
 			// Hold the frame on the hit for a breath, then cut back.
 			Combat->EndExchange(Result == EACAttackResult::Hit ? 0.30f : 0.10f);
 		}
+	}
+}
+
+void AACEnemy::Fall()
+{
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+	Health = 0.0f;
+	EndTurn();
+	SetGlint(false);
+	if (bSpentBreaks)
+	{
+		// She has nothing left: to her knees, and there she stays until the scene moves on.
+		bSpent = true;
+		BrokenClash = EACPose::Reel;
+		UACSoundBank::Play(this, TEXT("kneel"), 0.9f);
+		SetMode(EACEnemyMode::Broken);
+		ModeTime = 30.0f;
+		PlayClip(TEXT("Fall_Knees"), 0.1f, 0.3f, true);
+	}
+	else
+	{
+		SetMode(EACEnemyMode::Down);
+		if (!PlayClip(TEXT("Death_A"), 0.08f, 0.3f, true))
+		{
+			ShowPose(EACPose::Down);
+		}
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	if (Combat)
+	{
+		Combat->EndExchange(0.3f);
 	}
 }
 
@@ -722,32 +799,7 @@ EACAttackResult AACEnemy::TakeBlow(AACPlayer* From, float Damage, float PostureD
 	AddActorWorldOffset(Away * (bCrush ? 55.0f : 28.0f), true);
 	if (Health <= 0.0f)
 	{
-		Health = 0.0f;
-		EndTurn();
-		SetGlint(false);
-		if (bSpentBreaks)
-		{
-			// She has nothing left: to her knees, and there she stays until the scene moves on.
-			bSpent = true;
-			BrokenClash = EACPose::Reel;
-			UACSoundBank::Play(this, TEXT("kneel"), 0.9f);
-			SetMode(EACEnemyMode::Broken);
-			ModeTime = 30.0f;
-			PlayClip(TEXT("Fall_Knees"), 0.1f, 0.3f, true);
-		}
-		else
-		{
-			SetMode(EACEnemyMode::Down);
-			if (!PlayClip(TEXT("Death_A"), 0.08f, 0.3f, true))
-			{
-				ShowPose(EACPose::Down);
-			}
-			GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		}
-		if (Combat)
-		{
-			Combat->EndExchange(0.3f);
-		}
+		Fall();
 		return EACAttackResult::Hit;
 	}
 	if (bCommitted)
@@ -823,8 +875,44 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		return;
 	}
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
-	Health -= Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage;
 	bAwake = true;
+	if (!bRanged && (Mode == EACEnemyMode::Idle || Mode == EACEnemyMode::Approach) && Damage < 1.5f)
+	{
+		// She has a blade and the hands to use it: standing ready she knocks a plain shot away, as he does hers.
+		// It wears her guard. A steady shot, or one that finds her open, is another matter.
+		if (Combat)
+		{
+			Combat->Clash(RightItemPoint(40.0f), false);
+			Combat->Sparks(RightItemPoint(40.0f), -Direction, 10, 420.0f);
+		}
+		UACSoundBank::Play(this, TEXT("ricochet"), 0.8f, 1.1f, 0.06f);
+		if (!PlayClip(TEXT("Guard_Hit"), 0.04f, 0.22f))
+		{
+			PlayClip(TEXT("Atk_Parried"), 0.05f, 0.25f, false, false, 0.17f);
+		}
+		Spend(1.0f, EACPose::E_Clash);
+		// Shot at twice running, she does not stand there for a third: she comes in.
+		const double T = Now();
+		BlocksInARow = T - LastBlockStamp < 2.2 ? BlocksInARow + 1 : 1;
+		LastBlockStamp = T;
+		if (Mode != EACEnemyMode::Broken && BlocksInARow >= 2)
+		{
+			const AACPlayer* Shooter = FindPlayer();
+			const bool bInReach = Shooter && FVector::Dist2D(Shooter->GetActorLocation(), GetActorLocation()) <= EngageRange + 70.0f;
+			if (bInReach && Combat && Combat->RequestAttack(this))
+			{
+				BeginCounter();
+			}
+			else if (!bInReach)
+			{
+				BlocksInARow = 0;
+				RushUntil = T + 1.6;
+				SetMode(EACEnemyMode::Approach);
+			}
+		}
+		return;
+	}
+	Health -= Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage;
 	UACSoundBank::Play(this, TEXT("hit"), 0.7f, 1.1f, 0.05f);
 
 	if (FleeHealth >= 0.0f && Health <= FleeHealth)
@@ -841,19 +929,18 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 	}
 	if (Health <= 0.0f)
 	{
-		Health = 0.0f;
-		EndTurn();
-		SetMode(EACEnemyMode::Down);
-		SetGlint(false);
-		ShowPose(EACPose::Down);
-		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		if (Combat)
-		{
-			Combat->EndExchange(0.3f);
-		}
+		Fall();
 		return;
 	}
-	// A hit always breaks his aim: a pistol is not a blade.
+	// A steady shot (one answered out of a blow just slipped, worth double) or his own bullet sent back staggers a
+	// man with a pistol: his string is over. An ordinary hit hurts and shows, and his aim holds. Until Nov 12
+	// any hit broke his aim, and the roof was won by holding the trigger: he never fired a shot.
+	const bool bStaggers = !bRanged || Damage >= 1.5f;
+	if (!bStaggers)
+	{
+		PlayClip(TEXT("Hit_Light"), 0.04f, 0.2f, false, true);   // the upper body takes it, over whatever he is doing
+		return;
+	}
 	if (bRanged || Mode == EACEnemyMode::Idle || Mode == EACEnemyMode::Approach || Mode == EACEnemyMode::Recover)
 	{
 		if (Mode == EACEnemyMode::Windup && Combat)
@@ -863,6 +950,6 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		EndTurn();
 		SetGlint(false);
 		SetMode(EACEnemyMode::Flinch);
-		ModeTime = bRanged ? 0.32f : FlinchTime;
+		ModeTime = bRanged ? 0.60f : FlinchTime;
 	}
 }

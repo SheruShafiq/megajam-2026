@@ -37,3 +37,25 @@ as generated needs no change.
 | ~17:31 | Rodin rigging, human_UE | the accused, attempt 2 | generation above | 0.5 credit | 422.0 total (15 regular + 407 subscription) |
 Test total so far: 2.0 Rodin credits of the 25 allowed, $0.30 of fal's $3.
 (The bedroom furniture, a separate job, took 3.0 Rodin credits: see `Handoff/props`.)
+
+## Attempt 3: the accused without a face (2026-11-12, 19:05-19:15 local)
+The human wants figures with no mouths; ours is the judge's language, a smooth blank head (no franchise named in any
+prompt). `prompts/accused_concept_v3_faceless.json`: attempt 2's prompt with the face replaced by "a smooth,
+featureless oval with no face at all ... like a carved and painted wooden egg", the hair kept as a carved cap (so he
+reads as the same man), and the hands asked for "all five fingers clearly separated".
+| Time (local) | Tool | What | Ids | Cost | Balance |
+|---|---|---|---|---|---|
+| 19:06 | fal nano-banana-pro | concept v3 | `generated/fal/accused_concept_v3_faceless/` | $0.15 | fal log |
+| 19:07 | Rodin generate, Gen-2.5-High, Quad | the faceless accused | `83261fe7-fde6-401f-8dec-276beeecad63` | 0.5 | |
+| 19:09 | Rodin rigging, human_UE | the same | `97c16355-fca3-4566-b5f1-f843c6fa8f43` | 0.5 | 418.5 (15 + 403.5) |
+Prepped at 1.80 m (`Handoff/anim/bodies/accused_faceless_ue.glb`), in the probe as `AccusedV4` with Idle, Walk_F,
+Atk_Cut and Pistol_Aim retargeted. Sheet: `accused_art_test_v3_faceless.png` (current, attempt 2, attempt 3).
+What it shows:
+- The head reads: a smooth carved oval, the hair a carved cap; in the dark under the lamp it is a clean warm shape
+  with nothing to go wrong. Under the lamp a faint wood-grain ring shows on the face (painted into the texture).
+- The suit came out mid-grey, lighter than attempt 2's charcoal (the concept image is that grey).
+- The hands are still close to mittens: in the close-up the fingers part only near the tips, although every finger
+  joint drives its own vertices (the right hand's index base is the main bone of 139 vertices). The concept's
+  separated fingers did not survive the 3D generation.
+- Walk and the cut deform cleanly; the concept's arms hung closer than an A-pose (63 cm wide), the rig coped.
+Test total: 3.0 Rodin credits, $0.45 fal.

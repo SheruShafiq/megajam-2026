@@ -1,0 +1,7 @@
+{
+ "name": "reload",
+ "kind": "sfx",
+ "place": "the accused reloading his pistol",
+ "prompt": "A pistol reloaded quickly: the empty magazine drops out, a full magazine is pushed in with a solid click, the slide is racked once, close and dry, no gunshot, no voices",
+ "seconds": 1.8
+}

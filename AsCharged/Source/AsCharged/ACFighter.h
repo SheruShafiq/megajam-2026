@@ -30,6 +30,8 @@ enum class EACHeld : uint8
 	SheathedSword,
 	Pistol,
 	Gavel,
+	Knife,          // held reversed, the blade out of the bottom of the fist: the accused's guard, in his left hand
+	KnifeForward,   // held point first: what the wife attacks with
 };
 
 /**
@@ -54,12 +56,15 @@ public:
 	bool PlayClip(const TCHAR* Name, float BlendIn = 0.08f, float BlendOut = 0.2f, bool bHold = false, bool bUpperOnly = false, float StartTime = 0.0f);
 	/** A blow: the clip is paced so that its LandTime comes SecondsToLand from now, then runs on at its own speed. */
 	bool PlayBlow(const TCHAR* Name, float LandTime, float SecondsToLand);
+	/** The same pacing for any clip (a reload, a lean out of a bullet's way), over the whole body or the upper half. */
+	bool PlayPaced(const TCHAR* Name, float LandTime, float SecondsToLand, bool bUpperOnly, float BlendIn = 0.12f, float BlendOut = 0.25f);
 	bool HasClip(const TCHAR* Name) const { return Clips.Contains(Name); }
 	void StopClip(float BlendOut = 0.2f);
 	void Hold(EACHeld Right, EACHeld Left);
 	/** Change who this is. A body that is not made yet falls back to the accused's. */
 	void SetBody(EACBody NewBody);
 	EACPose GetShownPose() const { return ShownPose; }
+	EACHeld GetHeldRight() const { return HeldRight; }
 
 	/** Pose stage (a tool for writing poses): hold one key whatever the game asks for. */
 	void LockPose(EACPose Pose, bool bMoveToIt = false);
@@ -87,11 +92,17 @@ protected:
 
 private:
 	UStaticMesh* MeshFor(EACHeld Held) const;
+	/** The finger curls this body needs for what its hands hold now. */
+	void RefreshGrip();
+	EACHeld HeldRight = EACHeld::None;
+	EACHeld HeldLeft = EACHeld::None;
 
 	UPROPERTY() TObjectPtr<UStaticMesh> SwordMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> SheathedSwordMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> PistolMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> GavelMesh;
+	UPROPERTY() TObjectPtr<UStaticMesh> KnifeMesh;
+	UPROPERTY() TObjectPtr<UStaticMesh> KnifeForwardMesh;
 
 	UACAnimInstance* Anim() const;
 	/** bLiving: where this body has the stance as a clip (a fighting stance, a held guard), show the clip. A pose

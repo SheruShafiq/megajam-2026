@@ -291,6 +291,18 @@ void AACPlayerController::BindMenuKeys()
 	Menu({ EKeys::C, EKeys::Gamepad_RightTrigger }, EACMenuKey::CompareDown);
 	Menu({ EKeys::C, EKeys::Gamepad_RightTrigger }, EACMenuKey::CompareUp, IE_Released);
 	Bind(EKeys::Gamepad_FaceButton_Right, IE_Pressed, []() { FACMenu::Get().Key(EACMenuKey::Back); });
+	// R reloads the pistol in play (in the settings it puts a value back).
+	for (const FKey& Key : { EKeys::R, EKeys::Gamepad_FaceButton_Left })
+	{
+		Bind(Key, IE_Pressed, [this]()
+		{
+			AACPlayer* Body = Cast<AACPlayer>(GetPawn());
+			if (Body && !IsPaused() && !FACMenu::Get().IsOpen())
+			{
+				Body->InputReload();
+			}
+		});
+	}
 	// S opens the settings from the held screen, and is "down" inside them.
 	Bind(EKeys::S, IE_Pressed, [this]()
 	{

@@ -22,6 +22,9 @@ BODIES = {
     "faceless": ("generated/rodin/20261112-071431_faceless/faceless_ue.glb", "/Game/Characters/Faceless", "SK_Faceless"),
 }
 PROPS = ["Sword", "SheathedSword", "Pistol", "Gavel"]
+# Generated with Rodin and fitted by the second session (Handoff/held): the same handle point and lengths as the
+# box-built props above, which stay as the fallback. Import with --only held.
+HELD = [("Pistol", "SM_HeldPistol"), ("Gavel", "SM_HeldGavel"), ("Knife_Reverse", "SM_HeldKnife"), ("Knife_Forward", "SM_HeldKnifeFwd")]
 
 SAVE = """
 import unreal
@@ -56,6 +59,14 @@ def main():
                 "bReplaceExisting": True})
             print(prop, "->", [r["refPath"].rsplit(".", 1)[-1] for r in result])
         folders.append("/Game/Props")
+    if "held" in wanted:
+        for prop, asset in HELD:
+            result = client.tool("EditorToolset.StaticMeshToolset.ImportFile", {
+                "folderPath": "/Game/Props/Held", "assetName": asset,
+                "sourceFile": os.path.join(REPO, "Handoff/held/meshes", prop + ".glb").replace("\\", "/"),
+                "bReplaceExisting": True})
+            print("held", prop, "->", [r["refPath"] for r in result if "StaticMeshes" in r["refPath"]])
+        folders.append("/Game/Props/Held")
     path = os.path.join(os.environ.get("TEMP", "."), "ac_save_folders.py")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("FOLDERS = " + repr(folders) + "\n" + SAVE)

@@ -696,6 +696,15 @@ for i, (px, py, sx, sy) in enumerate([(-170, 150, 250, 150), (240, -110, 190, 12
     box("Roof_Puddle_%d" % i, ROOF, (px, py, 0.5), (sx, sy, 0.6), wet, mesh=CYLINDER, shadow=False)
 # the stair hut they came up by: a door left open, a warm bulb over it, the one warm thing up here
 box("Roof_Hut", ROOF, (390, -400, 118), (260, 150, 236), stone)
+# Cover for the pistol duel (Nov 12, evening): a bullet stops at whatever stands between the two men, so the open
+# middle of the roof gets three things to stand behind. Tall pieces are hidden by themselves in the story's wide shot.
+# None of them stands on the line between the two marks: the duel opens with each man in the other's sights.
+box("Roof_Stack_A", ROOF, (-230, 190, 95), (120, 90, 190), stone)
+box("Roof_Stack_A_Cap", ROOF, (-230, 190, 196), (136, 106, 12), dark)
+box("Roof_Stack_B", ROOF, (190, -170, 95), (110, 110, 190), stone)
+box("Roof_Stack_B_Cap", ROOF, (190, -170, 196), (126, 126, 12), dark)
+box("Roof_AirUnit", ROOF, (30, 230, 75), (210, 84, 150), dark)
+box("Roof_AirUnit_Top", ROOF, (30, 230, 153), (220, 94, 6), stone)
 box("Roof_HutRoof", ROOF, (390, -396, 240), (286, 176, 10), dark)
 box("Roof_HutDoorway", ROOF, (390, -323, 104), (92, 5, 204), glow_soft, shadow=False)
 box("Roof_HutDoor", ROOF, (452, -290, 104), (6, 70, 204), wood_dark, rot=(0, 24, 0))

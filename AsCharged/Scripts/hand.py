@@ -60,7 +60,9 @@ def main():
         done = any(int(row["beat"]) == opts.until for row in rows)
     if not done and opts.still:
         try:
-            client.tool("SceneCaptureToolset.SceneCaptureToolset.CaptureGameViewport", {}, save_to=opts.still)
+            worlds = client.tool("SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {})
+            world = next(w["world"] for w in worlds if w["worldType"] == "PIE")
+            client.tool("SceneCaptureToolset.SceneCaptureToolset.CaptureGameViewport", {"world": world, "maxResolution": 1280}, save_to=opts.still)
         except Exception as error:  # the picture is a help, not the result
             print("still failed:", error)
     if opts.fps > 0:
@@ -68,7 +70,7 @@ def main():
     client.tool("EditorToolset.EditorAppToolset.StopPIE", {})
 
     print("hand %d ms: %s after %.0f s" % (opts.reaction, "finished" if done else "TIMED OUT", time.time() - began))
-    print("%-30s %8s %5s %6s %7s" % ("beat", "seconds", "met", "taken", "retakes"))
+    print("%-30s %8s %5s %6s %7s %8s %8s" % ("beat", "seconds", "met", "taken", "retakes", "blocked", "slipped"))
     take = 1
     total_met = total_taken = 0
     for row in rows:

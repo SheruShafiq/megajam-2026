@@ -199,6 +199,22 @@ void AACDirector::Gavel()
 	FlashStamp = FPlatformTime::Seconds();
 }
 
+float AACDirector::SwingGavel(AACFighter* Who, float From)
+{
+	// Until the evening of Nov 12 the judge only held it up and the film cut on the sound: the human never saw it
+	// land ("He never actually hits his gravel??"). The clip was generated for this body; its hand stops at 1.16 s.
+	const float Lands = 1.16f;
+	// "Held" is the same strike with the wrist bent so that the gavel's head meets the bench (as generated the wrist
+	// stayed straight and the gavel stood upright through the whole blow).
+	if (Who && (Who->PlayClip(TEXT("Gavel_Strike_Held"), From > 0.0f ? 0.08f : 0.2f, 0.4f, false, true, From)
+		|| Who->PlayClip(TEXT("Gavel_Strike"), From > 0.0f ? 0.08f : 0.2f, 0.4f, false, true, From)))
+	{
+		return Lands - From;
+	}
+	Pose(Who, EACPose::GavelUp);   // a body without the clip: the old raised hand
+	return 0.9f;
+}
+
 bool AACDirector::OnButton()
 {
 	if (bWaitingForButton)
@@ -312,7 +328,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Player->SetAgency(EACAgency::Fight);
 			Player->bGunAllowed = true;
 			Player->bMeterEnabled = true;
-			Player->DrawSword();   // the practice room is where the whole move-set is tried (ac.Tool changes hands)
+			Player->UseTool(EACTool::Knife);   // the practice room is where the move-set is tried (ac.Tool changes hands)
 		}
 		break;
 
@@ -400,10 +416,10 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			}
 			Player->UnlockPose();
 			Player->SetAgency(EACAgency::Fight);
-			Player->bGunAllowed = false;      // the pistol is put away
+			Player->bGunAllowed = true;       // he has raised it: now he will
 			Player->bMeterEnabled = true;
 			Player->SetMeter(1.0f);
-			Player->DrawSword();
+			Player->UseTool(EACTool::Knife);
 			Wife->UnlockPose();
 			Wife->BeginPhaseThree();
 			Checkpoint();
@@ -428,7 +444,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Place(Player, TEXT("Mark_Roof_Accused"));
 			Place(Brother, TEXT("Mark_Roof_Brother"));
 			Player->ResetForTake(Player->GetActorTransform());
-			Player->UseTool(EACTool::Pistol); // the sword stays downstairs: the roof is settled with pistols
+			Player->UseTool(EACTool::Knife);  // pistol and knife, as everywhere
 			Player->bGunAllowed = true;
 			Player->bMeterEnabled = false;
 			Brother->SetDormant(false);
@@ -518,9 +534,12 @@ void AACDirector::HandReport()
 	}
 	// The game's own clock, undilated: under a fixed frame step (t.OverrideFPS, the test tools) wall time means nothing.
 	const double RealNow = GetWorld()->GetRealTimeSeconds();
-	UE_LOG(LogTemp, Display, TEXT("ACSTAT beat=%d seconds=%.1f met=%d taken=%d take=%d hand=%d"),
+	UE_LOG(LogTemp, Display, TEXT("ACSTAT beat=%d seconds=%.1f met=%d taken=%d take=%d hand=%d blocked=%d slipped=%d"),
 		static_cast<int32>(Beat), StatStamp > 0.0 ? RealNow - StatStamp : 0.0,
-		Player->ParriedTotal - StatParried, Player->StruckTotal - StatStruck, GameMode->GetTake(), CVarACAutoHuman.GetValueOnGameThread());
+		Player->ParriedTotal - StatParried, Player->StruckTotal - StatStruck, GameMode->GetTake(), CVarACAutoHuman.GetValueOnGameThread(),
+		Player->BlockedTotal - StatBlocked, Player->DodgedTotal - StatDodged);
+	StatBlocked = Player->BlockedTotal;
+	StatDodged = Player->DodgedTotal;
 	const int32 BeatNumber = static_cast<int32>(Beat);
 	if (BeatNumber >= 0 && BeatNumber < UE_ARRAY_COUNT(HandRows))
 	{
@@ -679,8 +698,22 @@ void AACDirector::AutoPlayTick(float Step)
 		}
 	}
 
-	// The roof: the test hand keeps the pistol on him and fires between his shots.
-	if (Beat == EACBeat::RoofDuel && Player && Brother && !Brother->IsDormant() && Player->GetAgency() == EACAgency::Fight)
+	// The pistol: the test hand keeps it on whoever it may shoot and fires when a shot would count. His brother
+	// always; his wife only once he has raised it at her, and then when she is open or his shot is steady.
+	AACEnemy* Mark = nullptr;
+	if (Player && Player->GetAgency() == EACAgency::Fight && Player->bGunAllowed && !Player->IsSwordOut()
+		&& (Beat == EACBeat::DuelTwo || Beat == EACBeat::DuelThree || Beat == EACBeat::RoofDuel))
+	{
+		if (Beat == EACBeat::DuelThree && Wife && !Wife->IsDormant() && !Wife->IsSpent() && (Wife->IsOpen() || Player->IsSteady()))
+		{
+			Mark = Wife;
+		}
+		else if (Brother && !Brother->IsDormant())
+		{
+			Mark = Brother;
+		}
+	}
+	if (Mark)
 	{
 		static float AutoFire = 0.0f;
 		if (AController* Hands = Player->GetController())
@@ -688,8 +721,7 @@ void AACDirector::AutoPlayTick(float Step)
 			FVector Eye;
 			FRotator Looking;
 			Hands->GetPlayerViewPoint(Eye, Looking);
-			Hands->SetControlRotation((Brother->GetActorLocation() + FVector(0, 0, 20.0f) - Eye).Rotation());
-			Player->InputAim(true);
+			Hands->SetControlRotation((Mark->GetActorLocation() + FVector(0, 0, 20.0f) - Eye).Rotation());
 			AutoFire += Step;
 			const UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 			if (AutoFire > 0.8f && !(Combat && Combat->IsInCut()))
@@ -961,12 +993,17 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 1 && After(Beat == EACBeat::Charge4 ? 4.4f : 3.0f))
 		{
-			Pose(Judge, EACPose::GavelUp);   // the wind-up: the cut is coming
+			GavelLands = SwingGavel(Judge);   // he raises it: the cut is coming
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(0.9f))
+		else if (StepIndex == 2 && After(GavelLands))
 		{
 			Gavel();
+			NextStep();
+		}
+		else if (StepIndex == 3 && After(0.38f))
+		{
+			// It is seen to land; then the cut.
 			switch (Beat)
 			{
 			case EACBeat::Charge1: GoTo(EACBeat::Fragment1); break;
@@ -978,7 +1015,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::Fragment1:
-		// She is on her knees, one hand up. He stands over her with the blade drawn. That is all the court sees.
+		// She is on her knees, one hand up. He stands over her with the pistol on her. That is all the court sees.
 		if (StepIndex == 0)
 		{
 			if (Wife)
@@ -991,21 +1028,20 @@ void AACDirector::TickBeat(float Step)
 			if (Player)
 			{
 				Place(Player, TEXT("Mark_Frag1_Accused"));
-				Player->Hold(EACHeld::Sword, EACHeld::None);
-				Pose(Player, EACPose::E_HeavyWindup);
+				Player->Hold(EACHeld::Pistol, EACHeld::None);
+				Pose(Player, EACPose::Aim);
 			}
 			Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife"));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(0.9f) && Pressed())
 		{
-			Pose(Player, EACPose::E_HeavyTell);
-			UACSoundBank::Play(this, TEXT("swing"), 0.8f, 0.8f);
+			UACSoundBank::Play(this, TEXT("tell"), 0.6f, 1.3f);   // the hammer coming back
 			NextStep();
 		}
 		else if (StepIndex == 2 && After(0.16f))
 		{
-			Gavel();   // the cut lands before the blow
+			Gavel();   // the cut lands before the shot
 			GoTo(EACBeat::Charge2);
 		}
 		break;
@@ -1106,7 +1142,7 @@ void AACDirector::TickBeat(float Step)
 		{
 			bTaughtParry = true;
 		}
-		Hint = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("RIGHT MOUSE guard: raised as the blow lands, it throws the blow off   SPACE step aside");
+		Hint = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("RIGHT MOUSE the knife: raised as her blow lands, it throws the blow off   SPACE step aside");
 		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
 			NextStep();
@@ -1139,7 +1175,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(18.0f) ? TEXT("") : TEXT("RIGHT MOUSE the guard stops a bullet too, raised on time   LEFT MOUSE fire: at him, never at her   He will not fire through her");
+		Hint = After(18.0f) ? TEXT("") : TEXT("RIGHT MOUSE the knife knocks a bullet away too, raised on time   LEFT MOUSE fire: at him, never at her   R reload");
 		if (Brother && Brother->HasFled())
 		{
 			bBrotherGone = true;
@@ -1156,16 +1192,16 @@ void AACDirector::TickBeat(float Step)
 			if (Player)
 			{
 				Player->SetAgency(EACAgency::None);
-				Player->DrawSword();
-				Pose(Player, EACPose::Draw);
+				Player->UseTool(EACTool::Knife);
+				Pose(Player, EACPose::Aim);   // until now he would not point it at her
 				if (Combat && Wife)
 				{
 					Combat->CutToPair(Player, Wife, 0.0f, 1.0f);   // a story beat: the duel frame, held on the draw
 					Combat->Hitstop(0.5f);
 				}
 			}
-			UACSoundBank::Play(this, TEXT("draw"), 1.0f);
-			Card(TEXT(""), TEXT("He draws."));
+			UACSoundBank::Play(this, TEXT("reload"), 1.0f);
+			Card(TEXT(""), TEXT("He raises it."));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(1.5f))
@@ -1179,7 +1215,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
-		Hint = After(16.0f) ? TEXT("") : TEXT("LEFT MOUSE cut, and again to follow   Throw her blow off, then cut: that one counts double");
+		Hint = After(18.0f) ? TEXT("") : TEXT("LEFT MOUSE fire: she knocks a plain shot away   Knock her blade away first, then fire: that shot is steady");
 		if (Brother && Brother->HasFled())
 		{
 			bBrotherGone = true;
@@ -1211,8 +1247,8 @@ void AACDirector::TickBeat(float Step)
 			if (Player)
 			{
 				Place(Player, TEXT("Mark_Frag1_Accused"));
-				Player->Hold(EACHeld::Sword, EACHeld::SheathedSword);
-				Pose(Player, EACPose::Ready);
+				Player->UseTool(EACTool::Knife);
+				Pose(Player, EACPose::Idle);   // the pistol down at his side
 			}
 			Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife"));
 			Say(TEXT("HIS WIFE"), TEXT("They will send others for you. Finish it, and go."));
@@ -1220,14 +1256,12 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 1 && After(2.8f) && Pressed())
 		{
-			Pose(Player, EACPose::E_HeavyWindup);
+			Pose(Player, EACPose::Aim);   // he raises it
 			Say(TEXT("HIS WIFE"), TEXT("I am not asking you to forgive it."));
 			NextStep();
 		}
 		else if (StepIndex == 2 && After(1.6f) && Pressed())
 		{
-			Pose(Player, EACPose::E_HeavyTell);
-			UACSoundBank::Play(this, TEXT("swing"), 0.8f, 0.8f);
 			NextStep();
 		}
 		else if (StepIndex == 3 && After(0.16f))
@@ -1235,6 +1269,7 @@ void AACDirector::TickBeat(float Step)
 			ClearText();
 			Hush();
 			Black = 1.0f;      // no gavel here: nobody is watching
+			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);   // in the dark, the one shot
 			NextStep();
 		}
 		else if (StepIndex == 4)
@@ -1273,7 +1308,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Hint = After(14.0f) ? TEXT("") : TEXT("RIGHT MOUSE aim   LEFT MOUSE fire   SPACE step out of his line as he fires");
+			Hint = After(22.0f) ? TEXT("") : TEXT("LEFT MOUSE fire   RIGHT MOUSE the knife: raised as he fires, it knocks the bullet away and the next shot is steady   SPACE step aside   R reload");
 			if (Brother && Brother->HasFled())
 			{
 				Hint.Reset();
@@ -1460,11 +1495,16 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 4 && After(1.4f) && Pressed())
 		{
 			Pose(Player, EACPose::E_HeavyTell);
+			GavelLands = SwingGavel(DreamJudge, 0.86f);   // from the top of the swing: it is already raised
 			NextStep();
 		}
-		else if (StepIndex == 5 && After(0.14f))
+		else if (StepIndex == 5 && After(GavelLands))
 		{
 			Gavel();   // the gavel falls first
+			NextStep();
+		}
+		else if (StepIndex == 6 && After(0.22f))
+		{
 			GoTo(EACBeat::Verdict);
 		}
 		break;
@@ -1489,14 +1529,18 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2 && After(2.6f))
 		{
-			Pose(Judge, EACPose::GavelUp);
 			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));
+			GavelLands = SwingGavel(Judge);
 			ClearText();
 			NextStep();
 		}
-		else if (StepIndex == 3 && After(1.1f))
+		else if (StepIndex == 3 && After(GavelLands))
 		{
 			Gavel();
+			NextStep();
+		}
+		else if (StepIndex == 4 && After(0.6f))
+		{
 			GoTo(EACBeat::End);
 		}
 		break;

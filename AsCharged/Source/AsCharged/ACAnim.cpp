@@ -226,6 +226,8 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	Frame.bActionUpperOnly = Body->bActionUpperOnly;
 	Frame.ActionSerial = Body->ActionSerial;
 	Frame.ActionAlpha = FMath::Clamp(Body->ActionClock / FMath::Max(Body->ActionIn, 0.001f), 0.0f, 1.0f);
+	Frame.GripRight = Body->GripRight;
+	Frame.GripLeft = Body->GripLeft;
 }
 
 void FACAnimProxy::BuildMasks(const FBoneContainer& Bones)
@@ -241,12 +243,18 @@ void FACAnimProxy::BuildMasks(const FBoneContainer& Bones)
 	const int32 Arm = Reference.FindBoneIndex(FirstLeftArmBone);
 	Upper.SetNumZeroed(Bones.GetCompactPoseNumBones());
 	LeftArm.SetNumZeroed(Bones.GetCompactPoseNumBones());
+	const int32 HandRight = Reference.FindBoneIndex(TEXT("hand_r"));
+	const int32 HandLeft = Reference.FindBoneIndex(TEXT("hand_l"));
+	FingersRight.Init(false, Bones.GetCompactPoseNumBones());
+	FingersLeft.Init(false, Bones.GetCompactPoseNumBones());
 	for (int32 Index = 0; Index < Upper.Num(); ++Index)
 	{
 		const int32 MeshBone = Bones.MakeMeshPoseIndex(FCompactPoseBoneIndex(Index)).GetInt();
 		Upper[Index] = Spine != INDEX_NONE && (MeshBone == Spine || Reference.BoneIsChildOf(MeshBone, Spine)) ? 1.0f : 0.0f;
 		// 0.85, not 1: the carrying arm still answers the walk a little, or it looks nailed to the body.
 		LeftArm[Index] = Arm != INDEX_NONE && (MeshBone == Arm || Reference.BoneIsChildOf(MeshBone, Arm)) ? 0.85f : 0.0f;
+		FingersRight[Index] = HandRight != INDEX_NONE && Reference.BoneIsChildOf(MeshBone, HandRight);
+		FingersLeft[Index] = HandLeft != INDEX_NONE && Reference.BoneIsChildOf(MeshBone, HandLeft);
 	}
 }
 
@@ -386,6 +394,9 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 	{
 		FPoseContext Act(Output);
 		Sample(Frame.Action, Frame.ActionTime, Act, false);
+		// The game moves bodies, never a clip: what a clip does to the root (a lunge, a step back) is left out, and
+		// the capsule covers that ground instead.
+		Act.Pose[FCompactPoseBoneIndex(0)] = Output.Pose.GetRefPose(FCompactPoseBoneIndex(0));
 		if (Frame.bActionUpperOnly)
 		{
 			BlendToward(Output.Pose, Act.Pose, Frame.ActionWeight, &UpperWeights(Output.Pose.GetBoneContainer()), false);
@@ -421,6 +432,30 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 			Output.Pose[Bone] = Mixed;
 		}
 	}
+	// Hands that hold. Every clip above drives the fingers open; a hand with something in it closes on it.
+	if (Frame.GripRight || Frame.GripLeft)
+	{
+		BuildMasks(Output.Pose.GetBoneContainer());
+		const auto Close = [&Output](const UAnimSequence* Curl, const TArray<bool>& Fingers)
+		{
+			if (!Curl || Fingers.Num() != Output.Pose.GetNumBones())
+			{
+				return;
+			}
+			FPoseContext Hand(Output);
+			Sample(Curl, 0.0, Hand, false);
+			for (const FCompactPoseBoneIndex Bone : Output.Pose.ForEachBoneIndex())
+			{
+				if (Fingers[Bone.GetInt()])
+				{
+					Output.Pose[Bone].SetRotation(Hand.Pose[Bone].GetRotation());
+				}
+			}
+		};
+		Close(Frame.GripRight, FingersRight);
+		Close(Frame.GripLeft, FingersLeft);
+	}
+
 	LastFinal.CopyBonesFrom(Output.Pose);
 	bHaveFinal = true;
 	return true;

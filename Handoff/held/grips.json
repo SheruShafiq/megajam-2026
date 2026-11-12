@@ -29,6 +29,34 @@
    ],
    "vs_shared_cm": 0.0,
    "vs_shared_deg": 0.0
+  },
+  "r_fist": {
+   "rotation_xyzw": [
+    0.011961,
+    0.050466,
+    0.027595,
+    0.998273
+   ],
+   "location_cm": [
+    0.6,
+    -2.5,
+    11.5
+   ],
+   "note": "the handle inside the curled fingers (2026-11-12 close-ups); accused set by eye, the others scaled from each body's measured fist (ue_fist_centre.py): x+0.2, y-1.9, z*0.685; faceless unchanged (already there)"
+  },
+  "l_fist": {
+   "rotation_xyzw": [
+    -0.003648,
+    -0.016993,
+    0.999754,
+    0.013776
+   ],
+   "location_cm": [
+    0.18,
+    -2.6,
+    11.51
+   ],
+   "note": "the left grip moved into the curl by the right hand's correction, mirrored across the hand's X (2026-11-12)"
   }
  },
  "wife": {
@@ -61,6 +89,34 @@
    ],
    "vs_shared_cm": 0.68,
    "vs_shared_deg": 7.0
+  },
+  "r_fist": {
+   "rotation_xyzw": [
+    0.032871,
+    -0.005445,
+    -0.028576,
+    0.999036
+   ],
+   "location_cm": [
+    -0.9,
+    -4.0,
+    7.7
+   ],
+   "note": "the handle inside the curled fingers (2026-11-12 close-ups); accused set by eye, the others scaled from each body's measured fist (ue_fist_centre.py): x+0.2, y-1.9, z*0.685; faceless unchanged (already there)"
+  },
+  "l_fist": {
+   "rotation_xyzw": [
+    0.040134,
+    -0.048162,
+    0.997088,
+    0.043427
+   ],
+   "location_cm": [
+    0.93,
+    -4.24,
+    7.58
+   ],
+   "note": "the left grip moved into the curl by the right hand's correction, mirrored across the hand's X (2026-11-12)"
   }
  },
  "brother": {
@@ -93,6 +149,34 @@
    ],
    "vs_shared_cm": 0.34,
    "vs_shared_deg": 2.5
+  },
+  "r_fist": {
+   "rotation_xyzw": [
+    -0.002664,
+    0.006125,
+    0.054483,
+    0.998492
+   ],
+   "location_cm": [
+    -1.8,
+    -4.2,
+    10.9
+   ],
+   "note": "the handle inside the curled fingers (2026-11-12 close-ups); accused set by eye, the others scaled from each body's measured fist (ue_fist_centre.py): x+0.2, y-1.9, z*0.685; faceless unchanged (already there)"
+  },
+  "l_fist": {
+   "rotation_xyzw": [
+    -0.024125,
+    -0.013433,
+    0.999433,
+    0.019261
+   ],
+   "location_cm": [
+    1.74,
+    -4.45,
+    10.79
+   ],
+   "note": "the left grip moved into the curl by the right hand's correction, mirrored across the hand's X (2026-11-12)"
   }
  },
  "faceless": {
@@ -125,6 +209,34 @@
    ],
    "vs_shared_cm": 0.66,
    "vs_shared_deg": 14.6
+  },
+  "r_fist": {
+   "rotation_xyzw": [
+    0.034289,
+    -0.047843,
+    -0.139674,
+    0.988447
+   ],
+   "location_cm": [
+    -1.6,
+    -3.284,
+    7.205
+   ],
+   "note": "the handle inside the curled fingers (2026-11-12 close-ups); accused set by eye, the others scaled from each body's measured fist (ue_fist_centre.py): x+0.2, y-1.9, z*0.685; faceless unchanged (already there)"
+  },
+  "l_fist": {
+   "rotation_xyzw": [
+    0.013495,
+    0.025366,
+    -0.993256,
+    0.112323
+   ],
+   "location_cm": [
+    0.51,
+    -3.32,
+    7.35
+   ],
+   "note": "the left grip moved into the curl by the right hand's correction, mirrored across the hand's X (2026-11-12)"
   }
  }
 }

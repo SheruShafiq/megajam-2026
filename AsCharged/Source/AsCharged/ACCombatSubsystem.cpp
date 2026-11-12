@@ -15,6 +15,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
@@ -163,7 +164,8 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	const double Now = FPlatformTime::Seconds();
 	const float Base = FMath::Clamp(CVarACTimeScale.GetValueOnGameThread(), 0.01f, 4.0f);
 	// Effect clocks run at base speed, so a slowed game (for frame-by-frame captures) slows them too.
-	const float Step = FMath::Min(static_cast<float>(Now - LastRealSeconds), 0.25f) * Base;
+	// The application's own frame time, not the wall clock: under a fixed frame step (the test tools) the two differ.
+	const float Step = FMath::Min(static_cast<float>(FApp::GetDeltaTime()), 0.25f) * Base;
 	LastRealSeconds = Now;
 
 	if (ClashLight && ClashGlow > 0.0f)
@@ -177,6 +179,11 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	{
 		HitstopLeft -= Step;
 		Effect = 0.0f;
+	}
+	else if (SlowLeft > 0.0f)
+	{
+		SlowLeft -= Step;
+		Effect = FMath::Lerp(1.0f, SlowSpeed, FMath::Clamp(SlowLeft / 0.14f, 0.0f, 1.0f));   // out of it gently
 	}
 	else if (bInCut && TailLeft >= 0.0f)
 	{
@@ -338,6 +345,12 @@ void UACCombatSubsystem::RestoreWalls()
 void UACCombatSubsystem::Hitstop(float Seconds)
 {
 	HitstopLeft = FMath::Max(HitstopLeft, Seconds);
+}
+
+void UACCombatSubsystem::SlowBeat(float Seconds, float Speed)
+{
+	SlowLeft = FMath::Max(SlowLeft, Seconds);
+	SlowSpeed = FMath::Clamp(Speed, 0.05f, 1.0f);
 }
 
 void UACCombatSubsystem::BeginExchange(AActor* Defender, AActor* Attacker)

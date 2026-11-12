@@ -1,0 +1,6 @@
+{"about": "Still poses for held-object close-ups (make_moves.py format): the game's own Aim and Idle poses from AsCharged/Poses/fighter.json, held for a moment.",
+ "fps": 30,
+ "moves": {
+  "Look_Aim": {"loop": true, "keys": [[0.0, "Aim", "line"], [0.2, "Aim", "line"]]},
+  "Look_Idle": {"loop": true, "keys": [[0.0, "Idle", "line"], [0.2, "Idle", "line"]]}
+ }}
