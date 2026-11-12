@@ -84,6 +84,10 @@ Never cut: the court frame, the parry, the packaged build on day 2.
 - Submits. Agents never upload or submit (rule 17).
 
 ## Open
+- **To do when the human has rebuilt the judge** (his word, Nov 12 night: "keep that in a todo until I have rebuilt
+  the judge as well"): the judge's gavel hand. The old body's hand has no fingers, so the gavel in his fist reads as
+  lying beside it, most of all from the menu's overhead camera. With the new body: rig with finger bones, re-fit
+  the gavel grip and its finger curl, lengthen the visible handle if needed, and photograph the hand close.
 - Final name. "As Charged" is free of existing games as far as a search on Nov 11 shows.
 - Whether she is ever named; the exact wording of the charges and the verdict.
 - Proposed on Nov 12, evening, in `AsCharged/SCRIPT.md` and waiting for the human's read: the film opens on the

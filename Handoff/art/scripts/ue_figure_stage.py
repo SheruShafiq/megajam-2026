@@ -1,4 +1,4 @@
-# Editor Python (probe). ARGS: {"origin": [x, y, z], "bodies": [{"label", "mesh", "at": [x, y], "yaw", "rim", "outline",
+﻿# Editor Python (probe). ARGS: {"origin": [x, y, z], "bodies": [{"label", "mesh", "at": [x, y], "yaw", "rim", "outline",
 #   "held": {"glb_mesh": "/Game/Held/...", "bone": "hand_r", "loc": [..], "rot": [x,y,z,w]} | null}], "lamps": [[x,y,z,cd,[r,g,b],radius], ..],
 #   "floor": "/Game/Look/MI_..", "dark": true}
 # A small dark stage for the figures: a floor, the sun and sky off, the given lamps, each body with its rim material on
@@ -20,7 +20,7 @@ def at(p):
 
 out = {"bodies": {}, "held": {}}
 cube = EAL.load_asset("/Engine/BasicShapes/Cube")
-floor = eas.spawn_actor_from_class(unreal.StaticMeshActor, at((0, 0, -5)))
+floor = eas.spawn_actor_from_class(unreal.StaticMeshActor, at((0, 0, ARGS.get("floor_z", -5))))
 floor.set_actor_label("FigStage_Floor")
 floor.static_mesh_component.set_static_mesh(cube)
 floor.set_actor_scale3d(unreal.Vector(12, 12, 0.1))
@@ -65,7 +65,6 @@ for b in ARGS["bodies"]:
         ha.static_mesh_component.attach_to_component(comp, h["bone"], unreal.AttachmentRule.SNAP_TO_TARGET,
                                                      unreal.AttachmentRule.SNAP_TO_TARGET, unreal.AttachmentRule.KEEP_WORLD, False)
         ha.static_mesh_component.set_relative_location_and_rotation(unreal.Vector(*h["loc"]), unreal.Quat(*h["rot"]).rotator(), False, False)
-        ha.set_actor_hidden_in_game(True)
-        ha.set_is_temporarily_hidden_in_editor(True)
+        ha.static_mesh_component.set_visibility(False, True)   # the film shows it per frame (hiding the actor in the editor overrode that)
         out["held"][b["label"]] = ha.get_path_name()
 out

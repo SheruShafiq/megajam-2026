@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(REPO, "tools"))
 import uemcp  # noqa: E402
 
 O = [40000, 0, 0]
+FLOOR_Z = float(os.environ.get("FIG_FLOOR_Z", "-5"))
 BODIES = [
     {"label": "WifeV2", "mesh": "/Game/Characters/WifeV2/wifev2_ue/SkeletalMeshes/SK_WifeV2", "at": [-75, 0], "yaw": 0,
      "outline": "/Game/Look/Figure/MI_WifeV2_Outline", "grip_from": "wife",
@@ -31,7 +32,8 @@ BODIES = [
      "outline": "/Game/Look/Figure/MI_ProtagonistV1_Outline", "grip_from": "accused",
      "grip_loc": [-0.17, -4.02, 11.11]},
 ]
-SEGMENTS = [("Idle", 2.4, False), ("Walk_F", 3.0, False), ("Pistol_Aim_Held", 2.6, True)]
+SEGMENTS = [("Idle", 2.0, False), ("Walk_F", 2.4, False), ("Pistol_Walk_Held", 2.4, True), ("Pistol_Aim_Held", 2.0, True),
+            ("Pistol_Fire_Held", 0.7, True), ("Pistol_Aim_Held", 1.2, True)]
 LAMPS = [[-260, 320, 260, 45.0, [1.0, 0.78, 0.5], 1200.0],     # warm key, front left
          [0, -260, 240, 70.0, [0.55, 0.65, 1.0], 1200.0],      # cool back light: the rim reads against it
          [260, 260, 120, 12.0, [1.0, 0.85, 0.7], 900.0]]       # a faint fill, front right
@@ -70,7 +72,7 @@ def main():
                       "rot": grips[b["grip_from"]]["r_fist"]["rotation_xyzw"]}
         bodies.append(bb)
     st = call(c.python, os.path.join(HERE, "ue_figure_stage.py"), {"origin": O, "bodies": bodies, "lamps": LAMPS, "dark": True,
-                                                                     "floor": "/Game/Look/MI_FloorWood"})
+                                                                     "floor": "/Game/Look/MI_FloorWood", "floor_z": FLOOR_Z})
     worlds = call(c.tool, "SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {})
     world = next(w["world"] for w in worlds if w["worldType"] == "Editor")
     frames_dir = os.path.join(os.path.dirname(os.path.abspath(a.out)), "_film")
@@ -100,13 +102,13 @@ def main():
                     "values": json.dumps({"bVisible": bool(show), "bHiddenInGame": not show})})
             held_shown = show
         ang = math.radians(-20 + 40 * t / total)          # a slow drift round the pair
-        r = 520.0
+        r = 600.0
         cam = [O[0] + r * math.sin(ang), O[1] + r * math.cos(ang), O[2] + 150]
-        tgt = [O[0], O[1], O[2] + 105]
+        tgt = [O[0], O[1], O[2] + 88]
         f = os.path.join(frames_dir, "f_%04d.png" % fi) if a.only_frame is None else os.path.splitext(a.out)[0] + "_test.png"
         call(c.tool, "SceneCaptureToolset.SceneCaptureToolset.Capture", {
             "world": world, "camera": {"location": {"x": cam[0], "y": cam[1], "z": cam[2]}, "rotation": look(cam, tgt),
-                                       "projectionMode": "Perspective", "fOV": 38.0},
+                                       "projectionMode": "Perspective", "fOV": 44.0},
             "mode": "Lit", "options": {"width": a.width, "height": a.width * 9 // 16, "screenPercentage": 1.0, "visualizationSubMode": ""}},
             save_to=f)
         if fi % 15 == 0:

@@ -1096,6 +1096,19 @@ void AACDirector::TickBeat(float Step)
 		TitleRule01 = FMath::FInterpTo(TitleRule01, 0.0f, static_cast<float>(FApp::GetDeltaTime()), 5.0f);
 		// The title is the game's menu (the human, Nov 12: "why am I thrown straight into the game... wheres my main
 		// menu"). Three lines under the rule, by key or by pointer; nothing begins until he says so.
+		if (StepIndex == 1)
+		{
+			// He chose to begin: the judge brings the gavel down, and where it lands the film starts.
+			Card(TEXT(""), TEXT(""));
+			Black = bMenuScene ? 0.0f : 1.0f;
+			bBars = false;
+			if (After(GavelLands))
+			{
+				Gavel();
+				GoTo(EACBeat::CourtOpen);
+			}
+			break;
+		}
 		bMenu = After(0.6f) && TitleRule01 < 0.05f;
 		if (bMenu && Find(TEXT("Shot_Menu")))
 		{
@@ -1116,8 +1129,17 @@ void AACDirector::TickBeat(float Step)
 		}
 		if (bMenu && Pressed(TEXT("")))
 		{
-			Gavel();
-			GoTo(EACBeat::CourtOpen);
+			if (bMenuScene && Judge)
+			{
+				GavelLands = SwingGavel(Judge);
+				bMenu = false;
+				NextStep();
+			}
+			else
+			{
+				Gavel();
+				GoTo(EACBeat::CourtOpen);
+			}
 		}
 		break;
 

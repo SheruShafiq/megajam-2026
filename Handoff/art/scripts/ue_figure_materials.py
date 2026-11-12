@@ -114,9 +114,13 @@ for body, mesh_path in ARGS.get("meshes", {}).items():
     slots = []
     for i, sm in enumerate(mats):
         orig = sm.get_editor_property("material_interface")
-        if orig and orig.get_path_name().startswith(DIR):
-            orig = None   # already ours: find its texture through the stored original below
         slot = str(sm.get_editor_property("material_slot_name"))
+        if orig is None or orig.get_path_name().startswith(DIR):
+            # already ours (a second run): the importer's own material for this slot has the slot's name
+            folder = mesh_path.rsplit("/", 3)[0]
+            hits = [d for d in reg.get_assets_by_path(folder, recursive=True)
+                    if str(d.asset_name) == slot and str(d.asset_class_path.asset_name) in ("MaterialInstanceConstant", "Material")]
+            orig = EAL.load_asset(str(hits[0].package_name)) if hits else None
         name = "MI_%s_%d_Rim" % (body, i)
         path = DIR + "/" + name
         tex = base_texture(orig) if orig else None

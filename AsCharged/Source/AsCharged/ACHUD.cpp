@@ -167,6 +167,18 @@ int32 AACHUD::HeldLineAt(const FVector2D& Position, float Top) const
 	}
 	const float W = Canvas->ClipX, H = Canvas->ClipY, S = H / 1080.0f;
 	const float Left = W * 0.5f - 110.0f * S;
+	if (Top > 0.6f && bPapersDrawn)
+	{
+		// The title's menu on the bench: the choice is the paper under the point.
+		for (int32 Index = 0; Index < 3; ++Index)
+		{
+			if (FMath::Abs(Position.X - PaperAt[Index].X) <= PaperHalf[Index].X && FMath::Abs(Position.Y - PaperAt[Index].Y) <= PaperHalf[Index].Y)
+			{
+				return Index;
+			}
+		}
+		return -1;
+	}
 	const float Lines[] = { Top, Top + 0.055f, Top + 0.110f };
 	for (int32 Index = 0; Index < 3; ++Index)
 	{
@@ -514,6 +526,16 @@ void AACHUD::DrawHUD()
 			const FVector Beside = Canvas->Project(Director->MenuPaper[Index] + FVector(0, 10, 0));
 			const float Cm = FMath::Abs(Beside.X - At.X) / 10.0f;
 			const float Px = Cm / S;   // Type takes sizes for a 1080-line picture
+			PaperAt[Index] = FVector2D(At.X, At.Y);
+			PaperHalf[Index] = FVector2D(13.0f * Cm, 15.0f * Cm);
+			bPapersDrawn = true;
+			float PointX = 0.0f, PointY = 0.0f;
+			const APlayerController* Pointer = GetOwningPlayerController();
+			if (Pointer && Pointer->GetMousePosition(PointX, PointY) && HeldLineAt(FVector2D(PointX, PointY), 0.645f) == Index)
+			{
+				// The paper under the pointer is marked the way a clerk marks one: a red rule under its word.
+				DrawRect(FLinearColor(0.72f, 0.12f, 0.1f, 1.0f), At.X - 9.0f * Cm, At.Y - 1.75f * Cm, 18.0f * Cm, FMath::Max(2.0f, 0.3f * Cm));
+			}
 			Type(Heads[Index], At.X, At.Y - 9.5f * Cm, 1.45f * Px, FLinearColor(Ink.R, Ink.G, Ink.B, 0.75f), TEXT("TypedItalic"));
 			Type(Words[Index], At.X, At.Y - 6.5f * Cm, 3.3f * Px, Ink, TEXT("TypedBold"), 140);
 			DrawRect(FLinearColor(Ink.R, Ink.G, Ink.B, 0.5f), At.X - 9.0f * Cm, At.Y - 1.6f * Cm, 18.0f * Cm, FMath::Max(1.0f, 0.08f * Cm));
@@ -683,7 +705,7 @@ void AACHUD::DrawHUD()
 			{
 				// On the held screen the line under the pointer is underlined: it can be clicked.
 				const float Top = bTitleMenu ? 0.645f : 0.525f;
-				const int32 Over = HeldLineAt(FVector2D(MouseX, MouseY), Top);
+				const int32 Over = bTitleMenu && bPapersDrawn ? -1 : HeldLineAt(FVector2D(MouseX, MouseY), Top);   // the bench's papers mark themselves
 				const float Lines[] = { Top, Top + 0.055f, Top + 0.110f };
 				if (Over >= 0)
 				{

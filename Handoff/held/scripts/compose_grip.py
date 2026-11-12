@@ -62,7 +62,8 @@ def main():
     parent_of = {b["name"]: b["parent"] for b in skel["bones"]}
     curls = json.load(open(os.path.join(REPO, "Handoff", "held", "grip_curls.json"), encoding="utf-8"))["poses"][(a.curl_from or a.body).lower()]
     grips = json.load(open(os.path.join(REPO, "Handoff", "held", "grips.json"), encoding="utf-8"))
-    gq = np.array(grips[a.body.lower()][a.side]["rotation_xyzw"])
+    gb = grips.get(a.body.lower()) or grips[(a.curl_from or a.body).lower()]   # a new body uses its curl donor's grip axes
+    gq = np.array(gb[a.side]["rotation_xyzw"])
     over = {}
     for key in a.curl:
         over.update(curls[key])
