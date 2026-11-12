@@ -1,4 +1,5 @@
 #include "ACSettings.h"
+#include "ACDirector.h"
 
 #include "ACCombatSubsystem.h"
 #include "ACGameMode.h"
@@ -823,7 +824,89 @@ TArray<FACSetting*> FACMenu::Rows() const
 
 FString FACMenu::SceneName() const
 {
-	return Scenes[FMath::Clamp(Scene, 0, UE_ARRAY_COUNT(Scenes) - 1)].Get<0>();
+	return PreviewCaption.IsEmpty() ? FString(Scenes[FMath::Clamp(Scene, 0, UE_ARRAY_COUNT(Scenes) - 1)].Get<0>()) : PreviewCaption;
+}
+
+namespace
+{
+	/** Which scene shows a line best, and what to call it under the picture. */
+	struct FACPreview { const TCHAR* Id; const TCHAR* Kind; const TCHAR* Caption; };
+	const FACPreview Previews[] =
+	{
+		{ TEXT("preset"), TEXT("orbit"), TEXT("the bedroom, walked round") },
+		{ TEXT("upscaler"), TEXT("bedroom"), TEXT("the bedroom: edges and fine lines") },
+		{ TEXT("scale"), TEXT("bedroom"), TEXT("the bedroom: edges and fine lines") },
+		{ TEXT("aa"), TEXT("bedroom"), TEXT("the bedroom: edges and fine lines") },
+		{ TEXT("rays"), TEXT("roof"), TEXT("the roof after rain: what the water shows") },
+		{ TEXT("rayshadows"), TEXT("roof"), TEXT("the roof after rain: where the shadows fall") },
+		{ TEXT("reflections"), TEXT("roof"), TEXT("the roof after rain: what the water shows") },
+		{ TEXT("shadows"), TEXT("orbit"), TEXT("the bedroom, walked round: shadows") },
+		{ TEXT("lighting"), TEXT("orbit"), TEXT("the bedroom, walked round: light off the walls") },
+		{ TEXT("shading"), TEXT("bedroom"), TEXT("the bedroom: cloth and skin") },
+		{ TEXT("textures"), TEXT("bedroom"), TEXT("the bedroom: cloth and painted wood") },
+		{ TEXT("post"), TEXT("fire"), TEXT("the house alight: the lens") },
+		{ TEXT("effects"), TEXT("fire"), TEXT("the house alight: flame and smoke") },
+		{ TEXT("haze"), TEXT("court"), TEXT("the court: the shaft of light") },
+		{ TEXT("blur"), TEXT("spin"), TEXT("the bedroom, turned fast") },
+		{ TEXT("grain"), TEXT("court"), TEXT("the court: the dark of the room") },
+		{ TEXT("vignette"), TEXT("court"), TEXT("the court: the corners of the frame") },
+		{ TEXT("bloom"), TEXT("fire"), TEXT("the house alight: the glow") },
+		{ TEXT("vsync"), TEXT("spin"), TEXT("the bedroom, turned fast: tearing") },
+		{ TEXT("limit"), TEXT("spin"), TEXT("the bedroom, turned fast: smoothness") },
+		{ TEXT("latency"), TEXT("spin"), TEXT("the bedroom, turned fast") },
+		{ TEXT("hdr"), TEXT("fire"), TEXT("the house alight: the brightest thing in the film") },
+		{ TEXT("hdrpeak"), TEXT("fire"), TEXT("the house alight: the brightest thing in the film") },
+		{ TEXT("brightness"), TEXT("bedroom"), TEXT("the bedroom: one lamp and the dark") },
+		{ TEXT("deepblack"), TEXT("bedroom"), TEXT("the bedroom: one lamp and the dark") },
+		{ TEXT("vision"), TEXT("fire"), TEXT("the house alight: red against blue") },
+		{ TEXT("subsize"), TEXT("court"), TEXT("the court") },
+	};
+	/** A page's own scene, for lines that have none of their own. */
+	const FACPreview PageScenes[] =
+	{
+		{ TEXT(""), TEXT("orbit"), TEXT("the bedroom, walked round") },
+		{ TEXT(""), TEXT("court"), TEXT("the court") },
+		{ TEXT(""), TEXT("bedroom"), TEXT("the bedroom: one lamp and the dark") },
+		{ TEXT(""), TEXT("bench"), TEXT("the bench") },
+		{ TEXT(""), TEXT("roof"), TEXT("the roof") },
+		{ TEXT(""), TEXT("bedroom"), TEXT("the bedroom") },
+	};
+}
+
+void FACMenu::PreviewTick()
+{
+	const TArray<FACSetting*> Lines = Rows();
+	if (!bOpen || !Lines.IsValidIndex(Row))
+	{
+		return;
+	}
+	const FACSetting& Line = *Lines[Row];
+	if (Line.Id == PreviewId)
+	{
+		return;
+	}
+	PreviewId = Line.Id;
+	const FACPreview* Pick = &PageScenes[FMath::Clamp(Page, 0, UE_ARRAY_COUNT(PageScenes) - 1)];
+	for (const FACPreview& Each : Previews)
+	{
+		if (Line.Id == Each.Id)
+		{
+			Pick = &Each;
+			break;
+		}
+	}
+	PreviewCaption = Pick->Caption;
+	if (PreviewKind == Pick->Kind)
+	{
+		return;   // the same scene shows this line too: no cut
+	}
+	PreviewKind = Pick->Kind;
+	UWorld* World = WorldPtr.Get();
+	const AACGameMode* GameMode = World ? World->GetAuthGameMode<AACGameMode>() : nullptr;
+	if (AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr)
+	{
+		Director->StagePreview(PreviewKind);
+	}
 }
 
 void FACMenu::Open(UWorld* World)
@@ -837,6 +920,9 @@ void FACMenu::Open(UWorld* World)
 	bOpen = true;
 	Scene = 0;
 	Row = 0;
+	PreviewId = NAME_None;
+	PreviewKind.Reset();
+	PreviewCaption.Reset();
 	ViewBefore = PC->GetViewTarget();
 	PC->bShowMouseCursor = true;
 	FrameMsBefore = 0.0f;
@@ -848,10 +934,15 @@ void FACMenu::Close()
 	{
 		return;
 	}
-	if (Scene != 0)
+	Scene = 0;
+	ShowScene();   // back to where the view was
+	if (UWorld* World = WorldPtr.Get())
 	{
-		Scene = 0;
-		ShowScene();
+		const AACGameMode* GameMode = World->GetAuthGameMode<AACGameMode>();
+		if (AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr)
+		{
+			Director->EndPreview();
+		}
 	}
 	bOpen = false;
 	bComparing = false;

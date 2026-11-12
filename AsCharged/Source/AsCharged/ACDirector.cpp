@@ -2,6 +2,8 @@
 
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
+#include "Camera/CameraComponent.h"
+#include "Camera/CameraActor.h"
 #include "AudioDevice.h"
 #include "PipelineStateCache.h"
 #include "ShaderPipelineCache.h"
@@ -98,6 +100,88 @@ void AACDirector::BeginPlay()
 	else
 	{
 		GoTo(First);
+	}
+}
+
+void AACDirector::StagePreview(const FString& Kind)
+{
+	PreviewKind = Kind;
+	AACPlayer* Player = Accused();
+	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+	const bool bStage = Beat == EACBeat::Title;   // a held film keeps everyone where they are
+	if (bStage)
+	{
+		SetFire(Kind == TEXT("fire"));
+		if (Kind == TEXT("bedroom") || Kind == TEXT("orbit") || Kind == TEXT("spin"))
+		{
+			Place(Player, TEXT("Mark_Frag1_Accused"));
+			Place(Wife, TEXT("Mark_Frag1_Wife"));
+			if (Player)
+			{
+				Player->UseTool(EACTool::Knife);
+			}
+			if (Wife)
+			{
+				Wife->SetDormant(false);
+				Wife->Hold(EACHeld::None, EACHeld::KnifeForward);
+			}
+		}
+		else if (Kind == TEXT("roof"))
+		{
+			Place(Player, TEXT("Mark_Frag2_Accused"));
+			Place(Brother, TEXT("Mark_Frag2_Brother"));
+			if (Brother)
+			{
+				Brother->SetDormant(false);
+				Brother->Hold(EACHeld::Pistol, EACHeld::None);
+			}
+		}
+	}
+	if (Kind == TEXT("court")) { Cut(TEXT("Shot_CourtWide"), TEXT("Mark_Dock")); }
+	else if (Kind == TEXT("bench")) { Cut(TEXT("Shot_Menu"), TEXT("Mark_Judge")); }
+	else if (Kind == TEXT("bedroom")) { Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife")); }
+	else if (Kind == TEXT("roof")) { Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother")); }
+	else if (Kind == TEXT("fire")) { Cut(TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused")); }
+	else if ((Kind == TEXT("orbit") || Kind == TEXT("spin")) && PC)
+	{
+		// A camera that walks round the two of them: light, shadow and movement from every side.
+		if (!PreviewCam)
+		{
+			FActorSpawnParameters Params;
+			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			PreviewCam = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, Params);
+			if (PreviewCam)
+			{
+				PreviewCam->GetCameraComponent()->SetFieldOfView(56.0f);
+				PreviewCam->GetCameraComponent()->SetConstraintAspectRatio(false);
+			}
+		}
+		if (PreviewCam)
+		{
+			bOwnsCamera = true;
+			if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+			{
+				Combat->SetFilmHoldsCamera(true);
+				Combat->RestoreWalls();
+			}
+			PC->SetViewTarget(PreviewCam);
+		}
+	}
+	Black = 0.0f;
+}
+
+void AACDirector::EndPreview()
+{
+	if (PreviewKind.IsEmpty())
+	{
+		return;
+	}
+	PreviewKind.Reset();
+	if (Beat == EACBeat::Title)
+	{
+		SetFire(false);
+		ClearStage();
+		bMenuScene = false;   // the bench again, cut to afresh
 	}
 }
 
@@ -1063,6 +1147,16 @@ void AACDirector::Tick(float DeltaSeconds)
 		}
 	}
 
+	if (PreviewCam && (PreviewKind == TEXT("orbit") || PreviewKind == TEXT("spin")))
+	{
+		if (const AActor* Middle = Find(TEXT("Mark_Frag1_Wife")))
+		{
+			PreviewTurn += (PreviewKind == TEXT("spin") ? 85.0f : 14.0f) * static_cast<float>(FApp::GetDeltaTime());
+			const FVector Centre = Middle->GetActorLocation() + FVector(-60.0f, 0.0f, 105.0f);
+			const FVector From = Centre + FRotator(0.0f, PreviewTurn, 0.0f).Vector() * 470.0f + FVector(0.0f, 0.0f, 75.0f);
+			PreviewCam->SetActorLocationAndRotation(From, (Centre - From).Rotation());
+		}
+	}
 	StepTime += Step;
 	BeatClock += Step;
 	TickBeat(Step);
@@ -1111,7 +1205,7 @@ void AACDirector::TickBeat(float Step)
 			break;
 		}
 		bMenu = After(0.6f) && TitleRule01 < 0.05f;
-		if (bMenu && Find(TEXT("Shot_Menu")))
+		if (bMenu && PreviewKind.IsEmpty() && Find(TEXT("Shot_Menu")))
 		{
 			// The menu is the judge's bench from above. The cut to it is made once; the black lifts.
 			if (!bMenuScene)

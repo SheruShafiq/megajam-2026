@@ -100,8 +100,13 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 		return Width;
 	}
 	const float Left = Align < 0 ? X : (Align > 0 ? X - Width : X - Width * 0.5f);
-	FCanvasShapedTextItem Item(FVector2D(Left, Y), Shaped, Color);
-	Item.EnableShadow(FLinearColor(0, 0, 0, Color.A * 0.85f), FVector2D(2.0f, 2.0f) * FMath::Max(Scale, 0.5f));
+	// Whole pixels: type set between two pixels is soft. And dark ink has no shadow: a black shadow under black
+	// letters on paper is a smear (the human, of the bench's papers: "text on the options is a bit blurry").
+	FCanvasShapedTextItem Item(FVector2D(FMath::RoundToFloat(Left), FMath::RoundToFloat(Y)), Shaped, Color);
+	if (Color.R + Color.G + Color.B > 0.9f)
+	{
+		Item.EnableShadow(FLinearColor(0, 0, 0, Color.A * 0.85f), FVector2D(2.0f, 2.0f) * FMath::Max(Scale, 0.5f));
+	}
 	Canvas->DrawItem(Item);
 	return Width;
 }
@@ -358,6 +363,18 @@ void AACHUD::DrawHUD()
 		{
 			FACMenu::Get().Key(Steer);
 		}
+		// Every touch answers: a key for a line, paper for a page.
+		static int32 HeardRow = -1, HeardPage = -1;
+		if (FACMenu::Get().Page != HeardPage)
+		{
+			UACSoundBank::Play(this, TEXT("ui_paper"), 0.8f, 1.0f, 0.08f);
+		}
+		else if (FACMenu::Get().Row != HeardRow)
+		{
+			UACSoundBank::Play(this, TEXT("ui_key"), 0.45f, 1.0f, 0.1f);
+		}
+		HeardRow = FACMenu::Get().Row;
+		HeardPage = FACMenu::Get().Page;
 		if (FACMenu::Get().IsOpen())
 		{
 			DrawSettings(W, H, S);
@@ -867,62 +884,99 @@ void AACHUD::DrawHUD()
 
 void AACHUD::DrawSettings(float W, float H, float S)
 {
+	// The settings are an order of the court: one typed sheet on the left, and behind it the film itself, cut to
+	// whatever scene shows the chosen line best. Everything on the sheet is ink; the chosen line is ruled in red.
 	FACMenu& Menu = FACMenu::Get();
 	FACSettings& Settings = FACSettings::Get();
 	Menu.Frame(FApp::GetDeltaTime());
+	Menu.PreviewTick();
 	Menu.Hits.Reset();
-	const FLinearColor Paper(0.93f, 0.91f, 0.86f, 1.0f);
-	const FLinearColor Red(0.85f, 0.2f, 0.16f, 1.0f);
-	const FLinearColor Label(0.96f, 0.33f, 0.27f, 1.0f);
+	const double RealNow = FPlatformTime::Seconds();
+	const float Tick = static_cast<float>(FApp::GetDeltaTime());
+	const FLinearColor Sheet(0.80f, 0.76f, 0.66f, 1.0f);
+	const FLinearColor Ink(0.05f, 0.04f, 0.04f, 1.0f);
+	const FLinearColor RedInk(0.62f, 0.08f, 0.07f, 1.0f);
+	const FLinearColor Light(0.93f, 0.91f, 0.86f, 1.0f);
 	auto Faded = [](const FLinearColor& Color, float Alpha) { return FLinearColor(Color.R, Color.G, Color.B, Color.A * Alpha); };
-	auto Hit = [&Menu](float X0, float Y0, float X1, float Y1, int32 Kind, int32 Index)
+
+	// The sheet slides in from the left when the settings open.
+	static double OpenedAt = 0.0, LastDrawn = 0.0;
+	if (RealNow - LastDrawn > 0.25)
+	{
+		OpenedAt = RealNow;
+	}
+	LastDrawn = RealNow;
+	const float In = FMath::Clamp(static_cast<float>(RealNow - OpenedAt) / 0.28f, 0.0f, 1.0f);
+	const float Ease = 1.0f - FMath::Square(1.0f - In);
+	const float Panel = W * 0.41f;
+	const float Ox = -(1.0f - Ease) * Panel;
+	const float X0 = 40.0f * S + Ox, X1 = Panel + Ox, Y0 = 26.0f * S, Y1 = H - 26.0f * S;
+	auto Hit = [&Menu](float HX0, float HY0, float HX1, float HY1, int32 Kind, int32 Index)
 	{
 		FACMenu::FHit Entry;
-		Entry.Box = FBox2D(FVector2D(X0, Y0), FVector2D(X1, Y1));
+		Entry.Box = FBox2D(FVector2D(HX0, HY0), FVector2D(HX1, HY1));
 		Entry.Kind = Kind;
 		Entry.Index = Index;
 		Menu.Hits.Add(Entry);
 	};
 
-	// The left two fifths are the list, on true black; the rest of the frame is the film itself, live,
-	// so every change is seen as it is made.
-	const float Panel = W * 0.40f;
-	DrawRect(FLinearColor(0, 0, 0, 0.93f), 0, 0, Panel, H);
-	for (int32 Step = 0; Step < 10; ++Step)
+	// shadow under the sheet, then the sheet, its red margin, its punch holes
+	for (int32 Step = 0; Step < 8; ++Step)
 	{
-		DrawRect(FLinearColor(0, 0, 0, 0.93f * (1.0f - (Step + 1) / 11.0f)), Panel + Step * 7.0f * S, 0, 7.0f * S, H);
+		DrawRect(FLinearColor(0, 0, 0, 0.30f * (1.0f - Step / 8.0f)), X1 + Step * 3.0f * S, Y0 + 10.0f * S, 3.0f * S, Y1 - Y0);
+		DrawRect(FLinearColor(0, 0, 0, 0.30f * (1.0f - Step / 8.0f)), X0 + 10.0f * S, Y1 + Step * 3.0f * S, X1 - X0, 3.0f * S);
 	}
-	const float Left = 84.0f * S;
-	const float Right = Panel - 36.0f * S;
+	DrawRect(Sheet, X0, Y0, X1 - X0, Y1 - Y0);
+	const float Margin = X0 + 58.0f * S;
+	DrawRect(Faded(RedInk, 0.55f), Margin, Y0, FMath::Max(1.0f, 1.5f * S), Y1 - Y0);
+	for (float Hole : { 0.18f, 0.5f, 0.82f })
+	{
+		DrawRect(FLinearColor(0.02f, 0.02f, 0.02f, 0.9f), X0 + 22.0f * S, FMath::Lerp(Y0, Y1, Hole) - 7.0f * S, 14.0f * S, 14.0f * S);
+	}
+	const float Left = Margin + 22.0f * S;
+	const float Right = X1 - 34.0f * S;
 
-	TypeAt(TEXT("SETTINGS"), Left, 58.0f * S, 48.0f, Paper, TEXT("Carved"), 320, -1);
-	DrawRect(Red, Left, 132.0f * S, 64.0f * S, FMath::Max(1.0f, 2.0f * S));
-	const FString ModeText = Settings.bSimple ? TEXT("THE SHORT LIST") : TEXT("EVERY SETTING");
-	const float ModeWidth = TypeAt(ModeText, Right, 84.0f * S, 14.0f, Label, TEXT("CarvedBold"), 320, 1);
-	TypeAt(TEXT("F  to change"), Right, 106.0f * S, 14.0f, Faded(Paper, 0.5f), TEXT("Regular"), 60, 1);
-	Hit(Right - ModeWidth, 78.0f * S, Right, 126.0f * S, 5, 0);
+	// head of the form
+	TypeAt(TEXT("in the matter of the picture, the sound and the controls"), Left, Y0 + 26.0f * S, 14.0f, Faded(Ink, 0.7f), TEXT("TypedItalic"), 0, -1);
+	TypeAt(TEXT("ORDER OF THE COURT"), Left, Y0 + 46.0f * S, 38.0f, Ink, TEXT("TypedBold"), 60, -1);
+	DrawRect(Ink, Left, Y0 + 96.0f * S, Right - Left, FMath::Max(1.0f, 2.0f * S));
+	DrawRect(Ink, Left, Y0 + 101.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
+	const FString ModeText = Settings.bSimple ? TEXT("short form") : TEXT("long form");
+	const float ModeWidth = TypeAt(ModeText, Right, Y0 + 26.0f * S, 14.0f, RedInk, TEXT("TypedBold"), 60, 1);
+	Hit(Right - ModeWidth - 10.0f * S, Y0 + 16.0f * S, Right + 6.0f * S, Y0 + 48.0f * S, 5, 0);
 
-	// pages
+	// pages: the sections of the order
 	float X = Left;
+	const float TabY = Y0 + 116.0f * S;
 	for (int32 Index = 0; Index < Settings.Pages().Num(); ++Index)
 	{
 		const bool bHere = Index == Menu.Page;
-		const float Width = TypeAt(Settings.Pages()[Index], X, 166.0f * S, 14.5f, bHere ? Paper : Faded(Paper, 0.42f), TEXT("CarvedBold"), 260, -1);
+		const float Width = TypeAt(Settings.Pages()[Index].ToLower(), X, TabY, 16.0f, bHere ? Ink : Faded(Ink, 0.45f), bHere ? TEXT("TypedBold") : TEXT("Typed"), 0, -1);
 		if (bHere)
 		{
-			DrawRect(Red, X, 190.0f * S, Width - 4.0f * S, FMath::Max(1.0f, 2.0f * S));
+			DrawRect(RedInk, X, TabY + 24.0f * S, Width, FMath::Max(2.0f, 2.5f * S));
 		}
-		Hit(X, 158.0f * S, X + Width, 194.0f * S, 1, Index);
-		X += Width + 20.0f * S;
+		Hit(X - 6.0f * S, TabY - 6.0f * S, X + Width + 6.0f * S, TabY + 30.0f * S, 1, Index);
+		X += Width + 18.0f * S;
 	}
 
-	// rows
+	// lines
 	const TArray<FACSetting*> Rows = Menu.Rows();
 	Menu.Row = FMath::Clamp(Menu.Row, 0, FMath::Max(Rows.Num() - 1, 0));
-	const float Top = 226.0f * S;
-	const float RowHeight = 43.0f * S;
-	const int32 Fit = FMath::Max(1, FMath::FloorToInt((H * 0.70f - Top) / RowHeight));
+	const float Top = Y0 + 172.0f * S;
+	const float RowHeight = 40.0f * S;
+	const float HelpTop = Y1 - 190.0f * S;
+	const int32 Fit = FMath::Max(1, FMath::FloorToInt((HelpTop - 16.0f * S - Top) / RowHeight));
 	const int32 First = FMath::Clamp(Menu.Row - Fit + 2, 0, FMath::Max(Rows.Num() - Fit, 0));
+	// The red rule under the chosen line travels to it.
+	static float RuleY = 0.0f;
+	const float RuleWant = Top + (Menu.Row - First) * RowHeight + 30.0f * S;
+	RuleY = In < 1.0f ? RuleWant : FMath::FInterpTo(RuleY, RuleWant, Tick, 18.0f);
+	DrawRect(RedInk, Left, RuleY, Right - Left, FMath::Max(2.0f, 2.5f * S));
+	// A value just changed is still wet: red for a moment.
+	static TMap<FName, FString> Shown;
+	static FName WetId;
+	static double WetAt = 0.0;
 	for (int32 Index = First; Index < Rows.Num() && Index < First + Fit; ++Index)
 	{
 		const FACSetting& Setting = *Rows[Index];
@@ -930,106 +984,108 @@ void AACHUD::DrawSettings(float W, float H, float S)
 		const bool bHere = Index == Menu.Row;
 		const FString Reason = Setting.Blocked ? Setting.Blocked() : FString();
 		const bool bOff = !Reason.IsEmpty();
-		const FLinearColor Ink = bOff ? Faded(Paper, 0.32f) : (bHere ? Paper : Faded(Paper, 0.66f));
-		if (bHere)
-		{
-			DrawRect(Red, Left - 22.0f * S, Y + 6.0f * S, 4.0f * S, 24.0f * S);
-		}
-		TypeAt(Setting.Label, Left, Y, 24.0f, Ink, bHere ? TEXT("Bold") : TEXT("Regular"), 0, -1);
-		Hit(0, Y, Panel, Y + RowHeight, 0, Index);
+		const FLinearColor Pen = bOff ? Faded(Ink, 0.32f) : (bHere ? Ink : Faded(Ink, 0.62f));
+		// faint ruled line of the form
+		DrawRect(Faded(Ink, 0.12f), Left, Y + 31.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
+		TypeAt(Setting.Label, Left, Y, 21.0f, Pen, bHere ? TEXT("TypedBold") : TEXT("Typed"), 0, -1);
+		Hit(X0, Y, X1, Y + RowHeight, 0, Index);
 		if (bOff)
 		{
-			TypeAt(Reason, Right, Y + 3.0f * S, 18.0f, Faded(Paper, 0.45f), TEXT("Italic"), 0, 1);
+			TypeAt(Reason, Right, Y + 4.0f * S, 14.0f, Faded(Ink, 0.5f), TEXT("TypedItalic"), 0, 1);
 			continue;
 		}
+		const FString Value = Setting.Shown();
+		if (FString* Was = Shown.Find(Setting.Id))
+		{
+			if (*Was != Value)
+			{
+				WetId = Setting.Id;
+				WetAt = RealNow;
+			}
+		}
+		Shown.Add(Setting.Id, Value);
+		const bool bWet = WetId == Setting.Id && RealNow - WetAt < 0.45;
+		const FLinearColor ValuePen = bWet ? RedInk : Pen;
 		switch (Setting.Kind)
 		{
 		case EACSettingKind::Info:
-			TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), Right, Y + 4.0f * S, 16.0f, Faded(Paper, 0.6f), TEXT("Regular"), 60, 1);
+			TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), Right, Y + 4.0f * S, 14.0f, Faded(Ink, 0.6f), TEXT("Typed"), 0, 1);
 			break;
 		case EACSettingKind::Action:
-			TypeAt(TEXT("ENTER"), Right, Y + 5.0f * S, 14.0f, bHere ? Label : Faded(Paper, 0.45f), TEXT("Bold"), 340, 1);
-			Hit(Right - 120.0f * S, Y, Right, Y + RowHeight, 3, Index);
+			TypeAt(TEXT("so order"), Right, Y + 2.0f * S, 17.0f, bHere ? RedInk : Faded(Ink, 0.5f), TEXT("TypedBold"), 60, 1);
+			Hit(Right - 140.0f * S, Y, Right, Y + RowHeight, 3, Index);
 			break;
 		case EACSettingKind::Slider:
 		{
-			const float NumberWidth = 92.0f * S;
-			TypeAt(Setting.Shown(), Right, Y, 24.0f, Ink, TEXT("Regular"), 0, 1);
+			const float NumberWidth = 84.0f * S;
+			TypeAt(Value, Right, Y, 21.0f, ValuePen, TEXT("TypedBold"), 0, 1);
 			const float BarRight = Right - NumberWidth;
 			const float BarWidth = 150.0f * S;
 			const float At = (Setting.Value - Setting.Min) / FMath::Max(Setting.Max - Setting.Min, 0.001f);
-			DrawRect(Faded(Paper, 0.22f), BarRight - BarWidth, Y + 17.0f * S, BarWidth, FMath::Max(1.0f, 2.0f * S));
-			DrawRect(bHere ? Paper : Faded(Paper, 0.6f), BarRight - BarWidth, Y + 17.0f * S, BarWidth * At, FMath::Max(1.0f, 2.0f * S));
-			DrawRect(bHere ? Red : Faded(Paper, 0.7f), BarRight - BarWidth + BarWidth * At - 2.0f * S, Y + 9.0f * S, 4.0f * S, 18.0f * S);
+			DrawRect(Faded(Ink, 0.3f), BarRight - BarWidth, Y + 17.0f * S, BarWidth, FMath::Max(1.0f, 1.5f * S));
+			DrawRect(Pen, BarRight - BarWidth, Y + 16.0f * S, BarWidth * At, FMath::Max(2.0f, 3.0f * S));
+			DrawRect(bHere ? RedInk : Pen, BarRight - BarWidth + BarWidth * At - 2.0f * S, Y + 8.0f * S, 4.0f * S, 19.0f * S);
 			Hit(BarRight - BarWidth - 30.0f * S, Y, BarRight - BarWidth * 0.5f, Y + RowHeight, 2, Index);
 			Hit(BarRight - BarWidth * 0.5f, Y, Right, Y + RowHeight, 3, Index);
 			break;
 		}
 		default:
 		{
-			const float Width = TypeAt(Setting.Shown(), Right - (bHere ? 26.0f * S : 0.0f), Y, 24.0f, Ink, TEXT("Regular"), 0, 1);
+			const float Width = TypeAt(Value, Right - (bHere ? 24.0f * S : 0.0f), Y, 21.0f, ValuePen, TEXT("TypedBold"), 0, 1);
 			if (bHere)
 			{
-				TypeAt(TEXT(">"), Right, Y, 24.0f, Label, TEXT("Bold"), 0, 1);
-				TypeAt(TEXT("<"), Right - 26.0f * S - Width - 14.0f * S, Y, 24.0f, Label, TEXT("Bold"), 0, 1);
+				TypeAt(TEXT(">"), Right, Y, 21.0f, RedInk, TEXT("TypedBold"), 0, 1);
+				TypeAt(TEXT("<"), Right - 24.0f * S - Width - 12.0f * S, Y, 21.0f, RedInk, TEXT("TypedBold"), 0, 1);
 			}
-			Hit(Right - Width - 90.0f * S, Y, Right - Width * 0.5f - 13.0f * S, Y + RowHeight, 2, Index);
-			Hit(Right - Width * 0.5f - 13.0f * S, Y, Right + 20.0f * S, Y + RowHeight, 3, Index);
+			Hit(Right - Width - 90.0f * S, Y, Right - Width * 0.5f - 12.0f * S, Y + RowHeight, 2, Index);
+			Hit(Right - Width * 0.5f - 12.0f * S, Y, Right + 20.0f * S, Y + RowHeight, 3, Index);
 			break;
 		}
 		}
 	}
 	if (Rows.Num() > Fit)
 	{
-		TypeAt(FString::Printf(TEXT("%d of %d"), Menu.Row + 1, Rows.Num()), Right, Top + Fit * RowHeight + 2.0f * S, 14.0f, Faded(Paper, 0.45f), TEXT("Regular"), 80, 1);
+		TypeAt(FString::Printf(TEXT("line %d of %d"), Menu.Row + 1, Rows.Num()), Right, HelpTop - 12.0f * S, 13.0f, Faded(Ink, 0.5f), TEXT("Typed"), 0, 1);
 	}
 
-	// what the chosen line does, in a sentence or two
+	// what the chosen line does, as the clerk's note
 	if (Rows.IsValidIndex(Menu.Row))
 	{
-		DrawRect(Faded(Paper, 0.16f), Left, H * 0.738f, Right - Left, FMath::Max(1.0f, 1.0f * S));
-		Paragraph(Rows[Menu.Row]->Help, Left, H * 0.752f, Right - Left, 20.0f, 27.0f * S, Faded(Paper, 0.84f), TEXT("Italic"), 6);
+		DrawRect(Faded(Ink, 0.5f), Left, HelpTop + 8.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
+		Paragraph(Rows[Menu.Row]->Help, Left, HelpTop + 20.0f * S, Right - Left, 17.0f, 24.0f * S, Faded(Ink, 0.85f), TEXT("TypedItalic"), 5);
 	}
-	TypeAt(TEXT("W S  choose      A D  change      Q E  page      ENTER  do"), Left, H - 76.0f * S, 14.5f, Faded(Paper, 0.6f), TEXT("Regular"), 60, -1);
-	TypeAt(TEXT("TAB  picture      C  hold: before      R  reset page      ESC  back"), Left, H - 50.0f * S, 14.5f, Faded(Paper, 0.6f), TEXT("Regular"), 60, -1);
+	TypeAt(TEXT("click a value to change it  .  wheel or arrows to move  .  right click to go back"), Left, Y1 - 34.0f * S, 12.5f, Faded(Ink, 0.55f), TEXT("Typed"), 0, -1);
 
-	// the film side: which picture, and what it costs
-	const float Edge = W - 56.0f * S;
-	TypeAt(TEXT("PICTURE"), Edge, 52.0f * S, 14.0f, Label, TEXT("CarvedBold"), 360, 1);
-	const float SceneWidth = TypeAt(Menu.SceneName(), Edge, 74.0f * S, 30.0f, Paper, TEXT("Carved"), 200, 1);
-	TypeAt(TEXT("TAB  next"), Edge, 114.0f * S, 14.0f, Faded(Paper, 0.55f), TEXT("Regular"), 60, 1);
-	Hit(Edge - FMath::Max(SceneWidth, 200.0f * S), 46.0f * S, Edge, 134.0f * S, 4, 0);
+	// the film side: an exhibit tag saying what is being shown, and what it costs
+	const float Edge = W - 44.0f * S;
+	const FString Caption = Menu.SceneName();
+	const float TagWidth = FMath::Max(TypeAt(Caption, 0, 0, 17.0f, Ink, TEXT("Typed"), 0, -1, false) + 44.0f * S, 250.0f * S);
+	const float TagTop = H - 132.0f * S;
+	DrawRect(FLinearColor(0, 0, 0, 0.35f), Edge - TagWidth + 5.0f * S, TagTop + 6.0f * S, TagWidth, 84.0f * S);
+	DrawRect(Sheet, Edge - TagWidth, TagTop, TagWidth, 84.0f * S);
+	TypeAt(TEXT("EXHIBIT"), Edge - TagWidth + 20.0f * S, TagTop + 12.0f * S, 13.0f, RedInk, TEXT("TypedBold"), 220, -1);
+	TypeAt(Caption, Edge - TagWidth + 20.0f * S, TagTop + 38.0f * S, 17.0f, Ink, TEXT("Typed"), 0, -1);
+	Hit(Edge - TagWidth, TagTop, Edge, TagTop + 84.0f * S, 4, 0);
 	if (Menu.bComparing)
 	{
-		TypeAt(TEXT("BEFORE"), (Panel + W) * 0.5f, H * 0.12f, 44.0f, Paper, TEXT("Carved"), 420, 0);
+		TypeAt(TEXT("BEFORE"), (Panel + W) * 0.5f, H * 0.12f, 44.0f, Light, TEXT("Carved"), 420, 0);
 	}
 	const float Ms = Menu.FrameMs;
 	if (Ms > 0.0f)
 	{
-		TypeAt(FString::Printf(TEXT("%d"), FMath::RoundToInt(1000.0f / Ms)), Edge, H - 186.0f * S, 84.0f, Paper, TEXT("Typed"), 0, 1);
-		TypeAt(TEXT("FRAMES A SECOND, MEASURED NOW"), Edge, H - 84.0f * S, 13.5f, Label, TEXT("CarvedBold"), 300, 1);
-		FString Detail = FString::Printf(TEXT("%.1f ms a frame"), Ms);
-		if (Menu.FrameMsBefore > 0.0f && FPlatformTime::Seconds() - Menu.ChangedAt > 1.2)
+		const float RateWidth = 190.0f * S;
+		DrawRect(FLinearColor(0, 0, 0, 0.35f), Edge - RateWidth + 5.0f * S, 46.0f * S, RateWidth, 96.0f * S);
+		DrawRect(Sheet, Edge - RateWidth, 40.0f * S, RateWidth, 96.0f * S);
+		TypeAt(FString::Printf(TEXT("%d"), FMath::RoundToInt(1000.0f / Ms)), Edge - 20.0f * S, 44.0f * S, 46.0f, Ink, TEXT("TypedBold"), 0, 1);
+		TypeAt(TEXT("frames a second"), Edge - 20.0f * S, 100.0f * S, 13.0f, Faded(Ink, 0.7f), TEXT("Typed"), 0, 1);
+		if (Menu.FrameMsBefore > 0.0f && RealNow - Menu.ChangedAt > 1.2)
 		{
-			Detail += FString::Printf(TEXT("      before the last change: %d"), FMath::RoundToInt(1000.0f / Menu.FrameMsBefore));
+			TypeAt(FString::Printf(TEXT("was %d"), FMath::RoundToInt(1000.0f / Menu.FrameMsBefore)), Edge - 20.0f * S, 116.0f * S, 13.0f, RedInk, TEXT("TypedBold"), 0, 1);
 		}
-		TypeAt(Detail, Edge, H - 60.0f * S, 16.0f, Faded(Paper, 0.7f), TEXT("Regular"), 40, 1);
 	}
 	if (Settings.bCalibrationCard)
 	{
 		DrawCalibrationCard(Panel, W, H, S);
-	}
-
-	// the pointer chooses too
-	if (const APlayerController* PC = GetOwningPlayerController())
-	{
-		float MouseX = 0.0f, MouseY = 0.0f;
-		static FVector2D LastMouse(-1, -1);
-		if (PC->GetMousePosition(MouseX, MouseY) && !FVector2D(MouseX, MouseY).Equals(LastMouse, 0.5f))
-		{
-			LastMouse = FVector2D(MouseX, MouseY);
-			Menu.Mouse(LastMouse, false);
-		}
 	}
 }
 

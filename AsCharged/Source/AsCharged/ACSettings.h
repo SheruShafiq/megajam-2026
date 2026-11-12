@@ -120,6 +120,12 @@ public:
 	/** Rows of the current page, in the mode (simple or full) that is on. */
 	TArray<FACSetting*> Rows() const;
 	FString SceneName() const;
+	/** Each line of the settings has a scene that shows what it does: the picture behind the sheet cuts to it
+	 *  when the line is chosen. Called every frame the settings are drawn. */
+	void PreviewTick();
+	FName PreviewId;
+	FString PreviewKind;
+	FString PreviewCaption;
 	/** While compare is held the selected setting shows its old value; this is that value's text. */
 	bool bComparing = false;
 	FString CompareText;

@@ -66,6 +66,10 @@ public:
 	bool OnButton();
 
 	EACBeat GetBeat() const { return Beat; }
+	/** The settings ask for a scene that shows a line: court, bench, bedroom, orbit, spin, roof, fire. From the
+	 *  title the cast is put in it; with a film held, only the camera goes. */
+	void StagePreview(const FString& Kind);
+	void EndPreview();
 	bool OwnsCamera() const { return bOwnsCamera; }
 
 	// --- what the HUD draws
@@ -175,6 +179,9 @@ private:
 	int32 LastBeatWish = -1;
 
 	UPROPERTY() TMap<FName, TObjectPtr<AActor>> Tagged;
+	UPROPERTY() TObjectPtr<class ACameraActor> PreviewCam;
+	FString PreviewKind;
+	float PreviewTurn = 0.0f;
 	UPROPERTY() TObjectPtr<AACEnemy> Wife;
 	UPROPERTY() TObjectPtr<AACEnemy> Brother;
 	UPROPERTY() TObjectPtr<AACExtra> Judge;
