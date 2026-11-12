@@ -23,6 +23,12 @@ public:
 	void SetCheckpoint(const FTransform& Start) { Checkpoint = Start; bHasCheckpoint = true; }
 
 	int32 GetTake() const { return Take; }
+	/** Extra seconds on the parry window, earned by falling. A player who needs it gets to the ending. */
+	float WindowBonus() const { return 0.035f * Assist; }
+	float TellBonus() const { return 0.03f * Assist; }
+	/** The same numbers for anyone who only has the world. */
+	static float WindowBonusFor(const UObject* WorldContext);
+	static float TellBonusFor(const UObject* WorldContext);
 	AACDirector* GetDirector() const { return Director; }
 	/** Real seconds since the current take began. */
 	float TakeAge() const;
@@ -35,6 +41,7 @@ private:
 	FTransform Checkpoint;
 	bool bHasCheckpoint = false;
 	int32 Take = 1;
+	int32 Assist = 0;
 	double TakeStamp = 0.0;
 	double DiedStamp = -1.0;
 	bool bStaging = false;

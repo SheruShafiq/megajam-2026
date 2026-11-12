@@ -1,6 +1,7 @@
 #include "ACEnemy.h"
 
 #include "ACCombatSubsystem.h"
+#include "ACGameMode.h"
 #include "ACPlayer.h"
 #include "ACSoundBank.h"
 #include "ACTuning.h"
@@ -336,7 +337,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 		if (const FACAttack* Attack = CurrentAttack())
 		{
 			const bool bShot = Attack->Kind == K::Shot;
-			if (!bTellShown && Since >= Attack->Windup - CVarACTellLead.GetValueOnGameThread())
+			if (!bTellShown && Since >= Attack->Windup - CVarACTellLead.GetValueOnGameThread() - AACGameMode::TellBonusFor(this))
 			{
 				bTellShown = true;
 				SetGlint(true);

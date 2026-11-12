@@ -76,7 +76,7 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 |---|---|---|---|
 
 ## Submission checklist
-- [ ] Packaged Windows Shipping build, tested from the extracted zip
+- [ ] Packaged Windows Shipping build, tested from the extracted zip (a development zip passed on Nov 12, 02:20 ET: it played itself to the end card from a clean folder; the final zip still has to pass the same test)
 - [ ] `TeamName_GameName.zip`, under 1 GB, uploaded to my itch.io page and submitted to the jam
 - [ ] Team name, full name, Epic-account email, team owner
 - [ ] Game name
@@ -232,26 +232,29 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 02:15 ET / 08:15 local).** The game is whole and now has sound and a
-> look. It plays from the title to the end card (about six minutes): the court and its three counts,
-> the three one-button fragments, the director's cut (home, her duel in three phases, the brother's
-> bullets, the draw, both falls, the roof, the fire), the fourth count as a montage where every
-> press is a kill and a cut, and the plea, "As charged." Music under each part, room tones, the
-> court's voice, sparks, fire, a moon over the roof. A second Shipping package is building.
+> **Status for Sheru (updated 02:30 ET / 08:30 local).** The game is whole, has sound and a look, and
+> the packaged Shipping build has played itself from the title to the end card from a clean folder
+> (188 s, no crash; pictures below). It runs about six minutes in a person's hands: the court and its
+> three counts, the three one-button fragments, the director's cut (home, her duel in three phases,
+> the brother's bullets, the draw, both falls, the roof, the fire), the fourth count as a montage
+> where every press is a kill and a cut, and the plea, "As charged."
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
-> **To play:** open `AsCharged/AsCharged.uproject`, press Play. Space is the one button. In a duel:
-> WASD, mouse, Space or left click to parry; right mouse aims, left mouse fires (pistol out).
-> Esc holds the game, Q leaves while held. Console (`): `ac.Beat 0` practice room, `ac.Beat 11`
-> first duel, `ac.Beat 13` blades and bullets, `ac.Beat 21` the last charge, `ac.Voice 0` text only,
-> `ac.ShowTiming 0` hides the timing readout, `ac.MouseSens 1.5` faster mouse.
+> **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
+> Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
+> left mouse fires (pistol out). Esc holds the game (Q leaves, 1 2 3 picture quality).
+> Console (`): `ac.Beat 0` practice room, `ac.Beat 11` first duel, `ac.Beat 13` blades and bullets,
+> `ac.Beat 21` the last charge, `ac.Voice 0` text only, `ac.ShowTiming 0` hides the timing readout,
+> `ac.MouseSens 1.5` faster mouse, `ac.AutoPlay 1` watch it play itself.
 > **What I need from you, in this order:** (1) play it through once and tell me where it lost you;
-> (2) play the duel and tell me if the parry is fun; (3) listen: the music, the court's voice
-> (keep it or go text-only?), the blade sounds. I can only read waveforms.
-> (4) May I download one or two open-licence fonts for the titles? The engine's default is all I have.
+> (2) play the duel and tell me if the parry is fun (the readout says how early or late you were);
+> (3) listen: the music, the court's voice (keep it or go text-only?), the blade sounds;
+> (4) may I download one or two open-licence fonts for the titles? The engine's default is all I have;
+> (5) the end card says "by one person and one AI": tell me the names you want there, and the team name.
 > One loose end: an empty folder `D:\c` from a path mistake of mine; a safety check stops me
 > deleting it. It holds nothing; delete it when you like.
 >
 > ![The look book](devlog/img/2026-11-12-lookbook-after-look-pass.png)
+> ![The packaged build playing itself, one picture per beat](devlog/img/2026-11-12-packaged-selfplay.png)
 
 - **00:02 ET. Start.** The contest period opened at 00:00 ET (06:00 local). Claude started alone, as
   agreed the evening before, by running `tools/jam_start.ps1 -Name AsCharged`.
@@ -405,3 +408,23 @@ the jam, at the end.
     wakes: his hands and ears are the tests no script here can run.
 
   ![The look book after the look pass](devlog/img/2026-11-12-lookbook-after-look-pass.png)
+- **02:12-02:25 ET. The packaged build plays itself** (commit `16c2d49`). The first smoke test only
+  proved the title card. So the game got a self-play switch: started with `-ACAutoPlay`, the film
+  presses its own button, parries every blow, walks the kitchen, takes a screenshot in every beat
+  and quits at the end card. `Scripts/selfplay.ps1` extracts a zip to an empty folder and runs it
+  that way. Result on the third package of the day (397 MB zipped): it reached the end card in
+  188 seconds with 37 pictures and no crash report. The Shipping build looks like the editor.
+  This is the test the final zip has to pass on Sunday before a person uploads it.
+
+  ![The packaged build, one picture per beat](devlog/img/2026-11-12-packaged-selfplay.png)
+- **Feel, changed without hands to test it** (commits `16c2d49`, next). Claude cannot press a button
+  in real time, so these come from arithmetic, and the human's hands decide:
+  - The tell came 220 ms before a blow and the parry had to be down before the blow. A person who
+    reacts to the tell needs about 200 to 250 ms, so half of honest presses would have been late.
+    Now the tell comes 260 ms before, and a blow waits 70 ms for a press that is only just late:
+    the blow lands when you press. A press within a few frames of the blow is marked EXACT and
+    costs the attacker more.
+  - Every retake quietly widens the parry and brings the tell earlier (up to four steps). Nobody is
+    told. A judge who struggles still reaches the ending, which is where the theme pays off.
+  - The figures of the last charge now come armed and are caught mid-attack, so each kill frame
+    reads as a fight.

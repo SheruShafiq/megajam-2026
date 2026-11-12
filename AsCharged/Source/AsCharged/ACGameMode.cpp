@@ -46,6 +46,20 @@ void AACGameMode::StartPlay()
 	Director = GetWorld()->SpawnActor<AACDirector>();
 }
 
+float AACGameMode::WindowBonusFor(const UObject* WorldContext)
+{
+	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	const AACGameMode* GameMode = World ? World->GetAuthGameMode<AACGameMode>() : nullptr;
+	return GameMode ? GameMode->WindowBonus() : 0.0f;
+}
+
+float AACGameMode::TellBonusFor(const UObject* WorldContext)
+{
+	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	const AACGameMode* GameMode = World ? World->GetAuthGameMode<AACGameMode>() : nullptr;
+	return GameMode ? GameMode->TellBonus() : 0.0f;
+}
+
 float AACGameMode::TakeAge() const
 {
 	return static_cast<float>(FPlatformTime::Seconds() - TakeStamp);
@@ -149,6 +163,7 @@ void AACGameMode::Retake()
 {
 	DiedStamp = -1.0;
 	++Take;
+	Assist = FMath::Min(Assist + 1, 4);
 	TakeStamp = FPlatformTime::Seconds();
 	UACSoundBank::Play(this, TEXT("slate"), 0.9f);
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
