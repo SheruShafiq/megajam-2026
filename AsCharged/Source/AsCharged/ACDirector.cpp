@@ -14,6 +14,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "UnrealClient.h"
+#include "Kismet/KismetSystemLibrary.h"
 
 AACDirector::AACDirector()
 {
@@ -51,6 +53,9 @@ void AACDirector::BeginPlay()
 			CrowdHome.Add(It->GetActorTransform());
 		}
 	}
+	bAutoPlay = FParse::Param(FCommandLine::Get(), TEXT("ACAutoPlay"));
+	bAutoShots = FParse::Param(FCommandLine::Get(), TEXT("ACAutoShots"));
+	bAutoQuit = FParse::Param(FCommandLine::Get(), TEXT("ACAutoQuit"));
 	// A map without a court is a rehearsal room. A packaged build can be started at a beat: -ACBeat=11
 	int32 Wish = CVarACBeat.GetValueOnGameThread();
 	FParse::Value(FCommandLine::Get(), TEXT("ACBeat="), Wish);
@@ -255,11 +260,15 @@ void AACDirector::EnterBeat(bool bKeepStage)
 {
 	StepIndex = 0;
 	StepTime = 0.0f;
+	BeatClock = 0.0f;
+	ShotsThisBeat = 0;
+	AutoHold = 0.0f;
 	bPressed = false;
 	bWaitingForButton = false;
 	Black = 0.0f;
 	ClearText();
 	Hint.Reset();
+	Credit.Reset();
 	Score();
 	if (!bKeepStage)
 	{
@@ -424,6 +433,61 @@ void AACDirector::Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName)
 	}
 }
 
+void AACDirector::AutoPlayTick(float Step)
+{
+	AACPlayer* Player = Accused();
+	CVarACAutoParry->Set(0.1f, ECVF_SetByConsole);
+
+	// The button: pressed a moment after the film asks for it. Faster in the last charge.
+	if (bWaitingForButton)
+	{
+		AutoHold += Step;
+		if (AutoHold > (Beat == EACBeat::Rampage ? 0.3f : 0.8f))
+		{
+			AutoHold = 0.0f;
+			bPressed = true;
+		}
+	}
+	else
+	{
+		AutoHold = 0.0f;
+	}
+
+	// The kitchen: round the table to the far door.
+	if (Beat == EACBeat::Home && Player)
+	{
+		const AActor* Stairs = Find(TEXT("Mark_HomeStairs"));
+		const AActor* Table = Find(TEXT("Mark_HomeTable"));
+		if (Stairs && Table)
+		{
+			const FVector Here = Player->GetActorLocation();
+			const FVector Side = Table->GetActorLocation() + FVector(-110.0f, -150.0f, 0.0f);
+			const bool bPastTable = Here.X > Side.X - 20.0f;
+			const FVector Goal = bPastTable ? Stairs->GetActorLocation() : Side;
+			if (FVector::Dist2D(Here, Stairs->GetActorLocation()) > 90.0f)
+			{
+				Player->AddMovementInput((Goal - Here).GetSafeNormal2D(), 1.0f);
+			}
+		}
+	}
+
+	// A picture of every beat, and a few more in the long ones.
+	if (bAutoShots)
+	{
+		const float Next = ShotsThisBeat == 0 ? 1.3f : 1.3f + ShotsThisBeat * 7.0f;
+		if (BeatClock >= Next && ShotsThisBeat < 6)
+		{
+			++ShotsThisBeat;
+			const FString Name = FString::Printf(TEXT("auto_%03d_beat%02d"), ShotsTaken++, static_cast<int32>(Beat));
+			FScreenshotRequest::RequestScreenshot(Name, true, false);
+		}
+	}
+	if (bAutoQuit && Beat == EACBeat::End && BeatClock > 4.0f)
+	{
+		UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
+	}
+}
+
 void AACDirector::SetFire(bool bLit)
 {
 	for (TActorIterator<AACFire> It(GetWorld()); It; ++It)
@@ -509,8 +573,10 @@ void AACDirector::NextKill()
 	Kills = FMath::Min(Kills + Stride, 114);
 	CountShown = Kills;
 
-	static const EACPose Blows[] = { EACPose::E_Strike, EACPose::E_SweepStrike, EACPose::E_ThrustStrike, EACPose::E_HeavyStrike, EACPose::Riposte };
-	static const EACPose Falls[] = { EACPose::Reel, EACPose::E_Thrown, EACPose::E_Broken, EACPose::Reel, EACPose::E_Thrown };
+	// Each figure is caught in the act: mid-swing, mid-aim, already thrown. They came armed.
+	static const EACPose Blows[] = { EACPose::E_Strike, EACPose::E_SweepStrike, EACPose::E_ThrustStrike, EACPose::E_HeavyStrike, EACPose::Riposte, EACPose::Riposte, EACPose::E_SweepStrike };
+	static const EACPose Falls[] = { EACPose::Reel, EACPose::E_Thrown, EACPose::E_Broken, EACPose::Reel, EACPose::E_Windup, EACPose::Aim, EACPose::E_HeavyWindup };
+	static const EACHeld Arms[] = { EACHeld::Sword, EACHeld::Sword, EACHeld::Sword, EACHeld::Pistol, EACHeld::Sword, EACHeld::Pistol, EACHeld::Sword };
 	const int32 Pick = FMath::RandRange(0, UE_ARRAY_COUNT(Blows) - 1);
 
 	// Walk the hall: each kill a few steps further in, a little to one side or the other.
@@ -530,6 +596,7 @@ void AACDirector::NextKill()
 		FVector There = Spot + Facing * FMath::FRandRange(135.0f, 175.0f);
 		There.Z = Victim->GetActorLocation().Z;
 		Victim->SetActorLocationAndRotation(There, (-Facing).Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+		Victim->Hold(Arms[Pick], EACHeld::None);
 		Victim->LockPose(Falls[Pick]);
 		Combat->CutToPair(Player, Victim, FMath::RandBool() ? 1.0f : -1.0f, FMath::FRandRange(0.62f, 1.25f));
 		Combat->Clash((Spot + There) * 0.5f + FVector(0, 0, 30.0f), Pick == 3);
@@ -560,7 +627,12 @@ void AACDirector::Tick(float DeltaSeconds)
 	}
 
 	StepTime += Step;
+	BeatClock += Step;
 	TickBeat(Step);
+	if (bAutoPlay || CVarACAutoPlay.GetValueOnGameThread() != 0)
+	{
+		AutoPlayTick(Step);
+	}
 }
 
 void AACDirector::TickBeat(float Step)
@@ -1032,16 +1104,21 @@ void AACDirector::TickBeat(float Step)
 		if (StepIndex == 0 && After(1.0f))
 		{
 			Say(TEXT("HIS WIFE"), TEXT("You are late. Sit, it is still warm."));
+			Pose(Wife, EACPose::Greet);
 			NextStep();
 		}
 		else if (StepIndex == 1 && (ToTable < 260.0f || After(9.0f)))
 		{
 			Say(TEXT("HIS BROTHER"), TEXT("Did you take it?"));
+			Pose(Brother, EACPose::Lean);
+			Pose(Wife, EACPose::Watch);
 			NextStep();
 		}
 		else if (StepIndex == 2 && After(2.4f))
 		{
 			Say(TEXT("THE ACCUSED"), TEXT("No. I told them I am done."));
+			Pose(Wife, EACPose::Still);      // she already knows what this costs
+			Pose(Brother, EACPose::Idle);
 			NextStep();
 		}
 		else if (StepIndex == 3 && After(2.8f))
@@ -1163,6 +1240,14 @@ void AACDirector::TickBeat(float Step)
 		Black = 1.0f;
 		bOwnsCamera = true;
 		Card(TEXT(""), TEXT("AS CHARGED"));
+		if (After(3.0f))
+		{
+			Credit = TEXT("Made in four days for the 2026 Epic AI MegaJam, by one person and one AI.");
+		}
+		if (After(6.0f) && Pressed(TEXT("SPACE  from the top")))
+		{
+			GoTo(EACBeat::Title);
+		}
 		break;
 
 	default:

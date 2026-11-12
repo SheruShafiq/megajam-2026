@@ -75,6 +75,7 @@ public:
 	FString Line;
 	FString Prompt;
 	FString Hint;           // how to play, said once, small
+	FString Credit;         // on the end card
 	float Black = 0.0f;     // 0..1 over the picture
 	bool bBars = false;     // film bars
 	double FlashStamp = -100.0;   // real seconds of the last gavel
@@ -115,6 +116,16 @@ private:
 	bool bOwnsCamera = false;
 	bool bBrotherGone = false;      // he ran before the sword came out
 	bool bTaughtParry = false;
+
+	// Self-play, for testing a packaged build end to end: -ACAutoPlay [-ACAutoShots] [-ACAutoQuit]
+	bool bAutoPlay = false;
+	bool bAutoShots = false;
+	bool bAutoQuit = false;
+	float AutoHold = 0.0f;
+	float BeatClock = 0.0f;
+	int32 ShotsTaken = 0;
+	int32 ShotsThisBeat = 0;
+	void AutoPlayTick(float Step);
 	double LastReal = 0.0;
 	int32 LastBeatWish = -1;
 

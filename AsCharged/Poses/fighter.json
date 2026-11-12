@@ -338,6 +338,31 @@
    "hand_l": {"pos": [-18, 30, 104], "pole": [-1, 1, 0.1], "blade": [0.5, 0.3, 0.8]},
    "foot_r": {"pos": [50, -10, 0], "yaw": 0},
    "foot_l": {"pos": [-42, 14, 0], "yaw": 55, "pitch": 12},
-   "fingers_l": "fist", "fingers_r": "fist"}
+   "fingers_l": "fist", "fingers_r": "fist"},
+
+  {"name": "Greet", "note": "home: one hand out toward the table, head turned to him",
+   "hips": {"pos": [0, 0, 99], "yaw": 8, "pitch": 1},
+   "chest": {"yaw": 14, "pitch": 3}, "head": {"yaw": 24, "pitch": 2},
+   "hand_l": {"pos": [30, 30, 104], "pole": [-0.6, 1, -0.3], "aim": [0.8, 0.5, -0.2], "palm": [0, 0, 1]},
+   "hand_r": {"pos": [8, -22, 88], "pole": [-0.8, -1, 0]},
+   "foot_l": {"pos": [2, 11, 0], "yaw": 10},
+   "foot_r": {"pos": [-2, -11, 0], "yaw": -10},
+   "fingers_l": "open", "fingers_r": "relaxed"},
+  {"name": "Still", "note": "home: she has heard the answer; hands gripped together, eyes down",
+   "hips": {"pos": [0, 0, 99], "pitch": 2},
+   "chest": {"pitch": 8}, "head": {"pitch": 22, "yaw": -8},
+   "hand_l": {"pos": [17, 4, 100], "pole": [-0.5, 1, -0.4]},
+   "hand_r": {"pos": [18, -4, 102], "pole": [-0.5, -1, -0.4]},
+   "foot_l": {"pos": [0, 9, 0], "yaw": 6},
+   "foot_r": {"pos": [0, -9, 0], "yaw": -6},
+   "fingers_l": "fist", "fingers_r": "fist"},
+  {"name": "Lean", "note": "home: the brother, weight on one leg, a hand on the counter, asking",
+   "hips": {"pos": [0, 6, 97], "roll": 5, "pitch": 2},
+   "chest": {"roll": -4, "pitch": 6, "yaw": -10}, "head": {"yaw": -18, "pitch": 4},
+   "hand_l": {"pos": [10, 40, 98], "pole": [-0.6, 1, 0.2], "aim": [0.4, 0.9, -0.1], "palm": [0, 0, -1]},
+   "hand_r": {"pos": [12, -20, 96], "pole": [-0.8, -1, -0.2]},
+   "foot_l": {"pos": [0, 16, 0], "yaw": 14},
+   "foot_r": {"pos": [10, -8, 0], "yaw": -24, "pitch": 14},
+   "fingers_l": "open", "fingers_r": "relaxed"}
  ]
 }

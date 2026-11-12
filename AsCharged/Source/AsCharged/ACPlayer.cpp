@@ -224,6 +224,11 @@ void AACPlayer::SetAgency(EACAgency NewAgency)
 	}
 }
 
+bool AACPlayer::IsParryLive() const
+{
+	return Mode == EACPlayerMode::Parry && Now() - ParryPressStamp <= CVarACParryWindow.GetValueOnGameThread() + 0.02;
+}
+
 void AACPlayer::InputMove(const FVector2D& Value)
 {
 	if (Agency != EACAgency::None)
@@ -365,6 +370,7 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		LastParryLead = Lead;
 		LastParryStamp = FPlatformTime::Seconds();
 		bLastParryGood = true;
+		bLastParryPerfect = Lead <= 0.075f && CVarACAutoParry.GetValueOnGameThread() < 0.0f;
 		ParryKind = Attack.Kind;
 		SetMode(EACPlayerMode::Deflect);
 		if (From)
@@ -376,7 +382,7 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		}
 		if (bMeterEnabled)
 		{
-			Meter = FMath::Min(1.0f, Meter + (Attack.bHeavy ? 0.2f : 0.11f));
+			Meter = FMath::Min(1.0f, Meter + (Attack.bHeavy ? 0.2f : 0.11f) + (bLastParryPerfect ? 0.05f : 0.0f));
 		}
 		if (bSwordOut && From && (bLastOfString || Attack.Kind == EACAttackKind::Shot))
 		{
@@ -416,6 +422,7 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 	const double T = Now();
 	Health -= Attack.Damage;
 	LastHitStamp = T;
+	HitRealStamp = FPlatformTime::Seconds();
 	InvulnerableUntil = T + MercyTime;
 	SetMode(EACPlayerMode::Stagger);
 	UACSoundBank::Play(this, TEXT("hit"), 1.0f, 1.0f, 0.05f);

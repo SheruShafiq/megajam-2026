@@ -4,6 +4,7 @@
 #include "ACGameMode.h"
 #include "ACPlayer.h"
 #include "ACTuning.h"
+#include "GameFramework/GameUserSettings.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -113,6 +114,9 @@ void AACPlayerController::SetupInputComponent()
 	{
 		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnPauseKey).bExecuteWhenPaused = true;
 	}
+	InputComponent->BindKey(EKeys::One, IE_Pressed, this, &AACPlayerController::OnQualityLow).bExecuteWhenPaused = true;
+	InputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AACPlayerController::OnQualityMid).bExecuteWhenPaused = true;
+	InputComponent->BindKey(EKeys::Three, IE_Pressed, this, &AACPlayerController::OnQualityHigh).bExecuteWhenPaused = true;
 	for (const FKey& Key : { EKeys::Q, EKeys::Gamepad_Special_Left })
 	{
 		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnQuitKey).bExecuteWhenPaused = true;
@@ -188,6 +192,25 @@ void AACPlayerController::OnFire(const FInputActionValue& Value)
 		Body->InputFire();
 	}
 }
+
+void AACPlayerController::SetQuality(int32 Level)
+{
+	// Only while the game is held, so the keys mean nothing during play.
+	if (!IsPaused())
+	{
+		return;
+	}
+	if (UGameUserSettings* Settings = UGameUserSettings::GetGameUserSettings())
+	{
+		Settings->SetOverallScalabilityLevel(Level);   // 1 medium, 2 high, 3 epic
+		Settings->ApplyNonResolutionSettings();
+		Settings->SaveSettings();
+	}
+}
+
+void AACPlayerController::OnQualityLow() { SetQuality(1); }
+void AACPlayerController::OnQualityMid() { SetQuality(2); }
+void AACPlayerController::OnQualityHigh() { SetQuality(3); }
 
 void AACPlayerController::OnPauseKey()
 {

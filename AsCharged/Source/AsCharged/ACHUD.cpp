@@ -60,6 +60,13 @@ void AACHUD::DrawHUD()
 		DrawRect(FLinearColor::Black, 0, H - Bar, W, Bar);
 	}
 
+	if (Player && Player->SinceHitReal() < 0.22f)
+	{
+		// Struck: the frame bleeds for a moment.
+		const float Fade = 1.0f - Player->SinceHitReal() / 0.22f;
+		DrawRect(FLinearColor(0.55f, 0.03f, 0.02f, 0.38f * Fade), 0, 0, W, H);
+	}
+
 	if (Player && !bFilm && Player->GetAgency() == EACAgency::Fight)
 	{
 		// Health: five marks, bottom left.
@@ -112,6 +119,11 @@ void AACHUD::DrawHUD()
 			}
 			const FLinearColor Color = Player->bLastParryGood ? FLinearColor(1, 0.95f, 0.8f, 1) : FLinearColor(0.9f, 0.25f, 0.2f, 1);
 			TextAt(Readout, W * 0.5f, H * 0.80f, 1.4f * S, Color);
+		}
+
+		if (Player->bLastParryGood && Player->bLastParryPerfect && SinceParry < 0.7f)
+		{
+			TextAt(TEXT("EXACT"), W * 0.5f, H * 0.755f, 2.0f * S, FLinearColor(1.0f, 0.82f, 0.42f, 1.0f - SinceParry / 0.7f));
 		}
 
 		if (RealNow - Player->RefuseStamp < 1.2)
@@ -173,6 +185,10 @@ void AACHUD::DrawHUD()
 			const float Pulse = 0.55f + 0.45f * FMath::Abs(FMath::Sin(static_cast<float>(RealNow) * 3.0f));
 			TextAt(FString::Printf(TEXT("[ %s ]"), *Director->Prompt), W * 0.5f, H * 0.92f, 2.2f * S, FLinearColor(Paper.R, Paper.G, Paper.B, Pulse));
 		}
+		if (!Director->Credit.IsEmpty())
+		{
+			TextAt(Director->Credit, W * 0.5f, H * 0.60f, 1.7f * S, FLinearColor(Paper.R, Paper.G, Paper.B, 0.8f));
+		}
 		if (!Director->Hint.IsEmpty())
 		{
 			TextAt(Director->Hint, W * 0.5f, H * 0.955f, 1.5f * S, FLinearColor(Paper.R, Paper.G, Paper.B, 0.75f));
@@ -199,6 +215,7 @@ void AACHUD::DrawHUD()
 			DrawRect(FLinearColor(0, 0, 0, 0.72f), 0, 0, W, H);
 			TextAt(TEXT("HELD"), W * 0.5f, H * 0.40f, 5.0f * S, Paper);
 			TextAt(TEXT("ESC  go on        Q  leave"), W * 0.5f, H * 0.52f, 2.0f * S, Paper);
+			TextAt(TEXT("1  2  3   picture quality: lighter to fuller"), W * 0.5f, H * 0.58f, 1.5f * S, FLinearColor(Paper.R, Paper.G, Paper.B, 0.7f));
 		}
 	}
 

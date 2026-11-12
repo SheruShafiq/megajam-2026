@@ -25,3 +25,5 @@ extern TAutoConsoleVariable<int32> CVarACShowTiming;
 extern TAutoConsoleVariable<int32> CVarACStageWho;
 extern TAutoConsoleVariable<float> CVarACMouseSens;
 extern TAutoConsoleVariable<int32> CVarACVoice;
+extern TAutoConsoleVariable<int32> CVarACAutoPlay;
+extern TAutoConsoleVariable<float> CVarACLateGrace;

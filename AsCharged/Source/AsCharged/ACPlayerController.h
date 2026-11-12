@@ -43,6 +43,10 @@ private:
 	bool FilmTakesButton() const;
 	void OnPauseKey();
 	void OnQuitKey();
+	void OnQualityLow();
+	void OnQualityMid();
+	void OnQualityHigh();
+	void SetQuality(int32 Level);
 
 	UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
 	UPROPERTY() TObjectPtr<UInputAction> MoveAction;

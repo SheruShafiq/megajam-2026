@@ -1,14 +1,16 @@
 {
-  "pause": true,
+  "pause": false,
   "capture": "engine",
-  "settle_frames": 90,
+  "settle_frames": 150,
   "hold_frames": 10,
-  "start_delay_s": 3.0,
+  "start_delay_s": 4.0,
   "exit": true,
   "views": [
-    { "name": "court_wide", "loc": [-640, -8840, 165], "rot": [3.8, -7.1, 0], "fov": 38 },
-    { "name": "court_gallery", "loc": [200, -9000, 420], "rot": [-22, 180, 0], "fov": 60 },
-    { "name": "bedroom_inside", "loc": [8700, 250, 160], "rot": [-7, -33.7, 0], "fov": 70 },
-    { "name": "roof", "loc": [8700, 9500, 220], "rot": [-12, -45, 0], "fov": 60 }
+    { "name": "court_wide", "loc": [-700, -8930, 118], "rot": [7.7, -3.0, 0], "fov": 40 },
+    { "name": "kitchen", "loc": [-9330, -200, 190], "rot": [-10, 25, 0], "fov": 70 },
+    { "name": "bedroom", "loc": [9040, 1260, 138], "rot": [-0.5, -90, 0], "fov": 34 },
+    { "name": "roof", "loc": [9490, 10300, 136], "rot": [-0.6, -90, 0], "fov": 34 },
+    { "name": "house_front", "loc": [-9820, 9110, 118], "rot": [0.5, -8.2, 0], "fov": 36 },
+    { "name": "dream", "loc": [-2790, 18060, 250], "rot": [-4.7, -2.2, 0], "fov": 62 }
   ]
 }

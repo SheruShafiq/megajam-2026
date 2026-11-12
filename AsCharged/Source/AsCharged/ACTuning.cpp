@@ -16,7 +16,7 @@ TAutoConsoleVariable<float> CVarACCutSlow(TEXT("ac.CutSlow"), 0.35f,
 	TEXT("Game speed during the held beat after the last blow."));
 TAutoConsoleVariable<int32> CVarACCut(TEXT("ac.Cut"), 1,
 	TEXT("1: a parry cuts to the side view for the exchange. 0: stay over the shoulder."));
-TAutoConsoleVariable<float> CVarACTellLead(TEXT("ac.TellLead"), 0.22f,
+TAutoConsoleVariable<float> CVarACTellLead(TEXT("ac.TellLead"), 0.26f,
 	TEXT("Seconds before a blow lands that the weapon flashes."));
 TAutoConsoleVariable<int32> CVarACGod(TEXT("ac.God"), 0,
 	TEXT("1: the player takes no damage (testing)."));
@@ -40,3 +40,7 @@ TAutoConsoleVariable<float> CVarACMouseSens(TEXT("ac.MouseSens"), 1.0f,
 	TEXT("Mouse look speed, as a multiple of the default."));
 TAutoConsoleVariable<int32> CVarACVoice(TEXT("ac.Voice"), 1,
 	TEXT("1: the court speaks its lines aloud. 0: text only."));
+TAutoConsoleVariable<int32> CVarACAutoPlay(TEXT("ac.AutoPlay"), 0,
+	TEXT("Testing: the film plays itself (presses its own button, parries, walks). Also -ACAutoPlay on the command line."));
+TAutoConsoleVariable<float> CVarACLateGrace(TEXT("ac.LateGrace"), 0.07f,
+	TEXT("Seconds a blow waits for a press that comes just after it should have landed."));

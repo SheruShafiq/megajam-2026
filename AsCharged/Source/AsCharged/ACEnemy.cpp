@@ -351,8 +351,14 @@ void AACEnemy::Tick(float DeltaSeconds)
 			Pose = bTellShown ? Look.Tell : Look.Windup;
 			if (Since >= Attack->Windup)
 			{
-				Strike();
-				Pose = bLastParried ? Look.Clash : Look.Through;
+				// The blow lands now if he has met it or the test hand is on; otherwise it waits a few
+				// frames for a press that is only just late. A press in that wait meets the blow.
+				const bool bMet = Player->IsParryLive() || CVarACAutoParry.GetValueOnGameThread() >= 0.0f;
+				if (bMet || Since >= Attack->Windup + CVarACLateGrace.GetValueOnGameThread())
+				{
+					Strike();
+					Pose = bLastParried ? Look.Clash : Look.Through;
+				}
 			}
 		}
 		else
@@ -498,10 +504,10 @@ void AACEnemy::Strike()
 	{
 		if (Combat && !bShot)
 		{
-			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy || bLast);
+			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy || bLast || Player->bLastParryPerfect);
 		}
 		++ParriedCount;
-		Posture += Attack.bHeavy ? 2.0f : 1.0f;
+		Posture += (Attack.bHeavy ? 2.0f : 1.0f) + (Player->bLastParryPerfect ? 0.5f : 0.0f);   // a blow met exactly costs her more
 		if (MaxPosture > 0.0f && Posture >= MaxPosture)
 		{
 			BrokenClash = ACLookFor(Attack.Kind).Clash;

@@ -64,6 +64,10 @@ public:
 	EACAgency GetAgency() const { return Agency; }
 
 	bool IsAiming() const { return bAiming; }
+	/** The parry button was pressed and is still live right now. */
+	bool IsParryLive() const;
+	/** Real seconds since he was last struck (for the HUD's flash). */
+	float SinceHitReal() const { return static_cast<float>(FPlatformTime::Seconds() - HitRealStamp); }
 	bool IsDead() const { return Mode == EACPlayerMode::Dead; }
 	int32 GetHealth() const { return Health; }
 	int32 GetMaxHealth() const { return MaxHealth; }
@@ -78,6 +82,8 @@ public:
 	float LastParryLead = -1.0f;
 	double LastParryStamp = 0.0;
 	bool bLastParryGood = false;
+	/** Pressed as the blow landed (within a few frames): worth more. */
+	bool bLastParryPerfect = false;
 	/** "He will not." */
 	double RefuseStamp = -100.0;
 	double ShotStamp = -100.0;
@@ -116,6 +122,7 @@ private:
 	bool bAiming = false;
 	bool bSwordOut = false;
 	double RiposteStamp = -100.0;
+	double HitRealStamp = -100.0;
 	bool bSprinting = false;
 	FVector2D MoveInput = FVector2D::ZeroVector;
 	EACAttackKind ParryKind = EACAttackKind::Cut;   // which guard the parry shows: the one that answers the incoming blow
