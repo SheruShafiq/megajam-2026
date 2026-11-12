@@ -191,6 +191,14 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
 - **Rodin.** Rig template name is `human_UE`. 0.5 credit per generate, 0.5 per rig. The balance updates a minute late.
 - **fal.** Sounds under about 1 s can come back silent; `gen_sounds.py` flags them. Lyria returns about 3 minutes per $0.10.
 - **Cast.** Four bodies, one skeleton family: accused, wife, brother, faceless (judge, gallery, last charge).
+- **Collision set by script does not stick.** A static mesh actor takes its collision back from the mesh asset
+  when the level loads. Set collision responses in code at play start (see `LiftWallsBetween`), not in `make_sets.py`.
+- **Lettering.** All HUD text goes through `AACHUD::Type` (engine font; faces Light, Regular, Italic, Bold; tracking
+  in thousandths). The plain canvas text item ignores letter spacing, so `Type` shapes the line first.
+- **Test the failure path.** Self-play parries everything. Also run a beat with no input (`strip.py --console "ac.Beat 11"`
+  without `ac.AutoPlay 1`): that is how the camera-in-the-head fault and the stuck test switch were found.
+- **The wide frame** never moves in for an obstacle: tall furniture covering a fighter is hidden for the shot, and a
+  lifted wall takes what hangs on it. New tall set pieces need no tagging; walls still need `cutaway=True`.
 - **Rules still to watch at submission:** the end card's credit line and the team name are the human's to set;
   `ac.ShowTiming` should default to 0 in the build that ships; fonts are the engine default until the human
   approves a download.
