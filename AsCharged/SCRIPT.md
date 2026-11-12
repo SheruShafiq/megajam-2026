@@ -2,7 +2,7 @@
 
 Written after the human's note on the first draft: "our dialogue and texts are awful ... on the nose ... None of
 the court dialogue is court like ... the dialogue between characters is so dry". Nothing here is voiced yet.
-**Status: waiting for the human's read.** Names are proposals (Mara, Jonah, Halloran, Vale, Alder Row).
+**Status: waiting for the human's read.** Names are the human's (Nov 12, night): Clyde, his wife Vee, his brother Axon, and "the handler". No surnames, no street name.
 
 What changed in kind, not only in wording:
 - **The court speaks like a court**: an indictment read count by count, "the said", "let the record show",
@@ -24,11 +24,11 @@ What changed in kind, not only in wording:
 ## 1. The street (his thoughts, one at a time as he walks; about forty seconds)
 1. Eleven hours at that desk. Nine of them spent pretending the folder wasn't on it.
 2. I read it twice, as if I'd misread it. I hadn't.
-3. I said no. I heard myself say it. Halloran capped his pen and told me to sleep on it.
+3. I said no. I heard myself say it. The handler capped his pen and told me to sleep on it.
 4. As if a night could make that folder any lighter.
-5. Mara will have kept a plate warm. She'll say she forgot to turn the oven off.
+5. Vee will have kept a plate warm. She'll say she forgot to turn the oven off.
 6. By this hour her hair smells of the stove. I wait all day for that and I've never told her.
-7. Jonah will have eaten half of mine and blamed the cat. We don't have a cat.
+7. Axon will have eaten half of mine and blamed the cat. We don't have a cat.
 8. (at the gate) Twenty steps. Then her arms, my hand in her hair, and the door shut on all of them.
 9. (hand on the door) Tomorrow I tell her everything. Tonight I only want to be home.
 
@@ -39,15 +39,15 @@ THE COURT: All rise.
 THE COURT: The defendant will remain standing while the indictment is read.
 
 Card: COUNT ONE · MURDER
-THE COURT: Count one. That on the night in question you murdered your wife, Mara Vale.
+THE COURT: Count one. That on the night in question you murdered your wife, Vee.
 (the recording: Exhibit 1, eleven seconds)
 
 Card: COUNT TWO · MURDER
-THE COURT: Count two. That on the same night you murdered your brother, Jonah Vale.
+THE COURT: Count two. That on the same night you murdered your brother, Axon.
 (Exhibit 2)
 
 Card: COUNT THREE · ARSON
-THE COURT: Count three. That you set fire to the house at Alder Row, the said Mara Vale and Jonah Vale lying within.
+THE COURT: Count three. That you set fire to the house you shared with them, the said Vee and Axon lying within.
 (Exhibit 3)
 
 Card: COUNT FOUR · MURDER
@@ -62,38 +62,38 @@ Card: **THE DIRECTOR'S CUT**
 
 ## 4. The night
 ### The kitchen
-MARA: There you are. I'd nearly given your plate to Jonah.
-JONAH: She did. I gave it back. Mostly.
-JONAH: Halloran rang the house. Twice. What did you say to him?
-THE ACCUSED: I said no.
-JONAH: Nobody says no to that office.
-THE ACCUSED: Then I'm the first. I'm done, Jonah.
-MARA: ...Go up and wash. I'll bring your plate.
+VEE: There you are. I'd nearly given your plate to Axon.
+AXON: She did. I gave it back. Mostly.
+AXON: The handler rang the house. Twice. What did you say to him?
+CLYDE: I said no.
+AXON: Nobody says no to that office.
+CLYDE: Then I'm the first. I'm done, Axon.
+VEE: ...Go up and wash. I'll bring your plate.
 
 ### The bedroom (she comes up with a knife; he will not fire)
-MARA: They rang before you were home.
-MARA: Use it. Please. Use it.
-MARA: Don't make me do this slowly.
+VEE: They rang before you were home.
+VEE: Use it. Please. Use it.
+VEE: Don't make me do this slowly.
 
-(Jonah, at the door, with a pistol)
-JONAH: Mara, get clear of him!
-JONAH: You taught me this. Breathe out, you said.
-JONAH: Nobody walks. You know nobody walks.
-MARA: You were a posting. Eleven years of a posting.
+(Axon, at the door, with a pistol)
+AXON: Vee, get clear of him!
+AXON: You taught me this. Breathe out, you said.
+AXON: Nobody walks. You know nobody walks.
+VEE: You were a posting. Eleven years of a posting.
 
 Card: He raises it.
-MARA: There you are.
-MARA: They'll send others. Better than us.
+VEE: There you are.
+VEE: They'll send others. Better than us.
 
 (she is down)
-MARA: They'll send others. Don't be here when they come.
-MARA: It wasn't all the posting. Some of it was only me.
+VEE: They'll send others. Don't be here when they come.
+VEE: It wasn't all the posting. Some of it was only me.
 
 ### The roof
-JONAH: Stay there. I mean it. Stay there.
+AXON: Stay there. I mean it. Stay there.
 (he is down)
-JONAH: I'd have done it. You know I would.
-JONAH: So don't leave me for them to send again.
+AXON: I'd have done it. You know I would.
+AXON: So don't leave me for them to send again.
 
 ### The fire (the record, in white type)
 He laid them side by side. He left the door open.
@@ -112,11 +112,11 @@ The gavel. **AS CHARGED**
 - Street: WASD walk · MOUSE look · SHIFT hurry
 - Kitchen: Upstairs is the far door.
 - First fight: Raise the knife as her blow lands.
-- Jonah at the door: The knife stops a bullet too, raised as he fires. He won't fire through her.
+- Axon at the door: The knife stops a bullet too, raised as he fires. He won't fire through her.
 - After "He raises it.": She knocks a plain shot away. Knock her blade away first: the next shot is steady.
 - Roof: Knock his bullet away as he fires, or put something between you.
 
 ## Voices
-The court keeps the voice the human praised. The accused's thoughts and Mara's and Jonah's lines are voice-over
+The court keeps the voice the human praised. The accused's thoughts and Vee's and Axon's lines are voice-over
 with still faces (no lip sync on generated figures); each needs a voice chosen and one test line approved before
 the rest are made.

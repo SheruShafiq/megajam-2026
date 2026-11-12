@@ -81,6 +81,11 @@ public:
 	bool bBars = false;     // film bars
 	double FlashStamp = -100.0;   // real seconds of the last gavel
 	int32 CountShown = -1;        // the last charge's running count; -1: not shown
+	// The launch: while this map prepares itself the title's rule fills and no key is taken.
+	float Warm01 = -1.0f;         // -1: not preparing
+	bool bWarmSlow = false;       // it has taken long enough to say what is being waited for
+	bool bMenu = false;           // the title is a menu now: begin, settings, leave
+	float TitleRule01 = 0.0f;     // 1: the rule is still the full line; it draws in to the short rule
 
 private:
 	void EnterBeat(bool bKeepStage);
@@ -111,6 +116,17 @@ private:
 	void Score();
 	void Hush();
 	void SetFire(bool bLit);
+	/** One frame of the launch's preparation: every set shown once behind the black, until no shader is still being
+	 *  made. True when it is over. */
+	bool WarmUpTick();
+	bool bWarming = false;
+	int32 AfterWarm = -1;         // the beat to go to when it is over
+	int32 WarmView = -1;
+	int32 WarmFrames = 0;
+	int32 WarmQuiet = 0;
+	uint32 WarmPeak = 0;
+	uint32 WarmMadeBefore = 0;
+	double WarmBegan = 0.0;
 
 	EACBeat Beat = EACBeat::Count;
 	int32 StepIndex = 0;

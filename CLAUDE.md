@@ -305,6 +305,22 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
 - **Generated props** come in as manifests from the second session (`Handoff/props/manifest_generated*.json`), are
   imported with `import_assets.py --only furniture` and placed in `make_sets.py` with `prop(...)`, each with a box
   fallback. Do not import while a package cooks. Zip was 535 MB on Nov 12 evening; the limit is 1 GB.
+- **How the game starts** (ACLaunch.cpp, since Nov 12 night; the human's plan from here is to work through the game
+  in order, start first, one thing finished at a time). The first map is `L_Boot` (`make_boot.py`; game mode
+  `AACBootMode` by map name in DefaultEngine.ini): nearly empty, world rendering off, it shows the cards while
+  `L_Main` loads behind them, then the title, then travels. On `L_Main` the director prepares under the title
+  (`WarmUpTick`: every set shown once behind the black, effects fired, until
+  `FShaderPipelineCache::NumPrecompilesRemaining()` stays 0); the title's red rule is the progress bar; no key is
+  taken until it is done. `ac.WarmUp 1` runs it in the editor. Every launch writes its timings to
+  `Saved/PlayNotes/launch_last.txt` (seconds since process start, slowest frame per stage, pipelines made late).
+  `AsCharged/Scripts/launch_watch.ps1` photographs the screen through a real launch. A true first-launch test needs
+  the driver's shader cache cleared (`-clearPSODriverCache` wipes NVIDIA's cache for every game on the machine):
+  ask the human first. The module is built without unity files (`bUseUnity = false`).
+- **Splash cards carry no third-party marks.** Rule 15(d), read again on Nov 12 (rules last changed Nov 12, a
+  giveaway section only): "Submissions may not feature any trademarks (including logos), except ... the Unreal
+  Engine logo". The engine's logo additionally needs Epic's Trademark License Agreement accepted in the Dev
+  Portal by the human and examples of use submitted (brand.epicgames.com). Tool makers are named in the entry
+  form and the dev log, never on screen.
 - **No brand names on screen** (Official Rules 15d: no trademarks in a submission, logos or words). The settings say
   "AI upscaling" and "variable refresh", never the vendors' names; the same goes for the submission video's text.
   The names belong in the entry form (Tools used) and the dev log.

@@ -44,6 +44,8 @@ private:
 	void OnParry(const FInputActionValue& Value);
 	void BuildMappings();
 	bool FilmTakesButton() const;
+	/** The title is up as a menu and nothing is in front of it. */
+	bool OnTitleMenu() const;
 	void OnPauseKey();
 	void OnQuitKey();
 	void OnQualityLow();

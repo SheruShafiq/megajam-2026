@@ -18,6 +18,7 @@ public:
 	AACGameMode();
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void StartPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	void PlayerDied();
 	void SetCheckpoint(const FTransform& Start) { Checkpoint = Start; bHasCheckpoint = true; }

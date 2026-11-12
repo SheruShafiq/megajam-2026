@@ -6,6 +6,9 @@ public class AsCharged : ModuleRules
 	public AsCharged(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		// Each file is compiled on its own. Merged ("unity") builds group files by count, so adding one file moved
+		// the groups and names private to two files met in one (Nov 12: Lens, Section, SetCVar).
+		bUseUnity = false;
 
 		PublicDependencyModuleNames.AddRange(new string[] {
 			"Core",

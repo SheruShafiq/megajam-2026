@@ -349,3 +349,50 @@ ImageMagick for the contact sheets. No paid calls; no budget spent.
 `Rotator(a, b, c)` takes roll, pitch, yaw in that order, so the stage turned the actor 90 degrees in pitch.
 A scratch file named `inspect.py` next to the scripts shadowed Python's own module and broke the shot
 script; deleted. The game's editor was never opened or touched.
+
+### The wife v2: the human's own model rigged on the game skeleton (2026-11-12, 20:45-22:30 local)
+Delivered: `bodies/wife_v2_ue.glb` (not installed), proof sheet `sheets/wife_v2_rig.png`, the rig report
+`bodies/wife_v2_ue_rig_report.json` and the joint landmarks `bodies/wife_v2_landmarks.json`.
+- **Which model.** The human gave two Tripo models; model 2 (`Handoff/characters_in/wife_v2/wife_tripo_v2.glb`, 11,289
+  triangles, one 4K colour texture) was chosen: no painted rim lines (the outline goes in the material), flat feet
+  (model 1's are pointed, they would tiptoe in every clip), five clean separate fingers, a cleaner mask face with crisp
+  white eyes. Smooth-subdivided once to 67,734 triangles (`scripts/body_base.py`, 1.70 m), after welding the 5,116
+  vertices glTF splits along texture seams (unwelded, the subdivision creased every seam and bone heat failed).
+- **Skeleton.** The wife's 68 bones (human_UE names and hierarchy), re-placed on her: body joints measured by a Meshy
+  auto-rig of the same mesh (5 credits, 961 left; its bones used only as points), hand joints read from exact cross
+  sections of her hands (`scripts/rig_slices.py`), the right hand mirrored from the left. `scripts/rig_fit.py` turns
+  each reference bone onto the new body so its own axes mean the same: the hand and fingers by the whole hand frame
+  (direction and the line across the knuckles; by direction alone the fingers' curl axis sat 45 degrees off), the arms
+  by direction only (the elbow's sideways hinge; a palm-led twist put the upper arm 68 degrees off), the foot by up.
+  Measured against the old wife's joints (`scripts/glb_joint_compare.py`): spine 2-4 deg, lowerarm 5, hand 56 (her
+  palms face her thighs at rest, the old wife's do not), upperarm 43 (her arms hang at 20 deg, not 35).
+- **Hair.** 3 chains of 4 bones under `head`: `hair_back_1..4`, `hair_l_1..4`, `hair_r_1..4`, placed along the hair
+  itself (her head and hair are one separate mesh part reaching down to 1.04 m). Hair vertices outside the skull go
+  to the two nearest chain bones, the share growing over 4 cm from the skull; the face stays on the head; locks more
+  than 6-12 cm from every chain fade back to the body's own weights (they ride the chest). 9,332 hair vertices.
+- **Weights.** Blender bone heat on every deforming bone, no vertex left empty; at most 4 influences.
+- **Proofs** (sheet): both fists closed (every finger joint 75 deg about its own X: X is the curl axis on her as on
+  the old wife), the hair chains bent 20 deg back, and in the engine the old wife's `Pistol_R` curl on her with the
+  fitted pistol at her own fist (`Handoff/held/scripts/grip_proof.py`): her grip location (-0.46, -4.55, 8.11) cm, the
+  r_fist rotation.
+- **Two things for the lead.** (1) Our `A_Grip_*` curl clips carry each finger's position too: on her they would give
+  her the old wife's finger lengths. For her (and any new body) write them rotation-only (grip_proof.py does: her own
+  reference translations) or layer only the rotations. (2) Her arms and wrists rest differently from the old wife's,
+  so clips should reach her through the IK retargeter (`scripts/retarget.py`, as every body so far), not by sharing the
+  old Skeleton asset.
+- She has no clothes yet: the human has asked for clothes made from her own body (fitted shells, then an AI texture);
+  that is the next job. Nothing about her ships until she is dressed.
+
+### The protagonist v1: the human's male model rigged on the game skeleton (2026-11-12, 22:40-23:20 local)
+Delivered: `bodies/protagonist_v1_ue.glb` (not installed), proof sheet `sheets/protagonist_v1_rig.png`, rig report
+and landmarks beside it. Same path as the wife v2: `scripts/body_base.py` (5,497 seam vertices welded, subdivided once:
+10,038 -> 60,228 triangles, 1.80 m), body joints from a Meshy auto-rig of the subdivided mesh (task
+01a1d169-43c2-74fc-8474-afb1eb1a5806, 5 credits, 956 left), hand joints from cross-sections of his left hand
+(`protagonist_v1_landmarks.py`: palms forward, the thumb out to the side), `scripts/rig_fit.py --hair-chains 0` with
+the accused's skeleton as the reference (68 bones). Bone heat weighted all but 774 vertices (2 %, the small loose pieces
+of the face: eyes, beard bits), which went to their nearest bone.
+Proofs: both fists close; in the engine the accused's `Pistol_R` curl, rotation only, closes his hand round the fitted
+pistol (his fist centre measured 16.2 cm out from the hand bone: big hands; grip (-0.17, -4.02, 11.11) cm with the
+accused's r_fist rotation). Against the accused's joints: spine within 2 deg, lowerarm 18, but the head 128 deg and the
+hand 102 deg (the reference head bone points another way, and his palms face forward): play clips on him through the
+IK retargeter, not straight off the accused's skeleton. His texture still has painted white outline lines.

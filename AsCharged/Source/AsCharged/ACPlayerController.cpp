@@ -311,7 +311,7 @@ void AACPlayerController::BindMenuKeys()
 		{
 			FACMenu::Get().Key(EACMenuKey::Down);
 		}
-		else if (IsPaused())
+		else if (IsPaused() || OnTitleMenu())
 		{
 			FACMenu::Get().Open(GetWorld());
 		}
@@ -322,6 +322,18 @@ void AACPlayerController::BindMenuKeys()
 		if (FACMenu::Get().IsOpen() && GetMousePosition(X, Y))
 		{
 			FACMenu::Get().Mouse(FVector2D(X, Y), true);
+		}
+		else if (OnTitleMenu() && GetMousePosition(X, Y))
+		{
+			// The title's three lines, clicked.
+			const AACHUD* Screen = Cast<AACHUD>(GetHUD());
+			switch (Screen ? Screen->HeldLineAt(FVector2D(X, Y), 0.645f) : -1)
+			{
+			case 0: FilmTakesButton(); break;
+			case 1: FACMenu::Get().Open(GetWorld()); break;
+			case 2: UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false); break;
+			default: break;
+			}
 		}
 		else if (IsPaused() && GetMousePosition(X, Y))
 		{
@@ -410,10 +422,17 @@ void AACPlayerController::OnQuitKey()
 		FACMenu::Get().Key(EACMenuKey::PagePrev);   // Q and E turn the pages
 		return;
 	}
-	if (IsPaused())
+	if (IsPaused() || OnTitleMenu())
 	{
 		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
 	}
+}
+
+bool AACPlayerController::OnTitleMenu() const
+{
+	const AACGameMode* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode<AACGameMode>() : nullptr;
+	const AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr;
+	return Director && Director->bMenu && !IsPaused() && !FACMenu::Get().IsOpen();
 }
 
 bool AACPlayerController::FilmTakesButton() const

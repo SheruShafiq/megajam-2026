@@ -4,6 +4,8 @@
 #include "ACDirector.h"
 #include "ACEnemy.h"
 #include "ACHUD.h"
+#include "ACLaunch.h"
+#include "PipelineStateCache.h"
 #include "ACPlayer.h"
 #include "ACPlayerController.h"
 #include "ACSoundBank.h"
@@ -58,9 +60,22 @@ static void FitPictureToMachine()
 	}
 }
 
+void AACGameMode::EndPlay(const EEndPlayReason::Type Reason)
+{
+	// What the launch's preparation missed shows here: pipelines the renderer had to make while the film ran.
+	const FPSORuntimeCreationStats Stats = PipelineStateCache::GetPSORuntimeCreationStats();
+	FACLaunch& Launch = FACLaunch::Get();
+	Launch.Note(TEXT("pipelines made on demand by the end"), Stats.TotalPSOCreations);
+	Launch.Note(TEXT("pipeline stalls by the end"), Stats.GraphicsPSOHitches + Stats.ComputePSOHitches);
+	Launch.Save();
+	Super::EndPlay(Reason);
+}
+
 void AACGameMode::StartPlay()
 {
+	FACLaunch::Get().Mark(TEXT("film map begins"));
 	FitPictureToMachine();
+	FACLaunch::Get().Mark(TEXT("picture fitted to the machine"));
 	if (!GIsEditor)
 	{
 		ACUpscale::Start();   // DLSS where the machine has it, the engine's upscaler elsewhere

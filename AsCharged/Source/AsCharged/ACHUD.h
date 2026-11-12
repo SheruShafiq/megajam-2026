@@ -34,8 +34,13 @@ private:
 	/** A row of keys: words in capitals are a key and are drawn as a cap (LMB and RMB as a small mouse with that
 	 *  button filled); the words after a key say what it does. Centred on CentreX. */
 	void Keys(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color);
+	/** The title. Progress under 0: the red rule (Wide 0: short .. 1: the full line). From 0 to 1: the rule is a
+	 *  line that fills, the launch's progress. bSlow adds a sentence saying what is being waited for. */
+	void DrawTitle(float W, float H, float S, float Alpha, float Progress, bool bSlow, float Wide = 0.0f);
+	/** The boot map: the cards, then the title. */
+	void DrawBoot(const class AACBootMode& Boot, float W, float H, float S);
 
 public:
 	/** The held screen's three lines can be clicked: which one is under this point (0 go on, 1 settings, 2 leave), or -1. */
-	int32 HeldLineAt(const FVector2D& Position) const;
+	int32 HeldLineAt(const FVector2D& Position, float Top = 0.525f) const;
 };

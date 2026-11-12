@@ -1,4 +1,9 @@
 #include "ACDirector.h"
+
+#include "ACLaunch.h"
+#include "AudioDevice.h"
+#include "PipelineStateCache.h"
+#include "ShaderPipelineCache.h"
 #include "ACUpscale.h"
 
 #include "ACCombatSubsystem.h"
@@ -74,14 +79,155 @@ void AACDirector::BeginPlay()
 	int32 Wish = CVarACBeat.GetValueOnGameThread();
 	FParse::Value(FCommandLine::Get(), TEXT("ACBeat="), Wish);
 	LastBeatWish = Wish;
-	if (Wish >= 0 && Wish < static_cast<int32>(EACBeat::Count))
+	const bool bFilmMap = Find(TEXT("Shot_CourtWide")) != nullptr;
+	const EACBeat First = Wish >= 0 && Wish < static_cast<int32>(EACBeat::Count) ? static_cast<EACBeat>(Wish) : (bFilmMap ? EACBeat::Title : EACBeat::Rehearsal);
+	// A launch that came through the boot map prepares this map under the title before anything is asked of the
+	// player. In the editor the film starts at once (ac.WarmUp 1 runs the preparation there, for looking at it).
+	static const TAutoConsoleVariable<int32> CVarWarmUp(TEXT("ac.WarmUp"), 0, TEXT("Testing: 1 runs the launch's preparation at play start in the editor too."));
+	FACLaunch& Launch = FACLaunch::Get();
+	if (bFilmMap && (Launch.bBooted || CVarWarmUp.GetValueOnGameThread() != 0))
 	{
-		GoTo(static_cast<EACBeat>(Wish));
+		Launch.bBooted = false;   // once a process
+		bWarming = true;
+		AfterWarm = static_cast<int32>(First);
+		Warm01 = 0.0f;
+		TitleRule01 = 1.0f;
+		GoTo(EACBeat::Title);
 	}
 	else
 	{
-		GoTo(Find(TEXT("Shot_CourtWide")) ? EACBeat::Title : EACBeat::Rehearsal);
+		GoTo(First);
 	}
+}
+
+bool AACDirector::WarmUpTick()
+{
+	// Each view is a place the film goes. Shot empty: the player's own camera, standing on the mark.
+	struct FView { const TCHAR* Shot; const TCHAR* Mark; };
+	static const FView Tour[] =
+	{
+		{ TEXT("Shot_CourtWide"), TEXT("Mark_Dock") }, { TEXT("Shot_CourtBench"), TEXT("Mark_Judge") }, { TEXT("Shot_CourtDock"), TEXT("Mark_Dock") },
+		{ TEXT(""), TEXT("Mark_HomeEnter") }, { TEXT(""), TEXT("Mark_BedroomEnter") }, { TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife") },
+		{ TEXT("Shot_BedroomDoor"), TEXT("Mark_BedroomDoor") }, { TEXT(""), TEXT("Mark_Roof_Accused") }, { TEXT("Shot_RoofWide"), TEXT("Mark_Roof_Brother") },
+		{ TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother") }, { TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused") },
+		{ TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart") }, { TEXT("Shot_DreamJudge"), TEXT("Mark_DreamEnd") }, { TEXT(""), TEXT("Mark_DreamStart") },
+	};
+	const int32 Views = UE_ARRAY_COUNT(Tour);
+	const int32 FramesAView = 10;
+	const double Now = FPlatformTime::Seconds();
+	FACLaunch& Launch = FACLaunch::Get();
+	AACPlayer* Player = Accused();
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+	if (WarmView < 0)
+	{
+		// Begin: quiet, everyone awake with their things in their hands, the engine told that nobody is playing yet.
+		Launch.Mark(TEXT("film map: preparing begins"));
+		WarmBegan = Now;
+		WarmView = 0;
+		WarmFrames = 0;
+		WarmMadeBefore = PipelineStateCache::GetPSORuntimeCreationStats().TotalPSOCreations;
+		PipelineStateCache::PrecachePSOsBoostToHighestPriority(true);
+		if (FAudioDeviceHandle Device = GetWorld()->GetAudioDevice())
+		{
+			Device->SetTransientPrimaryVolume(0.0f);
+		}
+		if (Player)
+		{
+			Player->UseTool(EACTool::Knife);
+		}
+		if (Wife)
+		{
+			Wife->SetDormant(false);
+			Wife->Hold(EACHeld::None, EACHeld::KnifeForward);
+		}
+		if (Brother)
+		{
+			Brother->SetDormant(false);
+			Brother->Hold(EACHeld::Pistol, EACHeld::None);
+		}
+	}
+	Launch.Frame(TEXT("preparing"), FApp::GetDeltaTime());
+	const uint32 Remaining = FShaderPipelineCache::NumPrecompilesRemaining();   // counts the background precaching too
+	WarmPeak = FMath::Max(WarmPeak, Remaining);
+
+	if (WarmView < Views)
+	{
+		const FView& View = Tour[WarmView];
+		if (WarmFrames == 0)
+		{
+			const bool bShot = FCString::Strlen(View.Shot) > 0;
+			const AActor* Mark = Find(View.Mark);
+			if (bShot)
+			{
+				Cut(View.Shot, View.Mark);
+			}
+			else if (Mark && Player)
+			{
+				Place(Player, View.Mark);
+				CutToPlayer();
+			}
+			if (Mark)
+			{
+				// The two of them stand where this view looks, so that their bodies and what they hold are drawn here.
+				const FVector Side = Mark->GetActorRightVector() * 110.0f;
+				const FVector Ahead = Mark->GetActorForwardVector() * (bShot ? 0.0f : 260.0f);
+				if (Wife)
+				{
+					Wife->SetActorLocation(Mark->GetActorLocation() + Ahead + Side + FVector(0, 0, 92), false, nullptr, ETeleportType::TeleportPhysics);
+				}
+				if (Brother)
+				{
+					Brother->SetActorLocation(Mark->GetActorLocation() + Ahead - Side + FVector(0, 0, 92), false, nullptr, ETeleportType::TeleportPhysics);
+				}
+				if (Combat && WarmView % 4 == 3)
+				{
+					// Sparks and a shot, a few times over the tour: their shaders are part of the film too.
+					const FVector At = Mark->GetActorLocation() + Ahead + FVector(0, 0, 130);
+					Combat->Sparks(At, At + FVector(0, 0, 60), 10, 260.0f);
+					Combat->Tracer(At - Side * 2.0f, At + Side * 2.0f);
+				}
+			}
+			SetFire(FCString::Strcmp(View.Shot, TEXT("Shot_Frag3")) == 0);
+		}
+		if (++WarmFrames >= FramesAView)
+		{
+			WarmFrames = 0;
+			++WarmView;
+		}
+	}
+	else
+	{
+		WarmQuiet = Remaining == 0 ? WarmQuiet + 1 : 0;
+	}
+
+	const float Toured = FMath::Clamp((WarmView + WarmFrames / static_cast<float>(FramesAView)) / Views, 0.0f, 1.0f);
+	const float Made = WarmPeak > 0 ? 1.0f - static_cast<float>(Remaining) / WarmPeak : 1.0f;
+	Warm01 = FMath::Max(Warm01, Toured * (0.4f + 0.6f * Made));
+	bWarmSlow = Now - WarmBegan > 3.0;
+	const bool bOver = (WarmView >= Views && WarmQuiet >= 20) || Now - WarmBegan > 150.0;   // never a trap
+	if (!bOver)
+	{
+		return false;
+	}
+
+	const FPSORuntimeCreationStats Stats = PipelineStateCache::GetPSORuntimeCreationStats();
+	Launch.Mark(TEXT("film map: prepared"));
+	Launch.Note(TEXT("shaders still being prepared, at most"), WarmPeak);
+	Launch.Note(TEXT("pipelines made on demand while preparing"), Stats.TotalPSOCreations - WarmMadeBefore);
+	Launch.Note(TEXT("pipelines made on demand before the film"), Stats.TotalPSOCreations);
+	Launch.Note(TEXT("pipeline stalls before the film"), Stats.GraphicsPSOHitches + Stats.ComputePSOHitches);
+	Launch.Save();
+	PipelineStateCache::PrecachePSOsBoostToHighestPriority(false);
+	if (FAudioDeviceHandle Device = GetWorld()->GetAudioDevice())
+	{
+		Device->SetTransientPrimaryVolume(1.0f);
+	}
+	SetFire(false);
+	bWarming = false;
+	Warm01 = -1.0f;
+	bWarmSlow = false;
+	GoTo(static_cast<EACBeat>(AfterWarm));   // the title again, from a clean stage, or the beat a test asked for
+	return true;
 }
 
 AACPlayer* AACDirector::Accused() const
@@ -930,6 +1076,7 @@ void AACDirector::TickBeat(float Step)
 	AACPlayer* Player = Accused();
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	bWaitingForButton = false;
+	bMenu = false;
 	Prompt.Reset();
 
 	switch (Beat)
@@ -937,7 +1084,16 @@ void AACDirector::TickBeat(float Step)
 	case EACBeat::Title:
 		Black = 1.0f;
 		Card(TEXT(""), TEXT("AS CHARGED"));
-		if (After(1.2f) && Pressed())
+		if (bWarming)
+		{
+			WarmUpTick();   // the rule fills; no key is asked for
+			break;
+		}
+		TitleRule01 = FMath::FInterpTo(TitleRule01, 0.0f, static_cast<float>(FApp::GetDeltaTime()), 5.0f);
+		// The title is the game's menu (the human, Nov 12: "why am I thrown straight into the game... wheres my main
+		// menu"). Three lines under the rule, by key or by pointer; nothing begins until he says so.
+		bMenu = After(0.6f) && TitleRule01 < 0.05f;
+		if (bMenu && Pressed(TEXT("")))
 		{
 			Gavel();
 			GoTo(EACBeat::CourtOpen);

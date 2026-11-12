@@ -1,4 +1,6 @@
 #include "ACHUD.h"
+
+#include "ACLaunch.h"
 #include "ACUpscale.h"
 
 #include "ACCombatSubsystem.h"
@@ -157,7 +159,7 @@ void AACHUD::Keycap(const FString& Key, const FString& Verb, float CentreX, floa
 	}
 }
 
-int32 AACHUD::HeldLineAt(const FVector2D& Position) const
+int32 AACHUD::HeldLineAt(const FVector2D& Position, float Top) const
 {
 	if (!Canvas)
 	{
@@ -165,7 +167,7 @@ int32 AACHUD::HeldLineAt(const FVector2D& Position) const
 	}
 	const float W = Canvas->ClipX, H = Canvas->ClipY, S = H / 1080.0f;
 	const float Left = W * 0.5f - 110.0f * S;
-	static const float Lines[] = { 0.525f, 0.580f, 0.635f };
+	const float Lines[] = { Top, Top + 0.055f, Top + 0.110f };
 	for (int32 Index = 0; Index < 3; ++Index)
 	{
 		if (Position.X >= Left && Position.X <= Left + 360.0f * S && Position.Y >= H * Lines[Index] - 6.0f * S && Position.Y <= H * Lines[Index] + 42.0f * S)
@@ -249,6 +251,51 @@ void AACHUD::Keys(const FString& Text, float CentreX, float Y, float Px, const F
 	}
 }
 
+void AACHUD::DrawTitle(float W, float H, float S, float Alpha, float Progress, bool bSlow, float Wide)
+{
+	const FLinearColor Paper(0.93f, 0.91f, 0.86f, Alpha);
+	const FLinearColor Red(0.85f, 0.2f, 0.16f, Alpha);
+	const float Thick = FMath::Max(1.0f, FMath::RoundToFloat(2.0f * S));
+	const float Short = 64.0f * S;
+	const float Line = 420.0f * S;
+	Type(TEXT("AS CHARGED"), W * 0.5f, H * 0.415f, 100.0f, Paper, TEXT("Carved"), 300);
+	if (Progress < 0.0f)
+	{
+		Rule(W * 0.5f, H * 0.555f, FMath::Lerp(Short, Line, FMath::Clamp(Wide, 0.0f, 1.0f)), Red);
+		return;
+	}
+	// The launch's progress is the title's own rule: a faint line, filled in red from the left.
+	DrawRect(FLinearColor(Paper.R, Paper.G, Paper.B, 0.16f * Alpha), W * 0.5f - Line * 0.5f, H * 0.555f, Line, Thick);
+	DrawRect(Red, W * 0.5f - Line * 0.5f, H * 0.555f, Line * FMath::Clamp(Progress, 0.0f, 1.0f), Thick);
+	if (bSlow)
+	{
+		Type(TEXT("Preparing the picture for this machine. This happens once."), W * 0.5f, H * 0.59f, 22.0f,
+			FLinearColor(Paper.R, Paper.G, Paper.B, 0.6f * Alpha), TEXT("TypedItalic"));
+	}
+}
+
+void AACHUD::DrawBoot(const AACBootMode& Boot, float W, float H, float S)
+{
+	DrawRect(FLinearColor::Black, 0, 0, W, H);
+	FACLaunch::Get().Mark(TEXT("first picture in the window"));
+	if (Boot.bTitle)
+	{
+		// The first half of the rule is the film's map coming in; the second half is filled on that map.
+		DrawTitle(W, H, S, Boot.TitleAlpha, 0.5f * FACLaunch::Get().LevelLoaded, false);
+		return;
+	}
+	if (Boot.Card < 0 || Boot.CardAlpha <= 0.0f)
+	{
+		return;
+	}
+	const FACBootCard& Card = AACBootMode::GetCard(Boot.Card);
+	const float Alpha = Boot.CardAlpha;
+	const FLinearColor Paper(0.93f, 0.91f, 0.86f, Alpha);
+	Type(Card.Small, W * 0.5f, H * 0.405f, 30.0f, FLinearColor(Paper.R, Paper.G, Paper.B, 0.8f * Alpha), TEXT("TypedItalic"));
+	Rule(W * 0.5f, H * 0.468f, 64.0f * S, FLinearColor(0.85f, 0.2f, 0.16f, Alpha));
+	Type(Card.Large, W * 0.5f, H * 0.497f, 60.0f, Paper, TEXT("Carved"), 280);
+}
+
 void AACHUD::DrawHUD()
 {
 	Super::DrawHUD();
@@ -259,6 +306,11 @@ void AACHUD::DrawHUD()
 	const float W = Canvas->ClipX;
 	const float H = Canvas->ClipY;
 	const float S = H / 1080.0f;
+	if (const AACBootMode* Boot = GetWorld()->GetAuthGameMode<AACBootMode>())
+	{
+		DrawBoot(*Boot, W, H, S);
+		return;
+	}
 	const double RealNow = FPlatformTime::Seconds();
 	const FLinearColor Paper(0.93f, 0.91f, 0.86f, 1.0f);
 	const FLinearColor Red(0.85f, 0.2f, 0.16f, 1.0f);
@@ -453,7 +505,19 @@ void AACHUD::DrawHUD()
 			if (bAlone)
 			{
 				const bool bName = !Director->CardLarge.IsEmpty();
-				if (bName)
+				if (bName && Director->GetBeat() == EACBeat::Title)
+				{
+					// The second half of the launch's rule: this map preparing itself. Then the rule draws in.
+					DrawTitle(W, H, S, 1.0f, Director->Warm01 < 0.0f ? -1.0f : 0.5f + 0.5f * Director->Warm01, Director->bWarmSlow, Director->TitleRule01);
+					if (Director->bMenu && !FACMenu::Get().IsOpen())
+					{
+						const float Column = W * 0.5f - 96.0f * S;
+						Keycap(TEXT("SPACE"), TEXT("begin"), W * 0.5f, H * 0.645f, 1.0f, Column);
+						Keycap(TEXT("S"), TEXT("settings"), W * 0.5f, H * 0.700f, 1.0f, Column);
+						Keycap(TEXT("Q"), TEXT("leave"), W * 0.5f, H * 0.755f, 1.0f, Column);
+					}
+				}
+				else if (bName)
 				{
 					Type(Director->CardLarge, W * 0.5f, H * 0.415f, 100.0f, Paper, TEXT("Carved"), 300);
 					Rule(W * 0.5f, H * 0.555f, 64.0f * S, Red);
@@ -564,7 +628,8 @@ void AACHUD::DrawHUD()
 	// ("can't interact with it mouse at all": there was no pointer to see). Play has none and keeps the mouse for the camera.
 	if (APlayerController* Hands = GetOwningPlayerController())
 	{
-		const bool bPointer = Hands->IsPaused() || FACMenu::Get().IsOpen();
+		const bool bTitleMenu = Director && Director->bMenu && !Hands->IsPaused();
+		const bool bPointer = Hands->IsPaused() || FACMenu::Get().IsOpen() || bTitleMenu;
 		if (Hands->bShowMouseCursor != bPointer)
 		{
 			Hands->bShowMouseCursor = bPointer;
@@ -590,8 +655,9 @@ void AACHUD::DrawHUD()
 			else
 			{
 				// On the held screen the line under the pointer is underlined: it can be clicked.
-				const int32 Over = HeldLineAt(FVector2D(MouseX, MouseY));
-				static const float Lines[] = { 0.525f, 0.580f, 0.635f };
+				const float Top = bTitleMenu ? 0.645f : 0.525f;
+				const int32 Over = HeldLineAt(FVector2D(MouseX, MouseY), Top);
+				const float Lines[] = { Top, Top + 0.055f, Top + 0.110f };
 				if (Over >= 0)
 				{
 					DrawRect(Red, W * 0.5f - 96.0f * S, H * Lines[Over] + 40.0f * S, 250.0f * S, 2.0f * S);

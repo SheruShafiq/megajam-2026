@@ -49,15 +49,18 @@ def main():
     ap.add_argument("--roll-hand", type=float, default=0.0, help="degrees to turn hand_<side> about the wrist")
     ap.add_argument("--roll-axis", default="z", help="grip axis to turn about: z (long axis: roll) or y (palm normal: bend)")
     ap.add_argument("--side", default="r")
+    ap.add_argument("--skeleton", help="skeleton JSON (names, parents) for a body not in AsCharged/Poses")
+    ap.add_argument("--curl-from", help="take the curl from this body's entry in grip_curls.json (default: the body)")
+    ap.add_argument("--rot-only", action="store_true", help="the curl turns the finger bones but keeps their own lengths")
     a = ap.parse_args()
     c = uemcp.Client(timeout=900)
     d = c.python(os.path.join(REPO, "Handoff", "anim", "scripts", "ue_pose_dump.py"),
                  {"anim": "/Game/Anim/%s/A_%s" % (a.body, a.src), "fps": 30})
     names = d["names"]
     idx = {n: i for i, n in enumerate(names)}
-    skel = json.load(open(os.path.join(REPO, "AsCharged", "Poses", "%s_skeleton.json" % a.body.lower()), encoding="utf-8"))
+    skel = json.load(open(a.skeleton or os.path.join(REPO, "AsCharged", "Poses", "%s_skeleton.json" % a.body.lower()), encoding="utf-8"))
     parent_of = {b["name"]: b["parent"] for b in skel["bones"]}
-    curls = json.load(open(os.path.join(REPO, "Handoff", "held", "grip_curls.json"), encoding="utf-8"))["poses"][a.body.lower()]
+    curls = json.load(open(os.path.join(REPO, "Handoff", "held", "grip_curls.json"), encoding="utf-8"))["poses"][(a.curl_from or a.body).lower()]
     grips = json.load(open(os.path.join(REPO, "Handoff", "held", "grips.json"), encoding="utf-8"))
     gq = np.array(grips[a.body.lower()][a.side]["rotation_xyzw"])
     over = {}
@@ -82,7 +85,7 @@ def main():
                 f[i, :4] = qmul(R, f[i, :4])
                 f[i, 4:7] = f[h, 4:7] + qrot(R, f[i, 4:7] - f[h, 4:7])
         for i, n in enumerate(names):
-            if n in over:
+            if n in over and not a.rot_only:
                 lq, lp = np.array(over[n]["rot"]), np.array(over[n]["pos"])
             else:
                 par = parent_of.get(n, "None")
@@ -93,6 +96,8 @@ def main():
                     lp = qrot(qinv(f[j, :4]), p - f[j, 4:7])
                 else:
                     lq, lp = q, p
+            if n in over and a.rot_only:
+                lq = np.array(over[n]["rot"])
             lq = lq / np.linalg.norm(lq)
             bones[n]["pos"].append([float(v) for v in lp])
             bones[n]["rot"].append([float(v) for v in lq])

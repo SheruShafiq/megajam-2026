@@ -1,0 +1,57 @@
+{
+ "raw_bounds": {
+  "lo": [
+   -0.21526336669921875,
+   -0.1599121242761612,
+   0.0
+  ],
+  "hi": [
+   0.21526336669921875,
+   0.1599121242761612,
+   0.978118896484375
+  ]
+ },
+ "lo": [
+  -0.21526336669921875,
+  -0.1599121242761612,
+  0.0
+ ],
+ "hi": [
+  0.21526336669921875,
+  0.1599121242761612,
+  0.978118896484375
+ ],
+ "objects": 1,
+ "vertices": 977693,
+ "triangles": 1899265,
+ "materials": [
+  "tripo_material_d79f3a6d-a802-4968-8c00-c797147a412a"
+ ],
+ "images": [
+  [
+   "tripo_material_d79f3a6d-a802-4968-8c00-c797147a412a",
+   "black_wide-leg_pants_3d_model_basecolor.jpg",
+   [
+    4096,
+    4096
+   ]
+  ],
+  [
+   "tripo_material_d79f3a6d-a802-4968-8c00-c797147a412a",
+   "black_wide-leg_pants_3d_model_rm.jpg",
+   [
+    4096,
+    4096
+   ]
+  ],
+  [
+   "tripo_material_d79f3a6d-a802-4968-8c00-c797147a412a",
+   "black_wide-leg_pants_3d_model_normal.png",
+   [
+    4096,
+    4096
+   ]
+  ]
+ ],
+ "armature": false
+}

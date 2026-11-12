@@ -1,0 +1,57 @@
+{
+ "raw_bounds": {
+  "lo": [
+   -0.2833251953125,
+   -0.14650726318359375,
+   0.0
+  ],
+  "hi": [
+   0.2833251953125,
+   0.14650726318359375,
+   0.97772216796875
+  ]
+ },
+ "lo": [
+  -0.2833251953125,
+  -0.14650726318359375,
+  0.0
+ ],
+ "hi": [
+  0.2833251953125,
+  0.14650726318359375,
+  0.97772216796875
+ ],
+ "objects": 1,
+ "vertices": 1018578,
+ "triangles": 1970070,
+ "materials": [
+  "tripo_material_bc481487-fdde-43ca-bc99-31cd55af7afc"
+ ],
+ "images": [
+  [
+   "tripo_material_bc481487-fdde-43ca-bc99-31cd55af7afc",
+   "long_black_coat_3d_model_basecolor.jpg",
+   [
+    4096,
+    4096
+   ]
+  ],
+  [
+   "tripo_material_bc481487-fdde-43ca-bc99-31cd55af7afc",
+   "long_black_coat_3d_model_rm.jpg",
+   [
+    4096,
+    4096
+   ]
+  ],
+  [
+   "tripo_material_bc481487-fdde-43ca-bc99-31cd55af7afc",
+   "long_black_coat_3d_model_normal.png",
+   [
+    4096,
+    4096
+   ]
+  ]
+ ],
+ "armature": false
+}
