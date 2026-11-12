@@ -352,7 +352,7 @@ court_floor = paint("CourtFloor", (0.045, 0.05, 0.06), 0.16)   # polished: it ho
 kitchen_wall = paint("KitchenWall", (0.46, 0.34, 0.20), 0.95)
 bedroom_wall = paint("BedroomWall", (0.27, 0.26, 0.30), 0.95)
 rug = paint("Rug", (0.24, 0.045, 0.04), 0.95)
-roof_tar = paint("RoofTar", (0.07, 0.075, 0.09), 0.8)
+roof_tar = paint("RoofTar", (0.07, 0.075, 0.09), 0.27)   # after rain: the moon and the lamp streak across it
 house_wall = paint("HouseWall", (0.34, 0.31, 0.27), 0.95)
 ground = paint("Ground", (0.05, 0.055, 0.05), 0.95)
 dream_red = paint("DreamRed", (0.20, 0.03, 0.03), 0.8)
@@ -365,8 +365,10 @@ glow_moon = glow("Moon", (0.85, 0.92, 1.0), 14.0)
 glow_city = glow("City", (1.0, 0.70, 0.36), 6.0)
 glow_soft = glow("Soft", (1.0, 0.82, 0.58), 3.0)
 mirror = paint("Mirror", (0.62, 0.65, 0.70), 0.04, 1.0)
-wet = paint("Wet", (0.30, 0.33, 0.40), 0.03, 1.0)   # standing water as a dark mirror: the moon and the city lie in it
+wet = paint("Wet", (0.045, 0.05, 0.065), 0.035)   # standing water: glass-smooth, the colour of the tar under it (a metal mirror read as a black hole from above)
 glow_red = glow("Red", (1.0, 0.10, 0.06), 10.0)
+glow_star = glow("Star", (0.86, 0.90, 1.0), 16.0)
+path_wet = paint("PathWet", (0.16, 0.17, 0.20), 0.22)
 curtain = paint("Curtain", (0.13, 0.10, 0.09), 0.95)   # dark cloth: under the moon lamp a pale one burnt out
 
 # ------------------------------------------------------------------------------------------------ the practice room (beat 0)
@@ -656,7 +658,7 @@ shot("Shot_Frag2", ROOF, (490, 1300, 136), (490, 0, 122), 34.0)
 # ------------------------------------------------------------------------------------------------ the front of the house: night, then fire
 FRONT = (-9000.0, 9000.0, 0.0)
 box("Front_Ground", FRONT, (0, 0, -20), (3400, 2800, 40), ground)
-box("Front_Path", FRONT, (-260, 0, 1), (1100, 130, 2), stone)
+box("Front_Path", FRONT, (-260, 0, 1), (1100, 130, 2), path_wet)
 box("Front_Facade", FRONT, (380, 0, 300), (60, 1300, 600), house_wall)
 box("Front_Gable", FRONT, (380, 0, 640), (70, 1380, 80), wood_dark)
 box("Front_Eave", FRONT, (330, 0, 600), (160, 1380, 14), wood_dark)
@@ -731,6 +733,22 @@ for row in range(8):
         figure = fighter("Crowd_%d_%d" % (row, col), "/Script/AsCharged.ACExtra", DREAM,
                          (-2000 + row * 420 + (col % 2) * 110, (col - 1) * 330), 180, unreal.ACBody.FACELESS, "Crowd")
         figure.set_editor_property("StartPose", "Watch")
+
+# ------------------------------------------------------------------------------------------------ the night sky over the two outdoor sets
+def stars(name, origin, count, seed):
+    """Small cold points high over a set. All of them sit above every roof in the level, so none can show indoors."""
+    rng = random.Random(seed)
+    for i in range(count):
+        angle = rng.uniform(0, 6.283)
+        rise = math.radians(rng.uniform(4, 52))
+        reach = rng.uniform(5200, 6800)
+        x, y, z = reach * math.cos(rise) * math.cos(angle), reach * math.cos(rise) * math.sin(angle), reach * math.sin(rise)
+        size = rng.choice((9, 10, 10, 12, 14, 18, 24))
+        box("%s_Star_%d" % (name, i), origin, (x, y, z), (size, size, size), glow_star, mesh=SPHERE, shadow=False)
+
+
+stars("Roof", ROOF, 110, 7)
+stars("Front", FRONT, 80, 11)
 
 # ------------------------------------------------------------------------------------------------ the look that holds across every cut
 ppv = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))

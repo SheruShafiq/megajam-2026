@@ -236,7 +236,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 12:01 UTC / 13:01 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 12:10 UTC / 13:10 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -915,3 +915,20 @@ the steps that morning.
   crash. The human was at the machine when the first started (he sent a message that minute), so
   a click or a key in the game's window, which holds the film, is the likely cause; it is not
   proven. If it happens again with nobody at the desk it is a fault of the game's.
+- **12:10 UTC (13:10 local). The roof after rain, and a sky** (this commit). The human asked for night that
+  glitters: dark that hides the seams, small lights that do the work.
+  - The roof's tar is glossy now, as after rain: the moon lays a streak across it and the hut's
+    lamp another, and with ray tracing on the standing water shows the hut and whoever stands by
+    it. The yard's path got the same sheen.
+  - First try at the water was a metal mirror. From the wide opening shot it was right; from the
+    playing camera, which looks down at it, it reflected black sky and read as a hole in the roof.
+    Second try: glass-smooth but the colour of the tar under it. It reads as wet from every angle.
+  - Stars over the roof and the yard: 190 small cold points, all placed higher than any roof in the
+    level so none can show indoors. First try was too small and too high to be in frame; second
+    try is larger and lower.
+  - Packaged and self-played with the settings pages photographed: end card in 241 s, no crash,
+    mean frame 7.0 ms, no frame over 33 ms after the title. The settings screen in that build
+    says "AI upscaling" (checked on the picture).
+  The level is 1,145 pieces.
+
+  ![The roof: sheen, wet patches, stars, the hut's lamp](devlog/img/2026-11-12-roof-wet-and-stars.png)
