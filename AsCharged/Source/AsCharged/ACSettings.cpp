@@ -155,19 +155,21 @@ void FACSettings::Build()
 	const auto OffOn = { TEXT("Off"), TEXT("On") };
 	const auto InEditor = []() { return GIsEditor ? FString(TEXT("not while running in the editor")) : FString(); };
 
+	// No brand names in anything the player reads (Official Rules 15d: no trademarks in a submission).
+	// The features keep their names in the entry form and the dev log, where they belong.
 	// ------------------------------------------------------------------ picture
 	AddChoice(PagePicture, TEXT("preset"), TEXT("Quality"), { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Ultra"), TEXT("Extreme"), TEXT("Custom") }, 3,
 		TEXT("One choice that sets everything on this page. Low is for laptops and older cards; Ultra is what the film was lit on; Extreme adds the heaviest ray tracing and takes up to a minute to prepare the first time. The picture on the right changes as you choose, and the number under it is measured, not guessed."))
 		.Apply = [this](float NewValue) { ApplyPreset(FMath::RoundToInt(NewValue)); };
 
-	FACSetting& Upscaler = AddChoice(PagePicture, TEXT("upscaler"), TEXT("Upscaler"), { TEXT("Engine (TSR)"), TEXT("NVIDIA DLSS") }, 1,
-		TEXT("What turns the rendered picture into the picture on your screen. DLSS needs an NVIDIA RTX card; without one the engine's own upscaler does the work."));
+	FACSetting& Upscaler = AddChoice(PagePicture, TEXT("upscaler"), TEXT("Upscaler"), { TEXT("Engine"), TEXT("AI upscaling") }, 1,
+		TEXT("What turns the rendered picture into the picture on your screen. AI upscaling needs a graphics card that supports it; without one the engine's own upscaler does the work."));
 	Upscaler.Apply = [this](float) { ApplyUpscale(); };
-	Upscaler.Blocked = []() { return ACUpscale::Available() ? FString() : FString(TEXT("needs an NVIDIA RTX card")); };
+	Upscaler.Blocked = []() { return ACUpscale::Available() ? FString() : FString(TEXT("not supported by this graphics card")); };
 
 	AddChoice(PagePicture, TEXT("scale"), TEXT("Render scale"),
 		{ TEXT("100%  native"), TEXT("83%"), TEXT("77%"), TEXT("67%  quality"), TEXT("58%  balanced"), TEXT("50%  performance"), TEXT("33%  ultra performance") }, 0,
-		TEXT("How much of the screen's size is actually rendered before the upscaler fills in the rest. Lower is faster and a little softer. With DLSS, 100% is DLAA: no speed gained, the cleanest edges."))
+		TEXT("How much of the screen's size is actually rendered before the upscaler fills in the rest. Lower is faster and a little softer. With AI upscaling, 100% gains no speed and gives the cleanest edges."))
 		.Apply = [this](float) { MarkCustom(); ApplyUpscale(); };
 
 	FACSetting& Rays = AddChoice(PagePicture, TEXT("rays"), TEXT("Ray tracing"), { TEXT("Off"), TEXT("On"), TEXT("On, with hit lighting") }, 1,
@@ -182,7 +184,7 @@ void FACSettings::Build()
 	RayShadows.Blocked = []() { return IsRayTracingEnabled() ? FString() : FString(TEXT("this card or driver has no ray tracing")); };
 
 	FACSetting& AntiAlias = AddChoice(PagePicture, TEXT("aa"), TEXT("Anti-aliasing"), { TEXT("Off"), TEXT("FXAA"), TEXT("TAA"), TEXT("TSR") }, 3,
-		TEXT("How stair-stepped edges are smoothed. TSR is the sharpest and steadiest. FXAA is the cheapest and the blurriest. With DLSS on, DLSS does this job and needs TAA or TSR chosen here."));
+		TEXT("How stair-stepped edges are smoothed. TSR is the sharpest and steadiest. FXAA is the cheapest and the blurriest. With AI upscaling on, it does this job and needs TAA or TSR chosen here."));
 	AntiAlias.bAdvanced = true;
 	AntiAlias.Apply = Quality;
 
@@ -235,7 +237,7 @@ void FACSettings::Build()
 	Size.Blocked = InEditor;
 
 	FACSetting& Sync = AddChoice(PageDisplay, TEXT("vsync"), TEXT("Vertical sync"), OffOn, 1,
-		TEXT("On: no tearing, at the cost of a little delay between hand and picture. Off: the least delay; pair it with a frame limit, or with a G-SYNC or FreeSync display."));
+		TEXT("On: no tearing, at the cost of a little delay between hand and picture. Off: the least delay; pair it with a frame limit, or with a variable refresh display."));
 	Sync.Apply = [this](float) { ApplyDisplay(false); };
 	Sync.Blocked = InEditor;
 
@@ -244,7 +246,7 @@ void FACSettings::Build()
 	Limit.Apply = [this](float) { ApplyDisplay(false); };
 	Limit.Blocked = InEditor;
 
-	FACSetting& Variable = Add(PageDisplay, TEXT("vrr"), TEXT("Set up for G-SYNC / FreeSync"),
+	FACSetting& Variable = Add(PageDisplay, TEXT("vrr"), TEXT("Set up for variable refresh"),
 		TEXT("Variable refresh is switched on in the display and the graphics driver, not in a game. What a game can do is stay out of its way: this turns vertical sync off and limits frames to just under the display's rate, which is what those displays want."));
 	Variable.Kind = EACSettingKind::Action;
 	Variable.Blocked = InEditor;
@@ -272,7 +274,7 @@ void FACSettings::Build()
 	};
 
 	FACSetting& Latency = AddChoice(PageDisplay, TEXT("latency"), TEXT("Low latency"), OffOn, 1,
-		TEXT("Shortens the wait between a press and the picture answering it by not letting frames queue up. It matters here: the parry is a matter of a fifth of a second. (NVIDIA Reflex itself is not in this build.)"));
+		TEXT("Shortens the wait between a press and the picture answering it by not letting frames queue up. It matters here: the parry is a matter of a fifth of a second."));
 	Latency.Apply = [](float NewValue) { SetCVar(TEXT("r.OneFrameThreadLag"), NewValue > 0.5f ? 0.0f : 1.0f); };
 
 	FACSetting& Hdr = AddChoice(PageDisplay, TEXT("hdr"), TEXT("HDR"), OffOn, 0,

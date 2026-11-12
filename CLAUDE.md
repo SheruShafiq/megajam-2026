@@ -213,6 +213,9 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   never read frame rates, and be wary of timing tests, from there.
 - **The wide frame** never moves in for an obstacle: tall furniture covering a fighter is hidden for the shot, and a
   lifted wall takes what hangs on it. New tall set pieces need no tagging; walls still need `cutaway=True`.
+- **No brand names on screen** (Official Rules 15d: no trademarks in a submission, logos or words). The settings say
+  "AI upscaling" and "variable refresh", never the vendors' names; the same goes for the submission video's text.
+  The names belong in the entry form (Tools used) and the dev log.
 - **Rules still to watch at submission:** the end card's credit line and the team name are the human's to set;
   `ac.ShowTiming` should default to 0 in the build that ships; fonts are the engine default until the human
   approves a download.

@@ -177,6 +177,20 @@ def lamp(label, origin, at, candela, rgb, radius=1400.0, shadows=True):
     return actor
 
 
+def kicker(label, origin, at, candela, rgb, radius=460.0):
+    """A light for the figures only (lighting channel 1), hung over where they stand. Being close above, it
+    falls on heads and shoulders and fades by the knees: an edge of light in every camera angle, and the
+    set itself stays as dark as it was."""
+    actor = lamp(label, origin, at, candela, rgb, radius, shadows=False)
+    comp = actor.get_component_by_class(unreal.LocalLightComponent)
+    channels = unreal.LightingChannels()
+    channels.set_editor_property("channel0", False)
+    channels.set_editor_property("channel1", True)
+    comp.set_editor_property("lighting_channels", channels)
+    comp.set_editor_property("volumetric_scattering_intensity", 0.0)
+    return actor
+
+
 def spot(label, origin, at, look_at, candela, rgb, cone, radius=3000.0):
     start, target = V(origin, *at), V(origin, *look_at)
     actor = actors.spawn_actor_from_class(unreal.SpotLight, start, unreal.MathLibrary.find_look_at_rotation(start, target))
@@ -432,6 +446,8 @@ lamp("Court_Fill", COURT, (0, 0, 700), 420.0, (0.55, 0.65, 0.9), 2600.0, shadows
 lamp("Court_DockLamp", COURT, (-205, 0, 330), 620.0, (1.0, 0.84, 0.62), 620.0)
 lamp("Court_GalleryRim", COURT, (-760, 0, 520), 340.0, (0.6, 0.7, 1.0), 1500.0)
 lamp("Court_JudgeFace", COURT, (500, 0, 330), 110.0, (0.9, 0.93, 1.0), 520.0, shadows=False)
+kicker("Court_Kicker_Dock", COURT, (-235, 0, 330), 150.0, (0.80, 0.88, 1.0))
+kicker("Court_Kicker_Judge", COURT, (640, 0, 480), 150.0, (0.86, 0.92, 1.0))
 mark("Mark_Dock", COURT, (-205, 0), 0)
 mark("Mark_Judge", COURT, (668, 0, 150), 180)
 shot("Shot_CourtWide", COURT, (-700, 70, 118), (640, 0, 300), 40.0)
@@ -496,6 +512,8 @@ picture("Kitchen_Picture_C", KIT, (-430, -150, 165), 44, 58, "x", wood_dark, lin
 curtains("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, curtain, wood_dark)
 picture("Kitchen_Picture_D", KIT, (170, -310, 165), 56, 72, "y", wood_dark, linen, dark)
 picture("Kitchen_Picture_E", KIT, (255, -310, 150), 36, 36, "y", wood_dark, linen, brass)
+for i, (kx, ky) in enumerate([(-300, -40), (-60, 150), (170, 190), (330, -140)]):
+    kicker("Kitchen_Kicker_%d" % i, KIT, (kx, ky, 275), 70.0, (1.0, 0.84, 0.62))
 mark("Mark_HomeEnter", KIT, (-330, -40), 0)
 mark("Mark_HomeTable", KIT, (40, 0), 0)
 mark("Mark_HomeWife", KIT, (170, 190), -150)
@@ -543,6 +561,8 @@ picture("Bedroom_Picture_E", BED, (450, 170, 165), 72, 102, "x", wood_dark, line
 picture("Bedroom_Picture_F", BED, (-450, 150, 165), 82, 58, "x", wood_dark, linen, rug)
 chair("Bedroom_Chair", BED, (392, 236), 200, wood_dark)
 lamp("Bedroom_DoorSpill", BED, (-360, -150, 210), 170.0, (0.62, 0.72, 1.0), 520.0, shadows=False)
+for i, kx in enumerate((-390, -200, -10, 180, 370)):
+    kicker("Bedroom_Kicker_%d" % i, BED, (kx, 20, 288), 110.0, (0.74, 0.84, 1.0))
 mark("Mark_BedroomEnter", BED, (-300, 40), 0)
 mark("Mark_WifeStart", BED, (190, 20), 180)
 mark("Mark_Frag1_Accused", BED, (-30, 40), 0)
@@ -624,6 +644,8 @@ for i in range(18):
 lamp("Roof_Moonlight", ROOF, (560, -900, 780), 30000.0, (0.58, 0.70, 1.0), 3400.0)
 lamp("Roof_Bounce", ROOF, (420, 900, 320), 2600.0, (0.42, 0.54, 0.95), 2400.0, shadows=False)
 lamp("Roof_CityGlow", ROOF, (1500, -200, -300), 9000.0, (1.0, 0.62, 0.34), 2600.0, shadows=False)
+for i, kx in enumerate(range(-600, 700, 240)):
+    kicker("Roof_Kicker_%d" % i, ROOF, (kx, 0, 330), 190.0, (0.66, 0.78, 1.0), 560.0)
 mark("Mark_Frag2_Accused", ROOF, (330, 0), 0)
 mark("Mark_Frag2_Brother", ROOF, (650, 0), 180)
 mark("Mark_Roof_Accused", ROOF, (-420, 0), 0)
@@ -676,6 +698,7 @@ lamp("Front_Porchlight", FRONT, (250, 0, 236), 130.0, (1.0, 0.78, 0.5), 520.0)
 fire("Front_Fire_Door", FRONT, (300, 0, 150), 3400.0, 34.0)
 fire("Front_Fire_Left", FRONT, (310, -360, 190), 2000.0, 22.0)
 fire("Front_Fire_Up", FRONT, (310, 200, 470), 2600.0, 26.0)
+kicker("Front_Kicker", FRONT, (-90, 0, 330), 140.0, (0.70, 0.80, 1.0), 520.0)
 mark("Mark_Frag3_Accused", FRONT, (-60, 0), 180)
 shot("Shot_Frag3", FRONT, (-820, 110, 118), (-60, 0, 125), 36.0)
 
@@ -693,6 +716,8 @@ box("Dream_Door", DREAM, (1300, 300, 420), (104, 8, 216), wood_dark, rot=(0, 24,
 box("Dream_Dock", DREAM, (-300, 250, 520), (150, 170, 104), wood_dark, rot=(30, 10, -18))
 for i in range(7):
     lamp("Dream_Lamp_%d" % i, DREAM, (-2400 + i * 800, 0, 620), 1500.0, (1.0, 0.22, 0.16), 1400.0)
+for i in range(12):
+    kicker("Dream_Kicker_%d" % i, DREAM, (-2300 + i * 420, 0, 400), 260.0, (1.0, 0.62, 0.56), 640.0)
 mark("Mark_DreamStart", DREAM, (-2500, 0), 0)
 mark("Mark_DreamEnd", DREAM, (2330, 0), 0)
 shot("Shot_DreamWide", DREAM, (-2790, 60, 250), (-1200, 0, 120), 62.0)

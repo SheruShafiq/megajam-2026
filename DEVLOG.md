@@ -236,7 +236,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 11:18 UTC / 12:18 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 12:01 UTC / 13:01 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -894,3 +894,24 @@ the steps that morning.
   two (one run; single runs differ by a few blows either way).
   Also checked: none of these four packaged runs had the two 0.6 s frames seen in the run that
   drove the settings screen, so those came from switching quality during play, not from the game.
+- **12:01 UTC (13:01 local). Light for the figures only** (this commit). In the playable view the accused
+  was a black shape against a dark room. Lifting the room's light would have cost the dark, which
+  is the look. Instead each set hangs a row of small lights that touch only the figures (their
+  own light channel), close overhead: they fall on heads and shoulders and fade by the knees, so
+  every figure gets an edge from any camera, and the walls stay as dark as they were. Thirty
+  lights, no shadows from them. The look book is retaken with all of today's work in it.
+
+  ![The look book, evening of day 1](devlog/img/2026-11-12-lookbook-evening.png)
+  ![The playable view: shoulders and head read now](devlog/img/2026-11-12-figures-lit.png)
+- **Brand names off the screen** (same commit). Official Rules 15(d): a submission may not feature
+  trademarks, logos or words, except the Unreal Engine logo. The settings screen had named the
+  upscaler's maker and product, and two variable-refresh brands. It now says "AI upscaling" and
+  "variable refresh". The features stay; their names go in the entry form and this log. Raised by
+  the other session after a ruling from the human; checked by a script over every string the
+  player can read.
+- **One packaged run stalled, the next did not.** The first self-play of this package stopped
+  advancing early in the blades-and-bullets phase and sat there for eight minutes, responsive,
+  until it was stopped. The same zip, run again at once, reached the end card in 211 s with no
+  crash. The human was at the machine when the first started (he sent a message that minute), so
+  a click or a key in the game's window, which holds the film, is the likely cause; it is not
+  proven. If it happens again with nobody at the desk it is a fault of the game's.

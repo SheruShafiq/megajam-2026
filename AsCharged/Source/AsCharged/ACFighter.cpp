@@ -32,6 +32,9 @@ AACFighter::AACFighter()
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	BodyMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	BodyMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	// Figures also take light from channel 1: each set hangs lights there that touch only them, so a head
+	// and a pair of shoulders get an edge in a room that stays dark.
+	BodyMesh->LightingChannels.bChannel1 = true;
 
 	auto MakeItem = [this, BodyMesh](const TCHAR* Name, const TCHAR* Bone, const FTransform& Grip)
 	{
@@ -40,6 +43,7 @@ AACFighter::AACFighter()
 		Item->SetRelativeTransform(Grip);
 		Item->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Item->SetGenerateOverlapEvents(false);
+		Item->LightingChannels.bChannel1 = true;
 		return Item;
 	};
 	RightItem = MakeItem(TEXT("RightItem"), TEXT("hand_r"), ACGripRight);
