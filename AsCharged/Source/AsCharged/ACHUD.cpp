@@ -494,7 +494,34 @@ void AACHUD::DrawHUD()
 		}
 	}
 
-	if (Director)
+	// The menu on the bench: the title over the picture, and a word typed on each paper where it lies.
+	if (Director && Director->bMenuScene && Director->bMenu && !FACMenu::Get().IsOpen())
+	{
+		Type(TEXT("AS CHARGED"), W * 0.5f, H * 0.075f, 58.0f, Paper, TEXT("Carved"), 300);
+		Rule(W * 0.5f, H * 0.158f, 64.0f * S, Red);
+		static const TCHAR* Words[] = { TEXT("BEGIN"), TEXT("SETTINGS"), TEXT("ADJOURN") };
+		static const TCHAR* Heads[] = { TEXT("indictment"), TEXT("order of the court"), TEXT("motion") };
+		static const TCHAR* KeysFor[] = { TEXT("SPACE"), TEXT("S"), TEXT("Q") };
+		const FLinearColor Ink(0.05f, 0.04f, 0.04f, 1.0f);
+		for (int32 Index = 0; Index < 3; ++Index)
+		{
+			const FVector At = Canvas->Project(Director->MenuPaper[Index]);
+			if (At.Z <= 0.0f)
+			{
+				continue;
+			}
+			// Sized by the paper as the camera sees it: pixels to a centimetre across the sheet.
+			const FVector Beside = Canvas->Project(Director->MenuPaper[Index] + FVector(0, 10, 0));
+			const float Cm = FMath::Abs(Beside.X - At.X) / 10.0f;
+			const float Px = Cm / S;   // Type takes sizes for a 1080-line picture
+			Type(Heads[Index], At.X, At.Y - 9.5f * Cm, 1.45f * Px, FLinearColor(Ink.R, Ink.G, Ink.B, 0.75f), TEXT("TypedItalic"));
+			Type(Words[Index], At.X, At.Y - 6.5f * Cm, 3.3f * Px, Ink, TEXT("TypedBold"), 140);
+			DrawRect(FLinearColor(Ink.R, Ink.G, Ink.B, 0.5f), At.X - 9.0f * Cm, At.Y - 1.6f * Cm, 18.0f * Cm, FMath::Max(1.0f, 0.08f * Cm));
+			Type(KeysFor[Index], At.X, At.Y + 0.2f * Cm, 1.5f * Px, FLinearColor(0.55f, 0.1f, 0.08f, 1.0f), TEXT("TypedBold"), 200);
+		}
+	}
+
+	if (Director && !(Director->bMenuScene && Director->bMenu))
 	{
 		const bool bOnBlack = Director->Black >= 0.99f;
 		if (bOnBlack)

@@ -85,6 +85,8 @@ public:
 	float Warm01 = -1.0f;         // -1: not preparing
 	bool bWarmSlow = false;       // it has taken long enough to say what is being waited for
 	bool bMenu = false;           // the title is a menu now: begin, settings, leave
+	bool bMenuScene = false;      // and it is the top of the judge's bench: the papers are the choices
+	FVector MenuPaper[3] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector };
 	float TitleRule01 = 0.0f;     // 1: the rule is still the full line; it draws in to the short rule
 
 private:

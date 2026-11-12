@@ -1077,6 +1077,10 @@ void AACDirector::TickBeat(float Step)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	bWaitingForButton = false;
 	bMenu = false;
+	if (Beat != EACBeat::Title)
+	{
+		bMenuScene = false;
+	}
 	Prompt.Reset();
 
 	switch (Beat)
@@ -1093,6 +1097,23 @@ void AACDirector::TickBeat(float Step)
 		// The title is the game's menu (the human, Nov 12: "why am I thrown straight into the game... wheres my main
 		// menu"). Three lines under the rule, by key or by pointer; nothing begins until he says so.
 		bMenu = After(0.6f) && TitleRule01 < 0.05f;
+		if (bMenu && Find(TEXT("Shot_Menu")))
+		{
+			// The menu is the judge's bench from above. The cut to it is made once; the black lifts.
+			if (!bMenuScene)
+			{
+				bMenuScene = true;
+				Cut(TEXT("Shot_Menu"), TEXT("Mark_Judge"));
+				static const TCHAR* Papers[] = { TEXT("Menu_Begin"), TEXT("Menu_Settings"), TEXT("Menu_Leave") };
+				for (int32 Index = 0; Index < 3; ++Index)
+				{
+					const AActor* Paper = Find(Papers[Index]);
+					MenuPaper[Index] = Paper ? Paper->GetActorLocation() : FVector::ZeroVector;
+				}
+			}
+			Black = 0.0f;
+			bBars = false;
+		}
 		if (bMenu && Pressed(TEXT("")))
 		{
 			Gavel();

@@ -561,6 +561,16 @@ mark("Mark_Judge", COURT, (668, 0, 150), 180)
 shot("Shot_CourtWide", COURT, (-700, 70, 118), (640, 0, 300), 40.0)
 shot("Shot_CourtBench", COURT, (-100, -150, 170), (668, 0, 296), 17.0)    # from the dock, up at the bench: a long lens
 shot("Shot_CourtDock", COURT, (520, 130, 380), (-205, 0, 120), 24.0)
+# The game's menu is the top of the judge's bench, seen from above (a first sketch, Nov 12 night, after the human
+# called the plain title menu "godawful" and asked for a UI in the court's own terms): three papers, the sound
+# block, one lamp. The HUD writes on the papers; each carries a tag the game finds it by.
+paper = paint("Paper", (0.80, 0.76, 0.66), 0.85)
+for tag, py, turn in (("Menu_Begin", -40, 4), ("Menu_Settings", 0, -3), ("Menu_Leave", 38, 6)):
+    sheet = box("Court_" + tag, COURT, (598, py, 240.9), (40, 28, 0.5), paper, rot=(0, turn, 0), shadow=False)
+    sheet.set_editor_property("tags", [unreal.Name(tag)])
+box("Court_SoundBlock", COURT, (606, 84, 243.3), (17, 17, 5), wood, mesh=CYLINDER)
+menu_light = spot("Court_MenuLamp", COURT, (560, 10, 330), (600, 0, 240), 55.0, (1.0, 0.84, 0.62), 34.0, 400.0)
+shot("Shot_Menu", COURT, (540, 14, 352), (603, 14, 240), 70.0)
 judge = fighter("Judge", "/Script/AsCharged.ACExtra", COURT, (668, 0), 180, unreal.ACBody.FACELESS, "Judge")
 judge.set_actor_location(V(COURT, 668, 0, 150 + 92), False, True)
 judge.set_editor_property("StartPose", "Preside")

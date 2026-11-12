@@ -350,10 +350,31 @@ def fit_pants(p):
     gd = (max(c.y for c in band) - min(c.y for c in band)) / 2
     hw = max(abs(hips[0]), abs(hips[1])) + 0.02
     hd = (hips[3] - hips[2]) / 2 + 0.02
-    sz = (z_top - 0.02) / (hi.z - lo.z)
+    hem_z = LM["foot_l"].z * 0.45          # the hem breaks above the shoe (to the floor, it pooled there)
+    sz = (z_top - hem_z) / (hi.z - lo.z)
     gc = Vector(((max(c.x for c in band) + min(c.x for c in band)) / 2, (max(c.y for c in band) + min(c.y for c in band)) / 2, lo.z))
-    p.data.transform(Matrix.Translation(Vector((0, (hips[3] + hips[2]) / 2, 0.02))) @ Matrix.Diagonal((hw / gw, hd / gd, sz, 1)) @ Matrix.Translation(-gc))
+    p.data.transform(Matrix.Translation(Vector((0, (hips[3] + hips[2]) / 2, hem_z))) @ Matrix.Diagonal((hw / gw, hd / gd, sz, 1)) @ Matrix.Translation(-gc))
     report[p.name + "_scale"] = [round(hw / gw, 3), round(hd / gd, 3), round(sz, 3)]
+    # the legs onto the body's legs: trouser legs are generated hanging straight, the body stands with its feet apart,
+    # so its shins started out through the cloth. Each leg turns about the hip joint, blending in below the crotch.
+    crotch = LM["thigh_l"].z - 0.10
+    turns = {}
+    for s, sgn in (("l", 1), ("r", -1)):
+        hip = LM["thigh_" + s]
+        leg = [v for v in p.data.vertices if sgn * v.co.x > 0 and v.co.z < crotch]
+        if not leg:
+            continue
+        zmin = min(v.co.z for v in leg)
+        hem = [v.co for v in leg if v.co.z < zmin + 0.05]
+        hem_c = sum(hem, Vector()) / len(hem)
+        q = (hem_c - hip).normalized().rotation_difference((LM["foot_" + s] - hip).normalized())
+        for v in leg:
+            w = max(0.0, min(1.0, (crotch - v.co.z) / 0.12))
+            rel = v.co - hip
+            v.co = hip + rel.lerp(q @ rel, w)
+        turns[s] = round(math.degrees(q.angle), 1)
+    p.data.update()
+    report[p.name + "_leg_turn_deg"] = turns
     return z_top
 
 
@@ -467,7 +488,7 @@ for kind, path, name, opts in GARMENTS:
     if kind == "pants":
         z_top = fit_pants(g)
         tree = posed_bvh(col)
-        pr = make_proxy(g, tree)
+        pr = g if "direct" in opts else make_proxy(g, tree)   # "direct": a clean game-ready garment is simulated itself
         report[name + "_pushed_before"] = push_out(pr, tree, 0.008)
         vg = pr.vertex_groups.new(name="pin")
         vg.add([v.index for v in pr.data.vertices if v.co.z > z_top - 0.03], 1.0, "REPLACE")
@@ -503,7 +524,7 @@ for kind, path, name, opts in GARMENTS:
         report[name + "_sleeve_turn_deg"] = turns
         scene.frame_set(1)
         tree = posed_bvh(col)
-        pr = make_proxy(g, tree)
+        pr = g if "direct" in opts else make_proxy(g, tree)   # "direct": a clean game-ready garment is simulated itself
         if "open" in opts:
             chest = body_band(LM["upperarm_l"].z - 0.12, LM["upperarm_l"].z - 0.06, abs(LM["upperarm_l"].x) - 0.02)
             y_front = (chest[2] + chest[3]) / 2 - 0.03
@@ -533,7 +554,8 @@ for kind, path, name, opts in GARMENTS:
     cloth(pr, pin=pin, bend=2.0 if kind == "pants" else 5.0, mass=0.2)
     run_sim(last, pr)
     freeze(g, last)
-    bpy.data.objects.remove(pr, do_unlink=True)
+    if pr is not g:
+        bpy.data.objects.remove(pr, do_unlink=True)
     for d in done:
         for m in [m for m in d.modifiers if m.type == "COLLISION"]:
             d.modifiers.remove(m)
@@ -551,6 +573,14 @@ bpy.data.objects.remove(col, do_unlink=True)
 
 if BLEND:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))
+# one mesh: body and clothes joined (one material slot each), so Unreal imports one skeletal mesh, not one per garment
+bpy.ops.object.select_all(action="DESELECT")
+for o in [body] + done:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = body
+if done:
+    bpy.ops.object.join()
+done = []
 bpy.ops.object.select_all(action="DESELECT")
 for o in [arm, body] + done:
     o.select_set(True)
