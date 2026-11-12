@@ -748,3 +748,11 @@ Steps to add it to the game (day 3):
   ![The court](devlog/img/2026-11-12-court-dressed.png)
   ![The roof duel](devlog/img/2026-11-12-roof-dressed.png)
   ![The second and third fragments](devlog/img/2026-11-12-fragments-dressed.png)
+- **09:53 UTC. Hardware ray tracing on, a metal option in the paint; stopped here by a usage limit.**
+  Lumen now traces real geometry on cards that can and falls back to software tracing on the
+  rest (two lines in DefaultEngine.ini). The paint material has a Metallic value: brass is metal
+  now, the bedroom mirror is a mirror, the court floor is polished, the roof's standing water is
+  a dark mirror. Checked on one pair of roof stills: nothing broke. Not done: the water still
+  reads as dark patches from the angles the game uses (it reflects black sky), so the reflections
+  are not a win yet; no packaged build has been made with ray tracing on, so its cost in frame
+  time and its fallback on a non-RTX card are unmeasured; DLSS and ray reconstruction are not in.

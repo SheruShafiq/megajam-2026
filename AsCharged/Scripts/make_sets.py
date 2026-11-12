@@ -46,8 +46,13 @@ def paint_material():
     rough = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -700, 420)
     rough.set_editor_property("parameter_name", "Roughness")
     rough.set_editor_property("default_value", 0.85)
+    # Metal: brass that glints, standing water and glass that hold the lights of the night in them.
+    metal = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -700, 560)
+    metal.set_editor_property("parameter_name", "Metallic")
+    metal.set_editor_property("default_value", 0.0)
     mel.connect_material_property(times, "", unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.connect_material_property(metal, "", unreal.MaterialProperty.MP_METALLIC)
     mel.recompile_material(mat)
     eal.save_asset(path)
     return mat
@@ -96,10 +101,11 @@ def _instance(name, parent):
     return inst, path
 
 
-def paint(name, rgb, roughness=0.85):
+def paint(name, rgb, roughness=0.85, metallic=0.0):
     inst, path = _instance("MI_" + name, PAINT)
     mel.set_material_instance_vector_parameter_value(inst, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
     mel.set_material_instance_scalar_parameter_value(inst, "Roughness", roughness)
+    mel.set_material_instance_scalar_parameter_value(inst, "Metallic", metallic)
     eal.save_asset(path)
     return inst
 
@@ -325,10 +331,10 @@ wood = paint("Wood", (0.16, 0.085, 0.045), 0.55)
 wood_dark = paint("WoodDark", (0.06, 0.035, 0.022), 0.45)
 floor_wood = paint("FloorWood", (0.11, 0.065, 0.04), 0.6)
 linen = paint("Linen", (0.62, 0.58, 0.50), 0.9)
-brass = paint("Brass", (0.50, 0.36, 0.14), 0.4)
+brass = paint("Brass", (0.86, 0.60, 0.26), 0.30, 1.0)
 stone = paint("Stone", (0.20, 0.21, 0.24), 0.9)
 stone_light = paint("StoneLight", (0.30, 0.31, 0.35), 0.9)
-court_floor = paint("CourtFloor", (0.045, 0.05, 0.06), 0.28)
+court_floor = paint("CourtFloor", (0.045, 0.05, 0.06), 0.16)   # polished: it holds the lamps and the shaft
 kitchen_wall = paint("KitchenWall", (0.46, 0.34, 0.20), 0.95)
 bedroom_wall = paint("BedroomWall", (0.27, 0.26, 0.30), 0.95)
 rug = paint("Rug", (0.24, 0.045, 0.04), 0.95)
@@ -344,8 +350,8 @@ glow_night = glow("Night", (0.22, 0.36, 0.85), 2.2)
 glow_moon = glow("Moon", (0.85, 0.92, 1.0), 14.0)
 glow_city = glow("City", (1.0, 0.70, 0.36), 6.0)
 glow_soft = glow("Soft", (1.0, 0.82, 0.58), 3.0)
-mirror = paint("Mirror", (0.30, 0.33, 0.38), 0.12)
-wet = paint("Wet", (0.018, 0.022, 0.03), 0.04)
+mirror = paint("Mirror", (0.62, 0.65, 0.70), 0.04, 1.0)
+wet = paint("Wet", (0.30, 0.33, 0.40), 0.03, 1.0)   # standing water as a dark mirror: the moon and the city lie in it
 glow_red = glow("Red", (1.0, 0.10, 0.06), 10.0)
 curtain = paint("Curtain", (0.13, 0.10, 0.09), 0.95)   # dark cloth: under the moon lamp a pale one burnt out
 
