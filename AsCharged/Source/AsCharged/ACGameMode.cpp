@@ -5,6 +5,7 @@
 #include "ACHUD.h"
 #include "ACPlayer.h"
 #include "ACPlayerController.h"
+#include "ACSoundBank.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -73,6 +74,7 @@ void AACGameMode::Retake()
 	DiedStamp = -1.0;
 	++Take;
 	TakeStamp = FPlatformTime::Seconds();
+	UACSoundBank::Play(this, TEXT("slate"), 0.9f);
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		Combat->CancelExchange();

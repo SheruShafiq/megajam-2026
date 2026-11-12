@@ -163,8 +163,17 @@ def download_outputs(result, out_dir):
                    "model/gltf-binary": ".glb"}.get(f.get("content_type", ""), "")
             name += ext
         path = os.path.join(out_dir, "%02d_%s" % (i, name))
-        with urllib.request.urlopen(url, timeout=120) as r, open(path, "wb") as fh:
-            fh.write(r.read())
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r, open(path, "wb") as fh:
+                fh.write(r.read())
+        except urllib.error.URLError as err:
+            # fal's media host serves a certificate chain Python cannot complete on this machine.
+            # curl uses the Windows certificate store, which can; verification stays on.
+            # (Fixed 2026-11-12, during the jam, on the first real download.)
+            if "CERTIFICATE_VERIFY_FAILED" not in str(err):
+                raise
+            import subprocess
+            subprocess.run(["curl", "-fsSL", "--max-time", "180", "-o", path, url], check=True)
         paths.append(path)
     with open(os.path.join(out_dir, "result.json"), "w", encoding="utf-8") as fh:
         json.dump(result, fh, indent=2, ensure_ascii=False)

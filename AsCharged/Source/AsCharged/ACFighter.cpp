@@ -91,6 +91,11 @@ void AACFighter::ShowStride(EACPose First, int32 Count, float CmPerKey, float De
 {
 	StrideDistance += GetVelocity().Size2D() * DeltaSeconds;
 	const int32 Step = FMath::FloorToInt(StrideDistance / FMath::Max(CmPerKey, 1.0f)) % FMath::Max(Count, 1);
+	if (Step != LastStrideStep)
+	{
+		LastStrideStep = Step;
+		OnStrideKey(Step, Count);
+	}
 	ShowPose(static_cast<EACPose>(static_cast<int32>(First) + Step));
 }
 

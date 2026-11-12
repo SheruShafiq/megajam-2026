@@ -54,6 +54,9 @@ public:
 protected:
 	static constexpr float BodyHalfHeight = 90.0f;
 
+	/** A stride cycle moved on to this key (0-based within the cycle). */
+	virtual void OnStrideKey(int32 Step, int32 Count) {}
+
 	/** Constructor only: give this kind of fighter another body and its pose library. */
 	void UseBody(USkeletalMesh* Body, UAnimSequence* Library);
 
@@ -66,4 +69,5 @@ private:
 
 	EACPose ShownPose = EACPose::Count;
 	float StrideDistance = 0.0f;
+	int32 LastStrideStep = -1;
 };

@@ -3,6 +3,7 @@
 #include "ACCombatSubsystem.h"
 #include "ACEnemy.h"
 #include "ACGameMode.h"
+#include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -182,6 +183,16 @@ void AACPlayer::Tick(float DeltaSeconds)
 	}
 }
 
+void AACPlayer::OnStrideKey(int32 Step, int32 Count)
+{
+	// A foot lands on the contact keys: two per walk cycle, the planted steps of the aim shuffle.
+	const bool bFootfall = Count == 8 ? Step % 4 == 0 : Step % 2 == 0;
+	if (bFootfall)
+	{
+		UACSoundBank::Play(this, TEXT("step"), bSprinting ? 0.5f : 0.34f, 1.0f, 0.07f);
+	}
+}
+
 void AACPlayer::InputMove(const FVector2D& Value)
 {
 	MoveInput = Value;
@@ -247,6 +258,7 @@ void AACPlayer::InputFire()
 	}
 	LastFireStamp = T;
 	ShotStamp = FPlatformTime::Seconds();
+	UACSoundBank::Play(this, TEXT("pistol"), 0.9f, 1.0f, 0.03f);
 
 	FVector ViewLocation;
 	FRotator ViewRotation;
@@ -338,6 +350,7 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 	LastHitStamp = T;
 	InvulnerableUntil = T + MercyTime;
 	SetMode(EACPlayerMode::Stagger);
+	UACSoundBank::Play(this, TEXT("hit"), 1.0f, 1.0f, 0.05f);
 	if (From)
 	{
 		const FVector Away = (GetActorLocation() - From->GetActorLocation()).GetSafeNormal2D();

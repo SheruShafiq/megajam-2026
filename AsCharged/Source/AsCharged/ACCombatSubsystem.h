@@ -5,6 +5,7 @@
 #include "ACCombatSubsystem.generated.h"
 
 class ACameraActor;
+class APointLight;
 
 /**
  * Owns game time and the cut.
@@ -34,6 +35,9 @@ public:
 	/** Cut back now (the defender was hit, or the fight moved on). */
 	void CancelExchange();
 
+	/** Blades meet here: the sound, and a flash of light. */
+	void Clash(const FVector& Where, bool bHeavy);
+
 	bool IsInCut() const { return bInCut; }
 	/** 0 at the cut, rises while the side view is up. For the HUD's bars. */
 	float CutAge() const { return CutClock; }
@@ -43,6 +47,8 @@ private:
 	void SetView(AActor* Target);
 
 	UPROPERTY() TObjectPtr<ACameraActor> CutCamera;
+	UPROPERTY() TObjectPtr<APointLight> ClashLight;
+	float ClashGlow = 0.0f;
 	TWeakObjectPtr<AActor> CutDefender;
 	TWeakObjectPtr<AActor> CutAttacker;
 

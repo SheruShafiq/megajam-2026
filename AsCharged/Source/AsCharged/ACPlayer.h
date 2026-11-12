@@ -76,6 +76,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") float GunDamage = 1.0f;
 	UPROPERTY(EditAnywhere, Category = "AC") int32 MaxHealth = 5;
 
+protected:
+	virtual void OnStrideKey(int32 Step, int32 Count) override;
+
 private:
 	void SetMode(EACPlayerMode NewMode);
 	void TakeHit(AACEnemy* From, const FACAttack& Attack);

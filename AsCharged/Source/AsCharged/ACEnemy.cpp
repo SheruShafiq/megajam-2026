@@ -2,6 +2,7 @@
 
 #include "ACCombatSubsystem.h"
 #include "ACPlayer.h"
+#include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "AIController.h"
 #include "Animation/AnimSequence.h"
@@ -137,6 +138,7 @@ void AACEnemy::BeginAttack()
 {
 	bTellShown = false;
 	bLastParried = false;
+	bSwingHeard = false;
 	SetGlint(false);
 	SetMode(EACEnemyMode::Windup);
 }
@@ -205,6 +207,12 @@ void AACEnemy::Tick(float DeltaSeconds)
 			{
 				bTellShown = true;
 				SetGlint(true);
+				UACSoundBank::Play(this, TEXT("tell"), 0.45f, Attack->bHeavy ? 0.8f : 1.0f, 0.03f);
+			}
+			if (!bSwingHeard && Since >= Attack->Windup - 0.09f)
+			{
+				bSwingHeard = true;
+				UACSoundBank::Play(this, TEXT("swing"), 0.7f, Attack->bHeavy ? 0.8f : 1.0f, 0.06f);
 			}
 			Pose = Attack->bHeavy ? EACPose::E_HeavyWindup : (bTellShown ? EACPose::E_Tell : EACPose::E_Windup);
 			if (Since >= Attack->Windup)
@@ -282,6 +290,14 @@ void AACEnemy::Tick(float DeltaSeconds)
 	}
 }
 
+void AACEnemy::OnStrideKey(int32 Step, int32 Count)
+{
+	if (Step % 2 == 0)
+	{
+		UACSoundBank::Play(this, TEXT("step"), 0.16f, 1.3f, 0.08f);   // lighter shoes, further away
+	}
+}
+
 void AACEnemy::Strike()
 {
 	const FACAttack* AttackPtr = CurrentAttack();
@@ -319,6 +335,10 @@ void AACEnemy::Strike()
 
 	if (Result == EACAttackResult::Parried)
 	{
+		if (Combat)
+		{
+			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy || bLast);
+		}
 		++ParriedCount;
 		Posture += Attack.bHeavy ? 2.0f : 1.0f;
 		if (MaxPosture > 0.0f && Posture >= MaxPosture)

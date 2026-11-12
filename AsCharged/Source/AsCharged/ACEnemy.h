@@ -60,6 +60,9 @@ public:
 	/** Shots do nothing (a scene rule: he will not fire on her). */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bImmuneToShots = false;
 
+protected:
+	virtual void OnStrideKey(int32 Step, int32 Count) override;
+
 private:
 	void SetMode(EACEnemyMode NewMode);
 	void BeginString();
@@ -80,6 +83,7 @@ private:
 	bool bAwake = false;
 	bool bTellShown = false;
 	bool bLastParried = false;
+	bool bSwingHeard = false;
 	FTransform StartTransform;
 	FString CurrentLine;
 	double LineStamp = -100.0;

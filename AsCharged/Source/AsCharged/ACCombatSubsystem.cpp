@@ -1,9 +1,12 @@
 #include "ACCombatSubsystem.h"
 
+#include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Components/PointLightComponent.h"
+#include "Engine/PointLight.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -32,7 +35,28 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Camera->SetFieldOfView(38.0f);            // long lens: flat, graphic
 		Camera->SetConstraintAspectRatio(false);
 	}
+	ClashLight = InWorld.SpawnActor<APointLight>(APointLight::StaticClass(), FTransform::Identity, Params);
+	if (ClashLight)
+	{
+		UPointLightComponent* Light = ClashLight->PointLightComponent;
+		Light->SetMobility(EComponentMobility::Movable);
+		Light->SetIntensityUnits(ELightUnits::Candelas);
+		Light->SetIntensity(0.0f);
+		Light->SetAttenuationRadius(700.0f);
+		Light->SetLightColor(FLinearColor(1.0f, 0.82f, 0.55f));
+		Light->SetCastShadows(false);
+	}
 	LastRealSeconds = FPlatformTime::Seconds();
+}
+
+void UACCombatSubsystem::Clash(const FVector& Where, bool bHeavy)
+{
+	UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), 1.0f, 1.0f, 0.05f);
+	if (ClashLight)
+	{
+		ClashLight->SetActorLocation(Where);
+		ClashGlow = bHeavy ? 1.5f : 1.0f;
+	}
 }
 
 void UACCombatSubsystem::Tick(float DeltaTime)
@@ -48,6 +72,12 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	// Effect clocks run at base speed, so a slowed game (for frame-by-frame captures) slows them too.
 	const float Step = FMath::Min(static_cast<float>(Now - LastRealSeconds), 0.1f) * Base;
 	LastRealSeconds = Now;
+
+	if (ClashLight && ClashGlow > 0.0f)
+	{
+		ClashGlow = FMath::Max(0.0f, ClashGlow - Step / 0.16f);
+		ClashLight->PointLightComponent->SetIntensity(ClashGlow * ClashGlow * 2600.0f);
+	}
 
 	float Effect = 1.0f;
 	if (HitstopLeft > 0.0f)
