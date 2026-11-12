@@ -91,6 +91,10 @@ public:
 	FVector MenuHome[3] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector };
 	float MenuLift[3] = { 0.0f, 0.0f, 0.0f };
 	int32 MenuHeard = -1;
+	float MenuAge = 0.0f;            // seconds the menu has been up
+	mutable float MenuKick = 0.0f;   // 1 when a stamp lands: the camera takes the blow and settles
+	FRotator MenuView = FRotator::ZeroRotator;
+	FVector MenuStand = FVector::ZeroVector;
 	float TitleRule01 = 0.0f;     // 1: the rule is still the full line; it draws in to the short rule
 
 private:

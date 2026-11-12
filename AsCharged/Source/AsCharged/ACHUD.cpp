@@ -3,6 +3,8 @@
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
 #include "ACSoundBank.h"
+#include "CanvasItem.h"
+#include "Engine/Texture2D.h"
 #include "ACUpscale.h"
 
 #include "ACCombatSubsystem.h"
@@ -533,14 +535,18 @@ void AACHUD::DrawHUD()
 		}
 	}
 
-	// The menu on the bench: the title over the picture, and a word typed on each paper where it lies.
+	// The menu on the bench. Paper and ink: each sheet's words are typed onto it when the menu appears, key by key;
+	// the chosen sheet is dark and ruled in red, the others fade; a choice taken is stamped before it is acted on.
 	if (Director && Director->bMenuScene && Director->bMenu && !FACMenu::Get().IsOpen())
 	{
-		Type(TEXT("AS CHARGED"), W * 0.5f, H * 0.075f, 58.0f, Paper, TEXT("Carved"), 300);
-		Rule(W * 0.5f, H * 0.158f, 64.0f * S, Red);
+		const float Age = Director->MenuAge;
+		const float TitleIn = FMath::Clamp(Age / 0.6f, 0.0f, 1.0f);
+		Type(TEXT("AS CHARGED"), W * 0.5f, H * (0.075f - 0.012f * (1.0f - TitleIn)), 58.0f, Faded(Paper, TitleIn), TEXT("Carved"), 300);
+		Rule(W * 0.5f, H * 0.158f, 64.0f * S * TitleIn, Red);
 		static const TCHAR* Words[] = { TEXT("BEGIN"), TEXT("SETTINGS"), TEXT("ADJOURN") };
 		static const TCHAR* Heads[] = { TEXT("indictment"), TEXT("order of the court"), TEXT("motion") };
-		const FLinearColor Ink(0.05f, 0.04f, 0.04f, 1.0f);
+		static const TCHAR* Feet[] = { TEXT("the state v. clyde"), TEXT("picture, sound, controls"), TEXT("the court will rise") };
+		int32 Typed = 0;
 		for (int32 Index = 0; Index < 3; ++Index)
 		{
 			const FVector At = Canvas->Project(Director->MenuPaper[Index]);
@@ -556,15 +562,68 @@ void AACHUD::DrawHUD()
 			PaperHalf[Index] = FVector2D(13.0f * Cm, 15.0f * Cm);
 			bPapersDrawn = true;
 			Director->MenuChosen = MenuChoice;
-			if (MenuChoice == Index)
+			const float Chosen01 = Director->MenuLift[Index];
+			const FLinearColor Ink(0.05f, 0.04f, 0.04f, FMath::Lerp(0.42f, 1.0f, Chosen01));
+
+			// What the typewriter has reached: the head, then the word, then the foot, one sheet after another.
+			const FString Whole = FString(Heads[Index]) + Words[Index] + Feet[Index];
+			const int32 Reached = FMath::Clamp(FMath::FloorToInt((Age - 0.35f - 0.22f * Index) * 46.0f), 0, Whole.Len());
+			Typed += Reached;
+			const int32 HeadLen = FCString::Strlen(Heads[Index]);
+			const int32 WordLen = FCString::Strlen(Words[Index]);
+			const FString Head = FString(Heads[Index]).Left(Reached);
+			const FString Word = FString(Words[Index]).Left(FMath::Max(0, Reached - HeadLen));
+			const FString Foot = FString(Feet[Index]).Left(FMath::Max(0, Reached - HeadLen - WordLen));
+
+			// The printed part of the form: a double rule at the head, a line to sign on at the foot.
+			const float Thin = FMath::Max(1.0f, 0.06f * Cm);
+			DrawRect(FLinearColor(Ink.R, Ink.G, Ink.B, 0.45f * Ink.A), At.X - 10.5f * Cm, At.Y - 11.6f * Cm, 21.0f * Cm, Thin * 2.0f);
+			DrawRect(FLinearColor(Ink.R, Ink.G, Ink.B, 0.45f * Ink.A), At.X - 10.5f * Cm, At.Y - 11.2f * Cm, 21.0f * Cm, Thin);
+			DrawRect(FLinearColor(Ink.R, Ink.G, Ink.B, 0.35f * Ink.A), At.X - 2.0f * Cm, At.Y + 9.2f * Cm, 11.5f * Cm, Thin);
+			Type(Head, At.X, At.Y - 9.5f * Cm, 1.45f * Px, FLinearColor(Ink.R, Ink.G, Ink.B, 0.75f * Ink.A), TEXT("TypedItalic"));
+			Type(Word, At.X, At.Y - 6.5f * Cm, 3.3f * Px, Ink, TEXT("TypedBold"), 140);
+			Type(Foot, At.X, At.Y + 0.4f * Cm, 1.25f * Px, FLinearColor(Ink.R, Ink.G, Ink.B, 0.7f * Ink.A), TEXT("Typed"));
+			// The chosen sheet is ruled in red, and the rule draws itself across.
+			DrawRect(FLinearColor(0.72f, 0.12f, 0.1f, 1.0f), At.X - 9.0f * Cm, At.Y - 1.75f * Cm, 18.0f * Cm * Chosen01, FMath::Max(2.0f, 0.3f * Cm));
+
+			// The stamp: it comes down large and fast, lands, and holds.
+			if (PendingAct == Index)
 			{
-				// The chosen paper is marked the way a clerk marks one: a red rule under its word.
-				DrawRect(FLinearColor(0.72f, 0.12f, 0.1f, 1.0f), At.X - 9.0f * Cm, At.Y - 1.75f * Cm, 18.0f * Cm, FMath::Max(2.0f, 0.3f * Cm));
+				if (!Stamps[Index])
+				{
+					static const TCHAR* Paths[] = { TEXT("/Game/Look/UI/T_Stamp_Proceed.T_Stamp_Proceed"), TEXT("/Game/Look/UI/T_Stamp_Ordered.T_Stamp_Ordered"), TEXT("/Game/Look/UI/T_Stamp_Adjourned.T_Stamp_Adjourned") };
+					Stamps[Index] = LoadObject<UTexture2D>(nullptr, Paths[Index], nullptr, LOAD_NoWarn);
+				}
+				const float Since = static_cast<float>(RealNow - PendingStamp);
+				const float Down = FMath::Clamp(Since / 0.11f, 0.0f, 1.0f);
+				const float Size = FMath::Lerp(2.6f, 1.0f, Down * Down);
+				if (Stamps[Index])
+				{
+					const FVector2D Extent(19.0f * Cm * Size, 19.0f * Cm * Size * 384.0f / 1024.0f);
+					FCanvasTileItem Tile(FVector2D(At.X - Extent.X * 0.5f, At.Y + 3.8f * Cm - Extent.Y * 0.5f), Stamps[Index]->GetResource(), Extent, FLinearColor(0.70f, 0.08f, 0.07f, 0.92f * Down));
+					Tile.BlendMode = SE_BLEND_Translucent;
+					Tile.Rotation = FRotator(0.0f, -9.0f + 5.0f * Index, 0.0f);
+					Tile.PivotPoint = FVector2D(0.5f, 0.5f);
+					Canvas->DrawItem(Tile);
+				}
+				if (Down >= 1.0f && !bStampHeard)
+				{
+					bStampHeard = true;
+					UACSoundBank::Play(this, TEXT("ui_stamp"), 1.0f);
+					Director->MenuKick = 1.0f;   // the desk takes the blow
+				}
 			}
-			Type(Heads[Index], At.X, At.Y - 9.5f * Cm, 1.45f * Px, FLinearColor(Ink.R, Ink.G, Ink.B, 0.75f), TEXT("TypedItalic"));
-			Type(Words[Index], At.X, At.Y - 6.5f * Cm, 3.3f * Px, Ink, TEXT("TypedBold"), 140);
-			DrawRect(FLinearColor(Ink.R, Ink.G, Ink.B, 0.5f), At.X - 9.0f * Cm, At.Y - 1.6f * Cm, 18.0f * Cm, FMath::Max(1.0f, 0.08f * Cm));
 		}
+		// One key's click for each letter as it lands.
+		if (Typed > KeysTyped)
+		{
+			UACSoundBank::Play(this, TEXT("ui_key"), 0.5f, 1.0f, 0.12f);
+		}
+		KeysTyped = Typed;
+	}
+	else if (!Director || !Director->bMenu)
+	{
+		KeysTyped = 0;
 	}
 
 	if (Director && !(Director->bMenuScene && Director->bMenu))
@@ -761,17 +820,34 @@ void AACHUD::DrawHUD()
 				{
 					DrawRect(Red, W * 0.5f - 96.0f * S, H * (Top + 0.055f * MenuChoice) + 40.0f * S, 200.0f * S, 2.0f * S);
 				}
-				if (Act >= 0)
+				AACPlayerController* Mine = Cast<AACPlayerController>(Hands);
+				if (PendingAct >= 0)
 				{
-					if (AACPlayerController* Mine = Cast<AACPlayerController>(Hands))
+					// A stamp is coming down on a sheet: nothing else is heard until it has landed and been seen.
+					if (!bTitleMenu || RealNow - PendingStamp > (PendingAct == 0 ? 0.30 : 0.55))
 					{
-						if (Act != 0 || !bTitleMenu)
+						const int32 Do = PendingAct;
+						PendingAct = -1;
+						if (Mine && bTitleMenu)
 						{
-							UACSoundBank::Play(this, TEXT("ui_stamp"), 0.9f);   // begin has the gavel instead
+							Mine->MenuAct(true, Do);
 						}
-						Mine->MenuAct(bTitleMenu, Act);
 					}
-					MenuChoice = 0;
+				}
+				else if (Act >= 0 && Mine)
+				{
+					if (bTitleMenu && Director && Director->bMenuScene)
+					{
+						PendingAct = Act;
+						PendingStamp = RealNow;
+						bStampHeard = false;
+					}
+					else
+					{
+						UACSoundBank::Play(this, TEXT("ui_stamp"), 0.9f);
+						Mine->MenuAct(bTitleMenu, Act);
+						MenuChoice = 0;
+					}
 				}
 			}
 		}

@@ -49,4 +49,10 @@ public:
 	bool bPapersDrawn = false;
 	/** Which of a three-line menu's lines is chosen (the title's papers, the held screen's lines). */
 	int32 MenuChoice = 0;
+	/** A choice that has been taken and is being stamped: it is acted on when the stamp has landed. */
+	int32 PendingAct = -1;
+	double PendingStamp = 0.0;
+	bool bStampHeard = false;
+	int32 KeysTyped = 0;
+	UPROPERTY() TObjectPtr<class UTexture2D> Stamps[3];
 };

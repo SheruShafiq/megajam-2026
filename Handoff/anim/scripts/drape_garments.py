@@ -594,12 +594,13 @@ for kind, path, name, opts in GARMENTS:
             chest = body_band(LM["upperarm_l"].z - 0.12, LM["upperarm_l"].z - 0.06, abs(LM["upperarm_l"].x) - 0.02)
             y_front = (chest[2] + chest[3]) / 2 - 0.03
             z_cut = LM["upperarm_l"].z - 0.22          # below the lapels' V
-            cut_front([g, pr], z_cut, z_hem, y_front)
-            # the binding must see the cut: bind again
-            sd = [m for m in g.modifiers if m.type == "SURFACE_DEFORM"][0]
-            bpy.context.view_layer.objects.active = g
-            bpy.ops.object.surfacedeform_bind(modifier=sd.name)
-            bpy.ops.object.surfacedeform_bind(modifier=sd.name)
+            cut_front([g] if pr is g else [g, pr], z_cut, z_hem, y_front)
+            if pr is not g:
+                # the binding must see the cut: bind again
+                sd = [m for m in g.modifiers if m.type == "SURFACE_DEFORM"][0]
+                bpy.context.view_layer.objects.active = g
+                bpy.ops.object.surfacedeform_bind(modifier=sd.name)
+                bpy.ops.object.surfacedeform_bind(modifier=sd.name)
             swing_open(pr, z_cut, z_hem, y_front)
         report[name + "_pushed_before"] = (push_out_smooth if pr is g else push_out)(pr, tree, 0.01)
         # the collar band hangs from the neck and shoulders: pinned, so nothing slides off while it settles

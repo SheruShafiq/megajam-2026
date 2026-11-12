@@ -1,6 +1,7 @@
 #include "ACDirector.h"
 
 #include "ACLaunch.h"
+#include "ACMenuSurface.h"
 #include "AudioDevice.h"
 #include "PipelineStateCache.h"
 #include "ShaderPipelineCache.h"
@@ -1117,6 +1118,13 @@ void AACDirector::TickBeat(float Step)
 			{
 				bMenuScene = true;
 				Cut(TEXT("Shot_Menu"), TEXT("Mark_Judge"));
+				MenuAge = 0.0f;
+				MenuHeard = -1;
+				if (const AActor* Stand = Find(TEXT("Shot_Menu")))
+				{
+					MenuView = Stand->GetActorRotation();
+					MenuStand = Stand->GetActorLocation();
+				}
 				static const TCHAR* Papers[] = { TEXT("Menu_Begin"), TEXT("Menu_Settings"), TEXT("Menu_Leave") };
 				for (int32 Index = 0; Index < 3; ++Index)
 				{
@@ -1128,6 +1136,29 @@ void AACDirector::TickBeat(float Step)
 			}
 			Black = 0.0f;
 			bBars = false;
+			// The camera is somebody leaning over the bench: it breathes, it leans a little toward where the pointer
+			// is, and when a stamp lands it takes the blow.
+			const float Tick = static_cast<float>(FApp::GetDeltaTime());
+			MenuAge += Tick;
+			MenuKick = FMath::FInterpTo(MenuKick, 0.0f, Tick, 9.0f);
+			if (AActor* Stand = Find(TEXT("Shot_Menu")))
+			{
+				FVector2D Point, Size(1280.0, 720.0);
+				FVector2D Lean = FVector2D::ZeroVector;
+				if (GEngine && GEngine->GameViewport)
+				{
+					GEngine->GameViewport->GetViewportSize(Size);
+				}
+				if (FACMenuInput::Get().Point(Point) && Size.X > 1.0 && Size.Y > 1.0)
+				{
+					Lean = FVector2D(FMath::Clamp(Point.X / Size.X * 2.0 - 1.0, -1.0, 1.0), FMath::Clamp(Point.Y / Size.Y * 2.0 - 1.0, -1.0, 1.0));
+				}
+				static FVector2D Leaned = FVector2D::ZeroVector;
+				Leaned = FMath::Vector2DInterpTo(Leaned, Lean, Tick, 3.0f);
+				const float Breath = FMath::Sin(MenuAge * 0.7f);
+				Stand->SetActorRotation(MenuView + FRotator(-0.9f * Leaned.Y + 0.25f * Breath - 0.8f * MenuKick, 1.6f * Leaned.X + 0.2f * FMath::Sin(MenuAge * 0.43f), 0.0f));
+				Stand->SetActorLocation(MenuStand + FVector(0.0f, 2.5f * Leaned.X, 1.2f * Breath - 1.5f * MenuKick));
+			}
 			// Paper and ink: the chosen sheet slides a hand's width toward the reader and lifts; the others settle back.
 			static const TCHAR* Sheets[] = { TEXT("Menu_Begin"), TEXT("Menu_Settings"), TEXT("Menu_Leave") };
 			if (MenuHeard != MenuChosen)
