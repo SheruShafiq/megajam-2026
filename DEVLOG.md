@@ -263,7 +263,22 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Now (20:40 local, Nov 12): build `AsCharged_2037.zip` is on the share, with your laptop notes worked through.**
+> **Now (23:10 local, Nov 12): we work through the game in order, start first. The launch is being iterated.**
+> The human's new way of working (22:25): "let's work chronoligically ... perfect one thing at a time". Builds are
+> reviewed on this PC now (`Packaged\AsCharged\Windows\AsCharged.exe`), no longer sent to the laptop.
+> **Exists:** a boot map with two word cards, the title with its red rule filling while shaders are prepared, a
+> first main menu (begin, settings, leave). Timed in a package, warm cache: 6.7 s engine start under the start-up
+> image, cards 6.5 s (3 s of that is the first-run machine measurement, hidden under a still card), menu ready at
+> 17 s; 440 pipelines made before the film, 10 during it.
+> **His verdict:** the main menu and the settings "look godawful ... if we are going for the court theme, the UI
+> should be as fun and creative too". Proposed and waiting for his yes: the menu as the judge's bench.
+> **Refused, with the rule quoted:** partner and tool logos on splash cards (Official Rules 15(d): one logo, the
+> engine's, and that one needs Epic's trademark licence from him).
+> **His decisions tonight:** names Clyde, Vee, Axon, the handler; the film opens on darkness, the hammer, the gavel
+> on its block, a court session already running; kneel, carry and light are in.
+> **Waiting on him:** the bench menu yes/no; a yes to clear this PC's shader cache for a true first-launch test.
+>
+> *20:40 local, for the record:* build `AsCharged_2037.zip` went to the share, with the laptop notes worked through.
 > Same address: `http://192.168.2.72:8765`. It is packaged and it played itself to the end card (205 s, 8.8 ms a frame).
 > **Fixed in it:** the constant noise (it was the bedroom's room tone; replaced), the mouse on the hold screen and
 > in the settings, the key hints, the camera (walls stop it, tall furniture stops it, and with your back to a wall
