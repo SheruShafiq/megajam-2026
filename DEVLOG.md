@@ -1382,3 +1382,31 @@ the steps that morning.
     clips; the roof's new defence (the step) is untested; no person has played any of it.
 
   ![His first chained cuts, from the side: the press, the step in, the blade round, and the next](devlog/img/2026-11-12-moveset-first-chain.png)
+- **17:20 UTC (18:20 local). A person plays it for the first time.** The human played the 17:30 package himself,
+  with sound, for four and a half minutes, over a video stream (Moonlight), and could not get past the fight with
+  the wife and the brother. He left no marks; he wrote instead. His notes, in his words:
+  1. "Iam insanely impressed with the judge's voice, it's so good"
+  2. "He never actually hits his gravel??"
+  3. "Sound effects are much needed"
+  4. "The room in which the fight takes place is exceedingly small"
+  5. "Parry sucks, combat sucks"
+  6. "Controls aren't great either. And I think a katana also makes no sense for this story, I think we wanna switch
+     to knives, why the hell do they have katanas... Or maybe honestly ditch the blade entirely, and make it a pistol
+     fight... but then how do u parry hmmm... We need to brainstorm the combat better"
+  7. "Lighting looks incredible despite very poor envoirnment fidelity"
+  8. "Music during combat is weirdly happy and very japnese??? It's one hell of a sad scene."
+
+  And on testing: "Iam connecting to you via Moonlight. And I don't want the remote experience to cloud my
+  observations", with an offer to test Windows builds on his own laptop (an RTX 4060, 90 Hz).
+
+  What is true in that, from the lead's side. The swords were Claude's choice in the first minutes of day one and
+  nothing in the story asks for them: these are people who were "posted" to each other. The duel music was
+  prompted with taiko and wooden clacks; it could not have come out sad. The judge strikes nothing: the gavel is
+  a sound and a white frame while his body sits still. The bedroom is nine metres by seven, with a bed, a
+  wardrobe and a dresser in it and a camera that stands three metres behind him: small for three people fighting.
+  And a parry
+  with a window of a fifth of a second was judged through a video stream, which adds its own delay: the verdict
+  on the design stands, the verdict on the timing has to be taken again on a machine he sits at.
+  The sword move-set of the entry above was finished twenty minutes before these notes arrived, on a premise he
+  had not confirmed. It is committed as history; the step, the timing code and the test tools carry over, the
+  blades may not.
