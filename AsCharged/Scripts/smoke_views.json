@@ -1,0 +1,14 @@
+{
+  "pause": true,
+  "capture": "engine",
+  "settle_frames": 90,
+  "hold_frames": 10,
+  "start_delay_s": 3.0,
+  "exit": true,
+  "views": [
+    { "name": "court_wide", "loc": [-640, -8840, 165], "rot": [3.8, -7.1, 0], "fov": 38 },
+    { "name": "court_gallery", "loc": [200, -9000, 420], "rot": [-22, 180, 0], "fov": 60 },
+    { "name": "bedroom_inside", "loc": [8700, 250, 160], "rot": [-7, -33.7, 0], "fov": 70 },
+    { "name": "roof", "loc": [8700, 9500, 220], "rot": [-12, -45, 0], "fov": 60 }
+  ]
+}

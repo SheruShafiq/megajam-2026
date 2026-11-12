@@ -259,6 +259,51 @@ lamp("Front_Night", FRONT, (-500, -300, 600), 1500.0, (0.58, 0.70, 1.0), 2400.0)
 mark("Mark_Frag3_Accused", FRONT, (-60, 0), 180)
 shot("Shot_Frag3", FRONT, (-640, 100, 122), (-60, 0, 108), 34.0)
 
+# ---- the kitchen: the last warm minute
+KIT = (-9000.0, 0.0, 0.0)
+room("Kitchen", KIT, 860, 620, 290, plaster, wood, dark)
+box("Kitchen_Table", KIT, (40, 0, 38), (190, 95, 76), wood)
+box("Kitchen_Chair_A", KIT, (40, 95, 24), (46, 46, 48), dark)
+box("Kitchen_Chair_B", KIT, (40, -95, 24), (46, 46, 48), dark)
+box("Kitchen_Counter", KIT, (-120, 280, 45), (420, 56, 90), wood)
+box("Kitchen_Stove", KIT, (230, 280, 48), (90, 56, 96), dark)
+box("Kitchen_StairDoor", KIT, (428, -150, 110), (6, 100, 220), dark)
+lamp("Kitchen_Lamp", KIT, (40, 0, 215), 620.0, (1.0, 0.80, 0.52), 900.0)
+lamp("Kitchen_Stove_Glow", KIT, (230, 240, 130), 160.0, (1.0, 0.55, 0.25), 420.0)
+mark("Mark_HomeEnter", KIT, (-360, -40), 0)
+mark("Mark_HomeTable", KIT, (40, 0), 0)
+mark("Mark_HomeWife", KIT, (190, 190), -150)
+mark("Mark_HomeBrother", KIT, (150, -160), 150)
+mark("Mark_HomeStairs", KIT, (370, -150), 0)
+
+# ---- the dream: the court and the house, wrong, and a crowd in the same suit
+DREAM = (0.0, 18000.0, 0.0)
+red = instance("MI_DreamRed", (0.20, 0.03, 0.03), 0.8)
+room("Dream", DREAM, 5600, 1500, 800, red, dark, dark)
+for i in range(9):
+    box("Dream_Pillar_%d_L" % i, DREAM, (-2300 + i * 560, 600, 400), (60, 60, 800), dark)
+    box("Dream_Pillar_%d_R" % i, DREAM, (-2300 + i * 560, -600, 400), (60, 60, 800), dark)
+box("Dream_Bench", DREAM, (2500, 0, 112), (60, 420, 224), wood)
+box("Dream_Platform", DREAM, (2650, 0, 55), (260, 520, 110), wood)
+box("Dream_Bed", DREAM, (-900, 380, 150), (210, 160, 56), dark)
+box("Dream_Table", DREAM, (300, -420, 300), (190, 95, 76), wood)
+box("Dream_Door", DREAM, (1300, 300, 380), (110, 8, 220), dark)
+for i in range(7):
+    lamp("Dream_Lamp_%d" % i, DREAM, (-2400 + i * 800, 0, 620), 1500.0, (1.0, 0.22, 0.16), 1400.0)
+mark("Mark_DreamStart", DREAM, (-2500, 0), 0)
+mark("Mark_DreamEnd", DREAM, (2330, 0), 0)
+shot("Shot_DreamWide", DREAM, (-2760, 0, 230), (-1200, 0, 110), 62.0)
+shot("Shot_DreamJudge", DREAM, (2400, 900, 150), (2440, 0, 150), 30.0)
+dream_judge = fighter("DreamJudge", "/Script/AsCharged.ACExtra", DREAM, (2560, 0), 180, unreal.ACBody.FACELESS, "DreamJudge")
+dream_judge.set_actor_location(V(DREAM, 2560, 0, 110 + 92), False, True)
+dream_judge.set_editor_property("StartPose", "Preside")
+dream_judge.set_editor_property("RightHeld", unreal.ACHeld.GAVEL)
+for row in range(8):
+    for col in range(3):
+        figure = fighter("Crowd_%d_%d" % (row, col), "/Script/AsCharged.ACExtra", DREAM,
+                         (-2000 + row * 420 + (col % 2) * 110, (col - 1) * 330), 180, unreal.ACBody.FACELESS, "Crowd")
+        figure.set_editor_property("StartPose", "Watch")
+
 # ---- the look that holds across every cut
 ppv = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
 ppv.set_actor_label("Look_Global")

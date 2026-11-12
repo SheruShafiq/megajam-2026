@@ -39,6 +39,15 @@ void AACDirector::BeginPlay()
 		{
 			Judge = *It;
 		}
+		if (It->ActorHasTag(TEXT("DreamJudge")))
+		{
+			DreamJudge = *It;
+		}
+		if (It->ActorHasTag(TEXT("Crowd")))
+		{
+			Crowd.Add(*It);
+			CrowdHome.Add(It->GetActorTransform());
+		}
 	}
 	// A map without a court is a rehearsal room.
 	const int32 Wish = CVarACBeat.GetValueOnGameThread();
@@ -217,6 +226,17 @@ void AACDirector::ClearStage()
 		}
 	}
 	Pose(Judge, EACPose::Preside);
+	CountShown = -1;
+	for (int32 Index = 0; Index < Crowd.Num(); ++Index)
+	{
+		if (Crowd[Index])
+		{
+			Crowd[Index]->SetActorTransform(CrowdHome[Index], false, nullptr, ETeleportType::TeleportPhysics);
+			Crowd[Index]->UnlockPose();
+			Crowd[Index]->ShowPose(EACPose::Watch);
+			Crowd[Index]->Hold(EACHeld::None, EACHeld::None);
+		}
+	}
 }
 
 void AACDirector::EnterBeat(bool bKeepStage)
@@ -255,7 +275,33 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		break;
 
 	case EACBeat::Home:
-		GoTo(EACBeat::DuelOne);   // the warm minute is not built yet
+		if (!Find(TEXT("Mark_HomeEnter")))
+		{
+			GoTo(EACBeat::DuelOne);   // a map without the kitchen
+			return;
+		}
+		if (Player)
+		{
+			Place(Player, TEXT("Mark_HomeEnter"));
+			Player->ResetForTake(Player->GetActorTransform());
+			Player->Hold(EACHeld::None, EACHeld::SheathedSword);
+			Player->SetAgency(EACAgency::Walk);
+		}
+		if (Wife)
+		{
+			Wife->SetDormant(false);
+			Place(Wife, TEXT("Mark_HomeWife"));
+			Wife->Hold(EACHeld::None, EACHeld::None);
+			Pose(Wife, EACPose::Watch);
+		}
+		if (Brother)
+		{
+			Brother->SetDormant(false);
+			Place(Brother, TEXT("Mark_HomeBrother"));
+			Brother->Hold(EACHeld::None, EACHeld::None);
+			Pose(Brother, EACPose::Idle);
+		}
+		CutToPlayer();
 		break;
 
 	case EACBeat::DuelOne:
@@ -323,6 +369,17 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		CutToPlayer();
 		break;
 
+	case EACBeat::Rampage:
+		Kills = 0;
+		LastVictim = -1;
+		if (Player)
+		{
+			Place(Player, TEXT("Mark_DreamStart"));
+			Player->DrawSword();
+			Pose(Player, EACPose::Draw);
+		}
+		break;
+
 	case EACBeat::RoofDuel:
 		if (Player && Brother)
 		{
@@ -342,6 +399,57 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	default:
 		break;
 	}
+}
+
+void AACDirector::NextKill()
+{
+	AACPlayer* Player = Accused();
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+	const AActor* Start = Find(TEXT("Mark_DreamStart"));
+	if (!Player || !Combat || !Start || Crowd.Num() == 0)
+	{
+		Kills = 114;
+		return;
+	}
+	// The one before stays where it fell.
+	if (Crowd.IsValidIndex(LastVictim) && Crowd[LastVictim])
+	{
+		Crowd[LastVictim]->LockPose(EACPose::Down);
+	}
+
+	// The count runs ahead of the hand: one at a time at first, then by threes and fives.
+	const int32 Stride = Kills < 12 ? 1 : (Kills < 40 ? 3 : 5);
+	Kills = FMath::Min(Kills + Stride, 114);
+	CountShown = Kills;
+
+	static const EACPose Blows[] = { EACPose::E_Strike, EACPose::E_SweepStrike, EACPose::E_ThrustStrike, EACPose::E_HeavyStrike, EACPose::Riposte };
+	static const EACPose Falls[] = { EACPose::Reel, EACPose::E_Thrown, EACPose::E_Broken, EACPose::Reel, EACPose::E_Thrown };
+	const int32 Pick = FMath::RandRange(0, UE_ARRAY_COUNT(Blows) - 1);
+
+	// Walk the hall: each kill a few steps further in, a little to one side or the other.
+	LastVictim = (LastVictim + 1) % Crowd.Num();
+	AACExtra* Victim = Crowd[LastVictim];
+	const FVector Along = Start->GetActorForwardVector().GetSafeNormal2D();
+	const FVector Across = FVector::CrossProduct(FVector::UpVector, Along);
+	const int32 Step = LastVictim;
+	const bool bTurned = FMath::RandBool();
+	const FVector Facing = bTurned ? -Along : Along;
+	FVector Spot = Start->GetActorLocation() + Along * (260.0f + Step * 150.0f) + Across * FMath::FRandRange(-420.0f, 420.0f);
+	Spot.Z = Player->GetActorLocation().Z;
+	Player->SetActorLocationAndRotation(Spot, Facing.Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+	Player->LockPose(Blows[Pick]);
+	if (Victim)
+	{
+		FVector There = Spot + Facing * FMath::FRandRange(135.0f, 175.0f);
+		There.Z = Victim->GetActorLocation().Z;
+		Victim->SetActorLocationAndRotation(There, (-Facing).Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+		Victim->LockPose(Falls[Pick]);
+		Combat->CutToPair(Player, Victim, FMath::RandBool() ? 1.0f : -1.0f, FMath::FRandRange(0.62f, 1.25f));
+		Combat->Clash((Spot + There) * 0.5f + FVector(0, 0, 30.0f), Pick == 3);
+	}
+	Combat->Hitstop(0.05f);
+	UACSoundBank::Play(this, TEXT("swing"), 0.8f, 1.0f, 0.12f);
+	LastKillReal = FPlatformTime::Seconds();
 }
 
 void AACDirector::Tick(float DeltaSeconds)
@@ -807,26 +915,108 @@ void AACDirector::TickBeat(float Step)
 		}
 		break;
 
-	case EACBeat::Rampage:
-		if (StepIndex == 0)
+	case EACBeat::Home:
+	{
+		// One warm room. Nothing is asked of the player but to walk through it.
+		const AActor* Table = Find(TEXT("Mark_HomeTable"));
+		const AActor* Stairs = Find(TEXT("Mark_HomeStairs"));
+		const float ToTable = Player && Table ? FVector::Dist2D(Player->GetActorLocation(), Table->GetActorLocation()) : 0.0f;
+		const float ToStairs = Player && Stairs ? FVector::Dist2D(Player->GetActorLocation(), Stairs->GetActorLocation()) : 0.0f;
+		if (StepIndex == 0 && After(1.0f))
 		{
-			if (Player)
-			{
-				Player->SetAgency(EACAgency::None);
-			}
-			bOwnsCamera = true;
-			Black = 1.0f;
-			Card(TEXT("THE LAST CHARGE"), TEXT("still to shoot"));
+			Say(TEXT("HIS WIFE"), TEXT("You are late. Sit, it is still warm."));
 			NextStep();
 		}
-		else
+		else if (StepIndex == 1 && (ToTable < 260.0f || After(9.0f)))
 		{
-			Black = 1.0f;
-			if (After(2.5f))
+			Say(TEXT("HIS BROTHER"), TEXT("Did you take it?"));
+			NextStep();
+		}
+		else if (StepIndex == 2 && After(2.4f))
+		{
+			Say(TEXT("THE ACCUSED"), TEXT("No. I told them I am done."));
+			NextStep();
+		}
+		else if (StepIndex == 3 && After(2.8f))
+		{
+			Say(TEXT("HIS WIFE"), TEXT("Then go and wash. I will bring it up to you."));
+			NextStep();
+		}
+		else if (StepIndex == 4 && After(1.6f))
+		{
+			if (ToStairs < 170.0f)
 			{
-				Gavel();
-				GoTo(EACBeat::Verdict);
+				if (Pressed(TEXT("SPACE  go up")))
+				{
+					GoTo(EACBeat::DuelOne);
+				}
 			}
+			else if (After(6.0f))
+			{
+				Say(TEXT(""), TEXT("The stairs are at the far door."));
+			}
+		}
+		break;
+	}
+
+	case EACBeat::Rampage:
+		// The last charge. He is the one who cuts now: every press is a kill, and every kill is a cut.
+		if (StepIndex == 0)
+		{
+			Cut(TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart"));
+			Say(TEXT(""), TEXT("They all wore the same face."));
+			CountShown = 0;
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(2.2f))
+		{
+			if (Pressed())
+			{
+				ClearText();
+				NextKill();
+				NextStep();
+			}
+		}
+		else if (StepIndex == 2)
+		{
+			if (Kills >= 114)
+			{
+				if (After(0.9f))
+				{
+					NextStep();
+				}
+			}
+			else if (Pressed())
+			{
+				NextKill();
+				StepTime = 0.0f;
+			}
+		}
+		else if (StepIndex == 3)
+		{
+			// One figure left, at a bench, with a gavel.
+			if (Combat)
+			{
+				Combat->CancelExchange();
+			}
+			if (Player)
+			{
+				Place(Player, TEXT("Mark_DreamEnd"));
+				Pose(Player, EACPose::E_HeavyWindup);
+			}
+			Pose(DreamJudge, EACPose::GavelUp);
+			Cut(TEXT("Shot_DreamJudge"), TEXT("Mark_DreamEnd"));
+			NextStep();
+		}
+		else if (StepIndex == 4 && After(1.4f) && Pressed())
+		{
+			Pose(Player, EACPose::E_HeavyTell);
+			NextStep();
+		}
+		else if (StepIndex == 5 && After(0.14f))
+		{
+			Gavel();   // the gavel falls first
+			GoTo(EACBeat::Verdict);
 		}
 		break;
 

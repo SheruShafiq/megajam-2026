@@ -77,6 +77,7 @@ public:
 	float Black = 0.0f;     // 0..1 over the picture
 	bool bBars = false;     // film bars
 	double FlashStamp = -100.0;   // real seconds of the last gavel
+	int32 CountShown = -1;        // the last charge's running count; -1: not shown
 
 private:
 	void EnterBeat(bool bKeepStage);
@@ -97,6 +98,7 @@ private:
 	void Place(AActor* Who, FName MarkTag);
 	void Pose(AACFighter* Who, EACPose Key);
 	AACPlayer* Accused() const;
+	void NextKill();
 
 	EACBeat Beat = EACBeat::Count;
 	int32 StepIndex = 0;
@@ -112,4 +114,10 @@ private:
 	UPROPERTY() TObjectPtr<AACEnemy> Wife;
 	UPROPERTY() TObjectPtr<AACEnemy> Brother;
 	UPROPERTY() TObjectPtr<AACExtra> Judge;
+	UPROPERTY() TObjectPtr<AACExtra> DreamJudge;
+	UPROPERTY() TArray<TObjectPtr<AACExtra>> Crowd;
+	TArray<FTransform> CrowdHome;
+	int32 Kills = 0;
+	int32 LastVictim = -1;
+	double LastKillReal = 0.0;
 };

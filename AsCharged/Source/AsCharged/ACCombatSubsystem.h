@@ -33,6 +33,8 @@ public:
 	void BeginExchange(AActor* Defender, AActor* Attacker);
 	/** The last blow has landed: hold the beat, then cut back. */
 	void EndExchange(float TailSeconds);
+	/** A fresh frame of two bodies, whoever they are; each call is a new cut. Side: +1 or -1, 0 keeps the last. Tight: 1 is the usual distance. */
+	void CutToPair(AActor* A, AActor* B, float Side, float Tight);
 	/** Cut back now (the defender was hit, or the fight moved on). */
 	void CancelExchange();
 
@@ -73,6 +75,7 @@ private:
 	float HitstopLeft = 0.0f;
 	float TailLeft = -1.0f;   // < 0: no tail running
 	float CutClock = 0.0f;
+	float CutTight = 1.0f;
 	float CutSide = 1.0f;     // which side of the fighters the camera sits on; kept between cuts
 	bool bInCut = false;
 };

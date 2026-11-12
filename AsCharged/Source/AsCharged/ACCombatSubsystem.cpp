@@ -220,6 +220,27 @@ void UACCombatSubsystem::BeginExchange(AActor* Defender, AActor* Attacker)
 	SetView(CutCamera);
 }
 
+void UACCombatSubsystem::CutToPair(AActor* A, AActor* B, float Side, float Tight)
+{
+	if (!CutCamera || !A || !B)
+	{
+		return;
+	}
+	TailLeft = -1.0f;
+	CutDefender = A;
+	CutAttacker = B;
+	if (Side != 0.0f)
+	{
+		CutSide = Side > 0.0f ? 1.0f : -1.0f;
+	}
+	CutTight = FMath::Clamp(Tight, 0.5f, 1.6f);
+	bInCut = true;      // set first: the camera keeps the side it was told, not the side the last shot was on
+	PlaceCutCamera();
+	CutTight = 1.0f;
+	CutClock = 0.0f;
+	SetView(CutCamera);
+}
+
 void UACCombatSubsystem::EndExchange(float TailSeconds)
 {
 	if (bInCut)
@@ -278,7 +299,7 @@ void UACCombatSubsystem::PlaceCutCamera()
 	const FVector Middle = (A + B) * 0.5f;
 	const float Gap = FVector::Dist2D(A, B);
 	// Far enough that both bodies fit a 38 degree lens with air on each side.
-	const float Distance = FMath::Clamp(Gap * 1.1f + 640.0f, 780.0f, 1300.0f);
+	const float Distance = FMath::Clamp(Gap * 1.1f + 640.0f, 780.0f, 1300.0f) * CutTight;
 	const FVector LookAt = Middle + FVector(0, 0, -4.0f);
 	const float Height = -30.0f;   // a little below the waist: figures stand tall against the room
 

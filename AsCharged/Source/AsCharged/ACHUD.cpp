@@ -173,6 +173,13 @@ void AACHUD::DrawHUD()
 			const float Pulse = 0.55f + 0.45f * FMath::Abs(FMath::Sin(static_cast<float>(RealNow) * 3.0f));
 			TextAt(FString::Printf(TEXT("[ %s ]"), *Director->Prompt), W * 0.5f, H * 0.92f, 2.2f * S, FLinearColor(Paper.R, Paper.G, Paper.B, Pulse));
 		}
+		if (Director->CountShown >= 0)
+		{
+			// The fourth count, counted. Top right, large, where a film's timecode would sit.
+			const FString Count = FString::Printf(TEXT("%03d / 114"), Director->CountShown);
+			TextAt(TEXT("COUNT FOUR"), W * 0.86f, H * 0.135f, 1.6f * S, FLinearColor(0.85f, 0.2f, 0.16f, 1.0f));
+			TextAt(Count, W * 0.86f, H * 0.165f, 3.6f * S, Paper);
+		}
 		// The gavel: one white frame that dies fast.
 		const float SinceFlash = static_cast<float>(RealNow - Director->FlashStamp);
 		if (SinceFlash < 0.12f)
