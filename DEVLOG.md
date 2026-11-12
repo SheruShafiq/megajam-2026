@@ -50,6 +50,7 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 | fal: ElevenLabs sound effects v3 | Every sound effect and room tone: blades, pistol, footsteps, the gavel, the slate, fire, wind |
 | fal: Google Lyria 3.5 | The four pieces of music (court, home, duel, the last charge) |
 | fal: ElevenLabs speech v4 | The court's voice (eight lines) and the accused's two words |
+| Python with Pillow (scripts written by Claude) | The game's icon and start-up picture (`AsCharged/Scripts/make_icon.py`), contact sheets of test frames |
 
 ## Generation ledger (paid AI calls)
 Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits (the account showed 431 on Nov 12: 416 subscription + 15 regular; we still plan against 208). Every paid call is logged with
@@ -74,6 +75,7 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 
 | Asset | Source | License | Where used |
 |---|---|---|---|
+| Roboto (Light, Regular, Italic, Bold) | Ships with Unreal Engine 5.9 (`Engine/Content/EngineFonts`, `Engine/Content/Slate/Fonts`); nothing was downloaded | Apache License 2.0 (`Engine/Source/ThirdParty/Licenses/ROBOTO_License.txt`) | All on-screen lettering; the start-up picture |
 
 ## Submission checklist
 - [ ] Packaged Windows Shipping build, tested from the extracted zip (a development zip passed on Nov 12, 02:20 ET: it played itself to the end card from a clean folder; the final zip still has to pass the same test)
@@ -581,3 +583,12 @@ the jam, at the end.
 - **04:05 ET. Clock check.** Three of the time stamps above had been written from memory and ran
   ten to twelve minutes ahead of the commit times. They are corrected to the clock; from here on
   the stamp is read from the clock, not estimated. The commit history is the record either way.
+- **04:07 ET. An icon, a start-up picture, a title bar** (this commit). Made while the human may be
+  playing in the editor, so with no editor at all: `AsCharged/Scripts/make_icon.py` draws a gavel
+  and the title cards' red rule as the .exe icon (seven sizes, 256 down to 16), and the title card
+  as the picture shown while the game starts. The window now says "As Charged". Not yet seen in
+  a packaged build: the next package will show whether the icon and picture are picked up.
+  The lettering in the picture is the engine's own font, now listed under sourced assets with its
+  licence, since the game's text depends on it.
+
+  ![Icon at the sizes Windows shows it, and the start-up picture](devlog/img/icon-preview.png)
