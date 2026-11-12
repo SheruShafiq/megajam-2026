@@ -271,6 +271,12 @@ void UACCombatSubsystem::LiftWallsBetween(const FVector& From, const FVector& To
 			if (It->ActorHasTag(TEXT("Cutaway")))
 			{
 				StageWalls.Add(*It);
+				// The shoulder camera passes through stage walls (they are lifted out of its way instead).
+				// Set here, at play: the same setting made on the level did not survive a save.
+				if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(It->GetRootComponent()))
+				{
+					Shape->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+				}
 			}
 		}
 		// A wall never leaves alone: the window on it, the door in it, the wardrobe against it go too.
@@ -295,6 +301,7 @@ void UACCombatSubsystem::LiftWallsBetween(const FVector& From, const FVector& To
 					if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(It->GetRootComponent()))
 					{
 						Shape->SetCastHiddenShadow(true);   // like the wall, it keeps its shadow: the light does not change
+						Shape->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 						Shape->SetAffectIndirectLightingWhileHidden(true);
 					}
 				}

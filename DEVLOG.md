@@ -473,3 +473,8 @@ the jam, at the end.
   no crash report, now through a roof that has to be won with the pistol.
 
   ![The packaged build after the changes, one picture per beat](devlog/img/2026-11-12-packaged-selfplay-2.png)
+- **03:00 ET. News check: nothing changed.** Jam page: same dates (deadline Nov 15, 8:59 PM ET),
+  same submission fields, no change note. The UE 5.9 MegaJam Preview thread has no reply after
+  Nov 10 and no hotfix for Windows; its known issues are the ones already in `CLAUDE.md`
+  (stale content from incremental packaging is why we never use `-NoCleanStage`). No answer yet on
+  DLSS with 5.9. The first daily livestream is today at 2 PM ET.

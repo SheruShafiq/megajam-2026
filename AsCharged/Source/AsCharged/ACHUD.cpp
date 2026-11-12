@@ -6,23 +6,47 @@
 #include "ACGameMode.h"
 #include "ACPlayer.h"
 #include "ACTuning.h"
+#include "CanvasItem.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
 #include "EngineUtils.h"
+#include "Fonts/FontCache.h"
+#include "Fonts/SlateFontInfo.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Rendering/SlateRenderer.h"
 
-void AACHUD::TextAt(const FString& Text, float CentreX, float Y, float Scale, const FLinearColor& Color)
+// The film's lettering uses one family in four cuts, so it reads as designed rather than typed:
+//   Light, wide open, capitals: what the film calls itself (titles, HELD).
+//   Bold, small, wide open, capitals, red: labels (the count, who is speaking, a key to press).
+//   Italic: anything a person says.
+//   Regular: what the court writes down, and instructions.
+
+void AACHUD::Type(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color, const TCHAR* Face, int32 Tracking)
 {
-	if (Text.IsEmpty())
+	UFont* Font = GEngine ? GEngine->GetLargeFont() : nullptr;
+	if (Text.IsEmpty() || !Canvas || !Font || Color.A <= 0.0f || !FSlateApplication::IsInitialized())
 	{
 		return;
 	}
-	UFont* Font = GEngine ? GEngine->GetLargeFont() : nullptr;
-	float Width = 0.0f;
-	float Height = 0.0f;
-	GetTextSize(Text, Width, Height, Font, Scale);
-	DrawText(Text, FLinearColor(0, 0, 0, Color.A * 0.8f), CentreX - Width * 0.5f + 2.0f, Y + 2.0f, Font, Scale, false);
-	DrawText(Text, Color, CentreX - Width * 0.5f, Y, Font, Scale, false);
+	const float Scale = Canvas->ClipY / 1080.0f;
+	// Slate sizes type in points at 96 to the inch: three quarters of the pixel height.
+	FSlateFontInfo Info(Font, FMath::Max(6.0f, Px * Scale * 0.75f), FName(Face));
+	Info.LetterSpacing = Tracking;
+	// The canvas's plain text item sets letters one by one and ignores tracking. The shaper does not:
+	// shape the line first (kerning and tracking), then hand the canvas the finished row of glyphs.
+	const TSharedRef<FSlateFontCache> FontCache = FSlateApplication::Get().GetRenderer()->GetFontCache();
+	const FShapedGlyphSequenceRef Shaped = FontCache->ShapeBidirectionalText(Text, Info, 1.0f, TextBiDi::ETextDirection::LeftToRight, ETextShapingMethod::KerningOnly);
+	FCanvasShapedTextItem Item(FVector2D(CentreX, Y), Shaped, Color);
+	Item.bCentreX = true;
+	Item.EnableShadow(FLinearColor(0, 0, 0, Color.A * 0.85f), FVector2D(2.0f, 2.0f) * FMath::Max(Scale, 0.5f));
+	Canvas->DrawItem(Item);
+}
+
+void AACHUD::Rule(float CentreX, float Y, float Width, const FLinearColor& Color)
+{
+	const float Thick = FMath::Max(1.0f, FMath::RoundToFloat(2.0f * Canvas->ClipY / 1080.0f));
+	DrawRect(Color, CentreX - Width * 0.5f, Y, Width, Thick);
 }
 
 void AACHUD::DrawHUD()
@@ -37,6 +61,9 @@ void AACHUD::DrawHUD()
 	const float S = H / 1080.0f;
 	const double RealNow = FPlatformTime::Seconds();
 	const FLinearColor Paper(0.93f, 0.91f, 0.86f, 1.0f);
+	const FLinearColor Red(0.85f, 0.2f, 0.16f, 1.0f);
+	const FLinearColor Label(0.96f, 0.33f, 0.27f, 1.0f);   // the same red, lifted so small capitals hold over a picture
+	auto Faded = [](const FLinearColor& Color, float Alpha) { return FLinearColor(Color.R, Color.G, Color.B, Color.A * Alpha); };
 
 	const AACPlayer* Player = Cast<AACPlayer>(GetOwningPawn());
 	const UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
@@ -118,17 +145,17 @@ void AACHUD::DrawHUD()
 				Readout = FString::Printf(TEXT("EARLY  %d ms"), FMath::RoundToInt((Player->LastParryLead - Window) * 1000.0f));
 			}
 			const FLinearColor Color = Player->bLastParryGood ? FLinearColor(1, 0.95f, 0.8f, 1) : FLinearColor(0.9f, 0.25f, 0.2f, 1);
-			TextAt(Readout, W * 0.5f, H * 0.80f, 1.4f * S, Color);
+			Type(Readout, W * 0.5f, H * 0.80f, 19.0f, Color, TEXT("Bold"), 220);
 		}
 
 		if (Player->bLastParryGood && Player->bLastParryPerfect && SinceParry < 0.7f)
 		{
-			TextAt(TEXT("EXACT"), W * 0.5f, H * 0.755f, 2.0f * S, FLinearColor(1.0f, 0.82f, 0.42f, 1.0f - SinceParry / 0.7f));
+			Type(TEXT("EXACT"), W * 0.5f, H * 0.752f, 30.0f, FLinearColor(1.0f, 0.82f, 0.42f, 1.0f - SinceParry / 0.7f), TEXT("Bold"), 520);
 		}
 
 		if (RealNow - Player->RefuseStamp < 1.2)
 		{
-			TextAt(TEXT("He will not."), W * 0.5f, H * 0.62f, 2.4f * S, FLinearColor(0.9f, 0.9f, 0.9f, 1));
+			Type(TEXT("He will not."), W * 0.5f, H * 0.62f, 38.0f, FLinearColor(0.9f, 0.9f, 0.9f, 1), TEXT("Italic"));
 		}
 
 		// The nearest fighter's guard, top centre, and the line they are saying.
@@ -155,7 +182,7 @@ void AACHUD::DrawHUD()
 			}
 			if (RealNow - Nearest->GetLineStamp() < 3.4 && !Nearest->GetCurrentLine().IsEmpty())
 			{
-				TextAt(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.90f : 0.86f), 2.4f * S, Paper);
+				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.898f : 0.858f), 38.0f, Paper, TEXT("Italic"));
 			}
 		}
 	}
@@ -165,40 +192,60 @@ void AACHUD::DrawHUD()
 		const bool bOnBlack = Director->Black >= 0.99f;
 		if (bOnBlack)
 		{
-			// A title card: small line above, large line below, in the middle of the dark.
-			TextAt(Director->CardSmall, W * 0.5f, H * 0.40f, 2.4f * S, Paper);
-			TextAt(Director->CardLarge, W * 0.5f, H * (Director->CardSmall.IsEmpty() ? 0.44f : 0.49f), 5.2f * S, Paper);
+			// A title card, in the middle of the dark. Its large line is the film speaking in capitals;
+			// a small line above it is a sentence, set off by a short red rule.
+			const bool bAlone = Director->CardSmall.IsEmpty() || Director->CardLarge.IsEmpty();
+			if (bAlone)
+			{
+				const bool bName = !Director->CardLarge.IsEmpty();
+				if (bName)
+				{
+					Type(Director->CardLarge, W * 0.5f, H * 0.415f, 104.0f, Paper, TEXT("Light"), 460);
+					Rule(W * 0.5f, H * 0.555f, 64.0f * S, Red);
+				}
+				else
+				{
+					Type(Director->CardSmall, W * 0.5f, H * 0.465f, 40.0f, Paper, TEXT("Italic"));
+				}
+			}
+			else
+			{
+				Type(Director->CardSmall, W * 0.5f, H * 0.378f, 34.0f, Faded(Paper, 0.85f), TEXT("Italic"));
+				Rule(W * 0.5f, H * 0.447f, 64.0f * S, Red);
+				Type(Director->CardLarge, W * 0.5f, H * 0.475f, 76.0f, Paper, TEXT("Light"), 380);
+			}
 		}
 		else
 		{
-			// Over a picture: a lower third.
-			TextAt(Director->CardSmall, W * 0.5f, H * 0.735f, 2.0f * S, FLinearColor(0.85f, 0.2f, 0.16f, 1.0f));
-			TextAt(Director->CardLarge, W * 0.5f, H * 0.78f, 3.6f * S, Paper);
+			// Over a picture: a lower third. The label in red capitals, the words under it.
+			Type(Director->CardSmall, W * 0.5f, H * 0.738f, 22.0f, Label, TEXT("Bold"), 520);
+			Type(Director->CardLarge, W * 0.5f, H * 0.772f, 46.0f, Paper, TEXT("Regular"));
 		}
 		if (!Director->Line.IsEmpty())
 		{
-			TextAt(Director->Speaker, W * 0.5f, H * 0.775f, 1.6f * S, FLinearColor(0.85f, 0.2f, 0.16f, 1.0f));
-			TextAt(Director->Line, W * 0.5f, H * 0.815f, 2.6f * S, Paper);
+			Type(Director->Speaker.ToUpper(), W * 0.5f, H * 0.772f, 20.0f, Label, TEXT("Bold"), 460);
+			Type(Director->Line, W * 0.5f, H * 0.806f, 40.0f, Paper, TEXT("Italic"));
 		}
 		if (!Director->Prompt.IsEmpty())
 		{
 			const float Pulse = 0.55f + 0.45f * FMath::Abs(FMath::Sin(static_cast<float>(RealNow) * 3.0f));
-			TextAt(FString::Printf(TEXT("[ %s ]"), *Director->Prompt), W * 0.5f, H * 0.92f, 2.2f * S, FLinearColor(Paper.R, Paper.G, Paper.B, Pulse));
+			Type(Director->Prompt.ToUpper(), W * 0.5f, H * 0.918f, 19.0f, Faded(Paper, Pulse), TEXT("Bold"), 620);
+			Rule(W * 0.5f, H * 0.918f + 34.0f * S, 40.0f * S, Faded(Paper, Pulse * 0.7f));
 		}
 		if (!Director->Credit.IsEmpty())
 		{
-			TextAt(Director->Credit, W * 0.5f, H * 0.60f, 1.7f * S, FLinearColor(Paper.R, Paper.G, Paper.B, 0.8f));
+			Type(Director->Credit, W * 0.5f, H * 0.60f, 23.0f, Faded(Paper, 0.8f), TEXT("Regular"), 40);
 		}
 		if (!Director->Hint.IsEmpty())
 		{
-			TextAt(Director->Hint, W * 0.5f, H * 0.955f, 1.5f * S, FLinearColor(Paper.R, Paper.G, Paper.B, 0.75f));
+			Type(Director->Hint, W * 0.5f, H * 0.955f, 23.0f, Faded(Paper, 0.9f), TEXT("Regular"), 30);
 		}
 		if (Director->CountShown >= 0)
 		{
 			// The fourth count, counted. Top right, large, where a film's timecode would sit.
 			const FString Count = FString::Printf(TEXT("%03d / 114"), Director->CountShown);
-			TextAt(TEXT("COUNT FOUR"), W * 0.86f, H * 0.135f, 1.6f * S, FLinearColor(0.85f, 0.2f, 0.16f, 1.0f));
-			TextAt(Count, W * 0.86f, H * 0.165f, 3.6f * S, Paper);
+			Type(TEXT("COUNT FOUR"), W * 0.86f, H * 0.132f, 20.0f, Label, TEXT("Bold"), 460);
+			Type(Count, W * 0.86f, H * 0.16f, 58.0f, Paper, TEXT("Light"), 60);
 		}
 		// The gavel: one white frame that dies fast.
 		const float SinceFlash = static_cast<float>(RealNow - Director->FlashStamp);
@@ -213,9 +260,10 @@ void AACHUD::DrawHUD()
 		if (PC->IsPaused())
 		{
 			DrawRect(FLinearColor(0, 0, 0, 0.72f), 0, 0, W, H);
-			TextAt(TEXT("HELD"), W * 0.5f, H * 0.40f, 5.0f * S, Paper);
-			TextAt(TEXT("ESC  go on        Q  leave"), W * 0.5f, H * 0.52f, 2.0f * S, Paper);
-			TextAt(TEXT("1  2  3   picture quality: lighter to fuller"), W * 0.5f, H * 0.58f, 1.5f * S, FLinearColor(Paper.R, Paper.G, Paper.B, 0.7f));
+			Type(TEXT("HELD"), W * 0.5f, H * 0.345f, 104.0f, Paper, TEXT("Light"), 460);
+			Rule(W * 0.5f, H * 0.485f, 64.0f * S, Red);
+			Type(TEXT("ESC   go on            Q   leave"), W * 0.5f, H * 0.52f, 28.0f, Paper, TEXT("Regular"), 40);
+			Type(TEXT("1   2   3     picture quality, lighter to fuller"), W * 0.5f, H * 0.58f, 21.0f, Faded(Paper, 0.7f), TEXT("Regular"), 40);
 		}
 	}
 
@@ -228,12 +276,13 @@ void AACHUD::DrawHUD()
 			DrawRect(FLinearColor(0, 0, 0, FMath::Clamp(Dead / 0.12f, 0.0f, 1.0f)), 0, 0, W, H);
 			if (Dead > 0.35f)
 			{
-				TextAt(TEXT("CUT"), W * 0.5f, H * 0.44f, 4.0f * S, Paper);
+				Type(TEXT("CUT"), W * 0.5f, H * 0.40f, 150.0f, Paper, TEXT("Bold"), 300);
 			}
 		}
 		else if (GameMode->TakeAge() < 1.6f && GameMode->GetTake() > 1)
 		{
-			TextAt(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.2f, 3.0f * S, Paper);
+			Type(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.19f, 40.0f, Paper, TEXT("Bold"), 520);
+			Rule(W * 0.5f, H * 0.19f + 60.0f * S, 64.0f * S, Red);
 		}
 	}
 }

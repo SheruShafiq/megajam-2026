@@ -15,7 +15,7 @@ public class AsCharged : ModuleRules
 			"AIModule"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { });
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });   // the HUD picks a cut and a tracking of the engine font
 
 		PublicIncludePaths.AddRange(new string[] { "AsCharged" });
 	}

@@ -34,6 +34,7 @@ void AACGameMode::StartPlay()
 	CVarACGod->Set(0, ECVF_SetByConsole);   // console priority, or a value typed last session would win
 	CVarACTimeScale->Set(1.0f, ECVF_SetByConsole);   // console priority, or a value typed last session would win
 	CVarACBeat->Set(-1, ECVF_SetByConsole);   // console priority, or a value typed last session would win
+	CVarACAutoPlay->Set(0, ECVF_SetByConsole);   // a test run must never leave the next play session playing itself
 
 	// Pose dummies are for the editor's pose photographs; they have no place in the game.
 	TArray<AActor*> Dummies;
