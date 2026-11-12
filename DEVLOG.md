@@ -648,7 +648,7 @@ the jam, at the end.
   bare painted boxes. Blank walls, no skirting, doors without panels, and a white patch burnt into
   the bedroom ceiling by a bare light just under it. The warm minute at home is the thing the film
   asks the player to lose; it cannot be an empty box.
-  All of it is boxes placed by  (565 pieces now, 487 before), in the same few colours:
+  All of it is boxes placed by `make_sets.py` (565 pieces now, 487 before), in the same few colours:
   - Kitchen: skirting, a rug under the table, panels and a brass knob on the stair door, a clock
     over it, a coat and a scarf on hooks, a sideboard with a vase and a bowl, five framed pictures,
     curtains.
