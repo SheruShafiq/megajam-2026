@@ -161,3 +161,36 @@ Ambition/innovation · Theme · Fun · Gameplay · Visuals · Level design & pro
   for non-RTX machines (rule 7f).
 - **Two editors cannot share an MCP port.** A second editor (another session's probe) silently loses
   the bind. Only one session drives the jam project's editor; probes use their own port.
+
+## The jam project: AsCharged (facts from day 1, 2026-11-12)
+Read `PLAN.md` for the design and the status block at the top of today's entry in `DEVLOG.md` first.
+- **What exists.** `AsCharged/` is the game: C++ only (no Blueprints), one map `L_Main` holding every
+  set, built by script. The film runs as beats in `ACDirector` (`EACBeat`, numbered in the header);
+  `ac.Beat N` jumps to one (0 practice room, 11 first duel, 13 blades and bullets, 17 roof, 21 last
+  charge). Feel numbers are `ac.*` console variables (`ACTuning.cpp`).
+- **Everything is rebuilt by script; nothing is hand-placed.** After changing a script, run it:
+  - `python tools/uemcp.py py AsCharged/Scripts/make_sets.py` rebuilds the level (sets, lights, marks, shots, cast).
+  - `python AsCharged/Scripts/bake_poses.py --set AsCharged/Poses/fighter.json --body <accused|wife|brother|faceless> --no-shots`
+    bakes poses; `--header-only` rewrites `ACPoses.h` without the editor. New poses go at the END of `fighter.json`.
+  - `python AsCharged/Scripts/stage.py --bake --pairs "Parry:E_Strike,..."` photographs pose pairs in the duel frame.
+  - `python AsCharged/Scripts/lookbook.py` captures one frame per key shot (the look is judged on this sheet).
+  - `python AsCharged/Scripts/gen_sounds.py [--only name]` then `python tools/uemcp.py py AsCharged/Scripts/import_audio.py`.
+  - `python AsCharged/Scripts/import_assets.py` re-imports bodies and props (Rodin FBX goes through `Scripts/blender/prep_body.py` to GLB).
+  - `tools/package.ps1 -Project AsCharged\AsCharged.uproject -ZipName Dev_AsCharged`, then
+    `AsCharged/Scripts/selfplay.ps1 -Zip Packaged\AsCharged\Dev_AsCharged.zip`: the packaged game plays itself to
+    the end card from a clean folder and saves a screenshot per beat. Do not rebuild the editor while a package cooks.
+- **Compile rule.** A change to a `.h` (new class, member, UPROPERTY, enum used by reflection) needs
+  `tools/editor.ps1 -Project AsCharged\AsCharged.uproject -Action restart` (about 40 s). Only `.cpp` function bodies may
+  be patched with `LiveCodingToolset.CompileLiveCoding`. A live patch that changed class layout crashed the editor on play.
+- **Saving.** Never call the editor's save-everything (`save_dirty_packages`): it froze the editor. Use
+  `python tools/uemcp.py py AsCharged/Scripts/save_all.py` (folder by folder) before a restart or commit.
+- **Console variables.** Setting one from code after it was typed in the console needs `ECVF_SetByConsole`;
+  play start resets the tuning switches. The pose stage (`ac.StagePoseA/B`) holds the game still: leave it off.
+- **Shell.** Bash heredocs with code in them have failed to parse here; write a script file with the Write tool and
+  run it. With `MSYS_NO_PATHCONV=1`, give Windows-style paths (`C:/...`), not `/c/...`.
+- **Rodin.** Rig template name is `human_UE`. 0.5 credit per generate, 0.5 per rig. The balance updates a minute late.
+- **fal.** Sounds under about 1 s can come back silent; `gen_sounds.py` flags them. Lyria returns about 3 minutes per $0.10.
+- **Cast.** Four bodies, one skeleton family: accused, wife, brother, faceless (judge, gallery, last charge).
+- **Rules still to watch at submission:** the end card's credit line and the team name are the human's to set;
+  `ac.ShowTiming` should default to 0 in the build that ships; fonts are the engine default until the human
+  approves a download.
