@@ -227,6 +227,26 @@ def box(label, origin, centre, size_cm, material, cutaway=False, rot=(0, 0, 0), 
     return actor
 
 
+def prop(label, origin, at, yaw, name, solid=True):
+    """A generated piece of furniture (Hyper3D Rodin; fitted by the second session, Handoff/props). Its origin is
+    the middle of its footprint on the floor. Returns None where the piece has not been imported
+    (`import_assets.py --only furniture`), so a set can fall back to its boxes."""
+    path = "/Game/Props/Set/SM_%s/StaticMeshes/SM_Set_%s" % (name, name)
+    if not eal.does_asset_exist(path):
+        return None
+    mesh = eal.load_asset(path)
+    meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    if solid and meshes.get_simple_collision_count(mesh) == 0:
+        # Furniture stops feet and bullets. Collision set on an actor does not survive a level load: it goes on the mesh.
+        meshes.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.BOX)
+        eal.save_loaded_asset(mesh)
+    actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, V(origin, at[0], at[1], at[2] if len(at) > 2 else 0.0), unreal.Rotator(0, 0, 0))
+    actor.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), False)
+    actor.set_actor_label(label)
+    actor.static_mesh_component.set_static_mesh(mesh)
+    return actor
+
+
 def room(name, origin, size_x, size_y, height, wall, floor, ceiling=None):
     """Floor, four walls that can be lifted out, and a lid. Inside size; origin is the middle of the floor."""
     hx, hy, t = size_x / 2.0, size_y / 2.0, 30.0
@@ -603,59 +623,91 @@ mark("Mark_HomeBrother", KIT, (-60, 150), -60)
 mark("Mark_HomeStairs", KIT, (370, -150), 0)
 
 # ------------------------------------------------------------------------------------------------ the bedroom: a lamp against a window
+# Thirteen metres by nine since the evening of Nov 12 (it was nine by seven: "The room in which the fight takes place
+# is exceedingly small", the human, after playing it). The bed's corner is as it was; the rest of the floor is room
+# to move, with a few things to stand behind when someone is shooting from the door. Furniture is generated where
+# it exists (prop) and the first day's boxes where it does not.
 BED = (9000.0, 0.0, 0.0)
-room("Bedroom", BED, 900, 700, 300, bedroom_wall, floor_wood, black)
-box("Bedroom_BedFrame", BED, (270, -240, 22), (214, 164, 44), wood_dark)
-box("Bedroom_Mattress", BED, (268, -240, 51), (204, 154, 16), linen)
-box("Bedroom_Pillow", BED, (345, -240, 65), (40, 112, 12), linen)
-box("Bedroom_Headboard", BED, (382, -240, 84), (10, 164, 120), wood_dark)
-box("Bedroom_Blanket", BED, (228, -240, 60), (124, 158, 6), rug)
-box("Bedroom_Wardrobe", BED, (-150, -318, 108), (150, 58, 216), wood_dark)
-box("Bedroom_Nightstand", BED, (410, -120, 30), (48, 48, 60), wood_dark)
-box("Bedroom_Shade", BED, (410, -120, 86), (26, 26, 26), glow_warm, mesh=CYLINDER, shadow=False)
-box("Bedroom_Rug", BED, (20, 30, 1), (330, 210, 2), rug)
-window("Bedroom_Window", BED, (-40, -339, 172), 150, 150, "y", glow_night, wood_dark)
-box("Bedroom_Door", BED, (-447, -150, 108), (6, 96, 216), black)
-box("Bedroom_DoorFrame_L", BED, (-445, -202, 112), (10, 8, 224), wood_dark)
-box("Bedroom_DoorFrame_R", BED, (-445, -98, 112), (10, 8, 224), wood_dark)
-box("Bedroom_DoorFrame_T", BED, (-445, -150, 222), (10, 112, 8), wood_dark)
-box("Bedroom_Rack", BED, (120, -346, 150), (110, 6, 8), wood_dark)
-lamp("Bedroom_Lamp", BED, (400, -120, 100), 520.0, (1.0, 0.76, 0.46), 900.0)
-lamp("Bedroom_Moon", BED, (-40, -280, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
+BHX, BHY = 650, 450   # half the room, in cm: walls at x = -650 and 650, y = -450 and 450
+room("Bedroom", BED, 2 * BHX, 2 * BHY, 300, bedroom_wall, floor_wood, black)
+if not prop("Bedroom_Bed", BED, (BHX - 175, -BHY + 110), 0, "Bed"):
+    box("Bedroom_BedFrame", BED, (BHX - 180, -BHY + 110, 22), (214, 164, 44), wood_dark)
+    box("Bedroom_Mattress", BED, (BHX - 182, -BHY + 110, 51), (204, 154, 16), linen)
+    box("Bedroom_Pillow", BED, (BHX - 105, -BHY + 110, 65), (40, 112, 12), linen)
+    box("Bedroom_Headboard", BED, (BHX - 68, -BHY + 110, 84), (10, 164, 120), wood_dark)
+    box("Bedroom_Blanket", BED, (BHX - 222, -BHY + 110, 60), (124, 158, 6), rug)
+if not prop("Bedroom_Wardrobe", BED, (-250, -BHY + 32), 0, "Wardrobe"):
+    box("Bedroom_Wardrobe", BED, (-250, -BHY + 32, 108), (150, 58, 216), wood_dark)
+if not prop("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230), 0, "Nightstand"):
+    box("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230, 30), (48, 48, 60), wood_dark)
+    box("Bedroom_Shade", BED, (BHX - 40, -BHY + 230, 86), (26, 26, 26), glow_warm, mesh=CYLINDER, shadow=False)
+box("Bedroom_Rug", BED, (0, 20, 1), (430, 290, 2), rug)
+window("Bedroom_Window", BED, (-40, -BHY + 11, 172), 150, 150, "y", glow_night, wood_dark)
+box("Bedroom_Door", BED, (-BHX + 3, -150, 108), (6, 96, 216), black)
+box("Bedroom_DoorFrame_L", BED, (-BHX + 5, -202, 112), (10, 8, 224), wood_dark)
+box("Bedroom_DoorFrame_R", BED, (-BHX + 5, -98, 112), (10, 8, 224), wood_dark)
+box("Bedroom_DoorFrame_T", BED, (-BHX + 5, -150, 222), (10, 112, 8), wood_dark)
+box("Bedroom_Rack", BED, (120, -BHY + 4, 150), (110, 6, 8), wood_dark)
+lamp("Bedroom_Lamp", BED, (BHX - 50, -BHY + 230, 100), 520.0, (1.0, 0.76, 0.46), 900.0)
+lamp("Bedroom_Moon", BED, (-40, -BHY + 70, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
 # The soft top light used to be a bare point just under the lid and burnt a white patch into it.
 # Now it is a ceiling light that can be seen, shining down: no patch, and a rim on heads and shoulders.
 box("Bedroom_CeilingLight", BED, (0, 120, 296), (56, 56, 6), glow_soft, mesh=CYLINDER, shadow=False)
 soft = spot("Bedroom_Soft", BED, (0, 120, 286), (0, 90, 0), 300.0, (0.9, 0.82, 0.74), 64.0, 900.0)
 soft.get_component_by_class(unreal.LocalLightComponent).set_editor_property("volumetric_scattering_intensity", 0.3)
-skirting("Bedroom", BED, 900, 700, wood_dark)
-door_detail("Bedroom_Door", BED, (-447, -150, 108), wood_dark, brass)
-curtains("Bedroom_Window", BED, (-40, -349, 172), 150, 150, curtain, wood_dark)
-box("Bedroom_Dresser", BED, (140, 326, 44), (150, 46, 88), wood_dark)
-box("Bedroom_DresserTop", BED, (140, 325, 90), (156, 52, 4), wood)
-box("Bedroom_DresserBox", BED, (100, 326, 98), (24, 16, 12), brass)
-box("Bedroom_DresserJar", BED, (182, 326, 102), (10, 10, 20), linen, mesh=CYLINDER)
-picture("Bedroom_Mirror", BED, (140, 350, 168), 92, 112, "y", wood, mirror)
-picture("Bedroom_Picture_A", BED, (-170, 350, 165), 62, 82, "y", wood_dark, linen, rug)
-picture("Bedroom_Picture_B", BED, (-262, 350, 150), 40, 40, "y", wood_dark, linen, dark)
-picture("Bedroom_Picture_C", BED, (450, -200, 192), 44, 34, "x", wood_dark, linen, dark)
-picture("Bedroom_Picture_D", BED, (450, -284, 192), 44, 34, "x", wood_dark, linen, brass)
-picture("Bedroom_Picture_E", BED, (450, 170, 165), 72, 102, "x", wood_dark, linen, brass)
-picture("Bedroom_Picture_F", BED, (-450, 150, 165), 82, 58, "x", wood_dark, linen, rug)
-chair("Bedroom_Chair", BED, (392, 236), 200, wood_dark)
-lamp("Bedroom_DoorSpill", BED, (-360, -150, 210), 170.0, (0.62, 0.72, 1.0), 520.0, shadows=False)
-for i, kx in enumerate((-390, -200, -10, 180, 370)):
+skirting("Bedroom", BED, 2 * BHX, 2 * BHY, wood_dark)
+door_detail("Bedroom_Door", BED, (-BHX + 3, -150, 108), wood_dark, brass)
+if not prop("Bedroom_Curtains", BED, (-40, -BHY + 9), 0, "Curtains", solid=False):
+    curtains("Bedroom_Window", BED, (-40, -BHY + 1, 172), 150, 150, curtain, wood_dark)
+if not prop("Bedroom_Dresser", BED, (140, BHY - 26), 0, "Dresser"):
+    box("Bedroom_Dresser", BED, (140, BHY - 24, 44), (150, 46, 88), wood_dark)
+    box("Bedroom_DresserTop", BED, (140, BHY - 25, 90), (156, 52, 4), wood)
+box("Bedroom_DresserBox", BED, (100, BHY - 24, 98), (24, 16, 12), brass)
+box("Bedroom_DresserJar", BED, (182, BHY - 24, 102), (10, 10, 20), linen, mesh=CYLINDER)
+picture("Bedroom_Mirror", BED, (140, BHY, 168), 92, 112, "y", wood, mirror)
+picture("Bedroom_Picture_A", BED, (-170, BHY, 165), 62, 82, "y", wood_dark, linen, rug)
+picture("Bedroom_Picture_B", BED, (-262, BHY, 150), 40, 40, "y", wood_dark, linen, dark)
+picture("Bedroom_Picture_C", BED, (BHX, -BHY + 150, 192), 44, 34, "x", wood_dark, linen, dark)
+picture("Bedroom_Picture_D", BED, (BHX, -BHY + 66, 192), 44, 34, "x", wood_dark, linen, brass)
+picture("Bedroom_Picture_E", BED, (BHX, 170, 165), 72, 102, "x", wood_dark, linen, brass)
+picture("Bedroom_Picture_F", BED, (-BHX, 150, 165), 82, 58, "x", wood_dark, linen, rug)
+if not prop("Bedroom_Chair", BED, (BHX - 58, BHY - 114), 200, "Chair"):
+    chair("Bedroom_Chair", BED, (BHX - 58, BHY - 114), 200, wood_dark)
+
+# The other half of the room: somewhere to sit, a second pool of warm light, and three things tall enough to stand
+# behind while someone fires from the door. Each is a generated piece once it exists; until then a plain box of
+# the same footprint stands in, so the fight can be laid out and tested (stand-ins, and named so).
+if not prop("Bedroom_Screen", BED, (-330, -40), 70, "Screen"):
+    box("Bedroom_Screen_StandIn", BED, (-330, -40, 92), (180, 12, 184), wood_dark, rot=(0, 70, 0))
+if not prop("Bedroom_Bookcase", BED, (-BHX + 22, 170), 90, "Bookcase"):
+    box("Bedroom_Bookcase_StandIn", BED, (-BHX + 22, 170, 105), (38, 160, 210), wood_dark)
+if not prop("Bedroom_Armchair_A", BED, (-250, 270), -50, "Armchair"):
+    box("Bedroom_Armchair_A_StandIn", BED, (-250, 270, 46), (86, 86, 92), curtain, rot=(0, -50, 0))
+if not prop("Bedroom_Armchair_B", BED, (-90, 330), -105, "Armchair"):
+    box("Bedroom_Armchair_B_StandIn", BED, (-90, 330, 46), (86, 86, 92), curtain, rot=(0, -105, 0))
+if not prop("Bedroom_LowTable", BED, (-170, 210), 0, "LowTable"):
+    box("Bedroom_LowTable_StandIn", BED, (-170, 210, 22), (70, 70, 44), wood, mesh=CYLINDER)
+if not prop("Bedroom_Trunk", BED, (BHX - 320, -BHY + 110), 90, "Trunk"):
+    box("Bedroom_Trunk_StandIn", BED, (BHX - 320, -BHY + 110, 25), (50, 110, 50), wood_dark)
+if not prop("Bedroom_StandingLamp", BED, (-340, 380), 0, "StandingLamp", solid=False):
+    box("Bedroom_StandingLamp_Pole", BED, (-340, 380, 80), (4, 4, 160), brass, mesh=CYLINDER)
+    box("Bedroom_StandingLamp_Shade", BED, (-340, 380, 168), (34, 34, 30), glow_warm, mesh=CYLINDER, shadow=False)
+lamp("Bedroom_CornerLamp", BED, (-320, 360, 150), 360.0, (1.0, 0.74, 0.44), 800.0)
+
+lamp("Bedroom_DoorSpill", BED, (-BHX + 90, -150, 210), 170.0, (0.62, 0.72, 1.0), 520.0, shadows=False)
+for i, kx in enumerate((-570, -380, -190, 0, 190, 380, 570)):
     kicker("Bedroom_Kicker_%d" % i, BED, (kx, 20, 288), 110.0, (0.74, 0.84, 1.0))
-mark("Mark_BedroomEnter", BED, (-300, 40), 0)
-mark("Mark_WifeStart", BED, (190, 20), 180)
+mark("Mark_BedroomEnter", BED, (-470, 60), 0)
+mark("Mark_WifeStart", BED, (240, 20), 180)
 mark("Mark_Frag1_Accused", BED, (-30, 40), 0)
 mark("Mark_Frag1_Wife", BED, (105, 40), 180)
 shot("Shot_Frag1", BED, (40, 1260, 138), (40, 40, 128), 34.0)
 mark("Mark_Duel_Accused", BED, (-60, 30), 0)
-mark("Mark_Duel_Wife", BED, (190, 20), 180)
-mark("Mark_BedroomDoor", BED, (-390, -150), 20)
-shot("Shot_BedroomDoor", BED, (60, 120, 150), (-390, -150, 140), 30.0)
-fighter("Wife", "/Script/AsCharged.ACEnemy", BED, (190, 20), 180, unreal.ACBody.WIFE, "Wife")
-brother = fighter("Brother", "/Script/AsCharged.ACEnemy", BED, (-390, -150), 20, unreal.ACBody.BROTHER, "Brother")
+mark("Mark_Duel_Wife", BED, (240, 20), 180)
+mark("Mark_BedroomDoor", BED, (-BHX + 60, -150), 20)
+shot("Shot_BedroomDoor", BED, (-140, 120, 150), (-BHX + 60, -150, 140), 30.0)
+fighter("Wife", "/Script/AsCharged.ACEnemy", BED, (240, 20), 180, unreal.ACBody.WIFE, "Wife")
+brother = fighter("Brother", "/Script/AsCharged.ACEnemy", BED, (-BHX + 60, -150), 20, unreal.ACBody.BROTHER, "Brother")
 brother.set_editor_property("bRanged", True)
 
 # ------------------------------------------------------------------------------------------------ the roof: moonlight from behind, a city far below

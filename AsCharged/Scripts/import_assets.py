@@ -67,6 +67,23 @@ def main():
                 "bReplaceExisting": True})
             print("held", prop, "->", [r["refPath"] for r in result if "StaticMeshes" in r["refPath"]])
         folders.append("/Game/Props/Held")
+    if "furniture" in wanted:
+        # Generated furniture (Rodin), fitted by the second session to the footprint of the boxes it replaces:
+        # every manifest under Handoff/props lists its pieces. make_sets.py places them where they exist.
+        import glob
+        import json
+        for manifest in sorted(glob.glob(os.path.join(REPO, "Handoff", "props", "manifest_generated*.json"))):
+            with open(manifest, "r", encoding="utf8") as handle:
+                pieces = json.load(handle)
+            for name, piece in pieces.items():
+                source = os.path.join(REPO, "Handoff", "props", piece["file"]).replace("\\", "/")
+                if not os.path.exists(source):
+                    print("furniture", name, "missing", source)
+                    continue
+                result = client.tool("EditorToolset.StaticMeshToolset.ImportFile", {
+                    "folderPath": "/Game/Props/Set", "assetName": "SM_Set_" + name, "sourceFile": source, "bReplaceExisting": True})
+                print("furniture", name, "->", [r["refPath"] for r in result if "StaticMeshes" in r["refPath"]])
+        folders.append("/Game/Props/Set")
     path = os.path.join(os.environ.get("TEMP", "."), "ac_save_folders.py")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("FOLDERS = " + repr(folders) + "\n" + SAVE)

@@ -1,14 +1,527 @@
 {
-  "Bed": {"set": "Bedroom", "prompt": "a sturdy wooden double bed, tall panelled headboard, low footboard with two short posts, plain pale linen mattress and one long pillow, a dark red blanket folded over the foot half, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
-          "size": [224, 164, 144], "tall_end": "+x", "replaces": ["Bedroom_BedFrame", "Bedroom_Mattress", "Bedroom_Pillow", "Bedroom_Headboard", "Bedroom_Blanket"], "place": [275, -240, 0], "yaw_in_set": 0},
-  "Wardrobe": {"set": "Bedroom", "prompt": "a tall plain wooden wardrobe with two panelled doors, small brass handles, a simple cornice on top and a low plinth, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
-               "size": [150, 58, 216], "yaw": 0, "replaces": ["Bedroom_Wardrobe"], "place": [-150, -318, 0], "yaw_in_set": 0, "front": "+Y"},
-  "Nightstand": {"set": "Bedroom", "prompt": "a small wooden bedside table with one drawer and a small brass knob, a bedside lamp standing on it with a brass foot and a cream fabric shade, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
-                 "size": [48, 48, 99], "yaw": 90, "replaces": ["Bedroom_Nightstand", "Bedroom_Shade"], "place": [410, -120, 0], "yaw_in_set": 0, "front": "-X"},
-  "Chair": {"set": "Bedroom", "prompt": "a plain wooden chair with four straight legs, a flat seat and a back of three horizontal rails, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
-            "size": [42, 42, 98], "yaw": -90, "replaces": ["Bedroom_Chair_Seat", "Bedroom_Chair_Leg_*", "Bedroom_Chair_Back"], "place": [392, 236, 0], "yaw_in_set": 200, "front": "+X"},
-  "Dresser": {"set": "Bedroom", "prompt": "a low wide wooden chest of drawers with three wide drawers, two small brass knobs on each drawer, a slightly overhanging top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
-              "size": [156, 52, 92], "yaw": 180, "replaces": ["Bedroom_Dresser", "Bedroom_DresserTop"], "place": [140, 326, 0], "yaw_in_set": 0, "front": "-Y"},
-  "Curtains": {"set": "Bedroom", "prompt": "a pair of heavy plain dark brown cloth curtains hanging from a thin wooden curtain rod, drawn back to each side leaving an open gap in the middle, soft vertical folds, simple clean shapes, flat hand-painted colours, low detail",
-               "size": [256, 14, 197], "yaw": 0, "replaces": ["Bedroom_Window_Rod", "Bedroom_Window_Curtain_L", "Bedroom_Window_Curtain_R"], "place": [-40, -338, 67], "yaw_in_set": 0, "front": "+Y"}
+ "Bed": {
+  "set": "Bedroom",
+  "prompt": "a sturdy wooden double bed, tall panelled headboard, low footboard with two short posts, plain pale linen mattress and one long pillow, a dark red blanket folded over the foot half, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   224,
+   164,
+   144
+  ],
+  "tall_end": "+x",
+  "replaces": [
+   "Bedroom_BedFrame",
+   "Bedroom_Mattress",
+   "Bedroom_Pillow",
+   "Bedroom_Headboard",
+   "Bedroom_Blanket"
+  ],
+  "place": [
+   275,
+   -240,
+   0
+  ],
+  "yaw_in_set": 0
+ },
+ "Wardrobe": {
+  "set": "Bedroom",
+  "prompt": "a tall plain wooden wardrobe with two panelled doors, small brass handles, a simple cornice on top and a low plinth, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   150,
+   58,
+   216
+  ],
+  "yaw": 0,
+  "replaces": [
+   "Bedroom_Wardrobe"
+  ],
+  "place": [
+   -150,
+   -318,
+   0
+  ],
+  "yaw_in_set": 0,
+  "front": "+Y"
+ },
+ "Nightstand": {
+  "set": "Bedroom",
+  "prompt": "a small wooden bedside table with one drawer and a small brass knob, a bedside lamp standing on it with a brass foot and a cream fabric shade, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   48,
+   48,
+   99
+  ],
+  "yaw": 90,
+  "replaces": [
+   "Bedroom_Nightstand",
+   "Bedroom_Shade"
+  ],
+  "place": [
+   410,
+   -120,
+   0
+  ],
+  "yaw_in_set": 0,
+  "front": "-X"
+ },
+ "Chair": {
+  "set": "Bedroom",
+  "prompt": "a plain wooden chair with four straight legs, a flat seat and a back of three horizontal rails, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   42,
+   42,
+   98
+  ],
+  "yaw": -90,
+  "replaces": [
+   "Bedroom_Chair_Seat",
+   "Bedroom_Chair_Leg_*",
+   "Bedroom_Chair_Back"
+  ],
+  "place": [
+   392,
+   236,
+   0
+  ],
+  "yaw_in_set": 200,
+  "front": "+X"
+ },
+ "Dresser": {
+  "set": "Bedroom",
+  "prompt": "a low wide wooden chest of drawers with three wide drawers, two small brass knobs on each drawer, a slightly overhanging top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   156,
+   52,
+   92
+  ],
+  "yaw": 180,
+  "replaces": [
+   "Bedroom_Dresser",
+   "Bedroom_DresserTop"
+  ],
+  "place": [
+   140,
+   326,
+   0
+  ],
+  "yaw_in_set": 0,
+  "front": "-Y"
+ },
+ "Curtains": {
+  "set": "Bedroom",
+  "prompt": "a pair of heavy plain dark brown cloth curtains hanging from a thin wooden curtain rod, drawn back to each side leaving an open gap in the middle, soft vertical folds, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   256,
+   14,
+   197
+  ],
+  "yaw": 0,
+  "replaces": [
+   "Bedroom_Window_Rod",
+   "Bedroom_Window_Curtain_L",
+   "Bedroom_Window_Curtain_R"
+  ],
+  "place": [
+   -40,
+   -338,
+   67
+  ],
+  "yaw_in_set": 0,
+  "front": "+Y"
+ },
+ "KitchenTable": {
+  "set": "Kitchen",
+  "prompt": "a plain rectangular wooden kitchen table with four square tapered legs and a thick scrubbed top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   190,
+   95,
+   76
+  ],
+  "yaw": 0,
+  "replaces": [
+   "Kitchen_Table_Top",
+   "Kitchen_Table_Leg_-1-1",
+   "Kitchen_Table_Leg_-11",
+   "Kitchen_Table_Leg_1-1",
+   "Kitchen_Table_Leg_11"
+  ],
+  "place": [
+   40,
+   0,
+   0
+  ],
+  "yaw_in_set": 0,
+  "front": "any"
+ },
+ "KitchenChair": {
+  "set": "Kitchen",
+  "prompt": "a simple wooden kitchen chair with a flat seat, four straight legs and a back of three upright spindles under a curved top rail, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   42,
+   42,
+   98
+  ],
+  "yaw": 90,
+  "front": "+X (fitted); each chair is turned by its own yaw",
+  "replaces": [
+   "Kitchen_Chair_A_*",
+   "Kitchen_Chair_B_*",
+   "Kitchen_Chair_C_*"
+  ],
+  "place": [
+   [
+    40,
+    80,
+    0,
+    -90
+   ],
+   [
+    40,
+    -80,
+    0,
+    90
+   ],
+   [
+    -80,
+    0,
+    0,
+    0
+   ]
+  ],
+  "yaw_in_set": "per place (4th value)"
+ },
+ "KitchenStove": {
+  "set": "Kitchen",
+  "prompt": "a small old cast-iron kitchen range: a black box with an oven door with a little window, two round hotplates on top, a short stovepipe at the back, small brass handle, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   90,
+   56,
+   92
+  ],
+  "yaw": 0,
+  "front": "-Y",
+  "replaces": [
+   "Kitchen_Stove"
+  ],
+  "place": [
+   230,
+   282,
+   0
+  ],
+  "yaw_in_set": 0,
+  "note": "Kitchen_StoveGlow (the lit oven window) can stay scripted in front of it"
+ },
+ "KitchenCounter": {
+  "set": "Kitchen",
+  "prompt": "a long low run of kitchen base cupboards with four panelled doors and small brass knobs, a plain thick wooden worktop on top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   300,
+   62,
+   95
+  ],
+  "yaw": 0,
+  "front": "-Y",
+  "replaces": [
+   "Kitchen_Counter (the part from x -205 to 95)",
+   "Kitchen_CounterTop (same part)"
+  ],
+  "place": [
+   -55,
+   281,
+   0
+  ],
+  "yaw_in_set": 0
+ },
+ "KitchenSink": {
+  "set": "Kitchen",
+  "prompt": "a kitchen sink cupboard: a wooden base cupboard with two panelled doors, a deep white ceramic sink set into its wooden worktop, one old brass tap, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   130,
+   62,
+   115
+  ],
+  "yaw": 0,
+  "front": "-Y",
+  "replaces": [
+   "Kitchen_Counter (the part from x -335 to -205)",
+   "Kitchen_CounterTop (same part)"
+  ],
+  "place": [
+   -270,
+   281,
+   0
+  ],
+  "yaw_in_set": 0,
+  "note": "height includes the tap above the 95 cm worktop"
+ },
+ "KitchenLamp": {
+  "set": "Kitchen",
+  "prompt": "a hanging kitchen pendant lamp: a wide shallow cream enamel shade with a dark rim, hanging from a long straight black cord with a small round ceiling cup at the top, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   46,
+   46,
+   93
+  ],
+  "yaw": 0,
+  "front": "any",
+  "replaces": [
+   "Kitchen_Shade",
+   "Kitchen_Cord"
+  ],
+  "place": [
+   40,
+   0,
+   197
+  ],
+  "yaw_in_set": 0,
+  "note": "origin at the bottom of the shade, the cord reaches the 290 cm ceiling; the light itself stays the scripted Kitchen_Lamp; the shade's material can be swapped to the glow paint"
+ },
+ "KitchenDoor": {
+  "set": "Kitchen",
+  "prompt": "a plain wooden interior door in its wooden frame: a door with four raised panels and a small round brass knob, the frame with simple flat casing, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   10,
+   112,
+   226
+  ],
+  "yaw": -90,
+  "front": "-X (into the room)",
+  "replaces": [
+   "Kitchen_StairDoor",
+   "Kitchen_StairFrame_L",
+   "Kitchen_StairFrame_R",
+   "Kitchen_StairFrame_T",
+   "Kitchen_StairDoor_PanelTop",
+   "Kitchen_StairDoor_PanelLow",
+   "Kitchen_StairDoor_Knob"
+  ],
+  "place": [
+   427,
+   -150,
+   0
+  ],
+  "yaw_in_set": 0
+ },
+ "CourtBench": {
+  "set": "Court",
+  "prompt": "a tall raised judge's bench in a courtroom: a long solid wooden desk front with tall raised panels and a heavy moulded top ledge, plain and severe, no carvings of figures, no emblems, no text, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   92,
+   470,
+   238
+  ],
+  "yaw": -90,
+  "front": "-X (toward the dock)",
+  "replaces": [
+   "Court_Bench",
+   "Court_BenchCap",
+   "Court_BenchInlay"
+  ],
+  "place": [
+   604,
+   0,
+   0
+  ],
+  "yaw_in_set": 0,
+  "note": "the platform behind it (Court_Platform) and the brass ring stay scripted"
+ },
+ "CourtDock": {
+  "set": "Court",
+  "prompt": "a courtroom dock for the accused: a waist-high wooden enclosure with a panelled front and two panelled sides, open at the back, a thick rounded rail along the top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   152,
+   182,
+   109
+  ],
+  "yaw": 90,
+  "front": "+X (toward the judge)",
+  "replaces": [
+   "Court_DockRail",
+   "Court_DockSide_L",
+   "Court_DockSide_R",
+   "Court_DockCap"
+  ],
+  "place": [
+   -199,
+   0,
+   0
+  ],
+  "yaw_in_set": 0
+ },
+ "CourtPew": {
+  "set": "Court",
+  "prompt": "a long plain wooden courtroom bench for the public: a flat seat with a straight panelled back and solid shaped ends, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   60,
+   420,
+   95
+  ],
+  "yaw": 90,
+  "front": "+X (toward the judge)",
+  "replaces": [
+   "Court_Gallery_*_L",
+   "Court_Gallery_*_R"
+  ],
+  "place": [
+   [
+    -520,
+    430,
+    0,
+    0
+   ],
+   [
+    -520,
+    -430,
+    0,
+    0
+   ],
+   [
+    -630,
+    430,
+    0,
+    0
+   ],
+   [
+    -630,
+    -430,
+    0,
+    0
+   ],
+   [
+    -740,
+    430,
+    0,
+    0
+   ],
+   [
+    -740,
+    -430,
+    0,
+    0
+   ]
+  ],
+  "yaw_in_set": "per place (4th value)",
+  "note": "taller than the 48 cm boxes it replaces: it has a back"
+ },
+ "CourtRail": {
+  "set": "Court",
+  "prompt": "a low wooden courtroom balustrade: a flat handrail on a row of evenly spaced turned wooden posts and a bottom rail, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   12,
+   580,
+   100
+  ],
+  "yaw": 90,
+  "front": "either side",
+  "replaces": [
+   "Court_BarRail_*",
+   "Court_BarPost_*_*"
+  ],
+  "place": [
+   [
+    -390,
+    380,
+    0,
+    0
+   ],
+   [
+    -390,
+    -380,
+    0,
+    0
+   ]
+  ],
+  "yaw_in_set": "per place (4th value)"
+ },
+ "Screen": {
+  "set": "Bedroom2",
+  "prompt": "a three-panel folding room screen standing in a shallow zigzag, solid dark stained wood frames around pale cream painted solid panels, the panels opaque, no gaps, no pattern, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   180,
+   12,
+   184
+  ],
+  "yaw": 0,
+  "front": "either face (+Y / -Y)",
+  "replaces": [
+   "the lead's box Screen"
+  ],
+  "place": null,
+  "note": "cover: it must read as solid"
+ },
+ "Bookcase": {
+  "set": "Bedroom2",
+  "prompt": "a tall open wooden bookcase with five shelves filled with rows of plain book spines in muted colours, no titles, no letters, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   160,
+   38,
+   210
+  ],
+  "yaw": 180,
+  "front": "+Y",
+  "replaces": [
+   "the lead's box Bookcase"
+  ],
+  "place": null
+ },
+ "Armchair": {
+  "set": "Bedroom2",
+  "prompt": "a deep upholstered armchair with a high back and rolled arms, dull dark red cloth, short turned wooden feet, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   86,
+   86,
+   92
+  ],
+  "yaw": 90,
+  "front": "+X",
+  "replaces": [
+   "the lead's boxes Armchair (used twice)"
+  ],
+  "place": null
+ },
+ "LowTable": {
+  "set": "Bedroom2",
+  "prompt": "a low round wooden coffee table with a thick round top and three short sturdy legs, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   70,
+   70,
+   44
+  ],
+  "yaw": 0,
+  "front": "any",
+  "replaces": [
+   "the lead's box LowTable"
+  ],
+  "place": null
+ },
+ "Trunk": {
+  "set": "Bedroom2",
+  "prompt": "a closed wooden travelling trunk with dark metal corner caps, two brown leather straps around it and a small brass lock, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   110,
+   50,
+   50
+  ],
+  "yaw": 0,
+  "front": "+Y (long side on X)",
+  "replaces": [
+   "the lead's box Trunk"
+  ],
+  "place": null
+ },
+ "StandingLamp": {
+  "set": "Bedroom2",
+  "prompt": "a standing floor lamp with a slim brass pole on a round brass base and a cream fabric drum shade at the top, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   40,
+   40,
+   170
+  ],
+  "yaw": 0,
+  "front": "any",
+  "replaces": [
+   "the lead's box StandingLamp"
+  ],
+  "place": null
+ },
+ "_about_yaw": "fit_generated.py --yaw: these Rodin generations (Nov 12 evening) come out with their front at Unreal -Y at yaw 0; yaw 90 turns that front to +X, -90 to -X, 180 to +Y. Checked on each render."
 }
