@@ -1,0 +1,79 @@
+{
+  "name": "wife",
+  "place": "the wife: the duel partner in the director's cut, and the figure in the first fragment",
+  "prompt": "full body stylized adult woman standing in A-pose, arms held away from the body, slim build, dark hair tied back in a low bun, plain cream knitted sweater with long sleeves, dark fitted trousers, flat shoes, simple clean shapes, flat hand-painted colours, low detail, calm composed face",
+  "generate": {
+    "tier": "Gen-2.5-Medium",
+    "mesh_mode": "Quad",
+    "format": "glb"
+  },
+  "rigging": {
+    "bone_template": "human_UE",
+    "skinning": "shell",
+    "rig_format": "fbx"
+  },
+  "tool": "Hyper3D Rodin Gen-2.5 via hyper3d CLI",
+  "generation_id": "b2f06df3-a847-4b7c-be3a-261cea008e3e",
+  "model_url": null,
+  "model_files": [
+    {
+      "path": "model_base_basic_pbr.glb",
+      "role": "model",
+      "bytes": 7071176
+    },
+    {
+      "path": "model_base_basic_shaded.glb",
+      "role": "model",
+      "bytes": 3526196
+    }
+  ],
+  "rig_generation_id": "bf6b5fb3-6f61-424d-bbcc-a03eeb37b90a",
+  "rig_url": null,
+  "rig_files": [
+    {
+      "path": "rigged_base_basic_pbr.fbx",
+      "role": "model",
+      "bytes": 7050284
+    },
+    {
+      "path": "rigged_base_basic_shaded.fbx",
+      "role": "model",
+      "bytes": 4082316
+    },
+    {
+      "path": "rigged_base.fbx",
+      "role": "model",
+      "bytes": 1360988
+    },
+    {
+      "path": "rigged_texture_diffuse.png",
+      "role": "texture",
+      "bytes": 2028780
+    },
+    {
+      "path": "rigged_texture_metallic.png",
+      "role": "texture",
+      "bytes": 578900
+    },
+    {
+      "path": "rigged_texture_normal.png",
+      "role": "texture",
+      "bytes": 2378504
+    },
+    {
+      "path": "rigged_texture_pbr.png",
+      "role": "texture",
+      "bytes": 1629329
+    },
+    {
+      "path": "rigged_texture_roughness.png",
+      "role": "texture",
+      "bytes": 696718
+    },
+    {
+      "path": "rigged_shaded.png",
+      "role": "texture",
+      "bytes": 2718176
+    }
+  ]
+}

@@ -1,8 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
-#include "ACProxy.h"
+#include "ACFighter.h"
 #include "ACTypes.h"
 #include "ACEnemy.generated.h"
 
@@ -25,7 +24,7 @@ enum class EACEnemyMode : uint8
  * Stepped poses: wind-up snaps up and holds, the blow snaps through. The hold is the tell.
  */
 UCLASS()
-class ASCHARGED_API AACEnemy : public ACharacter
+class ASCHARGED_API AACEnemy : public AACFighter
 {
 	GENERATED_BODY()
 
@@ -61,8 +60,6 @@ public:
 	/** Shots do nothing (a scene rule: he will not fire on her). */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bImmuneToShots = false;
 
-	UPROPERTY() FACProxyBody Proxy;
-
 private:
 	void SetMode(EACEnemyMode NewMode);
 	void BeginString();
@@ -82,6 +79,7 @@ private:
 	int32 ParriedCount = 0;
 	bool bAwake = false;
 	bool bTellShown = false;
+	bool bLastParried = false;
 	FTransform StartTransform;
 	FString CurrentLine;
 	double LineStamp = -100.0;

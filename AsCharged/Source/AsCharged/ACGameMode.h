@@ -15,6 +15,7 @@ class ASCHARGED_API AACGameMode : public AGameModeBase
 public:
 	AACGameMode();
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void StartPlay() override;
 
 	void PlayerDied();
 	void SetCheckpoint(const FTransform& Start) { Checkpoint = Start; bHasCheckpoint = true; }

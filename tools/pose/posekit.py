@@ -6,7 +6,7 @@ no animation, only the solver. Poses are authored after the start as small specs
     {"hips":   {"pos": [0, 0, 82], "yaw": -35, "pitch": 12},
      "chest":  {"yaw": -60, "pitch": 20},
      "head":   {"yaw": 0, "pitch": -5},
-     "hand_r": {"pos": [55, -10, 120], "pole": [-1, -1, -0.3]},
+     "hand_r": {"pos": [55, -10, 120], "pole": [-1, -1, -0.3], "blade": [0.5, 0, 0.85]},
      "foot_l": {"pos": [45, 18, 0], "yaw": 10},
      "foot_r": {"pos": [-40, -16, 0], "yaw": -60, "pitch": 25}}
 
@@ -169,6 +169,16 @@ class BoneMap:
         for key, value in names.items():
             setattr(self, key, value)
 
+    @classmethod
+    def for_bones(cls, bone_names):
+        """The default names, with the spine and neck chains cut to the bones this body really has
+        (the classic Unreal mannequin and Rodin's rig have three spine bones and one neck bone)."""
+        have = set(bone_names)
+        bone_map = cls()
+        bone_map.spine = [name for name in bone_map.spine if name in have]
+        bone_map.neck = [name for name in bone_map.neck if name in have]
+        return bone_map
+
 
 class Skeleton:
     """A reference skeleton: bones in parent-before-child order with local reference transforms."""
@@ -179,7 +189,7 @@ class Skeleton:
         self.parent = [self.index.get(b["parent"], -1) for b in bones]
         self.ref_pos = [tuple(b["pos"]) for b in bones]
         self.ref_rot = [q_norm(tuple(b["rot"])) for b in bones]
-        self.map = bone_map or BoneMap()
+        self.map = bone_map or BoneMap.for_bones(self.names)
         ref = self.forward(self.ref_pos, self.ref_rot)
         self.ref_gpos, self.ref_grot = ref
         m = self.map
@@ -199,6 +209,30 @@ class Skeleton:
 
     def gpos_of(self, name):
         return self.ref_gpos[self.index[name]]
+
+    def hand_frame(self, side):
+        """Reference-stance directions of a hand, in component space: (fingers, thumb side, palm normal).
+        The palm normal comes from the hand's handedness, not from a guess about where the palm faces,
+        so it is right for A-pose and T-pose bodies alike. (Added 2026-11-12, during the jam.)"""
+        m = self.map
+        fingers = getattr(m, "fingers_" + side)
+        hand = self.gpos_of(getattr(m, "arm_" + side)[2])
+        along = v_norm(v_sub(self.gpos_of(fingers[1][0]), hand))                              # wrist -> middle knuckle
+        thumb_side = v_norm(v_sub(self.gpos_of(fingers[0][0]), self.gpos_of(fingers[3][0])))   # pinky -> index
+        palm = v_norm(v_cross(thumb_side, along) if side == "r" else v_cross(along, thumb_side))
+        thumb_side = v_norm(v_cross(along, palm) if side == "r" else v_cross(palm, along))
+        return along, thumb_side, palm
+
+    def grip(self, side, into_palm=3.0, along_fingers=7.5):
+        """Where a held thing sits, in the hand bone's own space: (position, quaternion).
+        The thing's +X runs out of the thumb side of the fist (a blade's length), +Z along the fingers
+        (a blade's edge leads the knuckles)."""
+        along, thumb_side, palm = self.hand_frame(side)
+        hand = self.index[getattr(self.map, "arm_" + side)[2]]
+        to_local = q_conj(self.ref_grot[hand])
+        basis = q_from_basis(thumb_side, v_cross(along, thumb_side), along)
+        position = q_rot(to_local, v_add(v_scale(along, along_fingers), v_scale(palm, into_palm)))
+        return position, q_norm(q_mul(to_local, basis))
 
     def forward(self, local_pos, local_rot):
         """Component-space positions and rotations from parent-relative ones."""
@@ -372,16 +406,18 @@ def solve(skeleton, spec):
             elbow_hint = q_rot(delta[root], s.world(hand_spec["pole"])) if "pole" in hand_spec \
                 else v_add(v_add(back, down), v_scale(side_dir, 0.5))
             lower_delta = limb(arm, target, elbow_hint, v_add(back, down), "hand_" + side)
-            if "aim" in hand_spec:   # point the fingers along a direction, palm toward `palm` if given
-                ref_fingers = v_sub(s.ref_gpos[index[getattr(m, "fingers_" + side)[1][0]]], s.ref_gpos[hand])
-                ref_palm = v_cross(ref_fingers, v_sub(s.ref_gpos[index[getattr(m, "fingers_" + side)[0][0]]],
-                                                      s.ref_gpos[index[getattr(m, "fingers_" + side)[3][0]]]))
-                toward_body = (-s.ref_gpos[hand][0], -s.ref_gpos[hand][1], 0.0)
-                if v_dot(ref_palm, toward_body) < 0:
-                    ref_palm = v_scale(ref_palm, -1.0)   # palms face the body in the reference stance
+            ref_fingers, ref_thumb, ref_palm = s.hand_frame(side)
+            if "blade" in hand_spec:
+                # A held blade (or anything gripped in the fist) points along `blade`, out of the thumb side.
+                # The fingers follow `fingers` if given, else the forearm, squared off against the blade.
+                blade = v_norm(q_rot(delta[root], s.world(hand_spec["blade"])))
+                wanted = q_rot(delta[root], s.world(hand_spec["fingers"])) if "fingers" in hand_spec                     else v_sub(gpos[hand], gpos[index[arm[1]]])
+                fingers_dir = v_norm(v_reject(wanted, blade), fallback=v_norm(v_cross(blade, (0.3, 0.5, 0.8))))
+                palm = v_cross(blade, fingers_dir) if side == "r" else v_cross(fingers_dir, blade)
+                delta[hand] = q_between_frames(frame(ref_fingers, ref_palm), frame(fingers_dir, palm))
+            elif "aim" in hand_spec:   # point the fingers along a direction, palm toward `palm` if given
                 aim = q_rot(delta[root], s.world(hand_spec["aim"]))
-                palm = q_rot(delta[root], s.world(hand_spec["palm"])) if "palm" in hand_spec \
-                    else q_rot(lower_delta, ref_palm)
+                palm = q_rot(delta[root], s.world(hand_spec["palm"])) if "palm" in hand_spec                     else q_rot(lower_delta, ref_palm)
                 delta[hand] = q_between_frames(frame(ref_fingers, ref_palm), frame(aim, palm))
             else:
                 delta[hand] = lower_delta
@@ -412,10 +448,7 @@ def solve(skeleton, spec):
         # the knuckle line (index -> pinky) is the hinge; curl toward the palm side
         hinge = v_norm(v_sub(s.ref_gpos[index[fingers[3][0]]], s.ref_gpos[index[fingers[0][0]]]))
         finger_dir = v_norm(v_sub(s.ref_gpos[index[fingers[1][1]]], s.ref_gpos[index[fingers[1][0]]]))
-        palm = v_cross(finger_dir, hinge)
-        to_body = v_sub((0.0, 0.0, s.ref_gpos[hand][2]), s.ref_gpos[hand])
-        if v_dot(palm, to_body) < 0:
-            palm = v_scale(palm, -1.0)
+        palm = s.hand_frame(side)[2]
         sign = 1.0 if v_dot(q_rot(q_axis(hinge, 90.0), finger_dir), palm) > 0 else -1.0
         for finger in fingers:
             for joint, degrees in zip(finger, (75.0, 95.0, 70.0)):

@@ -1,0 +1,13 @@
+{"name": "A_Accused_Test", "fps": 15, "poses": [
+ {"hips": {"pos": [0, 0, 98], "pitch": 3}, "chest": {"pitch": 8}, "head": {"pitch": 10},
+  "hand_l": {"pos": [6, 24, 88], "pole": [-1, 1, 0.2]}, "hand_r": {"pos": [4, -26, 80], "pole": [-1, -1, 0]},
+  "foot_l": {"pos": [4, 13, 0], "yaw": 12}, "foot_r": {"pos": [-6, -13, 0], "yaw": -18},
+  "fingers_l": "grip", "fingers_r": "grip"},
+ {"hips": {"pos": [-4, 0, 88], "yaw": -25, "pitch": 6}, "chest": {"yaw": -40, "pitch": 12}, "head": {"yaw": 0, "pitch": 4},
+  "hand_l": {"pos": [38, 6, 150], "pole": [0.2, 1, -0.6]}, "hand_r": {"pos": [30, -22, 118], "pole": [-0.5, -1, -0.5]},
+  "foot_l": {"pos": [34, 12, 0], "yaw": 8}, "foot_r": {"pos": [-38, -16, 0], "yaw": -55, "pitch": 12},
+  "fingers_l": "fist", "fingers_r": "fist"},
+ {"hips": {"pos": [-14, 0, 90], "pitch": -10}, "chest": {"pitch": -28, "yaw": 20}, "head": {"pitch": -20},
+  "hand_l": {"pos": [10, 40, 120], "pole": [-1, 1, -0.3]}, "hand_r": {"pos": [-20, -44, 105], "pole": [-1, -1, -0.3]},
+  "foot_l": {"pos": [10, 14, 0]}, "foot_r": {"pos": [-44, -14, 0], "yaw": -30, "pitch": 20}}
+]}

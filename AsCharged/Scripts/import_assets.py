@@ -1,0 +1,64 @@
+"""Import (or re-import) every generated model into the open editor and save it at once.
+
+  python AsCharged/Scripts/import_assets.py [--only accused,wife,props]
+
+One place that knows which file becomes which asset, so a lost editor session costs one command.
+Bodies come from Rodin through Scripts/blender/prep_body.py; props from Scripts/blender/make_props.py.
+Written during the jam (2026-11-12).
+"""
+import argparse
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import uemcp  # noqa: E402
+
+BODIES = {
+    "accused": ("generated/rodin/20261112-060735_accused/accused_ue.glb", "/Game/Characters/Accused", "SK_Accused"),
+    "wife": ("generated/rodin/20261112-063507_wife/wife_ue.glb", "/Game/Characters/Wife", "SK_Wife"),
+}
+PROPS = ["Sword", "SheathedSword", "Pistol"]
+
+SAVE = """
+import unreal
+saved = []
+for folder in FOLDERS:
+    if unreal.EditorAssetLibrary.does_directory_exist(folder):
+        saved.append([folder, unreal.EditorAssetLibrary.save_directory(folder, only_if_is_dirty=False, recursive=True)])
+saved
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", default="accused,wife,props")
+    opts = parser.parse_args()
+    wanted = opts.only.split(",")
+    client = uemcp.Client(timeout=600)
+    folders = []
+    for name, (source, folder, asset) in BODIES.items():
+        if name not in wanted:
+            continue
+        result = client.tool("EditorToolset.SkeletalMeshToolset.ImportFile", {
+            "folderPath": folder, "assetName": asset, "sourceFile": os.path.join(REPO, source).replace("\\", "/"),
+            "bImportAnimations": False, "bCreatePhysicsAsset": False, "bReplaceExisting": True})
+        print(name, "->", [r["refPath"].rsplit(".", 1)[-1] for r in result])
+        folders.append(folder)
+    if "props" in wanted:
+        for prop in PROPS:
+            result = client.tool("EditorToolset.StaticMeshToolset.ImportFile", {
+                "folderPath": "/Game/Props", "assetName": "SM_" + prop,
+                "sourceFile": os.path.join(REPO, "generated/blender/props", prop + ".glb").replace("\\", "/"),
+                "bReplaceExisting": True})
+            print(prop, "->", [r["refPath"].rsplit(".", 1)[-1] for r in result])
+        folders.append("/Game/Props")
+    path = os.path.join(os.environ.get("TEMP", "."), "ac_save_folders.py")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("FOLDERS = " + repr(folders) + "\n" + SAVE)
+    print("saved:", client.python(path, {}))
+
+
+if __name__ == "__main__":
+    main()

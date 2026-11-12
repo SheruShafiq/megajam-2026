@@ -72,9 +72,11 @@ def lamp(label, at, candela, rgb, radius=1400.0):
 
 
 if eal.does_asset_exist(MAP):
-    levels.load_level(MAP)
+    current = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    if not current or current.get_path_name().split(".")[0] != MAP:
+        levels.load_level(MAP)       # refuses when the open level has unsaved changes, so skip it if we are already there
     for a in actors.get_all_level_actors():
-        if not isinstance(a, (unreal.WorldSettings, unreal.Brush)):
+        if not isinstance(a, unreal.WorldSettings) and a.get_class().get_name() != "Brush":
             actors.destroy_actor(a)
 else:
     levels.new_level(MAP)
@@ -117,6 +119,17 @@ start.set_actor_label("Start")
 enemy_class = unreal.load_class(None, "/Script/AsCharged.ACEnemy")
 partner = actors.spawn_actor_from_class(enemy_class, unreal.Vector(450, 0, 100), unreal.Rotator(0, 180, 0))
 partner.set_actor_label("PracticePartner")
+
+# Pose dummies: one of each body, outside the room, never shipped. bake_poses.py photographs them.
+for index, (label, mesh_path) in enumerate([
+        ("PoseDummy_accused", "/Game/Characters/Accused/accused_ue/SkeletalMeshes/SK_Accused"),
+        ("PoseDummy_wife", "/Game/Characters/Wife/wife_ue/SkeletalMeshes/SK_Wife")]):
+    if not eal.does_asset_exist(mesh_path):
+        continue
+    dummy = actors.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(0.0, 4000.0 + index * 600.0, 0.0), unreal.Rotator(0, 0, 0))
+    dummy.set_actor_label(label)
+    dummy.skeletal_mesh_component.set_skinned_asset_and_update(eal.load_asset(mesh_path))
+    dummy.set_editor_property("tags", [unreal.Name("PoseDummy")])   # the game mode removes these when play begins
 
 levels.save_current_level()
 [a.get_actor_label() for a in actors.get_all_level_actors()]

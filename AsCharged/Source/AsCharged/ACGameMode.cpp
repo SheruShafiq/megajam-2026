@@ -22,6 +22,18 @@ AACGameMode::AACGameMode()
 	TakeStamp = FPlatformTime::Seconds();
 }
 
+void AACGameMode::StartPlay()
+{
+	// Pose dummies are for the editor's pose photographs; they have no place in the game.
+	TArray<AActor*> Dummies;
+	UGameplayStatics::GetAllActorsWithTag(this, TEXT("PoseDummy"), Dummies);
+	for (AActor* Dummy : Dummies)
+	{
+		Dummy->Destroy();
+	}
+	Super::StartPlay();
+}
+
 float AACGameMode::TakeAge() const
 {
 	return static_cast<float>(FPlatformTime::Seconds() - TakeStamp);

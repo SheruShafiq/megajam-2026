@@ -4,16 +4,19 @@
 #include "ACPlayer.h"
 #include "ACTuning.h"
 #include "AIController.h"
+#include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "UObject/ConstructorHelpers.h"
 
 namespace
 {
-	const FLinearColor BladeDull(0.5f, 0.5f, 0.55f);
-	const FLinearColor BladeTell(60.0f, 44.0f, 20.0f);   // far over white: reads as a glint
 	const float StruckHold = 0.20f;
+	const float ClashHold = 0.07f;    // the blades stay met for a breath before she is thrown off
+	const float RestDistance = 300.0f;
 	const float FlinchTime = 0.28f;
 }
 
@@ -21,7 +24,6 @@ AACEnemy::AACEnemy()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	GetCapsuleComponent()->InitCapsuleSize(36.0f, 92.0f);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);   // bullets find the body
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);      // the camera does not
 
@@ -31,10 +33,12 @@ AACEnemy::AACEnemy()
 	Move->MaxWalkSpeed = WalkSpeed;
 	Move->MaxAcceleration = 900.0f;
 
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> WifeBody(TEXT("/Game/Characters/Wife/wife_ue/SkeletalMeshes/SK_Wife.SK_Wife"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequence> WifePoses(TEXT("/Game/Characters/Wife/Anims/A_Wife_Poses.A_Wife_Poses"));
+	UseBody(WifeBody.Object, WifePoses.Object);
+
 	AIControllerClass = AAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
-
-	Proxy.Build(this, RootComponent, 92.0f);
 
 	// The practice partner: four strings, in order, easiest first.
 	FACAttackString One;
@@ -57,7 +61,7 @@ void AACEnemy::BeginPlay()
 	Super::BeginPlay();
 	StartTransform = GetActorTransform();
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
-	Proxy.SetColors(BodyColor, BladeDull);
+	Hold(EACHeld::Sword, EACHeld::None);
 	ResetForTake();
 }
 
@@ -74,11 +78,8 @@ void AACEnemy::ResetForTake()
 	GetCharacterMovement()->StopMovementImmediately();
 	SetActorTransform(StartTransform, false, nullptr, ETeleportType::TeleportPhysics);
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-	if (Proxy.Root)
-	{
-		Proxy.Root->SetRelativeRotation(FRotator::ZeroRotator);
-	}
-	Proxy.SetBladeColor(BladeDull);
+	SetGlint(false);
+	bLastParried = false;
 	SetMode(EACEnemyMode::Idle);
 	ModeTime = 0.6f;
 }
@@ -135,7 +136,8 @@ void AACEnemy::BeginString()
 void AACEnemy::BeginAttack()
 {
 	bTellShown = false;
-	Proxy.SetBladeColor(BladeDull);
+	bLastParried = false;
+	SetGlint(false);
 	SetMode(EACEnemyMode::Windup);
 }
 
@@ -160,19 +162,23 @@ void AACEnemy::Tick(float DeltaSeconds)
 		SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(), Wanted, DeltaSeconds, 420.0f));
 	}
 
-	EACProxyPose Pose = EACProxyPose::Guard;
+	const bool bMoving = GetVelocity().Size2D() > 15.0f;
+	EACPose Pose = EACPose::E_Guard;
 	switch (Mode)
 	{
 	case EACEnemyMode::Idle:
 		if (!bAwake)
 		{
 			bAwake = WakeRange <= 0.0f || Distance < WakeRange;
-			Pose = EACProxyPose::Rest;
 			break;
 		}
 		if (Since >= ModeTime && !Player->IsDead())
 		{
 			SetMode(EACEnemyMode::Approach);
+		}
+		else if (Distance < RestDistance && !Player->IsDead())
+		{
+			AddMovementInput(-Direction, 0.8f);   // give ground between strings: room to breathe, room to read
 		}
 		break;
 
@@ -193,18 +199,18 @@ void AACEnemy::Tick(float DeltaSeconds)
 		break;
 
 	case EACEnemyMode::Windup:
-		Pose = EACProxyPose::Raised;
 		if (const FACAttack* Attack = CurrentAttack())
 		{
 			if (!bTellShown && Since >= Attack->Windup - CVarACTellLead.GetValueOnGameThread())
 			{
 				bTellShown = true;
-				Proxy.SetBladeColor(BladeTell);
+				SetGlint(true);
 			}
+			Pose = Attack->bHeavy ? EACPose::E_HeavyWindup : (bTellShown ? EACPose::E_Tell : EACPose::E_Windup);
 			if (Since >= Attack->Windup)
 			{
+				Pose = Attack->bHeavy ? EACPose::E_HeavyStrike : EACPose::E_Strike;
 				Strike();
-				Pose = EACProxyPose::Struck;
 			}
 		}
 		else
@@ -215,13 +221,24 @@ void AACEnemy::Tick(float DeltaSeconds)
 		break;
 
 	case EACEnemyMode::Recover:
-		Pose = Since < StruckHold ? EACProxyPose::Struck : EACProxyPose::Guard;
+	{
+		const bool bHeavy = CurrentAttack() && CurrentAttack()->bHeavy;
+		const EACPose Through = bHeavy ? EACPose::E_HeavyStrike : EACPose::E_Strike;
+		if (bLastParried)
+		{
+			Pose = Since < ClashHold ? Through : EACPose::E_Thrown;
+		}
+		else
+		{
+			Pose = Since < StruckHold ? Through : EACPose::E_Guard;
+		}
 		if (Since >= ModeTime)
 		{
 			if (Strings.IsValidIndex(StringIndex) && AttackIndex + 1 < Strings[StringIndex].Attacks.Num())
 			{
 				++AttackIndex;
 				BeginAttack();
+				Pose = EACPose::E_Windup;
 			}
 			else
 			{
@@ -231,9 +248,10 @@ void AACEnemy::Tick(float DeltaSeconds)
 			}
 		}
 		break;
+	}
 
 	case EACEnemyMode::Flinch:
-		Pose = EACProxyPose::Reel;
+		Pose = EACPose::Reel;
 		if (Since >= ModeTime)
 		{
 			SetMode(EACEnemyMode::Approach);
@@ -241,7 +259,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 		break;
 
 	case EACEnemyMode::Broken:
-		Pose = EACProxyPose::Reel;
+		Pose = Since < ClashHold ? EACPose::E_Strike : (Since < 0.45f ? EACPose::E_Thrown : EACPose::E_Broken);
 		if (Since >= ModeTime)
 		{
 			Posture = 0.0f;
@@ -253,7 +271,15 @@ void AACEnemy::Tick(float DeltaSeconds)
 	default:
 		break;
 	}
-	Proxy.SetPose(Pose);
+
+	if (Pose == EACPose::E_Guard && bMoving)
+	{
+		ShowStride(EACPose::E_Guard, 4, 12.0f, DeltaSeconds);
+	}
+	else
+	{
+		ShowPose(Pose);
+	}
 }
 
 void AACEnemy::Strike()
@@ -284,8 +310,9 @@ void AACEnemy::Strike()
 	{
 		Result = Player->ReceiveAttack(this, Attack, bLast);
 	}
-	Proxy.SetBladeColor(BladeDull);
+	SetGlint(false);
 	bTellShown = false;
+	bLastParried = Result == EACAttackResult::Parried;
 
 	SetMode(EACEnemyMode::Recover);
 	ModeTime = Attack.Recover;
@@ -329,12 +356,8 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 	{
 		Health = 0.0f;
 		SetMode(EACEnemyMode::Down);
-		Proxy.SetPose(EACProxyPose::Reel);
-		Proxy.SetBladeColor(BladeDull);
-		if (Proxy.Root)
-		{
-			Proxy.Root->SetRelativeRotation(FRotator(80.0f, 0.0f, 0.0f));   // falls back
-		}
+		SetGlint(false);
+		ShowPose(EACPose::Down);
 		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 		{

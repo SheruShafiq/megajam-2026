@@ -1,8 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
-#include "ACProxy.h"
+#include "ACFighter.h"
 #include "ACTypes.h"
 #include "ACPlayer.generated.h"
 
@@ -24,7 +23,7 @@ enum class EACPlayerMode : uint8
 
 /** The accused. Heavy, slow, over the shoulder. One button answers every blow. */
 UCLASS()
-class ASCHARGED_API AACPlayer : public ACharacter
+class ASCHARGED_API AACPlayer : public AACFighter
 {
 	GENERATED_BODY()
 
@@ -69,11 +68,10 @@ public:
 	UPROPERTY(VisibleAnywhere, Category = "AC") TObjectPtr<USpringArmComponent> Boom;
 	UPROPERTY(VisibleAnywhere, Category = "AC") TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY(VisibleAnywhere, Category = "AC") TObjectPtr<UPointLightComponent> MuzzleLight;
-	UPROPERTY() FACProxyBody Proxy;
 
-	UPROPERTY(EditAnywhere, Category = "AC|Move") float WalkSpeed = 235.0f;
-	UPROPERTY(EditAnywhere, Category = "AC|Move") float SprintSpeed = 430.0f;
-	UPROPERTY(EditAnywhere, Category = "AC|Move") float AimSpeed = 120.0f;
+	UPROPERTY(EditAnywhere, Category = "AC|Move") float WalkSpeed = 170.0f;
+	UPROPERTY(EditAnywhere, Category = "AC|Move") float SprintSpeed = 360.0f;
+	UPROPERTY(EditAnywhere, Category = "AC|Move") float AimSpeed = 95.0f;
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") float FireInterval = 0.55f;
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") float GunDamage = 1.0f;
 	UPROPERTY(EditAnywhere, Category = "AC") int32 MaxHealth = 5;

@@ -30,7 +30,6 @@ AACPlayer::AACPlayer()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	GetCapsuleComponent()->InitCapsuleSize(36.0f, 92.0f);
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
 	bUseControllerRotationRoll = false;
@@ -61,21 +60,19 @@ AACPlayer::AACPlayer()
 	Camera->SetFieldOfView(Lens);
 
 	MuzzleLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("MuzzleLight"));
-	MuzzleLight->SetupAttachment(RootComponent);
-	MuzzleLight->SetRelativeLocation(FVector(70, 22, 45));
+	MuzzleLight->SetupAttachment(RightItem);
+	MuzzleLight->SetRelativeLocation(FVector(4.9f, 0.0f, 22.0f));   // just ahead of the pistol's muzzle
 	MuzzleLight->SetIntensity(0.0f);
 	MuzzleLight->SetAttenuationRadius(900.0f);
 	MuzzleLight->SetLightColor(FLinearColor(1.0f, 0.72f, 0.4f));
 	MuzzleLight->SetCastShadows(false);
-
-	Proxy.Build(this, RootComponent, 92.0f);
 }
 
 void AACPlayer::BeginPlay()
 {
 	Super::BeginPlay();
 	Health = MaxHealth;
-	Proxy.SetColors(FLinearColor(0.10f, 0.11f, 0.13f), FLinearColor(0.55f, 0.55f, 0.6f));
+	Hold(EACHeld::Pistol, EACHeld::SheathedSword);
 }
 
 double AACPlayer::Now() const
@@ -158,17 +155,31 @@ void AACPlayer::Tick(float DeltaSeconds)
 	}
 	MuzzleLight->SetIntensity(FMath::FInterpTo(MuzzleLight->Intensity, 0.0f, DeltaSeconds, 40.0f));
 
-	EACProxyPose Pose = bAiming ? EACProxyPose::Guard : EACProxyPose::Rest;
+	// One held pose at a time. Walking steps through its keys by ground covered.
+	const float Speed = GetVelocity().Size2D();
 	switch (Mode)
 	{
+	case EACPlayerMode::Dead: ShowPose(EACPose::Down); break;
+	case EACPlayerMode::Stagger: ShowPose(EACPose::Reel); break;
+	case EACPlayerMode::Deflect: ShowPose(EACPose::Deflect); break;
 	case EACPlayerMode::Parry:
-	case EACPlayerMode::Deflect: Pose = EACProxyPose::Parry; break;
-	case EACPlayerMode::ParryRecover: Pose = EACProxyPose::Guard; break;
-	case EACPlayerMode::Stagger:
-	case EACPlayerMode::Dead: Pose = EACProxyPose::Reel; break;
-	default: break;
+	case EACPlayerMode::ParryRecover: ShowPose(EACPose::Parry); break;
+	default:
+		if (bAiming)
+		{
+			if (Speed > 15.0f) { ShowStride(EACPose::Aim, 4, 12.0f, DeltaSeconds); }
+			else { ShowPose(EACPose::Aim); }
+		}
+		else if (Speed > 20.0f)
+		{
+			ShowStride(EACPose::Walk0, 8, bSprinting ? 27.0f : 18.0f, DeltaSeconds);
+		}
+		else
+		{
+			ShowPose(bInCut ? EACPose::Ready : EACPose::Idle);
+		}
+		break;
 	}
-	Proxy.SetPose(Pose);
 }
 
 void AACPlayer::InputMove(const FVector2D& Value)
@@ -245,7 +256,7 @@ void AACPlayer::InputFire()
 	FHitResult Hit;
 	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, Query);
 	const FVector Target = bHit ? Hit.ImpactPoint : End;
-	const FVector Muzzle = MuzzleLight->GetComponentLocation();
+	const FVector Muzzle = RightItemPoint(4.9f, 17.0f);
 	DrawDebugLine(GetWorld(), Muzzle, Target, FColor(255, 214, 150), false, 0.07f, 0, 1.6f);
 	if (bHit)
 	{
