@@ -125,6 +125,112 @@ def emitter(system, name, rate, life, size, speed, cone, lift, drag, rgb, alpha,
     call("SetRendererData", {"rendererRef": stack(system, name, renderer=0), "rendererData": {"propertyValues": look}})
 
 
+BURST = "/Niagara/DefaultAssets/Templates/Emitters/DirectionalBurst.DirectionalBurst"
+BEAM_EMITTER = "/Niagara/DefaultAssets/Templates/Emitters/StaticBeam.StaticBeam"
+BEAM = "/Game/FX/M_FXBeam.M_FXBeam"
+INT = "/Script/Niagara.NiagaraInt32"
+FLOAT = "/Script/Niagara.NiagaraFloat"
+
+
+def number(x):
+    """A number as it is, or an expression (a string) that may name what the game passes in: 'User.Speed * 0.35'."""
+    return hlsl(x) if isinstance(x, str) else f(x)
+
+
+def whole(x):
+    return hlsl(x) if isinstance(x, str) else {"struct": ref(INT), "value": {"value": int(x)}}
+
+
+def user(system, **defaults):
+    """What the game may set on each use of a system (read in expressions as User.<Name>). A whole number
+    stays whole; anything else is a float."""
+    call("AddUserVariables", {"system": ref(system), "variablesToAdd": [
+        {"name": name, "type": {"classStructOrEnum": ref(INT if isinstance(default, int) else FLOAT)},
+         "defaultValue": {"struct": ref(INT if isinstance(default, int) else FLOAT), "value": {"value": default}}}
+        for name, default in defaults.items()]})
+
+
+def burst(system, name, count, life, size, speed, cone, gravity, drag, rgb, alpha, material, stretch=False, sorted_=False):
+    """One emitter that throws all its sprites at once, in a cone along the system's forward (X), and is done.
+    Begun from the engine's "Directional Burst" (spawn burst, cone velocity, gravity, drag, sprites drawn longer
+    the faster they fly). life is (min, max); size is ((w, h) min, (w, h) max); speed is (min, max) and, like
+    count, may be an expression. stretch: streaks along their flight (sparks); else plain sprites facing the lens."""
+    call("AddEmitter", {"system": ref(system), "templateEmitter": ref(BURST), "emitterName": name})
+    put = lambda script, module, key, data: set_input(system, name, script, module, key, data)  # noqa: E731
+    put("EmitterUpdateScript", "SpawnBurst_Instantaneous", "Spawn Count", whole(count))
+    put("ParticleSpawnScript", "InitializeParticle", "Lifetime Min", f(life[0]))
+    put("ParticleSpawnScript", "InitializeParticle", "Lifetime Max", f(life[1]))
+    put("ParticleSpawnScript", "InitializeParticle", "Color", colour(1, 1, 1, 1))
+    put("ParticleSpawnScript", "InitializeParticle", "Sprite Size Min", v2(*size[0]))
+    put("ParticleSpawnScript", "InitializeParticle", "Sprite Size Max", v2(*size[1]))
+    call("SetStackInputData", {"stackInputRef": stack(system, name, "ParticleSpawnScript", "AddVelocity", ["Velocity Speed", "Minimum"]), "inputData": number(speed[0])})
+    call("SetStackInputData", {"stackInputRef": stack(system, name, "ParticleSpawnScript", "AddVelocity", ["Velocity Speed", "Maximum"]), "inputData": number(speed[1])})
+    put("ParticleSpawnScript", "AddVelocity", "Cone Angle", f(cone))
+    put("ParticleUpdateScript", "GravityForce", "Gravity", v3(0, 0, gravity))
+    put("ParticleUpdateScript", "Drag", "Drag", f(drag))
+    put("ParticleUpdateScript", "ScaleColor", "Scale RGB", hlsl(rgb))
+    put("ParticleUpdateScript", "ScaleColor", "Scale Alpha", hlsl(alpha))
+    if not stretch:
+        call("SetModuleEnabled", {"moduleRef": stack(system, name, "ParticleUpdateScript", "ScaleSpriteSizeBySpeed"), "bEnabled": False})
+    look = '{"Material":{"refPath":"%s"},"Alignment":"%s","bCastShadows":false,"SortMode":"%s"}' % (
+        material, "VelocityAligned" if stretch else "Unaligned", "ViewDepth" if sorted_ else "None")
+    call("SetRendererData", {"rendererRef": stack(system, name, renderer=0), "rendererData": {"propertyValues": look}})
+
+
+def sparks():
+    """Steel on steel, or a bullet off a blade: a spray of hot streaks along the system's forward that fall and
+    die in a third of a second, and one soft flash where the blow landed. The game sets how many and how fast."""
+    system = new_system("NS_Sparks")
+    user(system, Count=16, Speed=460.0)
+    # Sizes were first set as the real thing is (a millimetre of hot steel): at the duel's distance that was a
+    # few grey pixels. These are drawn as a film draws sparks: long, bright, more of them than the blow made.
+    burst(system, "Streaks", count="User.Count * 2", life=(0.2, 0.55), size=((1.4, 9.0), (2.4, 20.0)),
+          speed=("User.Speed * 0.4", "User.Speed * 1.3"), cone=140, gravity=-980, drag=2.2,
+          rgb="lerp(float3(64.0, 38.0, 14.0), float3(30.0, 7.0, 1.0), saturate(%s * 1.3))" % AGE,
+          alpha="saturate((1.0 - %s) * 3.0)" % AGE, material=ADD, stretch=True)
+    # A few heavier bits that fly less far and glow longer: the eye reads them as metal, not as light.
+    burst(system, "Bits", count="max(User.Count / 4, 3)", life=(0.4, 0.9), size=((1.8, 1.8), (3.0, 3.0)),
+          speed=("User.Speed * 0.15", "User.Speed * 0.5"), cone=160, gravity=-980, drag=1.0,
+          rgb="lerp(float3(50.0, 28.0, 10.0), float3(20.0, 4.0, 0.5), %s)" % AGE,
+          alpha="saturate((1.0 - %s) * 2.0)" % AGE, material=ADD)
+    burst(system, "Flash", count=1, life=(0.08, 0.10), size=((62, 62), (80, 80)), speed=(0, 0), cone=1, gravity=0, drag=0,
+          rgb="float3(30.0, 22.0, 12.0)", alpha="pow(saturate(1.0 - %s), 2.0)" % AGE, material=ADD)
+    return system
+
+
+def shot():
+    """A pistol shot, placed at the muzzle and turned along the bullet's way: the bullet's line for a tenth of a
+    second, a flash, a short tongue of burning powder, and a breath of smoke that hangs. The game sets the
+    length of the line (how far the bullet went)."""
+    system = new_system("NS_Shot")
+    user(system, Length=600.0)
+    call("AddEmitter", {"system": ref(system), "templateEmitter": ref(BEAM_EMITTER), "emitterName": "Line"})
+    put = lambda script, module, key, data: set_input(system, "Line", script, module, key, data)  # noqa: E731
+    # The engine's beam plays for ever; this one is drawn once. "Once" is borrowed from the burst template.
+    once = call("GetStackInputData", {"stackInputRef": stack("/Game/FX/NS_Sparks.NS_Sparks", "Streaks", "EmitterUpdateScript", "EmitterState", ["Loop Behavior"])})
+    put("EmitterUpdateScript", "EmitterState", "Loop Behavior", once.get("inputData", once))
+    put("EmitterUpdateScript", "EmitterState", "Loop Duration", f(0.3))
+    put("EmitterUpdateScript", "BeamEmitterSetup", "Absolute Beam Start", {"struct": ref("/Script/Niagara.NiagaraBool"), "value": {"value": 0}})
+    put("EmitterUpdateScript", "BeamEmitterSetup", "Beam Start", v3(0, 0, 0))
+    put("EmitterUpdateScript", "BeamEmitterSetup", "Beam End", hlsl("float3(User.Length, 0.0, 0.0)"))
+    put("EmitterUpdateScript", "SpawnBurst_Instantaneous", "Spawn Count", whole(12))
+    put("ParticleSpawnScript", "InitializeParticle", "Lifetime", f(0.14))
+    put("ParticleSpawnScript", "BeamWidth", "Beam Width", f(5.5))
+    put("ParticleUpdateScript", "Color", "Color", colour(34.0, 27.0, 17.0, 1.0))
+    put("ParticleUpdateScript", "Color", "Scale Alpha", hlsl("pow(saturate(1.0 - %s), 1.5)" % AGE))
+    call("SetRendererData", {"rendererRef": stack(system, "Line", renderer=0),
+                             "rendererData": {"propertyValues": '{"Material":{"refPath":"%s"},"bCastShadows":false}' % BEAM}})
+    burst(system, "Flash", count=1, life=(0.06, 0.08), size=((70, 70), (92, 92)), speed=(0, 0), cone=1, gravity=0, drag=0,
+          rgb="float3(44.0, 32.0, 16.0)", alpha="pow(saturate(1.0 - %s), 2.0)" % AGE, material=ADD)
+    burst(system, "Tongue", count=14, life=(0.05, 0.12), size=((1.6, 10.0), (2.8, 22.0)), speed=(500, 1700), cone=34, gravity=0, drag=6.0,
+          rgb="lerp(float3(60.0, 40.0, 18.0), float3(30.0, 8.0, 1.0), %s)" % AGE,
+          alpha="saturate((1.0 - %s) * 2.0)" % AGE, material=ADD, stretch=True)
+    burst(system, "Smoke", count=5, life=(0.7, 1.5), size=((22, 22), (46, 46)), speed=(30, 160), cone=50, gravity=28, drag=2.5,
+          rgb="float3(1.1, 1.0, 0.95)", alpha="0.45 * saturate(%s * 8.0) * saturate(1.0 - %s)" % (AGE, AGE),
+          material=SMOKE, sorted_=True)
+    return system
+
+
 def fire():
     """A fire the size of a doorway: tongues of flame, embers that wander up, a little dark smoke above.
     Brightness is in the picture's own terms: the film is exposed for a mid grey of 5, a lit window glows at 22,
@@ -155,7 +261,7 @@ def fire():
     return system
 
 
-EFFECTS = {"fire": fire}
+EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot}   # shot borrows a setting from sparks: keep the order
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

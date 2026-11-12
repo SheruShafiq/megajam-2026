@@ -7,6 +7,7 @@ The sprite materials of the particle effects. Each takes its strength and tint f
                       more is worn away, so a flame thins into wisps instead of fading like a lamp. Its colour runs
                       deep red, orange, gold by how thick and low the flame is; the particle gives the strength
   /Game/FX/M_FXSmoke  a billow that lies over the picture: a dab broken up by slow noise
+  /Game/FX/M_FXBeam   the bullet's line (a ribbon): a hard bright core in a faint sleeve
 The noise is read in world space, so neighbouring sprites share one moving pattern and read as one fire.
 Written during the jam (2026-11-12).
 """
@@ -51,6 +52,13 @@ float a = Texture2DSample(Tex, TexSampler, n + float2(0.0, -T * 0.22)).r;
 float b = Texture2DSample(Tex, TexSampler, n * 2.7 + float2(T * 0.04, -T * 0.36)).g;
 float f = saturate(pow(dab, 1.25) * (0.22 + 1.5 * a * (0.5 + b)) * 1.5 - 0.10) * Life;
 return float4(f, f, f, f);   // the same blend as the flame: colour already weighed by cover
+"""
+
+
+BEAM = """
+float across = 1.0 - abs(UV.y * 2.0 - 1.0);            // 1 on the centre line of the ribbon, 0 at its edges
+float f = (pow(across, 6.0) + 0.16 * across * across) * Life;   // a hard bright core in a faint sleeve
+return float4(f, f, f, f);
 """
 
 
@@ -113,9 +121,12 @@ def dab(name, blend, falloff):
     return path
 
 
-def shaped(name, blend, code, texture):
-    """A sprite whose shape is written out (above) and worn by the noise. The code gives back (rgb, strength)."""
+def shaped(name, blend, code, texture, ribbon=False):
+    """A sprite whose shape is written out (above) and worn by the noise. The code gives back (rgb, strength).
+    ribbon: the material is for a ribbon (the bullet's line), whose V runs across its width."""
     mat, path = begin(name, blend)
+    if ribbon:
+        mat.set_editor_property("used_with_niagara_ribbons", True)
     node = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -500, 0)
     node.set_editor_property("code", code.strip())
     node.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
@@ -160,5 +171,6 @@ made = [dab("M_FXAdd", unreal.BlendMode.BLEND_ADDITIVE, 1.6),
         # Laid over the picture with their light already weighed (alpha composite), not simply added to it:
         # stacked additive tongues summed to a white cloud.
         shaped("M_FXFlame", unreal.BlendMode.BLEND_ALPHA_COMPOSITE, FLAME, noise),
-        shaped("M_FXSmoke", unreal.BlendMode.BLEND_ALPHA_COMPOSITE, SMOKE, noise)]
+        shaped("M_FXSmoke", unreal.BlendMode.BLEND_ALPHA_COMPOSITE, SMOKE, noise),
+        shaped("M_FXBeam", unreal.BlendMode.BLEND_ADDITIVE, BEAM, noise, ribbon=True)]
 made

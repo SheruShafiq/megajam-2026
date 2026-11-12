@@ -6,17 +6,18 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
-#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/PointLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
-#include "Materials/MaterialInterface.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 
 TStatId UACCombatSubsystem::GetStatId() const
 {
@@ -52,64 +53,27 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Light->SetLightColor(FLinearColor(1.0f, 0.82f, 0.55f));
 		Light->SetCastShadows(false);
 	}
-	TracerActor = InWorld.SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), FTransform::Identity, Params);
-	if (TracerActor)
-	{
-		UStaticMeshComponent* Line = TracerActor->GetStaticMeshComponent();
-		Line->SetMobility(EComponentMobility::Movable);
-		Line->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
-		if (UMaterialInterface* Glow = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/M_Glow.M_Glow"), nullptr, LOAD_NoWarn))
-		{
-			Line->SetMaterial(0, Glow);
-		}
-		Line->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Line->SetCastShadow(false);
-		TracerActor->SetActorHiddenInGame(true);
-	}
-	SparkActor = InWorld.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Params);
-	if (SparkActor)
-	{
-		SparkMesh = NewObject<UInstancedStaticMeshComponent>(SparkActor, TEXT("Sparks"));
-		SparkMesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
-		if (UMaterialInterface* Glow = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/M_Glow.M_Glow"), nullptr, LOAD_NoWarn))
-		{
-			SparkMesh->SetMaterial(0, Glow);
-		}
-		SparkMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		SparkMesh->SetCastShadow(false);
-		SparkMesh->SetMobility(EComponentMobility::Movable);
-		SparkActor->SetRootComponent(SparkMesh);
-		SparkMesh->RegisterComponent();
-	}
+	// Sparks and shots are particle systems (built by Scripts/make_fx.py). Loaded here, at play start, and not in
+	// a constructor: an asset found in a constructor is pinned and can no longer be rebuilt by script.
+	SparksFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Sparks.NS_Sparks"));
+	ShotFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Shot.NS_Shot"));
 	LastRealSeconds = FPlatformTime::Seconds();
 }
 
 void UACCombatSubsystem::Sparks(const FVector& At, const FVector& Toward, int32 Count, float Speed)
 {
-	const FVector Axis = Toward.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
-	for (int32 Index = 0; Index < Count && SparkList.Num() < 400; ++Index)
+	if (!SparksFx)
 	{
-		FSpark Spark;
-		Spark.Position = At;
-		Spark.Velocity = FMath::VRandCone(Axis, FMath::DegreesToRadians(70.0f)) * Speed * FMath::FRandRange(0.35f, 1.0f);
-		Spark.Life = FMath::FRandRange(0.18f, 0.5f);
-		Spark.Fall = 980.0f;
-		Spark.Drag = 2.2f;
-		SparkList.Add(Spark);
+		return;
 	}
-}
-
-void UACCombatSubsystem::Embers(const FVector& At, float Spread, int32 Count)
-{
-	for (int32 Index = 0; Index < Count && SparkList.Num() < 400; ++Index)
+	// The system throws along its forward; it runs on world time, so a hitstop holds the sparks in the air.
+	const FVector Axis = Toward.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+	if (UNiagaraComponent* Fx = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), SparksFx, At, Axis.Rotation(),
+		FVector::OneVector, true, false, ENCPoolMethod::AutoRelease))
 	{
-		FSpark Spark;
-		Spark.Position = At + FVector(FMath::FRandRange(-Spread, Spread), FMath::FRandRange(-Spread, Spread), FMath::FRandRange(-30.0f, 60.0f));
-		Spark.Velocity = FVector(FMath::FRandRange(-40.0f, 40.0f), FMath::FRandRange(-40.0f, 40.0f), FMath::FRandRange(90.0f, 260.0f));
-		Spark.Life = FMath::FRandRange(1.2f, 3.2f);
-		Spark.Fall = -40.0f;
-		Spark.Drag = 0.25f;
-		SparkList.Add(Spark);
+		Fx->SetVariableInt(TEXT("User.Count"), Count);
+		Fx->SetVariableFloat(TEXT("User.Speed"), Speed);
+		Fx->Activate(true);
 	}
 }
 
@@ -133,15 +97,23 @@ void UACCombatSubsystem::ReleaseAttack(AActor* Who)
 
 void UACCombatSubsystem::Tracer(const FVector& From, const FVector& To)
 {
-	if (!TracerActor)
-	{
-		return;
-	}
 	const FVector Along = To - From;
-	TracerActor->SetActorLocationAndRotation((From + To) * 0.5f, Along.Rotation());
-	TracerActor->SetActorScale3D(FVector(Along.Size() / 100.0f, 0.014f, 0.014f));
-	TracerActor->SetActorHiddenInGame(false);
-	TracerLeft = 0.07f;
+	if (ShotFx)
+	{
+		// At the muzzle, turned along the bullet's way: its line, the flash, the burning powder, the smoke.
+		if (UNiagaraComponent* Fx = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), ShotFx, From, Along.Rotation(),
+			FVector::OneVector, true, false, ENCPoolMethod::AutoRelease))
+		{
+			Fx->SetVariableFloat(TEXT("User.Length"), Along.Size());
+			Fx->Activate(true);
+		}
+	}
+	if (ClashLight)
+	{
+		// The shot lights whoever fired it for an instant, as a blow lights the blades.
+		ClashLight->SetActorLocation(From + Along.GetSafeNormal() * 22.0f);
+		ClashGlow = FMath::Max(ClashGlow, 0.9f);
+	}
 }
 
 void UACCombatSubsystem::Clash(const FVector& Where, bool bHeavy)
@@ -188,47 +160,12 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 		}
 	}
 
-	// Sparks live in game time: a hitstop holds them in the air.
-	if (SparkMesh && (SparkList.Num() > 0 || SparkMesh->GetInstanceCount() > 0))
-	{
-		TArray<FTransform> Transforms;
-		Transforms.Reserve(SparkList.Num());
-		for (int32 Index = SparkList.Num() - 1; Index >= 0; --Index)
-		{
-			FSpark& Spark = SparkList[Index];
-			Spark.Life -= DeltaTime;
-			if (Spark.Life <= 0.0f)
-			{
-				SparkList.RemoveAtSwap(Index);
-				continue;
-			}
-			Spark.Velocity += FVector(0, 0, -Spark.Fall) * DeltaTime;
-			Spark.Velocity *= FMath::Max(0.0f, 1.0f - Spark.Drag * DeltaTime);
-			Spark.Position += Spark.Velocity * DeltaTime;
-			const float Length = FMath::Clamp(Spark.Velocity.Size() * 0.022f, 2.0f, 16.0f);
-			Transforms.Emplace(Spark.Velocity.Rotation(), Spark.Position, FVector(Length / 100.0f, 0.006f, 0.006f));
-		}
-		SparkMesh->ClearInstances();
-		if (Transforms.Num() > 0)
-		{
-			SparkMesh->AddInstances(Transforms, false, true);
-		}
-	}
-
 	const double Now = FPlatformTime::Seconds();
 	const float Base = FMath::Clamp(CVarACTimeScale.GetValueOnGameThread(), 0.01f, 4.0f);
 	// Effect clocks run at base speed, so a slowed game (for frame-by-frame captures) slows them too.
 	const float Step = FMath::Min(static_cast<float>(Now - LastRealSeconds), 0.25f) * Base;
 	LastRealSeconds = Now;
 
-	if (TracerActor && TracerLeft > 0.0f)
-	{
-		TracerLeft -= Step;
-		if (TracerLeft <= 0.0f)
-		{
-			TracerActor->SetActorHiddenInGame(true);
-		}
-	}
 	if (ClashLight && ClashGlow > 0.0f)
 	{
 		ClashGlow = FMath::Max(0.0f, ClashGlow - Step / 0.16f);
@@ -543,3 +480,29 @@ void UACCombatSubsystem::PlaceCutCamera()
 	const float Lens = FMath::Clamp(Needed, 38.0f, 85.0f);
 	CutCamera->GetCameraComponent()->SetFieldOfView(Lens);
 }
+
+// A way to look at an effect on its own, a step in front of the player: ac.Fx sparks | heavy | shot.
+// (An effect that lives a third of a second inside a duel is hard to photograph; this is how they are judged.)
+static FAutoConsoleCommandWithWorldAndArgs GACShowEffect(
+	TEXT("ac.Fx"), TEXT("Show an effect a step in front of the player: sparks, heavy, shot."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		UACCombatSubsystem* Combat = World ? World->GetSubsystem<UACCombatSubsystem>() : nullptr;
+		const APawn* Pawn = World ? UGameplayStatics::GetPlayerPawn(World, 0) : nullptr;
+		if (!Combat || !Pawn)
+		{
+			return;
+		}
+		// Forward and a little to the right, so his own back is not in the way of the picture.
+		const FVector At = Pawn->GetActorLocation() + Pawn->GetActorForwardVector() * 170.0f + Pawn->GetActorRightVector() * 90.0f + FVector(0.0f, 0.0f, 30.0f);
+		const FString What = Args.Num() > 0 ? Args[0].ToLower() : FString(TEXT("sparks"));
+		if (What == TEXT("shot"))
+		{
+			// From beside him, away across the room and to the right: the whole of the bullet's line is in the picture.
+			Combat->Tracer(At, At + Pawn->GetActorRightVector() * 330.0f + Pawn->GetActorForwardVector() * 260.0f);
+		}
+		else
+		{
+			Combat->Clash(At, What == TEXT("heavy"));
+		}
+	}));

@@ -194,6 +194,11 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   - The engine's Fountain emitter turns every sprite a random 0 to 360 degrees; set the angle range for anything upright.
     Sprite UV y is 0 at the top; with the renderer's pivot at y 1 a sprite stands on its foot.
   - Judge a crowd of sprites, not one: identical tongues made a flat-topped wedge until height followed each particle's life.
+  - Systems: `NS_Fire` (the fire actor), `NS_Sparks` (user values Count, Speed) and `NS_Shot` (Length), the last two
+    spawned by `UACCombatSubsystem::Sparks` and `Tracer` along their forward (X). To look at one on its own:
+    `ac.Fx sparks|heavy|shot` fires it a step in front of the player (go to `ac.Beat 0` first); photograph with
+    `tools/strip.py --slomo 0.12 --slomo-command ac.TimeScale --console "ac.Fx heavy" --keep`.
+  - Size effects for the camera's distance, not for the real thing: a spark as small as a spark is a grey pixel.
   - Tool quirks: wait out "compile is in flight" and "slow task" (`fx_lib.call` does); `ApplyStackIssueFix` applies the
     fix and then reports the issue missing; read the issue list again after every fix.
 - **Compile rule.** A change to a `.h` (new class, member, UPROPERTY, enum used by reflection) needs

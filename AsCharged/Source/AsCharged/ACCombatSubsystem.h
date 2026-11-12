@@ -6,8 +6,7 @@
 
 class ACameraActor;
 class APointLight;
-class UInstancedStaticMeshComponent;
-class AStaticMeshActor;
+class UNiagaraSystem;
 
 /**
  * Owns game time and the cut.
@@ -49,12 +48,10 @@ public:
 	bool RequestAttack(AActor* Who);
 	void ReleaseAttack(AActor* Who);
 
-	/** A spray of sparks. They freeze with the game during hitstop, then fly. */
+	/** A spray of sparks (a particle system). They freeze with the game during hitstop, then fly. */
 	void Sparks(const FVector& At, const FVector& Toward, int32 Count, float Speed);
-	/** Embers: slow, long-lived, rising. */
-	void Embers(const FVector& At, float Spread, int32 Count);
 
-	/** A bullet: a line of light for two frames. */
+	/** A shot (a particle system): the bullet's line, the flash at the muzzle, burning powder, smoke; and its light. */
 	void Tracer(const FVector& From, const FVector& To);
 
 	/** Blades meet here: the sound, and a flash of light. */
@@ -72,21 +69,10 @@ private:
 	UPROPERTY() TObjectPtr<ACameraActor> CutCamera;
 	UPROPERTY() TObjectPtr<APointLight> ClashLight;
 	float ClashGlow = 0.0f;
-	UPROPERTY() TObjectPtr<AStaticMeshActor> TracerActor;
-	float TracerLeft = 0.0f;
 	TWeakObjectPtr<AActor> TurnHolder;
-
-	struct FSpark
-	{
-		FVector Position;
-		FVector Velocity;
-		float Life;
-		float Fall;   // cm/s2 downward (negative: it rises)
-		float Drag;
-	};
-	TArray<FSpark> SparkList;
-	UPROPERTY() TObjectPtr<AActor> SparkActor;
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> SparkMesh;
+	/** Particle systems, built by Scripts/make_fx.py and loaded at play start. */
+	UPROPERTY() TObjectPtr<UNiagaraSystem> SparksFx;
+	UPROPERTY() TObjectPtr<UNiagaraSystem> ShotFx;
 	TArray<TWeakObjectPtr<AActor>> LiftedWalls;
 	TArray<TWeakObjectPtr<AActor>> StageWalls;
 	/** What hangs on each stage wall or stands against it (a window, a door, a wardrobe): it goes out with the wall. */

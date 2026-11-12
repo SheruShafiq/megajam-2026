@@ -51,7 +51,7 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 | fal: Google Lyria 3.5 | The four pieces of music (court, home, duel, the last charge) |
 | fal: ElevenLabs speech v4 | The court's voice (eight lines) and the accused's two words |
 | Python with Pillow (scripts written by Claude) | The game's icon and start-up picture (`AsCharged/Scripts/make_icon.py`), contact sheets of test frames |
-| Unreal Niagara, built through the Unreal MCP's Niagara toolset (`AsCharged/Scripts/make_fx.py`) | The fire: flame tongues, the glow at its foot, embers, smoke. No hand opened the Niagara editor |
+| Unreal Niagara, built through the Unreal MCP's Niagara toolset (`AsCharged/Scripts/make_fx.py`) | The fire (flame tongues, the glow at its foot, embers, smoke), the sparks off the blades, the gunshot (the bullet's line, muzzle flash, burning powder, smoke). No hand opened the Niagara editor |
 | Python with numpy (script written by Claude) | The tiling noise picture the flame and smoke materials are shaped by |
 | NVIDIA DLSS 4.5 Super Resolution (UE plugin 8.7.2, ported to UE 5.9 by `tools/dlss59-port.ps1`) | Upscaling the picture on RTX cards; the engine's own upscaler everywhere else. Key 4 on the HELD screen switches it |
 
@@ -273,10 +273,12 @@ the jam, at the end.
 > fire not a particle effect...? Why do I see triangles...", then "Please no more shortcuts"). You were
 > right: the flames were cone meshes moved by code. They are gone. The fire is Niagara: flame tongues,
 > a glow at the foot, embers, smoke, built by script through the editor's Niagara tools. Picture below.
-> The other shortcuts of the same kind, which I will replace in this order unless you rank them
-> differently: (1) sparks, embers in the duels and bullet tracers; (2) the muzzle flash; (3) the stars
-> (190 small meshes; should be a sky); (4) furniture and props that are still scaled boxes; (5) the
-> settings screen and HUD, drawn on the canvas by code rather than in the engine's UI framework.
+> Sparks and gunshots followed the same afternoon: sparks off the blades, the bullet's line, a muzzle
+> flash with burning powder and smoke are particle systems too (second picture below).
+> The shortcuts of the same kind that are left, which I will replace in this order unless you rank
+> them differently: (1) the stars (190 small meshes; should be a sky); (2) furniture and props that
+> are still scaled boxes; (3) the settings screen and HUD, drawn on the canvas by code rather than
+> in the engine's UI framework.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -293,6 +295,7 @@ the jam, at the end.
 > deleting it. It holds nothing; delete it when you like.
 >
 > ![The fire as particles](devlog/img/2026-11-12-fire-particles.png)
+> ![A shot on the roof: line, muzzle, sparks](devlog/img/2026-11-12-shot-and-sparks-roof.png)
 > ![The look book](devlog/img/2026-11-12-lookbook-after-look-pass.png)
 > ![The packaged build playing itself, one picture per beat](devlog/img/2026-11-12-packaged-selfplay.png)
 
@@ -1044,3 +1047,37 @@ the steps that morning.
   ![The wedge: 25 identical tongues](devlog/img/2026-11-12-fire-wedge.png)
   ![The fire, from the packaged build, before the door was opened](devlog/img/2026-11-12-fire-packaged.png)
   ![The fire and the open door](devlog/img/2026-11-12-fire-particles.png)
+- **14:25 UTC (15:25 local). Sparks and gunshots as particle systems** (this commit). Second and third items of the
+  no-shortcuts list. Until now a spark was a stretched cube moved by the game's own loop, a bullet was
+  one long thin cube shown for two frames, and a pistol had no muzzle flash at all.
+  - **`NS_Sparks`** (steel on steel, a bullet off a blade): hot streaks thrown in a cone, drawn longer
+    the faster they fly, falling and dying in a third of a second; a few heavier bits that glow
+    longer; one soft flash where the blow landed. The game passes how many and how fast.
+  - **`NS_Shot`** (placed at the muzzle, turned along the bullet's way): the bullet's line as a
+    ribbon with a hard bright core in a faint sleeve, gone in a seventh of a second; a flash; a
+    short cone of burning powder; a breath of smoke. The game passes how far the bullet went. The
+    shot also lights the shooter for an instant with the lamp that already lit the blades.
+  - Both begin from engine templates ("Directional Burst", "Static Beam") and are set up by
+    `Scripts/make_fx.py`; the game code that moved the cubes is deleted (the combat code is 51 lines
+    shorter, even with a new test command in it). They run on game time, so the freeze on a parry
+    still holds them in the air. An unused "embers" routine went with the cubes.
+  **How they were judged.** An effect that lives a third of a second inside a duel is hard to
+  photograph, so the game has a console command for it now, `ac.Fx sparks|heavy|shot`, which fires
+  the real thing a step in front of the player; frames were taken 30 ms of game time apart with the
+  game slowed to an eighth.
+  **What went wrong:**
+  - The first sparks were sized like real sparks (a millimetre of hot steel) and were a few grey
+    pixels at the duel's distance. They are drawn as a film draws them now: long, bright, twice
+    as many.
+  - The bullet's line seemed not to draw at all. It did; at 4 cm wide and a tenth of a second it
+    fell between test frames, and my first test fired it behind the player's own back. With the
+    engine's plain ribbon material and ten times the life it was plainly there, which cleared the
+    material. Then a Git Bash trap already written in this repo's notes (an argument beginning
+    `/Game/` is rewritten into a Windows path) made me test the wrong material once more.
+  **Checked in the real build.** Packaged and self-played from a clean folder: end card in 208 s, no
+  crash, mean frame 7.1 ms (the duels 7.0 to 7.2, the last charge 7.3). The sparks at the blades and
+  the shot on the roof were found in the packaged build's own pictures.
+
+  ![Sparks at the blades, from the packaged build](devlog/img/2026-11-12-sparks-packaged.png)
+  ![Sparks, 30 ms apart](devlog/img/2026-11-12-sparks-strip.png)
+  ![The roof: his shot, its line, the powder at the muzzle, sparks off the blade, all held by the freeze](devlog/img/2026-11-12-shot-and-sparks-roof.png)
