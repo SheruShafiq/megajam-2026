@@ -236,7 +236,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 12:10 UTC / 13:10 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 12:22 UTC / 13:22 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -932,3 +932,17 @@ the steps that morning.
   The level is 1,145 pieces.
 
   ![The roof: sheen, wet patches, stars, the hut's lamp](devlog/img/2026-11-12-roof-wet-and-stars.png)
+- **12:22 UTC (13:22 local). The words on the picture** (this commit). From the design research, the parts
+  that could be done without a font download:
+  - Spoken lines are 46 px on a 1080 picture (the accessibility guideline's floor; they were 40),
+    and where the film's bars are not there to carry them, a soft dark band rises from the foot
+    of the frame, so pale type is never read against a lit wall.
+  - The film's one prompt is a keycap now: a thin outlined box with the key's name, and beside it
+    what the key does when it does something other than go on.
+  - In hint lines the keys are set bold and the verbs plain ("**W A S D** walk"), so the eye
+    finds the key first.
+  - The held screen is a list of three aligned keycaps: go on, settings, leave.
+  Packaged and self-played: end card in 208 s, no crash, mean frame 6.9 ms.
+
+  ![Title prompt, hint line, a line on the bar, the first held screen](devlog/img/2026-11-12-ui-pass.png)
+  ![The held screen, aligned](devlog/img/2026-11-12-held-screen.png)

@@ -29,4 +29,8 @@ private:
 	/** The settings screen, drawn from the table in ACSettings. */
 	void DrawSettings(float W, float H, float S);
 	void DrawCalibrationCard(float Left, float W, float H, float S);
+	/** A key drawn as a thin outlined cap with its legend, then what it does: [ SPACE ] parry. Centred on CentreX. */
+	void Keycap(const FString& Key, const FString& Verb, float CentreX, float Y, float Alpha, float ColumnLeft = -1.0f);
+	/** A hint line: words in capitals are keys and are set bold; the rest is plain. Centred on CentreX. */
+	void Keys(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color);
 };

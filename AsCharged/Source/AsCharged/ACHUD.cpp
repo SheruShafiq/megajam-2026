@@ -90,6 +90,63 @@ void AACHUD::Rule(float CentreX, float Y, float Width, const FLinearColor& Color
 	DrawRect(Color, CentreX - Width * 0.5f, Y, Width, Thick);
 }
 
+void AACHUD::Keycap(const FString& Key, const FString& Verb, float CentreX, float Y, float Alpha, float ColumnLeft)
+{
+	const float S = Canvas->ClipY / 1080.0f;
+	const FLinearColor Ink(0.93f, 0.91f, 0.86f, Alpha);
+	const float Pad = 14.0f * S;
+	const float KeyWidth = TypeAt(Key, 0, 0, 17.0f, Ink, TEXT("Bold"), 260, -1, false);
+	const float VerbWidth = Verb.IsEmpty() ? 0.0f : TypeAt(Verb, 0, 0, 22.0f, Ink, TEXT("Regular"), 20, -1, false) + 16.0f * S;
+	// In a list (ColumnLeft given) every cap is the same width and starts at the same place, so the verbs line up.
+	const bool bColumn = ColumnLeft >= 0.0f;
+	const float CapWidth = bColumn ? FMath::Max(KeyWidth + 2.0f * Pad, 74.0f * S) : KeyWidth + 2.0f * Pad;
+	const float Left = bColumn ? ColumnLeft : CentreX - (CapWidth + VerbWidth) * 0.5f;
+	const float Height = 34.0f * S;
+	const float Line = FMath::Max(1.0f, FMath::RoundToFloat(1.5f * S));
+	// the cap: four thin sides, nothing inside
+	DrawRect(Ink, Left, Y, CapWidth, Line);
+	DrawRect(Ink, Left, Y + Height - Line, CapWidth, Line);
+	DrawRect(Ink, Left, Y, Line, Height);
+	DrawRect(Ink, Left + CapWidth - Line, Y, Line, Height);
+	TypeAt(Key, Left + (CapWidth - KeyWidth) * 0.5f + 2.0f * S, Y + 7.0f * S, 17.0f, Ink, TEXT("Bold"), 260, -1);
+	if (!Verb.IsEmpty())
+	{
+		TypeAt(Verb, Left + CapWidth + 16.0f * S, Y + 3.0f * S, 22.0f, Ink, TEXT("Regular"), 20, -1);
+	}
+}
+
+void AACHUD::Keys(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color)
+{
+	// Break the line into runs: capitals (keys) and everything else. Two or more spaces in the text stay as a gap.
+	struct FRun { FString Words; bool bKey = false; float Width = 0.0f; };
+	TArray<FRun> Runs;
+	TArray<FString> Tokens;
+	Text.ParseIntoArray(Tokens, TEXT(" "), false);
+	for (const FString& Token : Tokens)
+	{
+		const bool bKey = Token.Len() > 0 && Token.ToUpper().Equals(Token, ESearchCase::CaseSensitive) && FChar::IsAlpha(Token[0]);
+		if (Runs.Num() == 0 || Runs.Last().bKey != bKey)
+		{
+			Runs.AddDefaulted();
+			Runs.Last().bKey = bKey;
+		}
+		Runs.Last().Words += (Runs.Last().Words.IsEmpty() ? TEXT("") : TEXT(" ")) + Token;
+	}
+	const float Gap = Px * 0.30f * Canvas->ClipY / 1080.0f;
+	float Total = 0.0f;
+	for (FRun& Run : Runs)
+	{
+		Run.Width = TypeAt(Run.Words, 0, 0, Px, Color, Run.bKey ? TEXT("Bold") : TEXT("Regular"), Run.bKey ? 90 : 20, -1, false);
+		Total += Run.Width + Gap;
+	}
+	float X = CentreX - (Total - Gap) * 0.5f;
+	for (const FRun& Run : Runs)
+	{
+		TypeAt(Run.Words, X, Y, Px, Run.bKey ? Color : FLinearColor(Color.R, Color.G, Color.B, Color.A * 0.82f), Run.bKey ? TEXT("Bold") : TEXT("Regular"), Run.bKey ? 90 : 20, -1);
+		X += Run.Width + Gap;
+	}
+}
+
 void AACHUD::DrawHUD()
 {
 	Super::DrawHUD();
@@ -138,6 +195,19 @@ void AACHUD::DrawHUD()
 	{
 		DrawRect(FLinearColor::Black, 0, 0, W, Bar);
 		DrawRect(FLinearColor::Black, 0, H - Bar, W, Bar);
+	}
+
+	// Spoken lines and hints sit on the lower bar when there is one. Over the open picture they get a soft dark
+	// band of their own, so pale type never has to be read against a lit wall.
+	if (!bBars && Director && (!Director->Line.IsEmpty() || (!Director->Hint.IsEmpty() && bHints) || !Director->Prompt.IsEmpty()))
+	{
+		const int32 Steps = 14;
+		const float Band = H * 0.26f;
+		for (int32 Step = 0; Step < Steps; ++Step)
+		{
+			const float At = static_cast<float>(Step + 1) / Steps;
+			DrawRect(FLinearColor(0, 0, 0, 0.62f * At * At), 0, H - Band + Band * Step / Steps, W, Band / Steps + 1.0f);
+		}
 	}
 
 	if (Player && Player->SinceHitReal() < 0.22f)
@@ -235,7 +305,7 @@ void AACHUD::DrawHUD()
 			}
 			if (RealNow - Nearest->GetLineStamp() < 3.4 && !Nearest->GetCurrentLine().IsEmpty())
 			{
-				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.898f : 0.858f), 38.0f * Sub, Paper, TEXT("Italic"));
+				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.895f : 0.852f), 44.0f * Sub, Paper, TEXT("Italic"));
 			}
 		}
 	}
@@ -276,14 +346,19 @@ void AACHUD::DrawHUD()
 		}
 		if (!Director->Line.IsEmpty())
 		{
-			Type(Director->Speaker.ToUpper(), W * 0.5f, H * 0.772f, 20.0f, Label, TEXT("Bold"), 460);
-			Type(Director->Line, W * 0.5f, H * 0.806f, 40.0f * Sub, Paper, TEXT("Italic"));
+			Type(Director->Speaker.ToUpper(), W * 0.5f, H * 0.768f, 20.0f, Label, TEXT("Bold"), 460);
+			Type(Director->Line, W * 0.5f, H * 0.803f, 46.0f * Sub, Paper, TEXT("Italic"));
 		}
 		if (!Director->Prompt.IsEmpty())
 		{
 			const float Pulse = 0.55f + 0.45f * FMath::Abs(FMath::Sin(static_cast<float>(RealNow) * 3.0f));
-			Type(Director->Prompt.ToUpper(), W * 0.5f, H * 0.918f, 19.0f, Faded(Paper, Pulse), TEXT("Bold"), 620);
-			Rule(W * 0.5f, H * 0.918f + 34.0f * S, 40.0f * S, Faded(Paper, Pulse * 0.7f));
+			// The first word is the key; anything after it says what the key does here.
+			FString Key, Verb;
+			if (!Director->Prompt.Split(TEXT(" "), &Key, &Verb))
+			{
+				Key = Director->Prompt;
+			}
+			Keycap(Key.ToUpper(), Verb.TrimStartAndEnd(), W * 0.5f, H * 0.912f, Pulse);
 		}
 		if (!Director->Credit.IsEmpty())
 		{
@@ -291,7 +366,7 @@ void AACHUD::DrawHUD()
 		}
 		if (!Director->Hint.IsEmpty() && bHints)
 		{
-			Type(Director->Hint, W * 0.5f, H * 0.955f, 23.0f, Faded(Paper, 0.9f), TEXT("Regular"), 30);
+			Keys(Director->Hint, W * 0.5f, H * 0.953f, 23.0f, Faded(Paper, 0.95f));
 		}
 		if (Director->CountShown >= 0)
 		{
@@ -315,7 +390,11 @@ void AACHUD::DrawHUD()
 			DrawRect(FLinearColor(0, 0, 0, 0.72f), 0, 0, W, H);
 			Type(TEXT("HELD"), W * 0.5f, H * 0.345f, 104.0f, Paper, TEXT("Light"), 460);
 			Rule(W * 0.5f, H * 0.485f, 64.0f * S, Red);
-			Type(TEXT("ESC   go on            S   settings            Q   leave"), W * 0.5f, H * 0.52f, 28.0f, Paper, TEXT("Regular"), 40);
+			// three lines, like the lines of a slate
+			const float Column = W * 0.5f - 96.0f * S;
+			Keycap(TEXT("ESC"), TEXT("go on"), W * 0.5f, H * 0.525f, 1.0f, Column);
+			Keycap(TEXT("S"), TEXT("settings"), W * 0.5f, H * 0.580f, 1.0f, Column);
+			Keycap(TEXT("Q"), TEXT("leave"), W * 0.5f, H * 0.635f, 1.0f, Column);
 		}
 	}
 
