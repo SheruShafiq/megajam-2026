@@ -89,6 +89,8 @@ private:
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> SparkMesh;
 	TArray<TWeakObjectPtr<AActor>> LiftedWalls;
 	TArray<TWeakObjectPtr<AActor>> StageWalls;
+	/** What hangs on each stage wall or stands against it (a window, a door, a wardrobe): it goes out with the wall. */
+	TArray<TArray<TWeakObjectPtr<AActor>>> StageDressing;
 	bool bFilmHoldsCamera = false;
 	TWeakObjectPtr<AActor> CutDefender;
 	TWeakObjectPtr<AActor> CutAttacker;

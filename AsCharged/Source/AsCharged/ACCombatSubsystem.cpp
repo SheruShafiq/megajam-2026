@@ -273,9 +273,37 @@ void UACCombatSubsystem::LiftWallsBetween(const FVector& From, const FVector& To
 				StageWalls.Add(*It);
 			}
 		}
+		// A wall never leaves alone: the window on it, the door in it, the wardrobe against it go too.
+		StageDressing.SetNum(StageWalls.Num());
+		for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+		{
+			if (It->ActorHasTag(TEXT("Cutaway")))
+			{
+				continue;
+			}
+			const FBox Box = It->GetComponentsBoundingBox();
+			const FVector Size = Box.GetSize();
+			if ((Size.X > 400.0f && Size.Y > 400.0f) || Size.GetMax() > 2500.0f)
+			{
+				continue;   // floors, lids, grounds and skies stay
+			}
+			for (int32 Index = 0; Index < StageWalls.Num(); ++Index)
+			{
+				if (StageWalls[Index].IsValid() && StageWalls[Index]->GetComponentsBoundingBox().ExpandBy(12.0f).Intersect(Box))
+				{
+					StageDressing[Index].Add(*It);
+					if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(It->GetRootComponent()))
+					{
+						Shape->SetCastHiddenShadow(true);   // like the wall, it keeps its shadow: the light does not change
+						Shape->SetAffectIndirectLightingWhileHidden(true);
+					}
+				}
+			}
+		}
 	}
-	for (const TWeakObjectPtr<AActor>& Wall : StageWalls)
+	for (int32 Index = 0; Index < StageWalls.Num(); ++Index)
 	{
+		const TWeakObjectPtr<AActor>& Wall = StageWalls[Index];
 		if (!Wall.IsValid() || Wall->IsHidden())
 		{
 			continue;
@@ -287,6 +315,17 @@ void UACCombatSubsystem::LiftWallsBetween(const FVector& From, const FVector& To
 		{
 			Wall->SetActorHiddenInGame(true);
 			LiftedWalls.Add(Wall);
+			if (StageDressing.IsValidIndex(Index))
+			{
+				for (const TWeakObjectPtr<AActor>& Piece : StageDressing[Index])
+				{
+					if (Piece.IsValid() && !Piece->IsHidden())
+					{
+						Piece->SetActorHiddenInGame(true);
+						LiftedWalls.Add(Piece);
+					}
+				}
+			}
 		}
 	}
 }
@@ -420,63 +459,40 @@ void UACCombatSubsystem::PlaceCutCamera()
 		}
 	}
 
-	FCollisionQueryParams Query(SCENE_QUERY_STAT(ACCutCamera), false);
-	Query.AddIgnoredActor(Defender);
-	Query.AddIgnoredActor(Attacker);
-	for (TActorIterator<AActor> It(World); It; ++It)
-	{
-		if (It->ActorHasTag(TEXT("Cutaway")))
-		{
-			Query.AddIgnoredActor(*It);   // stage walls never stop this camera: they are lifted out instead
-		}
-	}
-	const FCollisionShape Probe = FCollisionShape::MakeSphere(28.0f);
-	// A side is good when the lens sees both fighters and the space between them: three swept lines.
-	// The nearest thing in the way decides how far in the camera has to come.
-	auto ClearDistance = [&](const FVector& From) -> float
-	{
-		float Nearest = Distance;
-		for (const FVector& To : { LookAt, A, B })
-		{
-			FHitResult Hit;
-			const FVector Start = To + (From - To).GetSafeNormal() * 60.0f;   // start outside the body
-			if (World->SweepSingleByChannel(Hit, Start, From, FQuat::Identity, ECC_Camera, Probe, Query))
-			{
-				Nearest = FMath::Min(Nearest, FVector::Dist(To, Hit.ImpactPoint));
-			}
-		}
-		return Nearest;
-	};
-
-	FVector Best = LookAt + Side * CutSide * Distance + FVector(0, 0, Height);
-	float BestClear = -1.0f;
-	for (const float Sign : { CutSide, -CutSide })
-	{
-		const FVector Wanted = LookAt + Side * Sign * Distance + FVector(0, 0, Height);
-		const float Clear = ClearDistance(Wanted);
-		if (Clear > BestClear + 40.0f)   // the other side has to be clearly better to cross the line
-		{
-			BestClear = Clear;
-			const bool bBlocked = Clear < Distance - 1.0f;
-			Best = bBlocked ? LookAt + (Wanted - LookAt).GetSafeNormal() * FMath::Max(Clear - 45.0f, 150.0f) : Wanted;
-			CutSide = Sign;
-		}
-		if (Clear >= Distance - 1.0f)
-		{
-			break;
-		}
-	}
-
+	// The stage is a set. The camera stands where the frame is best, on the side the game camera was on,
+	// and whatever stands between the lens and a body is struck for as long as the shot lasts:
+	// stage walls always, furniture when it is tall enough to cover someone. Nothing pushes the camera in.
+	const FVector Best = LookAt + Side * CutSide * Distance + FVector(0, 0, Height);
 	const FRotator Facing = (LookAt - Best).Rotation();
 	CutCamera->SetActorLocationAndRotation(Best, Facing);
 	RestoreWalls();
-	LiftWallsBetween(Best, A);
-	LiftWallsBetween(Best, B);
-	LiftWallsBetween(Best, LookAt);
-	// Pulled in by a wall: widen the lens so both figures still fit.
-	// A long gap (a pistol across the room) needs a wider lens to hold both figures.
-	const float Reach = FMath::Max(BestClear < Distance - 1.0f ? BestClear - 45.0f : Distance, 150.0f);
-	const float Needed = FMath::RadiansToDegrees(2.0f * FMath::Atan((Gap * 0.5f + 150.0f) / Reach));
-	const float Lens = FMath::Clamp(FMath::Max(Needed, 38.0f * Distance / Reach), 38.0f, 85.0f);
+	const FVector Head(0, 0, 58.0f);
+	const float Waist = FMath::Min(A.Z, B.Z) + 10.0f;
+	for (const FVector& To : { A, A + Head, B, B + Head, LookAt })
+	{
+		LiftWallsBetween(Best, To);
+		for (TActorIterator<AStaticMeshActor> It(World); It; ++It)
+		{
+			if (It->IsHidden() || It->ActorHasTag(TEXT("Cutaway")))
+			{
+				continue;
+			}
+			const FBox Box = It->GetComponentsBoundingBox().ExpandBy(6.0f);
+			if (Box.Max.Z < Waist || Box.GetSize().GetMax() > 2500.0f || (Box.GetSize().X > 400.0f && Box.GetSize().Y > 400.0f))
+			{
+				continue;   // low things make a foreground; floors, grounds and skies are not furniture
+			}
+			FVector HitPoint, HitNormal;
+			float HitTime = 0.0f;
+			if (Box.IsInside(Best) || FMath::LineExtentBoxIntersection(Box, Best, To, FVector::ZeroVector, HitPoint, HitNormal, HitTime))
+			{
+				It->SetActorHiddenInGame(true);
+				LiftedWalls.Add(*It);
+			}
+		}
+	}
+	// A long gap (a pistol across the room) may still need a wider lens to hold both figures.
+	const float Needed = FMath::RadiansToDegrees(2.0f * FMath::Atan((Gap * 0.5f + 150.0f) / Distance));
+	const float Lens = FMath::Clamp(Needed, 38.0f, 85.0f);
 	CutCamera->GetCameraComponent()->SetFieldOfView(Lens);
 }

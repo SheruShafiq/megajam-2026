@@ -428,3 +428,21 @@ the jam, at the end.
     told. A judge who struggles still reaches the ending, which is where the theme pays off.
   - The figures of the last charge now come armed and are caught mid-attack, so each kill frame
     reads as a fight.
+- **02:35-03:35 ET. The over-the-shoulder parts get a purpose** (commit `c265c49`). Claude's own
+  review of the film: the pistol was a thing you could do, not a thing the scene asked for. Two changes.
+  - **He will not fire through her.** In the middle phase the brother traces his line of fire; with
+    his sister in it he holds and sidesteps. So where the accused stands matters: keep her between
+    you and the gun and the bullets stop; step clear to shoot him and they start again. The hint
+    line says so once.
+  - **The roof is a pistol duel.** The court's third fragment showed two men and two pistols on a
+    roof, so the director's cut now plays it that way: the sword stays downstairs, right mouse
+    aims, left mouse fires, Space still stops his bullets. He keeps moving between shots, and a hit
+    checks him for a third of a second instead of taking him out of the fight.
+  - Inside the wide frame the fire button is always the parry: nobody shoots along the film's camera.
+  - Problem: on the roof the wide frame lost the accused. The low parapet blocked the camera's
+    three sweeps, and a long gap was being held by widening the lens until the men were dots.
+    Fix: the parapets are lifted like any wall between camera and subject, everything tall on the
+    roof stands on the far side, and for a long gap the camera stands back (up to 23 m) instead.
+  - Human: nothing yet (asleep). AI: the review, the design, the code, the pictures.
+
+  ![The roof duel: over the shoulder to aim, the wide frame when he fires](devlog/img/2026-11-12-roof-pistol-duel.png)
