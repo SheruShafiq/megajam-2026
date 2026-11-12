@@ -67,7 +67,8 @@ COSTS = {
     "rigging": 0.5,
 }
 TIERS = list(COSTS["generate"])
-BONE_TEMPLATES = ["ue", "human", "unity", "actorcore"]
+# Names the service accepts (the CLI help lists "ue", which the API rejects; fixed 2026-11-12 after the first real run).
+BONE_TEMPLATES = ["human_UE", "human", "human_Unity", "human_ActorCore"]
 
 
 def die(msg, code=1):
@@ -386,7 +387,7 @@ def add_spend_flags(s):
 
 
 def add_rig_flags(s):
-    s.add_argument("--bone-template", default="ue", choices=BONE_TEMPLATES, help="ue = Unreal skeleton (default)")
+    s.add_argument("--bone-template", default="human_UE", choices=BONE_TEMPLATES, help="human_UE = Unreal skeleton (default)")
     s.add_argument("--skinning", default="shell", choices=["shell", "core"])
     s.add_argument("--rig-format", default="fbx", choices=["fbx", "glb", "usdz"], help="rigged export (default fbx)")
 

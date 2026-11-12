@@ -47,12 +47,14 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 | Claude Code (Claude Fable 5.2 leading; Opus and Sonnet 5.5 for setup) + Unreal MCP | Coding agent driving the editor |
 
 ## Generation ledger (paid AI calls)
-Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits. Every paid call is logged with
+Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits (the account showed 431 on Nov 12: 416 subscription + 15 regular; we still plan against 208). Every paid call is logged with
 its cost and what is left. fal jobs log themselves to `devlog/fal-generations.jsonl` (`tools/fal.py`);
 Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-12 00:07 | Hyper3D Rodin (generate) | the accused: the player's body, on screen in every scene | full body stylized adult man standing in A-pose, arms held away from the body, lean build, short dark hair, plain charcoal work jacket buttoned up, dull red neckerchief, dark trousers, heavy boots, simple clean shapes, flat hand-painted colours, low detail, calm tired face | 0.5 credits (the balance updated a minute late, so the script logged 0.0) | 430.5 credits | **Kept**: clean A-pose, readable face, 33.8k triangles |
+| 2026-11-12 00:12 | Hyper3D Rodin (rigging) | the accused: the player's body, on screen in every scene | see generated/rodin/20261112-060735_accused/job.json | 0.5 credits (same late balance) | 430.0 credits | **Kept**: 68-bone Unreal mannequin skeleton, bone scale 1, 16.9k triangles |
 
 ## Sourced assets (non-original, with license)
 Add every non-original asset the moment it's imported. AI-generated content isn't a sourced asset.

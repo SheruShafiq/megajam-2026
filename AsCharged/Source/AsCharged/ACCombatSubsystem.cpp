@@ -1,0 +1,221 @@
+#include "ACCombatSubsystem.h"
+
+#include "ACTuning.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+
+TStatId UACCombatSubsystem::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UACCombatSubsystem, STATGROUP_Tickables);
+}
+
+bool UACCombatSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
+{
+	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
+}
+
+void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+	Super::OnWorldBeginPlay(InWorld);
+
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	CutCamera = InWorld.SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, Params);
+	if (CutCamera)
+	{
+		UCameraComponent* Camera = CutCamera->GetCameraComponent();
+		Camera->SetFieldOfView(38.0f);            // long lens: flat, graphic
+		Camera->SetConstraintAspectRatio(false);
+	}
+	LastRealSeconds = FPlatformTime::Seconds();
+}
+
+void UACCombatSubsystem::Tick(float DeltaTime)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	const double Now = FPlatformTime::Seconds();
+	const float Base = FMath::Clamp(CVarACTimeScale.GetValueOnGameThread(), 0.01f, 4.0f);
+	// Effect clocks run at base speed, so a slowed game (for frame-by-frame captures) slows them too.
+	const float Step = FMath::Min(static_cast<float>(Now - LastRealSeconds), 0.1f) * Base;
+	LastRealSeconds = Now;
+
+	float Effect = 1.0f;
+	if (HitstopLeft > 0.0f)
+	{
+		HitstopLeft -= Step;
+		Effect = 0.0f;
+	}
+	else if (bInCut && TailLeft >= 0.0f)
+	{
+		TailLeft -= Step;
+		Effect = CVarACCutSlow.GetValueOnGameThread();
+		if (TailLeft < 0.0f)
+		{
+			CancelExchange();
+			Effect = 1.0f;
+		}
+	}
+
+	if (bInCut)
+	{
+		CutClock += Step;
+		if (!CutDefender.IsValid() || !CutAttacker.IsValid())
+		{
+			CancelExchange();
+		}
+	}
+
+	UGameplayStatics::SetGlobalTimeDilation(World, FMath::Max(Base * Effect, 0.0001f));
+}
+
+void UACCombatSubsystem::Hitstop(float Seconds)
+{
+	HitstopLeft = FMath::Max(HitstopLeft, Seconds);
+}
+
+void UACCombatSubsystem::BeginExchange(AActor* Defender, AActor* Attacker)
+{
+	if (CVarACCut.GetValueOnGameThread() == 0 || !CutCamera || !Defender || !Attacker)
+	{
+		return;
+	}
+	TailLeft = -1.0f;
+	if (bInCut && CutDefender == Defender && CutAttacker == Attacker)
+	{
+		return;   // already framed: the exchange goes on in the same shot
+	}
+	CutDefender = Defender;
+	CutAttacker = Attacker;
+	PlaceCutCamera();
+	bInCut = true;
+	CutClock = 0.0f;
+	SetView(CutCamera);
+}
+
+void UACCombatSubsystem::EndExchange(float TailSeconds)
+{
+	if (bInCut)
+	{
+		TailLeft = FMath::Max(TailSeconds, 0.0f);
+	}
+}
+
+void UACCombatSubsystem::CancelExchange()
+{
+	if (!bInCut)
+	{
+		return;
+	}
+	bInCut = false;
+	TailLeft = -1.0f;
+	if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+	{
+		SetView(PC->GetPawn());
+	}
+}
+
+void UACCombatSubsystem::SetView(AActor* Target)
+{
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (!PC || !Target)
+	{
+		return;
+	}
+	PC->SetViewTarget(Target);   // no blend: a cut
+	if (PC->PlayerCameraManager)
+	{
+		PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+	}
+}
+
+void UACCombatSubsystem::PlaceCutCamera()
+{
+	const AActor* Defender = CutDefender.Get();
+	const AActor* Attacker = CutAttacker.Get();
+	UWorld* World = GetWorld();
+	if (!Defender || !Attacker || !World)
+	{
+		return;
+	}
+
+	const FVector A = Defender->GetActorLocation();
+	const FVector B = Attacker->GetActorLocation();
+	FVector Axis = (B - A).GetSafeNormal2D();
+	if (Axis.IsNearlyZero())
+	{
+		Axis = Defender->GetActorForwardVector().GetSafeNormal2D();
+	}
+	const FVector Side = FVector::CrossProduct(FVector::UpVector, Axis);   // to the defender's left as they face the attacker
+	const FVector Middle = (A + B) * 0.5f;
+	const float Gap = FVector::Dist2D(A, B);
+	// Far enough that both bodies fit a 38 degree lens with air on each side.
+	const float Distance = FMath::Clamp(Gap * 1.1f + 640.0f, 780.0f, 1300.0f);
+	const FVector LookAt = Middle + FVector(0, 0, -4.0f);
+	const float Height = -30.0f;   // a little below the waist: figures stand tall against the room
+
+	// Stay on the side the game camera is on (do not cross the line), unless a wall is in the way.
+	if (const APlayerController* PC = UGameplayStatics::GetPlayerController(World, 0))
+	{
+		if (PC->PlayerCameraManager && !bInCut)
+		{
+			const FVector ToCamera = PC->PlayerCameraManager->GetCameraLocation() - Middle;
+			CutSide = FVector::DotProduct(ToCamera, Side) >= 0.0f ? 1.0f : -1.0f;
+		}
+	}
+
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(ACCutCamera), false);
+	Query.AddIgnoredActor(Defender);
+	Query.AddIgnoredActor(Attacker);
+	const FCollisionShape Probe = FCollisionShape::MakeSphere(28.0f);
+	// A side is good when the lens sees both fighters and the space between them: three swept lines.
+	// The nearest thing in the way decides how far in the camera has to come.
+	auto ClearDistance = [&](const FVector& From) -> float
+	{
+		float Nearest = Distance;
+		for (const FVector& To : { LookAt, A, B })
+		{
+			FHitResult Hit;
+			const FVector Start = To + (From - To).GetSafeNormal() * 60.0f;   // start outside the body
+			if (World->SweepSingleByChannel(Hit, Start, From, FQuat::Identity, ECC_Camera, Probe, Query))
+			{
+				Nearest = FMath::Min(Nearest, FVector::Dist(To, Hit.ImpactPoint));
+			}
+		}
+		return Nearest;
+	};
+
+	FVector Best = LookAt + Side * CutSide * Distance + FVector(0, 0, Height);
+	float BestClear = -1.0f;
+	for (const float Sign : { CutSide, -CutSide })
+	{
+		const FVector Wanted = LookAt + Side * Sign * Distance + FVector(0, 0, Height);
+		const float Clear = ClearDistance(Wanted);
+		if (Clear > BestClear + 40.0f)   // the other side has to be clearly better to cross the line
+		{
+			BestClear = Clear;
+			const bool bBlocked = Clear < Distance - 1.0f;
+			Best = bBlocked ? LookAt + (Wanted - LookAt).GetSafeNormal() * FMath::Max(Clear - 45.0f, 150.0f) : Wanted;
+			CutSide = Sign;
+		}
+		if (Clear >= Distance - 1.0f)
+		{
+			break;
+		}
+	}
+
+	const FRotator Facing = (LookAt - Best).Rotation();
+	CutCamera->SetActorLocationAndRotation(Best, Facing);
+	// Pulled in by a wall: widen the lens so both figures still fit.
+	const float Lens = BestClear < Distance - 1.0f ? FMath::Clamp(38.0f * Distance / FMath::Max(BestClear - 45.0f, 150.0f), 38.0f, 85.0f) : 38.0f;
+	CutCamera->GetCameraComponent()->SetFieldOfView(Lens);
+}

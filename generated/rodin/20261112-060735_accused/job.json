@@ -1,0 +1,61 @@
+{
+  "name": "accused",
+  "place": "the accused: the player's body, on screen in every scene",
+  "prompt": "see generated/rodin/20261112-060735_accused/job.json",
+  "source": "b5629d30-63ec-4dfd-8ff9-e646993d090e",
+  "rigging": {
+    "bone_template": "human_UE",
+    "skinning": "shell",
+    "rig_format": "fbx"
+  },
+  "tool": "Hyper3D Rodin rigging via hyper3d CLI",
+  "rig_generation_id": "76a966c9-6ba3-44db-acea-a6c87a37ec38",
+  "rig_url": null,
+  "rig_files": [
+    {
+      "path": "rigged_base_basic_pbr.fbx",
+      "role": "model",
+      "bytes": 5715484
+    },
+    {
+      "path": "rigged_base_basic_shaded.fbx",
+      "role": "model",
+      "bytes": 3589212
+    },
+    {
+      "path": "rigged_base.fbx",
+      "role": "model",
+      "bytes": 1367884
+    },
+    {
+      "path": "rigged_texture_diffuse.png",
+      "role": "texture",
+      "bytes": 1922641
+    },
+    {
+      "path": "rigged_texture_metallic.png",
+      "role": "texture",
+      "bytes": 576752
+    },
+    {
+      "path": "rigged_texture_normal.png",
+      "role": "texture",
+      "bytes": 1058032
+    },
+    {
+      "path": "rigged_texture_pbr.png",
+      "role": "texture",
+      "bytes": 1752215
+    },
+    {
+      "path": "rigged_texture_roughness.png",
+      "role": "texture",
+      "bytes": 783797
+    },
+    {
+      "path": "rigged_shaded.png",
+      "role": "texture",
+      "bytes": 2218184
+    }
+  ]
+}

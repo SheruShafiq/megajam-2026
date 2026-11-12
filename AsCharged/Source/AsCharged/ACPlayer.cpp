@@ -1,0 +1,371 @@
+#include "ACPlayer.h"
+
+#include "ACCombatSubsystem.h"
+#include "ACEnemy.h"
+#include "ACGameMode.h"
+#include "ACTuning.h"
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/PointLightComponent.h"
+#include "DrawDebugHelpers.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/SpringArmComponent.h"
+
+namespace
+{
+	const float BoomLength = 250.0f;
+	const float BoomLengthAim = 120.0f;
+	const float ShoulderOffset = 76.0f;
+	const float ShoulderOffsetAim = 52.0f;
+	const float Lens = 72.0f;
+	const float LensAim = 52.0f;
+	const float DeflectHold = 0.20f;
+	const float StaggerTime = 0.50f;
+	const float MercyTime = 0.80f;
+}
+
+AACPlayer::AACPlayer()
+{
+	PrimaryActorTick.bCanEverTick = true;
+
+	GetCapsuleComponent()->InitCapsuleSize(36.0f, 92.0f);
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationYaw = false;
+	bUseControllerRotationRoll = false;
+
+	UCharacterMovementComponent* Move = GetCharacterMovement();
+	Move->bOrientRotationToMovement = true;
+	Move->RotationRate = FRotator(0, 330, 0);
+	Move->MaxWalkSpeed = WalkSpeed;
+	Move->MaxAcceleration = 820.0f;             // slow to start
+	Move->BrakingDecelerationWalking = 1250.0f; // and a step to stop
+	Move->GroundFriction = 6.0f;
+	Move->JumpZVelocity = 0.0f;
+	Move->AirControl = 0.0f;
+
+	Boom = CreateDefaultSubobject<USpringArmComponent>(TEXT("Boom"));
+	Boom->SetupAttachment(RootComponent);
+	Boom->SetRelativeLocation(FVector(0, 0, 62));
+	Boom->TargetArmLength = BoomLength;
+	Boom->SocketOffset = FVector(0, ShoulderOffset, 0);
+	Boom->bUsePawnControlRotation = true;
+	Boom->bEnableCameraLag = true;
+	Boom->CameraLagSpeed = 9.0f;
+	Boom->ProbeSize = 10.0f;
+
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetupAttachment(Boom, USpringArmComponent::SocketName);
+	Camera->bUsePawnControlRotation = false;
+	Camera->SetFieldOfView(Lens);
+
+	MuzzleLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("MuzzleLight"));
+	MuzzleLight->SetupAttachment(RootComponent);
+	MuzzleLight->SetRelativeLocation(FVector(70, 22, 45));
+	MuzzleLight->SetIntensity(0.0f);
+	MuzzleLight->SetAttenuationRadius(900.0f);
+	MuzzleLight->SetLightColor(FLinearColor(1.0f, 0.72f, 0.4f));
+	MuzzleLight->SetCastShadows(false);
+
+	Proxy.Build(this, RootComponent, 92.0f);
+}
+
+void AACPlayer::BeginPlay()
+{
+	Super::BeginPlay();
+	Health = MaxHealth;
+	Proxy.SetColors(FLinearColor(0.10f, 0.11f, 0.13f), FLinearColor(0.55f, 0.55f, 0.6f));
+}
+
+double AACPlayer::Now() const
+{
+	return GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+}
+
+void AACPlayer::SetMode(EACPlayerMode NewMode)
+{
+	Mode = NewMode;
+	ModeStamp = Now();
+}
+
+void AACPlayer::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	const double T = Now();
+	const float SinceMode = static_cast<float>(T - ModeStamp);
+	switch (Mode)
+	{
+	case EACPlayerMode::Parry:
+		if (T - ParryPressStamp > CVarACParryWindow.GetValueOnGameThread())
+		{
+			SetMode(EACPlayerMode::ParryRecover);
+		}
+		break;
+	case EACPlayerMode::ParryRecover:
+		if (SinceMode > CVarACParryLockout.GetValueOnGameThread())
+		{
+			SetMode(EACPlayerMode::Free);
+		}
+		break;
+	case EACPlayerMode::Deflect:
+		if (SinceMode > DeflectHold)
+		{
+			SetMode(EACPlayerMode::Free);
+		}
+		break;
+	case EACPlayerMode::Stagger:
+		if (SinceMode > StaggerTime)
+		{
+			SetMode(EACPlayerMode::Free);
+		}
+		break;
+	default:
+		break;
+	}
+
+	const UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+	const bool bInCut = Combat && Combat->IsInCut();
+	const bool bCanMove = (Mode == EACPlayerMode::Free || Mode == EACPlayerMode::Parry || Mode == EACPlayerMode::ParryRecover) && !bInCut;
+
+	UCharacterMovementComponent* Move = GetCharacterMovement();
+	Move->MaxWalkSpeed = bAiming ? AimSpeed : (bSprinting ? SprintSpeed : WalkSpeed);
+	Move->bOrientRotationToMovement = !bAiming;
+	Move->bUseControllerDesiredRotation = bAiming;
+
+	if (bCanMove && Controller && !MoveInput.IsNearlyZero())
+	{
+		const FRotator Yaw(0, Controller->GetControlRotation().Yaw, 0);
+		AddMovementInput(FRotationMatrix(Yaw).GetUnitAxis(EAxis::X), MoveInput.Y);
+		AddMovementInput(FRotationMatrix(Yaw).GetUnitAxis(EAxis::Y), MoveInput.X);
+	}
+	MoveInput = FVector2D::ZeroVector;
+
+	// The camera comes in over the shoulder when the gun is up.
+	AimBlend = FMath::FInterpTo(AimBlend, bAiming ? 1.0f : 0.0f, DeltaSeconds, 9.0f);
+	Boom->TargetArmLength = FMath::Lerp(BoomLength, BoomLengthAim, AimBlend);
+	Boom->SocketOffset.Y = FMath::Lerp(ShoulderOffset, ShoulderOffsetAim, AimBlend);
+	Camera->SetFieldOfView(FMath::Lerp(Lens, LensAim, AimBlend));
+
+	if (RecoilPitch > 0.0f && Controller)
+	{
+		const float Step = FMath::Min(RecoilPitch, 14.0f * DeltaSeconds);
+		RecoilPitch -= Step;
+		FRotator Rotation = Controller->GetControlRotation();
+		Rotation.Pitch -= Step;
+		Controller->SetControlRotation(Rotation);
+	}
+	MuzzleLight->SetIntensity(FMath::FInterpTo(MuzzleLight->Intensity, 0.0f, DeltaSeconds, 40.0f));
+
+	EACProxyPose Pose = bAiming ? EACProxyPose::Guard : EACProxyPose::Rest;
+	switch (Mode)
+	{
+	case EACPlayerMode::Parry:
+	case EACPlayerMode::Deflect: Pose = EACProxyPose::Parry; break;
+	case EACPlayerMode::ParryRecover: Pose = EACProxyPose::Guard; break;
+	case EACPlayerMode::Stagger:
+	case EACPlayerMode::Dead: Pose = EACProxyPose::Reel; break;
+	default: break;
+	}
+	Proxy.SetPose(Pose);
+}
+
+void AACPlayer::InputMove(const FVector2D& Value)
+{
+	MoveInput = Value;
+}
+
+void AACPlayer::InputLook(const FVector2D& Degrees)
+{
+	AddControllerYawInput(Degrees.X);
+	AddControllerPitchInput(Degrees.Y);
+}
+
+void AACPlayer::InputAim(bool bDown)
+{
+	bAiming = bDown && Mode != EACPlayerMode::Dead;
+}
+
+void AACPlayer::InputSprint(bool bDown)
+{
+	bSprinting = bDown;
+}
+
+void AACPlayer::InputParry()
+{
+	if (Mode == EACPlayerMode::Dead || Mode == EACPlayerMode::Stagger)
+	{
+		// A press just after being hit: tell the player how late it was.
+		if (Now() - LastHitStamp < 0.35)
+		{
+			LastParryLead = -static_cast<float>(Now() - LastHitStamp);
+			LastParryStamp = FPlatformTime::Seconds();
+			bLastParryGood = false;
+		}
+		return;
+	}
+	if (Mode == EACPlayerMode::Parry || Mode == EACPlayerMode::ParryRecover)
+	{
+		return;   // mashing buys nothing
+	}
+	ParryPressStamp = Now();
+	SetMode(EACPlayerMode::Parry);
+}
+
+void AACPlayer::InputFire()
+{
+	if (Mode == EACPlayerMode::Dead || Mode == EACPlayerMode::Stagger)
+	{
+		return;
+	}
+	if (!bAiming)
+	{
+		InputParry();   // the same hand: with the gun down, the button is the parry
+		return;
+	}
+	if (!bGunAllowed)
+	{
+		RefuseStamp = FPlatformTime::Seconds();
+		return;
+	}
+	const double T = Now();
+	if (T - LastFireStamp < FireInterval || !Controller)
+	{
+		return;
+	}
+	LastFireStamp = T;
+	ShotStamp = FPlatformTime::Seconds();
+
+	FVector ViewLocation;
+	FRotator ViewRotation;
+	Controller->GetPlayerViewPoint(ViewLocation, ViewRotation);
+	const FVector End = ViewLocation + ViewRotation.Vector() * 12000.0f;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(ACShot), false, this);
+	FHitResult Hit;
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, Query);
+	const FVector Target = bHit ? Hit.ImpactPoint : End;
+	const FVector Muzzle = MuzzleLight->GetComponentLocation();
+	DrawDebugLine(GetWorld(), Muzzle, Target, FColor(255, 214, 150), false, 0.07f, 0, 1.6f);
+	if (bHit)
+	{
+		DrawDebugPoint(GetWorld(), Target, 9.0f, FColor(255, 240, 200), false, 0.25f);
+		if (AACEnemy* Enemy = Cast<AACEnemy>(Hit.GetActor()))
+		{
+			Enemy->TakeShot(GunDamage, Target, (Target - Muzzle).GetSafeNormal());
+		}
+	}
+
+	const float Kick = 2.4f;
+	FRotator Rotation = Controller->GetControlRotation();
+	Rotation.Pitch += Kick;
+	Controller->SetControlRotation(Rotation);
+	RecoilPitch += Kick;
+	MuzzleLight->SetIntensity(90000.0f);
+}
+
+EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack, bool bLastOfString)
+{
+	if (Mode == EACPlayerMode::Dead)
+	{
+		return EACAttackResult::Missed;
+	}
+	const double T = Now();
+	const float AutoLead = CVarACAutoParry.GetValueOnGameThread();
+	if (AutoLead >= 0.0f && Mode != EACPlayerMode::Stagger)
+	{
+		ParryPressStamp = T - AutoLead;   // the test hand: presses that long before every blow
+		Mode = EACPlayerMode::Parry;
+	}
+	const float Lead = static_cast<float>(T - ParryPressStamp);
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+
+	if (Mode == EACPlayerMode::Parry && Lead <= CVarACParryWindow.GetValueOnGameThread() + 0.02f)
+	{
+		LastParryLead = Lead;
+		LastParryStamp = FPlatformTime::Seconds();
+		bLastParryGood = true;
+		SetMode(EACPlayerMode::Deflect);
+		if (From)
+		{
+			FRotator Facing = (From->GetActorLocation() - GetActorLocation()).Rotation();
+			Facing.Pitch = 0.0f;
+			Facing.Roll = 0.0f;
+			SetActorRotation(Facing);
+		}
+		if (bMeterEnabled)
+		{
+			Meter = FMath::Min(1.0f, Meter + (Attack.bHeavy ? 0.3f : 0.18f));
+		}
+		if (Combat)
+		{
+			Combat->BeginExchange(this, From);
+			Combat->Hitstop(bLastOfString ? CVarACHitstopFinal.GetValueOnGameThread() : CVarACHitstop.GetValueOnGameThread());
+			if (bLastOfString)
+			{
+				Combat->EndExchange(CVarACCutTail.GetValueOnGameThread());
+			}
+		}
+		return EACAttackResult::Parried;
+	}
+
+	if (T < InvulnerableUntil || CVarACGod.GetValueOnGameThread() != 0)
+	{
+		return EACAttackResult::Missed;
+	}
+	LastParryLead = Lead < 1.5f ? Lead : -100.0f;
+	LastParryStamp = FPlatformTime::Seconds();
+	bLastParryGood = false;
+	TakeHit(From, Attack);
+	return EACAttackResult::Hit;
+}
+
+void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
+{
+	const double T = Now();
+	Health -= Attack.Damage;
+	LastHitStamp = T;
+	InvulnerableUntil = T + MercyTime;
+	SetMode(EACPlayerMode::Stagger);
+	if (From)
+	{
+		const FVector Away = (GetActorLocation() - From->GetActorLocation()).GetSafeNormal2D();
+		LaunchCharacter(Away * (Attack.bHeavy ? 520.0f : 320.0f), true, false);
+	}
+	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Combat->Hitstop(0.06f);
+	}
+	if (Health <= 0)
+	{
+		Die();
+	}
+}
+
+void AACPlayer::Die()
+{
+	Health = 0;
+	bAiming = false;
+	SetMode(EACPlayerMode::Dead);
+	if (AACGameMode* GameMode = GetWorld()->GetAuthGameMode<AACGameMode>())
+	{
+		GameMode->PlayerDied();
+	}
+}
+
+void AACPlayer::ResetForTake(const FTransform& Start)
+{
+	Health = MaxHealth;
+	Meter = 0.0f;
+	bAiming = false;
+	RecoilPitch = 0.0f;
+	InvulnerableUntil = 0.0;
+	ParryPressStamp = -100.0;
+	GetCharacterMovement()->StopMovementImmediately();
+	SetActorLocationAndRotation(Start.GetLocation(), Start.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
+	if (Controller)
+	{
+		Controller->SetControlRotation(FRotator(-8.0f, Start.Rotator().Yaw, 0.0f));
+	}
+	SetMode(EACPlayerMode::Free);
+}

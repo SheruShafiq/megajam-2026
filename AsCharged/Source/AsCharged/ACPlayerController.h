@@ -1,0 +1,52 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/PlayerController.h"
+#include "ACPlayerController.generated.h"
+
+class UInputAction;
+class UInputMappingContext;
+struct FInputActionValue;
+
+/**
+ * Keys and sticks. The actions are small assets (so tools can press them);
+ * the mappings are built here, in code, where they can be read and diffed.
+ *
+ *   Move    WASD / left stick          Look   mouse / right stick
+ *   Aim     right mouse / left trigger Fire   left mouse / right trigger (gun down: parry)
+ *   Parry   Space / right shoulder     Hurry  Shift / left stick click
+ */
+UCLASS()
+class ASCHARGED_API AACPlayerController : public APlayerController
+{
+	GENERATED_BODY()
+
+public:
+	AACPlayerController();
+	virtual void BeginPlay() override;
+	virtual void SetupInputComponent() override;
+
+	UPROPERTY(EditAnywhere, Category = "AC") float MouseDegreesPerUnit = 1.0f;
+	UPROPERTY(EditAnywhere, Category = "AC") float StickDegreesPerSecond = 150.0f;
+
+private:
+	void OnMove(const FInputActionValue& Value);
+	void OnLook(const FInputActionValue& Value);
+	void OnLookStick(const FInputActionValue& Value);
+	void OnAimStart(const FInputActionValue& Value);
+	void OnAimEnd(const FInputActionValue& Value);
+	void OnSprintStart(const FInputActionValue& Value);
+	void OnSprintEnd(const FInputActionValue& Value);
+	void OnFire(const FInputActionValue& Value);
+	void OnParry(const FInputActionValue& Value);
+	void BuildMappings();
+
+	UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
+	UPROPERTY() TObjectPtr<UInputAction> MoveAction;
+	UPROPERTY() TObjectPtr<UInputAction> LookAction;
+	UPROPERTY() TObjectPtr<UInputAction> LookStickAction;
+	UPROPERTY() TObjectPtr<UInputAction> AimAction;
+	UPROPERTY() TObjectPtr<UInputAction> SprintAction;
+	UPROPERTY() TObjectPtr<UInputAction> FireAction;
+	UPROPERTY() TObjectPtr<UInputAction> ParryAction;
+};

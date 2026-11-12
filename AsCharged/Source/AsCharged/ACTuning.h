@@ -1,0 +1,19 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "HAL/IConsoleManager.h"
+
+// Feel numbers live in console variables so they can be tuned while the game runs:
+// the agent sets them through the editor's console, a person types them in the in-game console.
+extern TAutoConsoleVariable<float> CVarACTimeScale;
+extern TAutoConsoleVariable<float> CVarACParryWindow;
+extern TAutoConsoleVariable<float> CVarACParryLockout;
+extern TAutoConsoleVariable<float> CVarACHitstop;
+extern TAutoConsoleVariable<float> CVarACHitstopFinal;
+extern TAutoConsoleVariable<float> CVarACCutTail;
+extern TAutoConsoleVariable<float> CVarACCutSlow;
+extern TAutoConsoleVariable<int32> CVarACCut;
+extern TAutoConsoleVariable<float> CVarACTellLead;
+extern TAutoConsoleVariable<int32> CVarACGod;
+extern TAutoConsoleVariable<float> CVarACAutoParry;
+extern TAutoConsoleVariable<int32> CVarACCutOnWindup;

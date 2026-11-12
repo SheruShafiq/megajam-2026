@@ -1,0 +1,55 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "ACCombatSubsystem.generated.h"
+
+class ACameraActor;
+
+/**
+ * Owns game time and the cut.
+ *
+ * Time: world dilation is always ac.TimeScale x the current effect (hitstop, the held beat).
+ * The cut: when blades meet, the picture cuts hard to a flat side-on frame of the two fighters and
+ * stays there for the exchange; then it cuts back over the shoulder. No blends, ever: cuts are the game.
+ */
+UCLASS()
+class ASCHARGED_API UACCombatSubsystem : public UTickableWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+
+	/** Freeze the game for a moment (seconds measured at base speed). */
+	void Hitstop(float Seconds);
+
+	/** Cut to the side view of these two, or keep it if it is already up. */
+	void BeginExchange(AActor* Defender, AActor* Attacker);
+	/** The last blow has landed: hold the beat, then cut back. */
+	void EndExchange(float TailSeconds);
+	/** Cut back now (the defender was hit, or the fight moved on). */
+	void CancelExchange();
+
+	bool IsInCut() const { return bInCut; }
+	/** 0 at the cut, rises while the side view is up. For the HUD's bars. */
+	float CutAge() const { return CutClock; }
+
+private:
+	void PlaceCutCamera();
+	void SetView(AActor* Target);
+
+	UPROPERTY() TObjectPtr<ACameraActor> CutCamera;
+	TWeakObjectPtr<AActor> CutDefender;
+	TWeakObjectPtr<AActor> CutAttacker;
+
+	double LastRealSeconds = 0.0;
+	float HitstopLeft = 0.0f;
+	float TailLeft = -1.0f;   // < 0: no tail running
+	float CutClock = 0.0f;
+	float CutSide = 1.0f;     // which side of the fighters the camera sits on; kept between cuts
+	bool bInCut = false;
+};

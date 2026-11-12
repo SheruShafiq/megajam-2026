@@ -32,8 +32,12 @@ def main():
     parser.add_argument("--name", default="strip")
     parser.add_argument("--shots", type=int, default=12)
     parser.add_argument("--slomo", type=float, default=0.2)
+    parser.add_argument("--slomo-command", default="slomo",
+                        help="console command that sets game speed (a game that owns time dilation has its own, e.g. ac.TimeScale)")
+    parser.add_argument("--console", action="append", default=[], help="console command to run before the first still (repeatable)")
     parser.add_argument("--inputs", default="[]", help="JSON list, or @file.json")
     parser.add_argument("--lead", type=float, default=0.0, help="real seconds to wait after pressing before the first still")
+    parser.add_argument("--interval", type=float, default=0.0, help="real seconds to wait between stills (0: as fast as possible)")
     parser.add_argument("--resolution", type=int, default=960)
     parser.add_argument("--cols", type=int, default=6)
     parser.add_argument("--cell", type=int, default=320)
@@ -49,7 +53,9 @@ def main():
         client.tool("EditorToolset.EditorAppToolset.StartPIE", {})
     worlds = client.tool("SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {})
     world = next(w["world"] for w in worlds if w["worldType"] == "PIE")
-    client.tool("ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": f"slomo {opts.slomo}"})
+    client.tool("ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": f"{opts.slomo_command} {opts.slomo}"})
+    for command in opts.console:
+        client.tool("ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": command})
 
     def press(entry):
         time.sleep(max(entry.get("at", 0.0), 0.0))
@@ -65,6 +71,8 @@ def main():
     frames, game_times = [], []
     try:
         for shot in range(opts.shots):
+            if shot and opts.interval > 0:
+                time.sleep(opts.interval)
             result = client.request("tools/call", {"name": "call_tool", "arguments": {
                 "toolset_name": "SceneCaptureToolset.SceneCaptureToolset", "tool_name": "CaptureGameViewport",
                 "arguments": {"world": world, "maxResolution": opts.resolution}}})
@@ -79,7 +87,7 @@ def main():
     finally:
         for thread in threads:
             thread.join()
-        client.tool("ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": "slomo 1"})
+        client.tool("ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": f"{opts.slomo_command} 1"})
         if started_here and not opts.keep:
             client.tool("EditorToolset.EditorAppToolset.StopPIE", {})
 
