@@ -874,3 +874,23 @@ the steps that morning.
     (platform glyphs are trademarks).
   - itch.io page: cover 630 x 500 (community sources, not itch's own docs), four to six 1080p
     screenshots, copy written like a court record.
+- **11:41 UTC (12:41 local). The simulated hand, run again where frames are short** (this commit). The
+  morning's numbers came from the editor's play mode, since found to run at about 11 frames a
+  second in the background: a parry test on 90 ms frames is not a parry test. The hand can now run
+  inside a packaged build (`-ACAutoHuman=300`), where a frame is 6 ms, and its results are written
+  into the build's report file. Whole film, one run each (blows met / taken, retakes so far):
+
+  | hand | first duel | blades and bullets | sword out | roof | all |
+  |---|---|---|---|---|---|
+  | 250 ms | 9 / 1 | 7 / 1 | 9 / 1 | 8 / 1 | 89 % met, no retake |
+  | 300 ms | 9 / 4 | 11 / 6, one retake | 8 / 1 | 7 / 1 | 74 %, one retake |
+  | 350 ms | 8 / 1 | 16 / 14, two retakes | 10 / 3, one retake | 9 / 1 | 69 %, three retakes |
+
+  They agree with the editor's numbers (92, 81 and 67 %), so the morning's decision stands: the
+  first duel is gentle for everyone. What the table adds: the slow hand's trouble is the middle
+  phase, where bullets arrive on top of her blade and stopping a bullet has never been asked
+  before. Change: the first bullet is eased two steps, the second one, and her first string of
+  that phase one. After it, the 350 ms hand took 9 blows and one retake there instead of 14 and
+  two (one run; single runs differ by a few blows either way).
+  Also checked: none of these four packaged runs had the two 0.6 s frames seen in the run that
+  drove the settings screen, so those came from switching quality during play, not from the game.

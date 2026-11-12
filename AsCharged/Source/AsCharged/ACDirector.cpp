@@ -65,6 +65,11 @@ void AACDirector::BeginPlay()
 	bAutoPlay = FParse::Param(FCommandLine::Get(), TEXT("ACAutoPlay"));
 	bAutoShots = FParse::Param(FCommandLine::Get(), TEXT("ACAutoShots"));
 	bAutoQuit = FParse::Param(FCommandLine::Get(), TEXT("ACAutoQuit"));
+	int32 Reaction = 0;
+	if (FParse::Value(FCommandLine::Get(), TEXT("ACAutoHuman="), Reaction))
+	{
+		CVarACAutoHuman->Set(Reaction, ECVF_SetByConsole);   // the hand with nerves, in a packaged build
+	}
 	// A map without a court is a rehearsal room. A packaged build can be started at a beat: -ACBeat=11
 	int32 Wish = CVarACBeat.GetValueOnGameThread();
 	FParse::Value(FCommandLine::Get(), TEXT("ACBeat="), Wish);
@@ -442,6 +447,12 @@ void AACDirector::Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName)
 	}
 }
 
+namespace
+{
+	struct FHandRow { int32 Met = 0; int32 Taken = 0; int32 Take = 0; double Seconds = 0.0; };
+	FHandRow HandRows[32];
+}
+
 void AACDirector::WriteFrameReport() const
 {
 	FString Text;
@@ -471,6 +482,18 @@ void AACDirector::WriteFrameReport() const
 		}
 	}
 	Text += FString::Printf(TEXT(" all  %6d  %7.2f\n"), Count, Count > 0 ? 1000.0 * Sum / Count : 0.0);
+	if (CVarACAutoHuman.GetValueOnGameThread() > 0)
+	{
+		Text += FString::Printf(TEXT("hand: %d ms reaction\nbeat  seconds  met  taken  take\n"), CVarACAutoHuman.GetValueOnGameThread());
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(HandRows); ++Index)
+		{
+			const FHandRow& Row = HandRows[Index];
+			if (Row.Met + Row.Taken > 0)
+			{
+				Text += FString::Printf(TEXT("%4d  %7.1f  %3d  %5d  %4d\n"), Index, Row.Seconds, Row.Met, Row.Taken, Row.Take);
+			}
+		}
+	}
 	FFileHelper::SaveStringToFile(Text, *(FPaths::ProjectSavedDir() / TEXT("selfplay_frames.txt")));
 }
 
@@ -490,6 +513,14 @@ void AACDirector::HandReport()
 	UE_LOG(LogTemp, Display, TEXT("ACSTAT beat=%d seconds=%.1f met=%d taken=%d take=%d hand=%d"),
 		static_cast<int32>(Beat), StatStamp > 0.0 ? RealNow - StatStamp : 0.0,
 		Player->ParriedTotal - StatParried, Player->StruckTotal - StatStruck, GameMode->GetTake(), CVarACAutoHuman.GetValueOnGameThread());
+	const int32 BeatNumber = static_cast<int32>(Beat);
+	if (BeatNumber >= 0 && BeatNumber < UE_ARRAY_COUNT(HandRows))
+	{
+		HandRows[BeatNumber].Met += Player->ParriedTotal - StatParried;
+		HandRows[BeatNumber].Taken += Player->StruckTotal - StatStruck;
+		HandRows[BeatNumber].Take = GameMode->GetTake();
+		HandRows[BeatNumber].Seconds += StatStamp > 0.0 ? RealNow - StatStamp : 0.0;
+	}
 	StatParried = Player->ParriedTotal;
 	StatStruck = Player->StruckTotal;
 	StatStamp = RealNow;

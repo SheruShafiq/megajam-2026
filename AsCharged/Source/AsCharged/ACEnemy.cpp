@@ -136,7 +136,8 @@ void AACEnemy::BeginPhaseOne()
 void AACEnemy::BeginPhaseTwo()
 {
 	Strings = {
-		String({ FACAttack(K::Cut, 0.70f, 0.30f), FACAttack(K::Thrust, 0.50f, 0.50f) }, 2.4f, TEXT("It was a posting. Eleven years of a posting.")),
+		// Her first string of this phase is eased a step: the player is also learning the gun at the door.
+		String({ FACAttack(K::Cut, 0.70f, 0.30f).Eased(1), FACAttack(K::Thrust, 0.50f, 0.50f).Eased(1) }, 2.4f, TEXT("It was a posting. Eleven years of a posting.")),
 		String({ FACAttack(K::Sweep, 0.66f, 0.28f), FACAttack(K::Sweep, 0.44f, 0.50f) }, 2.6f),
 		String({ FACAttack(K::Heavy, 1.05f, 0.60f) }, 2.4f, TEXT("I stayed longer than they asked. That part was mine.")),
 		String({ FACAttack(K::Thrust, 0.66f, 0.28f), FACAttack(K::Cut, 0.42f, 0.28f), FACAttack(K::Sweep, 0.50f, 0.55f) }, 2.6f),
@@ -179,8 +180,9 @@ void AACEnemy::BeginPhaseThree()
 void AACEnemy::BeginGunman(float InFleeHealth)
 {
 	Strings = {
-		String({ FACAttack(K::Shot, 1.15f, 0.60f) }, 2.6f, TEXT("Step away from her.")),
-		String({ FACAttack(K::Shot, 0.95f, 0.40f), FACAttack(K::Shot, 0.60f, 0.60f) }, 2.8f),
+		// Stopping a bullet is new: the first is eased two steps and the next one, so it can be learned on the first try.
+		String({ FACAttack(K::Shot, 1.15f, 0.60f).Eased(2) }, 2.6f, TEXT("Step away from her.")),
+		String({ FACAttack(K::Shot, 0.95f, 0.40f).Eased(1), FACAttack(K::Shot, 0.60f, 0.60f) }, 2.8f),
 		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("You taught me to do this.")),
 		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("Nobody walks. You know nobody walks.")),
 	};
