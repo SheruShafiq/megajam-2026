@@ -1,12 +1,15 @@
-"""Generate the game's sound effects, one attempt per named place, and make them engine-ready.
+"""Generate the game's sound, one attempt per named place, and make it engine-ready.
 
-  python AsCharged/Scripts/gen_sounds.py [--only parry,swing] [--dry-run]
+  python AsCharged/Scripts/gen_sounds.py [--only parry,court] [--kind sfx|loop|music|voice] [--dry-run]
 
-Each sound is one fal job (ElevenLabs sound effects, $0.002 a second), sent through tools/fal.py so
-the spend guard and the job log apply. A sound that already exists is never generated again: to
-replace one, delete its folder on purpose. The MP3 is kept as generated; a mono 48 kHz WAV with
-the silence trimmed off both ends goes to AsCharged/SourceAudio/ for import.
-Written during the jam (2026-11-12).
+Every sound is one fal job sent through tools/fal.py, so the spend guard and the job log apply:
+  sfx    ElevenLabs sound effects, $0.002 a second           -> mono WAV, silence trimmed
+  loop   the same endpoint, 15 s of room tone                -> stereo WAV, its end cross-faded into its start
+  music  Google Lyria 3.5, $0.10 a track                     -> stereo WAV, cross-faded to loop
+  voice  ElevenLabs speech v4, $0.08 per 1000 characters     -> mono WAV, trimmed
+A sound that already exists is never generated again: to replace one, delete its folder on purpose.
+The file as generated is kept beside its prompt; the WAV for import goes to AsCharged/SourceAudio/.
+A file that comes back silent is flagged and not converted. Written during the jam (2026-11-12).
 """
 import argparse
 import glob
@@ -18,76 +21,165 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-ENDPOINT = "elevenlabs/sound-effects/v3"
+SFX = "elevenlabs/sound-effects/v3"
+MUSIC = "google/lyria-3.5"
+VOICE = "elevenlabs/tts/eleven-v4"
+JUDGE = "Bill"   # the voice of the court: one older, level voice for every line it speaks
 
-# name: (place in the game, seconds, prompt)
+# name: (kind, place in the game, seconds (sfx, loop) or 0, prompt or spoken text)
 SOUNDS = {
-    "parry": ("her blade against his sheathed sword: every parried blow", 1.2,
+    "parry": ("sfx", "her blade against his sheathed sword: every parried blow", 1.2,
               "A single sharp sword parry: a steel blade strikes a hard lacquered wooden scabbard, bright metallic clack with a short ringing tail, close and dry, no reverb, no voices"),
-    "parry_heavy": ("the last or the heavy blow of an exchange, parried", 1.8,
+    "parry_heavy": ("sfx", "the last or the heavy blow of an exchange, parried", 1.8,
                     "A single heavy sword blow blocked hard: deep weighty metallic clang with a long ringing resonance, close and dry, no reverb, no voices"),
     # First attempt (0.6 s) came back silent (peak -58 dBFS); kept in generated/fal/sfx_swing_silent. Asked again, longer.
-    "swing": ("her blade cutting the air as a blow starts", 1.0,
+    "swing": ("sfx", "her blade cutting the air as a blow starts", 1.0,
               "A sword swung hard through the air once: one loud sharp whoosh, close and dry, no impact, no voices"),
-    "tell": ("the glint: the instant before her blow lands", 0.5,
+    "tell": ("sfx", "the glint: the instant before her blow lands", 0.5,
              "A very short high metallic shing, a blade edge ringing as it turns, quick and bright, close and dry, no voices"),
-    "hit": ("a blow landing on the accused", 0.7,
+    "hit": ("sfx", "a blow landing on the accused", 0.7,
             "A single dull heavy thud of a hard strike against a thick cloth jacket, short and blunt, close and dry, no voices, no blood"),
-    "pistol": ("the accused's pistol shot", 1.5,
+    "pistol": ("sfx", "the accused's pistol shot", 1.5,
                "A single loud pistol gunshot fired indoors in a large bare room, sharp crack with a short room tail, no voices"),
-    "step": ("the accused's footstep on a wooden floor", 0.5,
+    "step": ("sfx", "the accused's footstep on a wooden floor", 0.5,
              "A single heavy leather boot footstep on an old wooden floor, close and dry, no voices"),
-    "gavel": ("the judge's gavel: every hard cut in court", 1.6,
+    "gavel": ("sfx", "the judge's gavel: every hard cut in court", 1.6,
               "A single wooden judge's gavel strike on a sound block in a large quiet courtroom, heavy and final, with a short hall echo, no voices"),
     # First attempt (0.6 s) came back silent too; kept in generated/fal/sfx_slate_silent. Asked again, longer.
-    "slate": ("the clapperboard when a take ends and the next begins", 1.0,
+    "slate": ("sfx", "the clapperboard when a take ends and the next begins", 1.0,
               "A film clapperboard clap: two wooden sticks snap together once, loud and sharp, close and dry, no voices"),
+    # First attempt (1.8 s) was a faint scrape with one click at the very end; kept in generated/fal/sfx_draw_weak.
+    "draw": ("sfx", "the sword leaving the scabbard: the turn of the duel", 2.5,
+             "A sword being unsheathed fast: one loud bright metallic shing, a rising scrape of steel that rings out and fades, close and dry, no voices"),
+    "ricochet": ("sfx", "a bullet turned aside by his guard", 1.0,
+                 "A bullet ricocheting off steel: a sharp metallic ping with a short falling whine, close and dry, no voices"),
+    "kneel": ("sfx", "a body going down on its knees: her guard breaking, each figure of the last charge", 1.0,
+              "A body dropping to its knees on a wooden floor: two dull thumps and a rustle of cloth, close and dry, no voice"),
+
+    "amb_court": ("loop", "the court's room tone, under every court scene", 15.0,
+                  "Room tone of a large quiet stone courtroom: a faint air hum, a distant cough, one chair creak, a page turned, hushed and still, no speech"),
+    "amb_home": ("loop", "the kitchen, under the warm minute", 15.0,
+                 "A quiet kitchen at night: a pot simmering softly on a stove, a wall clock ticking, a faint hum, calm and cosy, no speech, no music"),
+    "amb_room": ("loop", "the bedroom, under the duel", 15.0,
+                 "Room tone of a small bedroom at night with the window ajar: very faint wind outside, a house creaking once, still and tense, no speech, no music"),
+    "amb_roof": ("loop", "the roof at night", 15.0,
+                 "Night wind on a city rooftop: steady low wind, the far hum of traffic below, a loose sheet of metal ticking, no speech, no music"),
+    "amb_fire": ("loop", "the house burning behind him", 15.0,
+                 "A house on fire close by: steady roaring flames with crackling and popping timber, no voices, no sirens, no music"),
+    "amb_dream": ("loop", "the hall of the last charge", 15.0,
+                  "A deep ominous drone in a vast empty hall: slow pulsing sub bass and a low breath-like rumble, dark, no melody, no voices"),
+
+    "music_court": ("music", "the court: under the counts", 0,
+                    "Instrumental film score cue for a cold courtroom. A low sustained string drone, sparse deep piano notes far apart, a slow muffled timpani pulse, a lot of silence and air. Tense, procedural, patient. No melody, no vocals. 60 bpm, steady from start to end so it can loop."),
+    "music_home": ("music", "the warm minute at home, and again over the end card", 0,
+                   "Instrumental, intimate and warm. A simple slow melody on a felt upright piano with soft room noise, a few gentle sustained strings underneath. Tender, domestic, a little sad. No drums, no vocals. 70 bpm."),
+    "music_duel": ("music", "the duel, all three phases, and the roof", 0,
+                   "Instrumental duel music. Dry taiko and frame drums in a steady tense pattern, a low bowed double bass ostinato, sharp wooden clacks, sparse and rhythmic with space between the hits, tension rising slowly. No melody, no vocals. 96 bpm, steady so it can loop."),
+    "music_charge": ("music", "the last charge", 0,
+                     "Instrumental, furious and relentless. Pounding distorted drums, low strings driving in fast repeated notes, heavy brass stabs, a choir of wordless low voices swelling behind. Dark and cathartic. No lyrics. 150 bpm, full intensity from the first bar."),
+
+    "vo_stand": ("voice", "the court's first words", 0, "The accused will stand and hear the charges."),
+    "vo_count1": ("voice", "the first count", 0, "Count one. The murder of his wife."),
+    "vo_count2": ("voice", "the second count", 0, "Count two. The murder of his brother."),
+    "vo_count3": ("voice", "the third count", 0, "Count three. The burning of the house they shared."),
+    "vo_seen": ("voice", "the court, before the turn", 0, "The court has seen what it needs to see."),
+    "vo_count4": ("voice", "the fourth count", 0, "Count four. The murder of one hundred and fourteen others."),
+    "vo_plead": ("voice", "the court's last question", 0, "How does the accused plead?"),
+    "vo_ascharged": ("voice", "the accused's only spoken words", 0, "As charged."),
 }
+
+# Who speaks a line when it is not the court.
+VOICES = {"vo_ascharged": "Brian"}
+
+
+def run(command):
+    return subprocess.run(command, capture_output=True, text=True)
+
+
+def peak_of(path):
+    probe = run(["ffmpeg", "-hide_banner", "-i", path, "-af", "volumedetect", "-f", "null", "-"])
+    match = re.search(r"max_volume: (-?[0-9.]+) dB", probe.stderr)
+    return float(match.group(1)) if match else 0.0
+
+
+def length_of(path):
+    probe = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path])
+    try:
+        return float(probe.stdout.strip())
+    except ValueError:
+        return 0.0
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--only")
+    parser.add_argument("--kind")
     parser.add_argument("--dry-run", action="store_true")
     opts = parser.parse_args()
-    names = opts.only.split(",") if opts.only else list(SOUNDS)
+    names = opts.only.split(",") if opts.only else [n for n in SOUNDS if not opts.kind or SOUNDS[n][0] == opts.kind]
     wav_dir = os.path.join(REPO, "AsCharged", "SourceAudio")
     os.makedirs(wav_dir, exist_ok=True)
     total = 0.0
     for name in names:
-        place, seconds, prompt = SOUNDS[name]
-        out_dir = os.path.join(REPO, "generated", "fal", "sfx_" + name)
-        found = glob.glob(os.path.join(out_dir, "*.mp3"))
+        kind, place, seconds, prompt = SOUNDS[name]
+        folder = {"sfx": "sfx_", "loop": "sfx_", "music": "", "voice": ""}[kind] + name
+        out_dir = os.path.join(REPO, "generated", "fal", folder)
+        found = [f for f in glob.glob(os.path.join(out_dir, "*")) if f.lower().endswith((".mp3", ".wav", ".ogg", ".flac"))]
         if not found:
-            body = json.dumps({"text": prompt, "duration_seconds": seconds, "prompt_influence": 0.6})
-            command = [sys.executable, os.path.join(REPO, "tools", "fal.py"), "run", ENDPOINT, "--input", body,
-                       "--units", str(seconds), "--out", out_dir, "--max-usd", "0.02"]
+            if kind in ("sfx", "loop"):
+                endpoint, units, cost = SFX, seconds, seconds * 0.002
+                body = {"text": prompt, "duration_seconds": seconds, "prompt_influence": 0.6}
+            elif kind == "music":
+                endpoint, units, cost = MUSIC, 1, 0.10
+                body = {"prompt": prompt}
+            else:
+                endpoint, units, cost = VOICE, len(prompt) / 1000.0, len(prompt) * 0.00008
+                body = {"text": prompt, "voice": VOICES.get(name, JUDGE), "stability": 0.7, "similarity_boost": 0.75}
+            command = [sys.executable, os.path.join(REPO, "tools", "fal.py"), "run", endpoint, "--input", json.dumps(body),
+                       "--units", str(units), "--out", out_dir, "--max-usd", "0.12"]
             if opts.dry_run:
                 command.append("--dry-run")
-            print(f"{name}: generating for '{place}' ({seconds} s, about ${seconds * 0.002:.4f})")
-            subprocess.run(command, check=True)
-            total += seconds * 0.002
-            found = glob.glob(os.path.join(out_dir, "*.mp3"))
+            print(f"{name}: generating for '{place}' (about ${cost:.4f})")
+            result = subprocess.run(command)
+            if result.returncode != 0:
+                print(f"{name}: THE JOB FAILED. Look at it, then decide.")
+                continue
+            total += cost
+            found = [f for f in glob.glob(os.path.join(out_dir, "*")) if f.lower().endswith((".mp3", ".wav", ".ogg", ".flac"))]
             if found:
                 with open(os.path.join(out_dir, "place.json"), "w", encoding="utf-8") as handle:
-                    json.dump({"name": name, "place": place, "prompt": prompt, "seconds": seconds}, handle, indent=1)
+                    json.dump({"name": name, "kind": kind, "place": place, "prompt": prompt, "seconds": seconds}, handle, indent=1)
         if not found:
             continue
+        source = found[0]
         wav = os.path.join(wav_dir, name + ".wav")
-        # Mono, 48 kHz, 16-bit; silence trimmed from both ends (reverse, trim the start, reverse back).
-        trim = "silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.005"
-        # Every sound is brought to the same peak (-1 dBFS); how loud each plays is set in the game.
-        probe = subprocess.run(["ffmpeg", "-hide_banner", "-i", found[0], "-af", "volumedetect", "-f", "null", "-"],
-                               capture_output=True, text=True)
-        match = re.search(r"max_volume: (-?[0-9.]+) dB", probe.stderr)
-        peak = float(match.group(1)) if match else 0.0
-        if peak < -40.0:
+        peak = peak_of(source)
+        if peak < (-52.0 if kind == "loop" else -40.0):   # a room tone is meant to be quiet
             print(f"{name}: SILENT OUTPUT (peak {peak} dB); not converted. Look at it, then decide.")
             continue
-        gain = -1.0 - peak
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", found[0], "-ac", "1", "-ar", "48000",
-                        "-af", f"volume={gain:.1f}dB,{trim},areverse,{trim},areverse", "-c:a", "pcm_s16le", wav], check=True)
-        print(f"{name}: {wav} (gain {gain:+.1f} dB)")
+        # Every sound is brought to the same peak; how loud each plays is set in the game.
+        gain = (-1.0 if kind in ("sfx", "voice") else -3.0) - peak
+        trim = "silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.005"
+        if kind in ("sfx", "voice"):
+            # Mono, 48 kHz, 16-bit; silence trimmed from both ends (reverse, trim the start, reverse back).
+            chain = f"volume={gain:.1f}dB,{trim},areverse,{trim},areverse"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-ac", "1", "-ar", "48000",
+                            "-af", chain, "-c:a", "pcm_s16le", wav], check=True)
+        else:
+            # A loop: the first seconds are cross-faded onto the end, so the end runs into the start.
+            fade = 1.5 if kind == "loop" else 3.0
+            length = length_of(source)
+            if length < fade * 3:
+                print(f"{name}: only {length:.1f} s long; not converted. Look at it, then decide.")
+                continue
+            # A generated track ends by fading away; the last part is dropped so the loop does not dip.
+            keep = length * (0.93 if kind == "music" else 1.0)
+            graph = (f"[0:a]atrim=0:{keep:.2f},volume={gain:.1f}dB,aresample=48000,asplit=2[a][b];"
+                     f"[a]atrim=0:{fade},asetpts=N/SR/TB[head];[b]atrim={fade},asetpts=N/SR/TB[rest];"
+                     f"[rest][head]acrossfade=d={fade}:c1=tri:c2=tri[out]")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-filter_complex", graph, "-map", "[out]",
+                            "-ac", "2", "-c:a", "pcm_s16le", wav], check=True)
+        print(f"{name}: {wav} ({length_of(wav):.1f} s, gain {gain:+.1f} dB)")
     print(f"spent about ${total:.4f} in this run")
 
 

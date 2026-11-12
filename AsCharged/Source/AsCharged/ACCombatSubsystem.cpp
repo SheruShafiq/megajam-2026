@@ -5,6 +5,7 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/PointLight.h"
 #include "Engine/StaticMesh.h"
@@ -64,7 +65,51 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Line->SetCastShadow(false);
 		TracerActor->SetActorHiddenInGame(true);
 	}
+	SparkActor = InWorld.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Params);
+	if (SparkActor)
+	{
+		SparkMesh = NewObject<UInstancedStaticMeshComponent>(SparkActor, TEXT("Sparks"));
+		SparkMesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		if (UMaterialInterface* Glow = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/M_Glow.M_Glow"), nullptr, LOAD_NoWarn))
+		{
+			SparkMesh->SetMaterial(0, Glow);
+		}
+		SparkMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		SparkMesh->SetCastShadow(false);
+		SparkMesh->SetMobility(EComponentMobility::Movable);
+		SparkActor->SetRootComponent(SparkMesh);
+		SparkMesh->RegisterComponent();
+	}
 	LastRealSeconds = FPlatformTime::Seconds();
+}
+
+void UACCombatSubsystem::Sparks(const FVector& At, const FVector& Toward, int32 Count, float Speed)
+{
+	const FVector Axis = Toward.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+	for (int32 Index = 0; Index < Count && SparkList.Num() < 400; ++Index)
+	{
+		FSpark Spark;
+		Spark.Position = At;
+		Spark.Velocity = FMath::VRandCone(Axis, FMath::DegreesToRadians(70.0f)) * Speed * FMath::FRandRange(0.35f, 1.0f);
+		Spark.Life = FMath::FRandRange(0.18f, 0.5f);
+		Spark.Fall = 980.0f;
+		Spark.Drag = 2.2f;
+		SparkList.Add(Spark);
+	}
+}
+
+void UACCombatSubsystem::Embers(const FVector& At, float Spread, int32 Count)
+{
+	for (int32 Index = 0; Index < Count && SparkList.Num() < 400; ++Index)
+	{
+		FSpark Spark;
+		Spark.Position = At + FVector(FMath::FRandRange(-Spread, Spread), FMath::FRandRange(-Spread, Spread), FMath::FRandRange(-30.0f, 60.0f));
+		Spark.Velocity = FVector(FMath::FRandRange(-40.0f, 40.0f), FMath::FRandRange(-40.0f, 40.0f), FMath::FRandRange(90.0f, 260.0f));
+		Spark.Life = FMath::FRandRange(1.2f, 3.2f);
+		Spark.Fall = -40.0f;
+		Spark.Drag = 0.25f;
+		SparkList.Add(Spark);
+	}
 }
 
 bool UACCombatSubsystem::RequestAttack(AActor* Who)
@@ -101,6 +146,7 @@ void UACCombatSubsystem::Tracer(const FVector& From, const FVector& To)
 void UACCombatSubsystem::Clash(const FVector& Where, bool bHeavy)
 {
 	UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), 1.0f, 1.0f, 0.05f);
+	Sparks(Where, FVector::UpVector, bHeavy ? 30 : 16, bHeavy ? 620.0f : 460.0f);
 	if (ClashLight)
 	{
 		ClashLight->SetActorLocation(Where);
@@ -114,6 +160,57 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	if (!World)
 	{
 		return;
+	}
+
+	// Over the shoulder, the camera may stand outside a room: whatever wall is between it and him is lifted out.
+	if (!bInCut && !bFilmHoldsCamera)
+	{
+		if (const APlayerController* PC = UGameplayStatics::GetPlayerController(World, 0))
+		{
+			if (PC->PlayerCameraManager && PC->GetPawn())
+			{
+				const FVector Eye = PC->PlayerCameraManager->GetCameraLocation();
+				const FVector Him = PC->GetPawn()->GetActorLocation() + FVector(0, 0, 50.0f);
+				// Only touch the walls when the answer changes: lifting is a visible cut.
+				TArray<TWeakObjectPtr<AActor>> Before = LiftedWalls;
+				for (const TWeakObjectPtr<AActor>& Wall : Before)
+				{
+					if (Wall.IsValid())
+					{
+						Wall->SetActorHiddenInGame(false);
+					}
+				}
+				LiftedWalls.Reset();
+				LiftWallsBetween(Eye, Him);
+			}
+		}
+	}
+
+	// Sparks live in game time: a hitstop holds them in the air.
+	if (SparkMesh && (SparkList.Num() > 0 || SparkMesh->GetInstanceCount() > 0))
+	{
+		TArray<FTransform> Transforms;
+		Transforms.Reserve(SparkList.Num());
+		for (int32 Index = SparkList.Num() - 1; Index >= 0; --Index)
+		{
+			FSpark& Spark = SparkList[Index];
+			Spark.Life -= DeltaTime;
+			if (Spark.Life <= 0.0f)
+			{
+				SparkList.RemoveAtSwap(Index);
+				continue;
+			}
+			Spark.Velocity += FVector(0, 0, -Spark.Fall) * DeltaTime;
+			Spark.Velocity *= FMath::Max(0.0f, 1.0f - Spark.Drag * DeltaTime);
+			Spark.Position += Spark.Velocity * DeltaTime;
+			const float Length = FMath::Clamp(Spark.Velocity.Size() * 0.022f, 2.0f, 16.0f);
+			Transforms.Emplace(Spark.Velocity.Rotation(), Spark.Position, FVector(Length / 100.0f, 0.006f, 0.006f));
+		}
+		SparkMesh->ClearInstances();
+		if (Transforms.Num() > 0)
+		{
+			SparkMesh->AddInstances(Transforms, false, true);
+		}
 	}
 
 	const double Now = FPlatformTime::Seconds();
@@ -167,19 +264,29 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 
 void UACCombatSubsystem::LiftWallsBetween(const FVector& From, const FVector& To)
 {
-	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	if (StageWalls.Num() == 0)
 	{
-		if (!It->ActorHasTag(TEXT("Cutaway")) || It->IsHidden())
+		for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+		{
+			if (It->ActorHasTag(TEXT("Cutaway")))
+			{
+				StageWalls.Add(*It);
+			}
+		}
+	}
+	for (const TWeakObjectPtr<AActor>& Wall : StageWalls)
+	{
+		if (!Wall.IsValid() || Wall->IsHidden())
 		{
 			continue;
 		}
-		const FBox Box = It->GetComponentsBoundingBox().ExpandBy(4.0f);
+		const FBox Box = Wall->GetComponentsBoundingBox().ExpandBy(4.0f);
 		FVector HitPoint, HitNormal;
 		float HitTime = 0.0f;
 		if (Box.IsInside(From) || FMath::LineExtentBoxIntersection(Box, From, To, FVector::ZeroVector, HitPoint, HitNormal, HitTime))
 		{
-			It->SetActorHiddenInGame(true);
-			LiftedWalls.Add(*It);
+			Wall->SetActorHiddenInGame(true);
+			LiftedWalls.Add(Wall);
 		}
 	}
 }

@@ -6,6 +6,7 @@
 
 class ACameraActor;
 class APointLight;
+class UInstancedStaticMeshComponent;
 class AStaticMeshActor;
 
 /**
@@ -41,10 +42,17 @@ public:
 	/** Sets are built like stage sets: a wall between a camera and its subject is lifted out (it keeps its shadow). */
 	void LiftWallsBetween(const FVector& From, const FVector& To);
 	void RestoreWalls();
+	/** The film holds a shot of its own: the walls it lifted stay as they are until it lets go. */
+	void SetFilmHoldsCamera(bool bHolds) { bFilmHoldsCamera = bHolds; }
 
 	/** One fighter attacks at a time. True if it is (now) this one's turn. */
 	bool RequestAttack(AActor* Who);
 	void ReleaseAttack(AActor* Who);
+
+	/** A spray of sparks. They freeze with the game during hitstop, then fly. */
+	void Sparks(const FVector& At, const FVector& Toward, int32 Count, float Speed);
+	/** Embers: slow, long-lived, rising. */
+	void Embers(const FVector& At, float Spread, int32 Count);
 
 	/** A bullet: a line of light for two frames. */
 	void Tracer(const FVector& From, const FVector& To);
@@ -67,7 +75,21 @@ private:
 	UPROPERTY() TObjectPtr<AStaticMeshActor> TracerActor;
 	float TracerLeft = 0.0f;
 	TWeakObjectPtr<AActor> TurnHolder;
+
+	struct FSpark
+	{
+		FVector Position;
+		FVector Velocity;
+		float Life;
+		float Fall;   // cm/s2 downward (negative: it rises)
+		float Drag;
+	};
+	TArray<FSpark> SparkList;
+	UPROPERTY() TObjectPtr<AActor> SparkActor;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> SparkMesh;
 	TArray<TWeakObjectPtr<AActor>> LiftedWalls;
+	TArray<TWeakObjectPtr<AActor>> StageWalls;
+	bool bFilmHoldsCamera = false;
 	TWeakObjectPtr<AActor> CutDefender;
 	TWeakObjectPtr<AActor> CutAttacker;
 

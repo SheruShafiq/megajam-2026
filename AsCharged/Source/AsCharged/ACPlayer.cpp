@@ -49,7 +49,7 @@ AACPlayer::AACPlayer()
 
 	Boom = CreateDefaultSubobject<USpringArmComponent>(TEXT("Boom"));
 	Boom->SetupAttachment(RootComponent);
-	Boom->SetRelativeLocation(FVector(0, 0, 62));
+	Boom->SetRelativeLocation(FVector(0, 0, 72));
 	Boom->TargetArmLength = BoomLength;
 	Boom->SocketOffset = FVector(0, ShoulderOffset, 0);
 	Boom->bUsePawnControlRotation = true;

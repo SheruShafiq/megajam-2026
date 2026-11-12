@@ -19,4 +19,11 @@ for name in sorted(os.listdir(SOURCE)):
     task.set_editor_property("save", True)
     tasks.append(task)
 unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+for task in tasks:
+    name = task.get_editor_property("destination_name")
+    if name.startswith(("S_amb_", "S_music_")):
+        wave = unreal.EditorAssetLibrary.load_asset("/Game/Audio/" + name)
+        if wave and not wave.get_editor_property("looping"):
+            wave.set_editor_property("looping", True)
+            unreal.EditorAssetLibrary.save_asset("/Game/Audio/" + name)
 sorted(str(path) for task in tasks for path in task.get_editor_property("imported_object_paths"))

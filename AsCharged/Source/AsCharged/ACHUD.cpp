@@ -160,8 +160,8 @@ void AACHUD::DrawHUD()
 		else
 		{
 			// Over a picture: a lower third.
-			TextAt(Director->CardSmall, W * 0.5f, H * 0.665f, 2.2f * S, FLinearColor(0.85f, 0.2f, 0.16f, 1.0f));
-			TextAt(Director->CardLarge, W * 0.5f, H * 0.72f, 4.0f * S, Paper);
+			TextAt(Director->CardSmall, W * 0.5f, H * 0.735f, 2.0f * S, FLinearColor(0.85f, 0.2f, 0.16f, 1.0f));
+			TextAt(Director->CardLarge, W * 0.5f, H * 0.78f, 3.6f * S, Paper);
 		}
 		if (!Director->Line.IsEmpty())
 		{

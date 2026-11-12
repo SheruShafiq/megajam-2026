@@ -1,0 +1,7 @@
+{
+ "name": "amb_fire",
+ "kind": "loop",
+ "place": "the house burning behind him",
+ "prompt": "A house on fire close by: steady roaring flames with crackling and popping timber, no voices, no sirens, no music",
+ "seconds": 15.0
+}

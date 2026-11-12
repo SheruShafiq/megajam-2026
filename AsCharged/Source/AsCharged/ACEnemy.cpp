@@ -481,7 +481,8 @@ void AACEnemy::Strike()
 		Combat->Tracer(Muzzle, bLastParried ? Guard : Player->GetActorLocation() + FVector(0, 0, 30.0f));
 		if (bLastParried)
 		{
-			Combat->Clash(Guard, false);
+			Combat->Sparks(Guard, Muzzle - Guard, 14, 520.0f);
+			UACSoundBank::Play(this, TEXT("ricochet"), 0.9f, 1.0f, 0.06f);
 		}
 	}
 
@@ -505,6 +506,7 @@ void AACEnemy::Strike()
 		{
 			BrokenClash = ACLookFor(Attack.Kind).Clash;
 			EndTurn();
+			UACSoundBank::Play(this, TEXT("kneel"), 0.9f);
 			SetMode(EACEnemyMode::Broken);
 			ModeTime = BrokenTime;
 			if (Combat)

@@ -3,6 +3,7 @@
 #include "ACCombatSubsystem.h"
 #include "ACEnemy.h"
 #include "ACExtra.h"
+#include "ACFire.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
 #include "ACSoundBank.h"
@@ -129,6 +130,10 @@ void AACDirector::Cut(FName ShotTag, FName FocusTag)
 	}
 	bOwnsCamera = true;
 	bBars = true;
+	if (UACCombatSubsystem* Walls = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Walls->SetFilmHoldsCamera(true);
+	}
 	PC->SetViewTarget(Shot);
 	if (PC->PlayerCameraManager)
 	{
@@ -151,6 +156,10 @@ void AACDirector::CutToPlayer()
 	}
 	bOwnsCamera = false;
 	bBars = false;
+	if (UACCombatSubsystem* Walls = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Walls->SetFilmHoldsCamera(false);
+	}
 	PC->SetViewTarget(PC->GetPawn());
 	if (PC->PlayerCameraManager)
 	{
@@ -228,6 +237,7 @@ void AACDirector::ClearStage()
 		}
 	}
 	Pose(Judge, EACPose::Preside);
+	SetFire(Beat == EACBeat::Fragment3);   // the court is shown the house already burning
 	CountShown = -1;
 	for (int32 Index = 0; Index < Crowd.Num(); ++Index)
 	{
@@ -250,6 +260,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	Black = 0.0f;
 	ClearText();
 	Hint.Reset();
+	Score();
 	if (!bKeepStage)
 	{
 		ClearStage();
@@ -404,6 +415,79 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	}
 }
 
+void AACDirector::Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName)
+{
+	Say(Who, What);
+	if (CVarACVoice.GetValueOnGameThread() != 0)
+	{
+		UACSoundBank::Play(this, VoiceName, 1.0f);
+	}
+}
+
+void AACDirector::SetFire(bool bLit)
+{
+	for (TActorIterator<AACFire> It(GetWorld()); It; ++It)
+	{
+		It->SetLit(bLit);
+	}
+}
+
+void AACDirector::Hush()
+{
+	UACSoundBank::Music(this, NAME_None);
+	UACSoundBank::Ambience(this, NAME_None);
+}
+
+void AACDirector::Score()
+{
+	FName Music = NAME_None;
+	FName Room = NAME_None;
+	float MusicLevel = 0.55f;
+	float RoomLevel = 0.5f;
+	switch (Beat)
+	{
+	case EACBeat::CourtOpen:
+	case EACBeat::Charge1:
+	case EACBeat::Charge2:
+	case EACBeat::Charge3:
+	case EACBeat::Charge4:
+	case EACBeat::CourtTurn:
+		Music = TEXT("music_court"); Room = TEXT("amb_court"); break;
+	case EACBeat::Verdict:
+		Room = TEXT("amb_court"); break;                       // no music: only the room, and the answer
+	case EACBeat::Fragment1:
+	case EACBeat::WifeFalls:
+	case EACBeat::BrotherEnters:
+	case EACBeat::Draws:
+		Room = TEXT("amb_room"); break;                        // the fragments have no score: nothing tells you what to feel
+	case EACBeat::Fragment2:
+	case EACBeat::BrotherFalls:
+		Room = TEXT("amb_roof"); break;
+	case EACBeat::Fragment3:
+		Room = TEXT("amb_fire"); RoomLevel = 0.7f; break;
+	case EACBeat::Fire:
+		Music = TEXT("music_home"); MusicLevel = 0.45f; Room = TEXT("amb_roof"); RoomLevel = 0.3f; break;
+	case EACBeat::Home:
+		Music = TEXT("music_home"); Room = TEXT("amb_home"); break;
+	case EACBeat::DuelOne:
+		Music = TEXT("music_duel"); MusicLevel = 0.35f; Room = TEXT("amb_room"); break;
+	case EACBeat::DuelTwo:
+		Music = TEXT("music_duel"); MusicLevel = 0.5f; Room = TEXT("amb_room"); break;
+	case EACBeat::DuelThree:
+		Music = TEXT("music_duel"); MusicLevel = 0.7f; Room = TEXT("amb_room"); break;
+	case EACBeat::RoofDuel:
+		Music = TEXT("music_duel"); MusicLevel = 0.6f; Room = TEXT("amb_roof"); break;
+	case EACBeat::Rampage:
+		Music = TEXT("music_charge"); MusicLevel = 0.75f; Room = TEXT("amb_dream"); break;
+	case EACBeat::End:
+		Music = TEXT("music_home"); MusicLevel = 0.5f; break;
+	default:
+		break;                                                  // the title, the practice room: silence
+	}
+	UACSoundBank::Music(this, Music, MusicLevel);
+	UACSoundBank::Ambience(this, Room, RoomLevel);
+}
+
 void AACDirector::NextKill()
 {
 	AACPlayer* Player = Accused();
@@ -512,10 +596,10 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 1 && After(1.4f))
 		{
-			Say(TEXT("THE COURT"), TEXT("The accused will stand and hear the charges."));
+			Speak(TEXT("THE COURT"), TEXT("The accused will stand and hear the charges."), TEXT("vo_stand"));
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(3.4f))
+		else if (StepIndex == 2 && After(3.9f))
 		{
 			GoTo(EACBeat::Charge1);
 		}
@@ -538,9 +622,15 @@ void AACDirector::TickBeat(float Step)
 			if (Beat == EACBeat::Charge2) { Card(TEXT("COUNT TWO"), TEXT("The murder of his brother.")); }
 			if (Beat == EACBeat::Charge3) { Card(TEXT("COUNT THREE"), TEXT("The burning of the house they shared.")); }
 			if (Beat == EACBeat::Charge4) { Card(TEXT("COUNT FOUR"), TEXT("The murder of one hundred and fourteen others.")); }
+			if (CVarACVoice.GetValueOnGameThread() != 0)
+			{
+				static const TCHAR* Counts[] = { TEXT("vo_count1"), TEXT("vo_count2"), TEXT("vo_count3"), TEXT("vo_count4") };
+				const int32 Which = Beat == EACBeat::Charge1 ? 0 : (Beat == EACBeat::Charge2 ? 1 : (Beat == EACBeat::Charge3 ? 2 : 3));
+				UACSoundBank::Play(this, Counts[Which], 1.0f);
+			}
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(Beat == EACBeat::Charge4 ? 2.8f : 1.9f))
+		else if (StepIndex == 1 && After(Beat == EACBeat::Charge4 ? 4.4f : 3.0f))
 		{
 			Pose(Judge, EACPose::GavelUp);   // the wind-up: the cut is coming
 			NextStep();
@@ -654,13 +744,14 @@ void AACDirector::TickBeat(float Step)
 			}
 			Pose(Player, EACPose::Idle);
 			Cut(TEXT("Shot_CourtDock"), TEXT("Mark_Dock"));
-			Say(TEXT("THE COURT"), TEXT("The court has seen what it needs to see."));
+			Speak(TEXT("THE COURT"), TEXT("The court has seen what it needs to see."), TEXT("vo_seen"));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(3.2f))
 		{
 			Gavel();
 			ClearText();
+			Hush();
 			Black = 1.0f;
 			Card(TEXT("That is the cut the court was shown."), TEXT(""));
 			NextStep();
@@ -744,7 +835,7 @@ void AACDirector::TickBeat(float Step)
 					Combat->Hitstop(0.5f);
 				}
 			}
-			UACSoundBank::Play(this, TEXT("tell"), 0.9f, 0.6f);
+			UACSoundBank::Play(this, TEXT("draw"), 1.0f);
 			Card(TEXT(""), TEXT("He draws."));
 			NextStep();
 		}
@@ -810,6 +901,7 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 3 && After(0.16f))
 		{
 			ClearText();
+			Hush();
 			Black = 1.0f;      // no gavel here: nobody is watching
 			NextStep();
 		}
@@ -885,6 +977,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2 && After(1.6f) && Pressed())
 		{
+			Hush();
 			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
 			ClearText();
 			Black = 1.0f;
@@ -915,6 +1008,8 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 1 && After(3.0f) && Pressed())
 		{
+			SetFire(true);
+			UACSoundBank::Ambience(this, TEXT("amb_fire"), 0.7f);
 			Pose(Player, EACPose::Walk0);
 			Say(TEXT(""), TEXT("He did not run."));
 			NextStep();
@@ -1042,12 +1137,12 @@ void AACDirector::TickBeat(float Step)
 			}
 			Pose(Player, EACPose::Idle);
 			Cut(TEXT("Shot_CourtDock"), TEXT("Mark_Dock"));
-			Say(TEXT("THE COURT"), TEXT("How does the accused plead?"));
+			Speak(TEXT("THE COURT"), TEXT("How does the accused plead?"), TEXT("vo_plead"));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(2.4f) && Pressed())
 		{
-			Say(TEXT("THE ACCUSED"), TEXT("As charged."));
+			Speak(TEXT("THE ACCUSED"), TEXT("As charged."), TEXT("vo_ascharged"));
 			NextStep();
 		}
 		else if (StepIndex == 2 && After(2.6f))

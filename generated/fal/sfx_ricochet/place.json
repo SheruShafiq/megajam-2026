@@ -1,0 +1,7 @@
+{
+ "name": "ricochet",
+ "kind": "sfx",
+ "place": "a bullet turned aside by his guard",
+ "prompt": "A bullet ricocheting off steel: a sharp metallic ping with a short falling whine, close and dry, no voices",
+ "seconds": 1.0
+}

@@ -1,0 +1,7 @@
+{
+ "name": "vo_ascharged",
+ "kind": "voice",
+ "place": "the accused's only spoken words",
+ "prompt": "As charged.",
+ "seconds": 0
+}

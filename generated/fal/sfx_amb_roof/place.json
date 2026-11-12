@@ -1,0 +1,7 @@
+{
+ "name": "amb_roof",
+ "kind": "loop",
+ "place": "the roof at night",
+ "prompt": "Night wind on a city rooftop: steady low wind, the far hum of traffic below, a loose sheet of metal ticking, no speech, no music",
+ "seconds": 15.0
+}

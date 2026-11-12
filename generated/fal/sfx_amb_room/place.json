@@ -1,0 +1,7 @@
+{
+ "name": "amb_room",
+ "kind": "loop",
+ "place": "the bedroom, under the duel",
+ "prompt": "Room tone of a small bedroom at night with the window ajar: very faint wind outside, a house creaking once, still and tense, no speech, no music",
+ "seconds": 15.0
+}

@@ -90,6 +90,8 @@ private:
 	bool Pressed(const TCHAR* What = TEXT("SPACE"));
 	void Card(const TCHAR* Small, const TCHAR* Large) { CardSmall = Small; CardLarge = Large; }
 	void Say(const TCHAR* Who, const TCHAR* What) { Speaker = Who; Line = What; }
+	/** A line that is also spoken aloud (the court's voice, and the accused's two words). */
+	void Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName);
 	void ClearText() { CardSmall.Reset(); CardLarge.Reset(); Speaker.Reset(); Line.Reset(); Prompt.Reset(); }
 	void Gavel();
 	/** Hard cut to a camera placed in the set, looking at a mark; walls in the way are lifted out. */
@@ -100,6 +102,10 @@ private:
 	void Pose(AACFighter* Who, EACPose Key);
 	AACPlayer* Accused() const;
 	void NextKill();
+	/** The two beds under the picture, set when a beat begins. They cut with the picture. */
+	void Score();
+	void Hush();
+	void SetFire(bool bLit);
 
 	EACBeat Beat = EACBeat::Count;
 	int32 StepIndex = 0;

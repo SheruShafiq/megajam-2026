@@ -1,5 +1,5 @@
-# Builds every set of the film in one map, L_Main, as grey boxes: the practice room, the court,
-# the bedroom, the roof and the front of the house. Run in the editor:
+# Builds every set of the film in one map, L_Main: the practice room, the court, the kitchen,
+# the bedroom, the roof, the front of the house and the hall of the last charge. Run in the editor:
 #   python tools/uemcp.py py AsCharged/Scripts/make_sets.py
 # Safe to run again: it rebuilds the level from nothing.
 #
@@ -7,6 +7,12 @@
 # the film moves between them by cutting. Each room's walls are tagged "Cutaway": when a camera
 # stands outside a room the game lifts the wall in its way out of the picture (it keeps its shadow).
 # Marks (where bodies stand) and shots (where cameras stand) carry tags the director looks up.
+#
+# The look: every set has one colour of light and is mostly dark. Shapes are plain boxes painted
+# with one flat, slightly uneven colour. Nothing here is a downloaded asset.
+import math
+import random
+
 import unreal
 
 MAP = "/Game/Maps/L_Main"
@@ -17,46 +23,49 @@ tools = unreal.AssetToolsHelpers.get_asset_tools()
 mel = unreal.MaterialEditingLibrary
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+random.seed(1112)   # the same skyline every time
 
 
-def flat_material():
-    path = MAT_DIR + "/M_Flat"
-    if eal.does_asset_exist(path):
-        return eal.load_asset(path)
-    mat = tools.create_asset("M_Flat", MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
-    color = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -400, 0)
+# ------------------------------------------------------------------------------------------------ materials
+def paint_material():
+    """One lit material: a flat colour broken up by slow noise in world space, like a painted flat."""
+    path = MAT_DIR + "/M_Paint"
+    mat = eal.load_asset(path) if eal.does_asset_exist(path) else tools.create_asset("M_Paint", MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(mat)
+    color = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -700, 0)
     color.set_editor_property("parameter_name", "Color")
     color.set_editor_property("default_value", unreal.LinearColor(0.3, 0.3, 0.3, 1.0))
-    rough = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -400, 250)
+    noise = mel.create_material_expression(mat, unreal.MaterialExpressionNoise, -700, 220)
+    noise.set_editor_property("scale", 0.008)
+    noise.set_editor_property("levels", 3)
+    noise.set_editor_property("output_min", 0.88)
+    noise.set_editor_property("output_max", 1.08)
+    times = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -400, 80)
+    mel.connect_material_expressions(color, "", times, "A")
+    mel.connect_material_expressions(noise, "", times, "B")
+    rough = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -700, 420)
     rough.set_editor_property("parameter_name", "Roughness")
     rough.set_editor_property("default_value", 0.85)
-    mel.connect_material_property(color, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(times, "", unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
     mel.recompile_material(mat)
     eal.save_asset(path)
     return mat
 
 
-def instance(name, rgb, roughness=0.85):
-    path = MAT_DIR + "/" + name
-    if eal.does_asset_exist(path):
-        inst = eal.load_asset(path)
-    else:
-        inst = tools.create_asset(name, MAT_DIR, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        inst.set_editor_property("parent", flat_material())
-    mel.set_material_instance_vector_parameter_value(inst, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
-    mel.set_material_instance_scalar_parameter_value(inst, "Roughness", roughness)
-    eal.save_asset(path)
-    return inst
-
-
 def glow_material():
-    """Unlit light: bullets, sparks, anything that is a line of light."""
+    """Unlit light: bullets, sparks, lamp shades, windows, the moon."""
     path = MAT_DIR + "/M_Glow"
     if eal.does_asset_exist(path):
-        return eal.load_asset(path)
+        mat = eal.load_asset(path)
+        if not mat.get_editor_property("used_with_instanced_static_meshes"):
+            mat.set_editor_property("used_with_instanced_static_meshes", True)   # the sparks are instances
+            mel.recompile_material(mat)
+            eal.save_asset(path)
+        return mat
     mat = tools.create_asset("M_Glow", MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
     mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    mat.set_editor_property("used_with_instanced_static_meshes", True)
     color = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -500, 0)
     color.set_editor_property("parameter_name", "Color")
     color.set_editor_property("default_value", unreal.LinearColor(1.0, 0.82, 0.5, 1.0))
@@ -72,24 +81,63 @@ def glow_material():
     return mat
 
 
+PAINT = paint_material()
+GLOW = glow_material()
+
+
+def _instance(name, parent):
+    path = MAT_DIR + "/" + name
+    if eal.does_asset_exist(path):
+        inst = eal.load_asset(path)
+    else:
+        inst = tools.create_asset(name, MAT_DIR, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    if inst.get_editor_property("parent") != parent:
+        inst.set_editor_property("parent", parent)
+    return inst, path
+
+
+def paint(name, rgb, roughness=0.85):
+    inst, path = _instance("MI_" + name, PAINT)
+    mel.set_material_instance_vector_parameter_value(inst, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
+    mel.set_material_instance_scalar_parameter_value(inst, "Roughness", roughness)
+    eal.save_asset(path)
+    return inst
+
+
+def glow(name, rgb, power):
+    inst, path = _instance("MI_Glow_" + name, GLOW)
+    mel.set_material_instance_vector_parameter_value(inst, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
+    mel.set_material_instance_scalar_parameter_value(inst, "Power", power)
+    eal.save_asset(path)
+    return inst
+
+
+# ------------------------------------------------------------------------------------------------ building blocks
 CUBE = eal.load_asset("/Engine/BasicShapes/Cube")
+SPHERE = eal.load_asset("/Engine/BasicShapes/Sphere")
+CYLINDER = eal.load_asset("/Engine/BasicShapes/Cylinder")
 
 
 def V(origin, x, y, z):
     return unreal.Vector(origin[0] + x, origin[1] + y, origin[2] + z)
 
 
-def box(label, origin, centre, size_cm, material, cutaway=False):
+def box(label, origin, centre, size_cm, material, cutaway=False, rot=(0, 0, 0), mesh=None, shadow=True):
     actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, V(origin, *centre), unreal.Rotator(0, 0, 0))
+    actor.set_actor_rotation(unreal.Rotator(roll=rot[2], pitch=rot[0], yaw=rot[1]), False)
     actor.set_actor_label(label)
     comp = actor.static_mesh_component
-    comp.set_static_mesh(CUBE)
+    comp.set_static_mesh(mesh or CUBE)
     comp.set_material(0, material)
     actor.set_actor_scale3d(unreal.Vector(size_cm[0] / 100.0, size_cm[1] / 100.0, size_cm[2] / 100.0))
+    if not shadow:
+        comp.set_editor_property("cast_shadow", False)
     if cutaway:
         actor.set_editor_property("tags", [unreal.Name("Cutaway")])
         comp.set_editor_property("cast_hidden_shadow", True)
         comp.set_editor_property("affect_indirect_lighting_while_hidden", True)
+        # The shoulder camera passes through stage walls; the game lifts out the one in its way.
+        comp.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
     return actor
 
 
@@ -105,21 +153,37 @@ def room(name, origin, size_x, size_y, height, wall, floor, ceiling=None):
         box(name + "_Lid", origin, (0, 0, height + t / 2), (size_x + 2 * t, size_y + 2 * t, t), ceiling)
 
 
-def lamp(label, origin, at, candela, rgb, radius=1400.0):
-    actor = actors.spawn_actor_from_class(unreal.PointLight, V(origin, *at), unreal.Rotator(0, 0, 0))
+def _light(actor, label, candela, rgb, radius):
     actor.set_actor_label(label)
-    comp = actor.point_light_component
+    comp = actor.get_component_by_class(unreal.LocalLightComponent)
     comp.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
     comp.set_editor_property("intensity", candela)
     comp.set_editor_property("light_color", unreal.Color(r=int(rgb[0] * 255), g=int(rgb[1] * 255), b=int(rgb[2] * 255), a=255))
     comp.set_editor_property("attenuation_radius", radius)
+    return comp
+
+
+def lamp(label, origin, at, candela, rgb, radius=1400.0, shadows=True):
+    actor = actors.spawn_actor_from_class(unreal.PointLight, V(origin, *at), unreal.Rotator(0, 0, 0))
+    comp = _light(actor, label, candela, rgb, radius)
     comp.set_editor_property("source_radius", 12.0)
+    comp.set_editor_property("cast_shadows", shadows)
+    return actor
+
+
+def spot(label, origin, at, look_at, candela, rgb, cone, radius=3000.0):
+    start, target = V(origin, *at), V(origin, *look_at)
+    actor = actors.spawn_actor_from_class(unreal.SpotLight, start, unreal.MathLibrary.find_look_at_rotation(start, target))
+    comp = _light(actor, label, candela, rgb, radius)
+    comp.set_editor_property("outer_cone_angle", cone)
+    comp.set_editor_property("inner_cone_angle", cone * 0.6)
+    comp.set_editor_property("volumetric_scattering_intensity", 2.0)
     return actor
 
 
 def mark(tag, origin, at, yaw):
     """Where a body stands (its feet), and which way it faces."""
-    actor = actors.spawn_actor_from_class(unreal.TargetPoint, V(origin, at[0], at[1], at[2] if len(at) > 2 else 0.0), unreal.Rotator(0, 0, yaw))
+    actor = actors.spawn_actor_from_class(unreal.TargetPoint, V(origin, at[0], at[1], at[2] if len(at) > 2 else 0.0), unreal.Rotator(0, 0, 0))
     actor.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), False)
     actor.set_actor_label(tag)
     actor.set_editor_property("tags", [unreal.Name(tag)])
@@ -149,7 +213,49 @@ def fighter(label, class_path, origin, at, yaw, body, tag=None):
     return actor
 
 
-# ------------------------------------------------------------------------------------------------
+def fire(label, origin, at, candela, embers, lit=False):
+    cls = unreal.load_class(None, "/Script/AsCharged.ACFire")
+    actor = actors.spawn_actor_from_class(cls, V(origin, *at), unreal.Rotator(0, 0, 0))
+    actor.set_actor_label(label)
+    actor.set_editor_property("Candela", candela)
+    actor.set_editor_property("EmbersPerSecond", embers)
+    actor.set_editor_property("bLit", lit)
+    return actor
+
+
+def table(name, origin, at, size, top_mat, leg_mat):
+    x, y = at
+    sx, sy, h = size
+    box(name + "_Top", origin, (x, y, h - 3), (sx, sy, 6), top_mat)
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            box("%s_Leg_%d%d" % (name, dx, dy), origin, (x + dx * (sx / 2 - 8), y + dy * (sy / 2 - 8), (h - 6) / 2), (7, 7, h - 6), leg_mat)
+
+
+def chair(name, origin, at, yaw, mat):
+    x, y = at
+    box(name + "_Seat", origin, (x, y, 44), (42, 42, 5), mat, rot=(0, yaw, 0))
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            box("%s_Leg_%d%d" % (name, dx, dy), origin, (x + dx * 17, y + dy * 17, 21), (4, 4, 42), mat)
+    rad = math.radians(yaw)
+    box(name + "_Back", origin, (x - 19 * math.cos(rad), y - 19 * math.sin(rad), 72), (4, 42, 52), mat, rot=(0, yaw, 0))
+
+
+def window(name, origin, centre, width, height, facing, pane, frame):
+    """A pane with a cross of bars, flat on a wall. facing: 'x' (on a wall across X) or 'y'."""
+    x, y, z = centre
+    if facing == "x":
+        box(name + "_Pane", origin, (x, y, z), (3, width, height), pane, shadow=False)
+        box(name + "_BarV", origin, (x, y, z), (6, 6, height + 10), frame, shadow=False)
+        box(name + "_BarH", origin, (x, y, z), (6, width + 10, 6), frame, shadow=False)
+    else:
+        box(name + "_Pane", origin, (x, y, z), (width, 3, height), pane, shadow=False)
+        box(name + "_BarV", origin, (x, y, z), (6, 6, height + 10), frame, shadow=False)
+        box(name + "_BarH", origin, (x, y, z), (width + 10, 6, 6), frame, shadow=False)
+
+
+# ------------------------------------------------------------------------------------------------ start clean
 if eal.does_asset_exist(MAP):
     current = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     if not current or current.get_path_name().split(".")[0] != MAP:
@@ -160,17 +266,35 @@ if eal.does_asset_exist(MAP):
 else:
     levels.new_level(MAP)
 
-floor = instance("MI_Floor", (0.16, 0.15, 0.14), 0.7)
-wall = instance("MI_Wall", (0.30, 0.29, 0.27), 0.9)
-dark = instance("MI_Dark", (0.06, 0.06, 0.07), 0.6)
-wood = instance("MI_Wood", (0.20, 0.11, 0.06), 0.55)
-plaster = instance("MI_Plaster", (0.42, 0.38, 0.32), 0.95)
-stone = instance("MI_Stone", (0.22, 0.22, 0.24), 0.8)
-glow_material()
+# the palette: few colours, most of them dark
+dark = paint("Dark", (0.035, 0.035, 0.04), 0.6)
+black = paint("Black", (0.012, 0.012, 0.014), 0.7)
+wood = paint("Wood", (0.16, 0.085, 0.045), 0.55)
+wood_dark = paint("WoodDark", (0.06, 0.035, 0.022), 0.45)
+floor_wood = paint("FloorWood", (0.11, 0.065, 0.04), 0.6)
+linen = paint("Linen", (0.62, 0.58, 0.50), 0.9)
+brass = paint("Brass", (0.50, 0.36, 0.14), 0.4)
+stone = paint("Stone", (0.20, 0.21, 0.24), 0.9)
+stone_light = paint("StoneLight", (0.30, 0.31, 0.35), 0.9)
+court_floor = paint("CourtFloor", (0.045, 0.05, 0.06), 0.28)
+kitchen_wall = paint("KitchenWall", (0.46, 0.34, 0.20), 0.95)
+bedroom_wall = paint("BedroomWall", (0.27, 0.26, 0.30), 0.95)
+rug = paint("Rug", (0.24, 0.045, 0.04), 0.95)
+roof_tar = paint("RoofTar", (0.07, 0.075, 0.09), 0.8)
+house_wall = paint("HouseWall", (0.34, 0.31, 0.27), 0.95)
+ground = paint("Ground", (0.05, 0.055, 0.05), 0.95)
+dream_red = paint("DreamRed", (0.20, 0.03, 0.03), 0.8)
+practice_wall = paint("PracticeWall", (0.30, 0.29, 0.27), 0.9)
+practice_floor = paint("PracticeFloor", (0.16, 0.15, 0.14), 0.7)
+glow_warm = glow("Warm", (1.0, 0.72, 0.40), 22.0)
+glow_cold = glow("Cold", (0.72, 0.84, 1.0), 9.0)
+glow_night = glow("Night", (0.22, 0.36, 0.85), 2.2)
+glow_moon = glow("Moon", (0.85, 0.92, 1.0), 14.0)
+glow_city = glow("City", (1.0, 0.70, 0.36), 6.0)
 
-# ---- the practice room (beat 0): where the fight is tuned
+# ------------------------------------------------------------------------------------------------ the practice room (beat 0)
 REH = (0.0, 0.0, 0.0)
-room("Rehearsal", REH, 2200, 2200, 420, wall, floor, dark)
+room("Rehearsal", REH, 2200, 2200, 420, practice_wall, practice_floor, dark)
 box("Rehearsal_Pillar_A", REH, (250, -520, 210), (70, 70, 420), dark)
 box("Rehearsal_Pillar_B", REH, (-250, 520, 210), (70, 70, 420), dark)
 lamp("Rehearsal_Lamp_Centre", REH, (0, 0, 360), 1600.0, (1.0, 0.86, 0.68), 1700.0)
@@ -180,27 +304,39 @@ start = actors.spawn_actor_from_class(unreal.PlayerStart, V(REH, -600, 0, 100), 
 start.set_actor_label("Start")
 fighter("PracticePartner", "/Script/AsCharged.ACEnemy", REH, (450, 0), 180, unreal.ACBody.WIFE)
 
-# ---- the court: the bench looms, the dock is small
+# ------------------------------------------------------------------------------------------------ the court: cold, tall, one shaft of light
 COURT = (0.0, -9000.0, 0.0)
-room("Court", COURT, 1800, 1400, 700, stone, floor, dark)
-box("Court_Platform", COURT, (770, 0, 55), (260, 520, 110), wood)
-box("Court_Bench", COURT, (610, 0, 112), (60, 420, 224), wood)
-box("Court_BenchCap", COURT, (600, 0, 231), (90, 450, 14), dark)
-box("Court_DockRail", COURT, (-130, 0, 52), (14, 170, 104), wood)
-box("Court_DockSide_L", COURT, (-200, 85, 52), (150, 12, 104), wood)
-box("Court_DockSide_R", COURT, (-200, -85, 52), (150, 12, 104), wood)
+room("Court", COURT, 1800, 1400, 760, stone, court_floor, black)
+for i in range(6):
+    box("Court_Pilaster_%d" % i, COURT, (878, -600 + i * 240, 380), (44, 56, 760), stone_light)
+box("Court_Canopy", COURT, (866, 0, 330), (24, 320, 400), wood_dark)
+box("Court_CanopyTop", COURT, (850, 0, 540), (60, 360, 22), wood_dark)
+window("Court_Window", COURT, (893, 0, 650), 150, 190, "x", glow_cold, black)
+box("Court_Platform", COURT, (770, 0, 75), (260, 560, 150), wood_dark)
+box("Court_Bench", COURT, (610, 0, 112), (60, 440, 224), wood_dark)
+box("Court_BenchCap", COURT, (600, 0, 231), (92, 470, 14), wood)
+box("Court_BenchInlay", COURT, (578, 0, 120), (4, 300, 150), wood)
+box("Court_Clerk_L", COURT, (430, 350, 45), (120, 170, 90), wood_dark)
+box("Court_Clerk_R", COURT, (430, -350, 45), (120, 170, 90), wood_dark)
+box("Court_DockRail", COURT, (-130, 0, 52), (14, 170, 104), wood_dark)
+box("Court_DockSide_L", COURT, (-200, 85, 52), (150, 12, 104), wood_dark)
+box("Court_DockSide_R", COURT, (-200, -85, 52), (150, 12, 104), wood_dark)
+box("Court_DockCap", COURT, (-130, 0, 106), (22, 178, 6), wood)
 for row in range(3):
     for side in (-1, 1):
-        box("Court_Gallery_%d_%s" % (row, "L" if side > 0 else "R"), COURT, (-520 - row * 110, side * 430, 24), (56, 420, 48), wood)
-lamp("Court_Key", COURT, (350, 0, 640), 3200.0, (0.86, 0.90, 1.0), 2600.0)
-lamp("Court_DockLamp", COURT, (-200, 0, 330), 520.0, (1.0, 0.84, 0.62), 700.0)
+        box("Court_Gallery_%d_%s" % (row, "L" if side > 0 else "R"), COURT, (-520 - row * 110, side * 430, 24), (56, 420, 48), wood_dark)
+spot("Court_Shaft", COURT, (840, 0, 690), (-230, 0, 40), 26000.0, (0.74, 0.84, 1.0), 26.0, 3200.0)
+lamp("Court_Fill", COURT, (0, 0, 700), 420.0, (0.55, 0.65, 0.9), 2600.0, shadows=False)
+lamp("Court_DockLamp", COURT, (-205, 0, 330), 620.0, (1.0, 0.84, 0.62), 620.0)
+lamp("Court_GalleryRim", COURT, (-760, 0, 520), 340.0, (0.6, 0.7, 1.0), 1500.0)
+lamp("Court_JudgeFace", COURT, (500, 0, 330), 110.0, (0.9, 0.93, 1.0), 520.0, shadows=False)
 mark("Mark_Dock", COURT, (-205, 0), 0)
-mark("Mark_Judge", COURT, (668, 0, 110), 180)
-shot("Shot_CourtWide", COURT, (-640, 160, 165), (640, 0, 250), 38.0)
-shot("Shot_CourtBench", COURT, (-100, -150, 170), (668, 0, 266), 15.0)    # from the dock, up at the bench: a long lens
+mark("Mark_Judge", COURT, (668, 0, 150), 180)
+shot("Shot_CourtWide", COURT, (-700, 70, 118), (640, 0, 300), 40.0)
+shot("Shot_CourtBench", COURT, (-100, -150, 170), (668, 0, 296), 17.0)    # from the dock, up at the bench: a long lens
 shot("Shot_CourtDock", COURT, (520, 130, 380), (-205, 0, 120), 24.0)
 judge = fighter("Judge", "/Script/AsCharged.ACExtra", COURT, (668, 0), 180, unreal.ACBody.FACELESS, "Judge")
-judge.set_actor_location(V(COURT, 668, 0, 110 + 92), False, True)
+judge.set_actor_location(V(COURT, 668, 0, 150 + 92), False, True)
 judge.set_editor_property("StartPose", "Preside")
 judge.set_editor_property("RightHeld", unreal.ACHeld.GAVEL)
 for row in range(3):
@@ -210,92 +346,167 @@ for row in range(3):
                               (-520 - row * 110 + 45, side * (290 + seat * 95)), -90 * side, unreal.ACBody.FACELESS)
             watcher.set_editor_property("StartPose", "Watch")
 
-# ---- the bedroom: where she is waiting
+# ------------------------------------------------------------------------------------------------ the kitchen: amber, one lamp over the table
+KIT = (-9000.0, 0.0, 0.0)
+room("Kitchen", KIT, 860, 620, 290, kitchen_wall, floor_wood, wood_dark)
+table("Kitchen_Table", KIT, (40, 0), (190, 95, 76), wood, wood_dark)
+chair("Kitchen_Chair_A", KIT, (40, 80), -90, wood_dark)
+chair("Kitchen_Chair_B", KIT, (40, -80), 90, wood_dark)
+chair("Kitchen_Chair_C", KIT, (-80, 0), 0, wood_dark)
+for i, (px, py) in enumerate([(0, 22), (80, -20), (-20, -24)]):
+    box("Kitchen_Plate_%d" % i, KIT, (40 + px, py, 77.5), (22, 22, 2), linen, mesh=CYLINDER)
+box("Kitchen_Pot", KIT, (60, 4, 84), (26, 26, 14), dark, mesh=CYLINDER)
+box("Kitchen_Counter", KIT, (-120, 282, 45), (420, 56, 90), wood)
+box("Kitchen_CounterTop", KIT, (-120, 280, 92), (430, 62, 5), wood_dark)
+box("Kitchen_Stove", KIT, (230, 282, 46), (90, 56, 92), black)
+box("Kitchen_StoveGlow", KIT, (230, 252, 50), (50, 3, 22), glow_warm, shadow=False)
+box("Kitchen_Shelf", KIT, (-120, 298, 180), (360, 22, 5), wood_dark)
+for i in range(7):
+    box("Kitchen_Jar_%d" % i, KIT, (-270 + i * 50, 296, 194 + (i % 3) * 3), (14, 14, 22 + (i % 3) * 6), linen if i % 2 else brass, mesh=CYLINDER)
+window("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, "y", glow_night, wood_dark)
+box("Kitchen_StairDoor", KIT, (428, -150, 108), (6, 96, 216), black)
+box("Kitchen_StairFrame_L", KIT, (426, -202, 112), (10, 8, 224), wood_dark)
+box("Kitchen_StairFrame_R", KIT, (426, -98, 112), (10, 8, 224), wood_dark)
+box("Kitchen_StairFrame_T", KIT, (426, -150, 222), (10, 112, 8), wood_dark)
+box("Kitchen_Shade", KIT, (40, 0, 212), (46, 46, 30), glow_warm, mesh=SPHERE, shadow=False)
+box("Kitchen_Cord", KIT, (40, 0, 258), (1.5, 1.5, 64), black, shadow=False)
+lamp("Kitchen_Lamp", KIT, (40, 0, 186), 780.0, (1.0, 0.78, 0.48), 950.0)
+lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0, shadows=False)
+lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
+mark("Mark_HomeEnter", KIT, (-330, -40), 0)
+mark("Mark_HomeTable", KIT, (40, 0), 0)
+mark("Mark_HomeWife", KIT, (170, 190), -150)
+mark("Mark_HomeBrother", KIT, (-60, 150), -60)
+mark("Mark_HomeStairs", KIT, (370, -150), 0)
+
+# ------------------------------------------------------------------------------------------------ the bedroom: a lamp against a window
 BED = (9000.0, 0.0, 0.0)
-room("Bedroom", BED, 900, 700, 300, plaster, wood, dark)
-box("Bedroom_Bed", BED, (270, -230, 28), (210, 160, 56), dark)
-box("Bedroom_Wardrobe", BED, (340, -305, 105), (130, 60, 210), wood)
-box("Bedroom_Table", BED, (-380, -250, 35), (60, 60, 70), wood)
-lamp("Bedroom_Lamp", BED, (-360, -240, 110), 420.0, (1.0, 0.78, 0.52), 800.0)
-lamp("Bedroom_Window", BED, (300, 120, 230), 190.0, (0.62, 0.74, 1.0), 900.0)
+room("Bedroom", BED, 900, 700, 300, bedroom_wall, floor_wood, black)
+box("Bedroom_BedFrame", BED, (270, -240, 22), (214, 164, 44), wood_dark)
+box("Bedroom_Mattress", BED, (268, -240, 51), (204, 154, 16), linen)
+box("Bedroom_Pillow", BED, (345, -240, 65), (40, 112, 12), linen)
+box("Bedroom_Headboard", BED, (382, -240, 84), (10, 164, 120), wood_dark)
+box("Bedroom_Blanket", BED, (228, -240, 60), (124, 158, 6), rug)
+box("Bedroom_Wardrobe", BED, (-150, -318, 108), (150, 58, 216), wood_dark)
+box("Bedroom_Nightstand", BED, (410, -120, 30), (48, 48, 60), wood_dark)
+box("Bedroom_Shade", BED, (410, -120, 86), (26, 26, 26), glow_warm, mesh=CYLINDER, shadow=False)
+box("Bedroom_Rug", BED, (20, 30, 1), (330, 210, 2), rug)
+window("Bedroom_Window", BED, (-40, -339, 172), 150, 150, "y", glow_night, wood_dark)
+box("Bedroom_Door", BED, (-447, -150, 108), (6, 96, 216), black)
+box("Bedroom_DoorFrame_L", BED, (-445, -202, 112), (10, 8, 224), wood_dark)
+box("Bedroom_DoorFrame_R", BED, (-445, -98, 112), (10, 8, 224), wood_dark)
+box("Bedroom_DoorFrame_T", BED, (-445, -150, 222), (10, 112, 8), wood_dark)
+box("Bedroom_Rack", BED, (120, -346, 150), (110, 6, 8), wood_dark)
+lamp("Bedroom_Lamp", BED, (400, -120, 100), 520.0, (1.0, 0.76, 0.46), 900.0)
+lamp("Bedroom_Moon", BED, (-40, -280, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
+lamp("Bedroom_Soft", BED, (0, 120, 270), 150.0, (0.9, 0.82, 0.74), 900.0, shadows=False)
+lamp("Bedroom_DoorSpill", BED, (-360, -150, 210), 170.0, (0.62, 0.72, 1.0), 520.0, shadows=False)
 mark("Mark_BedroomEnter", BED, (-300, 40), 0)
 mark("Mark_WifeStart", BED, (190, 20), 180)
 mark("Mark_Frag1_Accused", BED, (-30, 40), 0)
 mark("Mark_Frag1_Wife", BED, (105, 40), 180)
-shot("Shot_Frag1", BED, (40, 900, 108), (40, 40, 100), 28.0)
+shot("Shot_Frag1", BED, (40, 1260, 138), (40, 40, 128), 34.0)
 mark("Mark_Duel_Accused", BED, (-60, 30), 0)
 mark("Mark_Duel_Wife", BED, (190, 20), 180)
 mark("Mark_BedroomDoor", BED, (-390, -150), 20)
 shot("Shot_BedroomDoor", BED, (60, 120, 150), (-390, -150, 140), 30.0)
+fighter("Wife", "/Script/AsCharged.ACEnemy", BED, (190, 20), 180, unreal.ACBody.WIFE, "Wife")
 brother = fighter("Brother", "/Script/AsCharged.ACEnemy", BED, (-390, -150), 20, unreal.ACBody.BROTHER, "Brother")
 brother.set_editor_property("bRanged", True)
-fighter("Wife", "/Script/AsCharged.ACEnemy", BED, (190, 20), 180, unreal.ACBody.WIFE, "Wife")
 
-# ---- the roof: an edge and the dark past it
+# ------------------------------------------------------------------------------------------------ the roof: moonlight from behind, a city far below
 ROOF = (9000.0, 9000.0, 0.0)
-box("Roof_Slab", ROOF, (0, 0, -20), (1400, 1000, 40), stone)
+box("Roof_Slab", ROOF, (0, 0, -20), (1400, 1000, 40), roof_tar)
 box("Roof_Parapet_NX", ROOF, (-690, 0, 22), (20, 1000, 44), stone)
 box("Roof_Parapet_PY", ROOF, (0, 490, 22), (1400, 20, 44), stone)
 box("Roof_Parapet_NY", ROOF, (0, -490, 22), (1400, 20, 44), stone)
-box("Roof_Chimney", ROOF, (-300, 260, 110), (110, 110, 220), dark)
-box("Roof_Hatch", ROOF, (-520, -260, 60), (160, 130, 120), dark)
-lamp("Roof_Moon", ROOF, (350, 500, 520), 5200.0, (0.60, 0.72, 1.0), 2600.0)
-lamp("Roof_Rim", ROOF, (500, -420, 260), 900.0, (0.78, 0.86, 1.0), 1200.0)
+box("Roof_Chimney", ROOF, (-300, -300, 110), (110, 110, 220), dark)
+box("Roof_ChimneyCap", ROOF, (-300, -300, 226), (130, 130, 12), stone)
+box("Roof_Hatch", ROOF, (-520, 260, 60), (160, 130, 120), dark)
+box("Roof_Tank", ROOF, (60, -360, 190), (150, 150, 150), dark, mesh=CYLINDER)
+for dx in (-1, 1):
+    for dy in (-1, 1):
+        box("Roof_TankLeg_%d%d" % (dx, dy), ROOF, (60 + dx * 50, -360 + dy * 50, 58), (8, 8, 116), black)
+box("Roof_Mast", ROOF, (-560, -420, 190), (5, 5, 380), black)
+box("Roof_MastBar_A", ROOF, (-560, -420, 330), (5, 120, 4), black)
+box("Roof_MastBar_B", ROOF, (-560, -420, 280), (5, 80, 4), black)
+box("Roof_Moon", ROOF, (1150, -6200, 820), (520, 520, 520), glow_moon, mesh=SPHERE, shadow=False)
+for i in range(22):
+    # a ring of dark towers below and around, each with a few lit windows on the side that faces the roof
+    angle = random.uniform(0, 6.283)
+    distance = random.uniform(2600, 5600)
+    bx, by = distance * math.cos(angle), distance * math.sin(angle)
+    width, top = random.uniform(380, 820), random.uniform(-900, 760)
+    box("Roof_Tower_%d" % i, ROOF, (bx, by, top - 2500), (width, width, 5000), black, rot=(0, math.degrees(angle), 0), shadow=False)
+    for k in range(random.randint(3, 9)):
+        nearer = (distance - width / 2 - 6) / distance
+        side = random.uniform(-0.42, 0.42) * width
+        wx = bx * nearer - side * math.sin(angle)
+        wy = by * nearer + side * math.cos(angle)
+        box("Roof_Tower_%d_Win_%d" % (i, k), ROOF, (wx, wy, top - random.uniform(60, 900)), (4, 16, 22), glow_city, rot=(0, math.degrees(angle), 0), shadow=False)
+lamp("Roof_Moonlight", ROOF, (560, -900, 780), 30000.0, (0.58, 0.70, 1.0), 3400.0)
+lamp("Roof_Bounce", ROOF, (420, 900, 320), 2600.0, (0.42, 0.54, 0.95), 2400.0, shadows=False)
+lamp("Roof_CityGlow", ROOF, (1500, -200, -300), 9000.0, (1.0, 0.62, 0.34), 2600.0, shadows=False)
 mark("Mark_Frag2_Accused", ROOF, (330, 0), 0)
 mark("Mark_Frag2_Brother", ROOF, (650, 0), 180)
 mark("Mark_Roof_Accused", ROOF, (-420, 0), 0)
 mark("Mark_Roof_Brother", ROOF, (420, 0), 180)
 shot("Shot_RoofWide", ROOF, (-100, 900, 240), (200, 0, 100), 40.0)
-shot("Shot_Frag2", ROOF, (490, 950, 118), (490, 0, 104), 28.0)
+shot("Shot_Frag2", ROOF, (490, 1300, 136), (490, 0, 122), 34.0)
 
-# ---- the front of the house: a door, a path, the night
+# ------------------------------------------------------------------------------------------------ the front of the house: night, then fire
 FRONT = (-9000.0, 9000.0, 0.0)
-box("Front_Ground", FRONT, (0, 0, -20), (3000, 2400, 40), floor)
-box("Front_Facade", FRONT, (360, 0, 300), (60, 1300, 600), plaster)
-box("Front_Door", FRONT, (327, 0, 110), (8, 110, 220), dark)
-box("Front_Step", FRONT, (290, 0, 8), (80, 170, 16), stone)
-lamp("Front_DoorLight", FRONT, (230, 0, 170), 900.0, (1.0, 0.62, 0.30), 1100.0)
-lamp("Front_Night", FRONT, (-500, -300, 600), 1500.0, (0.58, 0.70, 1.0), 2400.0)
-mark("Mark_Frag3_Accused", FRONT, (-60, 0), 180)
-shot("Shot_Frag3", FRONT, (-640, 100, 122), (-60, 0, 108), 34.0)
-
-# ---- the kitchen: the last warm minute
-KIT = (-9000.0, 0.0, 0.0)
-room("Kitchen", KIT, 860, 620, 290, plaster, wood, dark)
-box("Kitchen_Table", KIT, (40, 0, 38), (190, 95, 76), wood)
-box("Kitchen_Chair_A", KIT, (40, 95, 24), (46, 46, 48), dark)
-box("Kitchen_Chair_B", KIT, (40, -95, 24), (46, 46, 48), dark)
-box("Kitchen_Counter", KIT, (-120, 280, 45), (420, 56, 90), wood)
-box("Kitchen_Stove", KIT, (230, 280, 48), (90, 56, 96), dark)
-box("Kitchen_StairDoor", KIT, (428, -150, 110), (6, 100, 220), dark)
-lamp("Kitchen_Lamp", KIT, (40, 0, 215), 620.0, (1.0, 0.80, 0.52), 900.0)
-lamp("Kitchen_Stove_Glow", KIT, (230, 240, 130), 160.0, (1.0, 0.55, 0.25), 420.0)
-mark("Mark_HomeEnter", KIT, (-360, -40), 0)
-mark("Mark_HomeTable", KIT, (40, 0), 0)
-mark("Mark_HomeWife", KIT, (190, 190), -150)
-mark("Mark_HomeBrother", KIT, (150, -160), 150)
-mark("Mark_HomeStairs", KIT, (370, -150), 0)
-
-# ---- the dream: the court and the house, wrong, and a crowd in the same suit
-DREAM = (0.0, 18000.0, 0.0)
-red = instance("MI_DreamRed", (0.20, 0.03, 0.03), 0.8)
-room("Dream", DREAM, 5600, 1500, 800, red, dark, dark)
+box("Front_Ground", FRONT, (0, 0, -20), (3400, 2800, 40), ground)
+box("Front_Path", FRONT, (-260, 0, 1), (1100, 130, 2), stone)
+box("Front_Facade", FRONT, (380, 0, 300), (60, 1300, 600), house_wall)
+box("Front_Gable", FRONT, (380, 0, 640), (70, 1380, 80), wood_dark)
+box("Front_Eave", FRONT, (330, 0, 600), (160, 1380, 14), wood_dark)
+box("Front_Door", FRONT, (347, 0, 108), (8, 104, 216), black)
+box("Front_DoorFrame_L", FRONT, (345, -56, 112), (12, 9, 224), wood_dark)
+box("Front_DoorFrame_R", FRONT, (345, 56, 112), (12, 9, 224), wood_dark)
+box("Front_DoorFrame_T", FRONT, (345, 0, 222), (12, 122, 9), wood_dark)
+box("Front_Step", FRONT, (300, 0, 8), (90, 180, 16), stone)
+box("Front_Porch", FRONT, (290, 0, 250), (130, 240, 10), wood_dark)
+box("Front_Post_L", FRONT, (236, -110, 125), (9, 9, 250), wood_dark)
+box("Front_Post_R", FRONT, (236, 110, 125), (9, 9, 250), wood_dark)
+for i, (wy, wz) in enumerate([(-360, 170), (360, 170), (-360, 440), (0, 440), (360, 440)]):
+    window("Front_Window_%d" % i, FRONT, (348, wy, wz), 110, 130, "x", black, wood_dark)
 for i in range(9):
-    box("Dream_Pillar_%d_L" % i, DREAM, (-2300 + i * 560, 600, 400), (60, 60, 800), dark)
-    box("Dream_Pillar_%d_R" % i, DREAM, (-2300 + i * 560, -600, 400), (60, 60, 800), dark)
-box("Dream_Bench", DREAM, (2500, 0, 112), (60, 420, 224), wood)
-box("Dream_Platform", DREAM, (2650, 0, 55), (260, 520, 110), wood)
-box("Dream_Bed", DREAM, (-900, 380, 150), (210, 160, 56), dark)
-box("Dream_Table", DREAM, (300, -420, 300), (190, 95, 76), wood)
-box("Dream_Door", DREAM, (1300, 300, 380), (110, 8, 220), dark)
+    box("Front_Fence_L_%d" % i, FRONT, (-780 + i * 110, -420, 45), (7, 7, 90), wood_dark)
+    box("Front_Fence_R_%d" % i, FRONT, (-780 + i * 110, 420, 45), (7, 7, 90), wood_dark)
+box("Front_FenceRail_L", FRONT, (-340, -420, 70), (900, 4, 6), wood_dark)
+box("Front_FenceRail_R", FRONT, (-340, 420, 70), (900, 4, 6), wood_dark)
+box("Front_Tree_Trunk", FRONT, (-420, 640, 190), (26, 26, 380), black, rot=(4, 0, -6))
+box("Front_Tree_Branch_A", FRONT, (-400, 600, 420), (14, 14, 240), black, rot=(0, 0, 38))
+box("Front_Tree_Branch_B", FRONT, (-450, 700, 400), (12, 12, 200), black, rot=(20, 0, -40))
+lamp("Front_Night", FRONT, (-700, -500, 700), 2200.0, (0.50, 0.62, 1.0), 2800.0)
+lamp("Front_Porchlight", FRONT, (250, 0, 236), 130.0, (1.0, 0.78, 0.5), 520.0)
+fire("Front_Fire_Door", FRONT, (300, 0, 150), 3400.0, 34.0)
+fire("Front_Fire_Left", FRONT, (310, -360, 190), 2000.0, 22.0)
+fire("Front_Fire_Up", FRONT, (310, 200, 470), 2600.0, 26.0)
+mark("Mark_Frag3_Accused", FRONT, (-60, 0), 180)
+shot("Shot_Frag3", FRONT, (-820, 110, 118), (-60, 0, 125), 36.0)
+
+# ------------------------------------------------------------------------------------------------ the hall of the last charge: the court and the house, wrong
+DREAM = (0.0, 18000.0, 0.0)
+room("Dream", DREAM, 5600, 1500, 800, dream_red, black, black)
+for i in range(9):
+    box("Dream_Pillar_%d_L" % i, DREAM, (-2300 + i * 560, 600, 400), (60, 60, 800), black)
+    box("Dream_Pillar_%d_R" % i, DREAM, (-2300 + i * 560, -600, 400), (60, 60, 800), black)
+box("Dream_Bench", DREAM, (2500, 0, 112), (60, 420, 224), wood_dark)
+box("Dream_Platform", DREAM, (2650, 0, 75), (260, 520, 150), wood_dark)
+box("Dream_Bed", DREAM, (-900, 380, 240), (214, 164, 44), wood_dark, rot=(14, 30, 22))
+box("Dream_Table", DREAM, (300, -420, 360), (190, 95, 8), wood, rot=(-20, 50, 12))
+box("Dream_Door", DREAM, (1300, 300, 420), (104, 8, 216), wood_dark, rot=(0, 24, 16))
+box("Dream_Dock", DREAM, (-300, 250, 520), (150, 170, 104), wood_dark, rot=(30, 10, -18))
 for i in range(7):
     lamp("Dream_Lamp_%d" % i, DREAM, (-2400 + i * 800, 0, 620), 1500.0, (1.0, 0.22, 0.16), 1400.0)
 mark("Mark_DreamStart", DREAM, (-2500, 0), 0)
 mark("Mark_DreamEnd", DREAM, (2330, 0), 0)
-shot("Shot_DreamWide", DREAM, (-2760, 0, 230), (-1200, 0, 110), 62.0)
-shot("Shot_DreamJudge", DREAM, (2400, 900, 150), (2440, 0, 150), 30.0)
+shot("Shot_DreamWide", DREAM, (-2790, 60, 250), (-1200, 0, 120), 62.0)
+shot("Shot_DreamJudge", DREAM, (2400, 900, 150), (2440, 0, 170), 32.0)
 dream_judge = fighter("DreamJudge", "/Script/AsCharged.ACExtra", DREAM, (2560, 0), 180, unreal.ACBody.FACELESS, "DreamJudge")
-dream_judge.set_actor_location(V(DREAM, 2560, 0, 110 + 92), False, True)
+dream_judge.set_actor_location(V(DREAM, 2560, 0, 150 + 92), False, True)
 dream_judge.set_editor_property("StartPose", "Preside")
 dream_judge.set_editor_property("RightHeld", unreal.ACHeld.GAVEL)
 for row in range(8):
@@ -304,21 +515,43 @@ for row in range(8):
                          (-2000 + row * 420 + (col % 2) * 110, (col - 1) * 330), 180, unreal.ACBody.FACELESS, "Crowd")
         figure.set_editor_property("StartPose", "Watch")
 
-# ---- the look that holds across every cut
+# ------------------------------------------------------------------------------------------------ the look that holds across every cut
 ppv = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
 ppv.set_actor_label("Look_Global")
 ppv.set_editor_property("unbound", True)
 s = ppv.get_editor_property("settings")
+
+
+def setting(name, value):
+    s.set_editor_property("override_" + name, True)
+    s.set_editor_property(name, value)
+
+
 # Fixed exposure: a film made of hard cuts must not let the eye adapt across them.
-s.set_editor_property("override_auto_exposure_min_brightness", True)
-s.set_editor_property("override_auto_exposure_max_brightness", True)
-s.set_editor_property("auto_exposure_min_brightness", 5.0)
-s.set_editor_property("auto_exposure_max_brightness", 5.0)
-s.set_editor_property("override_motion_blur_amount", True)
-s.set_editor_property("motion_blur_amount", 0.0)
+setting("auto_exposure_min_brightness", 5.0)
+setting("auto_exposure_max_brightness", 5.0)
+setting("motion_blur_amount", 0.0)
+setting("film_grain_intensity", 0.32)
+setting("vignette_intensity", 0.62)
+setting("bloom_intensity", 0.85)
+setting("color_contrast", unreal.Vector4(1.07, 1.07, 1.07, 1.0))
+setting("color_saturation", unreal.Vector4(0.90, 0.90, 0.90, 1.0))
 ppv.set_editor_property("settings", s)
 
-# ---- pose dummies: one of each body, far from every set. bake_poses.py photographs them.
+# Air: light is seen where it passes. The fog has no light of its own, so the dark stays dark.
+fog = actors.spawn_actor_from_class(unreal.ExponentialHeightFog, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
+fog.set_actor_label("Look_Air")
+fc = fog.get_component_by_class(unreal.ExponentialHeightFogComponent)
+fc.set_editor_property("fog_density", 0.02)
+fc.set_editor_property("fog_height_falloff", 0.001)
+fc.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0, 0, 0, 1))
+fc.set_editor_property("directional_inscattering_luminance", unreal.LinearColor(0, 0, 0, 1))
+fc.set_editor_property("enable_volumetric_fog", True)
+fc.set_editor_property("volumetric_fog_scattering_distribution", 0.6)
+fc.set_editor_property("volumetric_fog_extinction_scale", 1.4)
+fc.set_editor_property("volumetric_fog_distance", 7000.0)
+
+# ------------------------------------------------------------------------------------------------ pose dummies (bake_poses.py photographs them)
 for index, (label, mesh_path) in enumerate([
         ("PoseDummy_accused", "/Game/Characters/Accused/accused_ue/SkeletalMeshes/SK_Accused"),
         ("PoseDummy_wife", "/Game/Characters/Wife/wife_ue/SkeletalMeshes/SK_Wife"),

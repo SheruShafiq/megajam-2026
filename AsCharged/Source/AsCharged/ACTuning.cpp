@@ -38,3 +38,5 @@ TAutoConsoleVariable<int32> CVarACStageWho(TEXT("ac.StageWho"), 0,
 	TEXT("Pose stage: who stands opposite the accused. 0: the wife's body with a sword. 1: the brother with a pistol."));
 TAutoConsoleVariable<float> CVarACMouseSens(TEXT("ac.MouseSens"), 1.0f,
 	TEXT("Mouse look speed, as a multiple of the default."));
+TAutoConsoleVariable<int32> CVarACVoice(TEXT("ac.Voice"), 1,
+	TEXT("1: the court speaks its lines aloud. 0: text only."));

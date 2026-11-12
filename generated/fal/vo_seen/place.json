@@ -1,0 +1,7 @@
+{
+ "name": "vo_seen",
+ "kind": "voice",
+ "place": "the court, before the turn",
+ "prompt": "The court has seen what it needs to see.",
+ "seconds": 0
+}

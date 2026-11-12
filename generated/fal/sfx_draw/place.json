@@ -1,0 +1,7 @@
+{
+ "name": "draw",
+ "kind": "sfx",
+ "place": "the sword leaving the scabbard: the turn of the duel",
+ "prompt": "A sword being unsheathed fast: one loud bright metallic shing, a rising scrape of steel that rings out and fades, close and dry, no voices",
+ "seconds": 2.5
+}

@@ -1,0 +1,7 @@
+{
+ "name": "vo_stand",
+ "kind": "voice",
+ "place": "the court's first words",
+ "prompt": "The accused will stand and hear the charges.",
+ "seconds": 0
+}

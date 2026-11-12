@@ -1,0 +1,7 @@
+{
+ "name": "vo_plead",
+ "kind": "voice",
+ "place": "the court's last question",
+ "prompt": "How does the accused plead?",
+ "seconds": 0
+}
