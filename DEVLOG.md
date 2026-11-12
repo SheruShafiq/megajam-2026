@@ -214,3 +214,23 @@ impact numbers, Unreal 5.9 rendering notes, and what each partner tool does and 
 how we work: sourced assets "will not be reviewed or scored" (15c), so anything we want judged is
 generated or made by us; and a team may not submit more than once (2), so there is one upload to
 the jam, at the end.
+
+### 2026-11-12 (day 1)
+
+> **Status for Sheru (updated 00:10 ET / 06:10 local).** The contest period is open and the game's
+> project exists: `AsCharged/`, empty C++ project, first commit `6d90f0c` at 00:04 ET, pushed.
+> Claude is building day 1 alone while you sleep: heavy movement and camera, the gun, the parry with
+> its cut, one test enemy, then the wife's parry-only phase in grey boxes. Nothing needed from you
+> yet. When you check in: play ten minutes and tell me whether the parry is fun.
+
+- **00:02 ET. Start.** The contest period opened at 00:00 ET (06:00 local). Claude started alone, as
+  agreed the evening before, by running `tools/jam_start.ps1 -Name AsCharged`.
+- **Problem in the first minute.** The project files were written, but the first build stopped with
+  "Unable to build while Live Coding is active". Cause: an Unreal project-browser window left open
+  since the evening (no project loaded, checked in its log: "Running engine without a game") still
+  held the engine's Live Coding lock. Fix: closed that window, built again (38 s), editor up on its
+  own port after 29 s. The start script's own retry loop could not have fixed this; noted for
+  `tools/editor.ps1`.
+- **00:04 ET. First commit of the contest period**, `6d90f0c` "Jam start: empty AsCharged project":
+  the `.uproject`, four config files and the empty C++ module. No gameplay, levels or assets.
+  Everything in the game from here on is made inside the contest period.
