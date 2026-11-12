@@ -7,8 +7,7 @@ Writes
   AsCharged/Content/Splash/Splash.bmp       shown while the game starts (the title card, as in the game)
   devlog/img/icon-preview.png               both, for a person to look at
 
-The lettering is the engine's own font (Roboto, Apache 2.0, in Engine/Content/Slate/Fonts), the same
-one the game's cards use. Drawn by script during the jam (2026-11-12); nothing is downloaded.
+The lettering is Cinzel (SIL Open Font License, in AsCharged/Content/Fonts), the face of the game's title card. Drawn by script during the jam (2026-11-12); nothing is downloaded.
 """
 import os
 
@@ -71,8 +70,8 @@ def splash(width=720, height=370):
     image = Image.new("RGB", (width * scale, height * scale), (0, 0, 0))
     draw = ImageDraw.Draw(image)
     size = 58 * scale
-    font = ImageFont.truetype(os.path.join(FONTS, "Roboto-Light.ttf"), size)
-    tracked(draw, "AS CHARGED", font, width * scale / 2, height * scale * 0.36, size * 0.46, PAPER)
+    font = ImageFont.truetype(os.path.join(ROOT, "AsCharged", "Content", "Fonts", "Cinzel-Regular.ttf"), size)
+    tracked(draw, "AS CHARGED", font, width * scale / 2, height * scale * 0.36, size * 0.30, PAPER)
     rule_w, rule_t = 40 * scale, 2 * scale
     y = height * scale * 0.62
     draw.rectangle([width * scale / 2 - rule_w / 2, y, width * scale / 2 + rule_w / 2, y + rule_t], fill=RED)

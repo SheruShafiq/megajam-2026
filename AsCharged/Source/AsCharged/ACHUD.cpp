@@ -14,7 +14,9 @@
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
 #include "EngineUtils.h"
+#include "Fonts/CompositeFont.h"
 #include "Fonts/FontCache.h"
+#include "Misc/Paths.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Fonts/SlateFontInfo.h"
 #include "Framework/Application/SlateApplication.h"
@@ -40,7 +42,46 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	}
 	const float Scale = Canvas->ClipY / 1080.0f;
 	// Slate sizes type in points at 96 to the inch: three quarters of the pixel height.
-	FSlateFontInfo Info(Font, FMath::Max(6.0f, Px * Scale * 0.75f), FName(Face));
+	// Three families. The engine's own (Roboto) for speech and for anything read at length. Two that are files in
+	// Content/Fonts (SIL Open Font License, see DEVLOG): "Carved", Roman inscriptional capitals, what is cut over a
+	// courthouse door and what a title card wears; and "Typed", a typewriter, the face of both a charge sheet and a
+	// shooting script. If the files are not there the engine's font stands in.
+	static TSharedPtr<const FCompositeFont> Carved, Typed;
+	static bool bLooked = false;
+	if (!bLooked)
+	{
+		bLooked = true;
+		const FString Folder = FPaths::ProjectContentDir() / TEXT("Fonts");
+		const auto Family = [&Folder](std::initializer_list<TTuple<const TCHAR*, const TCHAR*>> Cuts) -> TSharedPtr<const FCompositeFont>
+		{
+			TSharedRef<FCompositeFont> Made = MakeShared<FCompositeFont>();
+			for (const auto& Cut : Cuts)
+			{
+				const FString File = Folder / Cut.Get<1>();
+				if (!FPaths::FileExists(File))
+				{
+					return nullptr;
+				}
+				Made->DefaultTypeface.Fonts.Add(FTypefaceEntry(Cut.Get<0>(), File, EFontHinting::Default, EFontLoadingPolicy::LazyLoad));
+			}
+			return Made;
+		};
+		Carved = Family({ MakeTuple(TEXT("Regular"), TEXT("Cinzel-Regular.ttf")), MakeTuple(TEXT("Bold"), TEXT("Cinzel-Bold.ttf")) });
+		Typed = Family({ MakeTuple(TEXT("Regular"), TEXT("CourierPrime-Regular.ttf")), MakeTuple(TEXT("Bold"), TEXT("CourierPrime-Bold.ttf")),
+			MakeTuple(TEXT("Italic"), TEXT("CourierPrime-Italic.ttf")) });
+	}
+	const FString Cut(Face);
+	const float Points = FMath::Max(6.0f, Px * Scale * 0.75f);
+	FSlateFontInfo Info(Font, Points, FName(Face));
+	if (Cut.StartsWith(TEXT("Carved")))
+	{
+		Info = Carved ? FSlateFontInfo(Carved, Points, FName(Cut == TEXT("CarvedBold") ? TEXT("Bold") : TEXT("Regular"))) : FSlateFontInfo(Font, Points, FName(Cut == TEXT("CarvedBold") ? TEXT("Bold") : TEXT("Light")));
+	}
+	else if (Cut.StartsWith(TEXT("Typed")))
+	{
+		const TCHAR* Which = Cut == TEXT("TypedBold") ? TEXT("Bold") : (Cut == TEXT("TypedItalic") ? TEXT("Italic") : TEXT("Regular"));
+		Info = Typed ? FSlateFontInfo(Typed, Points, FName(Which)) : FSlateFontInfo(Font, Points, FName(Which));
+	}
 	Info.LetterSpacing = Tracking;
 	// The canvas's plain text item sets letters one by one and ignores tracking. The shaper does not:
 	// shape the line first (kerning and tracking), then hand the canvas the finished row of glyphs.
@@ -95,7 +136,7 @@ void AACHUD::Keycap(const FString& Key, const FString& Verb, float CentreX, floa
 	const float S = Canvas->ClipY / 1080.0f;
 	const FLinearColor Ink(0.93f, 0.91f, 0.86f, Alpha);
 	const float Pad = 14.0f * S;
-	const float KeyWidth = TypeAt(Key, 0, 0, 17.0f, Ink, TEXT("Bold"), 260, -1, false);
+	const float KeyWidth = TypeAt(Key, 0, 0, 18.0f, Ink, TEXT("TypedBold"), 120, -1, false);
 	const float VerbWidth = Verb.IsEmpty() ? 0.0f : TypeAt(Verb, 0, 0, 22.0f, Ink, TEXT("Regular"), 20, -1, false) + 16.0f * S;
 	// In a list (ColumnLeft given) every cap is the same width and starts at the same place, so the verbs line up.
 	const bool bColumn = ColumnLeft >= 0.0f;
@@ -108,7 +149,7 @@ void AACHUD::Keycap(const FString& Key, const FString& Verb, float CentreX, floa
 	DrawRect(Ink, Left, Y + Height - Line, CapWidth, Line);
 	DrawRect(Ink, Left, Y, Line, Height);
 	DrawRect(Ink, Left + CapWidth - Line, Y, Line, Height);
-	TypeAt(Key, Left + (CapWidth - KeyWidth) * 0.5f + 2.0f * S, Y + 7.0f * S, 17.0f, Ink, TEXT("Bold"), 260, -1);
+	TypeAt(Key, Left + (CapWidth - KeyWidth) * 0.5f + 2.0f * S, Y + 7.0f * S, 18.0f, Ink, TEXT("TypedBold"), 120, -1);
 	if (!Verb.IsEmpty())
 	{
 		TypeAt(Verb, Left + CapWidth + 16.0f * S, Y + 3.0f * S, 22.0f, Ink, TEXT("Regular"), 20, -1);
@@ -268,12 +309,12 @@ void AACHUD::DrawHUD()
 				Readout = FString::Printf(TEXT("EARLY  %d ms"), FMath::RoundToInt((Player->LastParryLead - Window) * 1000.0f));
 			}
 			const FLinearColor Color = Player->bLastParryGood ? FLinearColor(1, 0.95f, 0.8f, 1) : FLinearColor(0.9f, 0.25f, 0.2f, 1);
-			Type(Readout, W * 0.5f, H * 0.80f, 19.0f, Color, TEXT("Bold"), 220);
+			Type(Readout, W * 0.5f, H * 0.80f, 21.0f, Color, TEXT("TypedBold"), 80);
 		}
 
 		if (Player->bLastParryGood && Player->bLastParryPerfect && SinceParry < 0.7f)
 		{
-			Type(TEXT("EXACT"), W * 0.5f, H * 0.752f, 30.0f, FLinearColor(1.0f, 0.82f, 0.42f, 1.0f - SinceParry / 0.7f), TEXT("Bold"), 520);
+			Type(TEXT("EXACT"), W * 0.5f, H * 0.752f, 30.0f, FLinearColor(1.0f, 0.82f, 0.42f, 1.0f - SinceParry / 0.7f), TEXT("CarvedBold"), 420);
 		}
 
 		if (RealNow - Player->RefuseStamp < 1.2)
@@ -323,30 +364,30 @@ void AACHUD::DrawHUD()
 				const bool bName = !Director->CardLarge.IsEmpty();
 				if (bName)
 				{
-					Type(Director->CardLarge, W * 0.5f, H * 0.415f, 104.0f, Paper, TEXT("Light"), 460);
+					Type(Director->CardLarge, W * 0.5f, H * 0.415f, 100.0f, Paper, TEXT("Carved"), 300);
 					Rule(W * 0.5f, H * 0.555f, 64.0f * S, Red);
 				}
 				else
 				{
-					Type(Director->CardSmall, W * 0.5f, H * 0.465f, 40.0f, Paper, TEXT("Italic"));
+					Type(Director->CardSmall, W * 0.5f, H * 0.465f, 38.0f, Paper, TEXT("TypedItalic"));
 				}
 			}
 			else
 			{
-				Type(Director->CardSmall, W * 0.5f, H * 0.378f, 34.0f, Faded(Paper, 0.85f), TEXT("Italic"));
+				Type(Director->CardSmall, W * 0.5f, H * 0.380f, 32.0f, Faded(Paper, 0.85f), TEXT("TypedItalic"));
 				Rule(W * 0.5f, H * 0.447f, 64.0f * S, Red);
-				Type(Director->CardLarge, W * 0.5f, H * 0.475f, 76.0f, Paper, TEXT("Light"), 380);
+				Type(Director->CardLarge, W * 0.5f, H * 0.475f, 72.0f, Paper, TEXT("Carved"), 260);
 			}
 		}
 		else
 		{
 			// Over a picture: a lower third. The label in red capitals, the words under it.
-			Type(Director->CardSmall, W * 0.5f, H * 0.738f, 22.0f, Label, TEXT("Bold"), 520);
-			Type(Director->CardLarge, W * 0.5f, H * 0.772f, 46.0f * FMath::Min(Sub, 1.2f), Paper, TEXT("Regular"));
+			Type(Director->CardSmall, W * 0.5f, H * 0.736f, 22.0f, Label, TEXT("CarvedBold"), 420);
+			Type(Director->CardLarge, W * 0.5f, H * 0.774f, 44.0f * FMath::Min(Sub, 1.2f), Paper, TEXT("Typed"));
 		}
 		if (!Director->Line.IsEmpty())
 		{
-			Type(Director->Speaker.ToUpper(), W * 0.5f, H * 0.768f, 20.0f, Label, TEXT("Bold"), 460);
+			Type(Director->Speaker.ToUpper(), W * 0.5f, H * 0.766f, 20.0f, Label, TEXT("CarvedBold"), 380);
 			Type(Director->Line, W * 0.5f, H * 0.803f, 46.0f * Sub, Paper, TEXT("Italic"));
 		}
 		if (!Director->Prompt.IsEmpty())
@@ -362,7 +403,7 @@ void AACHUD::DrawHUD()
 		}
 		if (!Director->Credit.IsEmpty())
 		{
-			Type(Director->Credit, W * 0.5f, H * 0.60f, 23.0f, Faded(Paper, 0.8f), TEXT("Regular"), 40);
+			Type(Director->Credit, W * 0.5f, H * 0.60f, 22.0f, Faded(Paper, 0.8f), TEXT("Typed"), 0);
 		}
 		if (!Director->Hint.IsEmpty() && bHints)
 		{
@@ -372,8 +413,8 @@ void AACHUD::DrawHUD()
 		{
 			// The fourth count, counted. Top right, large, where a film's timecode would sit.
 			const FString Count = FString::Printf(TEXT("%03d / 114"), Director->CountShown);
-			Type(TEXT("COUNT FOUR"), W * 0.86f, H * 0.132f, 20.0f, Label, TEXT("Bold"), 460);
-			Type(Count, W * 0.86f, H * 0.16f, 58.0f, Paper, TEXT("Light"), 60);
+			Type(TEXT("COUNT FOUR"), W * 0.86f, H * 0.132f, 20.0f, Label, TEXT("CarvedBold"), 380);
+			Type(Count, W * 0.86f, H * 0.165f, 54.0f, Paper, TEXT("Typed"), 0);
 		}
 		// The gavel: one white frame that dies fast.
 		const float SinceFlash = static_cast<float>(RealNow - Director->FlashStamp);
@@ -388,7 +429,7 @@ void AACHUD::DrawHUD()
 		if (PC->IsPaused())
 		{
 			DrawRect(FLinearColor(0, 0, 0, 0.72f), 0, 0, W, H);
-			Type(TEXT("HELD"), W * 0.5f, H * 0.345f, 104.0f, Paper, TEXT("Light"), 460);
+			Type(TEXT("HELD"), W * 0.5f, H * 0.345f, 100.0f, Paper, TEXT("Carved"), 340);
 			Rule(W * 0.5f, H * 0.485f, 64.0f * S, Red);
 			// three lines, like the lines of a slate
 			const float Column = W * 0.5f - 96.0f * S;
@@ -414,12 +455,12 @@ void AACHUD::DrawHUD()
 			DrawRect(FLinearColor(0, 0, 0, FMath::Clamp(Dead / 0.12f, 0.0f, 1.0f)), 0, 0, W, H);
 			if (Dead > 0.35f)
 			{
-				Type(TEXT("CUT"), W * 0.5f, H * 0.40f, 150.0f, Paper, TEXT("Bold"), 300);
+				Type(TEXT("CUT"), W * 0.5f, H * 0.40f, 150.0f, Paper, TEXT("CarvedBold"), 240);
 			}
 		}
 		else if (GameMode->TakeAge() < 1.6f && GameMode->GetTake() > 1)
 		{
-			Type(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.19f, 40.0f, Paper, TEXT("Bold"), 520);
+			Type(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.19f, 42.0f, Paper, TEXT("TypedBold"), 240);
 			Rule(W * 0.5f, H * 0.19f + 60.0f * S, 64.0f * S, Red);
 		}
 	}
@@ -455,10 +496,10 @@ void AACHUD::DrawSettings(float W, float H, float S)
 	const float Left = 84.0f * S;
 	const float Right = Panel - 36.0f * S;
 
-	TypeAt(TEXT("SETTINGS"), Left, 58.0f * S, 50.0f, Paper, TEXT("Light"), 440, -1);
+	TypeAt(TEXT("SETTINGS"), Left, 58.0f * S, 48.0f, Paper, TEXT("Carved"), 320, -1);
 	DrawRect(Red, Left, 132.0f * S, 64.0f * S, FMath::Max(1.0f, 2.0f * S));
 	const FString ModeText = Settings.bSimple ? TEXT("THE SHORT LIST") : TEXT("EVERY SETTING");
-	const float ModeWidth = TypeAt(ModeText, Right, 84.0f * S, 14.0f, Label, TEXT("Bold"), 380, 1);
+	const float ModeWidth = TypeAt(ModeText, Right, 84.0f * S, 14.0f, Label, TEXT("CarvedBold"), 320, 1);
 	TypeAt(TEXT("F  to change"), Right, 106.0f * S, 14.0f, Faded(Paper, 0.5f), TEXT("Regular"), 60, 1);
 	Hit(Right - ModeWidth, 78.0f * S, Right, 126.0f * S, 5, 0);
 
@@ -467,7 +508,7 @@ void AACHUD::DrawSettings(float W, float H, float S)
 	for (int32 Index = 0; Index < Settings.Pages().Num(); ++Index)
 	{
 		const bool bHere = Index == Menu.Page;
-		const float Width = TypeAt(Settings.Pages()[Index], X, 166.0f * S, 14.5f, bHere ? Paper : Faded(Paper, 0.42f), TEXT("Bold"), 300, -1);
+		const float Width = TypeAt(Settings.Pages()[Index], X, 166.0f * S, 14.5f, bHere ? Paper : Faded(Paper, 0.42f), TEXT("CarvedBold"), 260, -1);
 		if (bHere)
 		{
 			DrawRect(Red, X, 190.0f * S, Width - 4.0f * S, FMath::Max(1.0f, 2.0f * S));
@@ -555,19 +596,19 @@ void AACHUD::DrawSettings(float W, float H, float S)
 
 	// the film side: which picture, and what it costs
 	const float Edge = W - 56.0f * S;
-	TypeAt(TEXT("PICTURE"), Edge, 52.0f * S, 14.0f, Label, TEXT("Bold"), 420, 1);
-	const float SceneWidth = TypeAt(Menu.SceneName(), Edge, 74.0f * S, 30.0f, Paper, TEXT("Light"), 260, 1);
+	TypeAt(TEXT("PICTURE"), Edge, 52.0f * S, 14.0f, Label, TEXT("CarvedBold"), 360, 1);
+	const float SceneWidth = TypeAt(Menu.SceneName(), Edge, 74.0f * S, 30.0f, Paper, TEXT("Carved"), 200, 1);
 	TypeAt(TEXT("TAB  next"), Edge, 114.0f * S, 14.0f, Faded(Paper, 0.55f), TEXT("Regular"), 60, 1);
 	Hit(Edge - FMath::Max(SceneWidth, 200.0f * S), 46.0f * S, Edge, 134.0f * S, 4, 0);
 	if (Menu.bComparing)
 	{
-		TypeAt(TEXT("BEFORE"), (Panel + W) * 0.5f, H * 0.12f, 44.0f, Paper, TEXT("Light"), 520, 0);
+		TypeAt(TEXT("BEFORE"), (Panel + W) * 0.5f, H * 0.12f, 44.0f, Paper, TEXT("Carved"), 420, 0);
 	}
 	const float Ms = Menu.FrameMs;
 	if (Ms > 0.0f)
 	{
-		TypeAt(FString::Printf(TEXT("%d"), FMath::RoundToInt(1000.0f / Ms)), Edge, H - 190.0f * S, 92.0f, Paper, TEXT("Light"), 40, 1);
-		TypeAt(TEXT("FRAMES A SECOND, MEASURED NOW"), Edge, H - 84.0f * S, 13.5f, Label, TEXT("Bold"), 340, 1);
+		TypeAt(FString::Printf(TEXT("%d"), FMath::RoundToInt(1000.0f / Ms)), Edge, H - 186.0f * S, 84.0f, Paper, TEXT("Typed"), 0, 1);
+		TypeAt(TEXT("FRAMES A SECOND, MEASURED NOW"), Edge, H - 84.0f * S, 13.5f, Label, TEXT("CarvedBold"), 300, 1);
 		FString Detail = FString::Printf(TEXT("%.1f ms a frame"), Ms);
 		if (Menu.FrameMsBefore > 0.0f && FPlatformTime::Seconds() - Menu.ChangedAt > 1.2)
 		{
@@ -603,7 +644,7 @@ void AACHUD::DrawCalibrationCard(float Left, float W, float H, float S)
 	const float X0 = (Left + W) * 0.5f - CardW * 0.5f + 30.0f * S;
 	const float Y0 = H * 0.5f - CardH * 0.5f;
 	DrawRect(FLinearColor::Black, X0, Y0, CardW, CardH);
-	TypeAt(TEXT("CALIBRATION"), X0 + 40.0f * S, Y0 + 26.0f * S, 14.0f, FLinearColor(0.96f, 0.33f, 0.27f, 1.0f), TEXT("Bold"), 420, -1);
+	TypeAt(TEXT("CALIBRATION"), X0 + 40.0f * S, Y0 + 26.0f * S, 14.0f, FLinearColor(0.96f, 0.33f, 0.27f, 1.0f), TEXT("CarvedBold"), 360, -1);
 
 	// near black: the first square is black and must stay invisible; the second should be just visible
 	const float Codes[] = { 0.0f, 5.0f, 9.0f, 14.0f, 22.0f, 34.0f };

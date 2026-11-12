@@ -76,6 +76,8 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 
 | Asset | Source | License | Where used |
 |---|---|---|---|
+| Cinzel (Regular, Bold), by The Cinzel Project Authors | Downloaded 2026-11-12 from github.com/NDISCOVER/Cinzel (`fonts/ttf`), the family's own repository; licence file from github.com/google/fonts (`ofl/cinzel`) | SIL Open Font License 1.1, no reserved font name; the licence ships in the build as `Content/Fonts/OFL-Cinzel.txt` | The title, title cards, HELD, CUT, the small red labels, the settings headings, the start-up picture |
+| Courier Prime (Regular, Bold, Italic), by The Courier Prime Project Authors | Downloaded 2026-11-12 from github.com/google/fonts (`ofl/courierprime`) | SIL Open Font License 1.1, no reserved font name; ships as `Content/Fonts/OFL-CourierPrime.txt` | The charges as the court writes them, the count, TAKE n, keycaps, numbers, the end card's credit |
 | Roboto (Light, Regular, Italic, Bold) | Ships with Unreal Engine 5.9 (`Engine/Content/EngineFonts`, `Engine/Content/Slate/Fonts`); nothing was downloaded | Apache License 2.0 (`Engine/Source/ThirdParty/Licenses/ROBOTO_License.txt`) | All on-screen lettering; the start-up picture |
 | NVIDIA DLSS Unreal Engine plugin 8.7.2 (`Plugins/DLSS`, `Plugins/StreamlineNGXCommon`; ships `nvngx_dlss.dll`, `nvngx_dlssd.dll`) | NVIDIA, `2026.07.21_UE5.8_DLSS4.5Plugin_v8.7.2.zip` from developer.nvidia.com (URL in `tools/dlss59-port.ps1`); added 2026-11-12 | NVIDIA RTX SDK License (`Documentation/NVIDIA RTX SDK EULA.pdf` in the zip) | Renders the picture at two thirds size and upscales it on RTX cards. Not in git: restored from the zip |
 
@@ -236,7 +238,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 12:22 UTC / 13:22 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 12:40 UTC / 13:40 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -946,3 +948,24 @@ the steps that morning.
 
   ![Title prompt, hint line, a line on the bar, the first held screen](devlog/img/2026-11-12-ui-pass.png)
   ![The held screen, aligned](devlog/img/2026-11-12-held-screen.png)
+- **12:40 UTC (13:40 local). Two fonts, with the human's yes** (this commit). His answer to the question asked
+  three reports running: "Yes feel free to download anything and everything, no permissions needed
+  from me now or in the future." So downloads no longer wait for him; licences are still logged
+  the moment a thing comes in, and purchases still need his yes.
+  - **Cinzel**, Roman inscriptional capitals: what is cut over a courthouse door, and what a title
+    card wears. It takes the title, the title cards, HELD, CUT, the small red labels and the
+    settings headings.
+  - **Courier Prime**, a typewriter: a charge sheet and a shooting script are the same face. It
+    takes the charges as the court writes them, the count, TAKE n, the keycaps and every number.
+  - The engine's Roboto stays for speech (italic) and for anything read at length.
+  The two families are plain files in `Content/Fonts`, read by the game itself with no import step
+  (the same way the engine reads its own interface fonts), and travel with the build next to
+  their licence texts; if the files are missing the engine's font stands in. Downloaded into a
+  folder of their own first and checked to be what they say they are before being copied in.
+  Packaged and self-played: seven files staged, end card in 208 s, no crash; the title and a
+  charge card were read off the packaged build's own pictures.
+  Found on the way: the settings screen stayed open into the next play session in the editor.
+  A new play now always begins with it closed.
+
+  ![The new lettering: title, a charge, a spoken line, the settings](devlog/img/2026-11-12-new-lettering.png)
+  ![The same from the packaged build](devlog/img/2026-11-12-new-lettering-packaged.png)

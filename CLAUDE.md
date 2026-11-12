@@ -217,5 +217,6 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   "AI upscaling" and "variable refresh", never the vendors' names; the same goes for the submission video's text.
   The names belong in the entry form (Tools used) and the dev log.
 - **Rules still to watch at submission:** the end card's credit line and the team name are the human's to set;
-  `ac.ShowTiming` should default to 0 in the build that ships; fonts are the engine default until the human
-  approves a download.
+  the timing readout is off by default now. Fonts: Cinzel and Courier Prime (SIL OFL) are files in
+  `AsCharged/Content/Fonts` with their licences, used through the faces `Carved`, `CarvedBold`, `Typed`, `TypedBold`,
+  `TypedItalic` of `AACHUD::TypeAt`. Since Nov 12 the human no longer needs to approve downloads (purchases still need a yes).

@@ -410,6 +410,7 @@ void FACSettings::Build()
 void FACSettings::Start(UWorld* InWorld)
 {
 	WorldPtr = InWorld;
+	FACMenu::Get().Close();   // a new play never begins inside the settings screen
 	if (!bStarted)
 	{
 		Build();
