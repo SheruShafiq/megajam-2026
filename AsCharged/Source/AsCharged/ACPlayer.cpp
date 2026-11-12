@@ -301,9 +301,10 @@ void AACPlayer::InputFire()
 	{
 		return;
 	}
-	if (!bAiming || bSwordOut)
+	const UACCombatSubsystem* Cut = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+	if (!bAiming || bSwordOut || (Cut && Cut->IsInCut()))
 	{
-		InputParry();   // the same hand: with the gun down (or put away), the button is the parry
+		InputParry();   // the same hand: with the gun down (or put away), or inside an exchange, the button is the parry
 		return;
 	}
 	if (!bGunAllowed)

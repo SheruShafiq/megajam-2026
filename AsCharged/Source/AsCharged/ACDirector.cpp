@@ -409,10 +409,9 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Place(Player, TEXT("Mark_Roof_Accused"));
 			Place(Brother, TEXT("Mark_Roof_Brother"));
 			Player->ResetForTake(Player->GetActorTransform());
-			Player->bGunAllowed = false;
-			Player->bMeterEnabled = true;
-			Player->SetMeter(1.0f);
-			Player->DrawSword();
+			Player->SheatheSword();           // the sword stays downstairs: the roof is settled with pistols
+			Player->bGunAllowed = true;
+			Player->bMeterEnabled = false;
 			Brother->SetDormant(false);
 			Brother->BeginGunman(2.0f);
 			Checkpoint();
@@ -467,6 +466,27 @@ void AACDirector::AutoPlayTick(float Step)
 			if (FVector::Dist2D(Here, Stairs->GetActorLocation()) > 90.0f)
 			{
 				Player->AddMovementInput((Goal - Here).GetSafeNormal2D(), 1.0f);
+			}
+		}
+	}
+
+	// The roof: the test hand keeps the pistol on him and fires between his shots.
+	if (Beat == EACBeat::RoofDuel && Player && Brother && !Brother->IsDormant() && Player->GetAgency() == EACAgency::Fight)
+	{
+		static float AutoFire = 0.0f;
+		if (AController* Hands = Player->GetController())
+		{
+			FVector Eye;
+			FRotator Looking;
+			Hands->GetPlayerViewPoint(Eye, Looking);
+			Hands->SetControlRotation((Brother->GetActorLocation() + FVector(0, 0, 20.0f) - Eye).Rotation());
+			Player->InputAim(true);
+			AutoFire += Step;
+			const UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+			if (AutoFire > 0.8f && !(Combat && Combat->IsInCut()))
+			{
+				AutoFire = 0.0f;
+				Player->InputFire();
 			}
 		}
 	}
@@ -882,7 +902,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(14.0f) ? TEXT("") : TEXT("The same button stops a bullet.   RIGHT MOUSE aim   LEFT MOUSE fire: at him, never at her");
+		Hint = After(16.0f) ? TEXT("") : TEXT("The same button stops a bullet. He will not fire through her.   RIGHT MOUSE aim   LEFT MOUSE fire: at him, never at her");
 		if (Brother && Brother->HasFled())
 		{
 			bBrotherGone = true;
@@ -1011,9 +1031,14 @@ void AACDirector::TickBeat(float Step)
 			CutToPlayer();
 			NextStep();
 		}
-		else if (StepIndex == 2 && Brother && Brother->HasFled())
+		else if (StepIndex == 2)
 		{
-			NextStep();
+			Hint = After(12.0f) ? TEXT("") : TEXT("RIGHT MOUSE aim   LEFT MOUSE fire   SPACE stops his bullets");
+			if (Brother && Brother->HasFled())
+			{
+				Hint.Reset();
+				NextStep();
+			}
 		}
 		else if (StepIndex == 3 && After(0.8f))
 		{

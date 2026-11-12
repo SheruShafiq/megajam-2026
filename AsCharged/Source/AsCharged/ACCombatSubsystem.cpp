@@ -406,7 +406,7 @@ void UACCombatSubsystem::PlaceCutCamera()
 	const FVector Middle = (A + B) * 0.5f;
 	const float Gap = FVector::Dist2D(A, B);
 	// Far enough that both bodies fit a 38 degree lens with air on each side.
-	const float Distance = FMath::Clamp(Gap * 1.1f + 640.0f, 780.0f, 1300.0f) * CutTight;
+	const float Distance = FMath::Clamp(Gap * 1.1f + 640.0f, 780.0f, 2300.0f) * CutTight;   // a long gap is held by standing back, not by a wide lens
 	const FVector LookAt = Middle + FVector(0, 0, -4.0f);
 	const float Height = -30.0f;   // a little below the waist: figures stand tall against the room
 

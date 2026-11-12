@@ -417,12 +417,12 @@ brother.set_editor_property("bRanged", True)
 # ------------------------------------------------------------------------------------------------ the roof: moonlight from behind, a city far below
 ROOF = (9000.0, 9000.0, 0.0)
 box("Roof_Slab", ROOF, (0, 0, -20), (1400, 1000, 40), roof_tar)
-box("Roof_Parapet_NX", ROOF, (-690, 0, 22), (20, 1000, 44), stone)
-box("Roof_Parapet_PY", ROOF, (0, 490, 22), (1400, 20, 44), stone)
-box("Roof_Parapet_NY", ROOF, (0, -490, 22), (1400, 20, 44), stone)
+box("Roof_Parapet_NX", ROOF, (-690, 0, 22), (20, 1000, 44), stone, True)   # lifted out when it stands between a camera and the fighters
+box("Roof_Parapet_PY", ROOF, (0, 490, 22), (1400, 20, 44), stone, True)   # lifted out when it stands between a camera and the fighters
+box("Roof_Parapet_NY", ROOF, (0, -490, 22), (1400, 20, 44), stone, True)   # lifted out when it stands between a camera and the fighters
 box("Roof_Chimney", ROOF, (-300, -300, 110), (110, 110, 220), dark)
 box("Roof_ChimneyCap", ROOF, (-300, -300, 226), (130, 130, 12), stone)
-box("Roof_Hatch", ROOF, (-520, 260, 60), (160, 130, 120), dark)
+box("Roof_Hatch", ROOF, (-540, -120, 60), (160, 130, 120), dark)   # everything tall stands on the far side: the near side is kept clear for the camera
 box("Roof_Tank", ROOF, (60, -360, 190), (150, 150, 150), dark, mesh=CYLINDER)
 for dx in (-1, 1):
     for dy in (-1, 1):

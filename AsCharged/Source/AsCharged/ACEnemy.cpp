@@ -310,6 +310,12 @@ void AACEnemy::Tick(float DeltaSeconds)
 		{
 			AddMovementInput(-Direction, 0.8f);   // give ground between strings: room to breathe, room to read
 		}
+		else if (bRanged && !Player->IsDead())
+		{
+			// Between shots he does not stand still to be shot at.
+			const FVector Sideways = FVector::CrossProduct(FVector::UpVector, Direction);
+			AddMovementInput(Sideways * FMath::Sin(static_cast<float>(Now()) * 1.3f + GetUniqueID() % 7), 0.6f);
+		}
 		break;
 
 	case EACEnemyMode::Approach:
@@ -326,9 +332,27 @@ void AACEnemy::Tick(float DeltaSeconds)
 			const bool bTooClose = bRanged && Distance < KeepDistance - 80.0f;
 			AddMovementInput(bTooClose ? -Direction : Direction, 1.0f);
 		}
-		else if (Combat && Combat->RequestAttack(this))
+		else
 		{
-			BeginString();   // it is this fighter's turn
+			bool bClear = true;
+			if (bRanged)
+			{
+				// He will not fire through anyone: with another fighter in the line, he holds and shifts.
+				FCollisionQueryParams Query(SCENE_QUERY_STAT(ACLineOfFire), false, this);
+				FHitResult Hit;
+				const FVector From = GetActorLocation() + FVector(0, 0, 40.0f);
+				const FVector To = Player->GetActorLocation() + FVector(0, 0, 30.0f);
+				if (GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Query) && Cast<AACEnemy>(Hit.GetActor()))
+				{
+					bClear = false;
+					const FVector Sideways = FVector::CrossProduct(FVector::UpVector, Direction);
+					AddMovementInput(Sideways * (FMath::Sin(static_cast<float>(Now()) * 0.7f) >= 0.0f ? 1.0f : -1.0f), 0.7f);
+				}
+			}
+			if (bClear && Combat && Combat->RequestAttack(this))
+			{
+				BeginString();   // it is this fighter's turn
+			}
 		}
 		break;
 	}
@@ -406,7 +430,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 		if (Since >= ModeTime)
 		{
 			SetMode(EACEnemyMode::Idle);
-			ModeTime = bRanged ? 1.2f : 0.5f;
+			ModeTime = bRanged ? 0.45f : 0.5f;   // a hit checks him; it does not take him out of the fight
 		}
 		break;
 
@@ -618,6 +642,6 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		EndTurn();
 		SetGlint(false);
 		SetMode(EACEnemyMode::Flinch);
-		ModeTime = bRanged ? 0.5f : FlinchTime;
+		ModeTime = bRanged ? 0.32f : FlinchTime;
 	}
 }
