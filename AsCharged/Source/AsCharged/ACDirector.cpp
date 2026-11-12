@@ -105,43 +105,26 @@ void AACDirector::BeginPlay()
 
 void AACDirector::StagePreview(const FString& Kind)
 {
+	// Every scene the settings show is in the exhibit room, which is in no scene of the film (no spoilers for
+	// someone who sets the game up before playing it). Its two figures have no faces and are always there.
 	PreviewKind = Kind;
-	AACPlayer* Player = Accused();
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
-	const bool bStage = Beat == EACBeat::Title;   // a held film keeps everyone where they are
-	if (bStage)
+	SetFire(Kind == TEXT("fire"));
+	AACFighter* A = Cast<AACFighter>(Find(TEXT("ShowA")));
+	AACFighter* B = Cast<AACFighter>(Find(TEXT("ShowB")));
+	if (A)
 	{
-		SetFire(Kind == TEXT("fire"));
-		if (Kind == TEXT("bedroom") || Kind == TEXT("orbit") || Kind == TEXT("spin"))
-		{
-			Place(Player, TEXT("Mark_Frag1_Accused"));
-			Place(Wife, TEXT("Mark_Frag1_Wife"));
-			if (Player)
-			{
-				Player->UseTool(EACTool::Knife);
-			}
-			if (Wife)
-			{
-				Wife->SetDormant(false);
-				Wife->Hold(EACHeld::None, EACHeld::KnifeForward);
-			}
-		}
-		else if (Kind == TEXT("roof"))
-		{
-			Place(Player, TEXT("Mark_Frag2_Accused"));
-			Place(Brother, TEXT("Mark_Frag2_Brother"));
-			if (Brother)
-			{
-				Brother->SetDormant(false);
-				Brother->Hold(EACHeld::Pistol, EACHeld::None);
-			}
-		}
+		A->Hold(EACHeld::None, EACHeld::KnifeForward);
 	}
-	if (Kind == TEXT("court")) { Cut(TEXT("Shot_CourtWide"), TEXT("Mark_Dock")); }
+	if (B)
+	{
+		B->Hold(EACHeld::Pistol, EACHeld::None);
+	}
+	if (Kind == TEXT("court")) { Cut(TEXT("Shot_Show_Shaft"), TEXT("Mark_Show_Centre")); }
 	else if (Kind == TEXT("bench")) { Cut(TEXT("Shot_Menu"), TEXT("Mark_Judge")); }
-	else if (Kind == TEXT("bedroom")) { Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife")); }
-	else if (Kind == TEXT("roof")) { Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother")); }
-	else if (Kind == TEXT("fire")) { Cut(TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused")); }
+	else if (Kind == TEXT("bedroom")) { Cut(TEXT("Shot_Show_Close"), TEXT("Mark_Show_Centre")); }
+	else if (Kind == TEXT("roof")) { Cut(TEXT("Shot_Show_Mirror"), TEXT("Mark_Show_Centre")); }
+	else if (Kind == TEXT("fire")) { Cut(TEXT("Shot_Show_Fire"), TEXT("Mark_Show_Centre")); }
 	else if ((Kind == TEXT("orbit") || Kind == TEXT("spin")) && PC)
 	{
 		// A camera that walks round the two of them: light, shadow and movement from every side.
@@ -167,7 +150,10 @@ void AACDirector::StagePreview(const FString& Kind)
 			PC->SetViewTarget(PreviewCam);
 		}
 	}
-	Black = 0.0f;
+	if (Beat == EACBeat::Title)
+	{
+		Black = 0.0f;
+	}
 }
 
 void AACDirector::EndPreview()
@@ -177,10 +163,9 @@ void AACDirector::EndPreview()
 		return;
 	}
 	PreviewKind.Reset();
+	SetFire(false);
 	if (Beat == EACBeat::Title)
 	{
-		SetFire(false);
-		ClearStage();
 		bMenuScene = false;   // the bench again, cut to afresh
 	}
 }
@@ -1149,46 +1134,42 @@ void AACDirector::Tick(float DeltaSeconds)
 
 	if (PreviewCam && (PreviewKind == TEXT("orbit") || PreviewKind == TEXT("spin")))
 	{
-		if (const AActor* Middle = Find(TEXT("Mark_Frag1_Wife")))
+		if (const AActor* Middle = Find(TEXT("Mark_Show_Centre")))
 		{
 			PreviewTurn += (PreviewKind == TEXT("spin") ? 85.0f : 14.0f) * static_cast<float>(FApp::GetDeltaTime());
-			const FVector Centre = Middle->GetActorLocation() + FVector(-60.0f, 0.0f, 105.0f);
-			const FVector From = Centre + FRotator(0.0f, PreviewTurn, 0.0f).Vector() * 470.0f + FVector(0.0f, 0.0f, 75.0f);
-			PreviewCam->SetActorLocationAndRotation(From, (Centre - From).Rotation());
+			const FVector Centre = Middle->GetActorLocation() + FVector(0.0f, 0.0f, 105.0f);
+			const FVector From = Centre + FRotator(0.0f, PreviewTurn, 0.0f).Vector() * 430.0f + FVector(0.0f, 0.0f, 70.0f);
+			// The sheet of settings covers the left of the picture: the two of them stand in what is left of it.
+			const FVector Across = FVector::CrossProduct(FVector::UpVector, (Centre - From).GetSafeNormal());
+			PreviewCam->SetActorLocationAndRotation(From, (Centre - Across * 125.0f - From).Rotation());
 		}
 	}
-	if (!PreviewKind.IsEmpty() && Beat == EACBeat::Title)
+	if (!PreviewKind.IsEmpty())
 	{
 		// A scene that shows a setting has to move: shadows, sparks and blur are nothing on a still.
 		PreviewClock += static_cast<float>(FApp::GetDeltaTime());
 		UACCombatSubsystem* Fx = GetWorld()->GetSubsystem<UACCombatSubsystem>();
-		const bool bBedroom = PreviewKind == TEXT("bedroom") || PreviewKind == TEXT("orbit") || PreviewKind == TEXT("spin");
-		if (bBedroom && Wife && PreviewClock > 1.7f)
+		AACFighter* A = Cast<AACFighter>(Find(TEXT("ShowA")));
+		AACFighter* B = Cast<AACFighter>(Find(TEXT("ShowB")));
+		if (A && B && PreviewClock > 1.7f)
 		{
 			PreviewClock = 0.0f;
 			static const TCHAR* Cuts[] = { TEXT("Atk_Cut"), TEXT("Atk_Sweep"), TEXT("Atk_Heavy") };
-			Wife->PlayClip(Cuts[PreviewBeat++ % 3], 0.12f, 0.3f);
-			if (Fx && Accused())
-			{
-				const FVector Between = (Wife->GetActorLocation() + Accused()->GetActorLocation()) * 0.5f + FVector(0, 0, 40);
-				Fx->Sparks(Between, Between + FVector(0, 0, 80), 14, 300.0f);
-			}
-		}
-		else if (PreviewKind == TEXT("roof") && Brother && Accused() && PreviewClock > 1.4f)
-		{
-			PreviewClock = 0.0f;
-			const FVector From = Brother->GetActorLocation() + FVector(0, 0, 50);
-			const FVector To = Accused()->GetActorLocation() + FVector(0, 30.0f * ((PreviewBeat++ % 2) ? 1 : -1), 55);
+			A->PlayClip(Cuts[PreviewBeat++ % 3], 0.12f, 0.3f);
 			if (Fx)
 			{
-				Fx->Tracer(From, To);
-				Fx->Sparks(To, From, 10, 260.0f);
+				const FVector Between = (A->GetActorLocation() + B->GetActorLocation()) * 0.5f + FVector(0, 0, 40);
+				Fx->Sparks(Between, Between + FVector(0, 0, 80), 14, 300.0f);
+				if (PreviewKind == TEXT("roof") || PreviewKind == TEXT("fire"))
+				{
+					// across the water, or past the fire: a shot and what it strikes
+					const AActor* Middle = Find(TEXT("Mark_Show_Centre"));
+					const FVector Room = Middle ? Middle->GetActorLocation() : Between;
+					const FVector To = Room + (PreviewKind == TEXT("roof") ? FVector(-455, 285, 60) : FVector(450, 320, 90));
+					Fx->Tracer(Room + FVector(0, -120, 130), To);
+					Fx->Sparks(To, Room, 10, 240.0f);
+				}
 			}
-		}
-		else if (PreviewKind == TEXT("court") && Judge && PreviewClock > 4.5f)
-		{
-			PreviewClock = 0.0f;
-			SwingGavel(Judge);
 		}
 	}
 	StepTime += Step;

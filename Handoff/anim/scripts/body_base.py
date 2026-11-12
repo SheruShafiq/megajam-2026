@@ -1,7 +1,7 @@
 ﻿"""Make an incoming body ready to rig (Blender, background): one mesh, standing on z = 0, a given height, centred in
-X and Y, optionally smooth-subdivided (UVs and texture kept), exported as GLB.
+X and Y, optionally smooth-subdivided or reduced (UVs and texture kept), exported as GLB.
 
-  blender --background --python Handoff/anim/scripts/body_base.py -- <in.glb> <out.glb> --height 1.70 [--subdiv 1]
+  blender --background --python Handoff/anim/scripts/body_base.py -- <in.glb> <out.glb> --height 1.70 [--subdiv 1 | --decimate 60000]
 
 The subdivision gives a light model enough rows at the finger joints, elbows and knees to bend without creases.
 Written during the jam (2026-11-12).
@@ -16,6 +16,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 src, dst = argv[0], os.path.abspath(argv[1])
 H = float(argv[argv.index("--height") + 1]) if "--height" in argv else 1.70
 SUB = int(argv[argv.index("--subdiv") + 1]) if "--subdiv" in argv else 0
+DEC = int(argv[argv.index("--decimate") + 1]) if "--decimate" in argv else 0   # target triangles for a heavy model
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
@@ -48,6 +49,13 @@ welded = n0 - len(bm.verts)
 bm.to_mesh(obj.data)
 bm.free()
 print("BASE welded %d seam vertices" % welded)
+if DEC and before > DEC:
+    # a heavy generated model (Meshy full detail, 461k) down to game size: edge collapse keeps UVs and the shape far
+    # better than the generator's own remesh, which left facets on the face
+    m = obj.modifiers.new("Dec", "DECIMATE")
+    m.ratio = DEC / before
+    m.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier=m.name)
 if SUB:
     m = obj.modifiers.new("Sub", "SUBSURF")
     m.levels = m.render_levels = SUB

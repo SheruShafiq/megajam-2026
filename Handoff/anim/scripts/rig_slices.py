@@ -1,7 +1,7 @@
-"""Exact cross-sections of a mesh by horizontal planes, as separate closed loops, inside a box.
+﻿"""Exact cross-sections of a mesh by horizontal planes, as separate closed loops, inside a box.
 
   blender --background --python Handoff/anim/scripts/rig_slices.py -- <body.glb> <out.json> --box x0 x1 y0 y1 z0 z1
-          [--step 0.004]
+          [--step 0.004] [--axis-x]
 
 For each plane z (top to bottom, every --step m): every triangle that the plane cuts gives one segment between the
 points where it cuts two of the triangle's edges; segments that share a cut edge belong to the same loop, so the
@@ -49,6 +49,11 @@ for o in bpy.context.scene.objects:
     bm.free()
 P, T = np.array(P), np.array(T)
 x0, x1, y0, y1, z0, z1 = box
+if "--axis-x" in argv:
+    # planes across x (a T-posed arm and hand): measure in (y, z, x); each plane's value is then x, its loops' "c",
+    # "x" and "y" are the original y and z. The box stays in the original axes.
+    P = P[:, [1, 2, 0]]
+    x0, x1, y0, y1, z0, z1 = y0, y1, z0, z1, x0, x1
 tz = P[T][:, :, 2]
 tx = P[T][:, :, 0]
 ty = P[T][:, :, 1]

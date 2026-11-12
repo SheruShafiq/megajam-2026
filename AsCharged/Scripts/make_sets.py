@@ -913,6 +913,45 @@ for row in range(8):
                          (-2000 + row * 420 + (col % 2) * 110, (col - 1) * 330), 180, unreal.ACBody.FACELESS, "Crowd")
         figure.set_editor_property("StartPose", "Watch")
 
+# ------------------------------------------------------------------------------------------------ the exhibit room: what the settings are shown on
+# The settings cut to a scene that shows the chosen line. Those scenes were the film's own (bedroom, roof, the
+# house alight) until the human said, Nov 13: "dont use actual in game scenes as examples... dont want spoilers if
+# u r pre tuing settings before playing". This room is in no scene of the film: two figures with no faces, and one
+# corner for each kind of thing a setting changes.
+SHOW = (9000.0, 18000.0, 0.0)
+room("Show", SHOW, 1400, 1000, 360, bedroom_wall, court_floor, black)
+lamp("Show_Lamp", SHOW, (0, -40, 320), 900.0, (1.0, 0.84, 0.64), 1300.0)
+for i, kx in enumerate((-200, 0, 200)):
+    kicker("Show_Kicker_%d" % i, SHOW, (kx, 0, 345), 110.0, (0.74, 0.84, 1.0))
+# the middle: two figures and things with surfaces behind them (cloth, painted wood)
+mark("Mark_Show_A", SHOW, (-68, 0), 0)
+mark("Mark_Show_B", SHOW, (68, 0), 180)
+mark("Mark_Show_Centre", SHOW, (0, 0), 0)
+fighter("Show_A", "/Script/AsCharged.ACExtra", SHOW, (-68, 0), 0, unreal.ACBody.FACELESS, "ShowA")
+fighter("Show_B", "/Script/AsCharged.ACExtra", SHOW, (68, 0), 180, unreal.ACBody.FACELESS, "ShowB")
+box("Show_Rug", SHOW, (0, 0, 1), (420, 300, 2), rug)
+prop("Show_Bookcase", SHOW, (0, 478), 0, "Bookcase")
+prop("Show_Armchair", SHOW, (-210, 400), -20, "Armchair")
+prop("Show_Trunk", SHOW, (200, 410), 8, "Trunk")
+picture("Show_Picture", SHOW, (330, 500, 175), 72, 96, "y", wood_dark, linen, rug)
+shot("Shot_Show_Close", SHOW, (-60, -360, 150), (150, 0, 112), 58.0)
+# one corner: standing water, brass and a mirror (reflections, ray tracing)
+box("Show_Water", SHOW, (-430, 250, 1.2), (330, 250, 1.4), wet)
+box("Show_Ball", SHOW, (-455, 285, 46), (90, 90, 90), brass, mesh=SPHERE)
+picture("Show_Mirror", SHOW, (-700, 250, 165), 230, 190, "x", wood_dark, mirror)
+box("Show_RedStrip", SHOW, (-694, 250, 300), (4, 230, 10), glow_red, shadow=False)
+lamp("Show_MirrorLamp", SHOW, (-420, 120, 250), 320.0, (1.0, 0.76, 0.46), 700.0)
+shot("Shot_Show_Mirror", SHOW, (-40, -170, 185), (-330, 340, 70), 66.0)
+# one corner: a window and its shaft (light in the air, grain, the corners of the frame)
+window("Show_Window", SHOW, (699, -250, 230), 160, 200, "x", glow_cold, wood_dark)
+shaft = spot("Show_Shaft", SHOW, (672, -250, 300), (300, -250, 0), 2600.0, (0.74, 0.86, 1.0), 20.0, 900.0)
+shaft.get_component_by_class(unreal.LocalLightComponent).set_editor_property("volumetric_scattering_intensity", 6.0)
+shot("Shot_Show_Shaft", SHOW, (-120, -470, 160), (478, -360, 150), 62.0)
+# one corner: a small fire in a brazier (effects, the lens, the brightest thing)
+box("Show_Brazier", SHOW, (450, 320, 30), (64, 64, 60), black)
+fire("Show_Fire", SHOW, (450, 320, 66), 520.0, 215)
+shot("Shot_Show_Fire", SHOW, (190, -60, 165), (520, 250, 120), 62.0)   # from beside the two figures, not through them
+
 # ------------------------------------------------------------------------------------------------ the night sky over the two outdoor sets
 def sky(name, origin, moon=None, radius=7200.0):
     """The night sky over an outdoor set: a great sphere seen from inside, wearing the sky material. moon: where
