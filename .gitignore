@@ -76,3 +76,6 @@ __pycache__/
 AsCharged/Plugins/DLSS*/
 AsCharged/Plugins/NIS/
 AsCharged/Plugins/Streamline*/
+
+# Copies of clips that install.ps1 has already put into AsCharged/Content/Anim (58 MB of duplicates).
+Handoff/anim/Content/

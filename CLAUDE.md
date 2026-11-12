@@ -290,6 +290,21 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   `-NoHotReloadFromIDE` (`tools/editor.ps1` does); the Live Coding guard is keyed on the engine's editor, not the project.
 - **The wide frame** (story beats, and the old per-attack cut) never moves in for an obstacle: tall furniture covering a fighter is hidden for the shot, and a
   lifted wall takes what hangs on it. New tall set pieces need no tagging; walls still need `cutaway=True`.
+- **What stops the player's camera** (set at play start in `UACCombatSubsystem::OnWorldBeginPlay`): rooms (walls,
+  floors, lids), and furniture taller than 1.5 m through an unseen column from its foot to above camera height. Low
+  furniture is passed through. `ac.StageWalls 1` is the first day's way (walls lifted, camera free), which the human
+  saw as "the camera clips out". Under about a metre of arm the player is not drawn for his own camera. A fight's
+  start mark needs four metres of clear floor behind it (arm 335 cm, 105 cm to the right, camera at 2.7 m). To find
+  a camera fault, ask where it is: `scratchpad`-style probe of `player_camera_manager` plus actors within 1.2 m.
+- **Never use the engine's movie player for a loading screen** (`GetMoviePlayer()->SetupLoadingScreen`): the packaged
+  5.9 build crashed at launch inside it (render pass with no target). The editor never runs that path; only the
+  packaged self-play shows it. A crash report from a package is offsets only: `python tools/symbolize.py
+  AsCharged/Binaries/Win64/AsCharged-Win64-Shipping.exe <offsets>` names them (same build's PDB).
+- **The words are in `AsCharged/SCRIPT.md`** (second draft, Nov 12 evening). The human reads a draft before it is
+  voiced. No narration that explains the theme to the player; the court speaks like a court; people use contractions.
+- **Generated props** come in as manifests from the second session (`Handoff/props/manifest_generated*.json`), are
+  imported with `import_assets.py --only furniture` and placed in `make_sets.py` with `prop(...)`, each with a box
+  fallback. Do not import while a package cooks. Zip was 535 MB on Nov 12 evening; the limit is 1 GB.
 - **No brand names on screen** (Official Rules 15d: no trademarks in a submission, logos or words). The settings say
   "AI upscaling" and "variable refresh", never the vendors' names; the same goes for the submission video's text.
   The names belong in the entry form (Tools used) and the dev log.

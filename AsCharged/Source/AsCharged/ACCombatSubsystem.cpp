@@ -6,7 +6,9 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/PointLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
@@ -33,6 +35,55 @@ bool UACCombatSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) 
 void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+
+	// What stops the camera's arm: rooms (walls, floors, lids) and furniture taller than a head. A chair or a low
+	// table between the camera and him must not make the picture lurch in; the camera passes through those. A tall
+	// piece stops it, and stops it all the way up: when furniture did not, the camera came to rest on top of the
+	// bedroom bookcase and the bookcase's lid was the bottom third of the first frame of the first duel (Nov 12).
+	// Set at play, on the components: collision set on the level's actors does not survive a load.
+	const bool bWallsStop = CVarACStageWalls.GetValueOnGameThread() == 0;
+	// The columns belong to an actor of their own, so that a piece of furniture keeps its own size when asked.
+	FActorSpawnParameters ColumnParams;
+	ColumnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* Columns = InWorld.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, ColumnParams);
+	for (TActorIterator<AStaticMeshActor> It(&InWorld); It; ++It)
+	{
+		const FBox Bounds = It->GetComponentsBoundingBox();
+		const FVector Size = Bounds.GetSize();
+		const bool bRoom = It->ActorHasTag(TEXT("Cutaway")) || (Size.X > 400.0f && Size.Y > 400.0f) || Size.GetMax() > 2500.0f;
+		if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(It->GetRootComponent()))
+		{
+			Shape->SetCollisionResponseToChannel(ECC_Camera, bRoom && bWallsStop ? ECR_Block : ECR_Ignore);
+		}
+		const bool bTall = !bRoom && Size.Z > 150.0f && FMath::Max(Size.X, Size.Y) > 60.0f;
+		if (bTall && bWallsStop && Columns)
+		{
+			// A box of the piece's own footprint, turned with it, from its foot to above any camera height.
+			FVector Centre = Bounds.GetCenter();
+			FVector Half = Size * 0.5f;
+			FRotator Turn = FRotator::ZeroRotator;
+			const FRotator Facing = It->GetActorRotation();
+			const UStaticMeshComponent* Mesh = It->GetStaticMeshComponent();
+			if (Mesh && Mesh->GetStaticMesh() && FMath::Abs(Facing.Pitch) < 1.0f && FMath::Abs(Facing.Roll) < 1.0f)
+			{
+				const FBox Local = Mesh->GetStaticMesh()->GetBoundingBox();
+				Centre = Mesh->GetComponentTransform().TransformPosition(Local.GetCenter());
+				Half = Local.GetExtent() * Mesh->GetComponentScale().GetAbs();
+				Turn = FRotator(0.0f, Facing.Yaw, 0.0f);
+			}
+			const float Foot = Centre.Z - Half.Z;
+			const float Top = FMath::Max(Centre.Z + Half.Z, Foot + 330.0f);
+			UBoxComponent* Column = NewObject<UBoxComponent>(Columns);
+			Column->SetBoxExtent(FVector(Half.X, Half.Y, (Top - Foot) * 0.5f));
+			Column->SetWorldLocationAndRotation(FVector(Centre.X, Centre.Y, (Top + Foot) * 0.5f), Turn);
+			Column->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+			Column->SetCollisionResponseToAllChannels(ECR_Ignore);
+			Column->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
+			Column->SetCanEverAffectNavigation(false);
+			Column->SetGenerateOverlapEvents(false);
+			Column->RegisterComponent();
+		}
+	}
 
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -136,9 +187,17 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 		return;
 	}
 
-	// Over the shoulder, the camera may stand outside a room: whatever wall is between it and him is lifted out.
-	// (Not while the settings screen is showing one of its pictures: it lifts its own wall.)
-	if (!bInCut && !bFilmHoldsCamera && !FACMenu::Get().IsOpen())
+	// In play the camera is on an arm and stops at walls, so it stays in the room with him. (The first version let
+	// it pass through and lifted out whatever wall was in its way; the human, playing it: "the camera clips out left
+	// right and center". ac.StageWalls 1 brings that back.) A wall lifted for a story shot goes back when play resumes.
+	if (CVarACStageWalls.GetValueOnGameThread() == 0)
+	{
+		if (LiftedWalls.Num() > 0 && !bInCut && !bFilmHoldsCamera && !FACMenu::Get().IsOpen())
+		{
+			RestoreWalls();
+		}
+	}
+	else if (!bInCut && !bFilmHoldsCamera && !FACMenu::Get().IsOpen())
 	{
 		if (const APlayerController* PC = UGameplayStatics::GetPlayerController(World, 0))
 		{
@@ -226,11 +285,11 @@ void UACCombatSubsystem::LiftWallsBetween(const FVector& From, const FVector& To
 			if (It->ActorHasTag(TEXT("Cutaway")))
 			{
 				StageWalls.Add(*It);
-				// The shoulder camera passes through stage walls (they are lifted out of its way instead).
-				// Set here, at play: the same setting made on the level did not survive a save.
+				// With ac.StageWalls 1 the shoulder camera passes through stage walls (they are lifted out of its way
+				// instead); otherwise they stop it. Set here, at play: the same setting made on the level did not survive a save.
 				if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(It->GetRootComponent()))
 				{
-					Shape->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+					Shape->SetCollisionResponseToChannel(ECC_Camera, CVarACStageWalls.GetValueOnGameThread() != 0 ? ECR_Ignore : ECR_Block);
 				}
 			}
 		}
@@ -349,6 +408,10 @@ void UACCombatSubsystem::Hitstop(float Seconds)
 
 void UACCombatSubsystem::SlowBeat(float Seconds, float Speed)
 {
+	if (SlowLeft <= 0.0f)
+	{
+		UACSoundBank::Play(this, TEXT("slow"), 0.6f);   // the air slowing
+	}
 	SlowLeft = FMath::Max(SlowLeft, Seconds);
 	SlowSpeed = FMath::Clamp(Speed, 0.05f, 1.0f);
 }

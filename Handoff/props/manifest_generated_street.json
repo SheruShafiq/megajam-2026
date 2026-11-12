@@ -1,0 +1,322 @@
+{
+ "HouseFrontA": {
+  "file": "generated/SM_HouseFrontA.glb",
+  "set": "Street",
+  "size_cm": [
+   800,
+   60,
+   720
+  ],
+  "measured_size_cm": [
+   800.0,
+   60.0,
+   720.1
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.1 cm)",
+  "slot": "HouseFrontA",
+  "front": "-Y",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 5999,
+  "prompt": "the flat front facade of a two-storey terraced house seen straight on, only the front wall: a panelled front door in the middle with two stone steps, four tall sash windows with warm yellow light glowing behind drawn curtains, red brick on the ground floor and pale cream render on the upper floor, a simple cornice at the top, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "c548c3b9-aeac-44d7-9f33-7bc5954e14e0",
+  "texture": "generated (kept), one material slot",
+  "note": "a shell: the front wall only, no interior"
+ },
+ "HouseFrontB": {
+  "file": "generated/SM_HouseFrontB.glb",
+  "set": "Street",
+  "size_cm": [
+   900,
+   60,
+   760
+  ],
+  "measured_size_cm": [
+   900.0,
+   60.0,
+   760.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = 0.0 cm)",
+  "slot": "HouseFrontB",
+  "front": "-Y",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 6000,
+  "prompt": "the flat front facade of a two-storey terraced house seen straight on, only the front wall: a wide bay window on the ground floor beside a panelled front door, two sash windows above, warm light behind curtains, dark red brick, the edge of a grey slate roof along the top, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "c3191514-a4fd-44e9-8283-eaf460ce090e",
+  "texture": "generated (kept), one material slot",
+  "note": "a shell: the front wall only, no interior"
+ },
+ "HouseFrontC": {
+  "file": "generated/SM_HouseFrontC.glb",
+  "set": "Street",
+  "size_cm": [
+   700,
+   60,
+   700
+  ],
+  "measured_size_cm": [
+   700.0,
+   60.1,
+   700.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "HouseFrontC",
+  "front": "-Y",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 6000,
+  "prompt": "the flat front facade of a plain two-storey house seen straight on, only the front wall: a plain front door, four windows with dark wooden shutters, pale render walls, a low brick front wall along the bottom, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "13bd2af8-2b61-4846-9ecf-2565cd857e90",
+  "texture": "generated (kept), one material slot",
+  "note": "a shell: the front wall only, no interior"
+ },
+ "StreetLamp": {
+  "file": "generated/SM_StreetLamp.glb",
+  "set": "Street",
+  "size_cm": [
+   60,
+   60,
+   430
+  ],
+  "measured_size_cm": [
+   60.2,
+   60.3,
+   430.1
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = 0.0 cm)",
+  "slot": "StreetLamp",
+  "front": "any",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 2999,
+  "prompt": "an old cast-iron street lamp post: a tall fluted black post on a heavy base, a four-sided glass lantern with a small roof at the top, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "ec7d243f-29b1-474c-aa12-47a74ca949d3",
+  "texture": "generated (kept), one material slot",
+  "note": "the lantern's glass is its generated texture; the light is the lead's"
+ },
+ "Fence": {
+  "file": "generated/SM_Fence.glb",
+  "set": "Street",
+  "size_cm": [
+   300,
+   8,
+   100
+  ],
+  "measured_size_cm": [
+   300.1,
+   8.7,
+   100.3
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.2 cm)",
+  "slot": "Fence",
+  "front": "either side",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a straight section of low white-painted wooden picket fence with pointed pickets on two horizontal rails, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "da66830a-708b-4d4d-8cdf-af3a480fe2f8",
+  "texture": "generated (kept), one material slot"
+ },
+ "Hedge": {
+  "file": "generated/SM_Hedge.glb",
+  "set": "Street",
+  "size_cm": [
+   300,
+   70,
+   130
+  ],
+  "measured_size_cm": [
+   300.0,
+   81.6,
+   130.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = 0.0 cm)",
+  "slot": "Hedge",
+  "front": "either side",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a straight section of clipped green garden hedge, a neat rectangular block of dense small leaves, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "740221b7-0298-4716-be25-2461827927c0",
+  "texture": "generated (kept), one material slot",
+  "note": "its leaves stand out past the asked depth: measured 82 cm, not 70"
+ },
+ "Gate": {
+  "file": "generated/SM_Gate.glb",
+  "set": "Street",
+  "size_cm": [
+   140,
+   30,
+   130
+  ],
+  "measured_size_cm": [
+   140.1,
+   30.2,
+   130.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "Gate",
+  "front": "either side",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a small black wrought-iron garden gate with simple vertical bars, hung between two square red brick posts with stone caps, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "f6c510eb-fa40-42a7-95ef-47829928163d",
+  "texture": "generated (kept), one material slot"
+ },
+ "Mailbox": {
+  "file": "generated/SM_Mailbox.glb",
+  "set": "Street",
+  "size_cm": [
+   40,
+   40,
+   120
+  ],
+  "measured_size_cm": [
+   40.0,
+   40.0,
+   120.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = 0.0 cm)",
+  "slot": "Mailbox",
+  "front": "-Y (the slot)",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 2999,
+  "prompt": "a plain dark green metal letter box with a slot and a small domed top, mounted on a single wooden post, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "baf26b9a-9a40-4383-9be7-a7ad4888fc57",
+  "texture": "generated (kept), one material slot"
+ },
+ "Car": {
+  "file": "generated/SM_Car.glb",
+  "set": "Street",
+  "size_cm": [
+   420,
+   170,
+   145
+  ],
+  "measured_size_cm": [
+   421.4,
+   170.4,
+   145.3
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.8 cm)",
+  "slot": "Car",
+  "front": "+X",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": -90,
+  "triangles": 3000,
+  "prompt": "a small plain four-door saloon car from about fifty years ago, rounded simple body, chrome bumpers, round headlights, muted dark green paint, no badges, no logos, no lettering, no number plate text, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "711f8aed-dd4d-4e85-860d-9518a1868137",
+  "texture": "generated (kept), one material slot",
+  "note": "no badge, no make, no plate text: a generic rounded saloon"
+ },
+ "Bicycle": {
+  "file": "generated/SM_Bicycle.glb",
+  "set": "Street",
+  "size_cm": [
+   170,
+   50,
+   100
+  ],
+  "measured_size_cm": [
+   169.8,
+   49.6,
+   100.3
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.2 cm)",
+  "slot": "Bicycle",
+  "front": "along X (the long axis); the generation lay along Y, refitted turned 90",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 90,
+  "triangles": 3000,
+  "prompt": "a plain old black upright bicycle standing upright on its two wheels, no basket, no luggage, a simple diamond frame, round wheels with thin spokes, a saddle and curved handlebars, side view, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "fde9d8f6-486f-4ece-9206-6d7fa42a1981",
+  "texture": "generated (kept), one material slot",
+  "note": "second attempt (no basket); the first was a tangle"
+ },
+ "Dustbin": {
+  "file": "generated/SM_Dustbin.glb",
+  "set": "Street",
+  "size_cm": [
+   55,
+   55,
+   95
+  ],
+  "measured_size_cm": [
+   55.1,
+   55.1,
+   95.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = 0.0 cm)",
+  "slot": "Dustbin",
+  "front": "any",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a round galvanised metal dustbin with ribbed sides, two side handles and its domed lid on, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "03f9aa2f-a47a-41d0-881f-d0ee41a266de",
+  "texture": "generated (kept), one material slot"
+ },
+ "Tree": {
+  "file": "generated/SM_Tree.glb",
+  "set": "Street",
+  "size_cm": [
+   350,
+   350,
+   650
+  ],
+  "measured_size_cm": [
+   346.9,
+   345.1,
+   649.5
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -3.3 cm)",
+  "slot": "Tree",
+  "front": "broad side faces +X and -X (it is close to a flat card: thin along X before the stretch)",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 90,
+  "triangles": 3000,
+  "prompt": "a single bare deciduous tree in winter, a full round three-dimensional crown of bare branches spreading evenly in all directions from a straight trunk, branches dividing into thinner twigs, no leaves, standing on its own, seen from three-quarter view, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "e1241aa8-a03c-4054-ad39-49fd5594972f",
+  "texture": "generated (kept), one material slot",
+  "note": "second attempt; both generations came out as nearly flat fans of branches (depth stretched about 10x to fill 350 cm), so it reads as a full tree from the street side and thin edge-on; turn it so the camera sees its broad side"
+ },
+ "Bench": {
+  "file": "generated/SM_Bench.glb",
+  "set": "Street",
+  "size_cm": [
+   160,
+   60,
+   85
+  ],
+  "measured_size_cm": [
+   160.2,
+   60.6,
+   85.4
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.2 cm)",
+  "slot": "Bench",
+  "front": "-Y",
+  "replaces": [],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a wooden park bench with slatted seat and back on two cast-iron side frames, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "99d0a1d0-1c3b-4ad9-a8d2-5a65cf0993f7",
+  "texture": "generated (kept), one material slot"
+ }
+}

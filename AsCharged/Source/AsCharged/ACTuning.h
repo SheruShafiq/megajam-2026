@@ -28,3 +28,4 @@ extern TAutoConsoleVariable<int32> CVarACVoice;
 extern TAutoConsoleVariable<int32> CVarACAutoPlay;
 extern TAutoConsoleVariable<float> CVarACLateGrace;
 extern TAutoConsoleVariable<int32> CVarACAutoHuman;
+extern TAutoConsoleVariable<int32> CVarACStageWalls;

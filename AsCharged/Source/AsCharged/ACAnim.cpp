@@ -394,9 +394,18 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 	{
 		FPoseContext Act(Output);
 		Sample(Frame.Action, Frame.ActionTime, Act, false);
-		// The game moves bodies, never a clip: what a clip does to the root (a lunge, a step back) is left out, and
-		// the capsule covers that ground instead.
-		Act.Pose[FCompactPoseBoneIndex(0)] = Output.Pose.GetRefPose(FCompactPoseBoneIndex(0));
+		// The game moves bodies, never a clip: the ground a clip covers with its root (a lunge, a step back) is left
+		// out, and the capsule covers it instead. Only the travel: the root keeps the clip's own turn and height.
+		// (The first version of this, on the evening of Nov 12, put the whole root back to the skeleton's rest: the
+		// library clips stand their bodies up with the root, so every blow was delivered lying on the floor. The
+		// human saw it on his laptop before the lead had looked at a single frame of it.)
+		{
+			FPoseContext First(Output);
+			Sample(Frame.Action, 0.0, First, false);
+			const FVector Start = First.Pose[FCompactPoseBoneIndex(0)].GetTranslation();
+			FTransform& Root = Act.Pose[FCompactPoseBoneIndex(0)];
+			Root.SetTranslation(FVector(Start.X, Start.Y, Root.GetTranslation().Z));
+		}
 		if (Frame.bActionUpperOnly)
 		{
 			BlendToward(Output.Pose, Act.Pose, Frame.ActionWeight, &UpperWeights(Output.Pose.GetBoneContainer()), false);

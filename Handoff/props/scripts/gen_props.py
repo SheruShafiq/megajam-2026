@@ -41,6 +41,16 @@ def hyper3d(args, timeout=900):
     return json.loads(p.stdout)
 
 
+def wait_for_game():
+    """Hold while the packaged game (AsCharged-Win64-Shipping.exe) runs: its self-plays measure frame times."""
+    import time
+    while True:
+        p = subprocess.run(["tasklist", "/FI", "IMAGENAME eq AsCharged-Win64-Shipping.exe", "/NH"], capture_output=True, text=True)
+        if "AsCharged-Win64-Shipping.exe" not in p.stdout:
+            return
+        time.sleep(20)
+
+
 def balance():
     w = hyper3d(["auth", "status"])["wallet"]
     return float(w.get("subscription_balance") or 0) + float(w.get("balance") or 0)
@@ -98,6 +108,7 @@ def main():
             cmd += ["--tall-end", piece["tall_end"]]
         if piece.get("yaw"):
             cmd += ["--yaw", str(piece["yaw"])]
+        wait_for_game()   # the Blender fit renders: never while the packaged game measures its frame rate
         fit = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         lines = [l for l in fit.stdout.splitlines() if l.startswith("FIT")]
         entry.update({"status": "completed", "balance_after": balance(), "fit": lines, "file": os.path.relpath(out, REPO)})

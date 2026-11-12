@@ -1,0 +1,7 @@
+{
+ "name": "slow",
+ "kind": "sfx",
+ "place": "the frame holds: time slows for a beat after a bullet is knocked away or slipped",
+ "prompt": "A short soft low whoosh that falls in pitch, as if the air slowed down, then silence, subtle, no music, no voices",
+ "seconds": 1.2
+}

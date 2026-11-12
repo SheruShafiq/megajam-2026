@@ -28,10 +28,11 @@ JUDGE = "Bill"   # the voice of the court: one older, level voice for every line
 
 # name: (kind, place in the game, seconds (sfx, loop) or 0, prompt or spoken text)
 SOUNDS = {
-    "parry": ("sfx", "her blade against his sheathed sword: every parried blow", 1.2,
-              "A single sharp sword parry: a steel blade strikes a hard lacquered wooden scabbard, bright metallic clack with a short ringing tail, close and dry, no reverb, no voices"),
-    "parry_heavy": ("sfx", "the last or the heavy blow of an exchange, parried", 1.8,
-                    "A single heavy sword blow blocked hard: deep weighty metallic clang with a long ringing resonance, close and dry, no reverb, no voices"),
+    # Knives since the evening of Nov 12 (the first two were a sword on a wooden scabbard: generated/fal/sfx_parry_v1_scabbard).
+    "parry": ("sfx", "her knife knocked away by his: every blow met on time", 1.2,
+              "Two knife blades meet once: a short bright steel click and scrape with a very short ring, close and dry, no reverb, no voices"),
+    "parry_heavy": ("sfx", "the last or the heavy blow of an exchange, knocked away", 1.6,
+                    "A knife blade stops a hard knife blow: one sharp heavy steel clack with a short scraping slide and a brief ring, close and dry, no reverb, no voices"),
     # First attempt (0.6 s) came back silent (peak -58 dBFS); kept in generated/fal/sfx_swing_silent. Asked again, longer.
     "swing": ("sfx", "her blade cutting the air as a blow starts", 1.0,
               "A sword swung hard through the air once: one loud sharp whoosh, close and dry, no impact, no voices"),
@@ -64,6 +65,12 @@ SOUNDS = {
                   "A single bullet hitting a thick wooden plank at close range: one short hard crack and a spray of splinters, close and dry, no gunshot, no voices"),
     "cloth": ("sfx", "the accused stepping fast out of a line of fire", 1.0,
               "A man in a heavy suit jacket sidestepping fast once: a quick rustle of cloth and one leather shoe scuffing a floor, close and dry, no voices"),
+    "casing": ("sfx", "a spent shell landing after each of his shots", 1.2,
+               "A single small brass pistol shell casing drops and bounces twice on a wooden floor, light bright tinkling, close and dry, no gunshot, no voices"),
+    "door": ("sfx", "the bedroom door thrown open: his brother comes in", 1.4,
+             "A wooden bedroom door thrown open hard: the handle turns, the door swings and knocks once against a wall, close, a small room, no voices"),
+    "slow": ("sfx", "the frame holds: time slows for a beat after a bullet is knocked away or slipped", 1.2,
+             "A short soft low whoosh that falls in pitch, as if the air slowed down, then silence, subtle, no music, no voices"),
     "kneel": ("sfx", "a body going down on its knees: her guard breaking, each figure of the last charge", 1.0,
               "A body dropping to its knees on a wooden floor: two dull thumps and a rustle of cloth, close and dry, no voice"),
 
@@ -72,7 +79,9 @@ SOUNDS = {
     "amb_home": ("loop", "the kitchen, under the warm minute", 15.0,
                  "A quiet kitchen at night: a pot simmering softly on a stove, a wall clock ticking, a faint hum, calm and cosy, no speech, no music"),
     "amb_room": ("loop", "the bedroom, under the duel", 15.0,
-                 "Room tone of a small bedroom at night with the window ajar: very faint wind outside, a house creaking once, still and tense, no speech, no music"),
+                 # The first one (generated/fal/sfx_amb_room_v1_whine) was two thirds rumble below 80 Hz with a whine at 1.6, 2.4
+                 # and 4.4 kHz. On the human's laptop the rumble vanished and the whine stayed: "a bizzare noise always playing".
+                 "Very quiet natural room tone of a bedroom at night: soft broadband air, a faint slow clock ticking in another room, the lightest movement of a curtain, no hum, no whine, no ringing tones, no rumble, no speech, no music"),
     "amb_roof": ("loop", "the roof at night", 15.0,
                  "Night wind on a city rooftop: steady low wind, the far hum of traffic below, a loose sheet of metal ticking, no speech, no music"),
     "amb_fire": ("loop", "the house burning behind him", 15.0,

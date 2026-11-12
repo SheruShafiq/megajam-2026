@@ -44,5 +44,7 @@ TAutoConsoleVariable<int32> CVarACAutoPlay(TEXT("ac.AutoPlay"), 0,
 	TEXT("Testing: the film plays itself (presses its own button, parries, walks). Also -ACAutoPlay on the command line."));
 TAutoConsoleVariable<int32> CVarACAutoHuman(TEXT("ac.AutoHuman"), 0,
 	TEXT("Testing, with ac.AutoPlay: the test hand stops being perfect. It presses this many milliseconds (on average) after it sees a tell, like a person reacting, and now and then not at all. 0: the perfect hand."));
+TAutoConsoleVariable<int32> CVarACStageWalls(TEXT("ac.StageWalls"), 0,
+	TEXT("0: in play the camera stops at walls, like any camera on an arm (since Nov 12, evening: \"the camera clips out left right and center\"). 1: the first version, where the camera passed through walls and the wall in its way was lifted out. Story shots lift walls either way."));
 TAutoConsoleVariable<float> CVarACLateGrace(TEXT("ac.LateGrace"), 0.07f,
 	TEXT("Seconds a blow waits for a press that comes just after it should have landed."));

@@ -1,0 +1,104 @@
+{
+ "anim": "/Game/Anim/Faceless/A_Gen_Gavel",
+ "rest_lowest_foot_z": 2.0,
+ "length": 1.967,
+ "frames": 59,
+ "rows": [
+  {
+   "t": 0.0,
+   "pelvis_z": 42.5,
+   "head_z": 102.0,
+   "lowest_foot_z": 2.3,
+   "hand_to_hip_l": 15.6,
+   "hand_to_hip_r": 20.0
+  },
+  {
+   "t": 0.179,
+   "pelvis_z": 42.8,
+   "head_z": 102.3,
+   "lowest_foot_z": 2.3,
+   "hand_to_hip_l": 15.5,
+   "hand_to_hip_r": 20.0
+  },
+  {
+   "t": 0.358,
+   "pelvis_z": 43.2,
+   "head_z": 103.1,
+   "lowest_foot_z": 2.4,
+   "hand_to_hip_l": 15.8,
+   "hand_to_hip_r": 21.6
+  },
+  {
+   "t": 0.536,
+   "pelvis_z": 43.7,
+   "head_z": 103.8,
+   "lowest_foot_z": 2.4,
+   "hand_to_hip_l": 16.4,
+   "hand_to_hip_r": 24.7
+  },
+  {
+   "t": 0.715,
+   "pelvis_z": 44.1,
+   "head_z": 104.3,
+   "lowest_foot_z": 2.4,
+   "hand_to_hip_l": 16.0,
+   "hand_to_hip_r": 29.6
+  },
+  {
+   "t": 0.894,
+   "pelvis_z": 44.1,
+   "head_z": 104.5,
+   "lowest_foot_z": 2.8,
+   "hand_to_hip_l": 15.4,
+   "hand_to_hip_r": 46.4
+  },
+  {
+   "t": 1.073,
+   "pelvis_z": 44.2,
+   "head_z": 104.9,
+   "lowest_foot_z": 2.9,
+   "hand_to_hip_l": 15.1,
+   "hand_to_hip_r": 61.6
+  },
+  {
+   "t": 1.252,
+   "pelvis_z": 44.5,
+   "head_z": 105.1,
+   "lowest_foot_z": 2.9,
+   "hand_to_hip_l": 14.4,
+   "hand_to_hip_r": 69.5
+  },
+  {
+   "t": 1.43,
+   "pelvis_z": 44.5,
+   "head_z": 104.8,
+   "lowest_foot_z": 2.8,
+   "hand_to_hip_l": 12.7,
+   "hand_to_hip_r": 67.6
+  },
+  {
+   "t": 1.609,
+   "pelvis_z": 44.1,
+   "head_z": 104.0,
+   "lowest_foot_z": 2.5,
+   "hand_to_hip_l": 9.8,
+   "hand_to_hip_r": 52.2
+  },
+  {
+   "t": 1.788,
+   "pelvis_z": 43.8,
+   "head_z": 103.3,
+   "lowest_foot_z": 2.2,
+   "hand_to_hip_l": 9.0,
+   "hand_to_hip_r": 34.7
+  },
+  {
+   "t": 1.967,
+   "pelvis_z": 43.6,
+   "head_z": 103.5,
+   "lowest_foot_z": 2.3,
+   "hand_to_hip_l": 8.1,
+   "hand_to_hip_r": 34.9
+  }
+ ]
+}

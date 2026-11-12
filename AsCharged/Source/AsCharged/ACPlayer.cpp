@@ -17,6 +17,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
+#include "TimerManager.h"
 
 namespace
 {
@@ -396,6 +397,29 @@ void AACPlayer::Tick(float DeltaSeconds)
 	Boom->TargetArmLength = FMath::Lerp(BoomLength, BoomLengthAim, AimBlend);
 	Boom->SocketOffset.Y = FMath::Lerp(ShoulderOffset, ShoulderOffsetAim, AimBlend);
 	Camera->SetFieldOfView(FMath::Lerp(Lens, LensAim, AimBlend));
+
+	// With his back to a wall the arm has nowhere to go, and the back of his own head was half the picture
+	// (Nov 12, once walls began to stop the camera). Closer than a metre he is not drawn for his own camera.
+	// He still casts his shadow, and a story shot, which is another camera, still sees him.
+	{
+		const float Arm = FVector::Dist(Camera->GetComponentLocation(), Boom->GetComponentLocation());
+		const bool bUnseen = GetMesh()->bOwnerNoSee;
+		const bool bWanted = bUnseen ? Arm < 124.0f : Arm < 104.0f;
+		if (bWanted != bUnseen)
+		{
+			TArray<USceneComponent*> Parts;
+			GetMesh()->GetChildrenComponents(true, Parts);
+			Parts.Add(GetMesh());
+			for (USceneComponent* Part : Parts)
+			{
+				if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(Part))
+				{
+					Shape->bCastHiddenShadow = true;
+					Shape->SetOwnerNoSee(bWanted);
+				}
+			}
+		}
+	}
 
 	if (RecoilPitch > 0.0f && Controller)
 	{
@@ -819,6 +843,14 @@ void AACPlayer::Fire()
 	ShotStamp = FPlatformTime::Seconds();
 	UACSoundBank::Play(this, TEXT("pistol"), 0.9f, 1.0f, 0.03f);
 	PlayClip(TEXT("Pistol_Fire"), 0.04f, 0.2f, false, true);
+	{
+		// The spent shell finds the floor a moment later.
+		FTimerHandle Shell;
+		GetWorldTimerManager().SetTimer(Shell, FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			UACSoundBank::Play(this, TEXT("casing"), 0.32f, 1.0f, 0.12f);
+		}), 0.42f, false);
+	}
 
 	const FVector Target = bHit ? Hit.ImpactPoint : End;
 	const FVector Muzzle = RightItemPoint(4.9f, 17.0f);

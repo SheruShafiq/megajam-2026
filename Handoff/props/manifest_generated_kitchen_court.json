@@ -1,0 +1,462 @@
+{
+ "KitchenTable": {
+  "file": "generated/SM_KitchenTable.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   190,
+   95,
+   76
+  ],
+  "measured_size_cm": [
+   190.0,
+   95.0,
+   76.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "KitchenTable",
+  "front": "any",
+  "replaces": [
+   "Kitchen_Table_Top",
+   "Kitchen_Table_Leg_-1-1",
+   "Kitchen_Table_Leg_-11",
+   "Kitchen_Table_Leg_1-1",
+   "Kitchen_Table_Leg_11"
+  ],
+  "place_in_set": {
+   "at": [
+    40,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a plain rectangular wooden kitchen table with four square tapered legs and a thick scrubbed top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "afa5a326-ce72-4d4d-9ee4-b1d2ba996bfc",
+  "texture": "generated (kept), one material slot"
+ },
+ "KitchenChair": {
+  "file": "generated/SM_KitchenChair.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   42,
+   42,
+   98
+  ],
+  "measured_size_cm": [
+   42.0,
+   42.0,
+   98.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = 0.0 cm)",
+  "slot": "KitchenChair",
+  "front": "+X (fitted); each chair is turned by its own yaw",
+  "replaces": [
+   "Kitchen_Chair_A_*",
+   "Kitchen_Chair_B_*",
+   "Kitchen_Chair_C_*"
+  ],
+  "place_in_set": [
+   {
+    "at": [
+     40,
+     80,
+     0
+    ],
+    "yaw": -90
+   },
+   {
+    "at": [
+     40,
+     -80,
+     0
+    ],
+    "yaw": 90
+   },
+   {
+    "at": [
+     -80,
+     0,
+     0
+    ],
+    "yaw": 0
+   }
+  ],
+  "fit_yaw": -90,
+  "triangles": 3000,
+  "prompt": "a simple wooden kitchen chair with a flat seat, four straight legs and a back of three upright spindles under a curved top rail, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "9e46d120-b7d6-4447-83a2-b6e50dd4228c",
+  "texture": "generated (kept), one material slot"
+ },
+ "KitchenStove": {
+  "file": "generated/SM_KitchenStove.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   90,
+   56,
+   92
+  ],
+  "measured_size_cm": [
+   90.0,
+   56.0,
+   92.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "KitchenStove",
+  "front": "-Y",
+  "replaces": [
+   "Kitchen_Stove"
+  ],
+  "place_in_set": {
+   "at": [
+    230,
+    282,
+    0
+   ],
+   "yaw": 0
+  },
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a small old cast-iron kitchen range: a black box with an oven door with a little window, two round hotplates on top, a short stovepipe at the back, small brass handle, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "41348b92-935a-4ad5-b354-d85cc0b464dc",
+  "texture": "generated (kept), one material slot",
+  "note": "Kitchen_StoveGlow (the lit oven window) can stay scripted in front of it"
+ },
+ "KitchenCounter": {
+  "file": "generated/SM_KitchenCounter.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   300,
+   62,
+   95
+  ],
+  "measured_size_cm": [
+   300.0,
+   62.0,
+   95.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "KitchenCounter",
+  "front": "-Y",
+  "replaces": [
+   "Kitchen_Counter (the part from x -205 to 95)",
+   "Kitchen_CounterTop (same part)"
+  ],
+  "place_in_set": {
+   "at": [
+    -55,
+    281,
+    0
+   ],
+   "yaw": 0
+  },
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a long low run of kitchen base cupboards with four panelled doors and small brass knobs, a plain thick wooden worktop on top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "31de4b03-2f44-4344-8b1b-d900274740a9",
+  "texture": "generated (kept), one material slot"
+ },
+ "KitchenSink": {
+  "file": "generated/SM_KitchenSink.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   130,
+   62,
+   115
+  ],
+  "measured_size_cm": [
+   130.4,
+   62.1,
+   115.2
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.1 cm)",
+  "slot": "KitchenSink",
+  "front": "-Y",
+  "replaces": [
+   "Kitchen_Counter (the part from x -335 to -205)",
+   "Kitchen_CounterTop (same part)"
+  ],
+  "place_in_set": {
+   "at": [
+    -270,
+    281,
+    0
+   ],
+   "yaw": 0
+  },
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a kitchen sink cupboard: a wooden base cupboard with two panelled doors, a deep white ceramic sink set into its wooden worktop, one old brass tap, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "a8ee579e-53da-4e37-b2ad-f819979e7463",
+  "texture": "generated (kept), one material slot",
+  "note": "height includes the tap above the 95 cm worktop"
+ },
+ "KitchenLamp": {
+  "file": "generated/SM_KitchenLamp.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   46,
+   46,
+   93
+  ],
+  "measured_size_cm": [
+   46.0,
+   46.0,
+   93.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "KitchenLamp",
+  "front": "any",
+  "replaces": [
+   "Kitchen_Shade",
+   "Kitchen_Cord"
+  ],
+  "place_in_set": {
+   "at": [
+    40,
+    0,
+    197
+   ],
+   "yaw": 0
+  },
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a hanging kitchen pendant lamp: a wide shallow cream enamel shade with a dark rim, hanging from a long straight black cord with a small round ceiling cup at the top, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "13601bd0-67ee-4e41-8761-e9d153da8cb3",
+  "texture": "generated (kept), one material slot",
+  "note": "origin at the bottom of the shade, the cord reaches the 290 cm ceiling; the light itself stays the scripted Kitchen_Lamp; the shade's material can be swapped to the glow paint"
+ },
+ "KitchenDoor": {
+  "file": "generated/SM_KitchenDoor.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   10,
+   112,
+   226
+  ],
+  "measured_size_cm": [
+   10.1,
+   112.1,
+   226.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "KitchenDoor",
+  "front": "-X (into the room)",
+  "replaces": [
+   "Kitchen_StairDoor",
+   "Kitchen_StairFrame_L",
+   "Kitchen_StairFrame_R",
+   "Kitchen_StairFrame_T",
+   "Kitchen_StairDoor_PanelTop",
+   "Kitchen_StairDoor_PanelLow",
+   "Kitchen_StairDoor_Knob"
+  ],
+  "place_in_set": {
+   "at": [
+    427,
+    -150,
+    0
+   ],
+   "yaw": 0
+  },
+  "fit_yaw": 90,
+  "triangles": 3000,
+  "prompt": "a plain wooden interior door in its wooden frame: a door with four raised panels and a small round brass knob, the frame with simple flat casing, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "c1251e8a-363e-46f5-8969-5e2c79ad8f5a",
+  "texture": "generated (kept), one material slot"
+ },
+ "CourtBench": {
+  "file": "generated/SM_CourtBench.glb",
+  "set": "Court",
+  "size_cm": [
+   92,
+   470,
+   238
+  ],
+  "measured_size_cm": [
+   92.5,
+   472.3,
+   240.3
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = 0.0 cm)",
+  "slot": "CourtBench",
+  "front": "-X (toward the dock)",
+  "replaces": [
+   "Court_Bench",
+   "Court_BenchCap",
+   "Court_BenchInlay"
+  ],
+  "place_in_set": {
+   "at": [
+    604,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  "fit_yaw": 90,
+  "triangles": 3000,
+  "prompt": "a tall raised judge's bench in a courtroom: a long solid wooden desk front with tall raised panels and a heavy moulded top ledge, plain and severe, no carvings of figures, no emblems, no text, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "ccf7feed-3878-486b-aa82-4aedaa68b473",
+  "texture": "generated (kept), one material slot",
+  "note": "the platform behind it (Court_Platform) and the brass ring stay scripted"
+ },
+ "CourtDock": {
+  "file": "generated/SM_CourtDock.glb",
+  "set": "Court",
+  "size_cm": [
+   152,
+   182,
+   109
+  ],
+  "measured_size_cm": [
+   152.1,
+   182.1,
+   109.3
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.2 cm)",
+  "slot": "CourtDock",
+  "front": "+X (toward the judge)",
+  "replaces": [
+   "Court_DockRail",
+   "Court_DockSide_L",
+   "Court_DockSide_R",
+   "Court_DockCap"
+  ],
+  "place_in_set": {
+   "at": [
+    -199,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  "fit_yaw": -90,
+  "triangles": 2999,
+  "prompt": "a courtroom dock for the accused: a waist-high wooden enclosure with a panelled front and two panelled sides, open at the back, a thick rounded rail along the top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "4f542362-cf57-4f9a-b4d3-229220626c79",
+  "texture": "generated (kept), one material slot"
+ },
+ "CourtPew": {
+  "file": "generated/SM_CourtPew.glb",
+  "set": "Court",
+  "size_cm": [
+   60,
+   420,
+   95
+  ],
+  "measured_size_cm": [
+   60.0,
+   420.0,
+   95.2
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.1 cm)",
+  "slot": "CourtPew",
+  "front": "+X (toward the judge)",
+  "replaces": [
+   "Court_Gallery_*_L",
+   "Court_Gallery_*_R"
+  ],
+  "place_in_set": [
+   {
+    "at": [
+     -520,
+     430,
+     0
+    ],
+    "yaw": 0
+   },
+   {
+    "at": [
+     -520,
+     -430,
+     0
+    ],
+    "yaw": 0
+   },
+   {
+    "at": [
+     -630,
+     430,
+     0
+    ],
+    "yaw": 0
+   },
+   {
+    "at": [
+     -630,
+     -430,
+     0
+    ],
+    "yaw": 0
+   },
+   {
+    "at": [
+     -740,
+     430,
+     0
+    ],
+    "yaw": 0
+   },
+   {
+    "at": [
+     -740,
+     -430,
+     0
+    ],
+    "yaw": 0
+   }
+  ],
+  "fit_yaw": -90,
+  "triangles": 3000,
+  "prompt": "a long plain wooden courtroom bench for the public: a flat seat with a straight panelled back and solid shaped ends, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "66773c97-f315-4c57-abaa-63bdeab3c1bd",
+  "texture": "generated (kept), one material slot",
+  "note": "taller than the 48 cm boxes it replaces: it has a back"
+ },
+ "CourtRail": {
+  "file": "generated/SM_CourtRail.glb",
+  "set": "Court",
+  "size_cm": [
+   12,
+   580,
+   100
+  ],
+  "measured_size_cm": [
+   12.3,
+   580.1,
+   100.1
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "CourtRail",
+  "front": "either side",
+  "replaces": [
+   "Court_BarRail_*",
+   "Court_BarPost_*_*"
+  ],
+  "place_in_set": [
+   {
+    "at": [
+     -390,
+     380,
+     0
+    ],
+    "yaw": 0
+   },
+   {
+    "at": [
+     -390,
+     -380,
+     0
+    ],
+    "yaw": 0
+   }
+  ],
+  "fit_yaw": 90,
+  "triangles": 3000,
+  "prompt": "a low wooden courtroom balustrade: a flat handrail on a row of evenly spaced turned wooden posts and a bottom rail, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "de39ab48-be42-43fc-828a-cf44c618541d",
+  "texture": "generated (kept), one material slot"
+ }
+}

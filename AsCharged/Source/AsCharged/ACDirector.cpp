@@ -302,6 +302,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	Black = 0.0f;
 	ClearText();
 	Hint.Reset();
+	Tip.Reset();
 	Credit.Reset();
 	Score();
 	if (!bKeepStage)
@@ -833,7 +834,7 @@ void AACDirector::Score()
 	if (FMath::IsNearlyEqual(RoomLevel, 0.5f))
 	{
 		if (Room == TEXT("amb_home")) { RoomLevel = 0.19f; }
-		else if (Room == TEXT("amb_room")) { RoomLevel = 0.22f; }
+		else if (Room == TEXT("amb_room")) { RoomLevel = 0.7f; }   // the made one (make_room_tone.py) is 17 dB quieter than the generated one it replaced
 		else if (Room == TEXT("amb_roof")) { RoomLevel = 0.24f; }
 		else if (Room == TEXT("amb_dream")) { RoomLevel = 0.32f; }
 	}
@@ -1142,7 +1143,8 @@ void AACDirector::TickBeat(float Step)
 		{
 			bTaughtParry = true;
 		}
-		Hint = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("RIGHT MOUSE the knife: raised as her blow lands, it throws the blow off   SPACE step aside");
+		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("RMB knife   SPACE step");
+		Tip = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("Raise the knife as her blow lands.");
 		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
 			NextStep();
@@ -1165,6 +1167,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			Cut(TEXT("Shot_BedroomDoor"), TEXT("Mark_BedroomDoor"));
 			Say(TEXT("HIS BROTHER"), TEXT("Step away from her."));
+			UACSoundBank::Play(this, TEXT("door"), 0.9f);
 			UACSoundBank::Play(this, TEXT("tell"), 0.5f, 0.7f);
 			NextStep();
 		}
@@ -1175,7 +1178,8 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(18.0f) ? TEXT("") : TEXT("RIGHT MOUSE the knife knocks a bullet away too, raised on time   LEFT MOUSE fire: at him, never at her   R reload");
+		Hint = After(24.0f) ? TEXT("") : TEXT("LMB fire   RMB knife   SPACE step   R reload");
+		Tip = After(12.0f) ? TEXT("") : TEXT("The knife stops a bullet too, raised as he fires. He will not fire through her.");
 		if (Brother && Brother->HasFled())
 		{
 			bBrotherGone = true;
@@ -1215,7 +1219,8 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
-		Hint = After(18.0f) ? TEXT("") : TEXT("LEFT MOUSE fire: she knocks a plain shot away   Knock her blade away first, then fire: that shot is steady");
+		Hint = After(24.0f) ? TEXT("") : TEXT("LMB fire   RMB knife   SPACE step   R reload");
+		Tip = After(12.0f) ? TEXT("") : TEXT("She knocks a plain shot away. Knock her blade away first: the shot after that is steady.");
 		if (Brother && Brother->HasFled())
 		{
 			bBrotherGone = true;
@@ -1308,7 +1313,8 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Hint = After(22.0f) ? TEXT("") : TEXT("LEFT MOUSE fire   RIGHT MOUSE the knife: raised as he fires, it knocks the bullet away and the next shot is steady   SPACE step aside   R reload");
+			Hint = After(24.0f) ? TEXT("") : TEXT("LMB fire   RMB knife   SPACE step   R reload");
+			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires, or put something between you. The shot after that is steady.");
 			if (Brother && Brother->HasFled())
 			{
 				Hint.Reset();

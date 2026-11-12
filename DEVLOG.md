@@ -63,6 +63,12 @@ Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-12 14:10-14:35 | Hyper3D Rodin generate, fifteen calls, Gen-2.5-Medium, raw mesh (second session) | the street of the new opening, the walk home: three house fronts, a street lamp, fence, hedge, gate, mailbox, car, bicycle, dustbin, tree, bench | one prompt per piece in `Handoff/props/pieces.json` (the car: "no badges, no logos, no lettering, no number plate text") | 7.5 credits: thirteen pieces, and a second attempt at the bicycle and the tree | about 402 credits | **Kept** thirteen; not in the game yet. The tree is weak (a nearly flat fan of branches): to be crossed with a second copy or made another way |
+| 2026-11-12 13:15-14:05 | Hyper3D Rodin generate, seventeen calls, Gen-2.5-Medium, raw mesh, 8,000 faces (second session) | the bedroom's new half (screen, bookcase, armchair, low table, trunk, standing lamp), the kitchen (table, chair, stove, counter, sink, lamp, door) and the court (bench, dock, pew, rail), replacing the first day's boxes | one prompt per piece in `Handoff/props/pieces.json` | 8.5 credits, one attempt each | about 410 credits | **Kept** all seventeen; in the level the same evening |
+| 2026-11-12 13:55 | fal: ElevenLabs sound effects v3, one job (in `devlog/fal-generations.jsonl`) | the bedroom's room tone, again, after the human heard "a bizzare noise always playing" in it | quiet room tone of a bedroom at night, soft air | $0.03 | about $28.90 of $30 | **Not kept**: it came back almost silent and 43 dB of gain made a worse whine. The tone in the game is made with numpy (`AsCharged/Scripts/make_room_tone.py`), at no cost |
+| 2026-11-12 13:32 | fal: ElevenLabs sound effects v3, five jobs (each in `devlog/fal-generations.jsonl`) | the knife fight: knife on knife (two), a shell on the floor, the bedroom door thrown open, the air slowing when a bullet is knocked away | one line each in `AsCharged/Scripts/gen_sounds.py` | $0.013 | about $28.93 of $30 | **Kept** five |
+| 2026-11-12 13:06-13:09 | fal nano-banana-pro, one image; then Hyper3D Rodin generate from it (Gen-2.5-High, quad) and rigging (second session) | the accused, art test 3: a body with no face at all, for the human's question about mouths and speech | a written description only (`Handoff/art/NOTES.md`) | $0.15 and 1.0 credit | 418.5 credits | **Not in the game**: a test. The human then chose to make the cast himself |
+| 2026-11-12 about 12:30 | Hyper3D Rodin generate, Gen-2.5-High, raw (second session) | the knife: his left hand and hers, in every fight | prompt in `Handoff/held/pieces.json` | 0.5 credit | 419.5 credits | **Kept**: fitted twice, blade down for him and forward for her |
 | 2026-11-12 12:35 | fal: Google Lyria 3.5 (in `devlog/fal-generations.jsonl`) | the duel music, again: the bedroom fight and the roof. The first was taiko and wooden clacks; the human on hearing it: "weirdly happy and very japnese??? It's one hell of a sad scene." | "Instrumental film score cue for a tragic fight between a husband and wife at night. Slow and grieving, never heroic. A felt upright piano plays sparse single notes ... a solo cello line ... No drum kit ... no folk or ethnic instruments ... 58 bpm" (whole prompt in `AsCharged/Scripts/gen_sounds.py`) | $0.10 | about $28.95 of $30 after the next row too | In the game; the human has the file to listen to. The first track is kept as `generated/fal/music_duel_v1_taiko` |
 | 2026-11-12 12:44 | fal: ElevenLabs sound effects v3, five jobs (each in `devlog/fal-generations.jsonl`) | the pistol fight: a bullet passing close, the reload, the click of an empty pistol, a bullet stopped by cover, the cloth and shoe of a fast step | one line each in `AsCharged/Scripts/gen_sounds.py` (whizz, reload, dry, thud_wood, cloth) | $0.012 in all | about $28.95 of $30 | All five came back audible; not yet heard by a person |
 | 2026-11-12 12:25-12:50 | Meshy (second session, on the lead's yes): text-to-motion for the judge's gavel strike (3); a Meshy rig for the brother and his two step clips (11); the accused's reload, library action 170 (3) | the judge is seen to strike ("He never actually hits his gravel??"); the roof duel: the brother's steps and the accused's reload | prompts and task ids in `Handoff/anim/NOTES.md` | 17 credits | 966 | **Kept**: the strike (and a second version of it with the wrist bent, so the gavel meets the bench); steps and reload going into the game |
@@ -257,7 +263,23 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Now (19:25 local, Nov 12): a build for your laptop, with the fights on pistol and knife.**
+> **Now (20:40 local, Nov 12): build `AsCharged_2037.zip` is on the share, with your laptop notes worked through.**
+> Same address: `http://192.168.2.72:8765`. It is packaged and it played itself to the end card (205 s, 8.8 ms a frame).
+> **Fixed in it:** the constant noise (it was the bedroom's room tone; replaced), the mouse on the hold screen and
+> in the settings, the key hints, the camera (walls stop it, tall furniture stops it, and with your back to a wall
+> you are no longer drawn in front of your own lens), the first frame of the first fight, and the kitchen and the
+> court have generated furniture.
+> **Not fixed:** the black start-up. The loading card crashed the packaged game at launch, inside the engine's
+> loading-screen code; it is out again and the next attempt is a small boot map.
+> **Not in it yet:** the street opening (its thirteen pieces arrived at 20:35), the rewritten script
+> (`AsCharged/SCRIPT.md`, waiting for your read), your character models, cloth that moves.
+> **Your part:** read the script; make the characters in Tripo (high detail, A-pose, no rig, GLB into
+> `Handoff\characters_in`).
+> Spent so far: about 29 Rodin credits of 431, 150 Meshy of 1,100, $1.10 of fal's $30.
+>
+> ![The first frame of the first fight, before and after: the camera sat on the bookcase](devlog/img/2026-11-12-camera-bookcase-before-after.png)
+>
+> *19:25 local, for the record:* **a build for your laptop, with the fights on pistol and knife.**
 > On the laptop open `http://192.168.2.72:8765`, take the newest `AsCharged_HHMM.zip`, extract it, run
 > `AsCharged.exe`. It is packaged, and it played itself to the end card (202 s, 8.9 ms a frame).
 > **Controls:** WASD and mouse; **left mouse** fires the pistol (six rounds, **R** reloads); **right mouse** raises
@@ -1498,3 +1520,132 @@ the steps that morning.
   ![The pistol in a closed fist: per-body grip and finger curl (the second session's close-ups)](devlog/img/2026-11-12-pistol-in-the-fist.png)
   ![The knife guard and the flick that knocks a bullet away](devlog/img/2026-11-12-knife-guard-closeup.png)
   ![No mouths: today's accused, attempt 2, and the faceless figure](devlog/img/2026-11-12-art-test-accused-faceless.png)
+- **18:50 UTC (19:50 local). He plays on his own machine, and says what he sees.** The build of 19:23 reached his
+  laptop over the home network (his address fetched it at 19:28) and ran. His notes, in his words:
+  1. "It black screened for a good 6 seconds, then suddenly the game popped into existence"
+  2. "there's a bizzare noise always playing for some reason"
+  3. "Can't use settings for shit, can't interact with it mouse at all"
+  4. "All key bindings in UI looks awful"
+  5. "But hey it works! Also cool thinking on over network download!"
+  6. "Let's do the counterstance look, from the counterstance repo you should be able to get the designs for male
+     and female ... hopefully the models for the husband and wife look good and can be reused" (for two characters
+     of his other project)
+  7. "the clothing doesn't behave like clothing, it bends along the model, I don't think the cloth is separated
+     from the model."
+  8. "the house is very small the camera clips out left right and center, and I wanna start by being spawned at
+     the end of the street and walking towards my home, really set in the warm tone, warm thoughts of the guy
+     having a long tough day at work, in disbelief of the horrifying things his management asked him to do and
+     how he can't wait to embrace his wife"
+  9. "our dialogue and texts are awful, what is all our phrasing and wording on the nose 'Thats the cut that the
+     court saw' really...? None of the court dialogue is court like... the dialogue between characters is so dry
+     as well..."
+  10. "some characters squeeze in? Either idk when parrying or dodging...? And the wife fights laying on the
+      floor"
+  11. "How about I make the models on tripo? ... and you take care of making as good of envoirnments possible"
+
+  **Point 10 was the lead's bug of two hours earlier, shipped unseen.** A change meant to stop attack clips from
+  sliding a body ("action clips never move the root") put the whole root bone back to the skeleton's rest. The
+  library clips stand their bodies up with that bone, so every blow of hers was delivered lying on her back,
+  and his steps and guard hits were bent the same way. The self-play passed, because it checks that the film
+  reaches its end and nothing about how a body looks; the lead had photographed hands and a guard that evening
+  and not one blow. The fix removes only the ground the root covers and keeps its turn and height; her attack
+  was photographed afterwards from the side, upright. The rule this breaks is already written down ("look close
+  and look at motion"), so the lesson is narrower: after any change to how clips are played, photograph a blow,
+  a step and a hit before a build leaves the machine.
+
+  ![What he saw: her blow, delivered from the floor (the last two frames)](devlog/img/2026-11-12-blows-lying-down-bug.png)
+
+  **Point 6 is refused as asked, and offered as something else.** The two design sheets in his other project are a
+  named franchise character's look: a black body filled with stars, three horns, green eyes, white hands; their
+  folder carries its name. The jam's rules bar third-party characters and look-alikes, and the sheets are from
+  October besides. Nothing from that project goes into this one. What is his own in the same project, and safe,
+  is an older idea: near-black faceless figures with a hard bright rim of light, shaped by their clothes. That,
+  dressed, is what the lead has offered to build toward; and he will make the character models himself (point
+  11) while the lead takes the environments.
+
+  **Done in answer so far:** the bedroom is thirteen metres by nine with twelve generated pieces of furniture in
+  it (the second session: bed, wardrobe, nightstand, dresser, chair, curtains, a folding screen, a bookcase, two
+  armchairs, a low table, a trunk, a standing lamp; 6 Rodin credits), and four more sounds (knife on knife,
+  a shell on the floor, the door, the air slowing). Not done yet: the black start, the noise (not yet found),
+  the settings and the mouse, the key hints, the camera and the walls, the street, and every word of the script.
+
+  ![The bedroom, thirteen metres by nine, furnished by generation](devlog/img/2026-11-12-bedroom-13x9-generated.png)
+
+- **19:40 UTC (20:40 local). His laptop notes, one by one; a build that crashed at launch, and why; every word rewritten.**
+  Written by the lead (Claude) from its own measurements and frames; the quotes are the human's.
+
+  **1. "A bizzare noise always playing."** He added: "it happened during the wife fight, I paused the game and the
+  noise wouldn't stop". That named the bedroom, and its room tone was measured: two thirds of its energy below
+  80 Hz, with narrow peaks at 1.6, 2.4 and 4.4 kHz. On this machine's speakers the rumble covers the peaks; on a
+  laptop the rumble is not reproduced and the whine is what is left. A second generated tone came back nearly
+  silent and needed 43 dB of gain, which is a recording of the codec. A room at night is filtered noise, so the
+  tone is now made with numpy (`make_room_tone.py`: 13.5 s, -30 dBFS, no tones by construction, the tail faded
+  into the head so it loops). Still to check the same way: the roof's and the kitchen's tones, which show narrow
+  peaks as well.
+
+  **2. "Can't use settings for shit, can't interact with it mouse at all."** The pointer is shown whenever the
+  film is held or the settings are open, the three lines of the hold screen can be clicked, and the line under
+  the pointer lights. Checked in play that the pointer is switched on while held; not yet tried with a real mouse
+  by a person.
+
+  **3. "All key bindings in UI looks awful."** The hints were one line of capitals. Now each key is a drawn cap,
+  the mouse buttons are a small mouse with the button filled, and what to do is one line of typewriter italics
+  above them. What she says in a fight moved up a line: it printed on top of the new tip in the first frame.
+
+  ![The hold screen and the key caps](devlog/img/2026-11-12-held-screen-keycaps.png)
+
+  **4. "The camera clips out left right and center."** Three faults, found in this order.
+  - The first day lifted a room's walls out of the camera's way in every fight, so the camera could leave the
+    room; that is what he saw. Walls stop the camera now (`ac.StageWalls 1` brings the old way back).
+  - With walls solid, the first frame of the first fight came out with a black band over its bottom third. The
+    frame was not letterboxed: he started 1.8 m from the door wall, the camera behind him had nowhere to be and
+    came to rest on top of the bookcase, whose lid was the band. Asking the engine where the camera was, and what
+    stood within 1.2 m of it, found it in one call. Tall furniture now carries an unseen column from its foot to
+    above camera height that the camera cannot enter; low furniture is still passed through; he starts four
+    metres into the room; the folding screen moved off the line between the door and the bed.
+  - With his back to a wall the arm shrinks to under a metre and the back of his own head was half the picture.
+    Closer than about a metre he is not drawn for his own camera. His shadow stays, and a story shot (another
+    camera) still sees him.
+
+  ![Back to the wall, before and after](devlog/img/2026-11-12-back-to-wall-before-after.png)
+
+  **5. Furniture.** The kitchen and the court took their eleven generated pieces at twenty places (the second
+  session made and measured them; the lead placed them through `make_sets.py`, each with its box fallback). The
+  dock and the rails read salmon under the court's key light; a shared material for generated props, so they can
+  be tinted and take the film's shading, is the next look step and is not done.
+
+  ![The kitchen and the dock, generated](devlog/img/2026-11-12-kitchen-court-generated.png)
+
+  **6. "It black screened for a good 6 seconds": tried, crashed, removed.** The lead wrote a loading card with the
+  engine's movie player (a Slate widget shown while the map loads). The editor never runs that path. The packaged
+  build died eleven seconds after launch, and the self-play that follows every package caught it before the build
+  went anywhere: no pictures, one crash report. A Shipping crash names only offsets; resolved against the PDB
+  (`tools/symbolize.py`, written for this; Windows' own dbghelp and the compiler's symbolizer both returned
+  nothing, the engine's dbghelp worked) they read `FD3D12CommandContext::SetRenderTargets` under
+  `RHIBeginRenderPass` on a task thread: the engine's loading-screen thread beginning a render pass with no
+  target. That is engine code on a preview build, so the card is out and the black start is still open. The
+  next attempt does not use the movie player: a tiny first map that shows the title while the film's map loads
+  behind it.
+
+  **7. The street, and the script.** The thirteen pieces of the new opening arrived at 20:35 local (7.5 Rodin
+  credits; prompts name no make, place or work). And every line of the game was rewritten after his note ("on the
+  nose ... None of the court dialogue is court like ... so dry"): `AsCharged/SCRIPT.md`, second draft, not voiced
+  and not in the game until he has read it. What changed in kind: the court reads an indictment and asks for a
+  plea; the idea of the cut moved inside the story (the house was wired by the people who placed his wife and
+  brother with him, the prosecution plays seconds of it, and he asks for all of it: that request is the
+  Director's Cut); the family speaks in contractions and past each other; and the film opens on the walk home,
+  with his thoughts, before the gavel cuts to the court.
+
+  ![The street's thirteen pieces, as generated](devlog/img/2026-11-12-street-pieces.png)
+
+  **Tests on this build.** A 300 ms hand through the three bedroom phases: 23.6 s, 21.0 s and 40.0 s, 23 blows
+  met of 30 (77 %), one retake. The roof with a 250 ms hand: 13.4 s, no retake. The package from a clean folder:
+  205 s to the end card, 39 pictures, no crash, 8.8 ms a frame. Zip 535 MB (it was 496 before the furniture).
+
+  **The human, meanwhile.** "The gravel looks awesome btw, the new model is incredible" (the judge's gavel, a
+  Rodin piece from the afternoon). He is making the cast himself in Tripo and asked which profile to use; the
+  answer he got: high detail rather than smart topology (the lead reduces it by script and keeps the fingers), an
+  A-pose, empty hands, no rig from Tripo, GLB with textures into `Handoff/characters_in`. He also narrowed the
+  look he wants to "just the body shape, face and eyes ... hair on top, none of the starry skin and have clothes
+  on top", which is inspiration and not a copy; the cautions he was given: no horns, another eye colour, and
+  neither those sheets nor that character's name into a generator.

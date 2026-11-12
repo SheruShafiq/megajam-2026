@@ -1,0 +1,300 @@
+{
+ "Bed": {
+  "size_cm": [
+   224.0,
+   164.0,
+   144.0
+  ],
+  "footprint_centre_and_floor_cm": [
+   0.0,
+   -0.0,
+   -0.0
+  ],
+  "triangles": 2052,
+  "slots": [
+   "WoodDark",
+   "Linen",
+   "Rug"
+  ],
+  "file": "meshes/SM_Bed.glb",
+  "replaces": [
+   "Bedroom_BedFrame",
+   "Bedroom_Mattress",
+   "Bedroom_Pillow",
+   "Bedroom_Headboard",
+   "Bedroom_Blanket"
+  ],
+  "place": {
+   "set": "BED",
+   "at": [
+    275,
+    -240,
+    0
+   ],
+   "yaw": 0
+  },
+  "note": "224 x 164 x 144: the union of the five boxes. Headboard at +X, as in the set."
+ },
+ "Wardrobe": {
+  "size_cm": [
+   150.0,
+   58.0,
+   216.0
+  ],
+  "footprint_centre_and_floor_cm": [
+   0.0,
+   -0.0,
+   0.0
+  ],
+  "triangles": 1188,
+  "slots": [
+   "WoodDark",
+   "Brass"
+  ],
+  "file": "meshes/SM_Wardrobe.glb",
+  "replaces": [
+   "Bedroom_Wardrobe"
+  ],
+  "place": {
+   "set": "BED",
+   "at": [
+    -150,
+    -318,
+    0
+   ],
+   "yaw": 0
+  },
+  "note": "150 x 58 x 216, doors on the +Y face (into the room)."
+ },
+ "Nightstand": {
+  "size_cm": [
+   49.6,
+   48.0,
+   99.0
+  ],
+  "footprint_centre_and_floor_cm": [
+   -0.8,
+   0.0,
+   0.0
+  ],
+  "triangles": 1568,
+  "slots": [
+   "WoodDark",
+   "Brass",
+   "Glow_Warm"
+  ],
+  "file": "meshes/SM_Nightstand.glb",
+  "replaces": [
+   "Bedroom_Nightstand",
+   "Bedroom_Shade"
+  ],
+  "place": {
+   "set": "BED",
+   "at": [
+    410,
+    -120,
+    0
+   ],
+   "yaw": 0
+  },
+  "note": "48 x 48, 99 high with its lamp. Drawer and knob on the -X face (toward the room). The shade keeps slot Glow_Warm."
+ },
+ "Dresser": {
+  "size_cm": [
+   156.0,
+   52.8,
+   92.0
+  ],
+  "footprint_centre_and_floor_cm": [
+   0.0,
+   -0.4,
+   0.0
+  ],
+  "triangles": 1368,
+  "slots": [
+   "WoodDark",
+   "Wood",
+   "Brass"
+  ],
+  "file": "meshes/SM_Dresser.glb",
+  "replaces": [
+   "Bedroom_Dresser",
+   "Bedroom_DresserTop"
+  ],
+  "place": {
+   "set": "BED",
+   "at": [
+    140,
+    326,
+    0
+   ],
+   "yaw": 0
+  },
+  "note": "156 x 52 x 92 (the top overhangs the 150 x 46 body). Drawers on the -Y face (into the room)."
+ },
+ "Chair": {
+  "size_cm": [
+   42.5,
+   42.0,
+   98.0
+  ],
+  "footprint_centre_and_floor_cm": [
+   -0.3,
+   -0.0,
+   0.0
+  ],
+  "triangles": 1296,
+  "slots": [
+   "WoodDark"
+  ],
+  "file": "meshes/SM_Chair.glb",
+  "replaces": [
+   "Bedroom_Chair_Seat",
+   "Bedroom_Chair_Leg_*",
+   "Bedroom_Chair_Back"
+  ],
+  "place": {
+   "set": "BED",
+   "at": [
+    392,
+    236,
+    0
+   ],
+   "yaw": 200
+  },
+  "note": "42 x 46 x 98, faces +X (the sitter looks along +X), as chair() builds it."
+ },
+ "DoorLeaf": {
+  "size_cm": [
+   21.0,
+   96.0,
+   216.0
+  ],
+  "footprint_centre_and_floor_cm": [
+   0.0,
+   -0.0,
+   0.0
+  ],
+  "triangles": 996,
+  "slots": [
+   "Black",
+   "WoodDark",
+   "Brass"
+  ],
+  "file": "meshes/SM_DoorLeaf.glb",
+  "replaces": [
+   "Bedroom_Door",
+   "Bedroom_Door_PanelTop",
+   "Bedroom_Door_PanelLow",
+   "Bedroom_Door_Knob"
+  ],
+  "place": {
+   "set": "BED",
+   "at": [
+    -447,
+    -150,
+    0
+   ],
+   "yaw": 0
+  },
+  "note": "96 wide, 216 high, 6 thick (X); raised panels and a knob on both faces, so 18 deep with the knobs."
+ },
+ "DoorFrame": {
+  "size_cm": [
+   10.0,
+   112.0,
+   226.0
+  ],
+  "footprint_centre_and_floor_cm": [
+   0.0,
+   -0.0,
+   0.0
+  ],
+  "triangles": 756,
+  "slots": [
+   "WoodDark"
+  ],
+  "file": "meshes/SM_DoorFrame.glb",
+  "replaces": [
+   "Bedroom_DoorFrame_L",
+   "Bedroom_DoorFrame_R",
+   "Bedroom_DoorFrame_T"
+  ],
+  "place": {
+   "set": "BED",
+   "at": [
+    -445,
+    -150,
+    0
+   ],
+   "yaw": 0
+  },
+  "note": "10 deep x 112 wide x 226 high: jambs and head with a stepped edge (architrave)."
+ },
+ "Window": {
+  "size_cm": [
+   160.0,
+   6.0,
+   160.0
+  ],
+  "footprint_centre_and_floor_cm": [
+   0.0,
+   -0.0,
+   0.0
+  ],
+  "triangles": 660,
+  "slots": [
+   "Glow_Night",
+   "WoodDark"
+  ],
+  "file": "meshes/SM_Window.glb",
+  "replaces": [
+   "Bedroom_Window_Pane",
+   "Bedroom_Window_BarV",
+   "Bedroom_Window_BarH"
+  ],
+  "place": {
+   "set": "BED",
+   "at": [
+    -40,
+    -339,
+    92
+   ],
+   "yaw": 0
+  },
+  "note": "160 wide (X) x 160 high; origin at the bottom middle of the frame (it hangs on a wall: place z is the frame's bottom, 92 in the bedroom). The pane keeps slot Glow_Night; the frame and bars WoodDark."
+ },
+ "Curtains": {
+  "size_cm": [
+   256.0,
+   7.2,
+   197.0
+  ],
+  "footprint_centre_and_floor_cm": [
+   0.0,
+   -0.6,
+   -0.0
+  ],
+  "triangles": 676,
+  "slots": [
+   "WoodDark",
+   "Curtain"
+  ],
+  "file": "meshes/SM_Curtains.glb",
+  "replaces": [
+   "Bedroom_Window_Rod",
+   "Bedroom_Window_Curtain_L",
+   "Bedroom_Window_Curtain_R"
+  ],
+  "place": {
+   "set": "BED",
+   "at": [
+    -40,
+    -342,
+    67
+   ],
+   "yaw": 0
+  },
+  "note": "246 wide rod with two gathered curtains, 194 high below it; origin at the bottom middle (place z 67). Cloth folds modelled by script, not generated."
+ }
+}

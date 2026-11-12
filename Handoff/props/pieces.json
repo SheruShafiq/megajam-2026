@@ -160,7 +160,7 @@
    42,
    98
   ],
-  "yaw": 90,
+  "yaw": -90,
   "front": "+X (fitted); each chair is turned by its own yaw",
   "replaces": [
    "Kitchen_Chair_A_*",
@@ -283,7 +283,7 @@
    112,
    226
   ],
-  "yaw": -90,
+  "yaw": 90,
   "front": "-X (into the room)",
   "replaces": [
    "Kitchen_StairDoor",
@@ -309,7 +309,7 @@
    470,
    238
   ],
-  "yaw": -90,
+  "yaw": 90,
   "front": "-X (toward the dock)",
   "replaces": [
    "Court_Bench",
@@ -332,7 +332,7 @@
    182,
    109
   ],
-  "yaw": 90,
+  "yaw": -90,
   "front": "+X (toward the judge)",
   "replaces": [
    "Court_DockRail",
@@ -355,7 +355,7 @@
    420,
    95
   ],
-  "yaw": 90,
+  "yaw": -90,
   "front": "+X (toward the judge)",
   "replaces": [
    "Court_Gallery_*_L",
@@ -471,7 +471,7 @@
    86,
    92
   ],
-  "yaw": 90,
+  "yaw": -90,
   "front": "+X",
   "replaces": [
    "the lead's boxes Armchair (used twice)"
@@ -502,7 +502,7 @@
    50
   ],
   "yaw": 0,
-  "front": "+Y (long side on X)",
+  "front": "-Y (the lock side; long side on X)",
   "replaces": [
    "the lead's box Trunk"
   ],
@@ -523,5 +523,188 @@
   ],
   "place": null
  },
- "_about_yaw": "fit_generated.py --yaw: these Rodin generations (Nov 12 evening) come out with their front at Unreal -Y at yaw 0; yaw 90 turns that front to +X, -90 to -X, 180 to +Y. Checked on each render."
+ "_about_yaw": "fit_generated.py --yaw: these Rodin generations (Nov 12 evening) come out with their front at Unreal -Y at yaw 0; yaw 90 turns that front to -X, -90 to +X, 180 to +Y (checked on the sink, the stove and the counter from several turns; the bedroom nightstand: front -X at yaw 90).",
+ "HouseFrontA": {
+  "prompt": "the flat front facade of a two-storey terraced house seen straight on, only the front wall: a panelled front door in the middle with two stone steps, four tall sash windows with warm yellow light glowing behind drawn curtains, red brick on the ground floor and pale cream render on the upper floor, a simple cornice at the top, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   800,
+   60,
+   720
+  ],
+  "yaw": 0,
+  "front": "-Y",
+  "tris": 6000,
+  "note": "a shell: the front wall only, no interior",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "HouseFrontB": {
+  "prompt": "the flat front facade of a two-storey terraced house seen straight on, only the front wall: a wide bay window on the ground floor beside a panelled front door, two sash windows above, warm light behind curtains, dark red brick, the edge of a grey slate roof along the top, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   900,
+   60,
+   760
+  ],
+  "yaw": 0,
+  "front": "-Y",
+  "tris": 6000,
+  "note": "a shell: the front wall only, no interior",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "HouseFrontC": {
+  "prompt": "the flat front facade of a plain two-storey house seen straight on, only the front wall: a plain front door, four windows with dark wooden shutters, pale render walls, a low brick front wall along the bottom, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   700,
+   60,
+   700
+  ],
+  "yaw": 0,
+  "front": "-Y",
+  "tris": 6000,
+  "note": "a shell: the front wall only, no interior",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StreetLamp": {
+  "prompt": "an old cast-iron street lamp post: a tall fluted black post on a heavy base, a four-sided glass lantern with a small roof at the top, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   60,
+   60,
+   430
+  ],
+  "yaw": 0,
+  "front": "any",
+  "note": "the lantern's glass is its generated texture; the light is the lead's",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "Fence": {
+  "prompt": "a straight section of low white-painted wooden picket fence with pointed pickets on two horizontal rails, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   300,
+   8,
+   100
+  ],
+  "yaw": 0,
+  "front": "either side",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "Hedge": {
+  "prompt": "a straight section of clipped green garden hedge, a neat rectangular block of dense small leaves, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   300,
+   70,
+   130
+  ],
+  "yaw": 0,
+  "front": "either side",
+  "set": "Street",
+  "replaces": [],
+  "place": null,
+  "note": "its leaves stand out past the asked depth: measured 82 cm, not 70"
+ },
+ "Gate": {
+  "prompt": "a small black wrought-iron garden gate with simple vertical bars, hung between two square red brick posts with stone caps, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   140,
+   30,
+   130
+  ],
+  "yaw": 0,
+  "front": "either side",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "Mailbox": {
+  "prompt": "a plain dark green metal letter box with a slot and a small domed top, mounted on a single wooden post, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   40,
+   40,
+   120
+  ],
+  "yaw": 0,
+  "front": "-Y (the slot)",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "Car": {
+  "prompt": "a small plain four-door saloon car from about fifty years ago, rounded simple body, chrome bumpers, round headlights, muted dark green paint, no badges, no logos, no lettering, no number plate text, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   420,
+   170,
+   145
+  ],
+  "yaw": -90,
+  "front": "+X",
+  "note": "no badge, no make, no plate text: a generic rounded saloon",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "Bicycle": {
+  "prompt": "a plain old black upright bicycle standing upright on its two wheels, no basket, no luggage, a simple diamond frame, round wheels with thin spokes, a saddle and curved handlebars, side view, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   170,
+   50,
+   100
+  ],
+  "yaw": 90,
+  "front": "along X (the long axis); the generation lay along Y, refitted turned 90",
+  "set": "Street",
+  "replaces": [],
+  "place": null,
+  "first_prompt": "an old black upright bicycle with a basket on the front, standing on its own as if leaning, side view, simple clean shapes, flat hand-painted colours, low detail",
+  "note": "second attempt (no basket); the first was a tangle"
+ },
+ "Dustbin": {
+  "prompt": "a round galvanised metal dustbin with ribbed sides, two side handles and its domed lid on, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   55,
+   55,
+   95
+  ],
+  "yaw": 0,
+  "front": "any",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "Tree": {
+  "prompt": "a single bare deciduous tree in winter, a full round three-dimensional crown of bare branches spreading evenly in all directions from a straight trunk, branches dividing into thinner twigs, no leaves, standing on its own, seen from three-quarter view, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   350,
+   350,
+   650
+  ],
+  "yaw": 90,
+  "front": "broad side faces +X and -X (it is close to a flat card: thin along X before the stretch)",
+  "set": "Street",
+  "replaces": [],
+  "place": null,
+  "first_prompt": "a bare deciduous street tree in winter with no leaves: a straight trunk and a few thin bare branches spreading up, simple clean shapes, flat hand-painted colours, low detail",
+  "tris": 5000,
+  "note": "second attempt; both generations came out as nearly flat fans of branches (depth stretched about 10x to fill 350 cm), so it reads as a full tree from the street side and thin edge-on; turn it so the camera sees its broad side"
+ },
+ "Bench": {
+  "prompt": "a wooden park bench with slatted seat and back on two cast-iron side frames, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   160,
+   60,
+   85
+  ],
+  "yaw": 0,
+  "front": "-Y",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ }
 }

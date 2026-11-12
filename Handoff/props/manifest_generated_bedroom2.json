@@ -1,0 +1,159 @@
+{
+ "Screen": {
+  "file": "generated/SM_Screen.glb",
+  "set": "Bedroom2",
+  "size_cm": [
+   180,
+   12,
+   184
+  ],
+  "measured_size_cm": [
+   180.0,
+   12.1,
+   184.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "Screen",
+  "front": "either face (+Y / -Y)",
+  "replaces": [
+   "the lead's box Screen"
+  ],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a three-panel folding room screen standing in a shallow zigzag, solid dark stained wood frames around pale cream painted solid panels, the panels opaque, no gaps, no pattern, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "2040b078-8ac0-4256-8fe6-2bcbb16d8cac",
+  "texture": "generated (kept), one material slot",
+  "note": "cover: it must read as solid"
+ },
+ "Bookcase": {
+  "file": "generated/SM_Bookcase.glb",
+  "set": "Bedroom2",
+  "size_cm": [
+   160,
+   38,
+   210
+  ],
+  "measured_size_cm": [
+   160.0,
+   38.1,
+   210.3
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.3 cm)",
+  "slot": "Bookcase",
+  "front": "+Y",
+  "replaces": [
+   "the lead's box Bookcase"
+  ],
+  "place_in_set": null,
+  "fit_yaw": 180,
+  "triangles": 3000,
+  "prompt": "a tall open wooden bookcase with five shelves filled with rows of plain book spines in muted colours, no titles, no letters, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "799b1549-947d-45e7-a802-41af6957660a",
+  "texture": "generated (kept), one material slot"
+ },
+ "Armchair": {
+  "file": "generated/SM_Armchair.glb",
+  "set": "Bedroom2",
+  "size_cm": [
+   86,
+   86,
+   92
+  ],
+  "measured_size_cm": [
+   86.1,
+   86.1,
+   92.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "Armchair",
+  "front": "+X",
+  "replaces": [
+   "the lead's boxes Armchair (used twice)"
+  ],
+  "place_in_set": null,
+  "fit_yaw": -90,
+  "triangles": 2999,
+  "prompt": "a deep upholstered armchair with a high back and rolled arms, dull dark red cloth, short turned wooden feet, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "362f1ed4-2c4a-4d76-a784-50da8af21e28",
+  "texture": "generated (kept), one material slot"
+ },
+ "LowTable": {
+  "file": "generated/SM_LowTable.glb",
+  "set": "Bedroom2",
+  "size_cm": [
+   70,
+   70,
+   44
+  ],
+  "measured_size_cm": [
+   70.0,
+   70.0,
+   44.1
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.0 cm)",
+  "slot": "LowTable",
+  "front": "any",
+  "replaces": [
+   "the lead's box LowTable"
+  ],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a low round wooden coffee table with a thick round top and three short sturdy legs, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "a7b6a6ad-5a47-4506-81d0-1035b2a61645",
+  "texture": "generated (kept), one material slot"
+ },
+ "Trunk": {
+  "file": "generated/SM_Trunk.glb",
+  "set": "Bedroom2",
+  "size_cm": [
+   110,
+   50,
+   50
+  ],
+  "measured_size_cm": [
+   110.1,
+   49.9,
+   50.0
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.1 cm)",
+  "slot": "Trunk",
+  "front": "-Y (the lock side; long side on X)",
+  "replaces": [
+   "the lead's box Trunk"
+  ],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 2999,
+  "prompt": "a closed wooden travelling trunk with dark metal corner caps, two brown leather straps around it and a small brass lock, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "5c8f1e63-abae-4bff-bd65-cc2d96209f00",
+  "texture": "generated (kept), one material slot"
+ },
+ "StandingLamp": {
+  "file": "generated/SM_StandingLamp.glb",
+  "set": "Bedroom2",
+  "size_cm": [
+   40,
+   40,
+   170
+  ],
+  "measured_size_cm": [
+   40.0,
+   40.0,
+   170.1
+  ],
+  "origin": "middle of the footprint on the floor (lowest point z = -0.1 cm)",
+  "slot": "StandingLamp",
+  "front": "any",
+  "replaces": [
+   "the lead's box StandingLamp"
+  ],
+  "place_in_set": null,
+  "fit_yaw": 0,
+  "triangles": 3000,
+  "prompt": "a standing floor lamp with a slim brass pole on a round brass base and a cream fabric drum shade at the top, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "7172b5c8-aac8-4402-aa17-5c9ad7258be9",
+  "texture": "generated (kept), one material slot"
+ }
+}

@@ -5,6 +5,7 @@
 #include "ACEnemy.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
+#include "ACHUD.h"
 #include "ACSettings.h"
 #include "ACTuning.h"
 #include "GameFramework/GameUserSettings.h"
@@ -321,6 +322,18 @@ void AACPlayerController::BindMenuKeys()
 		if (FACMenu::Get().IsOpen() && GetMousePosition(X, Y))
 		{
 			FACMenu::Get().Mouse(FVector2D(X, Y), true);
+		}
+		else if (IsPaused() && GetMousePosition(X, Y))
+		{
+			// The held screen's three lines, clicked.
+			const AACHUD* Screen = Cast<AACHUD>(GetHUD());
+			switch (Screen ? Screen->HeldLineAt(FVector2D(X, Y)) : -1)
+			{
+			case 0: SetPause(false); break;
+			case 1: FACMenu::Get().Open(GetWorld()); break;
+			case 2: UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false); break;
+			default: break;
+			}
 		}
 	});
 }

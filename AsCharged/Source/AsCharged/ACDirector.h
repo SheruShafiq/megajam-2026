@@ -74,7 +74,8 @@ public:
 	FString Speaker;
 	FString Line;
 	FString Prompt;
-	FString Hint;           // how to play, said once, small
+	FString Hint;           // the keys, as a row of caps: "LMB fire   RMB knife"
+	FString Tip;            // one plain sentence above them, the first seconds of a new kind of fight
 	FString Credit;         // on the end card
 	float Black = 0.0f;     // 0..1 over the picture
 	bool bBars = false;     // film bars

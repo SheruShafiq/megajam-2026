@@ -31,6 +31,11 @@ private:
 	void DrawCalibrationCard(float Left, float W, float H, float S);
 	/** A key drawn as a thin outlined cap with its legend, then what it does: [ SPACE ] parry. Centred on CentreX. */
 	void Keycap(const FString& Key, const FString& Verb, float CentreX, float Y, float Alpha, float ColumnLeft = -1.0f);
-	/** A hint line: words in capitals are keys and are set bold; the rest is plain. Centred on CentreX. */
+	/** A row of keys: words in capitals are a key and are drawn as a cap (LMB and RMB as a small mouse with that
+	 *  button filled); the words after a key say what it does. Centred on CentreX. */
 	void Keys(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color);
+
+public:
+	/** The held screen's three lines can be clicked: which one is under this point (0 go on, 1 settings, 2 leave), or -1. */
+	int32 HeldLineAt(const FVector2D& Position) const;
 };

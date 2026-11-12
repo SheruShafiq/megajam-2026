@@ -1,0 +1,7 @@
+{
+ "name": "door",
+ "kind": "sfx",
+ "place": "the bedroom door thrown open: his brother comes in",
+ "prompt": "A wooden bedroom door thrown open hard: the handle turns, the door swings and knocks once against a wall, close, a small room, no voices",
+ "seconds": 1.4
+}

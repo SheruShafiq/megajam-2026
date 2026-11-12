@@ -19,8 +19,9 @@ the cut; the director's cut is the playable truth.
 ## Structure and length (about 9 minutes)
 1. **Court and theatrical cut, ~90 s.** Charge, gavel, fragment, three times. One button each.
 2. **Director's cut, ~5 min.** Thirty seconds of paradise (home, greeting, one warm room).
-   Upstairs: the ambush. Phase 1 parry only, he refuses to strike. Phase 2 the brother joins with
-   a gun. Phase 3 he fights back. Chase to the roof. The fire.
+   Upstairs: the ambush, in a bedroom of thirteen metres by nine. Phase 1 he only defends: she comes with a
+   knife and he will not use the pistol on her. Phase 2 the brother fires from the door and is fired at.
+   Phase 3 he raises it at her. The roof: a pistol duel among cover. The fire.
 3. **The last charge, ~2 min.** A second location: a mangled dream of the house and the court,
    full of faceless figures. Sword out for good, one-hit kills, generous aim, the charge count
    racing up. Pure release after the heavy fighting.
@@ -33,12 +34,21 @@ the cut; the director's cut is the playable truth.
   frames are for story beats only (the court, the fragments, the draw, the falls, the last charge).
   Changed on Nov 12 by the human's ruling: the first version cut to a side angle on every attack,
   about once every two seconds, and it was "very jarring"; "do not take the camera out of user's control".
-- **Combat.** One parry button answers everything. Gun always. Parries fill a meter that brings
-  the sword out briefly; in the last act it stays out. The morphing gun gets two forms at most.
+- **Combat.** Changed on Nov 12, evening, after the human played it ("Parry sucks, combat sucks", "a katana also
+  makes no sense for this story") and chose its replacement ("parrying bullets away with your knife sounds
+  AWESOME"). A pistol in his right hand, a knife held reversed in his left. Left mouse fires (six rounds, R
+  reloads). Right mouse raises the knife: on time it knocks a bullet or a blade away, the frame holds for a beat,
+  and the next shot is steady and counts double; simply held, it stops blades and wears. Space is a quick step.
+  The camera stays his. The wife fights with a knife and he will not shoot her until the story turns ("He raises
+  it."); the brother has a pistol; bullets stop at cover. No swords anywhere once the last charge is remade.
+  The first version was one parry button that answered everything, and a sword earned by parrying.
 - **Look.** Our own: flat painted shapes, heavy shadow, few colours, dark and grimy. Names of
   existing games or films never go into an asset prompt (rule 4).
-- **Characters** on the Unreal mannequin skeleton (Rodin generate plus auto-rig), animated as
-  stepped key poses with `tools/pose`. The faceless figures are one mesh, reused.
+- **Characters** on the Unreal mannequin skeleton (Rodin generate plus auto-rig). Motion comes from clips
+  (the engine's mannequin set retargeted, Meshy's library and text-to-motion); the first day's stepped key poses
+  were "god awful" and are being retired pose by pose. Things are held with per-body grips and finger curls.
+  Faces do not speak: there is no lip sync on generated figures. Open on Nov 12: whether the whole cast becomes
+  faceless dressed figures like the judge (the human's idea; one test body made), with speech as voice-over.
 - **Sound.** Generated or made by us, never library audio (rule 15c: sourced assets are not
   scored). The gavel is the signature sound.
 - **Project.** Fresh empty C++ project at 00:00 ET via `tools/jam_start.ps1`. Git with LFS,
@@ -76,3 +86,7 @@ Never cut: the court frame, the parry, the packaged build on day 2.
 ## Open
 - Final name. "As Charged" is free of existing games as far as a search on Nov 11 shows.
 - Whether she is ever named; the exact wording of the charges and the verdict.
+- Proposed on Nov 12, evening, in `AsCharged/SCRIPT.md` and waiting for the human's read: the film opens on the
+  walk home (his wish: "spawned at the end of the street and walking towards my home") and the gavel cuts from his
+  own door to the court; the court's cut is a recording inside the story (the house was wired), and his request to
+  have all of it played is the Director's Cut; names Mara, Jonah, Halloran.

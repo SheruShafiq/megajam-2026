@@ -492,18 +492,23 @@ box("Court_Canopy", COURT, (866, 0, 330), (24, 320, 400), wood_dark)
 box("Court_CanopyTop", COURT, (850, 0, 540), (60, 360, 22), wood_dark)
 window("Court_Window", COURT, (893, 0, 650), 150, 190, "x", glow_cold, black)
 box("Court_Platform", COURT, (770, 0, 75), (260, 560, 150), wood_dark)
-box("Court_Bench", COURT, (610, 0, 112), (60, 440, 224), wood_dark)
-box("Court_BenchCap", COURT, (600, 0, 231), (92, 470, 14), wood)
-box("Court_BenchInlay", COURT, (578, 0, 120), (4, 300, 150), wood)
+# Furniture is generated where it exists (prop: the second session, Nov 12 evening) and boxes where it does not.
+if not prop("Court_Bench", COURT, (604, 0), 0, "CourtBench"):
+    box("Court_Bench", COURT, (610, 0, 112), (60, 440, 224), wood_dark)
+    box("Court_BenchCap", COURT, (600, 0, 231), (92, 470, 14), wood)
+    box("Court_BenchInlay", COURT, (578, 0, 120), (4, 300, 150), wood)
 box("Court_Clerk_L", COURT, (430, 350, 45), (120, 170, 90), wood_dark)
 box("Court_Clerk_R", COURT, (430, -350, 45), (120, 170, 90), wood_dark)
-box("Court_DockRail", COURT, (-130, 0, 52), (14, 170, 104), wood_dark)
-box("Court_DockSide_L", COURT, (-200, 85, 52), (150, 12, 104), wood_dark)
-box("Court_DockSide_R", COURT, (-200, -85, 52), (150, 12, 104), wood_dark)
-box("Court_DockCap", COURT, (-130, 0, 106), (22, 178, 6), wood)
+if not prop("Court_Dock", COURT, (-199, 0), 0, "CourtDock", solid=False):   # he stands inside it: no box round him
+    box("Court_DockRail", COURT, (-130, 0, 52), (14, 170, 104), wood_dark)
+    box("Court_DockSide_L", COURT, (-200, 85, 52), (150, 12, 104), wood_dark)
+    box("Court_DockSide_R", COURT, (-200, -85, 52), (150, 12, 104), wood_dark)
+    box("Court_DockCap", COURT, (-130, 0, 106), (22, 178, 6), wood)
 for row in range(3):
     for side in (-1, 1):
-        box("Court_Gallery_%d_%s" % (row, "L" if side > 0 else "R"), COURT, (-520 - row * 110, side * 430, 24), (56, 420, 48), wood_dark)
+        tag = "%d_%s" % (row, "L" if side > 0 else "R")
+        if not prop("Court_Pew_" + tag, COURT, (-520 - row * 110, side * 430), 0, "CourtPew", solid=False):
+            box("Court_Gallery_" + tag, COURT, (-520 - row * 110, side * 430, 24), (56, 420, 48), wood_dark)
 # The court is the frame of the whole film: it has to look like a place with power in it.
 # Behind the judge's blank head, a brass ring: the only ornament, and it reads as a halo from the dock.
 box("Court_Emblem_Ring", COURT, (851, 0, 338), (156, 156, 4), brass, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
@@ -530,9 +535,10 @@ box("Court_WainscotBack", COURT, (-896, 0, 86), (6, 1340, 172), wood_dark)
 # the bar: a rail between the court and those who watch, open in the middle
 for side in (-1, 1):
     tag = "L" if side > 0 else "R"
-    box("Court_BarRail_%s" % tag, COURT, (-390, side * 380, 96), (10, 580, 8), wood)
-    for i in range(6):
-        box("Court_BarPost_%s_%d" % (tag, i), COURT, (-390, side * (100 + i * 110), 48), (7, 7, 96), wood_dark)
+    if not prop("Court_Rail_%s" % tag, COURT, (-390, side * 380), 0, "CourtRail"):
+        box("Court_BarRail_%s" % tag, COURT, (-390, side * 380, 96), (10, 580, 8), wood)
+        for i in range(6):
+            box("Court_BarPost_%s_%d" % (tag, i), COURT, (-390, side * (100 + i * 110), 48), (7, 7, 96), wood_dark)
 # a border let into the floor
 for side in (-1, 1):
     box("Court_Inlay_Y_%s" % ("L" if side > 0 else "R"), COURT, (100, side * 520, 0.6), (1500, 10, 1.2), stone_light, shadow=False)
@@ -569,34 +575,45 @@ for row in range(3):
 # ------------------------------------------------------------------------------------------------ the kitchen: amber, one lamp over the table
 KIT = (-9000.0, 0.0, 0.0)
 room("Kitchen", KIT, 860, 620, 290, kitchen_wall, floor_wood, wood_dark)
-table("Kitchen_Table", KIT, (40, 0), (190, 95, 76), wood, wood_dark)
-chair("Kitchen_Chair_A", KIT, (40, 80), -90, wood_dark)
-chair("Kitchen_Chair_B", KIT, (40, -80), 90, wood_dark)
-chair("Kitchen_Chair_C", KIT, (-80, 0), 0, wood_dark)
+if not prop("Kitchen_Table", KIT, (40, 0), 0, "KitchenTable"):
+    table("Kitchen_Table", KIT, (40, 0), (190, 95, 76), wood, wood_dark)
+for tag, at, yaw in (("A", (40, 80), -90), ("B", (40, -80), 90), ("C", (-80, 0), 0)):
+    if not prop("Kitchen_Chair_" + tag, KIT, at, yaw, "KitchenChair"):
+        chair("Kitchen_Chair_" + tag, KIT, at, yaw, wood_dark)
 for i, (px, py) in enumerate([(0, 22), (80, -20), (-20, -24)]):
     box("Kitchen_Plate_%d" % i, KIT, (40 + px, py, 77.5), (22, 22, 2), linen, mesh=CYLINDER)
 box("Kitchen_Pot", KIT, (60, 4, 84), (26, 26, 14), dark, mesh=CYLINDER)
-box("Kitchen_Counter", KIT, (-120, 282, 45), (420, 56, 90), wood)
-box("Kitchen_CounterTop", KIT, (-120, 280, 92), (430, 62, 5), wood_dark)
-box("Kitchen_Stove", KIT, (230, 282, 46), (90, 56, 92), black)
+counter = prop("Kitchen_Counter", KIT, (-55, 281), 0, "KitchenCounter")
+sink = prop("Kitchen_Sink", KIT, (-270, 281), 0, "KitchenSink")
+if not (counter and sink):
+    box("Kitchen_Counter", KIT, (-120, 282, 45), (420, 56, 90), wood)
+    box("Kitchen_CounterTop", KIT, (-120, 280, 92), (430, 62, 5), wood_dark)
+if not prop("Kitchen_Stove", KIT, (230, 282), 0, "KitchenStove"):
+    box("Kitchen_Stove", KIT, (230, 282, 46), (90, 56, 92), black)
 box("Kitchen_StoveGlow", KIT, (230, 252, 50), (50, 3, 22), glow_warm, shadow=False)
 box("Kitchen_Shelf", KIT, (-120, 298, 180), (360, 22, 5), wood_dark)
 for i in range(7):
     box("Kitchen_Jar_%d" % i, KIT, (-270 + i * 50, 296, 194 + (i % 3) * 3), (14, 14, 22 + (i % 3) * 6), linen if i % 2 else brass, mesh=CYLINDER)
 window("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, "y", glow_night, wood_dark)
-box("Kitchen_StairDoor", KIT, (428, -150, 108), (6, 96, 216), black)
-box("Kitchen_StairFrame_L", KIT, (426, -202, 112), (10, 8, 224), wood_dark)
-box("Kitchen_StairFrame_R", KIT, (426, -98, 112), (10, 8, 224), wood_dark)
-box("Kitchen_StairFrame_T", KIT, (426, -150, 222), (10, 112, 8), wood_dark)
-box("Kitchen_Shade", KIT, (40, 0, 212), (46, 46, 30), glow_warm, mesh=SPHERE, shadow=False)
-box("Kitchen_Cord", KIT, (40, 0, 258), (1.5, 1.5, 64), black, shadow=False)
+kitchen_door = prop("Kitchen_StairDoor", KIT, (427, -150), 0, "KitchenDoor", solid=False)
+if not kitchen_door:
+    box("Kitchen_StairDoor", KIT, (428, -150, 108), (6, 96, 216), black)
+    box("Kitchen_StairFrame_L", KIT, (426, -202, 112), (10, 8, 224), wood_dark)
+    box("Kitchen_StairFrame_R", KIT, (426, -98, 112), (10, 8, 224), wood_dark)
+    box("Kitchen_StairFrame_T", KIT, (426, -150, 222), (10, 112, 8), wood_dark)
+if prop("Kitchen_Shade", KIT, (40, 0, 197), 0, "KitchenLamp", solid=False):
+    box("Kitchen_Bulb", KIT, (40, 0, 203), (16, 16, 12), glow_warm, mesh=SPHERE, shadow=False)   # the generated shade does not glow: its bulb does
+else:
+    box("Kitchen_Shade", KIT, (40, 0, 212), (46, 46, 30), glow_warm, mesh=SPHERE, shadow=False)
+    box("Kitchen_Cord", KIT, (40, 0, 258), (1.5, 1.5, 64), black, shadow=False)
 lamp("Kitchen_Lamp", KIT, (40, 0, 186), 780.0, (1.0, 0.78, 0.48), 950.0)
 lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0, shadows=False)
 lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
 # A home is in its small things: this is the minute the film asks the player to lose.
 skirting("Kitchen", KIT, 860, 620, wood_dark)
 box("Kitchen_Rug", KIT, (40, 0, 1), (330, 230, 2), rug)
-door_detail("Kitchen_StairDoor", KIT, (428, -150, 108), wood_dark, brass)
+if not kitchen_door:
+    door_detail("Kitchen_StairDoor", KIT, (428, -150, 108), wood_dark, brass)
 box("Kitchen_Hooks", KIT, (427, 20, 172), (5, 110, 7), wood_dark, shadow=False)
 box("Kitchen_Coat", KIT, (421, -8, 122), (12, 46, 96), dark)
 box("Kitchen_Scarf", KIT, (423, 50, 140), (8, 14, 62), rug)
@@ -677,9 +694,12 @@ if not prop("Bedroom_Chair", BED, (BHX - 58, BHY - 114), 200, "Chair"):
 # The other half of the room: somewhere to sit, a second pool of warm light, and three things tall enough to stand
 # behind while someone fires from the door. Each is a generated piece once it exists; until then a plain box of
 # the same footprint stands in, so the fight can be laid out and tested (stand-ins, and named so).
-if not prop("Bedroom_Screen", BED, (-330, -40), 70, "Screen"):
-    box("Bedroom_Screen_StandIn", BED, (-330, -40, 92), (180, 12, 184), wood_dark, rot=(0, 70, 0))
-if not prop("Bedroom_Bookcase", BED, (-BHX + 22, 170), 90, "Bookcase"):
+# The screen stood at (-330, -40), on the line between the door and the bed: the first frame of the first duel had
+# it across the left third of the picture. It stands south of that line now, where a step puts it between him
+# and whoever fires from the door.
+if not prop("Bedroom_Screen", BED, (-300, -235), 85, "Screen"):
+    box("Bedroom_Screen_StandIn", BED, (-300, -235, 92), (180, 12, 184), wood_dark, rot=(0, 85, 0))
+if not prop("Bedroom_Bookcase", BED, (-BHX + 22, 170), -90, "Bookcase"):   # its front is +Y: turned to face the room
     box("Bedroom_Bookcase_StandIn", BED, (-BHX + 22, 170, 105), (38, 160, 210), wood_dark)
 if not prop("Bedroom_Armchair_A", BED, (-250, 270), -50, "Armchair"):
     box("Bedroom_Armchair_A_StandIn", BED, (-250, 270, 46), (86, 86, 92), curtain, rot=(0, -50, 0))
@@ -697,7 +717,9 @@ lamp("Bedroom_CornerLamp", BED, (-320, 360, 150), 360.0, (1.0, 0.74, 0.44), 800.
 lamp("Bedroom_DoorSpill", BED, (-BHX + 90, -150, 210), 170.0, (0.62, 0.72, 1.0), 520.0, shadows=False)
 for i, kx in enumerate((-570, -380, -190, 0, 190, 380, 570)):
     kicker("Bedroom_Kicker_%d" % i, BED, (kx, 20, 288), 110.0, (0.74, 0.84, 1.0))
-mark("Mark_BedroomEnter", BED, (-470, 60), 0)
+# He used to start 1.8 m from the door wall: the camera behind him had nowhere to be and came to rest on top of the
+# bookcase. Four metres of floor behind him now.
+mark("Mark_BedroomEnter", BED, (-250, 60), 0)
 mark("Mark_WifeStart", BED, (240, 20), 180)
 mark("Mark_Frag1_Accused", BED, (-30, 40), 0)
 mark("Mark_Frag1_Wife", BED, (105, 40), 180)

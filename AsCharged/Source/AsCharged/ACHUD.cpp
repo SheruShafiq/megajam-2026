@@ -157,6 +157,25 @@ void AACHUD::Keycap(const FString& Key, const FString& Verb, float CentreX, floa
 	}
 }
 
+int32 AACHUD::HeldLineAt(const FVector2D& Position) const
+{
+	if (!Canvas)
+	{
+		return -1;
+	}
+	const float W = Canvas->ClipX, H = Canvas->ClipY, S = H / 1080.0f;
+	const float Left = W * 0.5f - 110.0f * S;
+	static const float Lines[] = { 0.525f, 0.580f, 0.635f };
+	for (int32 Index = 0; Index < 3; ++Index)
+	{
+		if (Position.X >= Left && Position.X <= Left + 360.0f * S && Position.Y >= H * Lines[Index] - 6.0f * S && Position.Y <= H * Lines[Index] + 42.0f * S)
+		{
+			return Index;
+		}
+	}
+	return -1;
+}
+
 void AACHUD::Keys(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color)
 {
 	// Break the line into runs: capitals (keys) and everything else. Two or more spaces in the text stay as a gap.
@@ -174,18 +193,59 @@ void AACHUD::Keys(const FString& Text, float CentreX, float Y, float Px, const F
 		}
 		Runs.Last().Words += (Runs.Last().Words.IsEmpty() ? TEXT("") : TEXT(" ")) + Token;
 	}
-	const float Gap = Px * 0.30f * Canvas->ClipY / 1080.0f;
+	// A key is a thin outlined cap with its legend in it; LMB and RMB are a small mouse with that button filled.
+	// (Until Nov 12 keys were only bold words inside a sentence, and the human said what that looked like.)
+	const float S = Canvas->ClipY / 1080.0f;
+	const float Pad = 11.0f * S, CapHeight = 30.0f * S, AfterCap = 10.0f * S, AfterWords = 34.0f * S;
+	const float Line = FMath::Max(1.0f, FMath::RoundToFloat(1.5f * S));
+	const float MouseWidth = 16.0f * S, MouseHeight = 22.0f * S;
+	const auto IsMouse = [](const FString& Words) { return Words == TEXT("LMB") || Words == TEXT("RMB"); };
 	float Total = 0.0f;
 	for (FRun& Run : Runs)
 	{
-		Run.Width = TypeAt(Run.Words, 0, 0, Px, Color, Run.bKey ? TEXT("Bold") : TEXT("Regular"), Run.bKey ? 90 : 20, -1, false);
-		Total += Run.Width + Gap;
+		if (Run.bKey)
+		{
+			Run.Width = (IsMouse(Run.Words) ? MouseWidth : TypeAt(Run.Words, 0, 0, 16.0f, Color, TEXT("TypedBold"), 120, -1, false)) + 2.0f * Pad;
+			Total += Run.Width + AfterCap;
+		}
+		else
+		{
+			Run.Width = TypeAt(Run.Words, 0, 0, Px, Color, TEXT("Regular"), 20, -1, false);
+			Total += Run.Width + AfterWords;
+		}
 	}
-	float X = CentreX - (Total - Gap) * 0.5f;
+	float X = CentreX - (Total - AfterWords) * 0.5f;
+	const float Top = Y - 4.0f * S;
 	for (const FRun& Run : Runs)
 	{
-		TypeAt(Run.Words, X, Y, Px, Run.bKey ? Color : FLinearColor(Color.R, Color.G, Color.B, Color.A * 0.82f), Run.bKey ? TEXT("Bold") : TEXT("Regular"), Run.bKey ? 90 : 20, -1);
-		X += Run.Width + Gap;
+		if (!Run.bKey)
+		{
+			TypeAt(Run.Words, X, Y, Px, FLinearColor(Color.R, Color.G, Color.B, Color.A * 0.85f), TEXT("Regular"), 20, -1);
+			X += Run.Width + AfterWords;
+			continue;
+		}
+		DrawRect(Color, X, Top, Run.Width, Line);
+		DrawRect(Color, X, Top + CapHeight - Line, Run.Width, Line);
+		DrawRect(Color, X, Top, Line, CapHeight);
+		DrawRect(Color, X + Run.Width - Line, Top, Line, CapHeight);
+		if (IsMouse(Run.Words))
+		{
+			// The mouse: an upright body, a line across under its two buttons, and the button meant filled in.
+			const float MX = X + Pad, MY = Top + (CapHeight - MouseHeight) * 0.5f, Split = MouseHeight * 0.42f;
+			DrawRect(Color, MX, MY, MouseWidth, Line);
+			DrawRect(Color, MX, MY + MouseHeight - Line, MouseWidth, Line);
+			DrawRect(Color, MX, MY, Line, MouseHeight);
+			DrawRect(Color, MX + MouseWidth - Line, MY, Line, MouseHeight);
+			DrawRect(Color, MX, MY + Split, MouseWidth, Line);
+			DrawRect(Color, MX + MouseWidth * 0.5f - Line * 0.5f, MY, Line, Split);
+			const bool bLeft = Run.Words == TEXT("LMB");
+			DrawRect(Color, bLeft ? MX : MX + MouseWidth * 0.5f, MY, MouseWidth * 0.5f, Split);
+		}
+		else
+		{
+			TypeAt(Run.Words, X + Pad + 1.0f * S, Top + 7.0f * S, 16.0f, Color, TEXT("TypedBold"), 120, -1);
+		}
+		X += Run.Width + AfterCap;
 	}
 }
 
@@ -375,7 +435,9 @@ void AACHUD::DrawHUD()
 			}
 			if (RealNow - Nearest->GetLineStamp() < 3.4 && !Nearest->GetCurrentLine().IsEmpty())
 			{
-				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.895f : 0.852f), 44.0f * Sub, Paper, TEXT("Italic"));
+				// What she says stands clear of the tip line when one is up (they shared a line on Nov 12).
+				const bool bTipUp = Director && !Director->Tip.IsEmpty() && bHints;
+				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.895f : (bTipUp ? 0.812f : 0.852f)), 44.0f * Sub, Paper, TEXT("Italic"));
 			}
 		}
 	}
@@ -436,7 +498,11 @@ void AACHUD::DrawHUD()
 		}
 		if (!Director->Hint.IsEmpty() && bHints)
 		{
-			Keys(Director->Hint, W * 0.5f, H * 0.953f, 23.0f, Faded(Paper, 0.95f));
+			Keys(Director->Hint, W * 0.5f, H * 0.945f, 21.0f, Faded(Paper, 0.95f));
+		}
+		if (!Director->Tip.IsEmpty() && bHints)
+		{
+			Type(Director->Tip, W * 0.5f, H * 0.902f, 24.0f, Faded(Paper, 0.92f), TEXT("TypedItalic"));
 		}
 		if (Director->CountShown >= 0)
 		{
@@ -491,6 +557,46 @@ void AACHUD::DrawHUD()
 		{
 			Type(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.19f, 42.0f, Paper, TEXT("TypedBold"), 240);
 			Rule(W * 0.5f, H * 0.19f + 60.0f * S, 64.0f * S, Red);
+		}
+	}
+
+	// A held film has a pointer, and it works: the settings were built for keys, and the human could not use them
+	// ("can't interact with it mouse at all": there was no pointer to see). Play has none and keeps the mouse for the camera.
+	if (APlayerController* Hands = GetOwningPlayerController())
+	{
+		const bool bPointer = Hands->IsPaused() || FACMenu::Get().IsOpen();
+		if (Hands->bShowMouseCursor != bPointer)
+		{
+			Hands->bShowMouseCursor = bPointer;
+			if (bPointer)
+			{
+				FInputModeGameAndUI Mode;
+				Mode.SetHideCursorDuringCapture(false);
+				Mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+				Hands->SetInputMode(Mode);
+			}
+			else
+			{
+				Hands->SetInputMode(FInputModeGameOnly());
+			}
+		}
+		float MouseX = 0.0f, MouseY = 0.0f;
+		if (bPointer && Hands->GetMousePosition(MouseX, MouseY))
+		{
+			if (FACMenu::Get().IsOpen())
+			{
+				FACMenu::Get().Mouse(FVector2D(MouseX, MouseY), false);   // the row under the pointer is the row
+			}
+			else
+			{
+				// On the held screen the line under the pointer is underlined: it can be clicked.
+				const int32 Over = HeldLineAt(FVector2D(MouseX, MouseY));
+				static const float Lines[] = { 0.525f, 0.580f, 0.635f };
+				if (Over >= 0)
+				{
+					DrawRect(Red, W * 0.5f - 96.0f * S, H * Lines[Over] + 40.0f * S, 250.0f * S, 2.0f * S);
+				}
+			}
 		}
 	}
 
