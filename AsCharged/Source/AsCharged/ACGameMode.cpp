@@ -8,6 +8,7 @@
 #include "ACPlayerController.h"
 #include "ACSoundBank.h"
 #include "ACTuning.h"
+#include "ACUpscale.h"
 #include "EngineUtils.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
@@ -59,6 +60,10 @@ static void FitPictureToMachine()
 void AACGameMode::StartPlay()
 {
 	FitPictureToMachine();
+	if (!GIsEditor)
+	{
+		ACUpscale::Start();   // DLSS where the machine has it, the engine's upscaler elsewhere
+	}
 	// Tuning switches do not carry over from the last session: every play starts as the game.
 	CVarACStagePoseA->Set(-1, ECVF_SetByConsole);   // console priority, or a value typed last session would win
 	CVarACStagePoseB->Set(-1, ECVF_SetByConsole);   // console priority, or a value typed last session would win

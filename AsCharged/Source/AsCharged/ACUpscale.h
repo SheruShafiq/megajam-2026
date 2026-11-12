@@ -1,0 +1,23 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+/**
+ * NVIDIA DLSS Super Resolution, where the machine has it; the engine's own upscaler everywhere else.
+ * The plugin lives in AsCharged/Plugins (not in git; see DEVLOG). Without it the game builds and runs the same.
+ */
+namespace ACUpscale
+{
+	/** Call once at play start (not in the editor). Reads the saved choice, or -ACDLSS=0/1 for a test run. */
+	void Start();
+	/** True when this build has the plugin and this machine can run it. */
+	bool Available();
+	/** True when DLSS is doing the upscaling now. */
+	bool On();
+	/** The player's switch (key 4 while the game is held). Saved. Does nothing where DLSS is not available. */
+	void Toggle();
+	/** Puts the render resolution back after the picture quality changed. */
+	void Reapply();
+	/** One line for the frame report: what upscales the picture, and from what share of the window. */
+	FString Describe();
+}

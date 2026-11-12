@@ -1,4 +1,5 @@
 #include "ACHUD.h"
+#include "ACUpscale.h"
 
 #include "ACCombatSubsystem.h"
 #include "ACDirector.h"
@@ -268,6 +269,10 @@ void AACHUD::DrawHUD()
 			const int32 Level = Settings ? Settings->GetOverallScalabilityLevel() : -1;
 			const FString Now = Level >= 1 && Level <= 3 ? FString::Printf(TEXT("     now %d"), Level) : (Level == 0 ? FString(TEXT("     now lightest")) : FString(TEXT("     now fitted to this machine")));
 			Type(TEXT("1   2   3     picture quality, lighter to fuller") + Now, W * 0.5f, H * 0.58f, 21.0f, Faded(Paper, 0.7f), TEXT("Regular"), 40);
+			if (ACUpscale::Available())
+			{
+				Type(FString(TEXT("4     DLSS     now ")) + (ACUpscale::On() ? TEXT("on") : TEXT("off")), W * 0.5f, H * 0.625f, 21.0f, Faded(Paper, 0.7f), TEXT("Regular"), 40);
+			}
 		}
 	}
 

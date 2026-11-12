@@ -1,4 +1,5 @@
 #include "ACPlayerController.h"
+#include "ACUpscale.h"
 
 #include "ACDirector.h"
 #include "ACGameMode.h"
@@ -117,6 +118,7 @@ void AACPlayerController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::One, IE_Pressed, this, &AACPlayerController::OnQualityLow).bExecuteWhenPaused = true;
 	InputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AACPlayerController::OnQualityMid).bExecuteWhenPaused = true;
 	InputComponent->BindKey(EKeys::Three, IE_Pressed, this, &AACPlayerController::OnQualityHigh).bExecuteWhenPaused = true;
+	InputComponent->BindKey(EKeys::Four, IE_Pressed, this, &AACPlayerController::OnToggleUpscale).bExecuteWhenPaused = true;
 	for (const FKey& Key : { EKeys::Q, EKeys::Gamepad_Special_Left })
 	{
 		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnQuitKey).bExecuteWhenPaused = true;
@@ -205,6 +207,15 @@ void AACPlayerController::SetQuality(int32 Level)
 		Settings->SetOverallScalabilityLevel(Level);   // 1 medium, 2 high, 3 epic
 		Settings->ApplyNonResolutionSettings();
 		Settings->SaveSettings();
+	}
+	ACUpscale::Reapply();   // the quality level sets the render resolution; DLSS keeps its own share
+}
+
+void AACPlayerController::OnToggleUpscale()
+{
+	if (IsPaused())
+	{
+		ACUpscale::Toggle();
 	}
 }
 

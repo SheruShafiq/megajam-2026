@@ -71,3 +71,8 @@ __pycache__/
 
 # Tracked on purpose: generated/ (raw AI outputs, kept with their prompts as the record of what
 # each tool made) and devlog/ (the dev log's pictures, research and generation log).
+
+# ---- NVIDIA DLSS plugin (vendor source and DLLs; restored from NVIDIA's zip by tools/dlss59-port.ps1, see DEVLOG) ----
+AsCharged/Plugins/DLSS*/
+AsCharged/Plugins/NIS/
+AsCharged/Plugins/Streamline*/

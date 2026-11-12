@@ -47,6 +47,7 @@ private:
 	void OnQualityMid();
 	void OnQualityHigh();
 	void SetQuality(int32 Level);
+	void OnToggleUpscale();
 
 	UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
 	UPROPERTY() TObjectPtr<UInputAction> MoveAction;

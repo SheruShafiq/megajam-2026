@@ -1,4 +1,5 @@
 #include "ACDirector.h"
+#include "ACUpscale.h"
 
 #include "ACCombatSubsystem.h"
 #include "ACEnemy.h"
@@ -454,6 +455,7 @@ void AACDirector::WriteFrameReport() const
 		static_cast<int32>(Size.X), static_cast<int32>(Size.Y),
 		Settings ? Settings->GetOverallScalabilityLevel() : -9,
 		Settings ? Settings->GetLastCPUBenchmarkResult() : -1.0f, Settings ? Settings->GetLastGPUBenchmarkResult() : -1.0f);
+	Text += ACUpscale::Describe() + TEXT("\n");
 	Text += TEXT("beat  frames  mean_ms  worst_ms  over_16ms  over_33ms\n");
 	int32 Count = 0;
 	double Sum = 0.0;

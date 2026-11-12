@@ -51,6 +51,7 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 | fal: Google Lyria 3.5 | The four pieces of music (court, home, duel, the last charge) |
 | fal: ElevenLabs speech v4 | The court's voice (eight lines) and the accused's two words |
 | Python with Pillow (scripts written by Claude) | The game's icon and start-up picture (`AsCharged/Scripts/make_icon.py`), contact sheets of test frames |
+| NVIDIA DLSS 4.5 Super Resolution (UE plugin 8.7.2, ported to UE 5.9 by `tools/dlss59-port.ps1`) | Upscaling the picture on RTX cards; the engine's own upscaler everywhere else. Key 4 on the HELD screen switches it |
 
 ## Generation ledger (paid AI calls)
 Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits (the account showed 431 on Nov 12: 416 subscription + 15 regular; we still plan against 208). Every paid call is logged with
@@ -76,6 +77,7 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 | Asset | Source | License | Where used |
 |---|---|---|---|
 | Roboto (Light, Regular, Italic, Bold) | Ships with Unreal Engine 5.9 (`Engine/Content/EngineFonts`, `Engine/Content/Slate/Fonts`); nothing was downloaded | Apache License 2.0 (`Engine/Source/ThirdParty/Licenses/ROBOTO_License.txt`) | All on-screen lettering; the start-up picture |
+| NVIDIA DLSS Unreal Engine plugin 8.7.2 (`Plugins/DLSS`, `Plugins/StreamlineNGXCommon`; ships `nvngx_dlss.dll`, `nvngx_dlssd.dll`) | NVIDIA, `2026.07.21_UE5.8_DLSS4.5Plugin_v8.7.2.zip` from developer.nvidia.com (URL in `tools/dlss59-port.ps1`); added 2026-11-12 | NVIDIA RTX SDK License (`Documentation/NVIDIA RTX SDK EULA.pdf` in the zip) | Renders the picture at two thirds size and upscales it on RTX cards. Not in git: restored from the zip |
 
 ## Submission checklist
 - [ ] Packaged Windows Shipping build, tested from the extracted zip (a development zip passed on Nov 12, 02:20 ET: it played itself to the end card from a clean folder; the final zip still has to pass the same test)
@@ -756,3 +758,37 @@ Steps to add it to the game (day 3):
   reads as dark patches from the angles the game uses (it reflects black sky), so the reflections
   are not a win yet; no packaged build has been made with ray tracing on, so its cost in frame
   time and its fallback on a non-RTX card are unmeasured; DLSS and ray reconstruction are not in.
+
+#### DLSS goes into the game (11:05-11:20 local, by the second Claude session)
+Who did what: the lead session was out of usage for forty minutes; the human asked the second
+Claude session (Fable 5.2) to help where it could. It took the day-3 DLSS job, since it had proved
+the steps that morning.
+- What went in: NVIDIA's plugin extracted into `AsCharged/Plugins` and ported with
+  `tools/dlss59-port.ps1`; the plugin listed in the `.uproject` as optional; one flag in both
+  `Target.cs` files; a new `ACUpscale.cpp/.h` (about 120 lines). The game asks the plugin whether
+  this machine can run DLSS. If yes, it renders at two thirds size and DLSS upscales (never more
+  than the picture-quality level allows). If no, nothing changes: the engine's upscaler, as before.
+  Key 4 on the HELD screen switches it and the choice is saved; the line only shows where DLSS exists.
+- Decision: only two of the zip's nine plugin folders are kept (`DLSS`, `StreamlineNGXCommon`).
+  The first editor start showed why: every folder present switches itself on, including frame
+  generation and Reflex, which hook the game's window output through a Streamline interposer. That
+  is risk on a judge's machine for features we do not use. Without them the editor and the package
+  still start, NGX initialises and DLSS reports as supported. This also drops 12 MB of DLLs.
+- A mistake on the way: the folders were deleted while the editor still held their DLLs, so the
+  delete half failed. Fixed after the restart; the working tree was checked afterwards.
+- The plugin is not in git (`.gitignore` has the three patterns). A clone without it builds the same
+  game without DLSS: `AsCharged.Build.cs` only links the plugin when its folder is there.
+- Proof, packaged Shipping build from a clean folder, RTX 4090, the game playing itself to the end
+  card. With DLSS: 226 s, 39 pictures, no crash; the frame report says
+  `upscaler: DLSS at 67% (support: Supported, switch: on)`, 5.01 ms a frame on average.
+  With `-ACDLSS=0`: 217 s, 39 pictures, no crash, `upscaler: engine at 100%`.
+  Zip 437.1 MB (the last zip without DLSS was 397 MB, before the sets were dressed).
+- Not done: the key-4 switch was not pressed by anyone (the off path was tested from the command
+  line); no run on a machine without an RTX card (the throwaway test this morning took DLSS away
+  three ways and the game fell back each time); and nobody has judged whether DLSS at 67% looks
+  better or worse than native in motion. One still pair, same moment, off then on:
+
+  ![The bedroom wall: engine upscaler at 100% (left), DLSS at 67% (right)](devlog/img/2026-11-12-dlss-off-on-bedroom.png)
+- For the human to decide: the HELD screen now shows the word "DLSS", NVIDIA's trademark, as a
+  settings label. NVIDIA's own guidelines ask for that wording and the RTX Award needs the feature
+  visible, but the jam rules bar third-party trademarks in general (rule 4).
