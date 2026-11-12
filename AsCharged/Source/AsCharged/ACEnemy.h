@@ -50,7 +50,7 @@ public:
 	/** The sword is out: every answered string costs her. */
 	void BeginPhaseThree();
 	/** The brother: a pistol from across the room. He runs when he is hurt enough (a negative number: he never runs). */
-	void BeginGunman(float InFleeHealth);
+	void BeginGunman(float InFleeHealth, float InMaxHealth = 8.0f);
 
 	bool IsDown() const { return Mode == EACEnemyMode::Down; }
 	/** The glint is showing: the blow is about to land. */

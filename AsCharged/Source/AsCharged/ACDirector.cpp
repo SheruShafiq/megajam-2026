@@ -431,7 +431,10 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Player->bGunAllowed = true;
 			Player->bMeterEnabled = false;
 			Brother->SetDormant(false);
-			Brother->BeginGunman(2.0f);
+			// With the camera never leaving the player's hands the pistol can be fired without pause: six points of
+			// damage (he yields at 2 of 8) were gone in under eight seconds. He takes fourteen here; a bullet sent
+			// back still counts double, so stopping his shots is still the quick way.
+			Brother->BeginGunman(2.0f, 16.0f);
 			Checkpoint();
 		}
 		break;

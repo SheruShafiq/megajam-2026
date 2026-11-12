@@ -297,6 +297,11 @@ the jam, at the end.
 > under whatever stance the body holds, the trouser webbing is gone. **Sword blows are real swings now
 > (17:02 local):** the wife's four attacks, her recoil, his riposte, and her plea on her knees in motion.
 > Packaged and self-played to the end card.
+> **17:15 local: your review of the whole game is in the log below, in your words.** My answer to your
+> point 12 and the plan that follows are in the same entry. In short: today's build is tagged as the
+> fallback; nothing more gets widened until one minute of the game is finished quality and you have
+> played it. Tonight you get a picture to say yes or no to (the art direction); by midday tomorrow a
+> minute to play.
 > **Needs you:** the fights were paced for the old camera; on the roof you can now fire without pause.
 > I will retune with the simulated hand, but only you can say if it feels right.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
@@ -1218,3 +1223,58 @@ the steps that morning.
   ![His riposte](devlog/img/2026-11-12-riposte.png)
   ![Her plea, in motion in the director's cut](devlog/img/2026-11-12-plea-in-motion.png)
   ![The same exchange from the player's camera](devlog/img/2026-11-12-sword-blow-player-camera.png)
+- **16:15 UTC (17:15 local). The human watches the whole game and says what it is.** He watched a full
+  self-play over the remote desktop. His review, in his words and in full, because this log is meant to be honest:
+  1. "It looks and feels like it's optimised best to played by you. Camera controls and what not. Not a state of
+     the art 3rd person action cinematic."
+  2. "I like some of the camera angles alot, the camera angle on the judge, the camera angle on the player, the
+     camera angle on the rooftop. Great work."
+  3. "All objects, like the gun and the gavel are all next to the hand not in them"
+  4. "THe model quality is abysmal"
+  5. "Lighting is half decent but the environment fidelity and visual presentation is also abysmal"
+  6. "The gameplay is god awful"
+  7. "The animations are a jump from Counterstance but still not something I wanna show at the game jam no, it's
+     very sad"
+  8. "I can't hear the audio still, so no input there"
+  9. "Player agency looks and feels non existent,"
+  10. "the game isn't even 10 minutes long.... the court scene especially doesnt nearly build things up as much as
+      it should"
+  11. "We don't have an artstyle, all models are of varying quality"
+  12. "I dont know if it's all like this because you didn't plan this entire thing out or if it's all you are
+      capable of..."
+  13. "Iam happy with how much you have gotten done by yourself in my absence regardless of quality"
+  14. "Some animations are weirdly choppy, like the character itself sometimes looks like it's lagging, not the game"
+
+  **Claude's answer to point 12, as given to him.** Mostly process, and some real limits.
+  - The game was designed by Claude alone in the first minutes after the theme was announced, and all of it was
+    built end to end at placeholder quality. Nothing was taken to finished quality first, so what "good" costs
+    here was never learned. Breadth before a bar.
+  - It was tested by a bot and judged on still frames. It was tuned for what a script can measure (reaches the
+    end card, meets timing windows), not for a hand on the controls. His point 1 is literally true: the main
+    player of this game so far has been the self-play.
+  - Things were made with code that should have come from proper tools, and the generators were rationed
+    absurdly: 4.5 of about 412 Rodin credits, one try per character, while the sets were scaled boxes.
+  - The limits that are real: Claude cannot feel input or watch motion at speed, and its hand-built models and
+    hand-posed motion are weak. Feel has to be judged by a person playing. Models and motion have to come from
+    generators, capture and libraries, with Claude directing, checking and integrating.
+
+  **Checked at once:** a close-up of the accused's hands (a view never taken before). The pistol is a tan slab
+  hanging beside an open hand; the sheathed sword pokes out of fingers that do not close. Point 3 is right, and
+  it had been in every frame since morning.
+
+  ![The hands, close: nothing is held](devlog/img/2026-11-12-hands-not-holding.png)
+
+  **What changes** (the plan put to him; his answer decides it):
+  - Today's build is tagged `fallback-nov12-complete`: it plays from title to end card and stays the entry of
+    last resort.
+  - One minute to finished quality before anything is widened, and a person plays it before it is called good.
+  - Tonight an art test: one character through a better pipeline (a concept image, Rodin's high tier, the same
+    rig) and the bedroom's generated furniture under the engine's toon shading, in one written art direction.
+    He says yes or no to a picture.
+  - Then one minute he can play: the bedroom duel with a real move-set (free movement, a lock-on he toggles,
+    light and heavy attacks, guard and parry, dodge, enemies that react to every hit), all motion from clips,
+    weapons gripped.
+  - Only then the rest: the three fights on that kit, the last charge as a real fight through the hall, the
+    court rebuilt to build up, the sets redressed.
+  Found in passing: the engine has a native toon shading model (ramp-controlled light, painted light edges,
+  hatched shadow). A first probe on the bedroom worked at once. It becomes the base of the art test.

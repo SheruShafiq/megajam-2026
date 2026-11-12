@@ -177,7 +177,7 @@ void AACEnemy::BeginPhaseThree()
 	ModeTime = 1.6f;
 }
 
-void AACEnemy::BeginGunman(float InFleeHealth)
+void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 {
 	Strings = {
 		// Stopping a bullet is new: the first is eased two steps and the next one, so it can be learned on the first try.
@@ -191,9 +191,7 @@ void AACEnemy::BeginGunman(float InFleeHealth)
 	bRepeatStringOnHit = false;
 	bImmuneToShots = false;
 	MaxPosture = 0.0f;
-	// On the roof he stands to the end. With the camera never leaving the player's hands the pistol can be fired
-	// without pause, and eight hits were over in under eight seconds; a bullet sent back still counts double.
-	MaxHealth = InFleeHealth >= 0.0f ? 8.0f : 15.0f;
+	MaxHealth = InMaxHealth;
 	WakeRange = 0.0f;
 	FleeHealth = InFleeHealth;
 	Hold(EACHeld::Pistol, EACHeld::None);

@@ -62,9 +62,28 @@ Re-check both if anything seems to have changed (they post rule updates in a cha
 - [ ] Pre-jam declarations
 - [ ] NVIDIA questions answered, only if going for the RTX Award
 
+## The bar (the human's review of the whole game, 2026-11-12 17:15 local; full text in DEVLOG.md)
+He watched a complete self-play and found the models and sets "abysmal", the gameplay "god awful", player agency
+"non existent", the animation not showable, no art style, held objects beside the hands, and the whole thing
+"optimised best to played by you". He was right. The causes were process, and they are rules now:
+- **One minute to finished quality before anything is widened.** The first day built the whole film at placeholder
+  quality and nothing in it was good. A change is rolled out to other scenes only after the slice passes.
+- **A person plays before anything is called good.** Self-play proves that the build runs and nothing more. Ask the
+  human for ten minutes of play at each gate; a picture or a bot is not a playtest.
+- **Look close and look at motion.** Every hand, held object and face gets a close-up frame (`Scripts/watch.py
+  --far 135 --lens 48`); motion is judged on frame sequences or measured, never on one wide still.
+- **Generators, capture and libraries before hand-building.** Models from Rodin (image-guided, the high tier), motion
+  from capture, libraries and text-to-motion, shading from the engine's own systems. Claude directs, checks and
+  integrates. "One attempt, look, decide" still holds, and then the next informed attempt: iterate to the bar.
+- **The player acts.** Free movement, a camera that is his, attacks he chooses, enemies that answer. A scene in which
+  the only verb is "press on time" is not gameplay here. Composed camera angles are for story beats; he likes those
+  (the judge, the accused, the roof).
+- **`fallback-nov12-complete`** (git tag) is the build of last resort: title to end card, packaged and self-played.
+
 ## Spend rules — partner credits are small and cannot be topped up
-Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits (expires Nov 20) · Tripo 3,000
-credits if claimed · Anthropic API $25. Apply to every agent and subagent:
+Budgets: fal $30 · Meshy 1,100 credits · Hyper3D Rodin about 412 credits (expire Nov 20; unspent, they are worth
+nothing) · Tripo 3,200 in Studio only, by hand · Anthropic API 125 EUR (the human's Claude platform credits, stated
+Nov 12; agents never handle the key). Apply to every agent and subagent:
 - No paid generation before the contest period starts (it would be pre-jam content anyway).
 - Every paid call needs a named place in the game first. One attempt, look at the result, then
   decide. No blind retries, no batches of variations.
