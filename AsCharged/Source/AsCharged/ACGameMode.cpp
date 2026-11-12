@@ -37,7 +37,7 @@ AACGameMode::AACGameMode()
  * (about a second, under the title card) and picks the picture quality for it; the choice is saved.
  * The player can still change it while the game is held (1 2 3). -ACQuality=N forces a level for a test run.
  */
-static void FitPictureToMachine()
+void AACGameMode::FitPictureToMachine()
 {
 	UGameUserSettings* Settings = UGameUserSettings::GetGameUserSettings();
 	if (!Settings || GIsEditor)

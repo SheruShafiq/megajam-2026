@@ -18,6 +18,9 @@ public:
 	AACGameMode();
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void StartPlay() override;
+	/** First launch only: measures the machine and picks the picture quality. It holds the game still for seconds,
+	 *  so the boot map calls it while a card stands still. */
+	static void FitPictureToMachine();
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	void PlayerDied();

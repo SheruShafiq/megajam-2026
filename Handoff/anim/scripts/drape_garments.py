@@ -68,25 +68,27 @@ floor.modifiers.new("Collision", "COLLISION")
 floor.collision.thickness_outer = 0.004
 
 # ---- the collider: a lighter copy of the body, following the same armature
-col = body.copy()
-col.data = body.data.copy()
-col.name = "BodyCollider"
+# ---- the collider: the body baked to a plain, lighter mesh in its rest pose (a deforming armature copy let the
+#      blazer fall straight through her; the arms no longer move during the drape, so a static collider is enough)
+dg0 = bpy.context.evaluated_depsgraph_get()
+cme = bpy.data.meshes.new_from_object(body.evaluated_get(dg0))
+col = bpy.data.objects.new("BodyCollider", cme)
+col.matrix_world = body.matrix_world.copy()
 scene.collection.objects.link(col)
 bm = bmesh.new()
 bm.from_mesh(col.data)
 bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
 bm.to_mesh(col.data)
 bm.free()
+bpy.context.view_layer.objects.active = col
 dm = col.modifiers.new("Dec", "DECIMATE")
 dm.ratio = 0.35
-bpy.context.view_layer.objects.active = col
-# keep the armature deform first, decimate after it in the stack is fine for collision
+bpy.ops.object.modifier_apply(modifier=dm.name)
 cm = col.modifiers.new("Collision", "COLLISION")
-col.collision.thickness_outer = 0.006
-col.collision.thickness_inner = 0.02
-col.collision.cloth_friction = 8.0
+col.collision.thickness_outer = 0.008
+col.collision.thickness_inner = 0.004
+col.collision.cloth_friction = 10.0
 col.hide_render = True
-
 
 def load_garment(path, name, tris):
     before = set(bpy.data.objects)
@@ -150,10 +152,10 @@ def push_out(g, tree, gap):
 def cloth(g, pin=None, bend=0.5, mass=0.3):
     c = g.modifiers.new("Cloth", "CLOTH")
     s = c.settings
-    s.quality = 8
+    s.quality = 12
     s.mass = mass
-    s.tension_stiffness = s.compression_stiffness = 15.0
-    s.shear_stiffness = 5.0
+    s.tension_stiffness = s.compression_stiffness = 120.0   # woven cloth: at 15 it stretched to the floor under its own weight
+    s.shear_stiffness = 40.0
     s.bending_stiffness = bend
     s.air_damping = 1.0
     if pin:
@@ -236,6 +238,30 @@ def make_proxy(g, tree, voxel=0.012, tris=9000):
 
 DEBUG = "--debug" in argv
 KEEP_INNER = "--drop-inner" not in argv
+
+
+def pieces_of(obj):
+    """The connected pieces of a mesh, as lists of vertex indices."""
+    adj = [[] for _ in obj.data.vertices]
+    for e in obj.data.edges:
+        a, b = e.vertices
+        adj[a].append(b)
+        adj[b].append(a)
+    seen, out = set(), []
+    for v in range(len(adj)):
+        if v in seen:
+            continue
+        stack, part = [v], []
+        seen.add(v)
+        while stack:
+            a = stack.pop()
+            part.append(a)
+            for b in adj[a]:
+                if b not in seen:
+                    seen.add(b)
+                    stack.append(b)
+        out.append(part)
+    return out
 
 
 def run_sim(last, watch=None):
@@ -490,12 +516,21 @@ for kind, path, name, opts in GARMENTS:
             bpy.ops.object.surfacedeform_bind(modifier=sd.name)
             swing_open(pr, z_cut, z_hem, y_front)
         report[name + "_pushed_before"] = push_out(pr, tree, 0.01)
-        pin = None
+        # the collar band hangs from the neck and shoulders: pinned, so nothing slides off while it settles
+        # every separate shell of it (jacket, inner top, a loose sleeve) hangs from its own top band: an unpinned
+        # shell dropped to the floor
+        vgp = pr.vertex_groups.new(name="pin")
+        shells = pieces_of(pr)
+        for sh_ in shells:
+            zt = max(pr.data.vertices[i].co.z for i in sh_)
+            vgp.add([i for i in sh_ if pr.data.vertices[i].co.z > zt - 0.035], 1.0, "REPLACE")
+        report[name + "_shells"] = sorted((len(s) for s in shells), reverse=True)[:8]
+        pin = "pin"
         last = 80
     for d in done:            # the garments already on collide too (they follow the pose: they are bound)
         d.modifiers.new("Collision", "COLLISION")
         d.collision.thickness_outer = 0.004
-    cloth(pr, pin=pin, bend=0.3 if kind == "pants" else 1.5, mass=0.25 if kind == "pants" else 0.3)
+    cloth(pr, pin=pin, bend=2.0 if kind == "pants" else 5.0, mass=0.2)
     run_sim(last, pr)
     freeze(g, last)
     bpy.data.objects.remove(pr, do_unlink=True)

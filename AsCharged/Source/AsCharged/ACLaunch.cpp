@@ -1,5 +1,6 @@
 #include "ACLaunch.h"
 
+#include "ACGameMode.h"
 #include "ACHUD.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -243,6 +244,15 @@ void AACBootMode::Tick(float DeltaSeconds)
 			else if (Age < FadeIn + HoldFor)
 			{
 				CardAlpha = 1.0f;
+				static bool bFitted = false;
+				if (!bFitted && Age > FadeIn + 0.2f)
+				{
+					// Measuring the machine stops the game for seconds on a first launch. Here it stops a card that is not moving.
+					bFitted = true;
+					AACGameMode::FitPictureToMachine();
+					CardBegan += FPlatformTime::Seconds() - Now;   // the card is owed the time it stood frozen
+					Launch.Mark(TEXT("picture fitted to the machine (under a card)"));
+				}
 				static const bool bShots = FParse::Param(FCommandLine::Get(), TEXT("ACAutoShots"));
 				static int32 Shot = -1;
 				if (bShots && Shot != Card && Age > FadeIn + HoldFor * 0.5f)
