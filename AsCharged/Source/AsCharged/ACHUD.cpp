@@ -6,6 +6,7 @@
 #include "ACEnemy.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
+#include "ACPlayerController.h"
 #include "ACSettings.h"
 #include "Misc/App.h"
 #include "ACTuning.h"
@@ -462,6 +463,17 @@ void AACHUD::DrawHUD()
 		{
 			Type(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.19f, 42.0f, Paper, TEXT("TypedBold"), 240);
 			Rule(W * 0.5f, H * 0.19f + 60.0f * S, 64.0f * S, Red);
+		}
+	}
+
+	// The person playing pressed M: say that the moment was kept (a second, in the corner, and gone).
+	if (const AACPlayerController* Marker = Cast<AACPlayerController>(GetOwningPlayerController()))
+	{
+		const float Since = static_cast<float>(RealNow - Marker->MarkStamp);
+		if (Since > 0.15f && Since < 1.6f)   // not in the first frames: the screenshot should not have it in
+		{
+			const float Hold = FMath::Clamp((1.6f - Since) / 0.5f, 0.0f, 1.0f);   // full for a second, then out
+			TypeAt(FString::Printf(TEXT("MARKED %d"), Marker->MarkCount), W - 48.0f * S, 44.0f * S, 32.0f, Faded(Paper, Hold), TEXT("TypedBold"), 160, 1);
 		}
 	}
 }

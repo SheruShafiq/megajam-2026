@@ -52,6 +52,15 @@ private:
 	void BindMenuKeys();
 	bool bAimLatched = false;
 
+public:
+	/** M (or the console's ac.Mark): the person playing marks this moment ("something is wrong here"). A screenshot
+	 *  and a line of state go to Saved/PlayNotes, so a play session needs no typing and no memory. */
+	void OnMarkKey();
+	int32 MarkCount = 0;
+	double MarkStamp = -100.0;
+
+private:
+
 	UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
 	UPROPERTY() TObjectPtr<UInputAction> MoveAction;
 	UPROPERTY() TObjectPtr<UInputAction> LookAction;

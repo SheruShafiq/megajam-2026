@@ -2,6 +2,7 @@
 #include "ACUpscale.h"
 
 #include "ACDirector.h"
+#include "ACEnemy.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
 #include "ACSettings.h"
@@ -17,6 +18,16 @@
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
 #include "UObject/ConstructorHelpers.h"
+#include "EngineUtils.h"
+#include "HAL/FileManager.h"
+#include "Misc/DateTime.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
+#include "Misc/App.h"
+#include "TimerManager.h"
+#include "Kismet/GameplayStatics.h"
+#include "HAL/IConsoleManager.h"
 
 AACPlayerController::AACPlayerController()
 {
@@ -99,6 +110,13 @@ void AACPlayerController::BeginPlay()
 	{
 		DisableInput(this);
 	}
+	// -ACMarkTest: the test presses the mark once, so a packaged build proves that the note and its picture
+	// reach the disk before a person relies on them for a whole play session.
+	if (FParse::Param(FCommandLine::Get(), TEXT("ACMarkTest")))
+	{
+		FTimerHandle Once;
+		GetWorldTimerManager().SetTimer(Once, this, &AACPlayerController::OnMarkKey, 27.3f, false);
+	}
 }
 
 void AACPlayerController::SetupInputComponent()
@@ -126,6 +144,7 @@ void AACPlayerController::SetupInputComponent()
 		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnPauseKey).bExecuteWhenPaused = true;
 	}
 	BindMenuKeys();
+	InputComponent->BindKey(EKeys::M, IE_Pressed, this, &AACPlayerController::OnMarkKey).bExecuteWhenPaused = true;
 	for (const FKey& Key : { EKeys::Q, EKeys::Gamepad_Special_Left })
 	{
 		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnQuitKey).bExecuteWhenPaused = true;
@@ -291,6 +310,61 @@ void AACPlayerController::BindMenuKeys()
 			FACMenu::Get().Mouse(FVector2D(X, Y), true);
 		}
 	});
+}
+
+static FAutoConsoleCommandWithWorld GACMarkCommand(
+	TEXT("ac.Mark"), TEXT("Mark this moment, as the M key does: a screenshot and a line of state in Saved/PlayNotes."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		if (AACPlayerController* Hands = World ? Cast<AACPlayerController>(UGameplayStatics::GetPlayerController(World, 0)) : nullptr)
+		{
+			Hands->OnMarkKey();
+		}
+	}));
+
+void AACPlayerController::OnMarkKey()
+{
+	++MarkCount;
+	MarkStamp = FPlatformTime::Seconds();
+	const FString Folder = FPaths::ProjectSavedDir() / TEXT("PlayNotes");
+	IFileManager::Get().MakeDirectory(*Folder, true);
+	const FString Id = FDateTime::Now().ToString(TEXT("%H%M%S"));
+	FScreenshotRequest::RequestScreenshot(Folder / FString::Printf(TEXT("mark_%s.png"), *Id), true, false);
+
+	FString Line = FString::Printf(TEXT("%s"), *Id);
+	if (const AACGameMode* GameMode = GetWorld()->GetAuthGameMode<AACGameMode>())
+	{
+		if (const AACDirector* Director = GameMode->GetDirector())
+		{
+			Line += FString::Printf(TEXT(" | beat %d | take %d"), static_cast<int32>(Director->GetBeat()), GameMode->GetTake());
+		}
+	}
+	if (const AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
+	{
+		const FVector At = Body->GetActorLocation();
+		Line += FString::Printf(TEXT(" | player mode %d health %d sword %d aiming %d speed %.0f at %.0f %.0f %.0f"),
+			static_cast<int32>(Body->GetMode()), Body->GetHealth(), Body->IsSwordOut() ? 1 : 0, Body->IsAiming() ? 1 : 0,
+			Body->GetVelocity().Size2D(), At.X, At.Y, At.Z);
+		const AACEnemy* Nearest = nullptr;
+		float Best = TNumericLimits<float>::Max();
+		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+		{
+			const float Gap = FVector::Dist2D(It->GetActorLocation(), At);
+			if (!It->IsDormant() && Gap < Best)
+			{
+				Best = Gap;
+				Nearest = *It;
+			}
+		}
+		if (Nearest)
+		{
+			Line += FString::Printf(TEXT(" | enemy %s mode %d at %.0f cm"), *Nearest->GetName(), static_cast<int32>(Nearest->GetMode()), Best);
+		}
+	}
+	const FRotator View = GetControlRotation();
+	Line += FString::Printf(TEXT(" | view pitch %.0f yaw %.0f | frame %.1f ms"), View.Pitch, View.Yaw, FApp::GetDeltaTime() * 1000.0);
+	FFileHelper::SaveStringToFile(Line + LINE_TERMINATOR, *(Folder / TEXT("marks.txt")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+		&IFileManager::Get(), FILEWRITE_Append);
 }
 
 void AACPlayerController::OnPauseKey()

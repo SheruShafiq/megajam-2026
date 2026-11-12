@@ -47,6 +47,7 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 | Claude Code (Claude Fable 5.2 leading; Opus and Sonnet 5.5 for setup) + Unreal MCP | Coding agent driving the editor |
 | Hyper3D Rodin (Gen-2.5, text to 3D, and its rigging on the Unreal skeleton) | The bodies of the whole cast: the accused, the wife, the brother, the faceless figures (judge, gallery, the last charge) |
 | Blender 5.1 (scripted, background mode) | Normalising generated bodies; cleaning their skin weights by rule; modelling the sword, sheathed sword, pistol and gavel from boxes |
+| Meshy (rigging, text-to-motion; its motion library for the clips listed under Sourced assets) | Generated motion: the wife's plea on her knees, the staggers, the falls to the knees and onto the back. A Meshy rig per body carries its library sword clips onto our skeletons |
 | fal: ElevenLabs sound effects v3 | Every sound effect and room tone: blades, pistol, footsteps, the gavel, the slate, fire, wind |
 | fal: Google Lyria 3.5 | The four pieces of music (court, home, duel, the last charge) |
 | fal: ElevenLabs speech v4 | The court's voice (eight lines) and the accused's two words |
@@ -62,6 +63,9 @@ Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-12 11:02-11:10 | Hyper3D Rodin generate, six calls, Gen-2.5-Medium, raw mesh, 8,000 faces (second session) | the bedroom's furniture, replacing the scaled boxes of the first day: bed, wardrobe, nightstand with its lamp, chair, dresser, curtains on their rod | one prompt a piece in `Handoff/props/pieces.json`, in the voice of the bodies' prompts ("simple clean shapes, flat hand-painted colours, low detail") | 3.0 credits (0.5 each) | 424.0 after these | **Kept**, waiting for the art direction: the bed was made both ways first, and the generated one beat the scripted one plainly (`Handoff/props/sheet/bed_scripted_vs_generated.png`). Ceiling was 40 credits |
+| 2026-11-12 11:17, 11:25 | fal: nano-banana-pro, two images (second session; each in `devlog/fal-generations.jsonl`) | the accused, art test: the concept image that guides Rodin's image-to-3D | written from the art direction; attempt 1 "painted figurine style at night ... no photographic detail", attempt 2 "a carved and hand-painted wooden statuette", large planes, a smooth mask-like face (full prompts in `Handoff/art/prompts/accused_concept_v1.json`, `_v2.json`) | $0.30 ($0.15 each) | about $29.06 of $30 | Attempt 1 **not kept** (a photographic face went in, so a photographic face came out); attempt 2 **kept** as the picture put to the human |
+| 2026-11-12 11:18-11:38 | Hyper3D Rodin: generate from an image, Gen-2.5-High, quad mesh; then rigging (`human_UE`); twice (second session) | the accused, art test attempts 1 and 2: the player's body, on screen in every scene | the two concept images above (`generated/fal/accused_concept_v1`, `_v2`) | 2.0 credits (0.5 a generate, 0.5 a rig) | about 422 by that session's reading | Attempt 2 is the candidate; the human decides on the picture. Ceiling for the test was 25 credits |
 | 2026-11-12 09:57 | Meshy rigging (second session) | the wife's body as a Meshy rig, so library sword clips can be applied to her | `wife_ue.glb`, height 1.66 m | 5 credits | 1,092 | **Kept** (reused for every library clip) |
 | 2026-11-12 09:58 | Meshy animate, library action 219 (second session) | the comparison: a stock slash against our keyframed heavy blow; then the wife's downward cut | Right-hand Sword Slash | 3 credits | 1,089 | **Kept**: it reads as a sword blow where ours read as a puppet |
 | 2026-11-12 10:03-10:10 | Meshy text-to-motion, swift, five calls (second session) | the wife's plea on her knees (her fall); a stagger (the player hit); a fall to the knees and floor; a fall on the back | prompts in `Handoff/anim/t2m_organic.json` | 15 credits (3 each) | 1,056 after the next row too | **Kept** four (stagger, two falls, the second plea); the first plea thrown out (arms up like a surrender) |
@@ -302,13 +306,27 @@ the jam, at the end.
 > fallback; nothing more gets widened until one minute of the game is finished quality and you have
 > played it. Tonight you get a picture to say yes or no to (the art direction); by midday tomorrow a
 > minute to play.
+> **17:40 local: a build for you to play, and a key to mark what is wrong.** `Packaged/AsCharged/Windows/AsCharged.exe`
+> is this hour's game (packaged, self-played to the end card twice, 8.2 ms a frame). While you play, press **M**
+> whenever something looks or feels wrong: the game keeps a screenshot and one line of what was going on, and I
+> read them afterwards. No typing, nothing to remember. They land in `%LOCALAPPDATA%\AsCharged\Saved\PlayNotes`.
+> **Your point 14 is measured.** In the first duel the accused shows exactly the same pose as the frame before on
+> a third of all frames, and on 86 % of them no bone moves a millimetre (the wife: 10 %): he stands as a statue and
+> twitches into each parry,
+> next to an enemy who never stops moving. Nothing pops and nothing is slow; he is simply not alive between
+> blows. The chart is below. The cure is the one already planned (all motion from clips), and it now has a number
+> to beat: no statue frames.
+> **The art test has two pictures** (below): the accused rebuilt from a concept image at Rodin's high tier.
+> Attempt 1 is better than today's body everywhere but has a photographic face; attempt 2 is the carved and
+> painted figure the direction asks for. Say yes or no to attempt 2.
 > **Needs you:** the fights were paced for the old camera; on the roof you can now fire without pause.
 > I will retune with the simulated hand, but only you can say if it feels right.
-> Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
+> Cost so far: 6.5 Rodin credits of about 430, $0.94 of fal's $30, 72 of Meshy's 1,100.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
 > left mouse fires (pistol out). Esc holds the game (Q leaves, 1 2 3 picture quality).
-> Console (`): `ac.Beat 0` practice room, `ac.Beat 11` first duel, `ac.Beat 13` blades and bullets,
+> M marks a moment (see above). Console (`), in the editor's Play only (the packaged game has none):
+> `ac.Beat 0` practice room, `ac.Beat 11` first duel, `ac.Beat 13` blades and bullets,
 > `ac.Beat 21` the last charge, `ac.Voice 0` text only, `ac.ShowTiming 0` hides the timing readout,
 > `ac.MouseSens 1.5` faster mouse, `ac.AutoPlay 1` watch it play itself.
 > **What I need from you, in this order:** (1) play it through once and tell me where it lost you;
@@ -319,6 +337,8 @@ the jam, at the end.
 > One loose end: an empty folder `D:\c` from a path mistake of mine; a safety check stops me
 > deleting it. It holds nothing; delete it when you like.
 >
+> ![Art test, attempt 2: today's accused, attempt 1, attempt 2, and a variant that failed](devlog/img/2026-11-12-art-test-accused-v2.png)
+> ![The first duel, frame by frame: the accused is a flat line, the enemy is not](devlog/img/2026-11-12-motion-probe-duel1.png)
 > ![The fire as particles](devlog/img/2026-11-12-fire-particles.png)
 > ![A shot on the roof: line, muzzle, sparks](devlog/img/2026-11-12-shot-and-sparks-roof.png)
 > ![The look book](devlog/img/2026-11-12-lookbook-after-look-pass.png)
@@ -1278,3 +1298,43 @@ the steps that morning.
     court rebuilt to build up, the sets redressed.
   Found in passing: the engine has a native toon shading model (ramp-controlled light, painted light edges,
   hatched shadow). A first probe on the bedroom worked at once. It becomes the base of the art test.
+- **16:40 UTC (17:40 local). A build for the human's own hands, a key to mark what is wrong, the lag measured, the art test.**
+  He is coming home to play the whole game himself, the first time a person holds it ("I'll take over fully with
+  you and play the whole thingh"). Made ready for that:
+  - **M marks the moment.** A person in a fight cannot type notes and will not remember afterwards which blow felt
+    wrong. M keeps a screenshot and one line of state in `Saved/PlayNotes`: the scene, the take, what his body and
+    the nearest enemy were doing, where the camera pointed, the frame time. "MARKED 3" shows in the corner for a
+    second (after the screenshot, so the picture is clean). The packaged build presses it once on its own
+    (`selfplay.ps1 -Extra "-ACMarkTest"`), so the note is known to reach the disk before he relies on it:
+    `173100 | beat 9 | take 1 | player mode 0 health 5 sword 0 aiming 0 speed 0 at -205 -9000 92 | ... | frame 39.1 ms`.
+  - **The package** played itself to the end card twice. The first run showed 19 to 29 ms a frame through the court
+    scenes; the second, minutes later, 8.2 ms throughout with no frame over 33 ms. Nothing in the game had changed:
+    the second session was rendering its art test in two editors during the first run. Three open editors hold
+    16 GB of the card's memory. For his session the other editors go quiet. The roof duel lasts 14 s under the
+    test hand's perfect aim now (the brother stands 16 and yields at 2).
+  - **His point 14, measured** ("the character itself sometimes looks like it's lagging, not the game"). A new
+    tool, `AsCharged/Scripts/motion_probe.py`, plays a stretch at a fixed 60 steps a second and writes down, for
+    every displayed frame, where each fighter's capsule and ten of its bones are. Twenty seconds of the first
+    duel: no pops (a bone jumping for one frame), no capsule jumps, no spins, hit-freezes 284 ms in all (longest
+    67 ms). But the accused showed **exactly the pose of the frame before on 31.9 % of frames**, with twenty
+    holds of a tenth of a second or more (the longest 0.72 s), and on 86 % of frames no bone of his moved a
+    millimetre; the chart is a flat line with a spike at each parry. The wife beside him: 8.7 % identical
+    frames, nearly all of it her wait before the fight starts, and 10 % under a millimetre. So the lag he saw is real and it is not the frame rate: the player's own body holds
+    a keyed stance like a statue and twitches into each parry, next to a body driven by clips that never stops.
+    Hand-keyed poses, blended or not, are dead between keys. The number to beat from here on is zero statue
+    frames, and the tool checks it for every new move.
+
+    ![Movement of the fastest bone per frame: the accused above, the wife below; red is the hit-freeze](devlog/img/2026-11-12-motion-probe-duel1.png)
+  - **The art test** (the second session; Claude Opus 5.5 working from the lead's written art direction). The
+    accused again, by a better route: a concept image (fal nano-banana-pro), Rodin from that image at the High
+    tier with a quad layout, the same rig, the corrected skinning script, 1.80 m. Attempt 1 was better than
+    today's body in every frame (proportions, lapels, fingers, clean deformation in a walk and a cut) and wrong
+    in one way: a photographic face, wrinkles and all, that broke into speckle at the shadow edge. Both sessions
+    read it the same way, and the cause was upstream: the concept image was already photographic. Attempt 2
+    changed only the concept ("a carved and hand-painted wooden statuette", large planes, a smooth mask-like
+    face) and came out on the direction: a calm face in clean planes that holds under a hard lamp, a suit in a
+    few brushed planes, the oxblood tie reading. Its weakness is the hands: the fingers are nearly joined. A
+    third column with the normal map at 30 % came out featureless in the engine for a reason not yet found, and
+    is not used. Cost: 2 Rodin credits and $0.30. The human says yes or no to the picture.
+
+    ![Left to right: today's accused, attempt 1, attempt 2, the failed variant. Plain light, one warm lamp, faces, hands, attempt 2 walking and cutting](devlog/img/2026-11-12-art-test-accused-v2.png)

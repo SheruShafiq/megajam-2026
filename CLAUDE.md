@@ -245,6 +245,15 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   self-play and prints loudness and peak per beat. `python AsCharged/Scripts/gen_sounds.py --remaster` converts every sound
   again from the files already paid for (it never generates), then run `import_audio.py`. Targets: speech -19 LUFS, whole
   film about -21, last charge about -17, no peak above -1 dBFS. Levels live in `ACDirector::Score` and `ACSoundBank.cpp`.
+- **Motion by measurement.** `python AsCharged/Scripts/motion_probe.py --beat N --seconds S [--human 300] [--name x]`
+  plays at a fixed 60 steps a second and counts, per fighter: still frames (the pose of the frame before, a statue),
+  pops, capsule jumps, spins, hit-freezes; chart and report in `devlog/motion`. Nov 12, first duel: the accused under
+  a millimetre of movement on 86 % of frames (keyed stances are dead between keys), the clip-driven wife 10 %. The bar
+  for every new move and stance: no statue frames. Run it after any animation change.
+- **Marks from a play session.** M (or `ac.Mark`) keeps a screenshot and a line of state in `Saved/PlayNotes`
+  (`%LOCALAPPDATA%\AsCharged\Saved\PlayNotes` for a package). Read them after the human plays; `selfplay.ps1 -Extra
+  "-ACMarkTest"` proves the path in a package. The packaged Shipping game has no console: `ac.*` commands are for
+  the editor's play mode and for switches read from the command line.
 - **Settings.** Every player setting is one entry in the table in `ACSettings.cpp` (label, help, apply, why blocked); the
   screen (`AACHUD::DrawSettings`) is drawn from it. Reach it with ESC then S. Test it with the console (`ac.Menu open tab
   page2 row3 right`) or in a package with `selfplay.ps1 -Extra "-ACMenuShots"`. `ac.NoSettings 1` skips them at play start.

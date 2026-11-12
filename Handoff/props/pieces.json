@@ -1,0 +1,14 @@
+{
+  "Bed": {"set": "Bedroom", "prompt": "a sturdy wooden double bed, tall panelled headboard, low footboard with two short posts, plain pale linen mattress and one long pillow, a dark red blanket folded over the foot half, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+          "size": [224, 164, 144], "tall_end": "+x", "replaces": ["Bedroom_BedFrame", "Bedroom_Mattress", "Bedroom_Pillow", "Bedroom_Headboard", "Bedroom_Blanket"], "place": [275, -240, 0], "yaw_in_set": 0},
+  "Wardrobe": {"set": "Bedroom", "prompt": "a tall plain wooden wardrobe with two panelled doors, small brass handles, a simple cornice on top and a low plinth, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+               "size": [150, 58, 216], "yaw": 0, "replaces": ["Bedroom_Wardrobe"], "place": [-150, -318, 0], "yaw_in_set": 0, "front": "+Y"},
+  "Nightstand": {"set": "Bedroom", "prompt": "a small wooden bedside table with one drawer and a small brass knob, a bedside lamp standing on it with a brass foot and a cream fabric shade, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+                 "size": [48, 48, 99], "yaw": 90, "replaces": ["Bedroom_Nightstand", "Bedroom_Shade"], "place": [410, -120, 0], "yaw_in_set": 0, "front": "-X"},
+  "Chair": {"set": "Bedroom", "prompt": "a plain wooden chair with four straight legs, a flat seat and a back of three horizontal rails, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+            "size": [42, 42, 98], "yaw": -90, "replaces": ["Bedroom_Chair_Seat", "Bedroom_Chair_Leg_*", "Bedroom_Chair_Back"], "place": [392, 236, 0], "yaw_in_set": 200, "front": "+X"},
+  "Dresser": {"set": "Bedroom", "prompt": "a low wide wooden chest of drawers with three wide drawers, two small brass knobs on each drawer, a slightly overhanging top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+              "size": [156, 52, 92], "yaw": 180, "replaces": ["Bedroom_Dresser", "Bedroom_DresserTop"], "place": [140, 326, 0], "yaw_in_set": 0, "front": "-Y"},
+  "Curtains": {"set": "Bedroom", "prompt": "a pair of heavy plain dark brown cloth curtains hanging from a thin wooden curtain rod, drawn back to each side leaving an open gap in the middle, soft vertical folds, simple clean shapes, flat hand-painted colours, low detail",
+               "size": [256, 14, 197], "yaw": 0, "replaces": ["Bedroom_Window_Rod", "Bedroom_Window_Curtain_L", "Bedroom_Window_Curtain_R"], "place": [-40, -338, 67], "yaw_in_set": 0, "front": "+Y"}
+}

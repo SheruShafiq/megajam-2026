@@ -1,0 +1,204 @@
+{
+ "Bed": {
+  "file": "generated/SM_Bed.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   224,
+   164,
+   144
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "Bed",
+  "front": "headboard at +X",
+  "replaces": [
+   "Bedroom_BedFrame",
+   "Bedroom_Mattress",
+   "Bedroom_Pillow",
+   "Bedroom_Headboard",
+   "Bedroom_Blanket"
+  ],
+  "place_in_set": {
+   "at": [
+    275,
+    -240,
+    0
+   ],
+   "yaw": 0
+  },
+  "triangles": 3000,
+  "stretch_xyz": [
+   1.18,
+   1.21,
+   1.44
+  ],
+  "prompt": "a sturdy wooden double bed, tall panelled headboard, low footboard with two short posts, plain pale linen mattress and one long pillow, a dark red blanket folded over the foot half, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "55f98f0b-5050-480a-b279-026bbd5650f8",
+  "texture": "generated (kept), one material slot"
+ },
+ "Wardrobe": {
+  "file": "generated/SM_Wardrobe.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   150,
+   58,
+   216
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "Wardrobe",
+  "front": "+Y",
+  "replaces": [
+   "Bedroom_Wardrobe"
+  ],
+  "place_in_set": {
+   "at": [
+    -150,
+    -318,
+    0
+   ],
+   "yaw": 0
+  },
+  "triangles": 3000,
+  "stretch_xyz": [
+   1.46,
+   0.91,
+   1.14
+  ],
+  "prompt": "a tall plain wooden wardrobe with two panelled doors, small brass handles, a simple cornice on top and a low plinth, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "1029475b-9969-4375-9211-b4c897424870",
+  "texture": "generated (kept), one material slot"
+ },
+ "Nightstand": {
+  "file": "generated/SM_Nightstand.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   48,
+   48,
+   99
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "Nightstand",
+  "front": "-X",
+  "replaces": [
+   "Bedroom_Nightstand",
+   "Bedroom_Shade"
+  ],
+  "place_in_set": {
+   "at": [
+    410,
+    -120,
+    0
+   ],
+   "yaw": 0
+  },
+  "triangles": 3000,
+  "stretch_xyz": [
+   0.58,
+   0.46,
+   0.52
+  ],
+  "prompt": "a small wooden bedside table with one drawer and a small brass knob, a bedside lamp standing on it with a brass foot and a cream fabric shade, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "35d77297-2b66-47eb-868d-0538367fd45b",
+  "texture": "generated (kept), one material slot"
+ },
+ "Chair": {
+  "file": "generated/SM_Chair.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   42,
+   42,
+   98
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "Chair",
+  "front": "+X",
+  "replaces": [
+   "Bedroom_Chair_Seat",
+   "Bedroom_Chair_Leg_*",
+   "Bedroom_Chair_Back"
+  ],
+  "place_in_set": {
+   "at": [
+    392,
+    236,
+    0
+   ],
+   "yaw": 200
+  },
+  "triangles": 3000,
+  "stretch_xyz": [
+   0.32,
+   0.35,
+   0.52
+  ],
+  "prompt": "a plain wooden chair with four straight legs, a flat seat and a back of three horizontal rails, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "1a814392-df16-4386-853f-c6b9e0b11cc7",
+  "texture": "generated (kept), one material slot"
+ },
+ "Dresser": {
+  "file": "generated/SM_Dresser.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   156,
+   52,
+   92
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "Dresser",
+  "front": "-Y",
+  "replaces": [
+   "Bedroom_Dresser",
+   "Bedroom_DresserTop"
+  ],
+  "place_in_set": {
+   "at": [
+    140,
+    326,
+    0
+   ],
+   "yaw": 0
+  },
+  "triangles": 3000,
+  "stretch_xyz": [
+   0.82,
+   0.48,
+   0.66
+  ],
+  "prompt": "a low wide wooden chest of drawers with three wide drawers, two small brass knobs on each drawer, a slightly overhanging top, dark stained wood, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "de36e213-2503-4881-9e59-a65a9763cb4e",
+  "texture": "generated (kept), one material slot"
+ },
+ "Curtains": {
+  "file": "generated/SM_Curtains.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   256,
+   14,
+   197
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "Curtains",
+  "front": "+Y",
+  "replaces": [
+   "Bedroom_Window_Rod",
+   "Bedroom_Window_Curtain_L",
+   "Bedroom_Window_Curtain_R"
+  ],
+  "place_in_set": {
+   "at": [
+    -40,
+    -338,
+    67
+   ],
+   "yaw": 0
+  },
+  "triangles": 2999,
+  "stretch_xyz": [
+   1.35,
+   0.89,
+   1.05
+  ],
+  "prompt": "a pair of heavy plain dark brown cloth curtains hanging from a thin wooden curtain rod, drawn back to each side leaving an open gap in the middle, soft vertical folds, simple clean shapes, flat hand-painted colours, low detail",
+  "rodin_generation": "27d1c370-4139-435e-87e3-a64aa7c6af73",
+  "texture": "generated (kept), one material slot"
+ }
+}
