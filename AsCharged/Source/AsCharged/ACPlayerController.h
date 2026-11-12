@@ -48,6 +48,9 @@ private:
 	void OnQualityHigh();
 	void SetQuality(int32 Level);
 	void OnToggleUpscale();
+	/** The settings screen's keys: plain keys that work while the film is held. */
+	void BindMenuKeys();
+	bool bAimLatched = false;
 
 	UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
 	UPROPERTY() TObjectPtr<UInputAction> MoveAction;

@@ -16,7 +16,7 @@ public class AsCharged : ModuleRules
 			"AIModule"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });   // the HUD picks a cut and a tracking of the engine font
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "RHI", "RenderCore" });   // lettering; display modes and ray tracing support for the settings
 
 		// NVIDIA's DLSS plugin is not in git. With its folder present the game can switch DLSS on; without it, it builds the same.
 		bool bDLSS = Directory.Exists(Path.Combine(ModuleDirectory, "..", "..", "Plugins", "DLSS"));

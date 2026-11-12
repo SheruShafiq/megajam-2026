@@ -8,6 +8,7 @@
 #include "ACPlayerController.h"
 #include "ACSoundBank.h"
 #include "ACTuning.h"
+#include "ACSettings.h"
 #include "ACUpscale.h"
 #include "EngineUtils.h"
 #include "GameFramework/GameUserSettings.h"
@@ -83,6 +84,12 @@ void AACGameMode::StartPlay()
 	}
 	Super::StartPlay();
 	Director = GetWorld()->SpawnActor<AACDirector>();
+	// Everything the player has chosen (or, on a first launch, what was measured for this machine) goes on now.
+	static const TAutoConsoleVariable<int32> CVarNoSettings(TEXT("ac.NoSettings"), 0, TEXT("Testing: 1 leaves the player's settings unapplied at play start."));
+	if (CVarNoSettings.GetValueOnGameThread() == 0)
+	{
+		FACSettings::Get().Start(GetWorld());
+	}
 }
 
 float AACGameMode::WindowBonusFor(const UObject* WorldContext)

@@ -4,6 +4,7 @@
 #include "ACDirector.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
+#include "ACSettings.h"
 #include "ACTuning.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -115,10 +116,7 @@ void AACPlayerController::SetupInputComponent()
 	{
 		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnPauseKey).bExecuteWhenPaused = true;
 	}
-	InputComponent->BindKey(EKeys::One, IE_Pressed, this, &AACPlayerController::OnQualityLow).bExecuteWhenPaused = true;
-	InputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AACPlayerController::OnQualityMid).bExecuteWhenPaused = true;
-	InputComponent->BindKey(EKeys::Three, IE_Pressed, this, &AACPlayerController::OnQualityHigh).bExecuteWhenPaused = true;
-	InputComponent->BindKey(EKeys::Four, IE_Pressed, this, &AACPlayerController::OnToggleUpscale).bExecuteWhenPaused = true;
+	BindMenuKeys();
 	for (const FKey& Key : { EKeys::Q, EKeys::Gamepad_Special_Left })
 	{
 		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnQuitKey).bExecuteWhenPaused = true;
@@ -137,7 +135,9 @@ void AACPlayerController::OnLook(const FInputActionValue& Value)
 {
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		Body->InputLook(Value.Get<FVector2D>() * MouseDegreesPerUnit * CVarACMouseSens.GetValueOnGameThread());
+		FVector2D Turn = Value.Get<FVector2D>() * MouseDegreesPerUnit * CVarACMouseSens.GetValueOnGameThread();
+		Turn.Y *= FACSettings::Get().Choice(TEXT("invert")) > 0 ? -1.0f : 1.0f;
+		Body->InputLook(Turn);
 	}
 }
 
@@ -147,7 +147,9 @@ void AACPlayerController::OnLookStick(const FInputActionValue& Value)
 	{
 		// Real time, so the camera still turns at full speed in slow motion.
 		const float Seconds = GetWorld() ? GetWorld()->GetDeltaSeconds() / FMath::Max(GetWorld()->GetWorldSettings()->GetEffectiveTimeDilation(), 0.01f) : 0.0f;
-		Body->InputLook(Value.Get<FVector2D>() * StickDegreesPerSecond * FMath::Min(Seconds, 0.05f));
+		FVector2D Turn = Value.Get<FVector2D>() * StickDegreesPerSecond * FACSettings::Get().Value(TEXT("stick"), 1.0f) * FMath::Min(Seconds, 0.05f);
+		Turn.Y *= FACSettings::Get().Choice(TEXT("invert")) > 0 ? -1.0f : 1.0f;
+		Body->InputLook(Turn);
 	}
 }
 
@@ -155,7 +157,10 @@ void AACPlayerController::OnAimStart(const FInputActionValue& Value)
 {
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		Body->InputAim(true);
+		// Hold to aim, or (settings) press once to raise the pistol and again to lower it.
+		const bool bLatch = FACSettings::Get().Choice(TEXT("aimmode")) > 0;
+		bAimLatched = bLatch ? !bAimLatched : false;
+		Body->InputAim(bLatch ? bAimLatched : true);
 	}
 }
 
@@ -163,7 +168,10 @@ void AACPlayerController::OnAimEnd(const FInputActionValue& Value)
 {
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		Body->InputAim(false);
+		if (FACSettings::Get().Choice(TEXT("aimmode")) == 0)
+		{
+			Body->InputAim(false);
+		}
 	}
 }
 
@@ -223,13 +231,76 @@ void AACPlayerController::OnQualityLow() { SetQuality(1); }
 void AACPlayerController::OnQualityMid() { SetQuality(2); }
 void AACPlayerController::OnQualityHigh() { SetQuality(3); }
 
+void AACPlayerController::BindMenuKeys()
+{
+	// These keys do nothing unless the film is held. None of them is consumed, so W A S D still walk.
+	const auto Bind = [this](const FKey& Key, EInputEvent Event, TFunction<void()> Do)
+	{
+		FInputKeyBinding Binding(FInputChord(Key), Event);
+		Binding.bExecuteWhenPaused = true;
+		Binding.bConsumeInput = false;
+		Binding.KeyDelegate.GetDelegateForManualSet().BindLambda([Do]() { Do(); });
+		InputComponent->KeyBindings.Add(Binding);
+	};
+	const auto Menu = [this, Bind](std::initializer_list<FKey> Keys, EACMenuKey What, EInputEvent Event = IE_Pressed)
+	{
+		for (const FKey& Key : Keys)
+		{
+			Bind(Key, Event, [What]() { FACMenu::Get().Key(What); });
+		}
+	};
+	Menu({ EKeys::W, EKeys::Up, EKeys::Gamepad_DPad_Up }, EACMenuKey::Up);
+	Menu({ EKeys::Down, EKeys::Gamepad_DPad_Down }, EACMenuKey::Down);
+	Menu({ EKeys::A, EKeys::Left, EKeys::Gamepad_DPad_Left }, EACMenuKey::Left);
+	Menu({ EKeys::D, EKeys::Right, EKeys::Gamepad_DPad_Right }, EACMenuKey::Right);
+	Menu({ EKeys::E, EKeys::Gamepad_RightShoulder }, EACMenuKey::PageNext);
+	Menu({ EKeys::Gamepad_LeftShoulder }, EACMenuKey::PagePrev);
+	Menu({ EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom }, EACMenuKey::Accept);
+	Menu({ EKeys::Tab, EKeys::Gamepad_FaceButton_Top }, EACMenuKey::Preview);
+	Menu({ EKeys::F, EKeys::Gamepad_FaceButton_Left }, EACMenuKey::Mode);
+	Menu({ EKeys::R }, EACMenuKey::Reset);
+	Menu({ EKeys::C, EKeys::Gamepad_RightTrigger }, EACMenuKey::CompareDown);
+	Menu({ EKeys::C, EKeys::Gamepad_RightTrigger }, EACMenuKey::CompareUp, IE_Released);
+	Bind(EKeys::Gamepad_FaceButton_Right, IE_Pressed, []() { FACMenu::Get().Key(EACMenuKey::Back); });
+	// S opens the settings from the held screen, and is "down" inside them.
+	Bind(EKeys::S, IE_Pressed, [this]()
+	{
+		if (FACMenu::Get().IsOpen())
+		{
+			FACMenu::Get().Key(EACMenuKey::Down);
+		}
+		else if (IsPaused())
+		{
+			FACMenu::Get().Open(GetWorld());
+		}
+	});
+	Bind(EKeys::LeftMouseButton, IE_Pressed, [this]()
+	{
+		float X = 0.0f, Y = 0.0f;
+		if (FACMenu::Get().IsOpen() && GetMousePosition(X, Y))
+		{
+			FACMenu::Get().Mouse(FVector2D(X, Y), true);
+		}
+	});
+}
+
 void AACPlayerController::OnPauseKey()
 {
+	if (FACMenu::Get().IsOpen())
+	{
+		FACMenu::Get().Key(EACMenuKey::Back);   // out of the settings, back to the held screen
+		return;
+	}
 	SetPause(!IsPaused());
 }
 
 void AACPlayerController::OnQuitKey()
 {
+	if (FACMenu::Get().IsOpen())
+	{
+		FACMenu::Get().Key(EACMenuKey::PagePrev);   // Q and E turn the pages
+		return;
+	}
 	if (IsPaused())
 	{
 		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);

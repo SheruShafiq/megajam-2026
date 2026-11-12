@@ -6,6 +6,8 @@
 #include "ACEnemy.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
+#include "ACSettings.h"
+#include "Misc/App.h"
 #include "ACTuning.h"
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
@@ -26,10 +28,15 @@
 
 void AACHUD::Type(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color, const TCHAR* Face, int32 Tracking)
 {
+	TypeAt(Text, CentreX, Y, Px, Color, Face, Tracking, 0);
+}
+
+float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLinearColor& Color, const TCHAR* Face, int32 Tracking, int32 Align, bool bDraw)
+{
 	UFont* Font = GEngine ? GEngine->GetLargeFont() : nullptr;
-	if (Text.IsEmpty() || !Canvas || !Font || Color.A <= 0.0f || !FSlateApplication::IsInitialized())
+	if (Text.IsEmpty() || !Canvas || !Font || !FSlateApplication::IsInitialized())
 	{
-		return;
+		return 0.0f;
 	}
 	const float Scale = Canvas->ClipY / 1080.0f;
 	// Slate sizes type in points at 96 to the inch: three quarters of the pixel height.
@@ -39,10 +46,42 @@ void AACHUD::Type(const FString& Text, float CentreX, float Y, float Px, const F
 	// shape the line first (kerning and tracking), then hand the canvas the finished row of glyphs.
 	const TSharedRef<FSlateFontCache> FontCache = FSlateApplication::Get().GetRenderer()->GetFontCache();
 	const FShapedGlyphSequenceRef Shaped = FontCache->ShapeBidirectionalText(Text, Info, 1.0f, TextBiDi::ETextDirection::LeftToRight, ETextShapingMethod::KerningOnly);
-	FCanvasShapedTextItem Item(FVector2D(CentreX, Y), Shaped, Color);
-	Item.bCentreX = true;
+	const float Width = static_cast<float>(Shaped->GetMeasuredWidth());
+	if (!bDraw || Color.A <= 0.0f)
+	{
+		return Width;
+	}
+	const float Left = Align < 0 ? X : (Align > 0 ? X - Width : X - Width * 0.5f);
+	FCanvasShapedTextItem Item(FVector2D(Left, Y), Shaped, Color);
 	Item.EnableShadow(FLinearColor(0, 0, 0, Color.A * 0.85f), FVector2D(2.0f, 2.0f) * FMath::Max(Scale, 0.5f));
 	Canvas->DrawItem(Item);
+	return Width;
+}
+
+float AACHUD::Paragraph(const FString& Text, float X, float Y, float Width, float Px, float Leading, const FLinearColor& Color, const TCHAR* Face, int32 MaxLines)
+{
+	TArray<FString> Words;
+	Text.ParseIntoArray(Words, TEXT(" "), true);
+	FString Line;
+	int32 Lines = 0;
+	for (int32 Index = 0; Index <= Words.Num() && Lines < MaxLines; ++Index)
+	{
+		const FString Longer = Index < Words.Num() ? (Line.IsEmpty() ? Words[Index] : Line + TEXT(" ") + Words[Index]) : FString();
+		if (Index == Words.Num() || TypeAt(Longer, X, Y, Px, Color, Face, 0, -1, false) > Width)
+		{
+			if (!Line.IsEmpty())
+			{
+				TypeAt(Line, X, Y + Lines * Leading, Px, Color, Face, 0, -1);
+				++Lines;
+			}
+			Line = Index < Words.Num() ? Words[Index] : FString();
+		}
+		else
+		{
+			Line = Longer;
+		}
+	}
+	return Lines * Leading;
 }
 
 void AACHUD::Rule(float CentreX, float Y, float Width, const FLinearColor& Color)
@@ -66,6 +105,18 @@ void AACHUD::DrawHUD()
 	const FLinearColor Red(0.85f, 0.2f, 0.16f, 1.0f);
 	const FLinearColor Label(0.96f, 0.33f, 0.27f, 1.0f);   // the same red, lifted so small capitals hold over a picture
 	auto Faded = [](const FLinearColor& Color, float Alpha) { return FLinearColor(Color.R, Color.G, Color.B, Color.A * Alpha); };
+
+	FACSettings& Chosen = FACSettings::Get();
+	if (FACMenu::Get().IsOpen())
+	{
+		DrawSettings(W, H, S);
+		return;
+	}
+	// Three things the settings ask of every line the HUD draws.
+	static const float LineSizes[] = { 0.85f, 1.0f, 1.2f, 1.4f };
+	const float Sub = LineSizes[FMath::Clamp(Chosen.Choice(TEXT("subsize")) + (Chosen.IsStarted() ? 0 : 1), 0, 3)];
+	const float Flash = Chosen.Choice(TEXT("flashes")) > 0 ? 0.22f : 1.0f;
+	const bool bHints = !Chosen.IsStarted() || Chosen.Choice(TEXT("hints")) > 0;
 
 	const AACPlayer* Player = Cast<AACPlayer>(GetOwningPawn());
 	const UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
@@ -93,7 +144,7 @@ void AACHUD::DrawHUD()
 	{
 		// Struck: the frame bleeds for a moment.
 		const float Fade = 1.0f - Player->SinceHitReal() / 0.22f;
-		DrawRect(FLinearColor(0.55f, 0.03f, 0.02f, 0.38f * Fade), 0, 0, W, H);
+		DrawRect(FLinearColor(0.55f, 0.03f, 0.02f, 0.38f * Fade * Flash), 0, 0, W, H);
 	}
 
 	if (Player && !bFilm && Player->GetAgency() == EACAgency::Fight)
@@ -184,7 +235,7 @@ void AACHUD::DrawHUD()
 			}
 			if (RealNow - Nearest->GetLineStamp() < 3.4 && !Nearest->GetCurrentLine().IsEmpty())
 			{
-				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.898f : 0.858f), 38.0f, Paper, TEXT("Italic"));
+				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.898f : 0.858f), 38.0f * Sub, Paper, TEXT("Italic"));
 			}
 		}
 	}
@@ -221,12 +272,12 @@ void AACHUD::DrawHUD()
 		{
 			// Over a picture: a lower third. The label in red capitals, the words under it.
 			Type(Director->CardSmall, W * 0.5f, H * 0.738f, 22.0f, Label, TEXT("Bold"), 520);
-			Type(Director->CardLarge, W * 0.5f, H * 0.772f, 46.0f, Paper, TEXT("Regular"));
+			Type(Director->CardLarge, W * 0.5f, H * 0.772f, 46.0f * FMath::Min(Sub, 1.2f), Paper, TEXT("Regular"));
 		}
 		if (!Director->Line.IsEmpty())
 		{
 			Type(Director->Speaker.ToUpper(), W * 0.5f, H * 0.772f, 20.0f, Label, TEXT("Bold"), 460);
-			Type(Director->Line, W * 0.5f, H * 0.806f, 40.0f, Paper, TEXT("Italic"));
+			Type(Director->Line, W * 0.5f, H * 0.806f, 40.0f * Sub, Paper, TEXT("Italic"));
 		}
 		if (!Director->Prompt.IsEmpty())
 		{
@@ -238,7 +289,7 @@ void AACHUD::DrawHUD()
 		{
 			Type(Director->Credit, W * 0.5f, H * 0.60f, 23.0f, Faded(Paper, 0.8f), TEXT("Regular"), 40);
 		}
-		if (!Director->Hint.IsEmpty())
+		if (!Director->Hint.IsEmpty() && bHints)
 		{
 			Type(Director->Hint, W * 0.5f, H * 0.955f, 23.0f, Faded(Paper, 0.9f), TEXT("Regular"), 30);
 		}
@@ -253,7 +304,7 @@ void AACHUD::DrawHUD()
 		const float SinceFlash = static_cast<float>(RealNow - Director->FlashStamp);
 		if (SinceFlash < 0.12f)
 		{
-			DrawRect(FLinearColor(1, 1, 1, 1.0f - SinceFlash / 0.12f), 0, 0, W, H);
+			DrawRect(FLinearColor(1, 1, 1, (1.0f - SinceFlash / 0.12f) * Flash), 0, 0, W, H);
 		}
 	}
 
@@ -264,16 +315,15 @@ void AACHUD::DrawHUD()
 			DrawRect(FLinearColor(0, 0, 0, 0.72f), 0, 0, W, H);
 			Type(TEXT("HELD"), W * 0.5f, H * 0.345f, 104.0f, Paper, TEXT("Light"), 460);
 			Rule(W * 0.5f, H * 0.485f, 64.0f * S, Red);
-			Type(TEXT("ESC   go on            Q   leave"), W * 0.5f, H * 0.52f, 28.0f, Paper, TEXT("Regular"), 40);
-			const UGameUserSettings* Settings = UGameUserSettings::GetGameUserSettings();
-			const int32 Level = Settings ? Settings->GetOverallScalabilityLevel() : -1;
-			const FString Now = Level >= 1 && Level <= 3 ? FString::Printf(TEXT("     now %d"), Level) : (Level == 0 ? FString(TEXT("     now lightest")) : FString(TEXT("     now fitted to this machine")));
-			Type(TEXT("1   2   3     picture quality, lighter to fuller") + Now, W * 0.5f, H * 0.58f, 21.0f, Faded(Paper, 0.7f), TEXT("Regular"), 40);
-			if (ACUpscale::Available())
-			{
-				Type(FString(TEXT("4     DLSS     now ")) + (ACUpscale::On() ? TEXT("on") : TEXT("off")), W * 0.5f, H * 0.625f, 21.0f, Faded(Paper, 0.7f), TEXT("Regular"), 40);
-			}
+			Type(TEXT("ESC   go on            S   settings            Q   leave"), W * 0.5f, H * 0.52f, 28.0f, Paper, TEXT("Regular"), 40);
 		}
+	}
+
+	if (Chosen.Choice(TEXT("showfps")) > 0)
+	{
+		FACMenu::Get().Frame(FApp::GetDeltaTime());
+		const float Ms = FACMenu::Get().FrameMs;
+		TypeAt(FString::Printf(TEXT("%d"), Ms > 0.0f ? FMath::RoundToInt(1000.0f / Ms) : 0), W - 40.0f * S, 26.0f * S, 22.0f, FLinearColor(Paper.R, Paper.G, Paper.B, 0.7f), TEXT("Bold"), 120, 1);
 	}
 
 	if (GameMode)
@@ -293,5 +343,211 @@ void AACHUD::DrawHUD()
 			Type(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.19f, 40.0f, Paper, TEXT("Bold"), 520);
 			Rule(W * 0.5f, H * 0.19f + 60.0f * S, 64.0f * S, Red);
 		}
+	}
+}
+
+void AACHUD::DrawSettings(float W, float H, float S)
+{
+	FACMenu& Menu = FACMenu::Get();
+	FACSettings& Settings = FACSettings::Get();
+	Menu.Frame(FApp::GetDeltaTime());
+	Menu.Hits.Reset();
+	const FLinearColor Paper(0.93f, 0.91f, 0.86f, 1.0f);
+	const FLinearColor Red(0.85f, 0.2f, 0.16f, 1.0f);
+	const FLinearColor Label(0.96f, 0.33f, 0.27f, 1.0f);
+	auto Faded = [](const FLinearColor& Color, float Alpha) { return FLinearColor(Color.R, Color.G, Color.B, Color.A * Alpha); };
+	auto Hit = [&Menu](float X0, float Y0, float X1, float Y1, int32 Kind, int32 Index)
+	{
+		FACMenu::FHit Entry;
+		Entry.Box = FBox2D(FVector2D(X0, Y0), FVector2D(X1, Y1));
+		Entry.Kind = Kind;
+		Entry.Index = Index;
+		Menu.Hits.Add(Entry);
+	};
+
+	// The left two fifths are the list, on true black; the rest of the frame is the film itself, live,
+	// so every change is seen as it is made.
+	const float Panel = W * 0.40f;
+	DrawRect(FLinearColor(0, 0, 0, 0.93f), 0, 0, Panel, H);
+	for (int32 Step = 0; Step < 10; ++Step)
+	{
+		DrawRect(FLinearColor(0, 0, 0, 0.93f * (1.0f - (Step + 1) / 11.0f)), Panel + Step * 7.0f * S, 0, 7.0f * S, H);
+	}
+	const float Left = 84.0f * S;
+	const float Right = Panel - 36.0f * S;
+
+	TypeAt(TEXT("SETTINGS"), Left, 58.0f * S, 50.0f, Paper, TEXT("Light"), 440, -1);
+	DrawRect(Red, Left, 132.0f * S, 64.0f * S, FMath::Max(1.0f, 2.0f * S));
+	const FString ModeText = Settings.bSimple ? TEXT("THE SHORT LIST") : TEXT("EVERY SETTING");
+	const float ModeWidth = TypeAt(ModeText, Right, 84.0f * S, 14.0f, Label, TEXT("Bold"), 380, 1);
+	TypeAt(TEXT("F  to change"), Right, 106.0f * S, 14.0f, Faded(Paper, 0.5f), TEXT("Regular"), 60, 1);
+	Hit(Right - ModeWidth, 78.0f * S, Right, 126.0f * S, 5, 0);
+
+	// pages
+	float X = Left;
+	for (int32 Index = 0; Index < Settings.Pages().Num(); ++Index)
+	{
+		const bool bHere = Index == Menu.Page;
+		const float Width = TypeAt(Settings.Pages()[Index], X, 166.0f * S, 14.5f, bHere ? Paper : Faded(Paper, 0.42f), TEXT("Bold"), 300, -1);
+		if (bHere)
+		{
+			DrawRect(Red, X, 190.0f * S, Width - 4.0f * S, FMath::Max(1.0f, 2.0f * S));
+		}
+		Hit(X, 158.0f * S, X + Width, 194.0f * S, 1, Index);
+		X += Width + 20.0f * S;
+	}
+
+	// rows
+	const TArray<FACSetting*> Rows = Menu.Rows();
+	Menu.Row = FMath::Clamp(Menu.Row, 0, FMath::Max(Rows.Num() - 1, 0));
+	const float Top = 226.0f * S;
+	const float RowHeight = 43.0f * S;
+	const int32 Fit = FMath::Max(1, FMath::FloorToInt((H * 0.70f - Top) / RowHeight));
+	const int32 First = FMath::Clamp(Menu.Row - Fit + 2, 0, FMath::Max(Rows.Num() - Fit, 0));
+	for (int32 Index = First; Index < Rows.Num() && Index < First + Fit; ++Index)
+	{
+		const FACSetting& Setting = *Rows[Index];
+		const float Y = Top + (Index - First) * RowHeight;
+		const bool bHere = Index == Menu.Row;
+		const FString Reason = Setting.Blocked ? Setting.Blocked() : FString();
+		const bool bOff = !Reason.IsEmpty();
+		const FLinearColor Ink = bOff ? Faded(Paper, 0.32f) : (bHere ? Paper : Faded(Paper, 0.66f));
+		if (bHere)
+		{
+			DrawRect(Red, Left - 22.0f * S, Y + 6.0f * S, 4.0f * S, 24.0f * S);
+		}
+		TypeAt(Setting.Label, Left, Y, 24.0f, Ink, bHere ? TEXT("Bold") : TEXT("Regular"), 0, -1);
+		Hit(0, Y, Panel, Y + RowHeight, 0, Index);
+		if (bOff)
+		{
+			TypeAt(Reason, Right, Y + 3.0f * S, 18.0f, Faded(Paper, 0.45f), TEXT("Italic"), 0, 1);
+			continue;
+		}
+		switch (Setting.Kind)
+		{
+		case EACSettingKind::Info:
+			TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), Right, Y + 4.0f * S, 16.0f, Faded(Paper, 0.6f), TEXT("Regular"), 60, 1);
+			break;
+		case EACSettingKind::Action:
+			TypeAt(TEXT("ENTER"), Right, Y + 5.0f * S, 14.0f, bHere ? Label : Faded(Paper, 0.45f), TEXT("Bold"), 340, 1);
+			Hit(Right - 120.0f * S, Y, Right, Y + RowHeight, 3, Index);
+			break;
+		case EACSettingKind::Slider:
+		{
+			const float NumberWidth = 92.0f * S;
+			TypeAt(Setting.Shown(), Right, Y, 24.0f, Ink, TEXT("Regular"), 0, 1);
+			const float BarRight = Right - NumberWidth;
+			const float BarWidth = 150.0f * S;
+			const float At = (Setting.Value - Setting.Min) / FMath::Max(Setting.Max - Setting.Min, 0.001f);
+			DrawRect(Faded(Paper, 0.22f), BarRight - BarWidth, Y + 17.0f * S, BarWidth, FMath::Max(1.0f, 2.0f * S));
+			DrawRect(bHere ? Paper : Faded(Paper, 0.6f), BarRight - BarWidth, Y + 17.0f * S, BarWidth * At, FMath::Max(1.0f, 2.0f * S));
+			DrawRect(bHere ? Red : Faded(Paper, 0.7f), BarRight - BarWidth + BarWidth * At - 2.0f * S, Y + 9.0f * S, 4.0f * S, 18.0f * S);
+			Hit(BarRight - BarWidth - 30.0f * S, Y, BarRight - BarWidth * 0.5f, Y + RowHeight, 2, Index);
+			Hit(BarRight - BarWidth * 0.5f, Y, Right, Y + RowHeight, 3, Index);
+			break;
+		}
+		default:
+		{
+			const float Width = TypeAt(Setting.Shown(), Right - (bHere ? 26.0f * S : 0.0f), Y, 24.0f, Ink, TEXT("Regular"), 0, 1);
+			if (bHere)
+			{
+				TypeAt(TEXT(">"), Right, Y, 24.0f, Label, TEXT("Bold"), 0, 1);
+				TypeAt(TEXT("<"), Right - 26.0f * S - Width - 14.0f * S, Y, 24.0f, Label, TEXT("Bold"), 0, 1);
+			}
+			Hit(Right - Width - 90.0f * S, Y, Right - Width * 0.5f - 13.0f * S, Y + RowHeight, 2, Index);
+			Hit(Right - Width * 0.5f - 13.0f * S, Y, Right + 20.0f * S, Y + RowHeight, 3, Index);
+			break;
+		}
+		}
+	}
+	if (Rows.Num() > Fit)
+	{
+		TypeAt(FString::Printf(TEXT("%d of %d"), Menu.Row + 1, Rows.Num()), Right, Top + Fit * RowHeight + 2.0f * S, 14.0f, Faded(Paper, 0.45f), TEXT("Regular"), 80, 1);
+	}
+
+	// what the chosen line does, in a sentence or two
+	if (Rows.IsValidIndex(Menu.Row))
+	{
+		DrawRect(Faded(Paper, 0.16f), Left, H * 0.738f, Right - Left, FMath::Max(1.0f, 1.0f * S));
+		Paragraph(Rows[Menu.Row]->Help, Left, H * 0.752f, Right - Left, 20.0f, 27.0f * S, Faded(Paper, 0.84f), TEXT("Italic"), 6);
+	}
+	TypeAt(TEXT("W S  choose      A D  change      Q E  page      ENTER  do"), Left, H - 76.0f * S, 14.5f, Faded(Paper, 0.6f), TEXT("Regular"), 60, -1);
+	TypeAt(TEXT("TAB  picture      C  hold: before      R  reset page      ESC  back"), Left, H - 50.0f * S, 14.5f, Faded(Paper, 0.6f), TEXT("Regular"), 60, -1);
+
+	// the film side: which picture, and what it costs
+	const float Edge = W - 56.0f * S;
+	TypeAt(TEXT("PICTURE"), Edge, 52.0f * S, 14.0f, Label, TEXT("Bold"), 420, 1);
+	const float SceneWidth = TypeAt(Menu.SceneName(), Edge, 74.0f * S, 30.0f, Paper, TEXT("Light"), 260, 1);
+	TypeAt(TEXT("TAB  next"), Edge, 114.0f * S, 14.0f, Faded(Paper, 0.55f), TEXT("Regular"), 60, 1);
+	Hit(Edge - FMath::Max(SceneWidth, 200.0f * S), 46.0f * S, Edge, 134.0f * S, 4, 0);
+	if (Menu.bComparing)
+	{
+		TypeAt(TEXT("BEFORE"), (Panel + W) * 0.5f, H * 0.12f, 44.0f, Paper, TEXT("Light"), 520, 0);
+	}
+	const float Ms = Menu.FrameMs;
+	if (Ms > 0.0f)
+	{
+		TypeAt(FString::Printf(TEXT("%d"), FMath::RoundToInt(1000.0f / Ms)), Edge, H - 190.0f * S, 92.0f, Paper, TEXT("Light"), 40, 1);
+		TypeAt(TEXT("FRAMES A SECOND, MEASURED NOW"), Edge, H - 84.0f * S, 13.5f, Label, TEXT("Bold"), 340, 1);
+		FString Detail = FString::Printf(TEXT("%.1f ms a frame"), Ms);
+		if (Menu.FrameMsBefore > 0.0f && FPlatformTime::Seconds() - Menu.ChangedAt > 1.2)
+		{
+			Detail += FString::Printf(TEXT("      before the last change: %d"), FMath::RoundToInt(1000.0f / Menu.FrameMsBefore));
+		}
+		TypeAt(Detail, Edge, H - 60.0f * S, 16.0f, Faded(Paper, 0.7f), TEXT("Regular"), 40, 1);
+	}
+	if (Settings.bCalibrationCard)
+	{
+		DrawCalibrationCard(Panel, W, H, S);
+	}
+
+	// the pointer chooses too
+	if (const APlayerController* PC = GetOwningPlayerController())
+	{
+		float MouseX = 0.0f, MouseY = 0.0f;
+		static FVector2D LastMouse(-1, -1);
+		if (PC->GetMousePosition(MouseX, MouseY) && !FVector2D(MouseX, MouseY).Equals(LastMouse, 0.5f))
+		{
+			LastMouse = FVector2D(MouseX, MouseY);
+			Menu.Mouse(LastMouse, false);
+		}
+	}
+}
+
+void AACHUD::DrawCalibrationCard(float Left, float W, float H, float S)
+{
+	// Values here are what the display should show (0 to 255); the canvas wants them linear.
+	auto Tone = [](float Code) { const float V = FMath::Pow(Code / 255.0f, 2.2f); return FLinearColor(V, V, V, 1.0f); };
+	const FLinearColor Paper(0.93f, 0.91f, 0.86f, 1.0f);
+	const float CardW = 760.0f * S;
+	const float CardH = 430.0f * S;
+	const float X0 = (Left + W) * 0.5f - CardW * 0.5f + 30.0f * S;
+	const float Y0 = H * 0.5f - CardH * 0.5f;
+	DrawRect(FLinearColor::Black, X0, Y0, CardW, CardH);
+	TypeAt(TEXT("CALIBRATION"), X0 + 40.0f * S, Y0 + 26.0f * S, 14.0f, FLinearColor(0.96f, 0.33f, 0.27f, 1.0f), TEXT("Bold"), 420, -1);
+
+	// near black: the first square is black and must stay invisible; the second should be just visible
+	const float Codes[] = { 0.0f, 5.0f, 9.0f, 14.0f, 22.0f, 34.0f };
+	const float Square = 86.0f * S;
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Codes); ++Index)
+	{
+		DrawRect(Tone(Codes[Index]), X0 + 40.0f * S + Index * (Square + 28.0f * S), Y0 + 70.0f * S, Square, Square);
+	}
+	TypeAt(TEXT("Raise Brightness until the second square is just visible. The first must stay black."), X0 + 40.0f * S, Y0 + 168.0f * S, 16.0f, FLinearColor(Paper.R, Paper.G, Paper.B, 0.75f), TEXT("Italic"), 0, -1);
+
+	// near white: every step should still be told from its neighbour
+	DrawRect(Tone(255.0f), X0 + 40.0f * S, Y0 + 214.0f * S, CardW - 80.0f * S, 70.0f * S);
+	const float Whites[] = { 250.0f, 245.0f, 238.0f, 228.0f, 214.0f };
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Whites); ++Index)
+	{
+		DrawRect(Tone(Whites[Index]), X0 + 70.0f * S + Index * 130.0f * S, Y0 + 230.0f * S, 90.0f * S, 38.0f * S);
+	}
+	TypeAt(TEXT("In the white bar, each step should still be told from the next."), X0 + 40.0f * S, Y0 + 294.0f * S, 16.0f, FLinearColor(Paper.R, Paper.G, Paper.B, 0.75f), TEXT("Italic"), 0, -1);
+
+	// the film's own few colours
+	const FLinearColor Chips[] = { Paper, FLinearColor(0.85f, 0.2f, 0.16f, 1.0f), FLinearColor(0.86f, 0.60f, 0.26f, 1.0f), FLinearColor(0.50f, 0.66f, 1.0f, 1.0f), FLinearColor(1.0f, 0.72f, 0.40f, 1.0f) };
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Chips); ++Index)
+	{
+		DrawRect(Chips[Index], X0 + 40.0f * S + Index * 140.0f * S, Y0 + 344.0f * S, 112.0f * S, 44.0f * S);
 	}
 }

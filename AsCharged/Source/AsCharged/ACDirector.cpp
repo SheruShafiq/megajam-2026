@@ -7,6 +7,7 @@
 #include "ACFire.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
+#include "ACSettings.h"
 #include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "Camera/PlayerCameraManager.h"
@@ -496,6 +497,55 @@ void AACDirector::HandReport()
 
 void AACDirector::AutoPlayTick(float Step)
 {
+	// -ACMenuShots: on the title card the test opens the settings, photographs every page over a different
+	// picture, changes the quality once to prove the picture answers, and closes it again.
+	static const bool bMenuShots = FParse::Param(FCommandLine::Get(), TEXT("ACMenuShots"));
+	static int32 MenuStep = 0;
+	static float MenuClock = 0.0f;
+	if (bMenuShots && Beat == EACBeat::Title && MenuStep < 16)
+	{
+		FACMenu& Menu = FACMenu::Get();
+		MenuClock += FApp::GetDeltaTime();
+		if (MenuStep == 0 && BeatClock > 1.0f)
+		{
+			Menu.Open(GetWorld());
+			Menu.Key(EACMenuKey::Preview);
+			Menu.Key(EACMenuKey::Mode);
+			MenuStep = 1;
+			MenuClock = 0.0f;
+		}
+		else if (MenuStep >= 1 && MenuClock > 2.2f)
+		{
+			MenuClock = 0.0f;
+			if (MenuStep % 2 == 1)
+			{
+				FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("menu_%02d"), MenuStep / 2), true, false);
+			}
+			else if (MenuStep < 14)
+			{
+				Menu.Key(EACMenuKey::PageNext);
+				Menu.Key(EACMenuKey::Preview);
+				if (MenuStep == 12)
+				{
+					Menu.Page = 0;
+					Menu.Row = 0;
+					Menu.Key(EACMenuKey::Left);   // Ultra to High: the last picture is taken at another quality
+					Menu.Key(EACMenuKey::Left);
+				}
+			}
+			else
+			{
+				Menu.Page = 0;
+				Menu.Row = 0;
+				Menu.Key(EACMenuKey::Right);
+				Menu.Key(EACMenuKey::Right);      // and back
+				Menu.Close();
+			}
+			++MenuStep;
+		}
+		return;
+	}
+
 	AACPlayer* Player = Accused();
 	const int32 Human = CVarACAutoHuman.GetValueOnGameThread();
 	if (Human <= 0)

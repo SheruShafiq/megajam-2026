@@ -27,6 +27,8 @@ public:
 	static void Music(const UObject* WorldContext, FName Name, float Volume = 0.6f, float FadeSeconds = 0.0f);
 	/** The room tone bed. NAME_None stops it. */
 	static void Ambience(const UObject* WorldContext, FName Name, float Volume = 0.5f, float FadeSeconds = 0.0f);
+	/** The player's faders (0 to 1 and a little over). Beds that are playing change at once. */
+	static void SetLevels(const UObject* WorldContext, float Master, float MusicLevel, float VoiceLevel, float AmbienceLevel, float EffectsLevel);
 
 private:
 	USoundBase* Find(FName Name);
@@ -42,4 +44,6 @@ private:
 	UPROPERTY() TObjectPtr<UAudioComponent> AmbiencePlayer;
 	FName MusicName;
 	FName AmbienceName;
+	float MusicBase = 0.0f;      // what the film asked for, before the player's faders
+	float AmbienceBase = 0.0f;
 };

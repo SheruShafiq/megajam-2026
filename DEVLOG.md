@@ -236,7 +236,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 04:52 ET / 10:52 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 11:18 UTC / 12:18 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -261,6 +261,10 @@ the jam, at the end.
 > listen; put the time into environment, lighting, art style, gameplay and UI. Stylised, not
 > realistic; use the dark, with small bright lights; use NVIDIA's ray tracing features.
 > Since then every set has been dressed (court, kitchen, bedroom, roof, yard): pictures in the log.
+> New at 12:18 local: a settings screen (ESC to hold the film, then S). Six pages, a short list or every
+> setting, the film live behind it, a measured frame rate, DLSS and ray tracing choices, calibration
+> with a test card, five sound faders, parry help. It works in the packaged build by self-play; no
+> hand has pressed its keys or clicked it yet, so please try it. Two open fonts are proposed below.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -809,3 +813,64 @@ the steps that morning.
   a millisecond on this card). Lesson: the editor stills an hour ago said "nothing broke"; only the
   packaged first launch showed this. Every render setting change gets a packaged run before it is
   called done.
+- **11:18 UTC (12:18 local). A settings screen, asked for by the human** (this commit). His words: "the user
+  should have the whole standard graphics settings... a very extravegant settings menu where you
+  can see and compare in realtime all the settings and have a preview pane... a simple and
+  advanced toggle... a rough FPS calculator, FPS limiter, vsync, gsync, reflex... gamma, contrast,
+  brightness, hdr... OLED first... Audio as well... no excpense spared in user customisation."
+  Claude's challenge, given before building: judges do not score a settings screen, so it earns
+  little directly; it earns indirectly by making the game run well on machines unlike this one and
+  by showing finish. A day ahead of plan, that is affordable. Built in about an hour and a half.
+  - **One table.** `ACSettings.cpp` holds every setting as one entry: label, a sentence of help,
+    how to apply it, why it may be unavailable. The screen is drawn from the table, the values are
+    saved by id. A new setting is one entry.
+  - **The film is the preview.** The list takes the left two fifths on true black; the rest of the
+    frame is the game itself, live, so a change is seen as it is made. TAB cycles the picture
+    through five sets (court, bedroom, roof, house, last charge). Holding C shows the picture as it
+    was before the last change.
+  - **A measured frame rate, not a guessed one.** The number on the right is the real frame time,
+    with "before the last change" beside it.
+  - **Six pages.** Picture (quality preset from Low to Extreme, upscaler, render scale, ray
+    tracing, and in full mode: ray traced shadows, anti-aliasing, seven quality groups, light in
+    the air, motion blur, grain, vignette, bloom). Display (window, resolution, vertical sync,
+    frame limit, a one-press setup for variable refresh, low latency, HDR and its peak, a frame
+    counter). Calibration (brightness, contrast, black level, colour, warmth, deep blacks for
+    OLED, a test card, colour-vision filters). Sound (five faders, three listening balances,
+    spoken lines, line size). Controls (mouse and stick speed, inverted look, hold or press to
+    aim, the key list). Play (parry help from the first blow, timing readout, key hints, reduced
+    flashes, reset).
+  - **Said plainly where a wish cannot be met.** Variable refresh (G-SYNC, FreeSync) is switched on
+    in the driver and the display, not in a game: the screen offers the setup those displays want
+    and says so. NVIDIA Reflex is not in the build (its plugin was left out because it loaded frame
+    generation with it): the "low latency" line stops frames queueing and says it is not Reflex.
+    The film's sound is a flat mix, so there is no surround to offer: the screen offers three
+    balances and says why. HDR is wired to the engine's HDR output but has not been seen on an HDR
+    display by anyone yet.
+  - **Proof.** A new self-play step (`-ACMenuShots`) opens the screen on the title card in the
+    packaged Shipping build, photographs every page, switches the quality down and back, and goes
+    on to play the film to the end: 241 s, no crash, 141 to 166 frames a second read off the
+    screen itself. Not proven: keys and mouse under a real hand, HDR, anything on a non-RTX card.
+    That run also had two frames of about 0.6 s (one in the court, one in the first duel) that
+    earlier runs did not have; not yet explained.
+  - Found on the way: play mode in the editor is capped near 11 frames a second while the editor
+    is in the background (nothing switched off changes it; the packaged game runs at 150 to 250).
+    The simulated-hand tests this morning ran in that editor. Their numbers need a second look
+    in a foreground or packaged run before they are trusted further.
+  - The timing readout is now off unless the player asks for it (a shipping item ticked).
+
+  ![The short list over the court](devlog/img/2026-11-12-settings-short-list.png)
+  ![Every page, from the packaged build](devlog/img/2026-11-12-settings-packaged.png)
+  ![Controls, over the bedroom](devlog/img/2026-11-12-settings-controls.png)
+- **Design language, researched** (a research agent, web only, no downloads). Kept from it:
+  - Fonts, for the human's yes: **Cinzel** (Roman inscriptional capitals: what is carved over a
+    courthouse door, and it reads as a title card) for titles and labels, and **Courier Prime**
+    (a typed charge sheet and a shooting script are the same typewriter face) for charge cards and
+    numerals; the engine's Roboto stays for speech and settings. Both SIL Open Font License,
+    checked in the google/fonts repository. Nothing downloaded yet.
+  - Subtitles at 46 px or more on a band; small text at 18 px or more; red only for rules and
+    short labels (it fails contrast as body text); no more than three flashes a second over a
+    fifth of the screen, and never full-screen red (the struck-flash is, faintly: now reducible).
+  - Key prompts as a thin outlined keycap and a verb; a generic four-dot diamond for pad buttons
+    (platform glyphs are trademarks).
+  - itch.io page: cover 630 x 500 (community sources, not itch's own docs), four to six 1080p
+    screenshots, copy written like a court record.

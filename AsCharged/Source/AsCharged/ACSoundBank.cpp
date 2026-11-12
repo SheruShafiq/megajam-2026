@@ -14,6 +14,8 @@ namespace
 	// The whole mix, recorded from the engine and measured (Scripts/listen.py), came out at -24.6 LUFS with
 	// its highest peak at -5.0 dBFS: quiet, with room to spare. Everything is lifted by 3.5 dB.
 	const float MasterGain = 1.5f;
+	// The player's faders.
+	float FaderMaster = 1.0f, FaderMusic = 1.0f, FaderVoice = 1.0f, FaderAmbience = 1.0f, FaderEffects = 1.0f;
 }
 
 USoundBase* UACSoundBank::Find(FName Name)
@@ -49,8 +51,13 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 	if (USoundBase* Sound = Bank->Find(Name))
 	{
 		const float FinalPitch = Pitch + (PitchSpread > 0.0f ? FMath::FRandRange(-PitchSpread, PitchSpread) : 0.0f);
-		UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain, FinalPitch);
-		if (Name.ToString().StartsWith(TEXT("vo_")))
+		const bool bVoice = Name.ToString().StartsWith(TEXT("vo_"));
+		const float Fader = FaderMaster * (bVoice ? FaderVoice : FaderEffects);
+		if (Fader > 0.001f)
+		{
+			UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain * Fader, FinalPitch);
+		}
+		if (bVoice)
 		{
 			Bank->Duck(WorldContext, Sound->GetDuration() / FMath::Max(FinalPitch, 0.1f) + 0.3f);
 		}
@@ -112,7 +119,8 @@ void UACSoundBank::Music(const UObject* WorldContext, FName Name, float Volume, 
 {
 	if (UACSoundBank* Bank = Get(WorldContext))
 	{
-		Bank->SetBed(Bank->MusicPlayer, Bank->MusicName, WorldContext, Name, Volume, FadeSeconds);
+		Bank->MusicBase = Volume;
+		Bank->SetBed(Bank->MusicPlayer, Bank->MusicName, WorldContext, Name, Volume * FaderMaster * FaderMusic, FadeSeconds);
 		if (Bank->bDucked && Bank->MusicPlayer)
 		{
 			Bank->MusicPlayer->AdjustVolume(0.0f, DuckLevel);   // a line is being spoken: the new music starts under it
@@ -124,6 +132,27 @@ void UACSoundBank::Ambience(const UObject* WorldContext, FName Name, float Volum
 {
 	if (UACSoundBank* Bank = Get(WorldContext))
 	{
-		Bank->SetBed(Bank->AmbiencePlayer, Bank->AmbienceName, WorldContext, Name, Volume, FadeSeconds);
+		Bank->AmbienceBase = Volume;
+		Bank->SetBed(Bank->AmbiencePlayer, Bank->AmbienceName, WorldContext, Name, Volume * FaderMaster * FaderAmbience, FadeSeconds);
+	}
+}
+
+void UACSoundBank::SetLevels(const UObject* WorldContext, float Master, float MusicLevel, float VoiceLevel, float AmbienceLevel, float EffectsLevel)
+{
+	FaderMaster = Master;
+	FaderMusic = MusicLevel;
+	FaderVoice = VoiceLevel;
+	FaderAmbience = AmbienceLevel;
+	FaderEffects = EffectsLevel;
+	if (UACSoundBank* Bank = Get(WorldContext))
+	{
+		if (Bank->MusicPlayer && Bank->MusicPlayer->IsPlaying())
+		{
+			Bank->MusicPlayer->SetVolumeMultiplier(FMath::Max(Bank->MusicBase * FaderMaster * FaderMusic * MasterGain, 0.0001f));
+		}
+		if (Bank->AmbiencePlayer && Bank->AmbiencePlayer->IsPlaying())
+		{
+			Bank->AmbiencePlayer->SetVolumeMultiplier(FMath::Max(Bank->AmbienceBase * FaderMaster * FaderAmbience * MasterGain, 0.0001f));
+		}
 	}
 }

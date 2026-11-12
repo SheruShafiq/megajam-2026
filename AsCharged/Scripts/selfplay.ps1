@@ -73,6 +73,6 @@ if (Test-Path $frames) {
     Write-Host '--- frame times (ms), beat by beat ---'
     Get-Content $frames | Write-Host
 }
-if ($seen -and -not $timedOut -and ($crashesAfter -eq $crashesBefore) -and ($last -match 'beat23')) { Write-Host 'SELFPLAY OK: reached the end card'; exit 0 }
+if ($seen -and -not $timedOut -and ($crashesAfter -eq $crashesBefore) -and (@($files | Where-Object { $_.Name -match 'beat23' }).Count -gt 0)) { Write-Host 'SELFPLAY OK: reached the end card'; exit 0 }
 Write-Host 'SELFPLAY FAILED'
 exit 1

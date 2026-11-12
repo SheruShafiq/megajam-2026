@@ -24,8 +24,10 @@ public:
 
 	int32 GetTake() const { return Take; }
 	/** Extra seconds on the parry window, earned by falling. A player who needs it gets to the ending. */
-	float WindowBonus() const { return 0.035f * Assist; }
-	float TellBonus() const { return 0.03f * Assist; }
+	float WindowBonus() const { return 0.035f * FMath::Max(Assist, AssistFloor); }
+	float TellBonus() const { return 0.03f * FMath::Max(Assist, AssistFloor); }
+	/** The player's own choice of help (settings): this many steps from the first blow on. */
+	void SetAssistFloor(int32 Steps) { AssistFloor = FMath::Clamp(Steps, 0, 6); }
 	/** The same numbers for anyone who only has the world. */
 	static float WindowBonusFor(const UObject* WorldContext);
 	static float TellBonusFor(const UObject* WorldContext);
@@ -42,6 +44,7 @@ private:
 	bool bHasCheckpoint = false;
 	int32 Take = 1;
 	int32 Assist = 0;
+	int32 AssistFloor = 0;
 	double TakeStamp = 0.0;
 	double DiedStamp = -1.0;
 	bool bStaging = false;

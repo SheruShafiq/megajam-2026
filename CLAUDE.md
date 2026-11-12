@@ -204,6 +204,13 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   self-play and prints loudness and peak per beat. `python AsCharged/Scripts/gen_sounds.py --remaster` converts every sound
   again from the files already paid for (it never generates), then run `import_audio.py`. Targets: speech -19 LUFS, whole
   film about -21, last charge about -17, no peak above -1 dBFS. Levels live in `ACDirector::Score` and `ACSoundBank.cpp`.
+- **Settings.** Every player setting is one entry in the table in `ACSettings.cpp` (label, help, apply, why blocked); the
+  screen (`AACHUD::DrawSettings`) is drawn from it. Reach it with ESC then S. Test it with the console (`ac.Menu open tab
+  page2 row3 right`) or in a package with `selfplay.ps1 -Extra "-ACMenuShots"`. `ac.NoSettings 1` skips them at play start.
+  Only add a setting that really does something; say so in its help where a wish cannot be met from inside a game.
+- **Render settings need a packaged first launch.** Hit lighting looked fine in the editor and made a packaged first launch
+  run at 8 frames a second for 40 seconds. The editor's play mode is itself capped near 11 fps while in the background:
+  never read frame rates, and be wary of timing tests, from there.
 - **The wide frame** never moves in for an obstacle: tall furniture covering a fighter is hidden for the shot, and a
   lifted wall takes what hangs on it. New tall set pieces need no tagging; walls still need `cutaway=True`.
 - **Rules still to watch at submission:** the end card's credit line and the team name are the human's to set;

@@ -17,6 +17,8 @@ namespace
 	const TCHAR* Section = TEXT("AsCharged");
 	const TCHAR* Key = TEXT("DLSS");
 	bool bWanted = true;                      // on by default where it exists
+	bool bForced = false;                     // -ACDLSS on the command line: a test run decides, not the saved settings
+	float WantedPercent = 0.0f;               // set by the settings screen; 0 means not set yet
 
 	/** What the picture-quality level asks for when DLSS is off (the engine's upscaler works from this). */
 	float PlainPercent()
@@ -35,13 +37,13 @@ namespace
 
 	void Apply()
 	{
-		const float Plain = PlainPercent();
+		const float Plain = WantedPercent > 0.0f ? WantedPercent : PlainPercent();
 #if AC_WITH_DLSS
 		if (ACUpscale::Available())
 		{
 			UDLSSLibrary::EnableDLSS(bWanted);
-			// Never render more than the quality level asked for: a slow machine keeps its lower share.
-			SetCVar(TEXT("r.ScreenPercentage"), bWanted ? FMath::Min(Plain, DLSSQualityPercent) : Plain);
+			// Until the settings have spoken: never render more than the quality level asked for.
+			SetCVar(TEXT("r.ScreenPercentage"), WantedPercent > 0.0f ? WantedPercent : (bWanted ? FMath::Min(Plain, DLSSQualityPercent) : Plain));
 			return;
 		}
 #endif
@@ -73,6 +75,7 @@ void ACUpscale::Start()
 	if (FParse::Value(FCommandLine::Get(), TEXT("ACDLSS="), Forced))
 	{
 		bWanted = Forced != 0;   // not saved: a test run leaves no trace
+		bForced = true;
 	}
 	else if (GConfig)
 	{
@@ -98,6 +101,16 @@ void ACUpscale::Toggle()
 
 void ACUpscale::Reapply()
 {
+	Apply();
+}
+
+void ACUpscale::Set(bool bWantDLSS, float Percent)
+{
+	if (!bForced)
+	{
+		bWanted = bWantDLSS;
+	}
+	WantedPercent = FMath::Clamp(Percent, 25.0f, 100.0f);
 	Apply();
 }
 

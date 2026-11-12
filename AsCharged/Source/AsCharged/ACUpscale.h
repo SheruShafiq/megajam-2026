@@ -18,6 +18,8 @@ namespace ACUpscale
 	void Toggle();
 	/** Puts the render resolution back after the picture quality changed. */
 	void Reapply();
+	/** From the settings: which upscaler, and what share of the window is rendered (33 to 100). -ACDLSS on the command line still wins. */
+	void Set(bool bWantDLSS, float Percent);
 	/** One line for the frame report: what upscales the picture, and from what share of the window. */
 	FString Describe();
 }

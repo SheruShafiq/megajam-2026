@@ -22,4 +22,11 @@ private:
 	void Type(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color, const TCHAR* Face = TEXT("Regular"), int32 Tracking = 0);
 	/** A short horizontal line, the way a title card separates two thoughts. */
 	void Rule(float CentreX, float Y, float Width, const FLinearColor& Color);
+	/** As Type, but set from the left (Align -1), centred (0) or to the right (+1) of X. Returns the line's width in pixels. */
+	float TypeAt(const FString& Text, float X, float Y, float Px, const FLinearColor& Color, const TCHAR* Face, int32 Tracking, int32 Align, bool bDraw = true);
+	/** Sets a paragraph from the left, broken to fit Width. Returns the height used. */
+	float Paragraph(const FString& Text, float X, float Y, float Width, float Px, float Leading, const FLinearColor& Color, const TCHAR* Face, int32 MaxLines);
+	/** The settings screen, drawn from the table in ACSettings. */
+	void DrawSettings(float W, float H, float S);
+	void DrawCalibrationCard(float Left, float W, float H, float S);
 };

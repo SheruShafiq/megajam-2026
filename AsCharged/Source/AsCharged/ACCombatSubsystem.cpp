@@ -1,5 +1,6 @@
 #include "ACCombatSubsystem.h"
 
+#include "ACSettings.h"
 #include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "Camera/CameraActor.h"
@@ -163,7 +164,8 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	}
 
 	// Over the shoulder, the camera may stand outside a room: whatever wall is between it and him is lifted out.
-	if (!bInCut && !bFilmHoldsCamera)
+	// (Not while the settings screen is showing one of its pictures: it lifts its own wall.)
+	if (!bInCut && !bFilmHoldsCamera && !FACMenu::Get().IsOpen())
 	{
 		if (const APlayerController* PC = UGameplayStatics::GetPlayerController(World, 0))
 		{
