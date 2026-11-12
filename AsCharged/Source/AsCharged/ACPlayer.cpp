@@ -23,6 +23,8 @@ namespace
 	const float Lens = 72.0f;
 	const float LensAim = 52.0f;
 	const float DeflectHold = 0.20f;
+	const float RiposteHold = 0.52f;   // the guard, then the answering cut, held
+	const float RiposteAfter = 0.13f;
 	const float StaggerTime = 0.50f;
 	const float MercyTime = 0.80f;
 }
@@ -108,7 +110,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 		}
 		break;
 	case EACPlayerMode::Deflect:
-		if (SinceMode > DeflectHold)
+		if (SinceMode > (T - RiposteStamp < 0.6 ? RiposteHold : DeflectHold))
 		{
 			SetMode(EACPlayerMode::Free);
 		}
@@ -162,7 +164,9 @@ void AACPlayer::Tick(float DeltaSeconds)
 	{
 	case EACPlayerMode::Dead: ShowPose(EACPose::Down); break;
 	case EACPlayerMode::Stagger: ShowPose(EACPose::Reel); break;
-	case EACPlayerMode::Deflect: ShowPose(ACLookFor(ParryKind).Deflect); break;
+	case EACPlayerMode::Deflect:
+		ShowPose(T - RiposteStamp < 0.6 && SinceMode > RiposteAfter ? EACPose::Riposte : ACLookFor(ParryKind).Deflect);
+		break;
 	case EACPlayerMode::Parry:
 	case EACPlayerMode::ParryRecover: ShowPose(ACLookFor(ParryKind).Parry); break;
 	default:
@@ -191,6 +195,18 @@ void AACPlayer::OnStrideKey(int32 Step, int32 Count)
 	{
 		UACSoundBank::Play(this, TEXT("step"), bSprinting ? 0.5f : 0.34f, 1.0f, 0.07f);
 	}
+}
+
+void AACPlayer::DrawSword()
+{
+	bSwordOut = true;
+	Hold(EACHeld::Sword, EACHeld::SheathedSword);
+}
+
+void AACPlayer::SheatheSword()
+{
+	bSwordOut = false;
+	Hold(EACHeld::Pistol, EACHeld::SheathedSword);
 }
 
 void AACPlayer::SetAgency(EACAgency NewAgency)
@@ -228,7 +244,7 @@ void AACPlayer::InputLook(const FVector2D& Degrees)
 
 void AACPlayer::InputAim(bool bDown)
 {
-	bAiming = bDown && Mode != EACPlayerMode::Dead && Agency == EACAgency::Fight;
+	bAiming = bDown && Mode != EACPlayerMode::Dead && Agency == EACAgency::Fight && !bSwordOut;
 }
 
 void AACPlayer::InputSprint(bool bDown)
@@ -280,9 +296,9 @@ void AACPlayer::InputFire()
 	{
 		return;
 	}
-	if (!bAiming)
+	if (!bAiming || bSwordOut)
 	{
-		InputParry();   // the same hand: with the gun down, the button is the parry
+		InputParry();   // the same hand: with the gun down (or put away), the button is the parry
 		return;
 	}
 	if (!bGunAllowed)
@@ -308,10 +324,12 @@ void AACPlayer::InputFire()
 	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, Query);
 	const FVector Target = bHit ? Hit.ImpactPoint : End;
 	const FVector Muzzle = RightItemPoint(4.9f, 17.0f);
-	DrawDebugLine(GetWorld(), Muzzle, Target, FColor(255, 214, 150), false, 0.07f, 0, 1.6f);
+	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Combat->Tracer(Muzzle, Target);
+	}
 	if (bHit)
 	{
-		DrawDebugPoint(GetWorld(), Target, 9.0f, FColor(255, 240, 200), false, 0.25f);
 		if (AACEnemy* Enemy = Cast<AACEnemy>(Hit.GetActor()))
 		{
 			Enemy->TakeShot(GunDamage, Target, (Target - Muzzle).GetSafeNormal());
@@ -359,6 +377,16 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		if (bMeterEnabled)
 		{
 			Meter = FMath::Min(1.0f, Meter + (Attack.bHeavy ? 0.3f : 0.18f));
+		}
+		if (bSwordOut && From && (bLastOfString || Attack.Kind == EACAttackKind::Shot))
+		{
+			// The sword is out: the last blow of a string is answered; a bullet is sent back.
+			RiposteStamp = T;
+			From->TakeRiposte(Attack.Kind == EACAttackKind::Shot ? 2.0f : 3.0f);
+			if (Attack.Kind == EACAttackKind::Shot && Combat)
+			{
+				Combat->Tracer(GetActorLocation() + GetActorForwardVector() * 42.0f + FVector(0, 0, 44.0f), From->GetActorLocation() + FVector(0, 0, 30.0f));
+			}
 		}
 		if (Combat)
 		{
@@ -422,6 +450,7 @@ void AACPlayer::ResetForTake(const FTransform& Start)
 	Health = MaxHealth;
 	Meter = 0.0f;
 	bAiming = false;
+	RiposteStamp = -100.0;
 	RecoilPitch = 0.0f;
 	InvulnerableUntil = 0.0;
 	ParryPressStamp = -100.0;

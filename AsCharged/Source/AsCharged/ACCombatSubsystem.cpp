@@ -7,6 +7,9 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/PointLight.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Materials/MaterialInterface.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
@@ -47,7 +50,52 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Light->SetLightColor(FLinearColor(1.0f, 0.82f, 0.55f));
 		Light->SetCastShadows(false);
 	}
+	TracerActor = InWorld.SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), FTransform::Identity, Params);
+	if (TracerActor)
+	{
+		UStaticMeshComponent* Line = TracerActor->GetStaticMeshComponent();
+		Line->SetMobility(EComponentMobility::Movable);
+		Line->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		if (UMaterialInterface* Glow = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/M_Glow.M_Glow"), nullptr, LOAD_NoWarn))
+		{
+			Line->SetMaterial(0, Glow);
+		}
+		Line->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Line->SetCastShadow(false);
+		TracerActor->SetActorHiddenInGame(true);
+	}
 	LastRealSeconds = FPlatformTime::Seconds();
+}
+
+bool UACCombatSubsystem::RequestAttack(AActor* Who)
+{
+	if (!TurnHolder.IsValid() || TurnHolder == Who)
+	{
+		TurnHolder = Who;
+		return true;
+	}
+	return false;
+}
+
+void UACCombatSubsystem::ReleaseAttack(AActor* Who)
+{
+	if (TurnHolder == Who)
+	{
+		TurnHolder = nullptr;
+	}
+}
+
+void UACCombatSubsystem::Tracer(const FVector& From, const FVector& To)
+{
+	if (!TracerActor)
+	{
+		return;
+	}
+	const FVector Along = To - From;
+	TracerActor->SetActorLocationAndRotation((From + To) * 0.5f, Along.Rotation());
+	TracerActor->SetActorScale3D(FVector(Along.Size() / 100.0f, 0.014f, 0.014f));
+	TracerActor->SetActorHiddenInGame(false);
+	TracerLeft = 0.07f;
 }
 
 void UACCombatSubsystem::Clash(const FVector& Where, bool bHeavy)
@@ -74,6 +122,14 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	const float Step = FMath::Min(static_cast<float>(Now - LastRealSeconds), 0.25f) * Base;
 	LastRealSeconds = Now;
 
+	if (TracerActor && TracerLeft > 0.0f)
+	{
+		TracerLeft -= Step;
+		if (TracerLeft <= 0.0f)
+		{
+			TracerActor->SetActorHiddenInGame(true);
+		}
+	}
 	if (ClashLight && ClashGlow > 0.0f)
 	{
 		ClashGlow = FMath::Max(0.0f, ClashGlow - Step / 0.16f);
@@ -290,6 +346,9 @@ void UACCombatSubsystem::PlaceCutCamera()
 	LiftWallsBetween(Best, B);
 	LiftWallsBetween(Best, LookAt);
 	// Pulled in by a wall: widen the lens so both figures still fit.
-	const float Lens = BestClear < Distance - 1.0f ? FMath::Clamp(38.0f * Distance / FMath::Max(BestClear - 45.0f, 150.0f), 38.0f, 85.0f) : 38.0f;
+	// A long gap (a pistol across the room) needs a wider lens to hold both figures.
+	const float Reach = FMath::Max(BestClear < Distance - 1.0f ? BestClear - 45.0f : Distance, 150.0f);
+	const float Needed = FMath::RadiansToDegrees(2.0f * FMath::Atan((Gap * 0.5f + 150.0f) / Reach));
+	const float Lens = FMath::Clamp(FMath::Max(Needed, 38.0f * Distance / Reach), 38.0f, 85.0f);
 	CutCamera->GetCameraComponent()->SetFieldOfView(Lens);
 }

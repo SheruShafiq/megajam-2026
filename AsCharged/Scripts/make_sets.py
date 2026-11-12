@@ -50,6 +50,28 @@ def instance(name, rgb, roughness=0.85):
     return inst
 
 
+def glow_material():
+    """Unlit light: bullets, sparks, anything that is a line of light."""
+    path = MAT_DIR + "/M_Glow"
+    if eal.does_asset_exist(path):
+        return eal.load_asset(path)
+    mat = tools.create_asset("M_Glow", MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    color = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -500, 0)
+    color.set_editor_property("parameter_name", "Color")
+    color.set_editor_property("default_value", unreal.LinearColor(1.0, 0.82, 0.5, 1.0))
+    power = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -500, 250)
+    power.set_editor_property("parameter_name", "Power")
+    power.set_editor_property("default_value", 40.0)
+    times = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -250, 100)
+    mel.connect_material_expressions(color, "", times, "A")
+    mel.connect_material_expressions(power, "", times, "B")
+    mel.connect_material_property(times, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.recompile_material(mat)
+    eal.save_asset(path)
+    return mat
+
+
 CUBE = eal.load_asset("/Engine/BasicShapes/Cube")
 
 
@@ -144,6 +166,7 @@ dark = instance("MI_Dark", (0.06, 0.06, 0.07), 0.6)
 wood = instance("MI_Wood", (0.20, 0.11, 0.06), 0.55)
 plaster = instance("MI_Plaster", (0.42, 0.38, 0.32), 0.95)
 stone = instance("MI_Stone", (0.22, 0.22, 0.24), 0.8)
+glow_material()
 
 # ---- the practice room (beat 0): where the fight is tuned
 REH = (0.0, 0.0, 0.0)
@@ -200,6 +223,12 @@ mark("Mark_WifeStart", BED, (190, 20), 180)
 mark("Mark_Frag1_Accused", BED, (-30, 40), 0)
 mark("Mark_Frag1_Wife", BED, (105, 40), 180)
 shot("Shot_Frag1", BED, (40, 900, 108), (40, 40, 100), 28.0)
+mark("Mark_Duel_Accused", BED, (-60, 30), 0)
+mark("Mark_Duel_Wife", BED, (190, 20), 180)
+mark("Mark_BedroomDoor", BED, (-390, -150), 20)
+shot("Shot_BedroomDoor", BED, (60, 120, 150), (-390, -150, 140), 30.0)
+brother = fighter("Brother", "/Script/AsCharged.ACEnemy", BED, (-390, -150), 20, unreal.ACBody.BROTHER, "Brother")
+brother.set_editor_property("bRanged", True)
 fighter("Wife", "/Script/AsCharged.ACEnemy", BED, (190, 20), 180, unreal.ACBody.WIFE, "Wife")
 
 # ---- the roof: an edge and the dark past it
@@ -214,8 +243,9 @@ lamp("Roof_Moon", ROOF, (350, 500, 520), 5200.0, (0.60, 0.72, 1.0), 2600.0)
 lamp("Roof_Rim", ROOF, (500, -420, 260), 900.0, (0.78, 0.86, 1.0), 1200.0)
 mark("Mark_Frag2_Accused", ROOF, (330, 0), 0)
 mark("Mark_Frag2_Brother", ROOF, (650, 0), 180)
-standin = fighter("BrotherStandIn", "/Script/AsCharged.ACExtra", ROOF, (650, 0), 180, unreal.ACBody.BROTHER, "BrotherStandIn")
-standin.set_editor_property("StartPose", "Edge")
+mark("Mark_Roof_Accused", ROOF, (-420, 0), 0)
+mark("Mark_Roof_Brother", ROOF, (420, 0), 180)
+shot("Shot_RoofWide", ROOF, (-100, 900, 240), (200, 0, 100), 40.0)
 shot("Shot_Frag2", ROOF, (490, 950, 118), (490, 0, 104), 28.0)
 
 # ---- the front of the house: a door, a path, the night

@@ -6,6 +6,7 @@
 
 class ACameraActor;
 class APointLight;
+class AStaticMeshActor;
 
 /**
  * Owns game time and the cut.
@@ -39,6 +40,13 @@ public:
 	void LiftWallsBetween(const FVector& From, const FVector& To);
 	void RestoreWalls();
 
+	/** One fighter attacks at a time. True if it is (now) this one's turn. */
+	bool RequestAttack(AActor* Who);
+	void ReleaseAttack(AActor* Who);
+
+	/** A bullet: a line of light for two frames. */
+	void Tracer(const FVector& From, const FVector& To);
+
 	/** Blades meet here: the sound, and a flash of light. */
 	void Clash(const FVector& Where, bool bHeavy);
 
@@ -54,6 +62,9 @@ private:
 	UPROPERTY() TObjectPtr<ACameraActor> CutCamera;
 	UPROPERTY() TObjectPtr<APointLight> ClashLight;
 	float ClashGlow = 0.0f;
+	UPROPERTY() TObjectPtr<AStaticMeshActor> TracerActor;
+	float TracerLeft = 0.0f;
+	TWeakObjectPtr<AActor> TurnHolder;
 	TArray<TWeakObjectPtr<AActor>> LiftedWalls;
 	TWeakObjectPtr<AActor> CutDefender;
 	TWeakObjectPtr<AActor> CutAttacker;

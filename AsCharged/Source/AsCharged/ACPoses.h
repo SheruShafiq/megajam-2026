@@ -57,6 +57,10 @@ enum class EACPose : uint8
 	Preside,
 	GavelUp,
 	Watch,
+	G_Ready,
+	Fire,
+	Draw,
+	Riposte,
 	Count,
 };
 
@@ -115,6 +119,10 @@ inline const TCHAR* const ACPoseNames[] = {
 	TEXT("Preside"),
 	TEXT("GavelUp"),
 	TEXT("Watch"),
+	TEXT("G_Ready"),
+	TEXT("Fire"),
+	TEXT("Draw"),
+	TEXT("Riposte"),
 };
 
 inline EACPose ACPoseByName(FName Name)

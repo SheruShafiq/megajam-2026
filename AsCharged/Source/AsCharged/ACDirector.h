@@ -14,21 +14,33 @@ class AACPlayer;
 UENUM()
 enum class EACBeat : uint8
 {
-	Rehearsal,     // the practice room: free play, outside the film
-	Title,
+	Rehearsal,       // 0  the practice room: free play, outside the film
+	Title,           // 1
 	// --- the cut the court is shown
-	CourtOpen,
-	Charge1,
-	Fragment1,     // his wife, on her knees
-	Charge2,
-	Fragment2,     // his brother, at the roof's edge
-	Charge3,
-	Fragment3,     // the house, alight
-	CourtTurn,
+	CourtOpen,       // 2
+	Charge1,         // 3
+	Fragment1,       // 4  his wife, on her knees
+	Charge2,         // 5
+	Fragment2,       // 6  his brother, at the roof's edge
+	Charge3,         // 7
+	Fragment3,       // 8  the house, alight
+	CourtTurn,       // 9
 	// --- the director's cut
-	DuelOne,       // she attacks; he will not strike
-	ToBeShot,      // scenes not built yet
-	End,
+	Home,            // 10 the last warm minute
+	DuelOne,         // 11 she attacks; he will not strike
+	BrotherEnters,   // 12
+	DuelTwo,         // 13 blades and bullets; he still will not strike
+	Draws,           // 14 the sword comes out
+	DuelThree,       // 15 every answered string costs her
+	WifeFalls,       // 16 the first fragment, whole
+	RoofDuel,        // 17 his brother's bullets, sent back
+	BrotherFalls,    // 18 the second fragment, whole
+	Fire,            // 19 the third fragment, whole
+	// --- the last charge
+	Charge4,         // 20
+	Rampage,         // 21
+	Verdict,         // 22
+	End,             // 23
 	Count,
 };
 
@@ -46,7 +58,8 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 
-	void GoTo(EACBeat NewBeat);
+	/** bKeepStage: the scene goes on (nobody is moved back to a mark). */
+	void GoTo(EACBeat NewBeat, bool bKeepStage = false);
 	/** The accused fell: shoot the beat again. */
 	void RestartBeat();
 	/** The one button. True if the film used the press (the player has no body to give it to). */
@@ -66,10 +79,13 @@ public:
 	double FlashStamp = -100.0;   // real seconds of the last gavel
 
 private:
-	void EnterBeat();
+	void EnterBeat(bool bKeepStage);
+	void ClearStage();
 	void TickBeat(float Step);
 	void NextStep() { ++StepIndex; StepTime = 0.0f; bPressed = false; }
 	bool After(float Seconds) const { return StepTime >= Seconds; }
+	/** Shows the prompt and reports a press. */
+	bool Pressed(const TCHAR* What = TEXT("SPACE"));
 	void Card(const TCHAR* Small, const TCHAR* Large) { CardSmall = Small; CardLarge = Large; }
 	void Say(const TCHAR* Who, const TCHAR* What) { Speaker = Who; Line = What; }
 	void ClearText() { CardSmall.Reset(); CardLarge.Reset(); Speaker.Reset(); Line.Reset(); Prompt.Reset(); }
@@ -88,11 +104,12 @@ private:
 	bool bPressed = false;
 	bool bWaitingForButton = false;
 	bool bOwnsCamera = false;
+	bool bBrotherGone = false;      // he ran before the sword came out
 	double LastReal = 0.0;
 	int32 LastBeatWish = -1;
 
 	UPROPERTY() TMap<FName, TObjectPtr<AActor>> Tagged;
 	UPROPERTY() TObjectPtr<AACEnemy> Wife;
+	UPROPERTY() TObjectPtr<AACEnemy> Brother;
 	UPROPERTY() TObjectPtr<AACExtra> Judge;
-	UPROPERTY() TObjectPtr<AACExtra> BrotherStandIn;
 };

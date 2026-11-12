@@ -28,16 +28,16 @@ void AACDirector::BeginPlay()
 		{
 			Wife = *It;
 		}
+		if (It->ActorHasTag(TEXT("Brother")))
+		{
+			Brother = *It;
+		}
 	}
 	for (TActorIterator<AACExtra> It(GetWorld()); It; ++It)
 	{
 		if (It->ActorHasTag(TEXT("Judge")))
 		{
 			Judge = *It;
-		}
-		if (It->ActorHasTag(TEXT("BrotherStandIn")))
-		{
-			BrotherStandIn = *It;
 		}
 	}
 	// A map without a court is a rehearsal room.
@@ -126,6 +126,7 @@ void AACDirector::Cut(FName ShotTag, FName FocusTag)
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		const AActor* Focus = Find(FocusTag);
+		Combat->RestoreWalls();
 		Combat->LiftWallsBetween(Shot->GetActorLocation(), Focus ? Focus->GetActorLocation() + FVector(0, 0, 100) : Shot->GetActorLocation());
 	}
 }
@@ -167,26 +168,33 @@ bool AACDirector::OnButton()
 	return bOwnsCamera;
 }
 
-void AACDirector::GoTo(EACBeat NewBeat)
+bool AACDirector::Pressed(const TCHAR* What)
+{
+	Prompt = What;
+	bWaitingForButton = true;
+	if (bPressed)
+	{
+		bPressed = false;
+		Prompt.Reset();
+		return true;
+	}
+	return false;
+}
+
+void AACDirector::GoTo(EACBeat NewBeat, bool bKeepStage)
 {
 	Beat = NewBeat;
-	EnterBeat();
+	EnterBeat(bKeepStage);
 }
 
 void AACDirector::RestartBeat()
 {
-	EnterBeat();
+	// A fall in the third phase goes back to the start of that phase, sword already out.
+	EnterBeat(false);
 }
 
-void AACDirector::EnterBeat()
+void AACDirector::ClearStage()
 {
-	StepIndex = 0;
-	StepTime = 0.0f;
-	bPressed = false;
-	bWaitingForButton = false;
-	Black = 0.0f;
-	ClearText();
-
 	AACPlayer* Player = Accused();
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
@@ -197,20 +205,43 @@ void AACDirector::EnterBeat()
 	{
 		Player->UnlockPose();
 		Player->SetAgency(EACAgency::None);
-		Player->Hold(EACHeld::Pistol, EACHeld::SheathedSword);
+		Player->SheatheSword();
+		Player->SetMeter(0.0f);
 	}
-	if (Wife)
+	for (AACEnemy* Fighter : { Wife.Get(), Brother.Get() })
 	{
-		Wife->UnlockPose();
-		Wife->SetDormant(true);
-	}
-	if (BrotherStandIn)
-	{
-		BrotherStandIn->SetActorHiddenInGame(true);
+		if (Fighter)
+		{
+			Fighter->UnlockPose();
+			Fighter->SetDormant(true);
+		}
 	}
 	Pose(Judge, EACPose::Preside);
+}
 
+void AACDirector::EnterBeat(bool bKeepStage)
+{
+	StepIndex = 0;
+	StepTime = 0.0f;
+	bPressed = false;
+	bWaitingForButton = false;
+	Black = 0.0f;
+	ClearText();
+	if (!bKeepStage)
+	{
+		ClearStage();
+	}
+
+	AACPlayer* Player = Accused();
 	AACGameMode* GameMode = GetWorld()->GetAuthGameMode<AACGameMode>();
+	auto Checkpoint = [&]()
+	{
+		if (GameMode && Player)
+		{
+			GameMode->SetCheckpoint(Player->GetActorTransform());
+		}
+	};
+
 	switch (Beat)
 	{
 	case EACBeat::Rehearsal:
@@ -223,7 +254,12 @@ void AACDirector::EnterBeat()
 		}
 		break;
 
+	case EACBeat::Home:
+		GoTo(EACBeat::DuelOne);   // the warm minute is not built yet
+		break;
+
 	case EACBeat::DuelOne:
+		bBrotherGone = false;
 		if (Player && Wife)
 		{
 			Place(Player, TEXT("Mark_BedroomEnter"));
@@ -234,12 +270,73 @@ void AACDirector::EnterBeat()
 			Player->bMeterEnabled = false;
 			Wife->SetDormant(false);
 			Wife->BeginPhaseOne();
-			if (GameMode)
-			{
-				GameMode->SetCheckpoint(Player->GetActorTransform());
-			}
+			Checkpoint();
 		}
 		CutToPlayer();
+		break;
+
+	case EACBeat::DuelTwo:
+		if (Player && Wife && Brother)
+		{
+			Place(Player, TEXT("Mark_Duel_Accused"));
+			Place(Wife, TEXT("Mark_Duel_Wife"));
+			Place(Brother, TEXT("Mark_BedroomDoor"));
+			Player->ResetForTake(Player->GetActorTransform());
+			Player->SetAgency(EACAgency::Fight);
+			Player->bGunAllowed = true;       // at his brother, yes
+			Player->bMeterEnabled = true;
+			Wife->SetDormant(false);
+			Wife->BeginPhaseTwo();
+			Brother->SetDormant(false);
+			Brother->BeginGunman(3.0f);
+			Checkpoint();
+		}
+		CutToPlayer();
+		break;
+
+	case EACBeat::DuelThree:
+		if (Player && Wife && Brother)
+		{
+			if (!bKeepStage)
+			{
+				Place(Player, TEXT("Mark_Duel_Accused"));
+				Place(Wife, TEXT("Mark_Duel_Wife"));
+				Player->ResetForTake(Player->GetActorTransform());
+				Wife->SetDormant(false);
+				if (!bBrotherGone)
+				{
+					Place(Brother, TEXT("Mark_BedroomDoor"));
+					Brother->SetDormant(false);
+					Brother->BeginGunman(3.0f);
+				}
+			}
+			Player->UnlockPose();
+			Player->SetAgency(EACAgency::Fight);
+			Player->bGunAllowed = false;      // the pistol is put away
+			Player->bMeterEnabled = true;
+			Player->SetMeter(1.0f);
+			Player->DrawSword();
+			Wife->UnlockPose();
+			Wife->BeginPhaseThree();
+			Checkpoint();
+		}
+		CutToPlayer();
+		break;
+
+	case EACBeat::RoofDuel:
+		if (Player && Brother)
+		{
+			Place(Player, TEXT("Mark_Roof_Accused"));
+			Place(Brother, TEXT("Mark_Roof_Brother"));
+			Player->ResetForTake(Player->GetActorTransform());
+			Player->bGunAllowed = false;
+			Player->bMeterEnabled = true;
+			Player->SetMeter(1.0f);
+			Player->DrawSword();
+			Brother->SetDormant(false);
+			Brother->BeginGunman(2.0f);
+			Checkpoint();
+		}
 		break;
 
 	default:
@@ -274,22 +371,19 @@ void AACDirector::Tick(float DeltaSeconds)
 void AACDirector::TickBeat(float Step)
 {
 	AACPlayer* Player = Accused();
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	bWaitingForButton = false;
+	Prompt.Reset();
 
 	switch (Beat)
 	{
 	case EACBeat::Title:
 		Black = 1.0f;
 		Card(TEXT(""), TEXT("AS CHARGED"));
-		if (After(1.2f))
+		if (After(1.2f) && Pressed())
 		{
-			Prompt = TEXT("SPACE");
-			bWaitingForButton = true;
-			if (bPressed)
-			{
-				Gavel();
-				GoTo(EACBeat::CourtOpen);
-			}
+			Gavel();
+			GoTo(EACBeat::CourtOpen);
 		}
 		break;
 
@@ -297,6 +391,10 @@ void AACDirector::TickBeat(float Step)
 		if (StepIndex == 0)
 		{
 			Place(Player, TEXT("Mark_Dock"));
+			if (Player)
+			{
+				Player->Hold(EACHeld::None, EACHeld::None);
+			}
 			Pose(Player, EACPose::Idle);
 			Cut(TEXT("Shot_CourtWide"), TEXT("Mark_Dock"));
 			NextStep();
@@ -315,18 +413,23 @@ void AACDirector::TickBeat(float Step)
 	case EACBeat::Charge1:
 	case EACBeat::Charge2:
 	case EACBeat::Charge3:
+	case EACBeat::Charge4:
 		if (StepIndex == 0)
 		{
 			Place(Player, TEXT("Mark_Dock"));
+			if (Player)
+			{
+				Player->Hold(EACHeld::None, EACHeld::None);
+			}
 			Pose(Player, EACPose::Idle);
 			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));
-			Say(TEXT(""), TEXT(""));
 			if (Beat == EACBeat::Charge1) { Card(TEXT("COUNT ONE"), TEXT("The murder of his wife.")); }
 			if (Beat == EACBeat::Charge2) { Card(TEXT("COUNT TWO"), TEXT("The murder of his brother.")); }
 			if (Beat == EACBeat::Charge3) { Card(TEXT("COUNT THREE"), TEXT("The burning of the house they shared.")); }
+			if (Beat == EACBeat::Charge4) { Card(TEXT("COUNT FOUR"), TEXT("The murder of one hundred and fourteen others.")); }
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(1.9f))
+		else if (StepIndex == 1 && After(Beat == EACBeat::Charge4 ? 2.8f : 1.9f))
 		{
 			Pose(Judge, EACPose::GavelUp);   // the wind-up: the cut is coming
 			NextStep();
@@ -334,7 +437,13 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 2 && After(0.9f))
 		{
 			Gavel();
-			GoTo(Beat == EACBeat::Charge1 ? EACBeat::Fragment1 : (Beat == EACBeat::Charge2 ? EACBeat::Fragment2 : EACBeat::Fragment3));
+			switch (Beat)
+			{
+			case EACBeat::Charge1: GoTo(EACBeat::Fragment1); break;
+			case EACBeat::Charge2: GoTo(EACBeat::Fragment2); break;
+			case EACBeat::Charge3: GoTo(EACBeat::Fragment3); break;
+			default: GoTo(EACBeat::Rampage); break;
+			}
 		}
 		break;
 
@@ -358,20 +467,11 @@ void AACDirector::TickBeat(float Step)
 			Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife"));
 			NextStep();
 		}
-		else if (StepIndex == 1)
+		else if (StepIndex == 1 && After(0.9f) && Pressed())
 		{
-			if (After(0.9f))
-			{
-				Prompt = TEXT("SPACE");
-				bWaitingForButton = true;
-				if (bPressed)
-				{
-					Prompt.Reset();
-					Pose(Player, EACPose::E_HeavyTell);
-					UACSoundBank::Play(this, TEXT("swing"), 0.8f, 0.8f);
-					NextStep();
-				}
-			}
+			Pose(Player, EACPose::E_HeavyTell);
+			UACSoundBank::Play(this, TEXT("swing"), 0.8f, 0.8f);
+			NextStep();
 		}
 		else if (StepIndex == 2 && After(0.16f))
 		{
@@ -384,34 +484,27 @@ void AACDirector::TickBeat(float Step)
 		// His brother, backed to the roof's edge. He has the pistol up.
 		if (StepIndex == 0)
 		{
-			if (BrotherStandIn)
+			if (Brother)
 			{
-				BrotherStandIn->SetActorHiddenInGame(false);
-				Place(BrotherStandIn, TEXT("Mark_Frag2_Brother"));
-				Pose(BrotherStandIn, EACPose::Edge);
+				Brother->SetDormant(false);
+				Place(Brother, TEXT("Mark_Frag2_Brother"));
+				Brother->Hold(EACHeld::None, EACHeld::None);
+				Pose(Brother, EACPose::Edge);
 			}
 			if (Player)
 			{
 				Place(Player, TEXT("Mark_Frag2_Accused"));
+				Player->Hold(EACHeld::Pistol, EACHeld::None);
 				Pose(Player, EACPose::Aim);
 			}
 			Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother"));
 			NextStep();
 		}
-		else if (StepIndex == 1)
+		else if (StepIndex == 1 && After(0.9f) && Pressed())
 		{
-			if (After(0.9f))
-			{
-				Prompt = TEXT("SPACE");
-				bWaitingForButton = true;
-				if (bPressed)
-				{
-					Prompt.Reset();
-					UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
-					Gavel();   // the shot and the gavel are one sound
-					GoTo(EACBeat::Charge3);
-				}
-			}
+			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
+			Gavel();   // the shot and the gavel are one sound
+			GoTo(EACBeat::Charge3);
 		}
 		break;
 
@@ -428,19 +521,10 @@ void AACDirector::TickBeat(float Step)
 			Cut(TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused"));
 			NextStep();
 		}
-		else if (StepIndex == 1)
+		else if (StepIndex == 1 && After(0.9f) && Pressed())
 		{
-			if (After(0.9f))
-			{
-				Prompt = TEXT("SPACE");
-				bWaitingForButton = true;
-				if (bPressed)
-				{
-					Prompt.Reset();
-					Pose(Player, EACPose::Walk0);
-					NextStep();
-				}
-			}
+			Pose(Player, EACPose::Walk0);
+			NextStep();
 		}
 		else if (StepIndex == 2 && After(0.3f))
 		{
@@ -480,23 +564,250 @@ void AACDirector::TickBeat(float Step)
 			if (After(5.6f))
 			{
 				Gavel();
-				GoTo(EACBeat::DuelOne);
+				GoTo(EACBeat::Home);
 			}
 		}
 		break;
 
 	case EACBeat::DuelOne:
-		if (Wife && Wife->IsBroken() && StepIndex == 0)
+		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(2.2f))
+		else if (StepIndex == 1 && After(1.6f))
 		{
-			GoTo(EACBeat::ToBeShot);
+			GoTo(EACBeat::BrotherEnters);
 		}
 		break;
 
-	case EACBeat::ToBeShot:
+	case EACBeat::BrotherEnters:
+		if (StepIndex == 0)
+		{
+			if (Brother)
+			{
+				Brother->SetDormant(false);
+				Place(Brother, TEXT("Mark_BedroomDoor"));
+				Brother->Hold(EACHeld::Pistol, EACHeld::None);
+				Pose(Brother, EACPose::Aim);
+			}
+			Cut(TEXT("Shot_BedroomDoor"), TEXT("Mark_BedroomDoor"));
+			Say(TEXT("HIS BROTHER"), TEXT("Step away from her."));
+			UACSoundBank::Play(this, TEXT("tell"), 0.5f, 0.7f);
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(2.6f))
+		{
+			GoTo(EACBeat::DuelTwo);
+		}
+		break;
+
+	case EACBeat::DuelTwo:
+		if (Brother && Brother->HasFled())
+		{
+			bBrotherGone = true;
+		}
+		if (Player && Player->GetMeter() >= 0.999f && !Player->IsDead() && !(Combat && Combat->IsInCut()))
+		{
+			GoTo(EACBeat::Draws, true);
+		}
+		break;
+
+	case EACBeat::Draws:
+		if (StepIndex == 0)
+		{
+			if (Player)
+			{
+				Player->SetAgency(EACAgency::None);
+				Player->DrawSword();
+				Pose(Player, EACPose::Draw);
+				if (Combat && Wife)
+				{
+					Combat->BeginExchange(Player, Wife);   // the duel frame, held on the draw
+					Combat->Hitstop(0.5f);
+				}
+			}
+			UACSoundBank::Play(this, TEXT("tell"), 0.9f, 0.6f);
+			Card(TEXT(""), TEXT("He draws."));
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(1.5f))
+		{
+			if (Combat)
+			{
+				Combat->CancelExchange();
+			}
+			GoTo(EACBeat::DuelThree, true);
+		}
+		break;
+
+	case EACBeat::DuelThree:
+		if (Brother && Brother->HasFled())
+		{
+			bBrotherGone = true;
+		}
+		if (StepIndex == 0 && Wife && Wife->IsBroken())
+		{
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(1.4f))
+		{
+			GoTo(EACBeat::WifeFalls);
+		}
+		break;
+
+	case EACBeat::WifeFalls:
+		// The same frame the court was shown. This time nothing cuts away until it is done.
+		if (StepIndex == 0)
+		{
+			if (Wife)
+			{
+				Wife->SetDormant(false);
+				Place(Wife, TEXT("Mark_Frag1_Wife"));
+				Wife->Hold(EACHeld::None, EACHeld::None);
+				Pose(Wife, EACPose::Plead);
+			}
+			if (Player)
+			{
+				Place(Player, TEXT("Mark_Frag1_Accused"));
+				Player->Hold(EACHeld::Sword, EACHeld::SheathedSword);
+				Pose(Player, EACPose::Ready);
+			}
+			Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife"));
+			Say(TEXT("HIS WIFE"), TEXT("They will send others for you. Finish it, and go."));
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(2.8f) && Pressed())
+		{
+			Pose(Player, EACPose::E_HeavyWindup);
+			Say(TEXT("HIS WIFE"), TEXT("I am not asking you to forgive it."));
+			NextStep();
+		}
+		else if (StepIndex == 2 && After(1.6f) && Pressed())
+		{
+			Pose(Player, EACPose::E_HeavyTell);
+			UACSoundBank::Play(this, TEXT("swing"), 0.8f, 0.8f);
+			NextStep();
+		}
+		else if (StepIndex == 3 && After(0.16f))
+		{
+			ClearText();
+			Black = 1.0f;      // no gavel here: nobody is watching
+			NextStep();
+		}
+		else if (StepIndex == 4)
+		{
+			Black = 1.0f;
+			if (After(2.4f))
+			{
+				GoTo(EACBeat::RoofDuel);
+			}
+		}
+		break;
+
+	case EACBeat::RoofDuel:
+		if (StepIndex == 0)
+		{
+			Pose(Brother, EACPose::Aim);
+			Pose(Player, EACPose::Ready);
+			Cut(TEXT("Shot_RoofWide"), TEXT("Mark_Roof_Brother"));
+			Say(TEXT("HIS BROTHER"), TEXT("Stay there. I mean it. Stay there."));
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(2.6f))
+		{
+			ClearText();
+			if (Brother)
+			{
+				Brother->UnlockPose();
+			}
+			if (Player)
+			{
+				Player->UnlockPose();
+				Player->SetAgency(EACAgency::Fight);
+			}
+			CutToPlayer();
+			NextStep();
+		}
+		else if (StepIndex == 2 && Brother && Brother->HasFled())
+		{
+			NextStep();
+		}
+		else if (StepIndex == 3 && After(0.8f))
+		{
+			GoTo(EACBeat::BrotherFalls);
+		}
+		break;
+
+	case EACBeat::BrotherFalls:
+		if (StepIndex == 0)
+		{
+			if (Brother)
+			{
+				Brother->SetDormant(false);
+				Place(Brother, TEXT("Mark_Frag2_Brother"));
+				Brother->Hold(EACHeld::None, EACHeld::None);
+				Pose(Brother, EACPose::Edge);
+			}
+			if (Player)
+			{
+				Place(Player, TEXT("Mark_Frag2_Accused"));
+				Player->Hold(EACHeld::Pistol, EACHeld::SheathedSword);
+				Pose(Player, EACPose::Idle);
+			}
+			Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother"));
+			Say(TEXT("HIS BROTHER"), TEXT("I would have done it. You know I would have."));
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(2.8f) && Pressed())
+		{
+			Pose(Player, EACPose::Aim);
+			Say(TEXT("HIS BROTHER"), TEXT("Then you know why you cannot leave me here."));
+			NextStep();
+		}
+		else if (StepIndex == 2 && After(1.6f) && Pressed())
+		{
+			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
+			ClearText();
+			Black = 1.0f;
+			NextStep();
+		}
+		else if (StepIndex == 3)
+		{
+			Black = 1.0f;
+			if (After(2.4f))
+			{
+				GoTo(EACBeat::Fire);
+			}
+		}
+		break;
+
+	case EACBeat::Fire:
+		if (StepIndex == 0)
+		{
+			if (Player)
+			{
+				Place(Player, TEXT("Mark_Frag3_Accused"));
+				Player->Hold(EACHeld::None, EACHeld::None);
+				Pose(Player, EACPose::Idle);
+			}
+			Cut(TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused"));
+			Say(TEXT(""), TEXT("He laid them side by side. He left the door open."));
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(3.0f) && Pressed())
+		{
+			Pose(Player, EACPose::Walk0);
+			Say(TEXT(""), TEXT("He did not run."));
+			NextStep();
+		}
+		else if (StepIndex == 2 && After(2.2f))
+		{
+			Gavel();
+			GoTo(EACBeat::Charge4);
+		}
+		break;
+
+	case EACBeat::Rampage:
 		if (StepIndex == 0)
 		{
 			if (Player)
@@ -505,16 +816,49 @@ void AACDirector::TickBeat(float Step)
 			}
 			bOwnsCamera = true;
 			Black = 1.0f;
-			Card(TEXT("SCENES STILL TO SHOOT"), TEXT("The brother. The roof. The fire. The last charge. The verdict."));
+			Card(TEXT("THE LAST CHARGE"), TEXT("still to shoot"));
 			NextStep();
 		}
 		else
 		{
 			Black = 1.0f;
-			if (After(4.0f))
+			if (After(2.5f))
 			{
-				GoTo(EACBeat::End);
+				Gavel();
+				GoTo(EACBeat::Verdict);
 			}
+		}
+		break;
+
+	case EACBeat::Verdict:
+		if (StepIndex == 0)
+		{
+			Place(Player, TEXT("Mark_Dock"));
+			if (Player)
+			{
+				Player->Hold(EACHeld::None, EACHeld::None);
+			}
+			Pose(Player, EACPose::Idle);
+			Cut(TEXT("Shot_CourtDock"), TEXT("Mark_Dock"));
+			Say(TEXT("THE COURT"), TEXT("How does the accused plead?"));
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(2.4f) && Pressed())
+		{
+			Say(TEXT("THE ACCUSED"), TEXT("As charged."));
+			NextStep();
+		}
+		else if (StepIndex == 2 && After(2.6f))
+		{
+			Pose(Judge, EACPose::GavelUp);
+			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));
+			ClearText();
+			NextStep();
+		}
+		else if (StepIndex == 3 && After(1.1f))
+		{
+			Gavel();
+			GoTo(EACBeat::End);
 		}
 		break;
 

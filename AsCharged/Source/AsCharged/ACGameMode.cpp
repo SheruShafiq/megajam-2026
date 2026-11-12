@@ -27,6 +27,14 @@ AACGameMode::AACGameMode()
 
 void AACGameMode::StartPlay()
 {
+	// Tuning switches do not carry over from the last session: every play starts as the game.
+	CVarACStagePoseA->Set(-1, ECVF_SetByConsole);   // console priority, or a value typed last session would win
+	CVarACStagePoseB->Set(-1, ECVF_SetByConsole);   // console priority, or a value typed last session would win
+	CVarACAutoParry->Set(-1.0f, ECVF_SetByConsole);   // console priority, or a value typed last session would win
+	CVarACGod->Set(0, ECVF_SetByConsole);   // console priority, or a value typed last session would win
+	CVarACTimeScale->Set(1.0f, ECVF_SetByConsole);   // console priority, or a value typed last session would win
+	CVarACBeat->Set(-1, ECVF_SetByConsole);   // console priority, or a value typed last session would win
+
 	// Pose dummies are for the editor's pose photographs; they have no place in the game.
 	TArray<AActor*> Dummies;
 	UGameplayStatics::GetAllActorsWithTag(this, TEXT("PoseDummy"), Dummies);
@@ -99,11 +107,25 @@ void AACGameMode::StagePoses(int32 PoseA, int32 PoseB)
 {
 	// A tool for writing poses: both bodies held on chosen keys, facing each other, in the duel frame.
 	AACPlayer* Player = Cast<AACPlayer>(UGameplayStatics::GetPlayerPawn(this, 0));
+	const bool bWantBrother = CVarACStageWho.GetValueOnGameThread() == 1;
 	AACEnemy* Other = nullptr;
 	for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
 	{
-		Other = *It;
-		break;
+		const bool bIsBrother = It->ActorHasTag(TEXT("Brother"));
+		const bool bIsCast = bIsBrother || It->ActorHasTag(TEXT("Wife"));
+		if (bWantBrother ? bIsBrother : !bIsCast)
+		{
+			Other = *It;   // the brother, or the practice partner
+		}
+		else if (bIsCast)
+		{
+			It->SetDormant(true);
+		}
+	}
+	if (Other && Other->IsDormant())
+	{
+		Other->SetDormant(false);
+		Other->Hold(EACHeld::Pistol, EACHeld::None);
 	}
 	if (!Player || !Other)
 	{

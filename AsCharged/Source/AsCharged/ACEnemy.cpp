@@ -5,13 +5,10 @@
 #include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "AIController.h"
-#include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
-#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
-#include "UObject/ConstructorHelpers.h"
 
 #include <initializer_list>
 
@@ -21,6 +18,17 @@ namespace
 	const float ClashHold = 0.12f;    // the blades stay met for a breath before she is thrown off
 	const float RestDistance = 300.0f;
 	const float FlinchTime = 0.28f;
+
+	using K = EACAttackKind;
+
+	FACAttackString String(std::initializer_list<FACAttack> Blows, float Rest, const TCHAR* Line = TEXT(""))
+	{
+		FACAttackString Out;
+		Out.Attacks = Blows;
+		Out.RestAfter = Rest;
+		Out.Line = Line;
+		return Out;
+	}
 }
 
 AACEnemy::AACEnemy()
@@ -42,14 +50,6 @@ AACEnemy::AACEnemy()
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
 	// The practice partner: strings in order, easiest first, each blow kind met once before they mix.
-	using K = EACAttackKind;
-	auto String = [](std::initializer_list<FACAttack> Blows, float Rest)
-	{
-		FACAttackString Out;
-		Out.Attacks = Blows;
-		Out.RestAfter = Rest;
-		return Out;
-	};
 	Strings = {
 		String({ FACAttack(K::Cut, 0.80f, 0.45f) }, 1.3f),
 		String({ FACAttack(K::Sweep, 0.80f, 0.45f) }, 1.3f),
@@ -66,7 +66,7 @@ void AACEnemy::BeginPlay()
 	Super::BeginPlay();
 	StartTransform = GetActorTransform();
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
-	Hold(EACHeld::Sword, EACHeld::None);
+	Hold(bRanged ? EACHeld::Pistol : EACHeld::Sword, EACHeld::None);
 	ResetForTake();
 }
 
@@ -79,12 +79,14 @@ void AACEnemy::ResetForTake()
 	AttackIndex = 0;
 	bAwake = false;
 	bTellShown = false;
+	bFled = false;
 	CurrentLine.Reset();
 	GetCharacterMovement()->StopMovementImmediately();
 	SetActorTransform(StartTransform, false, nullptr, ETeleportType::TeleportPhysics);
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	SetGlint(false);
 	bLastParried = false;
+	EndTurn();
 	SetMode(EACEnemyMode::Idle);
 	ModeTime = 0.6f;
 }
@@ -98,40 +100,99 @@ void AACEnemy::SetDormant(bool bDormant)
 	if (bDormant)
 	{
 		SetGlint(false);
+		EndTurn();
 	}
 }
 
 void AACEnemy::BeginPhaseOne()
 {
-	using K = EACAttackKind;
-	auto String = [](std::initializer_list<FACAttack> Blows, float Rest, const TCHAR* Line)
-	{
-		FACAttackString Out;
-		Out.Attacks = Blows;
-		Out.RestAfter = Rest;
-		Out.Line = Line;
-		return Out;
-	};
 	// One new blow at a time, then pairs, then the long ones. What she says is the story.
 	Strings = {
 		String({ FACAttack(K::Cut, 0.95f, 0.50f) }, 1.5f, TEXT("They said you would refuse.")),
-		String({ FACAttack(K::Sweep, 0.90f, 0.50f) }, 1.4f, TEXT("")),
+		String({ FACAttack(K::Sweep, 0.90f, 0.50f) }, 1.4f),
 		String({ FACAttack(K::Cut, 0.78f, 0.32f), FACAttack(K::Sweep, 0.50f, 0.50f) }, 1.5f, TEXT("I asked them for one more year.")),
-		String({ FACAttack(K::Thrust, 0.90f, 0.55f) }, 1.4f, TEXT("")),
+		String({ FACAttack(K::Thrust, 0.90f, 0.55f) }, 1.4f),
 		String({ FACAttack(K::Heavy, 1.25f, 0.65f) }, 1.5f, TEXT("Draw it. Please.")),
-		String({ FACAttack(K::Sweep, 0.74f, 0.30f), FACAttack(K::Cut, 0.46f, 0.30f), FACAttack(K::Thrust, 0.62f, 0.55f) }, 1.6f, TEXT("")),
+		String({ FACAttack(K::Sweep, 0.74f, 0.30f), FACAttack(K::Cut, 0.46f, 0.30f), FACAttack(K::Thrust, 0.62f, 0.55f) }, 1.6f),
 		String({ FACAttack(K::Cut, 0.68f, 0.28f), FACAttack(K::Cut, 0.42f, 0.32f), FACAttack(K::Heavy, 1.05f, 0.65f) }, 1.6f, TEXT("Do not make me be slow.")),
 	};
+	bRanged = false;
 	bStringsInOrder = true;
 	bRepeatStringOnHit = true;
 	bImmuneToShots = true;
 	MaxPosture = 12.0f;
 	BrokenTime = 6.0f;
 	WakeRange = 0.0f;
+	FleeHealth = -1.0f;
 	Hold(EACHeld::Sword, EACHeld::None);
 	StartTransform = GetActorTransform();
 	ResetForTake();
 	ModeTime = 1.8f;   // a breath before the first blow
+}
+
+void AACEnemy::BeginPhaseTwo()
+{
+	Strings = {
+		String({ FACAttack(K::Cut, 0.70f, 0.30f), FACAttack(K::Thrust, 0.50f, 0.50f) }, 2.4f, TEXT("It was a posting. Eleven years of a posting.")),
+		String({ FACAttack(K::Sweep, 0.66f, 0.28f), FACAttack(K::Sweep, 0.44f, 0.50f) }, 2.6f),
+		String({ FACAttack(K::Heavy, 1.05f, 0.60f) }, 2.4f, TEXT("I stayed longer than they asked. That part was mine.")),
+		String({ FACAttack(K::Thrust, 0.66f, 0.28f), FACAttack(K::Cut, 0.42f, 0.28f), FACAttack(K::Sweep, 0.50f, 0.55f) }, 2.6f),
+	};
+	bRanged = false;
+	bStringsInOrder = true;
+	bRepeatStringOnHit = false;
+	bImmuneToShots = true;
+	MaxPosture = 0.0f;       // she does not break while he will not strike
+	WakeRange = 0.0f;
+	FleeHealth = -1.0f;
+	Hold(EACHeld::Sword, EACHeld::None);
+	StartTransform = GetActorTransform();
+	ResetForTake();
+	ModeTime = 2.2f;
+}
+
+void AACEnemy::BeginPhaseThree()
+{
+	Strings = {
+		String({ FACAttack(K::Cut, 0.66f, 0.28f), FACAttack(K::Sweep, 0.44f, 0.50f) }, 1.8f, TEXT("There you are.")),
+		String({ FACAttack(K::Thrust, 0.62f, 0.50f) }, 1.7f),
+		String({ FACAttack(K::Sweep, 0.62f, 0.26f), FACAttack(K::Cut, 0.40f, 0.26f), FACAttack(K::Heavy, 0.95f, 0.60f) }, 1.9f, TEXT("They will send others. Better ones.")),
+		String({ FACAttack(K::Cut, 0.60f, 0.26f), FACAttack(K::Thrust, 0.44f, 0.50f) }, 1.8f),
+	};
+	bRanged = false;
+	bStringsInOrder = true;
+	bRepeatStringOnHit = false;
+	bImmuneToShots = true;
+	MaxPosture = 12.0f;
+	BrokenTime = 30.0f;      // she stays down: the scene takes over
+	WakeRange = 0.0f;
+	FleeHealth = -1.0f;
+	Hold(EACHeld::Sword, EACHeld::None);
+	StartTransform = GetActorTransform();
+	ResetForTake();
+	ModeTime = 1.6f;
+}
+
+void AACEnemy::BeginGunman(float InFleeHealth)
+{
+	Strings = {
+		String({ FACAttack(K::Shot, 1.15f, 0.60f) }, 2.6f, TEXT("Step away from her.")),
+		String({ FACAttack(K::Shot, 0.95f, 0.40f), FACAttack(K::Shot, 0.60f, 0.60f) }, 2.8f),
+		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("You taught me to do this.")),
+		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("Nobody walks. You know nobody walks.")),
+	};
+	bRanged = true;
+	bStringsInOrder = true;
+	bRepeatStringOnHit = false;
+	bImmuneToShots = false;
+	MaxPosture = 0.0f;
+	MaxHealth = 8.0f;
+	WakeRange = 0.0f;
+	FleeHealth = InFleeHealth;
+	Hold(EACHeld::Pistol, EACHeld::None);
+	StartTransform = GetActorTransform();
+	ResetForTake();
+	ModeTime = 1.2f;
 }
 
 double AACEnemy::Now() const
@@ -143,6 +204,23 @@ void AACEnemy::SetMode(EACEnemyMode NewMode)
 {
 	Mode = NewMode;
 	ModeStamp = Now();
+}
+
+void AACEnemy::Say(const FString& Words)
+{
+	CurrentLine = Words;
+	LineStamp = FPlatformTime::Seconds();
+}
+
+void AACEnemy::EndTurn()
+{
+	if (UWorld* World = GetWorld())
+	{
+		if (UACCombatSubsystem* Combat = World->GetSubsystem<UACCombatSubsystem>())
+		{
+			Combat->ReleaseAttack(this);
+		}
+	}
 }
 
 AACPlayer* AACEnemy::FindPlayer() const
@@ -169,8 +247,7 @@ void AACEnemy::BeginString()
 	AttackIndex = 0;
 	if (!Strings[StringIndex].Line.IsEmpty())
 	{
-		CurrentLine = Strings[StringIndex].Line;
-		LineStamp = FPlatformTime::Seconds();
+		Say(Strings[StringIndex].Line);
 	}
 	if (CVarACCutOnWindup.GetValueOnGameThread() != 0)
 	{
@@ -202,6 +279,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 		return;
 	}
 
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const float Since = static_cast<float>(Now() - ModeStamp);
 	const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
 	const float Distance = ToPlayer.Size2D();
@@ -213,8 +291,8 @@ void AACEnemy::Tick(float DeltaSeconds)
 		SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(), Wanted, DeltaSeconds, 420.0f));
 	}
 
-	const bool bMoving = GetVelocity().Size2D() > 15.0f;
-	EACPose Pose = EACPose::E_Guard;
+	const EACPose GuardPose = bRanged ? EACPose::G_Ready : EACPose::E_Guard;
+	EACPose Pose = GuardPose;
 	switch (Mode)
 	{
 	case EACEnemyMode::Idle:
@@ -227,38 +305,43 @@ void AACEnemy::Tick(float DeltaSeconds)
 		{
 			SetMode(EACEnemyMode::Approach);
 		}
-		else if (Distance < RestDistance && !Player->IsDead())
+		else if (!bRanged && Distance < RestDistance && !Player->IsDead())
 		{
 			AddMovementInput(-Direction, 0.8f);   // give ground between strings: room to breathe, room to read
 		}
 		break;
 
 	case EACEnemyMode::Approach:
+	{
+		const bool bInPlace = bRanged ? (Distance >= KeepDistance - 80.0f && Distance <= 1200.0f) : Distance <= EngageRange;
 		if (Player->IsDead())
 		{
 			SetMode(EACEnemyMode::Idle);
 			ModeTime = 1.0f;
 		}
-		else if (Distance > EngageRange)
+		else if (!bInPlace)
 		{
-			AddMovementInput(Direction, 1.0f);
+			const bool bTooClose = bRanged && Distance < KeepDistance - 80.0f;
+			AddMovementInput(bTooClose ? -Direction : Direction, 1.0f);
 		}
-		else
+		else if (Combat && Combat->RequestAttack(this))
 		{
-			BeginString();
+			BeginString();   // it is this fighter's turn
 		}
 		break;
+	}
 
 	case EACEnemyMode::Windup:
 		if (const FACAttack* Attack = CurrentAttack())
 		{
+			const bool bShot = Attack->Kind == K::Shot;
 			if (!bTellShown && Since >= Attack->Windup - CVarACTellLead.GetValueOnGameThread())
 			{
 				bTellShown = true;
 				SetGlint(true);
-				UACSoundBank::Play(this, TEXT("tell"), 0.45f, Attack->bHeavy ? 0.8f : 1.0f, 0.03f);
+				UACSoundBank::Play(this, TEXT("tell"), 0.45f, Attack->bHeavy ? 0.8f : (bShot ? 1.35f : 1.0f), 0.03f);
 			}
-			if (!bSwingHeard && Since >= Attack->Windup - 0.09f)
+			if (!bShot && !bSwingHeard && Since >= Attack->Windup - 0.09f)
 			{
 				bSwingHeard = true;
 				UACSoundBank::Play(this, TEXT("swing"), 0.7f, Attack->bHeavy ? 0.8f : 1.0f, 0.06f);
@@ -273,6 +356,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 		}
 		else
 		{
+			EndTurn();
 			SetMode(EACEnemyMode::Idle);
 			ModeTime = 1.0f;
 		}
@@ -281,13 +365,14 @@ void AACEnemy::Tick(float DeltaSeconds)
 	case EACEnemyMode::Recover:
 	{
 		const FACAttackLook& Look = ACLookFor(GetAttackKind());
-		if (bLastParried)
+		const bool bShot = GetAttackKind() == K::Shot;
+		if (bLastParried && !bShot)
 		{
 			Pose = Since < ClashHold ? Look.Clash : EACPose::E_Thrown;
 		}
 		else
 		{
-			Pose = Since < StruckHold ? Look.Through : EACPose::E_Guard;
+			Pose = Since < StruckHold ? Look.Through : (bShot ? Look.Windup : GuardPose);
 		}
 		if (Since >= ModeTime)
 		{
@@ -300,6 +385,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 			else
 			{
 				const float Rest = Strings.IsValidIndex(StringIndex) ? Strings[StringIndex].RestAfter : 1.0f;
+				EndTurn();
 				SetMode(EACEnemyMode::Idle);
 				ModeTime = Rest;
 			}
@@ -311,7 +397,8 @@ void AACEnemy::Tick(float DeltaSeconds)
 		Pose = EACPose::Reel;
 		if (Since >= ModeTime)
 		{
-			SetMode(EACEnemyMode::Approach);
+			SetMode(EACEnemyMode::Idle);
+			ModeTime = bRanged ? 1.2f : 0.5f;
 		}
 		break;
 
@@ -329,9 +416,9 @@ void AACEnemy::Tick(float DeltaSeconds)
 		break;
 	}
 
-	if (Pose == EACPose::E_Guard && bMoving)
+	if (Pose == GuardPose && GetVelocity().Size2D() > 15.0f)
 	{
-		ShowStride(EACPose::E_Guard, 4, 12.0f, DeltaSeconds);
+		ShowStride(bRanged ? EACPose::G_Ready : EACPose::E_Guard, bRanged ? 1 : 4, 12.0f, DeltaSeconds);
 	}
 	else
 	{
@@ -357,17 +444,24 @@ void AACEnemy::Strike()
 	}
 	const FACAttack Attack = *AttackPtr;
 	const bool bLast = AttackIndex == Strings[StringIndex].Attacks.Num() - 1;
+	const bool bShot = Attack.Kind == K::Shot;
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 
 	// Step in as the blow lands, but never through the target.
 	FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
 	float Distance = ToPlayer.Size2D();
 	const float Reach = 115.0f;
-	if (Attack.Lunge > 0.0f && Distance > Reach)
+	if (!bShot && Attack.Lunge > 0.0f && Distance > Reach)
 	{
 		const float Step = FMath::Min(Attack.Lunge, Distance - Reach);
 		AddActorWorldOffset(ToPlayer.GetSafeNormal2D() * Step, true);
 		Distance = FVector::Dist2D(Player->GetActorLocation(), GetActorLocation());
+	}
+
+	const FVector Muzzle = RightItemPoint(4.9f, 17.0f);
+	if (bShot)
+	{
+		UACSoundBank::Play(this, TEXT("pistol"), 0.85f, 1.06f, 0.03f);
 	}
 
 	EACAttackResult Result = EACAttackResult::Missed;
@@ -379,12 +473,28 @@ void AACEnemy::Strike()
 	bTellShown = false;
 	bLastParried = Result == EACAttackResult::Parried;
 
+	if (bShot && Combat)
+	{
+		// The bullet is a line of light for two frames: to his guard if he met it, to his chest if he did not.
+		const FVector Guard = Player->GetActorLocation() + Player->GetActorForwardVector() * 42.0f + FVector(0, 0, 44.0f);
+		Combat->Tracer(Muzzle, bLastParried ? Guard : Player->GetActorLocation() + FVector(0, 0, 30.0f));
+		if (bLastParried)
+		{
+			Combat->Clash(Guard, false);
+		}
+	}
+
+	if (Mode == EACEnemyMode::Flinch || Mode == EACEnemyMode::Down || bIsDormant)
+	{
+		return;   // the answer to this blow already took the turn away (a riposte, a bullet sent back)
+	}
+
 	SetMode(EACEnemyMode::Recover);
 	ModeTime = Attack.Recover;
 
 	if (Result == EACAttackResult::Parried)
 	{
-		if (Combat)
+		if (Combat && !bShot)
 		{
 			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy || bLast);
 		}
@@ -393,6 +503,7 @@ void AACEnemy::Strike()
 		if (MaxPosture > 0.0f && Posture >= MaxPosture)
 		{
 			BrokenClash = ACLookFor(Attack.Kind).Clash;
+			EndTurn();
 			SetMode(EACEnemyMode::Broken);
 			ModeTime = BrokenTime;
 			if (Combat)
@@ -418,30 +529,85 @@ void AACEnemy::Strike()
 	}
 }
 
-void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direction)
+void AACEnemy::TakeRiposte(float PostureDamage)
 {
-	if (bImmuneToShots || Mode == EACEnemyMode::Down)
+	if (Mode == EACEnemyMode::Down || bIsDormant)
 	{
 		return;
 	}
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+	if (bRanged)
+	{
+		TakeShot(PostureDamage, GetActorLocation(), -GetActorForwardVector());   // his own bullet comes back
+		return;
+	}
+	Posture += PostureDamage;
+	UACSoundBank::Play(this, TEXT("hit"), 0.8f, 1.15f, 0.05f);
+	EndTurn();
+	if (MaxPosture > 0.0f && Posture >= MaxPosture)
+	{
+		BrokenClash = EACPose::Reel;
+		SetMode(EACEnemyMode::Broken);
+		ModeTime = BrokenTime;
+	}
+	else
+	{
+		SetMode(EACEnemyMode::Flinch);
+		ModeTime = 0.55f;
+	}
+	if (Combat)
+	{
+		Combat->EndExchange(CVarACCutTail.GetValueOnGameThread());
+	}
+}
+
+void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direction)
+{
+	if (bImmuneToShots || Mode == EACEnemyMode::Down || bIsDormant)
+	{
+		return;
+	}
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	Health -= Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage;
+	bAwake = true;
+	UACSoundBank::Play(this, TEXT("hit"), 0.7f, 1.1f, 0.05f);
+
+	if (FleeHealth >= 0.0f && Health <= FleeHealth)
+	{
+		// Hurt enough: he runs. The film will find him again.
+		bFled = true;
+		Say(TEXT(""));
+		if (Combat)
+		{
+			Combat->EndExchange(0.2f);
+		}
+		SetDormant(true);
+		return;
+	}
 	if (Health <= 0.0f)
 	{
 		Health = 0.0f;
+		EndTurn();
 		SetMode(EACEnemyMode::Down);
 		SetGlint(false);
 		ShowPose(EACPose::Down);
 		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+		if (Combat)
 		{
-			Combat->CancelExchange();
+			Combat->EndExchange(0.3f);
 		}
 		return;
 	}
-	if (Mode == EACEnemyMode::Idle || Mode == EACEnemyMode::Approach || Mode == EACEnemyMode::Recover)
+	// A hit always breaks his aim: a pistol is not a blade.
+	if (bRanged || Mode == EACEnemyMode::Idle || Mode == EACEnemyMode::Approach || Mode == EACEnemyMode::Recover)
 	{
-		bAwake = true;
+		if (Mode == EACEnemyMode::Windup && Combat)
+		{
+			Combat->EndExchange(0.15f);
+		}
+		EndTurn();
+		SetGlint(false);
 		SetMode(EACEnemyMode::Flinch);
-		ModeTime = FlinchTime;
+		ModeTime = bRanged ? 0.5f : FlinchTime;
 	}
 }

@@ -56,6 +56,11 @@ public:
 	void ResetForTake(const FTransform& Start);
 
 	void SetAgency(EACAgency NewAgency);
+	/** The sword is out: a parried string is answered with a cut, a parried bullet goes back. */
+	void DrawSword();
+	void SheatheSword();
+	bool IsSwordOut() const { return bSwordOut; }
+	void SetMeter(float Value) { Meter = FMath::Clamp(Value, 0.0f, 1.0f); }
 	EACAgency GetAgency() const { return Agency; }
 
 	bool IsAiming() const { return bAiming; }
@@ -109,6 +114,8 @@ private:
 	float AimBlend = 0.0f;
 	float RecoilPitch = 0.0f;
 	bool bAiming = false;
+	bool bSwordOut = false;
+	double RiposteStamp = -100.0;
 	bool bSprinting = false;
 	FVector2D MoveInput = FVector2D::ZeroVector;
 	EACAttackKind ParryKind = EACAttackKind::Cut;   // which guard the parry shows: the one that answers the incoming blow

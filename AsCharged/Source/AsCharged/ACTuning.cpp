@@ -34,3 +34,5 @@ TAutoConsoleVariable<int32> CVarACBeat(TEXT("ac.Beat"), -1,
 	TEXT("Jump the film to a beat (see EACBeat; 0 is the practice room). -1: play from the title."));
 TAutoConsoleVariable<int32> CVarACShowTiming(TEXT("ac.ShowTiming"), 1,
 	TEXT("1: show how early or late each parry was (for tuning)."));
+TAutoConsoleVariable<int32> CVarACStageWho(TEXT("ac.StageWho"), 0,
+	TEXT("Pose stage: who stands opposite the accused. 0: the wife's body with a sword. 1: the brother with a pistol."));

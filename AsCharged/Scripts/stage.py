@@ -27,6 +27,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--pairs", required=True)
     parser.add_argument("--gap", type=float, default=150.0)
+    parser.add_argument("--who", type=int, default=0, help="who stands opposite: 0 the wife's body with a sword, 1 the brother with a pistol")
     parser.add_argument("--bake", action="store_true")
     parser.add_argument("--stop", action="store_true", help="leave the stage and stop play mode afterwards")
     parser.add_argument("--out", default=os.path.join(REPO, "devlog", "poses", "stage.png"))
@@ -57,6 +58,8 @@ def main():
         time.sleep(1.5)
     worlds = client.tool("SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {})
     world = next(w["world"] for w in worlds if w["worldType"] == "PIE")
+    console("ac.Beat 0")            # the practice room: the film's own beats would fight the stage
+    console(f"ac.StageWho {opts.who}")
     console(f"ac.StageGap {opts.gap}")
     shots_dir = os.path.join(os.path.dirname(opts.out), "_stage")
     os.makedirs(shots_dir, exist_ok=True)

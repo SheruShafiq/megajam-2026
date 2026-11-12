@@ -20,6 +20,7 @@ enum class EACAttackKind : uint8
 	Sweep,    // flat, from the hip
 	Thrust,   // straight in
 	Heavy,    // both hands, from overhead
+	Shot,     // a pistol, from across the room
 };
 
 /** How a blow looks on both bodies, beat by beat. */
@@ -40,6 +41,7 @@ inline const FACAttackLook& ACLookFor(EACAttackKind Kind)
 		{ EACPose::E_SweepWindup, EACPose::E_SweepTell, EACPose::E_SweepClash, EACPose::E_SweepStrike, EACPose::ParryLow, EACPose::DeflectLow },
 		{ EACPose::E_ThrustWindup, EACPose::E_ThrustTell, EACPose::E_ThrustClash, EACPose::E_ThrustStrike, EACPose::ParrySide, EACPose::DeflectSide },
 		{ EACPose::E_HeavyWindup, EACPose::E_HeavyTell, EACPose::E_HeavyClash, EACPose::E_HeavyStrike, EACPose::ParryHigh, EACPose::DeflectHigh },
+		{ EACPose::Aim, EACPose::Aim, EACPose::Fire, EACPose::Fire, EACPose::ParrySide, EACPose::DeflectSide },
 	};
 	return Looks[static_cast<int32>(Kind)];
 }
@@ -63,8 +65,9 @@ struct FACAttack
 
 	FACAttack() {}
 	FACAttack(EACAttackKind InKind, float InWindup, float InRecover)
-		: Kind(InKind), Windup(InWindup), Recover(InRecover), bHeavy(InKind == EACAttackKind::Heavy),
-		  Lunge(InKind == EACAttackKind::Heavy || InKind == EACAttackKind::Thrust ? 60.0f : 40.0f) {}
+		: Kind(InKind), Windup(InWindup), Recover(InRecover),
+		  Range(InKind == EACAttackKind::Shot ? 3000.0f : 230.0f), bHeavy(InKind == EACAttackKind::Heavy),
+		  Lunge(InKind == EACAttackKind::Shot ? 0.0f : (InKind == EACAttackKind::Heavy || InKind == EACAttackKind::Thrust ? 60.0f : 40.0f)) {}
 };
 
 /** A run of blows with one rest at the end: the unit the player learns to read. */
