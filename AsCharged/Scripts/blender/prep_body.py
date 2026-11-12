@@ -65,41 +65,75 @@ if root:
     root.roll = 0.0
 bpy.ops.object.mode_set(mode="OBJECT")
 
-# Clean the automatic skin weights, by two plain rules (the generated rig lets each leg pull on the
-# other and on the clothes above it, which webs the trousers and tears the hem in a deep lunge):
-#   1. a vertex clearly on one side of the body takes no weight from the other side's leg bones;
+# Clean the automatic skin weights, by plain rules. v2 (Handoff/anim, 2026-11-12) adds rule 0 and moves
+# the centre line of rule 1; rules 1 and 2 are otherwise the original's.
+#   0. NEW: no vertex takes weight from a helper bone that does not deform: root and the ik_* bones.
+#      Rodin's rig gives them real weight (the wife's shins took 23% from ik_foot_root, her thighs 16%
+#      from root, her hands 8-9% from ik_hand_*). Animation does not move those bones with the limb, so
+#      that share of every vertex stays behind: the trousers web between the legs in a stride.
+#   1. a vertex clearly on one side of the legs takes no weight from the other side's leg bones. v2 measures
+#      that side from the line midway between the two thigh bones, not from x = 0 (the accused's thighs sit
+#      at +10.9 and -7.3 cm, so x = 0 was 1.8 cm off his own centre);
 #   2. a vertex above the hip line takes no weight from any leg bone.
-# Weights are then renormalised. A vertex left with nothing is given to the pelvis.
+# Weights are then renormalised. A vertex left with nothing goes to the nearest deforming bone.
 LEG = ("thigh", "calf", "foot", "ball")
-pelvis_z = (armature.matrix_world @ armature.data.bones["pelvis"].head_local).z
-cleaned = {"cross": 0, "above": 0}
+HELPERS = {"root", "ik_foot_root", "ik_foot_l", "ik_foot_r", "ik_hand_root", "ik_hand_gun", "ik_hand_l", "ik_hand_r"}
+bones = armature.data.bones
+pelvis_z = (armature.matrix_world @ bones["pelvis"].head_local).z
+mid_x = ((armature.matrix_world @ bones["thigh_l"].head_local).x + (armature.matrix_world @ bones["thigh_r"].head_local).x) / 2
+segments = [(b.name, armature.matrix_world @ b.head_local, armature.matrix_world @ b.tail_local)
+            for b in bones if b.name not in HELPERS]
+
+
+def nearest_bone(co):
+    best, best_d = "pelvis", 1e9
+    for name, a, b in segments:
+        ab = b - a
+        t = max(0.0, min(1.0, (co - a).dot(ab) / max(ab.length_squared, 1e-12)))
+        d = (a + ab * t - co).length
+        if d < best_d:
+            best, best_d = name, d
+    return best
+
+
+cleaned = {"helper": 0, "helper_weight": 0.0, "cross": 0, "above": 0, "orphans": 0}
 for o in meshes:
     names = {g.index: g.name for g in o.vertex_groups}
-    pelvis_group = o.vertex_groups.get("pelvis")
     for v in o.data.vertices:
         co = o.matrix_world @ v.co
         drop = []
         for g in v.groups:
             name = names[g.group]
-            if not name.startswith(LEG) or g.weight <= 0.0:
+            if g.weight <= 0.0:
+                continue
+            if name in HELPERS:
+                drop.append(g.group)
+                cleaned["helper"] += 1
+                cleaned["helper_weight"] += g.weight
+                continue
+            if not name.startswith(LEG):
                 continue
             side = name[-2:]
             if co.z > pelvis_z + 0.015:
                 drop.append(g.group)
                 cleaned["above"] += 1
-            elif (side == "_r" and co.x > 0.012) or (side == "_l" and co.x < -0.012):
+            elif (side == "_r" and co.x - mid_x > 0.012) or (side == "_l" and co.x - mid_x < -0.012):
                 drop.append(g.group)          # the character's left is +X (it faces -Y)
                 cleaned["cross"] += 1
         for index in drop:
             o.vertex_groups[index].remove([v.index])
         total = sum(g.weight for g in v.groups)
         if total <= 1e-6:
-            if pelvis_group:
-                pelvis_group.add([v.index], 1.0, "REPLACE")
+            name = nearest_bone(co)
+            group = o.vertex_groups.get(name) or o.vertex_groups.new(name=name)
+            group.add([v.index], 1.0, "REPLACE")
+            cleaned["orphans"] += 1
         else:
             for g in v.groups:
                 g.weight = g.weight / total
-print("PREP weights: %d cross-leg and %d above-hip leg weights removed" % (cleaned["cross"], cleaned["above"]))
+print("PREP weights: %d helper-bone weights removed (%.1f vertices' worth), %d cross-leg, %d above-hip; %d vertices "
+      "re-given to their nearest bone; legs' centre line at x = %.3f"
+      % (cleaned["helper"], cleaned["helper_weight"], cleaned["cross"], cleaned["above"], cleaned["orphans"], mid_x))
 
 if diffuse:
     image = bpy.data.images.load(os.path.abspath(diffuse))

@@ -1,5 +1,6 @@
 #include "ACFighter.h"
 
+#include "ACAnim.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/CapsuleComponent.h"
@@ -29,7 +30,8 @@ AACFighter::AACFighter()
 	BodyMesh->SetSkeletalMeshAsset(DefaultBody.Object);
 	BodyMesh->SetRelativeLocation(FVector(0, 0, -BodyHalfHeight));
 	BodyMesh->SetRelativeRotation(FRotator(0, -90, 0));   // the body is modelled facing +Y
-	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	BodyMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	BodyMesh->SetAnimInstanceClass(UACAnimInstance::StaticClass());   // the blend is native code: see ACAnim.h
 	BodyMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	BodyMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 	// Figures also take light from channel 1: each set hangs lights there that touch only them, so a head
@@ -90,16 +92,101 @@ void AACFighter::SetBody(EACBody NewBody)
 	PoseLibrary = Library;
 	USkeletalMeshComponent* BodyMesh = GetMesh();
 	BodyMesh->SetSkeletalMeshAsset(NewMesh);
-	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-	BodyMesh->SetAnimation(PoseLibrary);
-	BodyMesh->SetPlayRate(0.0f);
-	BodyMesh->Stop();
+	BodyMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	BodyMesh->SetAnimInstanceClass(UACAnimInstance::StaticClass());
+
+	// Each body has its own copies of the clips (its own skeleton, its own proportions): /Game/Anim/<Body>/A_<Clip>.
+	// A body without them still stands and blends between its poses; it only cannot walk properly.
+	static const TCHAR* Folders[] = { TEXT("Accused"), TEXT("Wife"), TEXT("Brother"), TEXT("Faceless") };
+	auto Clip = [Index](const TCHAR* Name) -> UAnimSequence*
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), Folders[Index], Name, Name);
+		return LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	};
+	FACGait Gait;
+	Gait.Idle = Clip(TEXT("Idle"));
+	Gait.Stroll = Clip(TEXT("Stroll_F"));
+	static const TCHAR* Ways[] = { TEXT("F"), TEXT("B"), TEXT("L"), TEXT("R") };
+	for (int32 Way = 0; Way < 4; ++Way)
+	{
+		Gait.Walk[Way] = Clip(*FString::Printf(TEXT("Walk_%s"), Ways[Way]));
+		Gait.Jog[Way] = Clip(*FString::Printf(TEXT("Jog_%s"), Ways[Way]));
+	}
+	Clips.Reset();
+	for (const TCHAR* Name : { TEXT("Hit_Light"), TEXT("Hit_Heavy"), TEXT("Pistol_Fire"), TEXT("Pistol_Aim"), TEXT("Death_A"), TEXT("Death_B") })
+	{
+		if (UAnimSequence* Found = Clip(Name))
+		{
+			Clips.Add(Name, Found);
+		}
+	}
+	if (UACAnimInstance* Motion = Anim())
+	{
+		Motion->SetGait(Gait);
+	}
 	const EACPose Shown = ShownPose;
 	ShownPose = EACPose::Count;
 	if (Shown != EACPose::Count)
 	{
-		BodyMesh->SetPosition(static_cast<float>(Shown) / ACPoseFps, false);
-		ShownPose = Shown;
+		PutPose(Shown, 0.0f);
+	}
+}
+
+UACAnimInstance* AACFighter::Anim() const
+{
+	return Cast<UACAnimInstance>(GetMesh()->GetAnimInstance());
+}
+
+void AACFighter::PutPose(EACPose Pose, float BlendSeconds)
+{
+	ShownPose = Pose;
+	if (UACAnimInstance* Motion = Anim())
+	{
+		Motion->SetPose(PoseLibrary, static_cast<float>(Pose) / ACPoseFps, BlendSeconds, Pose == EACPose::Idle);
+	}
+}
+
+bool AACFighter::PlayClip(const TCHAR* Name, float BlendIn, float BlendOut, bool bHold, bool bUpperOnly)
+{
+	UACAnimInstance* Motion = Anim();
+	const TObjectPtr<UAnimSequence>* Found = Clips.Find(Name);
+	if (!Motion || !Found || !*Found)
+	{
+		return false;
+	}
+	Motion->PlayAction(*Found, BlendIn, BlendOut, bHold, bUpperOnly);
+	return true;
+}
+
+void AACFighter::StopClip(float BlendOut)
+{
+	if (UACAnimInstance* Motion = Anim())
+	{
+		Motion->StopAction(BlendOut);
+	}
+}
+
+/** How long a body takes to reach a key. A blow or a guard must be there almost at once (the game's timing
+ *  is counted in hundredths); a wind-up is a movement the eye should see being made. */
+static float ACBlendFor(EACPose Pose)
+{
+	switch (Pose)
+	{
+	case EACPose::Parry: case EACPose::ParryLow: case EACPose::ParrySide: case EACPose::ParryHigh:
+	case EACPose::Deflect: case EACPose::DeflectLow: case EACPose::DeflectSide: case EACPose::DeflectHigh:
+		return 0.06f;
+	case EACPose::E_Strike: case EACPose::E_HeavyStrike: case EACPose::E_SweepStrike: case EACPose::E_ThrustStrike:
+	case EACPose::E_Clash: case EACPose::E_SweepClash: case EACPose::E_ThrustClash: case EACPose::E_HeavyClash:
+	case EACPose::Riposte: case EACPose::Fire:
+		return 0.07f;
+	case EACPose::E_Tell: case EACPose::E_SweepTell: case EACPose::E_ThrustTell: case EACPose::E_HeavyTell:
+		return 0.12f;
+	case EACPose::E_Windup: case EACPose::E_SweepWindup: case EACPose::E_ThrustWindup:
+		return 0.26f;
+	case EACPose::E_HeavyWindup: case EACPose::Draw: case EACPose::Plead: case EACPose::Down: case EACPose::E_Broken:
+		return 0.34f;
+	default:
+		return 0.18f;
 	}
 }
 
@@ -112,20 +199,29 @@ void AACFighter::BeginPlay()
 
 void AACFighter::ShowPose(EACPose Pose)
 {
-	if (bPoseLocked || Pose == ShownPose || Pose == EACPose::Count)
+	if (bPoseLocked || Pose == EACPose::Count)
 	{
 		return;
 	}
-	ShownPose = Pose;
-	GetMesh()->SetPosition(static_cast<float>(Pose) / ACPoseFps, false);
+	if (UACAnimInstance* Motion = Anim())
+	{
+		Motion->SetStride(false, false);   // a pose asked for by name is stood in, not walked in
+	}
+	if (Pose != ShownPose)
+	{
+		PutPose(Pose, ACBlendFor(Pose));
+	}
 }
 
 void AACFighter::LockPose(EACPose Pose)
 {
 	// Set every frame while staged, so a pose that was just baked again shows at once.
 	bPoseLocked = true;
-	ShownPose = Pose;
-	GetMesh()->SetPosition(static_cast<float>(Pose) / ACPoseFps, false);
+	if (UACAnimInstance* Motion = Anim())
+	{
+		Motion->SetStride(false, false);
+	}
+	PutPose(Pose, 0.0f);
 }
 
 void AACFighter::ShowStride(EACPose First, int32 Count, float CmPerKey, float DeltaSeconds)
@@ -141,7 +237,28 @@ void AACFighter::ShowStride(EACPose First, int32 Count, float CmPerKey, float De
 		LastStrideStep = Step;
 		OnStrideKey(Step, Count);
 	}
-	ShowPose(static_cast<EACPose>(static_cast<int32>(First) + Step));
+	// The stance above the hips is the first key (a guard, a raised pistol); a plain walk has none.
+	const bool bStance = First != EACPose::Walk0;
+	UACAnimInstance* Motion = Anim();
+	if (Motion && Motion->CanWalk())
+	{
+		Motion->SetStride(true, bStance);
+		Motion->SetCarry(LeftItem && LeftItem->GetStaticMesh() != nullptr);
+		const EACPose Layer = bStance ? First : EACPose::Idle;
+		if (Layer != ShownPose)
+		{
+			PutPose(Layer, 0.18f);
+		}
+	}
+	else
+	{
+		// No walking clips for this body: step through the old keys, blended.
+		const EACPose Key = static_cast<EACPose>(static_cast<int32>(First) + Step);
+		if (Key != ShownPose)
+		{
+			PutPose(Key, 0.12f);
+		}
+	}
 }
 
 UStaticMesh* AACFighter::MeshFor(EACHeld Held) const

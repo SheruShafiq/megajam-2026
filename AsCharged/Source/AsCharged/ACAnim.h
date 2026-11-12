@@ -1,0 +1,157 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimInstanceProxy.h"
+#include "BonePose.h"
+#include "ACAnim.generated.h"
+
+class UAnimSequence;
+
+/** The eight walking clips of one body and what they are worth. */
+USTRUCT()
+struct FACGait
+{
+	GENERATED_BODY()
+
+	/** Forward, back, left, right. */
+	UPROPERTY() TObjectPtr<UAnimSequence> Walk[4] = {};
+	UPROPERTY() TObjectPtr<UAnimSequence> Jog[4] = {};
+	UPROPERTY() TObjectPtr<UAnimSequence> Idle = nullptr;
+	/** A calmer walk, forward only: what a heavy man does at his own pace. Optional. */
+	UPROPERTY() TObjectPtr<UAnimSequence> Stroll = nullptr;
+	/** Ground a clip covers per second at its own speed (the clips play in place). */
+	float WalkSpeed = 314.0f;
+	float JogSpeed = 627.0f;
+	float StrollSpeed = 210.0f;
+
+	bool IsUsable() const { return Idle && Walk[0] && Walk[1] && Walk[2] && Walk[3]; }
+};
+
+/** What the game asks of a body this frame, handed to the worker thread whole. */
+struct FACAnimFrame
+{
+	// The pose layer: one key of the pose library, reached by a short blend from wherever the body was.
+	const UAnimSequence* Library = nullptr;
+	float PoseTime = 0.0f;
+	int32 PoseSerial = 0;        // changes when the key changes: the blend starts again from the pose then shown
+	float PoseAlpha = 1.0f;      // 0 at the change, 1 when the key is reached
+	bool bPoseIsIdle = false;    // the key asked for is "stand": the idle clip breathes instead of a still key
+
+	// Walking. The clips, copied as plain pointers (the instance keeps them alive).
+	const UAnimSequence* Walk[4] = {};
+	const UAnimSequence* Jog[4] = {};
+	const UAnimSequence* Idle = nullptr;
+	const UAnimSequence* Stroll = nullptr;
+	float StrollPhase = 0.0f;
+	float StrollWeight = 0.0f;   // how much of the walk is the calm forward one
+	float StrollAmount = 0.0f;   // its own stride: 0 standing, 1 full
+	bool bCarry = false;         // something is carried in the left hand: that arm does not swing with the walk
+	float JogAmount = 0.0f;      // 0: walking clips. 1: jogging clips.
+	float GaitAmount = 0.0f;     // 0: the idle clip. 1: the full stride.
+	float Stride = 0.0f;         // 0: standing in the pose layer. 1: walking.
+	bool bUpperFromPose = false; // walking with a stance: legs walk, the spine and arms keep the pose layer
+	FVector2D Along = FVector2D(1.0, 0.0);   // which way the feet go, in the body's own frame (forward, right)
+	float Speed = 0.0f;
+	float Phase = 0.0f;          // 0..1 through the walking cycle
+	float IdleTime = 0.0f;
+
+	// One clip over everything: a hit, a shot, a fall.
+	const UAnimSequence* Action = nullptr;
+	float ActionTime = 0.0f;
+	float ActionWeight = 0.0f;
+	bool bActionUpperOnly = false;
+};
+
+struct FACAnimProxy : public FAnimInstanceProxy
+{
+	FACAnimProxy() = default;
+	explicit FACAnimProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance) {}
+
+	virtual void PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds) override;
+	virtual bool Evaluate(FPoseContext& Output) override;
+
+private:
+	void Locomotion(FPoseContext& Out) const;
+	void Direction(const UAnimSequence* const Clips[4], FPoseContext& Out) const;
+	const TArray<float>& UpperWeights(const FBoneContainer& Bones);
+	void BuildMasks(const FBoneContainer& Bones);
+
+	FACAnimFrame Frame;
+	FCompactHeapPose LastPoseLayer;   // what the pose layer showed last frame
+	FCompactHeapPose FromPose;        // where the current blend set out from
+	int32 SeenSerial = -1;
+	bool bHaveLast = false;
+	TArray<float> Upper;              // per bone: 1 from the first spine bone up, 0 for hips and legs
+	TArray<float> LeftArm;            // per bone: most of 1 down the left arm, 0 elsewhere
+	uint16 UpperSerial = 0;
+	bool bUpperBuilt = false;
+};
+
+/**
+ * How a body moves. There is no animation blueprint; the blend is written here.
+ *
+ * Three layers. The pose layer is the game's own key poses (guard, wind-up, strike, parry...), each reached by a
+ * short eased blend from whatever the body was doing, so nothing snaps. Under it, when the body is moving, real
+ * walking and jogging clips drive the legs (and the whole body, when it has no stance to keep). Over both, one
+ * clip at a time can play through: a hit, a shot, a fall.
+ *
+ * Until Nov 12 a body showed one key at a time and jumped to the next ("limited animation"). The human called
+ * the result god awful, and it was.
+ */
+UCLASS()
+class ASCHARGED_API UACAnimInstance : public UAnimInstance
+{
+	GENERATED_BODY()
+
+public:
+	/** The key to show from now on; BlendSeconds to get there. Quick for a blow, slower for a stance. */
+	void SetPose(UAnimSequence* Library, float Time, float BlendSeconds, bool bIsIdle);
+	/** Walk this frame. bStance: keep the pose layer on the upper body. */
+	void SetStride(bool bWalking, bool bStance);
+	void SetGait(const FACGait& NewGait) { Gait = NewGait; }
+	bool CanWalk() const { return Gait.IsUsable(); }
+	void SetCarry(bool bNowCarrying) { bCarry = bNowCarrying; }
+	/** Play one clip over everything, once. bHold: stay on its last frame (a fall). */
+	void PlayAction(UAnimSequence* Clip, float BlendIn = 0.08f, float BlendOut = 0.2f, bool bHold = false, bool bUpperOnly = false, float Rate = 1.0f);
+	void StopAction(float BlendOut = 0.2f);
+	bool IsActionPlaying() const { return Action != nullptr && !bActionEnding; }
+
+	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
+
+protected:
+	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FACAnimProxy(this); }
+	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override { delete static_cast<FACAnimProxy*>(InProxy); }
+
+private:
+	friend struct FACAnimProxy;
+
+	UPROPERTY() TObjectPtr<UAnimSequence> Library;
+	UPROPERTY() FACGait Gait;
+	UPROPERTY() TObjectPtr<UAnimSequence> Action;
+
+	float PoseTime = 0.0f;
+	int32 PoseSerial = 0;
+	float PoseBlend = 0.14f;
+	float PoseClock = 0.0f;
+	bool bPoseIsIdle = false;
+
+	bool bWalking = false;
+	bool bStance = false;
+	float Stride = 0.0f;
+	FVector2D Along = FVector2D(1.0, 0.0);
+	float Speed = 0.0f;
+	float Phase = 0.0f;
+	float StrollPhase = 0.0f;
+	float IdleTime = 0.0f;
+	bool bCarry = false;
+
+	float ActionTime = 0.0f;
+	float ActionWeight = 0.0f;
+	float ActionIn = 0.08f;
+	float ActionOut = 0.2f;
+	float ActionRate = 1.0f;
+	bool bActionHold = false;
+	bool bActionEnding = false;
+	bool bActionUpperOnly = false;
+};

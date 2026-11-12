@@ -1,0 +1,354 @@
+#include "ACAnim.h"
+
+#include "Animation/AnimSequence.h"
+#include "Animation/AnimationPoseData.h"
+#include "GameFramework/Pawn.h"
+
+namespace
+{
+	const FName FirstUpperBone(TEXT("spine_01"));
+	const FName FirstLeftArmBone(TEXT("clavicle_l"));
+
+	void Sample(const UAnimSequence* Clip, double Time, FPoseContext& Into, bool bLoop)
+	{
+		FAnimationPoseData Data(Into);
+		Clip->GetAnimationPose(Data, FAnimExtractContext(Time, false, FDeltaTimeRecord(), bLoop));
+	}
+
+	/** Into = Into moved toward Other by Alpha (per bone, or all bones alike). */
+	void BlendToward(FCompactPose& Into, const FCompactPose& Other, float Alpha, const TArray<float>* PerBone = nullptr, bool bInvert = false)
+	{
+		if (Alpha <= 0.0f || Into.GetNumBones() != Other.GetNumBones())
+		{
+			return;
+		}
+		for (const FCompactPoseBoneIndex Bone : Into.ForEachBoneIndex())
+		{
+			float Weight = Alpha;
+			if (PerBone && PerBone->IsValidIndex(Bone.GetInt()))
+			{
+				const float Mask = (*PerBone)[Bone.GetInt()];
+				Weight *= bInvert ? 1.0f - Mask : Mask;
+			}
+			if (Weight > 0.0f)
+			{
+				FTransform Mixed;
+				Mixed.Blend(Into[Bone], Other[Bone], FMath::Min(Weight, 1.0f));
+				Into[Bone] = Mixed;
+			}
+		}
+	}
+}
+
+// ------------------------------------------------------------------------------------------------ the game's side
+
+void UACAnimInstance::SetPose(UAnimSequence* NewLibrary, float Time, float BlendSeconds, bool bIsIdle)
+{
+	if (NewLibrary == Library && FMath::IsNearlyEqual(Time, PoseTime, 0.001f) && bIsIdle == bPoseIsIdle)
+	{
+		return;
+	}
+	Library = NewLibrary;
+	PoseTime = Time;
+	PoseBlend = BlendSeconds;
+	PoseClock = 0.0f;
+	bPoseIsIdle = bIsIdle;
+	++PoseSerial;
+}
+
+void UACAnimInstance::SetStride(bool bNowWalking, bool bNowStance)
+{
+	bWalking = bNowWalking;
+	if (bNowWalking)
+	{
+		bStance = bNowStance;   // while the stride fades out it fades as what it was
+	}
+}
+
+void UACAnimInstance::PlayAction(UAnimSequence* Clip, float BlendIn, float BlendOut, bool bHold, bool bUpperOnly, float Rate)
+{
+	if (!Clip)
+	{
+		return;
+	}
+	Action = Clip;
+	ActionTime = 0.0f;
+	ActionWeight = 0.0f;
+	ActionIn = FMath::Max(BlendIn, 0.001f);
+	ActionOut = FMath::Max(BlendOut, 0.001f);
+	ActionRate = Rate;
+	bActionHold = bHold;
+	bActionEnding = false;
+	bActionUpperOnly = bUpperOnly;
+}
+
+void UACAnimInstance::StopAction(float BlendOut)
+{
+	if (Action)
+	{
+		ActionOut = FMath::Max(BlendOut, 0.001f);
+		bActionEnding = true;
+	}
+}
+
+void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
+{
+	Super::NativeUpdateAnimation(DeltaSeconds);
+	PoseClock += DeltaSeconds;
+	IdleTime += DeltaSeconds;
+
+	if (const APawn* Body = TryGetPawnOwner())
+	{
+		const FVector Velocity = Body->GetVelocity();
+		Speed = Velocity.Size2D();
+		if (Speed > 5.0f)
+		{
+			const FVector Local = Body->GetActorRotation().UnrotateVector(Velocity);
+			const FVector2D Want = FVector2D(Local.X, Local.Y).GetSafeNormal();
+			Along = FMath::Vector2DInterpTo(Along, Want, DeltaSeconds, 10.0f);
+		}
+	}
+
+	const bool bCanWalk = Gait.IsUsable();
+	Stride = FMath::FInterpTo(Stride, bWalking && bCanWalk ? 1.0f : 0.0f, DeltaSeconds, 9.0f);
+	if (bCanWalk)
+	{
+		// The clips are a brisk walk (over 3 m/s) and a jog. A heavy man at half that speed gets the walk mixed
+		// with standing still (a shorter stride) and played a little slower, so his feet keep up with the floor.
+		const float JogAmount = Gait.Jog[0] ? FMath::SmoothStep(260.0f, 430.0f, Speed) : 0.0f;
+		const float GaitAmount = FMath::Clamp(Speed / 230.0f, 0.0f, 1.0f);
+		const float ClipSpeed = FMath::Lerp(Gait.WalkSpeed, Gait.JogSpeed, JogAmount) * FMath::Max(GaitAmount, 0.4f);
+		const float Rate = FMath::Clamp(Speed / FMath::Max(ClipSpeed, 1.0f), 0.5f, 1.5f);
+		const float WalkLength = Gait.Walk[0]->GetPlayLength();
+		const float Length = Gait.Jog[0] ? FMath::Lerp(WalkLength, Gait.Jog[0]->GetPlayLength(), JogAmount) : WalkLength;
+		Phase = FMath::Frac(Phase + DeltaSeconds * Rate / FMath::Max(Length, 0.1f));
+		if (Gait.Stroll)
+		{
+			const float StrollRate = FMath::Clamp(Speed / FMath::Max(Gait.StrollSpeed, 1.0f), 0.55f, 1.35f);
+			StrollPhase = FMath::Frac(StrollPhase + DeltaSeconds * StrollRate / FMath::Max(Gait.Stroll->GetPlayLength(), 0.1f));
+		}
+	}
+
+	if (Action)
+	{
+		const float Length = Action->GetPlayLength();
+		ActionTime += DeltaSeconds * ActionRate;
+		if (!bActionEnding)
+		{
+			ActionWeight = FMath::Min(1.0f, ActionWeight + DeltaSeconds / ActionIn);
+			if (bActionHold)
+			{
+				ActionTime = FMath::Min(ActionTime, Length);
+			}
+			else if (ActionTime >= Length - ActionOut)
+			{
+				bActionEnding = true;
+			}
+		}
+		if (bActionEnding)
+		{
+			ActionTime = FMath::Min(ActionTime, Length);
+			ActionWeight -= DeltaSeconds / ActionOut;
+			if (ActionWeight <= 0.0f)
+			{
+				Action = nullptr;
+				ActionWeight = 0.0f;
+				bActionEnding = false;
+			}
+		}
+	}
+}
+
+// ------------------------------------------------------------------------------------------------ the worker's side
+
+void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
+{
+	FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
+	const UACAnimInstance* Body = Cast<UACAnimInstance>(InAnimInstance);
+	if (!Body)
+	{
+		return;
+	}
+	Frame.Library = Body->Library;
+	Frame.PoseTime = Body->PoseTime;
+	Frame.PoseSerial = Body->PoseSerial;
+	Frame.PoseAlpha = Body->PoseBlend <= 0.0f ? 1.0f : FMath::Clamp(Body->PoseClock / Body->PoseBlend, 0.0f, 1.0f);
+	Frame.bPoseIsIdle = Body->bPoseIsIdle;
+
+	const bool bGait = Body->Gait.IsUsable();
+	for (int32 Way = 0; Way < 4; ++Way)
+	{
+		Frame.Walk[Way] = bGait ? Body->Gait.Walk[Way].Get() : nullptr;
+		Frame.Jog[Way] = bGait ? Body->Gait.Jog[Way].Get() : nullptr;
+	}
+	Frame.Idle = Body->Gait.Idle;
+	const bool bJog = bGait && Frame.Jog[0] && Frame.Jog[1] && Frame.Jog[2] && Frame.Jog[3];
+	Frame.JogAmount = bJog ? FMath::SmoothStep(260.0f, 430.0f, Body->Speed) : 0.0f;
+	Frame.GaitAmount = FMath::Clamp(Body->Speed / 230.0f, 0.0f, 1.0f);
+	Frame.Stride = bGait ? Body->Stride : 0.0f;
+	Frame.Stroll = bGait ? Body->Gait.Stroll.Get() : nullptr;
+	Frame.StrollPhase = Body->StrollPhase;
+	// The calm walk serves a body going forward at a walking pace; faster, or sideways, the brisk clips take over.
+	Frame.StrollWeight = Frame.Stroll ? FMath::Clamp(static_cast<float>(Body->Along.X), 0.0f, 1.0f) * (1.0f - FMath::SmoothStep(235.0f, 300.0f, Body->Speed)) : 0.0f;
+	Frame.StrollAmount = FMath::Clamp(Body->Speed / 140.0f, 0.0f, 1.0f);
+	Frame.bCarry = Body->bCarry;
+	Frame.bUpperFromPose = Body->bStance;
+	Frame.Along = Body->Along;
+	Frame.Speed = Body->Speed;
+	Frame.Phase = Body->Phase;
+	Frame.IdleTime = Body->IdleTime;
+
+	Frame.Action = Body->Action;
+	Frame.ActionTime = Body->ActionTime;
+	Frame.ActionWeight = Body->ActionWeight;
+	Frame.bActionUpperOnly = Body->bActionUpperOnly;
+}
+
+void FACAnimProxy::BuildMasks(const FBoneContainer& Bones)
+{
+	if (bUpperBuilt && UpperSerial == Bones.GetSerialNumber() && Upper.Num() == Bones.GetCompactPoseNumBones())
+	{
+		return;
+	}
+	bUpperBuilt = true;
+	UpperSerial = Bones.GetSerialNumber();
+	const FReferenceSkeleton& Reference = Bones.GetReferenceSkeleton();
+	const int32 Spine = Reference.FindBoneIndex(FirstUpperBone);
+	const int32 Arm = Reference.FindBoneIndex(FirstLeftArmBone);
+	Upper.SetNumZeroed(Bones.GetCompactPoseNumBones());
+	LeftArm.SetNumZeroed(Bones.GetCompactPoseNumBones());
+	for (int32 Index = 0; Index < Upper.Num(); ++Index)
+	{
+		const int32 MeshBone = Bones.MakeMeshPoseIndex(FCompactPoseBoneIndex(Index)).GetInt();
+		Upper[Index] = Spine != INDEX_NONE && (MeshBone == Spine || Reference.BoneIsChildOf(MeshBone, Spine)) ? 1.0f : 0.0f;
+		// 0.85, not 1: the carrying arm still answers the walk a little, or it looks nailed to the body.
+		LeftArm[Index] = Arm != INDEX_NONE && (MeshBone == Arm || Reference.BoneIsChildOf(MeshBone, Arm)) ? 0.85f : 0.0f;
+	}
+}
+
+const TArray<float>& FACAnimProxy::UpperWeights(const FBoneContainer& Bones)
+{
+	BuildMasks(Bones);
+	return Upper;
+}
+
+void FACAnimProxy::Direction(const UAnimSequence* const Clips[4], FPoseContext& Out) const
+{
+	// Forward or back, mixed with left or right: never more than two clips at once.
+	const float Fore = static_cast<float>(Frame.Along.X);
+	const float Side = static_cast<float>(Frame.Along.Y);
+	const UAnimSequence* Main = Fore >= 0.0f ? Clips[0] : Clips[1];
+	const UAnimSequence* Cross = Side >= 0.0f ? Clips[3] : Clips[2];
+	const float MainWeight = FMath::Abs(Fore);
+	const float CrossWeight = FMath::Abs(Side);
+	Sample(Main, Frame.Phase * Main->GetPlayLength(), Out, true);
+	if (CrossWeight > 0.02f)
+	{
+		FPoseContext Other(Out);
+		Sample(Cross, Frame.Phase * Cross->GetPlayLength(), Other, true);
+		BlendToward(Out.Pose, Other.Pose, CrossWeight / FMath::Max(MainWeight + CrossWeight, 0.001f));
+	}
+}
+
+void FACAnimProxy::Locomotion(FPoseContext& Out) const
+{
+	Sample(Frame.Idle, FMath::Fmod(Frame.IdleTime, Frame.Idle->GetPlayLength()), Out, true);
+	FPoseContext Still(Out);
+	Still.Pose.CopyBonesFrom(Out.Pose);
+	if (Frame.GaitAmount > 0.01f && Frame.StrollWeight < 0.99f)
+	{
+		FPoseContext Gait(Out);
+		Direction(Frame.Walk, Gait);
+		if (Frame.JogAmount > 0.01f)
+		{
+			FPoseContext Jog(Out);
+			Direction(Frame.Jog, Jog);
+			BlendToward(Gait.Pose, Jog.Pose, Frame.JogAmount);
+		}
+		BlendToward(Out.Pose, Gait.Pose, Frame.GaitAmount);
+	}
+	if (Frame.Stroll && Frame.StrollWeight > 0.01f)
+	{
+		FPoseContext Calm(Out);
+		Sample(Frame.Stroll, Frame.StrollPhase * Frame.Stroll->GetPlayLength(), Calm, true);
+		BlendToward(Still.Pose, Calm.Pose, Frame.StrollAmount);
+		BlendToward(Out.Pose, Still.Pose, Frame.StrollWeight);
+	}
+}
+
+bool FACAnimProxy::Evaluate(FPoseContext& Output)
+{
+	Output.ResetToRefPose();
+
+	// The pose layer: the key the game asked for, reached from wherever this layer was when it asked.
+	if (Frame.bPoseIsIdle && Frame.Idle)
+	{
+		Sample(Frame.Idle, FMath::Fmod(Frame.IdleTime, Frame.Idle->GetPlayLength()), Output, true);
+	}
+	else if (Frame.Library)
+	{
+		Sample(Frame.Library, Frame.PoseTime, Output, false);
+	}
+	const bool bSameShape = bHaveLast && LastPoseLayer.GetNumBones() == Output.Pose.GetNumBones();
+	if (Frame.PoseSerial != SeenSerial)
+	{
+		SeenSerial = Frame.PoseSerial;
+		if (bSameShape)
+		{
+			FromPose.CopyBonesFrom(LastPoseLayer);
+		}
+		else
+		{
+			FromPose.CopyBonesFrom(Output.Pose);
+		}
+	}
+	if (Frame.PoseAlpha < 1.0f && FromPose.GetNumBones() == Output.Pose.GetNumBones())
+	{
+		// Out of the old pose quickly, into the new one gently: the eye reads the arrival.
+		const float Eased = 1.0f - FMath::Square(1.0f - Frame.PoseAlpha);
+		for (const FCompactPoseBoneIndex Bone : Output.Pose.ForEachBoneIndex())
+		{
+			FTransform Mixed;
+			Mixed.Blend(FromPose[Bone], Output.Pose[Bone], Eased);
+			Output.Pose[Bone] = Mixed;
+		}
+	}
+	LastPoseLayer.CopyBonesFrom(Output.Pose);
+	bHaveLast = true;
+
+	// Walking: the whole body, or the hips and legs under a stance the pose layer keeps.
+	if (Frame.Stride > 0.001f && Frame.Idle && Frame.Walk[0])
+	{
+		FPoseContext Walk(Output);
+		Locomotion(Walk);
+		if (Frame.bUpperFromPose)
+		{
+			BlendToward(Output.Pose, Walk.Pose, Frame.Stride, &UpperWeights(Output.Pose.GetBoneContainer()), true);
+		}
+		else if (Frame.bCarry)
+		{
+			BuildMasks(Output.Pose.GetBoneContainer());
+			BlendToward(Output.Pose, Walk.Pose, Frame.Stride, &LeftArm, true);   // the arm that carries keeps still
+		}
+		else
+		{
+			BlendToward(Output.Pose, Walk.Pose, Frame.Stride);
+		}
+	}
+
+	// One clip over everything.
+	if (Frame.Action && Frame.ActionWeight > 0.001f)
+	{
+		FPoseContext Act(Output);
+		Sample(Frame.Action, Frame.ActionTime, Act, false);
+		if (Frame.bActionUpperOnly)
+		{
+			BlendToward(Output.Pose, Act.Pose, Frame.ActionWeight, &UpperWeights(Output.Pose.GetBoneContainer()), false);
+		}
+		else
+		{
+			BlendToward(Output.Pose, Act.Pose, Frame.ActionWeight);
+		}
+	}
+	return true;
+}

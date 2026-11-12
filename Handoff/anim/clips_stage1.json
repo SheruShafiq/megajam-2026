@@ -1,0 +1,17 @@
+{
+  "Idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+  "Walk_F": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd",
+  "Walk_B": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Bwd",
+  "Walk_L": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Left",
+  "Walk_R": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Right",
+  "Jog_F": "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd",
+  "Jog_B": "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Bwd",
+  "Jog_L": "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Left",
+  "Jog_R": "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Right",
+  "Pistol_Aim": "/Game/Characters/Mannequins/Anims/Pistol/MF_Pistol_Idle_ADS",
+  "Pistol_Fire": "/Game/Characters/Mannequins/Anims/Pistol/MM_Pistol_Fire",
+  "Hit_Light": "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_01",
+  "Hit_Heavy": "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Hvy_01",
+  "Death_A": "/Game/Characters/Mannequins/Anims/Death/MM_Death_Back_01",
+  "Death_B": "/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01"
+}

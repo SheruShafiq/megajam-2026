@@ -1,0 +1,104 @@
+{
+ "anim": "/Game/Anim/Accused/A_Death_B",
+ "rest_lowest_foot_z": 4.7,
+ "length": 1.1,
+ "frames": 33,
+ "rows": [
+  {
+   "t": 0.0,
+   "pelvis_z": 97.4,
+   "head_z": 156.2,
+   "lowest_foot_z": 4.2,
+   "hand_to_hip_l": 54.5,
+   "hand_to_hip_r": 45.1
+  },
+  {
+   "t": 0.1,
+   "pelvis_z": 86.2,
+   "head_z": 139.6,
+   "lowest_foot_z": 2.4,
+   "hand_to_hip_l": 62.4,
+   "hand_to_hip_r": 51.0
+  },
+  {
+   "t": 0.2,
+   "pelvis_z": 88.2,
+   "head_z": 132.2,
+   "lowest_foot_z": 3.8,
+   "hand_to_hip_l": 35.7,
+   "hand_to_hip_r": 54.7
+  },
+  {
+   "t": 0.3,
+   "pelvis_z": 89.8,
+   "head_z": 121.3,
+   "lowest_foot_z": 4.0,
+   "hand_to_hip_l": 39.4,
+   "hand_to_hip_r": 39.8
+  },
+  {
+   "t": 0.4,
+   "pelvis_z": 90.9,
+   "head_z": 108.8,
+   "lowest_foot_z": 5.9,
+   "hand_to_hip_l": 61.4,
+   "hand_to_hip_r": 23.3
+  },
+  {
+   "t": 0.5,
+   "pelvis_z": 89.1,
+   "head_z": 98.9,
+   "lowest_foot_z": 5.9,
+   "hand_to_hip_l": 62.1,
+   "hand_to_hip_r": 31.7
+  },
+  {
+   "t": 0.6,
+   "pelvis_z": 86.2,
+   "head_z": 96.2,
+   "lowest_foot_z": 5.7,
+   "hand_to_hip_l": 45.5,
+   "hand_to_hip_r": 52.9
+  },
+  {
+   "t": 0.7,
+   "pelvis_z": 86.9,
+   "head_z": 91.4,
+   "lowest_foot_z": 5.1,
+   "hand_to_hip_l": 42.5,
+   "hand_to_hip_r": 67.9
+  },
+  {
+   "t": 0.8,
+   "pelvis_z": 87.2,
+   "head_z": 87.7,
+   "lowest_foot_z": 5.1,
+   "hand_to_hip_l": 50.4,
+   "hand_to_hip_r": 62.2
+  },
+  {
+   "t": 0.9,
+   "pelvis_z": 90.6,
+   "head_z": 85.3,
+   "lowest_foot_z": 6.0,
+   "hand_to_hip_l": 60.3,
+   "hand_to_hip_r": 52.1
+  },
+  {
+   "t": 1.0,
+   "pelvis_z": 93.2,
+   "head_z": 87.4,
+   "lowest_foot_z": 6.7,
+   "hand_to_hip_l": 61.2,
+   "hand_to_hip_r": 47.4
+  },
+  {
+   "t": 1.1,
+   "pelvis_z": 92.3,
+   "head_z": 94.7,
+   "lowest_foot_z": 7.0,
+   "hand_to_hip_l": 57.3,
+   "hand_to_hip_r": 45.1
+  }
+ ]
+}

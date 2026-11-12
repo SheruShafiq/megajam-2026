@@ -1,0 +1,104 @@
+{
+ "anim": "/Game/Anim/Wife/A_Pistol_Aim",
+ "rest_lowest_foot_z": 2.7,
+ "length": 9.033,
+ "frames": 271,
+ "rows": [
+  {
+   "t": 0.0,
+   "pelvis_z": 88.5,
+   "head_z": 140.7,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.3,
+   "hand_to_hip_r": 53.2
+  },
+  {
+   "t": 0.821,
+   "pelvis_z": 88.4,
+   "head_z": 140.6,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.5,
+   "hand_to_hip_r": 53.2
+  },
+  {
+   "t": 1.642,
+   "pelvis_z": 88.4,
+   "head_z": 140.6,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.2,
+   "hand_to_hip_r": 53.1
+  },
+  {
+   "t": 2.464,
+   "pelvis_z": 88.5,
+   "head_z": 140.7,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.1,
+   "hand_to_hip_r": 52.9
+  },
+  {
+   "t": 3.285,
+   "pelvis_z": 88.4,
+   "head_z": 140.7,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.0,
+   "hand_to_hip_r": 52.8
+  },
+  {
+   "t": 4.106,
+   "pelvis_z": 88.4,
+   "head_z": 140.7,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.1,
+   "hand_to_hip_r": 52.8
+  },
+  {
+   "t": 4.927,
+   "pelvis_z": 88.5,
+   "head_z": 140.8,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.1,
+   "hand_to_hip_r": 52.7
+  },
+  {
+   "t": 5.748,
+   "pelvis_z": 88.5,
+   "head_z": 140.7,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.0,
+   "hand_to_hip_r": 52.8
+  },
+  {
+   "t": 6.57,
+   "pelvis_z": 88.5,
+   "head_z": 140.7,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.3,
+   "hand_to_hip_r": 53.2
+  },
+  {
+   "t": 7.391,
+   "pelvis_z": 88.4,
+   "head_z": 140.6,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.5,
+   "hand_to_hip_r": 53.2
+  },
+  {
+   "t": 8.212,
+   "pelvis_z": 88.5,
+   "head_z": 140.6,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.2,
+   "hand_to_hip_r": 53.2
+  },
+  {
+   "t": 9.033,
+   "pelvis_z": 88.5,
+   "head_z": 140.7,
+   "lowest_foot_z": 3.0,
+   "hand_to_hip_l": 50.3,
+   "hand_to_hip_r": 53.2
+  }
+ ]
+}

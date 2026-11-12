@@ -88,6 +88,10 @@ double AACPlayer::Now() const
 
 void AACPlayer::SetMode(EACPlayerMode NewMode)
 {
+	if (NewMode == EACPlayerMode::Stagger && Mode != EACPlayerMode::Stagger)
+	{
+		PlayClip(TEXT("Hit_Heavy"), 0.05f, 0.25f);   // a blow that got through: the body takes it, it does not jump to a pose
+	}
 	Mode = NewMode;
 	ModeStamp = Now();
 }
@@ -184,7 +188,8 @@ void AACPlayer::Tick(float DeltaSeconds)
 		}
 		else
 		{
-			ShowPose(bInCut ? EACPose::Ready : EACPose::Idle);
+			// Someone is coming at him: he stands ready. (This used to follow the camera's cut; it follows the fight now.)
+			ShowPose(bInCut || (Combat && Combat->GetAttacker()) ? EACPose::Ready : EACPose::Idle);
 		}
 		break;
 	}
@@ -476,7 +481,7 @@ void AACPlayer::ResetForTake(const FTransform& Start)
 	SetActorLocationAndRotation(Start.GetLocation(), Start.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
 	if (Controller)
 	{
-		Controller->SetControlRotation(FRotator(-8.0f, Start.Rotator().Yaw, 0.0f));
+		Controller->SetControlRotation(FRotator(-13.0f, Start.Rotator().Yaw, 0.0f));
 	}
 	SetMode(EACPlayerMode::Free);
 }

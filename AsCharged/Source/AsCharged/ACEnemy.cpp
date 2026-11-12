@@ -207,6 +207,10 @@ double AACEnemy::Now() const
 
 void AACEnemy::SetMode(EACEnemyMode NewMode)
 {
+	if (NewMode == EACEnemyMode::Flinch && Mode != EACEnemyMode::Flinch)
+	{
+		PlayClip(TEXT("Hit_Light"), 0.05f, 0.2f);
+	}
 	Mode = NewMode;
 	ModeStamp = Now();
 }

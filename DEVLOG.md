@@ -62,6 +62,7 @@ Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-12 09:52 | Meshy text-to-motion, swift, 3.5 s (second session) | the enemy's heavy overhead blow in the first duel | a one-handed sword guard, a slow raise overhead, a downward cut (full prompt in `Handoff/anim/NOTES.md`) | 3 credits | 1,097 credits (the account shows 1,100, we plan against 1,000) | **Not kept**: the wind-up reads, the blow looks like lowering an arm |
 | 2026-11-12 00:07 | Hyper3D Rodin (generate) | the accused: the player's body, on screen in every scene | full body stylized adult man standing in A-pose, arms held away from the body, lean build, short dark hair, plain charcoal work jacket buttoned up, dull red neckerchief, dark trousers, heavy boots, simple clean shapes, flat hand-painted colours, low detail, calm tired face | 0.5 credits (the balance updated a minute late, so the script logged 0.0) | 430.5 credits | **Kept**: clean A-pose, readable face, 33.8k triangles |
 | 2026-11-12 00:12 | Hyper3D Rodin (rigging) | the accused: the player's body, on screen in every scene | see generated/rodin/20261112-060735_accused/job.json | 0.5 credits (same late balance) | 430.0 credits | **Kept**: 68-bone Unreal mannequin skeleton, bone scale 1, 16.9k triangles |
 | 2026-11-12 00:35 | Hyper3D Rodin (generate) | the wife: the duel partner in the director's cut, and the figure in the first fragment | full body stylized adult woman standing in A-pose, arms held away from the body, slim build, dark hair tied back in a low bun, plain cream knitted sweater with long sleeves, dark fitted trousers, flat shoes, simple clean shapes, flat hand-painted colours, low detail, calm composed face | 0.5 credits | 429.5 credits | **Kept**: cream sweater, hair in a bun, same style family as the accused |
@@ -78,6 +79,7 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 
 | Asset | Source | License | Where used |
 |---|---|---|---|
+| Mannequin animations (idle, walk, stroll, jog, pistol, hit reactions, deaths), retargeted to our four bodies (`AsCharged/Content/Anim`, 64 files) | Unreal Engine 5.9 template content (Epic Games), on disk with the engine (`Templates/TemplateResources/High/Characters/Content/Mannequins/Anims` and `High/Mannequin`); nothing downloaded | Unreal Engine EULA | Walking and jogging of every body, hit reactions; imported 2026-11-12 15:46 local |
 | Cinzel (Regular, Bold), by The Cinzel Project Authors | Downloaded 2026-11-12 from github.com/NDISCOVER/Cinzel (`fonts/ttf`), the family's own repository; licence file from github.com/google/fonts (`ofl/cinzel`) | SIL Open Font License 1.1, no reserved font name; the licence ships in the build as `Content/Fonts/OFL-Cinzel.txt` | The title, title cards, HELD, CUT, the small red labels, the settings headings, the start-up picture |
 | Courier Prime (Regular, Bold, Italic), by The Courier Prime Project Authors | Downloaded 2026-11-12 from github.com/google/fonts (`ofl/courierprime`) | SIL Open Font License 1.1, no reserved font name; ships as `Content/Fonts/OFL-CourierPrime.txt` | The charges as the court writes them, the count, TAKE n, keycaps, numbers, the end card's credit |
 | Roboto (Light, Regular, Italic, Bold) | Ships with Unreal Engine 5.9 (`Engine/Content/EngineFonts`, `Engine/Content/Slate/Fonts`); nothing was downloaded | Apache License 2.0 (`Engine/Source/ThirdParty/Licenses/ROBOTO_License.txt`) | All on-screen lettering; the start-up picture |
@@ -285,6 +287,9 @@ the jam, at the end.
 > The night sky is drawn now (stars, a moon with a face) instead of 190 glowing balls.
 > Shortcuts still to replace: furniture and props that are scaled boxes; the settings screen and HUD
 > drawn by code on the canvas.
+> **The animation is in (16:05 local):** poses blend instead of snapping, real walking clips drive the legs
+> under whatever stance the body holds, the trouser webbing is gone. Packaged and self-played to the end
+> card. Sword blows are still blended poses; real sword clips are the second session's job, in progress.
 > **Needs you:** the fights were paced for the old camera; on the roof you can now fire without pause.
 > I will retune with the simulated hand, but only you can say if it feels right.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
@@ -1140,3 +1145,29 @@ the steps that morning.
   ![The first duel from the player's own camera: blow, parry, sparks, no cut](devlog/img/2026-11-12-duel-over-the-shoulder.png)
   ![The same in the packaged build's own pictures](devlog/img/2026-11-12-duel-packaged-no-cut.png)
   ![The roof under the new sky](devlog/img/2026-11-12-night-sky.png)
+- **15:05 UTC (16:05 local). Bodies that move: a real blend, real walking, clean legs** (this commit).
+  The human, 15:20 local: "Our animations also... very poor... they looked god awful." Not the remote
+  stream: every body showed one held key pose at a time and jumped to the next. Claude had called it
+  limited animation; it was a shortcut.
+  - **The runtime** (`ACAnim.h/.cpp`, Claude Fable 5.2): a native animation instance, no animation
+    blueprint. Three layers: the game's key poses, each reached by a short eased blend from wherever
+    the body was (a parry in 0.06 s, a wind-up in a quarter second); under it real walking and jogging
+    clips for the legs, or the whole body when it has no stance to keep; over both, one clip at a
+    time (a hit reaction). The arm that carries the sheathed sword does not swing with the walk.
+  - **The clips** (second session, Claude Opus 5.5, in a probe project of its own; its notes are
+    `Handoff/anim/NOTES.md`): 16 clips for each of the four bodies, retargeted with the engine's IK
+    Retargeter from the mannequin motion that ships with Unreal. Sourced, so they earn no score;
+    listed under "Sourced assets". It proved the copy-back in a clean project before handing over.
+  - **The legs** (second session): the trousers webbed between the legs in a stride. Not bridging
+    faces: Rodin's rig gives 13% of the skin weight to helper bones that never move (root, ik_*).
+    `prep_body.py` now drops those weights; the four bodies were re-imported, skeletons unchanged.
+  - **How it was judged**: `Scripts/watch.py` photographs a body from a camera to its side while the
+    game runs slowed, because the player's own camera sits behind him.
+  **Checked in the real build:** packaged and self-played from a clean folder, end card in 183 s, no
+  crash, mean frame 8.0 ms with a second editor open. Not yet looked at closely in the packaged
+  pictures. **Still wrong:** sword blows are blended key poses, not animation; the death clips stop
+  half-fallen; fights were paced for the old camera (the roof ends in eight seconds in self-play).
+
+  ![The walk, from the side, 45 ms apart](devlog/img/2026-11-12-walk-real-clips.png)
+  ![She lowers her blade through in-betweens, then walks under her guard](devlog/img/2026-11-12-guard-walk-blend.png)
+  ![The trousers before and after the weight fix](devlog/img/2026-11-12-leg-skin-fix.png)

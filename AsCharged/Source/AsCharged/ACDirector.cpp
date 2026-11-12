@@ -126,7 +126,8 @@ void AACDirector::Place(AActor* Who, FName MarkTag)
 	{
 		if (AController* Controller = Pawn->GetController())
 		{
-			Controller->SetControlRotation(FRotator(-6.0f, Mark->GetActorRotation().Yaw, 0));
+			// Looking a little down: the camera stands above his shoulder now, and level it cut him off at the knees.
+			Controller->SetControlRotation(FRotator(-13.0f, Mark->GetActorRotation().Yaw, 0));
 		}
 	}
 }

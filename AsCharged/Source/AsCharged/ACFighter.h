@@ -6,6 +6,7 @@
 #include "ACFighter.generated.h"
 
 class UAnimSequence;
+class UACAnimInstance;
 class UPointLightComponent;
 class USkeletalMesh;
 class UStaticMesh;
@@ -32,9 +33,9 @@ enum class EACHeld : uint8
 };
 
 /**
- * A body that moves in held poses. There is no animation graph: a fighter shows one key of its
- * pose library at a time and snaps to the next, the way limited animation is drawn.
- * Walking steps through its keys by ground covered, so feet stay close to planted.
+ * A body. The game asks it for a pose (a key of its pose library) or to walk; UACAnimInstance blends its way
+ * there (see ACAnim.h): no pose snaps, and walking is real walking clips under whatever stance the body keeps.
+ * One-shot clips (a hit, a shot, a fall) play over everything.
  */
 UCLASS(Abstract)
 class ASCHARGED_API AACFighter : public ACharacter
@@ -46,8 +47,12 @@ public:
 	virtual void BeginPlay() override;
 
 	void ShowPose(EACPose Pose);
-	/** Step through Count keys from First, one key for every CmPerKey of ground covered. */
+	/** Walk. First is the stance kept above the hips (Walk0: none, the whole body walks). Count and CmPerKey
+	 *  only pace the footfall sounds now (OnStrideKey); the legs are the walking clips. */
 	void ShowStride(EACPose First, int32 Count, float CmPerKey, float DeltaSeconds);
+	/** One clip over everything: "Hit_Light", "Hit_Heavy", "Pistol_Fire", "Death_A", "Death_B". False if this body has no such clip. */
+	bool PlayClip(const TCHAR* Name, float BlendIn = 0.08f, float BlendOut = 0.2f, bool bHold = false, bool bUpperOnly = false);
+	void StopClip(float BlendOut = 0.2f);
 	void Hold(EACHeld Right, EACHeld Left);
 	/** Change who this is. A body that is not made yet falls back to the accused's. */
 	void SetBody(EACBody NewBody);
@@ -84,6 +89,12 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> SheathedSwordMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> PistolMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> GavelMesh;
+
+	UACAnimInstance* Anim() const;
+	void PutPose(EACPose Pose, float BlendSeconds);
+
+	/** This body's one-shot clips, by name (kept here so they stay loaded). */
+	UPROPERTY() TMap<FName, TObjectPtr<UAnimSequence>> Clips;
 
 	EACPose ShownPose = EACPose::Count;
 	float StrideDistance = 0.0f;

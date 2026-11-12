@@ -1,0 +1,104 @@
+{
+ "anim": "/Game/Anim/Accused/A_Walk_L",
+ "rest_lowest_foot_z": 4.7,
+ "length": 1.533,
+ "frames": 46,
+ "rows": [
+  {
+   "t": 0.0,
+   "pelvis_z": 95.3,
+   "head_z": 153.7,
+   "lowest_foot_z": 5.8,
+   "hand_to_hip_l": 37.8,
+   "hand_to_hip_r": 34.8
+  },
+  {
+   "t": 0.139,
+   "pelvis_z": 92.8,
+   "head_z": 151.3,
+   "lowest_foot_z": 5.3,
+   "hand_to_hip_l": 24.8,
+   "hand_to_hip_r": 29.7
+  },
+  {
+   "t": 0.279,
+   "pelvis_z": 92.8,
+   "head_z": 151.1,
+   "lowest_foot_z": 8.4,
+   "hand_to_hip_l": 31.9,
+   "hand_to_hip_r": 43.5
+  },
+  {
+   "t": 0.418,
+   "pelvis_z": 94.9,
+   "head_z": 152.8,
+   "lowest_foot_z": 5.1,
+   "hand_to_hip_l": 23.3,
+   "hand_to_hip_r": 35.4
+  },
+  {
+   "t": 0.558,
+   "pelvis_z": 93.2,
+   "head_z": 151.7,
+   "lowest_foot_z": 4.9,
+   "hand_to_hip_l": 30.2,
+   "hand_to_hip_r": 35.0
+  },
+  {
+   "t": 0.697,
+   "pelvis_z": 92.5,
+   "head_z": 150.5,
+   "lowest_foot_z": 6.2,
+   "hand_to_hip_l": 39.2,
+   "hand_to_hip_r": 43.5
+  },
+  {
+   "t": 0.836,
+   "pelvis_z": 94.6,
+   "head_z": 152.3,
+   "lowest_foot_z": 5.4,
+   "hand_to_hip_l": 25.9,
+   "hand_to_hip_r": 33.4
+  },
+  {
+   "t": 0.976,
+   "pelvis_z": 92.0,
+   "head_z": 150.8,
+   "lowest_foot_z": 4.9,
+   "hand_to_hip_l": 31.1,
+   "hand_to_hip_r": 36.9
+  },
+  {
+   "t": 1.115,
+   "pelvis_z": 94.6,
+   "head_z": 152.6,
+   "lowest_foot_z": 5.3,
+   "hand_to_hip_l": 29.8,
+   "hand_to_hip_r": 39.5
+  },
+  {
+   "t": 1.255,
+   "pelvis_z": 93.5,
+   "head_z": 151.7,
+   "lowest_foot_z": 5.1,
+   "hand_to_hip_l": 21.3,
+   "hand_to_hip_r": 34.1
+  },
+  {
+   "t": 1.394,
+   "pelvis_z": 92.4,
+   "head_z": 151.3,
+   "lowest_foot_z": 4.5,
+   "hand_to_hip_l": 42.9,
+   "hand_to_hip_r": 40.6
+  },
+  {
+   "t": 1.533,
+   "pelvis_z": 95.3,
+   "head_z": 153.7,
+   "lowest_foot_z": 5.8,
+   "hand_to_hip_l": 37.8,
+   "hand_to_hip_r": 34.8
+  }
+ ]
+}

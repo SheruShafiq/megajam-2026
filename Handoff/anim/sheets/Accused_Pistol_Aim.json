@@ -1,0 +1,104 @@
+{
+ "anim": "/Game/Anim/Accused/A_Pistol_Aim",
+ "rest_lowest_foot_z": 4.7,
+ "length": 9.033,
+ "frames": 271,
+ "rows": [
+  {
+   "t": 0.0,
+   "pelvis_z": 96.8,
+   "head_z": 155.3,
+   "lowest_foot_z": 4.7,
+   "hand_to_hip_l": 57.0,
+   "hand_to_hip_r": 61.3
+  },
+  {
+   "t": 0.821,
+   "pelvis_z": 96.7,
+   "head_z": 155.3,
+   "lowest_foot_z": 4.7,
+   "hand_to_hip_l": 57.3,
+   "hand_to_hip_r": 61.3
+  },
+  {
+   "t": 1.642,
+   "pelvis_z": 96.7,
+   "head_z": 155.3,
+   "lowest_foot_z": 4.7,
+   "hand_to_hip_l": 56.9,
+   "hand_to_hip_r": 61.1
+  },
+  {
+   "t": 2.464,
+   "pelvis_z": 96.7,
+   "head_z": 155.3,
+   "lowest_foot_z": 4.6,
+   "hand_to_hip_l": 56.9,
+   "hand_to_hip_r": 60.9
+  },
+  {
+   "t": 3.285,
+   "pelvis_z": 96.7,
+   "head_z": 155.4,
+   "lowest_foot_z": 4.7,
+   "hand_to_hip_l": 56.8,
+   "hand_to_hip_r": 60.7
+  },
+  {
+   "t": 4.106,
+   "pelvis_z": 96.7,
+   "head_z": 155.4,
+   "lowest_foot_z": 4.7,
+   "hand_to_hip_l": 56.9,
+   "hand_to_hip_r": 60.7
+  },
+  {
+   "t": 4.927,
+   "pelvis_z": 96.8,
+   "head_z": 155.5,
+   "lowest_foot_z": 4.6,
+   "hand_to_hip_l": 56.9,
+   "hand_to_hip_r": 60.7
+  },
+  {
+   "t": 5.748,
+   "pelvis_z": 96.7,
+   "head_z": 155.4,
+   "lowest_foot_z": 4.6,
+   "hand_to_hip_l": 56.7,
+   "hand_to_hip_r": 60.8
+  },
+  {
+   "t": 6.57,
+   "pelvis_z": 96.8,
+   "head_z": 155.3,
+   "lowest_foot_z": 4.7,
+   "hand_to_hip_l": 57.1,
+   "hand_to_hip_r": 61.3
+  },
+  {
+   "t": 7.391,
+   "pelvis_z": 96.7,
+   "head_z": 155.3,
+   "lowest_foot_z": 4.7,
+   "hand_to_hip_l": 57.3,
+   "hand_to_hip_r": 61.3
+  },
+  {
+   "t": 8.212,
+   "pelvis_z": 96.7,
+   "head_z": 155.3,
+   "lowest_foot_z": 4.7,
+   "hand_to_hip_l": 57.0,
+   "hand_to_hip_r": 61.3
+  },
+  {
+   "t": 9.033,
+   "pelvis_z": 96.8,
+   "head_z": 155.3,
+   "lowest_foot_z": 4.7,
+   "hand_to_hip_l": 57.0,
+   "hand_to_hip_r": 61.3
+  }
+ ]
+}
