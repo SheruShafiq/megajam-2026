@@ -636,3 +636,10 @@ the jam, at the end.
   `devlog/audio/2026-11-12-roof-and-last-charge-mix.mp3` (45 s).
   Also set: the game keeps sounding when its window is not in front, so a recording of it for the
   submission video cannot come out silent.
+- **04:36 ET (09:34 UTC). Seventh package: icon, picture and mix confirmed in the Shipping build.**
+  Packaged in 54 s (396.6 MB zipped). From a clean folder, as a first launch, it reached the end
+  card in 205 s with no crash. Both executables carry the gavel icon (extracted and compared), the
+  start-up picture is staged, and the frame record is clean now that the test's own screenshots
+  are left out: mean 4.7 ms, the worst frame 18.6 ms, none over 33 ms in 37,000 frames (RTX 4090,
+  fullest quality, about 1730 x 1120). The human checked in, is happy with the progress and said
+  to keep going. The other session was told to run its packaged DLSS test now.
