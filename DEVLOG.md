@@ -229,23 +229,23 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 01:30 ET / 07:30 local).** Ninety minutes in, the game has its spine
-> and plays from the title: the court reads three counts; each gavel cuts to a one-button fragment
-> (his wife on her knees, his brother at the roof's edge, the house); then "That is the cut the court
-> was shown" and the director's cut begins with her duel, where she teaches four blows and he will
-> not strike. The whole cast is generated and rigged (accused, wife, brother, and a faceless suited
-> figure who is the judge, the gallery and the last charge's crowd). Nine sounds are in.
-> Cost so far: 4 Rodin credits of 208, $0.02 of fal's $30. Everything is grey boxes; no look pass yet.
-> **To play:** open `AsCharged/AsCharged.uproject`, press Play. Space is the one button. In the duel:
-> WASD, mouse, Space or left click to parry. Console (`): `ac.Beat 0` is the practice room,
-> `ac.Beat 10` jumps to the duel, `ac.ShowTiming 0` hides the timing readout.
-> **What I need from you:** play the duel for ten minutes and tell me if the parry is fun, and
-> listen to the sounds for a minute (I can only read their waveforms).
-> Still to build today: the brother with his pistol, the sword coming out, the roof, the fire,
-> the last charge, the verdict. One loose end for you: an empty folder `D:\c` was created by a
-> path mistake of mine (a safety check stops me deleting it); it holds nothing, delete it when you like.
+> **Status for Sheru (updated 01:55 ET / 07:55 local).** The whole film now runs from the title to the
+> end card, in grey boxes: court, three counts and their one-button fragments, the turn, then the
+> director's cut (her duel in three phases, the brother's bullets, the draw, both "falls" played
+> whole with no gavel, the roof, the fire), the fourth count, and the plea: "As charged."
+> Not built yet: the warm minute at home and the last charge itself are written but not compiled
+> or seen; no look pass, no music, no voice. A first Shipping package is cooking as a test.
+> Cost so far: 4 Rodin credits of 208, $0.02 of fal's $30.
+> **To play:** open `AsCharged/AsCharged.uproject`, press Play. Space is the one button. In a duel:
+> WASD, mouse, Space or left click to parry; right mouse aims and left mouse fires while the pistol
+> is out. Console (`): `ac.Beat 0` practice room, `ac.Beat 11` first duel, `ac.Beat 13` blades and
+> bullets, `ac.Beat 17` the roof, `ac.ShowTiming 0` hides the timing readout.
+> **What I need from you:** play the duel (beat 11 onward) and tell me if the parry is fun; listen
+> to the sounds for a minute (I can only read their waveforms).
+> One loose end for you: an empty folder `D:\c` was created by a path mistake of mine (a safety
+> check stops me deleting it); it holds nothing, delete it when you like.
 >
-> ![First duel frame](devlog/img/2026-11-12-first-duel-frame.png)
+> ![The director's cut, start to end](devlog/img/2026-11-12-directors-cut-whole.png)
 
 - **00:02 ET. Start.** The contest period opened at 00:00 ET (06:00 local). Claude started alone, as
   agreed the evening before, by running `tools/jam_start.ps1 -Name AsCharged`.
@@ -339,3 +339,26 @@ the jam, at the end.
 
   ![The first act](devlog/img/2026-11-12-film-first-act.png)
   ![Into the director's cut](devlog/img/2026-11-12-directors-cut-duel.png)
+- **01:27-01:44 ET. The rest of the director's cut** (commit `6735806`). A pistol shot became a
+  fifth blow: wind-up is the raised pistol, the tell is a glint and a rising tone, the bullet is a
+  line of light for two frames. A shot is read in the same side frame as a blade, only wider:
+  two figures across a room. Only one fighter attacks at a time; the combat code hands out turns.
+  Parries fill a meter; when it is full he draws, and from then on a parried string is answered
+  with a cut and a parried bullet goes back where it came from. No new button: the one button
+  still only defends, and now defending hurts.
+  The two "falls" reuse the fragment frames exactly, but nothing cuts away: he raises the blade on
+  one press and brings it down on the next, and the screen goes black without a gavel.
+  The plea is the title: "How does the accused plead?" "As charged."
+  How this shows the theme: the same two frames are played twice with opposite meaning.
+  - Problem: a test run sat frozen on one frame for 200 seconds. Cause: the pose stage's console
+    switches were still on from the previous play session, and resetting them in code was ignored
+    because a value typed in the console outranks a value set by code. Fix: every play start
+    resets the tuning switches at console priority.
+
+  ![A pose pair on the stage: the bullet sent back](devlog/img/2026-11-12-brother-riposte-stage.png)
+- **Decision: the last charge is a montage, not a brawl.** The plan said "sword out, one-hit kills,
+  generous aim". Building a crowd brawler that feels good would cost a day. Instead every press of
+  the one button is a kill and a hard cut to a new composed frame, the count running ahead of the
+  hand to 114. The player has spent the game being cut by the court; now he is the one cutting.
+  It needs no new mechanics and uses the poses and the camera that exist.
+  How this shows the theme: the edit itself is the player's verb.
