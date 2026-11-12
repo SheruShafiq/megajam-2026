@@ -1157,6 +1157,40 @@ void AACDirector::Tick(float DeltaSeconds)
 			PreviewCam->SetActorLocationAndRotation(From, (Centre - From).Rotation());
 		}
 	}
+	if (!PreviewKind.IsEmpty() && Beat == EACBeat::Title)
+	{
+		// A scene that shows a setting has to move: shadows, sparks and blur are nothing on a still.
+		PreviewClock += static_cast<float>(FApp::GetDeltaTime());
+		UACCombatSubsystem* Fx = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+		const bool bBedroom = PreviewKind == TEXT("bedroom") || PreviewKind == TEXT("orbit") || PreviewKind == TEXT("spin");
+		if (bBedroom && Wife && PreviewClock > 1.7f)
+		{
+			PreviewClock = 0.0f;
+			static const TCHAR* Cuts[] = { TEXT("Atk_Cut"), TEXT("Atk_Sweep"), TEXT("Atk_Heavy") };
+			Wife->PlayClip(Cuts[PreviewBeat++ % 3], 0.12f, 0.3f);
+			if (Fx && Accused())
+			{
+				const FVector Between = (Wife->GetActorLocation() + Accused()->GetActorLocation()) * 0.5f + FVector(0, 0, 40);
+				Fx->Sparks(Between, Between + FVector(0, 0, 80), 14, 300.0f);
+			}
+		}
+		else if (PreviewKind == TEXT("roof") && Brother && Accused() && PreviewClock > 1.4f)
+		{
+			PreviewClock = 0.0f;
+			const FVector From = Brother->GetActorLocation() + FVector(0, 0, 50);
+			const FVector To = Accused()->GetActorLocation() + FVector(0, 30.0f * ((PreviewBeat++ % 2) ? 1 : -1), 55);
+			if (Fx)
+			{
+				Fx->Tracer(From, To);
+				Fx->Sparks(To, From, 10, 260.0f);
+			}
+		}
+		else if (PreviewKind == TEXT("court") && Judge && PreviewClock > 4.5f)
+		{
+			PreviewClock = 0.0f;
+			SwingGavel(Judge);
+		}
+	}
 	StepTime += Step;
 	BeatClock += Step;
 	TickBeat(Step);

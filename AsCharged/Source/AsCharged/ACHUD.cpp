@@ -736,16 +736,32 @@ void AACHUD::DrawHUD()
 	{
 		if (PC->IsPaused())
 		{
-			DrawRect(FLinearColor(0, 0, 0, 0.72f), 0, 0, W, H);
-			Type(TEXT("HELD"), W * 0.5f, H * 0.345f, 100.0f, Paper, TEXT("Carved"), 340);
-			Rule(W * 0.5f, H * 0.485f, 64.0f * S, Red);
-			// three lines, like the lines of a slate
-			const float Column = W * 0.5f - 96.0f * S;
-			static const TCHAR* HeldWords[] = { TEXT("go on"), TEXT("settings"), TEXT("leave") };
+			// Paper and ink: the film held is a recess, and its three choices are lines typed on a slip.
+			DrawRect(FLinearColor(0, 0, 0, 0.66f), 0, 0, W, H);
+			const FLinearColor Sheet(0.80f, 0.76f, 0.66f, 1.0f);
+			const FLinearColor Ink(0.05f, 0.04f, 0.04f, 1.0f);
+			const FLinearColor RedInk(0.62f, 0.08f, 0.07f, 1.0f);
+			const float SlipW = 470.0f * S, SlipTop = H * 0.315f, SlipH = H * 0.42f;
+			const float SlipLeft = W * 0.5f - 150.0f * S;
+			for (int32 Step = 0; Step < 6; ++Step)
+			{
+				DrawRect(FLinearColor(0, 0, 0, 0.28f * (1.0f - Step / 6.0f)), SlipLeft + 8.0f * S + Step * 2.0f * S, SlipTop + 8.0f * S + Step * 2.0f * S, SlipW, SlipH);
+			}
+			DrawRect(Sheet, SlipLeft, SlipTop, SlipW, SlipH);
+			const float Column = W * 0.5f - 110.0f * S;
+			TypeAt(TEXT("the court is in"), Column, H * 0.345f, 16.0f, FLinearColor(Ink.R, Ink.G, Ink.B, 0.7f), TEXT("TypedItalic"), 0, -1);
+			TypeAt(TEXT("RECESS"), Column, H * 0.368f, 62.0f, Ink, TEXT("TypedBold"), 120, -1);
+			DrawRect(Ink, Column, H * 0.462f, SlipW - 80.0f * S, FMath::Max(1.0f, 2.0f * S));
+			DrawRect(Ink, Column, H * 0.462f + 5.0f * S, SlipW - 80.0f * S, FMath::Max(1.0f, 1.0f * S));
+			static const TCHAR* HeldWords[] = { TEXT("resume the hearing"), TEXT("order of the court"), TEXT("adjourn") };
+			static float SlipRule = 0.0f;
+			SlipRule = FMath::FInterpTo(SlipRule, static_cast<float>(MenuChoice), static_cast<float>(FApp::GetDeltaTime()), 16.0f);
 			for (int32 Index = 0; Index < 3; ++Index)
 			{
-				TypeAt(HeldWords[Index], Column, H * (0.525f + 0.055f * Index), 30.0f, Index == MenuChoice ? Paper : Faded(Paper, 0.55f), TEXT("Typed"), 0, -1);
+				const bool bHere = Index == MenuChoice;
+				TypeAt(HeldWords[Index], Column, H * (0.525f + 0.055f * Index), 26.0f, bHere ? Ink : FLinearColor(Ink.R, Ink.G, Ink.B, 0.5f), bHere ? TEXT("TypedBold") : TEXT("Typed"), 0, -1);
 			}
+			DrawRect(RedInk, Column, H * (0.525f + 0.055f * SlipRule) + 38.0f * S, 300.0f * S, FMath::Max(2.0f, 2.5f * S));
 		}
 	}
 
@@ -832,10 +848,6 @@ void AACHUD::DrawHUD()
 					else if (Key == EACMenuKey::Down || Key == EACMenuKey::Right) { MenuChoice = (MenuChoice + 1) % 3; }
 					else if (Key == EACMenuKey::Accept) { Act = MenuChoice; }
 					else if (Key == EACMenuKey::Back && bHeld) { Act = 0; }   // Escape lets go of a held film
-				}
-				if (bHeld)
-				{
-					DrawRect(Red, W * 0.5f - 96.0f * S, H * (Top + 0.055f * MenuChoice) + 40.0f * S, 200.0f * S, 2.0f * S);
 				}
 				AACPlayerController* Mine = Cast<AACPlayerController>(Hands);
 				if (PendingAct >= 0)

@@ -182,6 +182,8 @@ private:
 	UPROPERTY() TObjectPtr<class ACameraActor> PreviewCam;
 	FString PreviewKind;
 	float PreviewTurn = 0.0f;
+	float PreviewClock = 0.0f;
+	int32 PreviewBeat = 0;
 	UPROPERTY() TObjectPtr<AACEnemy> Wife;
 	UPROPERTY() TObjectPtr<AACEnemy> Brother;
 	UPROPERTY() TObjectPtr<AACExtra> Judge;
