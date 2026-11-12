@@ -32,6 +32,15 @@ BODIES = [
      "outline": "/Game/Look/Figure/MI_ProtagonistV1_Outline", "grip_from": "accused",
      "grip_loc": [-0.17, -4.02, 11.11]},
 ]
+if os.environ.get("FIG_SET", "v3") == "v3":   # the human's Meshy models (Nov 13): grips start from the donor body's
+    BODIES = [                                  # and are checked close up (ue_fist_centre.py) before they are trusted
+        {"label": "VeeV3", "mesh": "/Game/Characters/VeeV3/veev3_ue/SkeletalMeshes/SK_VeeV3", "at": [-75, 0], "yaw": 0,
+         "outline": "/Game/Look/Figure/MI_VeeV3_Outline", "grip_from": "wife",
+         "grip_loc": [float(v) for v in os.environ.get("FIG_GRIP_VEE", "-0.9,-4.0,7.7").split(",")]},
+        {"label": "ClydeV2", "mesh": "/Game/Characters/ClydeV2/clydev2_ue/SkeletalMeshes/SK_ClydeV2", "at": [75, 0], "yaw": 0,
+         "outline": "/Game/Look/Figure/MI_ClydeV2_Outline", "grip_from": "accused", "pistol": "/Game/Held/PistolClyde/PistolClyde/StaticMeshes/PistolClyde",
+         "grip_loc": [float(v) for v in os.environ.get("FIG_GRIP_CLYDE", "0.6,-2.5,11.5").split(",")]},
+    ]
 SEGMENTS = [("Idle", 2.0, False), ("Walk_F", 2.4, False), ("Pistol_Walk_Held", 2.4, True), ("Pistol_Aim_Held", 2.0, True),
             ("Pistol_Fire_Held", 0.7, True), ("Pistol_Aim_Held", 1.2, True)]
 LAMPS = [[-260, 320, 260, 45.0, [1.0, 0.78, 0.5], 1200.0],     # warm key, front left
@@ -68,7 +77,7 @@ def main():
     bodies = []
     for b in BODIES:
         bb = dict(b)
-        bb["held"] = {"mesh": "/Game/Held/Pistol/Pistol/StaticMeshes/Pistol", "bone": "hand_r", "loc": b["grip_loc"],
+        bb["held"] = {"mesh": b.get("pistol", "/Game/Held/Pistol/Pistol/StaticMeshes/Pistol"), "bone": "hand_r", "loc": b["grip_loc"],
                       "rot": grips[b["grip_from"]]["r_fist"]["rotation_xyzw"]}
         bodies.append(bb)
     st = call(c.python, os.path.join(HERE, "ue_figure_stage.py"), {"origin": O, "bodies": bodies, "lamps": LAMPS, "dark": True,

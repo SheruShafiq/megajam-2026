@@ -396,3 +396,28 @@ pistol (his fist centre measured 16.2 cm out from the hand bone: big hands; grip
 accused's r_fist rotation). Against the accused's joints: spine within 2 deg, lowerarm 18, but the head 128 deg and the
 hand 102 deg (the reference head bone points another way, and his palms face forward): play clips on him through the
 IK retargeter, not straight off the accused's skeleton. His texture still has painted white outline lines.
+
+### Clyde v2 and Vee v3: the human's dressed Meshy models rigged on the game skeleton (2026-11-13, 00:15-01:10 local)
+Why: separate Tripo garments draped onto the Tripo bodies by cloth simulation (`scripts/drape_garments.py`) came out
+clean at best but never looked designed ("a curse of colours"); Clyde's shirt and coat tore. The human regenerated both
+characters dressed, in Meshy and in Tripo; Meshy's full-detail models were chosen (waistcoat, tie, watch chain,
+pinstripes, a face with character; Tripo's was smoother but plainer, Meshy's own 10k remesh faceted the face). From now
+on the human makes characters in Meshy only.
+Delivered: `bodies/clyde_v2_ue.glb`, `bodies/vee_v3_ue.glb`, their landmarks, sheets `sheets/clyde_v2_rig.png` and
+`sheets/vee_v3_rig.png` (`scripts/rig_pose_check.py`: arms down from the T, a stride, fists).
+- **Reduced by us**, not by Meshy: `scripts/body_base.py --decimate 60000` (edge collapse keeps UVs and the three
+  textures): Clyde 461,080 -> 60,000 triangles at 1.80 m, Vee 645,560 -> 59,998 at 1.70 m.
+- **Joints**: a Meshy auto-rig of each reduced mesh (5 credits each; ledger), its bones used as points; Vee's two
+  elbows disagreed by 4 cm, so her arm joints are the mean of left and right. Hands from exact cross-sections across x
+  (`rig_slices.py --axis-x`, new: the hands lie in a T): `clyde_v2_landmarks.py`, `vee_v3_landmarks.py`.
+- **Fit and weights**: `rig_fit.py --hair-chains 0` (references: the accused for him, the wife for her). Bone heat
+  reached every vertex. Meshy fuses everything into one closed mesh, so Vee's hair is not a separate part and has no
+  chains yet; it rides head, neck and back and held when the arms came down.
+- **Known**: Clyde's coat skirt is weighted to the thighs, so a stride pulls a panel forward and creases the back;
+  that is for real-time cloth on the coat. The test fist leaves the thumb straight (the game's grip clips set it).
+- **In the probe**: `/Game/Characters/ClydeV2`, `/Game/Characters/VeeV3`, idle, walk and three pistol clips each
+  retargeted from the mannequin and composed with the pistol curl (`art/scripts/prep_bodies.py`); rim 0.8, power 5.
+  Clyde's new pistol (the human's Tripo model) turned and sized into the held pistol's frame (`held/scripts/match_held.py`,
+  0.24 m) so the existing grip fits: `held/meshes/PistolClyde.glb`. Grips from the measured fists (`ue_fist_centre.py`)
+  by the rule used for the other bodies: Clyde (-0.27, -3.32, 7.84) cm, Vee (-0.42, -3.87, 7.92), r_fist rotation of
+  the accused and the wife.

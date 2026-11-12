@@ -4,6 +4,18 @@ Companion to `SCRIPT.md` (the words). This is the film scene by scene: what the 
 hears, and which of the human's complaints each scene answers. **Status: a proposal, waiting for the human's read.
 Nothing here is built except where "exists" is written.**
 
+## Decided by the human since this draft (Nov 12 night to Nov 13) — these override the table below
+- **Names:** Clyde, his wife Vee, his brother Axon, and "the handler". No surnames, no street name.
+- **The film opens in the court, not on the street.** His words: "the very first thing the player sees when beginning
+  the game is darkness followed by a sound of hammer, we see the gravel pressing against the the sound block, that's
+  the first shot with the audio que of an ongoing court session, we drop in mid dialogue, generic court proceedings
+  and what not, ambient noise, public chatter". So: black, the gavel's sound, a close shot of the gavel on its block,
+  a session already running. The street walk (scene 1 below) moves to the start of the night itself, after the
+  Director's Cut card and before the kitchen.
+- **Kneel, carry and light (scenes 12 and 15) are in.** "Oh yeah lets go!"
+- **Not yet rewritten to match:** the scene table below still lists the street first; the court's opening lines in
+  SCRIPT.md need a mid-session lead-in (proceedings already under way, the public murmuring) before "All rise" can go.
+
 ## The complaints this draft answers
 | His words (Nov 12) | What changes |
 |---|---|
