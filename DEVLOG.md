@@ -51,6 +51,8 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 | fal: Google Lyria 3.5 | The four pieces of music (court, home, duel, the last charge) |
 | fal: ElevenLabs speech v4 | The court's voice (eight lines) and the accused's two words |
 | Python with Pillow (scripts written by Claude) | The game's icon and start-up picture (`AsCharged/Scripts/make_icon.py`), contact sheets of test frames |
+| Unreal Niagara, built through the Unreal MCP's Niagara toolset (`AsCharged/Scripts/make_fx.py`) | The fire: flame tongues, the glow at its foot, embers, smoke. No hand opened the Niagara editor |
+| Python with numpy (script written by Claude) | The tiling noise picture the flame and smoke materials are shaped by |
 | NVIDIA DLSS 4.5 Super Resolution (UE plugin 8.7.2, ported to UE 5.9 by `tools/dlss59-port.ps1`) | Upscaling the picture on RTX cards; the engine's own upscaler everywhere else. Key 4 on the HELD screen switches it |
 
 ## Generation ledger (paid AI calls)
@@ -238,7 +240,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 12:40 UTC / 13:40 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 13:55 UTC / 14:55 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -267,6 +269,14 @@ the jam, at the end.
 > setting, the film live behind it, a measured frame rate, DLSS and ray tracing choices, calibration
 > with a test card, five sound faders, parry help. It works in the packaged build by self-play; no
 > hand has pressed its keys or clicked it yet, so please try it. Two open fonts are proposed below.
+> New at 14:55 local: **the fire is a real particle system now.** You stopped me at about 13:45 ("Whys
+> fire not a particle effect...? Why do I see triangles...", then "Please no more shortcuts"). You were
+> right: the flames were cone meshes moved by code. They are gone. The fire is Niagara: flame tongues,
+> a glow at the foot, embers, smoke, built by script through the editor's Niagara tools. Picture below.
+> The other shortcuts of the same kind, which I will replace in this order unless you rank them
+> differently: (1) sparks, embers in the duels and bullet tracers; (2) the muzzle flash; (3) the stars
+> (190 small meshes; should be a sky); (4) furniture and props that are still scaled boxes; (5) the
+> settings screen and HUD, drawn on the canvas by code rather than in the engine's UI framework.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -282,6 +292,7 @@ the jam, at the end.
 > One loose end: an empty folder `D:\c` from a path mistake of mine; a safety check stops me
 > deleting it. It holds nothing; delete it when you like.
 >
+> ![The fire as particles](devlog/img/2026-11-12-fire-particles.png)
 > ![The look book](devlog/img/2026-11-12-lookbook-after-look-pass.png)
 > ![The packaged build playing itself, one picture per beat](devlog/img/2026-11-12-packaged-selfplay.png)
 
@@ -969,3 +980,67 @@ the steps that morning.
 
   ![The new lettering: title, a charge, a spoken line, the settings](devlog/img/2026-11-12-new-lettering.png)
   ![The same from the packaged build](devlog/img/2026-11-12-new-lettering-packaged.png)
+- **13:55 UTC (14:55 local). The fire, done properly** (this commit). The human, watching a package cook at
+  about 13:45 local: "Whys fire not a particle effect...? Why do I see triangles..." and then "Please no
+  more shortcuts, the whole point of having a Fable model do the entire implementation is to make sure
+  these kinda mistakes aren't made..." He was right. The flames were cone meshes scaled and swayed by
+  code: quick to write, and plainly triangles to anyone who looks. That is the slop this entry is
+  meant to disprove, so the cones are deleted and the rule is written into `CLAUDE.md` and the agent's
+  memory: effects are particle systems, meshes are modelled, and a stand-in is never shipped unsaid.
+  **What the fire is now.** A Niagara system, `NS_Fire`, built from nothing by `Scripts/make_fx.py`
+  through the editor's Niagara toolset over MCP (no hand opened the Niagara editor), four emitters:
+  - *Flames*: tall upright sprites standing on their foot. The material draws one tongue: rounded at
+    the foot, a point at the tip, bent sideways by noise that climbs (so the bends climb), deep red
+    at the thin edge through orange to gold where it is thick and low. A tongue is as tall as it is
+    alive: it leaps up when born and sinks as it dies.
+  - *Glow*: a few large soft dabs at the foot, so the tongues rise from a bright bed.
+  - *Embers*: small bright points thrown up and pushed about by curl noise.
+  - *Smoke*: billows lit orange where they leave the flames and dark overhead, shown only once
+    they have climbed clear of the fire.
+  The noise picture the materials read is written by the same script with numpy (random phases, a
+  falling spectrum, turned back into a picture: it tiles without a seam). Nothing was downloaded
+  and nothing was paid for.
+  **What went wrong on the way, in order** (each cost a look at a frame, which is the point of looking):
+  1. *The editor stopped twice* ("Assertion failed: !IsRooted()"). The fire class found its particle
+     system in its constructor; the engine pins anything found that way, and what it pulls in, for
+     the life of the editor, and the build script then tried to delete the system (first stop) and
+     to clear the material (second stop). Fix: the class loads the system when play begins; the
+     script empties a system in place and never deletes one.
+  2. *Particles alive, nothing on screen.* Every component was active with the system set. The flames
+     were there at a brightness of 2 to 4, in a film exposed for a mid grey of 5 where a lit window
+     glows at 22; and the fire's own lamp, half a metre from the wall, bleached the wall white, and
+     light added to white is invisible. Fix: flame at about 20, and two lamps instead of one: the
+     lamp at the flames now falls on the figures only, and a second, weaker one stands two metres off
+     the wall and lights the place.
+  3. *A cream-coloured cloud.* Dozens of sprites that each add their light sum to white. Fix: flame
+     and smoke are laid over the picture with their light already weighed (alpha composite): a thin
+     flame only adds, a thick flame covers what is behind it.
+  4. *Tongues lying sideways.* The engine's stock emitter turns every sprite a random 0 to 360
+     degrees. Fix: 7 degrees either way.
+  5. *A wrong diagnosis of mine.* The fire looked upside-down (a point at the bottom), so the sprite
+     was flipped; the next frame showed flames hanging from the top like a curtain. The first
+     orientation had been right. What was wrong was the crowd: 25 identical tongues leaning from
+     their feet fan out into a wedge with a flat top. Fix: fewer, broader tongues, less lean, and
+     height that follows each particle's life.
+  6. *Grey-green patches* where young smoke sat inside the flames, and *hairlines* above the tips
+     (a tongue of no width still drew its centre line), the second seen only on the packaged
+     build's larger picture. Both fixed.
+  Two tool notes for anyone doing the same: the toolset refuses calls while a system compiles (wait
+  and ask again), and its apply-a-fix call does the fix and then reports the issue as not found.
+  **Checked in the real build.** Packaged and self-played three times (with the finished flames,
+  after the hairlines were removed, after the door): each reached the end card from a clean folder
+  with no crash; the last in 211 s at a mean frame of 7.1 ms, the fire beats no slower than the
+  rest (7.4 and 7.0 ms), on the 4090. The fire was read off the packaged build's own picture each
+  time. Two glow materials left over from the cones were deleted after that last package; they
+  were used by nothing.
+  **Still shortcuts, and next in this order:** sparks, duel embers and bullet tracers (code-moved
+  bits); the muzzle flash; the stars (190 small meshes instead of a sky); furniture and props that
+  are scaled boxes; the settings screen and HUD drawn by code on the canvas.
+  **Seen while looking at the fire, and fixed:** the line reads "He left the door open" over a door
+  that was shut. The doorway is dark now and the leaf stands out into the porch on its hinge, with
+  a knob; the fire burns in the doorway behind it. The level is 1,147 pieces.
+
+  ![The first frame with anything to see: soft blobs](devlog/img/2026-11-12-fire-first-visible.png)
+  ![The wedge: 25 identical tongues](devlog/img/2026-11-12-fire-wedge.png)
+  ![The fire, from the packaged build, before the door was opened](devlog/img/2026-11-12-fire-packaged.png)
+  ![The fire and the open door](devlog/img/2026-11-12-fire-particles.png)

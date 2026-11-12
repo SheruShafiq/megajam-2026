@@ -233,12 +233,14 @@ def fighter(label, class_path, origin, at, yaw, body, tag=None):
     return actor
 
 
-def fire(label, origin, at, candela, embers, lit=False):
+def fire(label, origin, at, candela, yaw, lit=False):
+    """A fire (particles and its two lamps, see ACFire.h). yaw faces it away from the wall it burns against:
+    the lamp that lights the place stands two metres out that way."""
     cls = unreal.load_class(None, "/Script/AsCharged.ACFire")
     actor = actors.spawn_actor_from_class(cls, V(origin, *at), unreal.Rotator(0, 0, 0))
+    actor.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), False)
     actor.set_actor_label(label)
     actor.set_editor_property("Candela", candela)
-    actor.set_editor_property("EmbersPerSecond", embers)
     actor.set_editor_property("bLit", lit)
     return actor
 
@@ -662,7 +664,11 @@ box("Front_Path", FRONT, (-260, 0, 1), (1100, 130, 2), path_wet)
 box("Front_Facade", FRONT, (380, 0, 300), (60, 1300, 600), house_wall)
 box("Front_Gable", FRONT, (380, 0, 640), (70, 1380, 80), wood_dark)
 box("Front_Eave", FRONT, (330, 0, 600), (160, 1380, 14), wood_dark)
-box("Front_Door", FRONT, (347, 0, 108), (8, 104, 216), black)
+box("Front_Door", FRONT, (347, 0, 108), (8, 104, 216), black)   # the doorway: the dark inside
+# "He left the door open": the leaf stands out into the porch, hinged on the right jamb, 70 degrees from shut.
+# It clears the step (top at 16) it swings over.
+box("Front_DoorLeaf", FRONT, (296, 34, 120), (5, 104, 204), wood, rot=(0, -70, 0))
+box("Front_DoorKnob", FRONT, (257, 20, 112), (7, 7, 7), brass, rot=(0, -70, 0))
 box("Front_DoorFrame_L", FRONT, (345, -56, 112), (12, 9, 224), wood_dark)
 box("Front_DoorFrame_R", FRONT, (345, 56, 112), (12, 9, 224), wood_dark)
 box("Front_DoorFrame_T", FRONT, (345, 0, 222), (12, 122, 9), wood_dark)
@@ -697,9 +703,10 @@ lamp("Front_LampLight", FRONT, (-420, -62, 276), 240.0, (0.66, 0.78, 1.0), 800.0
 box("Front_Chimney", FRONT, (400, -420, 720), (70, 90, 160), house_wall)
 lamp("Front_Night", FRONT, (-700, -500, 700), 2200.0, (0.50, 0.62, 1.0), 2800.0)
 lamp("Front_Porchlight", FRONT, (250, 0, 236), 130.0, (1.0, 0.78, 0.5), 520.0)
-fire("Front_Fire_Door", FRONT, (300, 0, 150), 3400.0, 34.0)
-fire("Front_Fire_Left", FRONT, (310, -360, 190), 2000.0, 22.0)
-fire("Front_Fire_Up", FRONT, (310, 200, 470), 2600.0, 26.0)
+# The flames start half a metre under each fire's place: at the doorstep, and at the sills of two windows.
+fire("Front_Fire_Door", FRONT, (300, 0, 75), 1900.0, 180)
+fire("Front_Fire_Left", FRONT, (310, -360, 160), 1100.0, 180)
+fire("Front_Fire_Up", FRONT, (310, 360, 430), 1400.0, 180)
 kicker("Front_Kicker", FRONT, (-90, 0, 330), 140.0, (0.70, 0.80, 1.0), 520.0)
 mark("Mark_Frag3_Accused", FRONT, (-60, 0), 180)
 shot("Shot_Frag3", FRONT, (-820, 110, 118), (-60, 0, 125), 36.0)

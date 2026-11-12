@@ -179,6 +179,23 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   - `tools/package.ps1 -Project AsCharged\AsCharged.uproject -ZipName Dev_AsCharged`, then
     `AsCharged/Scripts/selfplay.ps1 -Zip Packaged\AsCharged\Dev_AsCharged.zip`: the packaged game plays itself to
     the end card from a clean folder and saves a screenshot per beat. Do not rebuild the editor while a package cooks.
+  - `python AsCharged/Scripts/make_fx.py` rebuilds the particle effects (Niagara) and their materials: it writes the
+    noise picture with numpy, runs `make_fx_materials.py` in the editor, then builds each system through the MCP's
+    `NiagaraToolsets.NiagaraToolset_System` (helpers in `fx_lib.py`). Then `save_all.py`.
+- **Effects are particle systems, never moving meshes** (the human threw out cone "flames" on Nov 12: "no more
+  shortcuts"). Facts paid for that day:
+  - Never load an asset in a class constructor (`ConstructorHelpers`) if a script rebuilds that asset: the engine pins
+    it and what it pulls in, and editing or deleting a pinned asset stops the editor ("!IsRooted()"). Load it in
+    `BeginPlay`; `/Game/FX` is always cooked. `make_fx.py` empties a system in place and never deletes one.
+  - Brightness is in the picture's own terms: the film is exposed for a mid grey of 5, a lit window glows at 22, flame
+    is about 20. An effect at 2 to 4 is invisible. A lamp half a metre from a wall bleaches it; `AACFire` therefore has
+    two lamps (figures only at the flames; the place from two metres off the wall, the actor facing away from the wall).
+  - Sprites that add light stack to a white cloud. Flame and smoke use alpha composite: thin parts add, thick parts cover.
+  - The engine's Fountain emitter turns every sprite a random 0 to 360 degrees; set the angle range for anything upright.
+    Sprite UV y is 0 at the top; with the renderer's pivot at y 1 a sprite stands on its foot.
+  - Judge a crowd of sprites, not one: identical tongues made a flat-topped wedge until height followed each particle's life.
+  - Tool quirks: wait out "compile is in flight" and "slow task" (`fx_lib.call` does); `ApplyStackIssueFix` applies the
+    fix and then reports the issue missing; read the issue list again after every fix.
 - **Compile rule.** A change to a `.h` (new class, member, UPROPERTY, enum used by reflection) needs
   `tools/editor.ps1 -Project AsCharged\AsCharged.uproject -Action restart` (about 40 s). Only `.cpp` function bodies may
   be patched with `LiveCodingToolset.CompileLiveCoding`. A live patch that changed class layout crashed the editor on play.
