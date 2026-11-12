@@ -47,7 +47,9 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 | Claude Code (Claude Fable 5.2 leading; Opus and Sonnet 5.5 for setup) + Unreal MCP | Coding agent driving the editor |
 | Hyper3D Rodin (Gen-2.5, text to 3D, and its rigging on the Unreal skeleton) | The bodies of the whole cast: the accused, the wife, the brother, the faceless figures (judge, gallery, the last charge) |
 | Blender 5.1 (scripted, background mode) | Normalising generated bodies; cleaning their skin weights by rule; modelling the sword, sheathed sword, pistol and gavel from boxes |
-| fal (ElevenLabs sound effects v3) | Every sound effect so far: blade, pistol, footsteps, the gavel, the slate |
+| fal: ElevenLabs sound effects v3 | Every sound effect and room tone: blades, pistol, footsteps, the gavel, the slate, fire, wind |
+| fal: Google Lyria 3.5 | The four pieces of music (court, home, duel, the last charge) |
+| fal: ElevenLabs speech v4 | The court's voice (eight lines) and the accused's two words |
 
 ## Generation ledger (paid AI calls)
 Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits (the account showed 431 on Nov 12: 416 subscription + 15 regular; we still plan against 208). Every paid call is logged with
@@ -65,6 +67,7 @@ Meshy, Rodin and any other tool are logged here by hand.
 | 2026-11-12 01:14 | Hyper3D Rodin (generate) | the faceless figures: the court gallery, and every enemy of the last charge | full body stylized adult figure standing in A-pose, arms held away from the body, average build, plain dark grey business suit, white shirt, narrow black tie, black shoes, the head is a completely smooth blank oval like a tailor's mannequin with no face at all, no eyes, no nose, no mouth, no hair, simple clean shapes, flat hand-painted colours, low detail | 0.5 credits | 427.5 credits | **Kept**: grey suit, black tie, a smooth blank head |
 | 2026-11-12 01:15 | Hyper3D Rodin (rigging) | the faceless figures: the court gallery, and every enemy of the last charge | full body stylized adult figure standing in A-pose, arms held away from the body, average build, plain dark grey business suit, white shirt, narrow black tie, black shoes, the head is a completely smooth blank oval like a tailor's mannequin with no face at all, no eyes, no nose, no mouth, no hair, simple clean shapes, flat hand-painted colours, low detail | 0.5 credits | 427.0 credits | **Kept**: same skeleton, scaled to 1.78 m |
 | 2026-11-12 00:52-00:58 | fal: ElevenLabs sound effects v3 (11 jobs, each in `devlog/fal-generations.jsonl`) | nine named sounds: parry, heavy parry, swing, tell, hit, pistol, footstep, gavel, slate | one line each, in `AsCharged/Scripts/gen_sounds.py` | $0.022 in all | about $29.98 of $30 | **Kept** nine. Two first attempts (swing, slate, 0.6 s) came back silent and were asked again at 1.0 s; the silent files are kept in `generated/fal/*_silent` |
+| 2026-11-12 01:55-02:08 | fal: ElevenLabs sound effects v3 (11 jobs), Google Lyria 3.5 (4 jobs), ElevenLabs speech v4 (8 jobs); each in `devlog/fal-generations.jsonl` | three more effects (sword draw, ricochet, a body going down), six room tones (court, kitchen, bedroom, roof, fire, the hall), four music tracks (court, home, duel, last charge), eight spoken lines (the court, and the accused's two words) | one entry each, in `AsCharged/Scripts/gen_sounds.py` | $0.62 in all ($0.19 effects and room tones, $0.40 music, $0.02 voice) | about $29.36 of $30 | **Kept** all but one: the first sword draw was a faint scrape with a click (kept in `generated/fal/sfx_draw_weak`) and was asked again once |
 
 ## Sourced assets (non-original, with license)
 Add every non-original asset the moment it's imported. AI-generated content isn't a sourced asset.
@@ -229,23 +232,26 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 01:55 ET / 07:55 local).** The whole film now runs from the title to the
-> end card, in grey boxes: court, three counts and their one-button fragments, the turn, then the
-> director's cut (her duel in three phases, the brother's bullets, the draw, both "falls" played
-> whole with no gavel, the roof, the fire), the fourth count, and the plea: "As charged."
-> Not built yet: the warm minute at home and the last charge itself are written but not compiled
-> or seen; no look pass, no music, no voice. A first Shipping package is cooking as a test.
-> Cost so far: 4 Rodin credits of 208, $0.02 of fal's $30.
+> **Status for Sheru (updated 02:15 ET / 08:15 local).** The game is whole and now has sound and a
+> look. It plays from the title to the end card (about six minutes): the court and its three counts,
+> the three one-button fragments, the director's cut (home, her duel in three phases, the brother's
+> bullets, the draw, both falls, the roof, the fire), the fourth count as a montage where every
+> press is a kill and a cut, and the plea, "As charged." Music under each part, room tones, the
+> court's voice, sparks, fire, a moon over the roof. A second Shipping package is building.
+> Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play. Space is the one button. In a duel:
-> WASD, mouse, Space or left click to parry; right mouse aims and left mouse fires while the pistol
-> is out. Console (`): `ac.Beat 0` practice room, `ac.Beat 11` first duel, `ac.Beat 13` blades and
-> bullets, `ac.Beat 17` the roof, `ac.ShowTiming 0` hides the timing readout.
-> **What I need from you:** play the duel (beat 11 onward) and tell me if the parry is fun; listen
-> to the sounds for a minute (I can only read their waveforms).
-> One loose end for you: an empty folder `D:\c` was created by a path mistake of mine (a safety
-> check stops me deleting it); it holds nothing, delete it when you like.
+> WASD, mouse, Space or left click to parry; right mouse aims, left mouse fires (pistol out).
+> Esc holds the game, Q leaves while held. Console (`): `ac.Beat 0` practice room, `ac.Beat 11`
+> first duel, `ac.Beat 13` blades and bullets, `ac.Beat 21` the last charge, `ac.Voice 0` text only,
+> `ac.ShowTiming 0` hides the timing readout, `ac.MouseSens 1.5` faster mouse.
+> **What I need from you, in this order:** (1) play it through once and tell me where it lost you;
+> (2) play the duel and tell me if the parry is fun; (3) listen: the music, the court's voice
+> (keep it or go text-only?), the blade sounds. I can only read waveforms.
+> (4) May I download one or two open-licence fonts for the titles? The engine's default is all I have.
+> One loose end: an empty folder `D:\c` from a path mistake of mine; a safety check stops me
+> deleting it. It holds nothing; delete it when you like.
 >
-> ![The director's cut, start to end](devlog/img/2026-11-12-directors-cut-whole.png)
+> ![The look book](devlog/img/2026-11-12-lookbook-after-look-pass.png)
 
 - **00:02 ET. Start.** The contest period opened at 00:00 ET (06:00 local). Claude started alone, as
   agreed the evening before, by running `tools/jam_start.ps1 -Name AsCharged`.
@@ -362,3 +368,40 @@ the jam, at the end.
   hand to 114. The player has spent the game being cut by the court; now he is the one cutting.
   It needs no new mechanics and uses the poses and the camera that exist.
   How this shows the theme: the edit itself is the player's verb.
+- **01:44-01:50 ET. The warm minute and the last charge** (commit `1843af7`). Both worked on the
+  first run. The hall of the last charge is the court and the house put together wrong, under red
+  light, with twenty-four faceless figures standing in rows.
+
+  ![The hall](devlog/img/2026-11-12-last-charge-hall.png)
+  ![A kill, a cut](devlog/img/2026-11-12-last-charge-kill.png)
+- **01:46 ET. First Shipping package, a day ahead of plan.** 523 MB on disk, 376 MB zipped, built
+  in 2.3 minutes, and it launched from a clean folder, showed its title card and closed without a
+  crash report (`tools/package.ps1`, `tools/smoke.ps1`, both written before the jam).
+- **01:50-02:00 ET. Being playable by a stranger** (commit `915d2d8`). Esc holds the game; a line of
+  text says how to walk, when to press, and that the same button stops a bullet; the mouse turns
+  faster. A test with no parrying showed the retake loop works in every phase.
+  - Problem: the brother never fired. He kept backing away to get his distance and the bedroom
+    wall was behind him. Fix: after a moment of backing off, he shoots from where he stands.
+- **01:55-02:12 ET. Sound and look** (commit `9884dae`).
+  - Sound. Four pieces of music, six room tones, three more effects and eight spoken lines, each
+    one job with a named place, 62 cents in all. Music and room tone are two "beds" that cut with
+    the picture like everything else; the fragments have no music at all, so nothing tells the
+    player what to feel about what they are made to do. The court speaks with one older voice; the
+    accused speaks twice in the whole game: "As charged."
+    Claude still cannot hear. Each file was checked as a picture; one sword draw was a faint
+    scrape with a click at the end and was asked again. The human's ears decide what stays.
+  - Look. A "look book" script jumps through the film and tiles one frame per key shot, so each
+    lighting change is judged across the whole game at once. Then the sets were rebuilt by script:
+    plain boxes painted one flat, slightly uneven colour; one hue of light per set and most of the
+    frame dark; air that shows light where it passes and has no light of its own; fixed exposure,
+    grain, vignette. The court has one cold shaft from a window above the judge. The kitchen has
+    one lamp over the table. The bedroom has a lamp against a night window. The roof has a moon
+    and a city of dark boxes with lit windows. The house burns: a light that never holds still
+    and embers going up, both a few lines of code.
+  - Decision: sets are stage sets. The over-the-shoulder camera was being pushed into the back of
+    his head by the wall behind him in small rooms. Now it passes through room walls and the wall
+    in its way is lifted out of the picture, keeping its shadow, the same trick the side frame uses.
+  - What AI did: everything in these entries. What the human did: slept. His turn comes when he
+    wakes: his hands and ears are the tests no script here can run.
+
+  ![The look book after the look pass](devlog/img/2026-11-12-lookbook-after-look-pass.png)
