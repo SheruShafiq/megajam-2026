@@ -232,12 +232,16 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 02:30 ET / 08:30 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 02:55 ET / 08:55 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
-> (188 s, no crash; pictures below). It runs about six minutes in a person's hands: the court and its
-> three counts, the three one-button fragments, the director's cut (home, her duel in three phases,
-> the brother's bullets, the draw, both falls, the roof, the fire), the fourth count as a montage
-> where every press is a kill and a cut, and the plea, "As charged."
+> twice now (latest: 202 s, 39 pictures, no crash; fourth package of the day, 397 MB zipped).
+> It runs about six minutes in a person's hands: the court and its three counts, the three
+> one-button fragments, the director's cut (home, her duel in three phases, the brother's bullets,
+> the draw, both falls, the roof, the fire), the fourth count as a montage where every press is a
+> kill and a cut, and the plea, "As charged."
+> New since 02:30: the roof is now a pistol duel (aim, fire, stop his bullets); in the bedroom the
+> brother will not fire through his sister, so where you stand matters; and the wide frame can no
+> longer get stuck behind furniture.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -428,7 +432,7 @@ the jam, at the end.
     told. A judge who struggles still reaches the ending, which is where the theme pays off.
   - The figures of the last charge now come armed and are caught mid-attack, so each kill frame
     reads as a fight.
-- **02:35-03:35 ET. The over-the-shoulder parts get a purpose** (commit `c265c49`). Claude's own
+- **About 02:20-02:35 ET. The over-the-shoulder parts get a purpose** (commit `c265c49`). Claude's own
   review of the film: the pistol was a thing you could do, not a thing the scene asked for. Two changes.
   - **He will not fire through her.** In the middle phase the brother traces his line of fire; with
     his sister in it he holds and sidesteps. So where the accused stands matters: keep her between
@@ -446,3 +450,26 @@ the jam, at the end.
   - Human: nothing yet (asleep). AI: the review, the design, the code, the pictures.
 
   ![The roof duel: over the shoulder to aim, the wide frame when he fires](devlog/img/2026-11-12-roof-pistol-duel.png)
+- **02:35-02:55 ET. The wide frame got stuck behind the wardrobe** (commit `602e97a`). Found by
+  letting the editor play the whole film and reading one still every 5.5 seconds: in the bedroom,
+  when the brother fired, the camera sat a metre and a half from the action behind a dark slab and
+  both men fell off the edges of the frame.
+
+  ![Before: the camera pushed in behind furniture](devlog/img/2026-11-12-camera-jammed-before.png)
+
+  Cause: the camera swept three lines to its spot and came in to the nearest thing it touched.
+  Walls were already exempt (they are lifted out), furniture was not, and with the wardrobe on
+  one side and the bed on the other both sides were blocked.
+  Decision: the stage is a set, so treat all of it like one. The camera now always stands at the
+  distance the frame wants, on the side the player's camera was on. Whatever is tall enough to
+  cover a body and stands between the lens and a fighter is struck for as long as the shot lasts;
+  low things stay as foreground. And a wall never leaves alone: the window on it, the door in it
+  and the wardrobe against it go out with it (before, a lifted wall left its window hanging in the
+  air). Struck pieces keep their shadows, so the light does not change on the cut.
+
+  ![After: the same phase, both men held, the bullets readable](devlog/img/2026-11-12-bedroom-gun-phase.png)
+- **02:50 ET. Fourth package, second packaged self-play.** 94 seconds to package, 396.5 MB zipped.
+  From a clean folder the Shipping build reached the end card in 202 seconds with 39 pictures and
+  no crash report, now through a roof that has to be won with the pistol.
+
+  ![The packaged build after the changes, one picture per beat](devlog/img/2026-11-12-packaged-selfplay-2.png)
