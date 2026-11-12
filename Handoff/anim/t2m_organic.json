@@ -1,0 +1,10 @@
+{
+  "Plead": {"place": "the wife pleading on her knees (first fragment, and her fall)", "duration": 4.0,
+            "prompt": "A woman drops slowly to both knees, raises both open hands in front of her chest pleading for mercy, head tilted up, shoulders trembling slightly, and stays kneeling."},
+  "Stagger_Back": {"place": "anyone whose blow is parried on the last blow of a string; the player when hit", "duration": 2.0,
+                   "prompt": "A person standing in a fighting stance is knocked off balance, staggers two quick steps backward with the arms flung out, catches the balance and stands ready again."},
+  "Fall_Knees_Floor": {"place": "the wife's fall; the faceless figures in the last charge", "duration": 3.5,
+                       "prompt": "A person is struck, the legs give way, drops to both knees, sways for a moment, then falls forward onto the floor face down and lies still."},
+  "Fall_Backward": {"place": "the brother at the roof's edge; the faceless figures", "duration": 3.0,
+                    "prompt": "A standing person is hit in the chest, stumbles backward one step, loses balance and falls flat on the back onto the ground, and lies still with the arms spread."}
+}

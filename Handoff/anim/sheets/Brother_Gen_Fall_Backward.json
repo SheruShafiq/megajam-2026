@@ -1,0 +1,104 @@
+{
+ "anim": "/Game/Anim/Brother/A_Gen_Fall_Backward",
+ "rest_lowest_foot_z": 4.1,
+ "length": 2.967,
+ "frames": 89,
+ "rows": [
+  {
+   "t": 0.0,
+   "pelvis_z": 93.4,
+   "head_z": 157.3,
+   "lowest_foot_z": 3.5,
+   "hand_to_hip_l": 23.2,
+   "hand_to_hip_r": 19.6
+  },
+  {
+   "t": 0.27,
+   "pelvis_z": 93.8,
+   "head_z": 157.9,
+   "lowest_foot_z": 3.4,
+   "hand_to_hip_l": 23.4,
+   "hand_to_hip_r": 20.6
+  },
+  {
+   "t": 0.539,
+   "pelvis_z": 89.4,
+   "head_z": 153.0,
+   "lowest_foot_z": 2.7,
+   "hand_to_hip_l": 32.2,
+   "hand_to_hip_r": 23.3
+  },
+  {
+   "t": 0.809,
+   "pelvis_z": 86.4,
+   "head_z": 137.4,
+   "lowest_foot_z": 0.9,
+   "hand_to_hip_l": 20.8,
+   "hand_to_hip_r": 32.7
+  },
+  {
+   "t": 1.079,
+   "pelvis_z": 64.7,
+   "head_z": 109.6,
+   "lowest_foot_z": -1.4,
+   "hand_to_hip_l": 34.6,
+   "hand_to_hip_r": 49.8
+  },
+  {
+   "t": 1.348,
+   "pelvis_z": 11.4,
+   "head_z": 36.1,
+   "lowest_foot_z": 8.1,
+   "hand_to_hip_l": 35.2,
+   "hand_to_hip_r": 41.7
+  },
+  {
+   "t": 1.618,
+   "pelvis_z": 8.5,
+   "head_z": 3.3,
+   "lowest_foot_z": 29.2,
+   "hand_to_hip_l": 71.5,
+   "hand_to_hip_r": 51.6
+  },
+  {
+   "t": 1.888,
+   "pelvis_z": 8.6,
+   "head_z": 3.7,
+   "lowest_foot_z": 22.4,
+   "hand_to_hip_l": 108.5,
+   "hand_to_hip_r": 82.5
+  },
+  {
+   "t": 2.158,
+   "pelvis_z": 5.9,
+   "head_z": 4.3,
+   "lowest_foot_z": -4.4,
+   "hand_to_hip_l": 110.2,
+   "hand_to_hip_r": 85.3
+  },
+  {
+   "t": 2.427,
+   "pelvis_z": 5.5,
+   "head_z": 6.1,
+   "lowest_foot_z": -9.3,
+   "hand_to_hip_l": 110.0,
+   "hand_to_hip_r": 84.8
+  },
+  {
+   "t": 2.697,
+   "pelvis_z": 5.8,
+   "head_z": 6.7,
+   "lowest_foot_z": -9.2,
+   "hand_to_hip_l": 110.0,
+   "hand_to_hip_r": 85.2
+  },
+  {
+   "t": 2.967,
+   "pelvis_z": 5.9,
+   "head_z": 6.0,
+   "lowest_foot_z": -9.3,
+   "hand_to_hip_l": 110.2,
+   "hand_to_hip_r": 85.5
+  }
+ ]
+}

@@ -65,18 +65,22 @@ void UACAnimInstance::SetStride(bool bNowWalking, bool bNowStance)
 	}
 }
 
-void UACAnimInstance::PlayAction(UAnimSequence* Clip, float BlendIn, float BlendOut, bool bHold, bool bUpperOnly, float Rate)
+void UACAnimInstance::PlayAction(UAnimSequence* Clip, float BlendIn, float BlendOut, bool bHold, bool bUpperOnly,
+	float StartTime, float LandTime, float SecondsToLand)
 {
 	if (!Clip)
 	{
 		return;
 	}
 	Action = Clip;
-	ActionTime = 0.0f;
-	ActionWeight = 0.0f;
+	ActionTime = StartTime;
+	ActionWeight = 1.0f;   // at once: the cross-fade from the picture as it was does the easing in
+	ActionClock = 0.0f;
+	++ActionSerial;
 	ActionIn = FMath::Max(BlendIn, 0.001f);
 	ActionOut = FMath::Max(BlendOut, 0.001f);
-	ActionRate = Rate;
+	ActionLand = LandTime;
+	ActionPreRate = LandTime > StartTime && SecondsToLand > 0.01f ? FMath::Clamp((LandTime - StartTime) / SecondsToLand, 0.3f, 3.0f) : 1.0f;
 	bActionHold = bHold;
 	bActionEnding = false;
 	bActionUpperOnly = bUpperOnly;
@@ -129,13 +133,13 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		}
 	}
 
+	ActionClock += DeltaSeconds;   // always: a body that never played a clip must not wait in a cross-fade for ever
 	if (Action)
 	{
 		const float Length = Action->GetPlayLength();
-		ActionTime += DeltaSeconds * ActionRate;
+		ActionTime += DeltaSeconds * (ActionLand >= 0.0f && ActionTime < ActionLand ? ActionPreRate : 1.0f);
 		if (!bActionEnding)
 		{
-			ActionWeight = FMath::Min(1.0f, ActionWeight + DeltaSeconds / ActionIn);
 			if (bActionHold)
 			{
 				ActionTime = FMath::Min(ActionTime, Length);
@@ -202,6 +206,8 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	Frame.ActionTime = Body->ActionTime;
 	Frame.ActionWeight = Body->ActionWeight;
 	Frame.bActionUpperOnly = Body->bActionUpperOnly;
+	Frame.ActionSerial = Body->ActionSerial;
+	Frame.ActionAlpha = FMath::Clamp(Body->ActionClock / FMath::Max(Body->ActionIn, 0.001f), 0.0f, 1.0f);
 }
 
 void FACAnimProxy::BuildMasks(const FBoneContainer& Bones)
@@ -350,5 +356,33 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 			BlendToward(Output.Pose, Act.Pose, Frame.ActionWeight);
 		}
 	}
+
+	// A clip that has just begun is reached from the body as it was a moment ago, whatever that was: a guard,
+	// a walk, the middle of the last blow. One blow can follow another with no stop at the guard between.
+	const bool bSameBody = bHaveFinal && LastFinal.GetNumBones() == Output.Pose.GetNumBones();
+	if (Frame.ActionSerial != SeenAction)
+	{
+		SeenAction = Frame.ActionSerial;
+		if (bSameBody)
+		{
+			FromFinal.CopyBonesFrom(LastFinal);
+		}
+		else
+		{
+			FromFinal.CopyBonesFrom(Output.Pose);
+		}
+	}
+	if (Frame.ActionAlpha < 1.0f && FromFinal.GetNumBones() == Output.Pose.GetNumBones())
+	{
+		const float Eased = FMath::SmoothStep(0.0f, 1.0f, Frame.ActionAlpha);
+		for (const FCompactPoseBoneIndex Bone : Output.Pose.ForEachBoneIndex())
+		{
+			FTransform Mixed;
+			Mixed.Blend(FromFinal[Bone], Output.Pose[Bone], Eased);
+			Output.Pose[Bone] = Mixed;
+		}
+	}
+	LastFinal.CopyBonesFrom(Output.Pose);
+	bHaveFinal = true;
 	return true;
 }

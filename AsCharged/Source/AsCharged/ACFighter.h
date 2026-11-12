@@ -51,7 +51,10 @@ public:
 	 *  only pace the footfall sounds now (OnStrideKey); the legs are the walking clips. */
 	void ShowStride(EACPose First, int32 Count, float CmPerKey, float DeltaSeconds);
 	/** One clip over everything: "Hit_Light", "Hit_Heavy", "Pistol_Fire", "Death_A", "Death_B". False if this body has no such clip. */
-	bool PlayClip(const TCHAR* Name, float BlendIn = 0.08f, float BlendOut = 0.2f, bool bHold = false, bool bUpperOnly = false);
+	bool PlayClip(const TCHAR* Name, float BlendIn = 0.08f, float BlendOut = 0.2f, bool bHold = false, bool bUpperOnly = false, float StartTime = 0.0f);
+	/** A blow: the clip is paced so that its LandTime comes SecondsToLand from now, then runs on at its own speed. */
+	bool PlayBlow(const TCHAR* Name, float LandTime, float SecondsToLand);
+	bool HasClip(const TCHAR* Name) const { return Clips.Contains(Name); }
 	void StopClip(float BlendOut = 0.2f);
 	void Hold(EACHeld Right, EACHeld Left);
 	/** Change who this is. A body that is not made yet falls back to the accused's. */
@@ -59,7 +62,7 @@ public:
 	EACPose GetShownPose() const { return ShownPose; }
 
 	/** Pose stage (a tool for writing poses): hold one key whatever the game asks for. */
-	void LockPose(EACPose Pose);
+	void LockPose(EACPose Pose, bool bMoveToIt = false);
 	void UnlockPose() { bPoseLocked = false; }
 	bool IsPoseLocked() const { return bPoseLocked; }
 

@@ -4,7 +4,7 @@ import unreal
 
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 for a in eas.get_all_level_actors():
-    if a.get_actor_label().startswith("AnimStage_"):
+    if a.get_actor_label().startswith(("AnimStage_", "Duel_")):
         eas.destroy_actor(a)
 
 
@@ -28,5 +28,6 @@ sky.light_component.set_intensity(1.5)
 body = spawn(unreal.SkeletalMeshActor, "Body", (0, 0, 0), (0, 0, 0))   # yaw 90: the mesh's front (+Y in Unreal after import) faces the side camera's right
 body.skeletal_mesh_component.set_skeletal_mesh_asset(unreal.EditorAssetLibrary.load_asset(ARGS["mesh"]))
 {"body": body.get_path_name()}
+
 
 

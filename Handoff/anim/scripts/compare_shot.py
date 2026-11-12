@@ -38,7 +38,7 @@ if not [x for x in eas.get_all_level_actors() if isinstance(x, unreal.Directiona
     spawn(unreal.DirectionalLight, "Sun", (0, 0, 500))
 # The wife at the origin facing +Y (toward him); the accused 2.3 m away facing her.
 wife = spawn(unreal.SkeletalMeshActor, "Wife", (0, 0, 0), 0.0)
-wife.skeletal_mesh_component.set_skeletal_mesh_asset(unreal.EditorAssetLibrary.load_asset("/Game/Characters/Wife/wife_ue/SkeletalMeshes/SK_Wife"))
+wife.skeletal_mesh_component.set_skeletal_mesh_asset(unreal.EditorAssetLibrary.load_asset(ARGS.get("mesh", "/Game/Characters/Wife/wife_ue/SkeletalMeshes/SK_Wife")))
 him = spawn(unreal.SkeletalMeshActor, "Accused", (0, 230, 0), 180.0)
 him.skeletal_mesh_component.set_skeletal_mesh_asset(unreal.EditorAssetLibrary.load_asset("/Game/Characters/Accused/accused_ue/SkeletalMeshes/SK_Accused"))
 him.skeletal_mesh_component.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE)
@@ -59,6 +59,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clips", nargs="+", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--body", default="Wife", help="who attacks (stands where she stands)")
     a = ap.parse_args()
     client = uemcp.Client(timeout=300)
 
@@ -75,7 +76,7 @@ def main():
     stage = os.path.join(os.environ.get("TEMP", "."), "duel_stage.py")
     with open(stage, "w", encoding="utf-8") as fh:
         fh.write(STAGE)
-    actors = call(client.python, stage, {})
+    actors = call(client.python, stage, {"mesh": "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s" % (a.body, a.body.lower(), a.body)})
     wife = actors["wife"]
     call(client.tool, "EditorToolset.ObjectToolset.SetProperties", {
         "instance": {"refPath": actors["him"] + ".SkeletalMeshComponent0"},
@@ -123,5 +124,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 

@@ -191,7 +191,9 @@ void AACEnemy::BeginGunman(float InFleeHealth)
 	bRepeatStringOnHit = false;
 	bImmuneToShots = false;
 	MaxPosture = 0.0f;
-	MaxHealth = 8.0f;
+	// On the roof he stands to the end. With the camera never leaving the player's hands the pistol can be fired
+	// without pause, and eight hits were over in under eight seconds; a bullet sent back still counts double.
+	MaxHealth = InFleeHealth >= 0.0f ? 8.0f : 15.0f;
 	WakeRange = 0.0f;
 	FleeHealth = InFleeHealth;
 	Hold(EACHeld::Pistol, EACHeld::None);
@@ -210,6 +212,10 @@ void AACEnemy::SetMode(EACEnemyMode NewMode)
 	if (NewMode == EACEnemyMode::Flinch && Mode != EACEnemyMode::Flinch)
 	{
 		PlayClip(TEXT("Hit_Light"), 0.05f, 0.2f);
+	}
+	else if (NewMode != EACEnemyMode::Windup && NewMode != EACEnemyMode::Recover && NewMode != EACEnemyMode::Flinch)
+	{
+		StopClip(0.3f);   // the blow is over: back to whatever the game shows next
 	}
 	Mode = NewMode;
 	ModeStamp = Now();
@@ -276,10 +282,26 @@ void AACEnemy::BeginAttack()
 	bSwingHeard = false;
 	SetGlint(false);
 	SetMode(EACEnemyMode::Windup);
+	const FACAttack* Blow = CurrentAttack();
 	if (AACPlayer* Player = FindPlayer())
 	{
-		const FACAttack* Attack = CurrentAttack();
-		Player->IncomingEase = Attack ? Attack->Ease : 0.0f;
+		Player->IncomingEase = Blow ? Blow->Ease : 0.0f;
+	}
+	if (Blow)
+	{
+		// A body that has sword clips swings for real: each clip's own moment of impact (measured by the second
+		// session, Handoff/anim/NOTES.md) is made to fall when this blow's wind-up ends. A body without them
+		// keeps the blended key poses the game chooses below.
+		static const struct { K Kind; const TCHAR* Clip; float Land; } Blows[] = {
+			{ K::Cut, TEXT("Atk_Cut"), 0.52f }, { K::Sweep, TEXT("Atk_Sweep"), 0.73f },
+			{ K::Thrust, TEXT("Atk_Thrust"), 0.72f }, { K::Heavy, TEXT("Atk_Heavy"), 0.98f } };
+		for (const auto& Entry : Blows)
+		{
+			if (Entry.Kind == Blow->Kind)
+			{
+				PlayBlow(Entry.Clip, Entry.Land, Blow->Windup);
+			}
+		}
 	}
 }
 
@@ -495,7 +517,9 @@ void AACEnemy::Strike()
 	// Step in as the blow lands, but never through the target.
 	FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
 	float Distance = ToPlayer.Size2D();
-	const float Reach = 115.0f;
+	// A body with sword clips steps into its blow inside the clip; its capsule stays a sword's length off, or
+	// the two end up in each other's arms (seen from the player's camera, Nov 12).
+	const float Reach = HasClip(TEXT("Atk_Cut")) ? 178.0f : 115.0f;
 	if (!bShot && Attack.Lunge > 0.0f && Distance > Reach)
 	{
 		const float Step = FMath::Min(Attack.Lunge, Distance - Reach);
@@ -517,6 +541,11 @@ void AACEnemy::Strike()
 	SetGlint(false);
 	bTellShown = false;
 	bLastParried = Result == EACAttackResult::Parried;
+	if (bLastParried && !bShot)
+	{
+		// Her blade is stopped: she is thrown back off it (the clip from just after its own contact, 0.17 s in).
+		PlayClip(TEXT("Atk_Parried"), 0.05f, 0.3f, false, false, 0.17f);
+	}
 
 	if (bShot && Combat)
 	{

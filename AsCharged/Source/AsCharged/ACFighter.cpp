@@ -113,7 +113,9 @@ void AACFighter::SetBody(EACBody NewBody)
 		Gait.Jog[Way] = Clip(*FString::Printf(TEXT("Jog_%s"), Ways[Way]));
 	}
 	Clips.Reset();
-	for (const TCHAR* Name : { TEXT("Hit_Light"), TEXT("Hit_Heavy"), TEXT("Pistol_Fire"), TEXT("Pistol_Aim"), TEXT("Death_A"), TEXT("Death_B") })
+	for (const TCHAR* Name : { TEXT("Hit_Light"), TEXT("Hit_Heavy"), TEXT("Pistol_Fire"), TEXT("Pistol_Aim"), TEXT("Death_A"), TEXT("Death_B"),
+		TEXT("Atk_Cut"), TEXT("Atk_Sweep"), TEXT("Atk_Thrust"), TEXT("Atk_Heavy"), TEXT("Atk_Parried"), TEXT("Atk_Riposte"),
+		TEXT("Plead"), TEXT("Stagger"), TEXT("Fall_Knees"), TEXT("Fall_Back") })
 	{
 		if (UAnimSequence* Found = Clip(Name))
 		{
@@ -146,7 +148,7 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds)
 	}
 }
 
-bool AACFighter::PlayClip(const TCHAR* Name, float BlendIn, float BlendOut, bool bHold, bool bUpperOnly)
+bool AACFighter::PlayBlow(const TCHAR* Name, float LandTime, float SecondsToLand)
 {
 	UACAnimInstance* Motion = Anim();
 	const TObjectPtr<UAnimSequence>* Found = Clips.Find(Name);
@@ -154,7 +156,19 @@ bool AACFighter::PlayClip(const TCHAR* Name, float BlendIn, float BlendOut, bool
 	{
 		return false;
 	}
-	Motion->PlayAction(*Found, BlendIn, BlendOut, bHold, bUpperOnly);
+	Motion->PlayAction(*Found, 0.14f, 0.3f, false, false, 0.0f, LandTime, SecondsToLand);
+	return true;
+}
+
+bool AACFighter::PlayClip(const TCHAR* Name, float BlendIn, float BlendOut, bool bHold, bool bUpperOnly, float StartTime)
+{
+	UACAnimInstance* Motion = Anim();
+	const TObjectPtr<UAnimSequence>* Found = Clips.Find(Name);
+	if (!Motion || !Found || !*Found)
+	{
+		return false;
+	}
+	Motion->PlayAction(*Found, BlendIn, BlendOut, bHold, bUpperOnly, StartTime);
 	return true;
 }
 
@@ -213,7 +227,7 @@ void AACFighter::ShowPose(EACPose Pose)
 	}
 }
 
-void AACFighter::LockPose(EACPose Pose)
+void AACFighter::LockPose(EACPose Pose, bool bMoveToIt)
 {
 	// Set every frame while staged, so a pose that was just baked again shows at once.
 	bPoseLocked = true;
@@ -221,7 +235,11 @@ void AACFighter::LockPose(EACPose Pose)
 	{
 		Motion->SetStride(false, false);
 	}
-	PutPose(Pose, 0.0f);
+	// At a cut the body is simply found in its pose. Inside a held shot it moves there.
+	if (Pose != ShownPose)
+	{
+		PutPose(Pose, bMoveToIt ? ACBlendFor(Pose) * 1.5f : 0.0f);
+	}
 }
 
 void AACFighter::ShowStride(EACPose First, int32 Count, float CmPerKey, float DeltaSeconds)

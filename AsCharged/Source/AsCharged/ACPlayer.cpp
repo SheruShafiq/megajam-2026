@@ -92,6 +92,10 @@ void AACPlayer::SetMode(EACPlayerMode NewMode)
 	{
 		PlayClip(TEXT("Hit_Heavy"), 0.05f, 0.25f);   // a blow that got through: the body takes it, it does not jump to a pose
 	}
+	if (NewMode == EACPlayerMode::Free && Mode == EACPlayerMode::Deflect)
+	{
+		StopClip(0.25f);   // the riposte is over: back to his own stance
+	}
 	Mode = NewMode;
 	ModeStamp = Now();
 }
@@ -403,6 +407,7 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		{
 			// The sword is out: the last blow of a string is answered; a bullet is sent back.
 			RiposteStamp = T;
+			PlayBlow(TEXT("Atk_Riposte"), 0.52f, 0.24f);   // his answer: a real cut, landing a quarter second after the parry
 			From->TakeRiposte(Attack.Kind == EACAttackKind::Shot ? 2.0f : 3.0f);
 			if (Attack.Kind == EACAttackKind::Shot && Combat)
 			{

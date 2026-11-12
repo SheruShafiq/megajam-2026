@@ -61,6 +61,8 @@ struct FACAnimFrame
 	float ActionTime = 0.0f;
 	float ActionWeight = 0.0f;
 	bool bActionUpperOnly = false;
+	int32 ActionSerial = 0;      // changes when a clip starts: the picture cross-fades from what it showed then
+	float ActionAlpha = 1.0f;    // 0 at the start of that cross-fade, 1 when it is over
 };
 
 struct FACAnimProxy : public FAnimInstanceProxy
@@ -82,6 +84,10 @@ private:
 	FCompactHeapPose FromPose;        // where the current blend set out from
 	int32 SeenSerial = -1;
 	bool bHaveLast = false;
+	FCompactHeapPose LastFinal;       // the whole body as it was shown last frame
+	FCompactHeapPose FromFinal;       // the whole body as it was when the current clip began
+	int32 SeenAction = -1;
+	bool bHaveFinal = false;
 	TArray<float> Upper;              // per bone: 1 from the first spine bone up, 0 for hips and legs
 	TArray<float> LeftArm;            // per bone: most of 1 down the left arm, 0 elsewhere
 	uint16 UpperSerial = 0;
@@ -112,8 +118,12 @@ public:
 	void SetGait(const FACGait& NewGait) { Gait = NewGait; }
 	bool CanWalk() const { return Gait.IsUsable(); }
 	void SetCarry(bool bNowCarrying) { bCarry = bNowCarrying; }
-	/** Play one clip over everything, once. bHold: stay on its last frame (a fall). */
-	void PlayAction(UAnimSequence* Clip, float BlendIn = 0.08f, float BlendOut = 0.2f, bool bHold = false, bool bUpperOnly = false, float Rate = 1.0f);
+	/** Play one clip over everything, once, cross-fading from whatever the body shows now. bHold: stay on its
+	 *  last frame (a fall). StartTime: begin inside the clip. LandTime and SecondsToLand: the clip is played
+	 *  faster or slower up to LandTime so that moment arrives SecondsToLand from now (a blow lands when the
+	 *  game says it lands), and at its own speed after. */
+	void PlayAction(UAnimSequence* Clip, float BlendIn = 0.08f, float BlendOut = 0.2f, bool bHold = false, bool bUpperOnly = false,
+		float StartTime = 0.0f, float LandTime = -1.0f, float SecondsToLand = 0.0f);
 	void StopAction(float BlendOut = 0.2f);
 	bool IsActionPlaying() const { return Action != nullptr && !bActionEnding; }
 
@@ -150,7 +160,10 @@ private:
 	float ActionWeight = 0.0f;
 	float ActionIn = 0.08f;
 	float ActionOut = 0.2f;
-	float ActionRate = 1.0f;
+	float ActionLand = -1.0f;
+	float ActionPreRate = 1.0f;
+	float ActionClock = 1000.0f;   // seconds since the last clip began; large: no cross-fade is running
+	int32 ActionSerial = 0;
 	bool bActionHold = false;
 	bool bActionEnding = false;
 	bool bActionUpperOnly = false;

@@ -60,6 +60,92 @@ Meshy's GLB of an animated rig arrives in Unreal at one hundredth scale (the mes
 arrives right. The automatic IK Rig takes only one of Meshy's three spine bones; `retarget.py` now accepts
 chain fixes (`source_chain_fixes`, here `Spine: Spine02 > Spine`).
 
+### The blows: library clips on the wife (done for her; other bodies wait on a licence decision)
+
+**Licence, read before spending (Meshy Terms of Service, www.meshy.ai/terms-of-use, read 2026-11-12).**
+- 2.3: the Service provides "animations, character rigs, precomputed textures, or other assets for you to
+  combine with your Customer Input" ("Service Assets"). The animation library is that.
+- 3.1: Meshy grants a "non-exclusive, royalty-free, worldwide license to reproduce, distribute, and otherwise
+  use and display Service Assets", "solely to the extent incorporated into and necessary for Customer to use
+  and otherwise exploit the Customer Output".
+- 3.2: customers "on a paid Meshy plan own their Customer Output". This account is on a paid plan
+  (text-to-motion, which needs one, ran).
+- 2.6: no use of outputs to train competing AI models. Nothing on games specifically.
+Reading: a library clip applied by Meshy to a Meshy rig of the wife is Customer Output with the Service
+Asset incorporated, ours to ship in the game on her. That is clear. Moving the same motion onto the faceless
+or the accused is a reading, not something the terms say, because the licence is tied to the output it
+came in. So each body that uses a library clip got its own Meshy rig and its own copy (below).
+
+**What was bought** (all on the wife's Meshy rig, `01a1d043-7712-7376-9ab2-c80b17a5f6dc`):
+| Date (local) | Tool | What for | Input | Cost | Balance left |
+|---|---|---|---|---|---|
+| 16:06 | Meshy animate, 6 library actions | candidates for the four attack kinds and the parried stagger | 240 Thrust Slash, 242 Charged Slash, 237 Charged Axe Chop, 97 Left Slash, 148 Sword Parry Backward, 102 Sword Judgment; task `01a1d04b-9da1-70fb-a126-0c613912f11e` | 18 credits | 1,059 |
+Blows total: 26 credits (rig 5, the comparison slash 3, these 18), under the lead's ceiling of 30.
+
+**Chosen** (sheets: `sheets/library_blows_wife.png` all seven candidates, `sheets/library_blows_wife_picks.png`
+the five picks with the impact frame at the blade's fastest instant). Times from `scripts/ue_handtrack.py`:
+t_raised is the top of the wind-up; t_land is the instant the blade moves fastest, where it passes the target.
+| Asset (`/Game/Anim/Wife/`) | Kind | From library | Length | t_raised | t_land | Blade visible at t_land, player's camera |
+|---|---|---|---|---|---|---|
+| `A_Atk_Cut` | K::Cut | 219 Right-hand Sword Slash | 1.50 s | 0.33 s | 0.52 s | No: foreshortened toward the camera at that frame; plain at 0.39 and again at 0.67 |
+| `A_Atk_Sweep` | K::Sweep | 97 Left Slash | 3.17 s | 0.48 s | 0.73 s | No at that frame; a level blade across her body at 0.56 and 0.88 |
+| `A_Atk_Thrust` | K::Thrust | 240 Thrust Slash | 3.00 s | 0.50 s | 0.72 s | No: pointed straight at the camera through the whole thrust; reads as her arm reaching |
+| `A_Atk_Heavy` | K::Heavy | 102 Sword Judgment | 4.33 s | 0.83 s | 0.98 s | Yes: big and bright, diagonal; the wind-up holds the blade flat over her head |
+| `A_Atk_Parried` | stagger when her blow is parried | 148 Sword Parry Backward | 1.33 s | (0.17) | (0.28) | Yes, held up at her left throughout |
+**The faceless and the accused, done the clean way** (the human chose it on 2026-11-12, about 16:45: pay for a
+Meshy rig of each body so every shipped clip is that body's own Meshy output, not the wife's motion copied):
+| Date (local) | Tool | What for | Input | Cost | Balance left |
+|---|---|---|---|---|---|
+| ~16:46 | Meshy rigging | the faceless figures' attacks in the last charge | `bodies/faceless_ue.glb`, 1.78 m; task `01a1d071-ee82-7282-b81d-465bf40a4d6a` | 5 | 1,051 |
+| ~16:47 | Meshy rigging | the accused's riposte | `bodies/accused_ue.glb`, 1.80 m; task `01a1d072-4dbd-77a5-b176-c16712bea048` | 5 | 1,046 |
+| ~16:48 | Meshy animate, 5 actions | the faceless: cut, sweep, thrust, heavy, parried | 219, 97, 240, 102, 148; task `01a1d072-ab67-717f-804d-f3d51b74ee27` | 15 | 1,031 |
+| ~16:50 | Meshy animate, 1 action | the accused's riposte | 219 Right-hand Sword Slash; task `01a1d074-4e9b-72ca-8f3d-e200d9409e33` | 3 | 1,028 |
+Blows grand total: 54 credits (26 for the wife, 28 here). Over the lead's ceiling of 30 by 24, on the human's yes.
+
+Faceless timings (`/Game/Anim/Faceless/`, same names as the wife's; sheet `sheets/library_blows_faceless.png`):
+| Asset | t_raised | t_land | Blade at t_land |
+|---|---|---|---|
+| `A_Atk_Cut` | 0.35 s | 0.52 s | a short piece, at the edge of her body |
+| `A_Atk_Sweep` | 0.48 s | 0.73 s | no (first swing; use this one). The clip has a second swing, raised 1.18 s, fastest 1.35 s, weaker |
+| `A_Atk_Thrust` | 0.50 s | 0.72 s | no, pointed at the camera |
+| `A_Atk_Heavy` | 0.83 s | 0.98 s | yes, pointing down. On this rig the blade hangs down in the wind-up instead of lying flat over the head: the wrist differs per Meshy rig |
+| `A_Atk_Parried` | (0.17) | (0.28) | yes |
+The faceless figures are dark grey; the dark blade on them reads less than on the wife at any frame.
+`/Game/Anim/Accused/A_Atk_Riposte`: 1.50 s, raised 0.33 s, fastest 0.52 s (the same slash as the cut).
+Not yet photographed on the accused himself: the last row of `library_blows_faceless.png` plays it on the
+faceless body by mistake, so ignore that row.
+
+Rejected: 242 Charged Slash (hand never above 1.04 m, blade hidden at the hit), 237 Charged Axe Chop
+(a 7.7 s clip with 4 s of preamble; blade lost at the hit).
+Caution: where the blade points depends on the grip. These frames use `ACGripRight`; the library animators
+held the sword their own way, so a blade foreshortened here may read differently with a corrected wrist.
+Clip lengths include idle before and after; the runtime's stretch to t_land covers the front, the tail can
+be cut wherever the body is back at guard.
+
+**Sourced-asset row for the dev log:**
+`| Sword attack animations (cut, sweep, thrust, heavy, parried stagger, riposte) | Meshy animation library (actions 219, 97, 240, 102, 148), applied by Meshy to a Meshy rig of each body that uses them (wife, faceless, accused) and retargeted to that same body | Meshy Terms of Service 2.3 and 3.1 (Service Assets: royalty-free, distributable as part of our paid-plan output) | The wife's and the faceless figures' attacks; the accused's riposte |`
+
+### Generated body moves (Meshy text-to-motion, AI-generated: ours, scored)
+| Date (local) | Prompt (short) | Mode | Cost | Balance left | Kept? |
+|---|---|---|---|---|---|
+| 16:03 | plead on both knees, open hands raised (full prompt in `t2m_organic.json`) | swift, 4.0 s | 3 | 1,086 | No: kneels, but the arms fly up and out like a surrender |
+| 16:03 | staggers two steps back, recovers | swift, 2.0 s | 3 | 1,083 | Yes |
+| 16:04 | legs give way, to the knees, then face down | swift, 3.5 s | 3 | 1,080 | Yes |
+| 16:04 | hit in the chest, falls flat on the back | swift, 3.0 s | 3 | 1,077 | Yes |
+| 16:10 | "A woman stands still, then slowly sinks down onto both knees, presses her two palms together in front of her chest as if begging, bows her head slightly toward the person in front of her, and stays kneeling with the hands joined." | swift, 4.0 s | 3 | 1,056 | Yes (sinks to one knee, hands joined before her face, head bowed) |
+Organic total 15 of the ceiling of 60 (the balances above also include the blow purchases between them).
+None moved up to `prime`: every keeper reads clearly at `swift`.
+
+| Asset | On | Length | What it shows | Body travel (no root motion) |
+|---|---|---|---|---|
+| `A_Plead` | Wife | 3.97 s | standing, reaches out, kneels by 1.9 s, hands joined, head bowed | hips end 29 cm back, at 50 cm |
+| `A_Stagger` | Wife, Accused | 1.97 s | knocked back two steps, arms out, recovers to stand | hips move 1.5 m back |
+| `A_Fall_Knees` | Wife, Faceless | 3.47 s | on the knees at 1.2 s, face down by 1.7 s, still | hips end about 1 m forward, at 8 cm |
+| `A_Fall_Back` | Brother, Faceless | 2.97 s | stumbles back, flat on the back by 1.5 s | hips end about 1.1 m back, at 6 cm |
+Sheets: `sheets/<Body>_Gen_*.png`. These clips move the hips, not the root: the capsule stays where it was,
+so either lock the body's place at the end or move the capsule with the hips.
+Text-to-motion output is Customer Output owned on a paid plan (Terms 3.2), so these may go on any body.
+
 ### Foot strikes in the locomotion clips (for the lead's foot sync)
 A strike is where the foot stops swinging forward relative to the hips and starts carrying the body
 (`scripts/ue_footstrikes.py`, 120 samples a second). Fractions of the clip; the same on every body.

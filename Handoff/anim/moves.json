@@ -1,0 +1,17 @@
+{
+  "about": "Timed moves built from the poses in AsCharged/Poses/fighter.json. Each key is [time s, pose, ease into it]. Ease: line, inout (slow-fast-slow), in (accelerate: a blow), out (decelerate: a recoil or settle). A pose written {\"over\": [\"A\", \"B\", 1.12]} is B pushed 12% past A toward B: the follow-through. {\"pose\": \"A\", \"add\": {...}} offsets a pose (cm and degrees). blow: the time the blow lands (the sync marker Blow).",
+  "fps": 30,
+  "moves": {
+    "Guard_Idle": {"loop": true, "keys": [[0.0, "E_Guard", "line"], [1.2, {"pose": "E_Guard", "add": {"hips": {"pos": [0, 0, -1.5], "pitch": 2}, "chest": {"pitch": 3}, "hand_r": {"pos": [0, 0, -2]}}}, "inout"], [2.4, "E_Guard", "inout"]]},
+    "Cut": {"blow": 0.80, "keys": [[0.0, "E_Guard", "line"], [0.45, "E_Windup", "inout"], [0.70, "E_Tell", "out"], [0.80, "E_Strike", "in"], [0.86, {"over": ["E_Tell", "E_Strike", 1.12]}, "out"], [0.98, "E_Strike", "inout"], [1.25, "E_Guard", "inout"]]},
+    "Sweep": {"blow": 0.80, "keys": [[0.0, "E_Guard", "line"], [0.45, "E_SweepWindup", "inout"], [0.70, "E_SweepTell", "out"], [0.80, "E_SweepStrike", "in"], [0.86, {"over": ["E_SweepTell", "E_SweepStrike", 1.12]}, "out"], [0.98, "E_SweepStrike", "inout"], [1.25, "E_Guard", "inout"]]},
+    "Thrust": {"blow": 0.85, "keys": [[0.0, "E_Guard", "line"], [0.50, "E_ThrustWindup", "inout"], [0.77, "E_ThrustTell", "out"], [0.85, "E_ThrustStrike", "in"], [0.91, {"over": ["E_ThrustTell", "E_ThrustStrike", 1.08]}, "out"], [1.03, "E_ThrustStrike", "inout"], [1.35, "E_Guard", "inout"]]},
+    "Heavy": {"blow": 1.20, "keys": [[0.0, "E_Guard", "line"], [0.55, "E_HeavyWindup", "inout"], [1.05, "E_HeavyTell", "out"], [1.20, "E_HeavyStrike", "in"], [1.28, {"over": ["E_HeavyTell", "E_HeavyStrike", 1.10]}, "out"], [1.45, "E_HeavyStrike", "inout"], [1.80, "E_Guard", "inout"]]},
+    "Stagger": {"keys": [[0.0, "E_Clash", "line"], [0.12, "E_Thrown", "out"], [0.45, {"pose": "E_Thrown", "add": {"hips": {"pos": [-2, 0, -2]}}}, "out"], [0.95, "E_Guard", "inout"]]},
+    "Parry_High": {"blow": 0.07, "keys": [[0.0, "Ready", "line"], [0.07, "ParryHigh", "in"], [0.20, "DeflectHigh", "out"], [0.45, "DeflectHigh", "line"], [0.75, "Ready", "inout"]]},
+    "Parry_Side": {"blow": 0.07, "keys": [[0.0, "Ready", "line"], [0.07, "ParrySide", "in"], [0.20, "DeflectSide", "out"], [0.45, "DeflectSide", "line"], [0.75, "Ready", "inout"]]},
+    "Parry_Low": {"blow": 0.07, "keys": [[0.0, "Ready", "line"], [0.07, "ParryLow", "in"], [0.20, "DeflectLow", "out"], [0.45, "DeflectLow", "line"], [0.75, "Ready", "inout"]]},
+    "Draw": {"keys": [[0.0, "Idle", "line"], [0.35, "Draw", "inout"], [0.50, {"over": ["Draw", "Ready", 0.5]}, "in"], [0.75, "Ready", "out"]]},
+    "Plead": {"keys": [[0.0, "Idle", "line"], [0.9, "Plead", "inout"], [2.4, {"pose": "Plead", "add": {"chest": {"pitch": 4}, "head": {"pitch": 6}}}, "inout"]]}
+  }
+}

@@ -62,6 +62,11 @@ Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-12 09:57 | Meshy rigging (second session) | the wife's body as a Meshy rig, so library sword clips can be applied to her | `wife_ue.glb`, height 1.66 m | 5 credits | 1,092 | **Kept** (reused for every library clip) |
+| 2026-11-12 09:58 | Meshy animate, library action 219 (second session) | the comparison: a stock slash against our keyframed heavy blow; then the wife's downward cut | Right-hand Sword Slash | 3 credits | 1,089 | **Kept**: it reads as a sword blow where ours read as a puppet |
+| 2026-11-12 10:03-10:10 | Meshy text-to-motion, swift, five calls (second session) | the wife's plea on her knees (her fall); a stagger (the player hit); a fall to the knees and floor; a fall on the back | prompts in `Handoff/anim/t2m_organic.json` | 15 credits (3 each) | 1,056 after the next row too | **Kept** four (stagger, two falls, the second plea); the first plea thrown out (arms up like a surrender) |
+| 2026-11-12 10:30-10:50 | Meshy rigging of the faceless and the accused, and their library clips (second session, on the human's yes to a rig per body; this took the blows to 54 credits, over the lead's ceiling of 30) | the faceless figures' four attacks and recoil; the accused's riposte | actions 219, 97, 240, 102, 148 on the faceless; 219 on the accused | 28 credits | 1,028 | **Kept** |
+| 2026-11-12 10:06 | Meshy animate, six library actions in one request (second session) | candidates for the wife's sweep, thrust, heavy blow and parried recoil | actions 240, 242, 237, 97, 148, 102 | 18 credits | 1,056 | **Kept** four (97, 240, 102, 148); two rejected on the frames (blade hidden at the hit) |
 | 2026-11-12 09:52 | Meshy text-to-motion, swift, 3.5 s (second session) | the enemy's heavy overhead blow in the first duel | a one-handed sword guard, a slow raise overhead, a downward cut (full prompt in `Handoff/anim/NOTES.md`) | 3 credits | 1,097 credits (the account shows 1,100, we plan against 1,000) | **Not kept**: the wind-up reads, the blow looks like lowering an arm |
 | 2026-11-12 00:07 | Hyper3D Rodin (generate) | the accused: the player's body, on screen in every scene | full body stylized adult man standing in A-pose, arms held away from the body, lean build, short dark hair, plain charcoal work jacket buttoned up, dull red neckerchief, dark trousers, heavy boots, simple clean shapes, flat hand-painted colours, low detail, calm tired face | 0.5 credits (the balance updated a minute late, so the script logged 0.0) | 430.5 credits | **Kept**: clean A-pose, readable face, 33.8k triangles |
 | 2026-11-12 00:12 | Hyper3D Rodin (rigging) | the accused: the player's body, on screen in every scene | see generated/rodin/20261112-060735_accused/job.json | 0.5 credits (same late balance) | 430.0 credits | **Kept**: 68-bone Unreal mannequin skeleton, bone scale 1, 16.9k triangles |
@@ -79,6 +84,7 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 
 | Asset | Source | License | Where used |
 |---|---|---|---|
+| Sword attack animations (cut, sweep, thrust, heavy, the recoil when a blow is parried) on the wife and on the faceless, and one cut on the accused (his riposte): 11 clips, `AsCharged/Content/Anim/<Body>/A_Atk_*` | Meshy animation library (actions 219, 97, 240, 102, 148), applied by Meshy to a Meshy rig of each of our own three models and retargeted to that model's skeleton; bought 2026-11-12 | Meshy Terms of Service 2.3 and 3.1 (Service Assets: royalty-free, distributable as part of a paid plan's output); read 2026-11-12, quoted in `Handoff/anim/NOTES.md`. The licence is tied to the output it came in, so each body has clips Meshy made for that body (the human chose this route when the second session asked him) | The wife's attacks in the three phases of the duel; the accused's riposte; the faceless have theirs ready |
 | Mannequin animations (idle, walk, stroll, jog, pistol, hit reactions, deaths), retargeted to our four bodies (`AsCharged/Content/Anim`, 64 files) | Unreal Engine 5.9 template content (Epic Games), on disk with the engine (`Templates/TemplateResources/High/Characters/Content/Mannequins/Anims` and `High/Mannequin`); nothing downloaded | Unreal Engine EULA | Walking and jogging of every body, hit reactions; imported 2026-11-12 15:46 local |
 | Cinzel (Regular, Bold), by The Cinzel Project Authors | Downloaded 2026-11-12 from github.com/NDISCOVER/Cinzel (`fonts/ttf`), the family's own repository; licence file from github.com/google/fonts (`ofl/cinzel`) | SIL Open Font License 1.1, no reserved font name; the licence ships in the build as `Content/Fonts/OFL-Cinzel.txt` | The title, title cards, HELD, CUT, the small red labels, the settings headings, the start-up picture |
 | Courier Prime (Regular, Bold, Italic), by The Courier Prime Project Authors | Downloaded 2026-11-12 from github.com/google/fonts (`ofl/courierprime`) | SIL Open Font License 1.1, no reserved font name; ships as `Content/Fonts/OFL-CourierPrime.txt` | The charges as the court writes them, the count, TAKE n, keycaps, numbers, the end card's credit |
@@ -288,8 +294,9 @@ the jam, at the end.
 > Shortcuts still to replace: furniture and props that are scaled boxes; the settings screen and HUD
 > drawn by code on the canvas.
 > **The animation is in (16:05 local):** poses blend instead of snapping, real walking clips drive the legs
-> under whatever stance the body holds, the trouser webbing is gone. Packaged and self-played to the end
-> card. Sword blows are still blended poses; real sword clips are the second session's job, in progress.
+> under whatever stance the body holds, the trouser webbing is gone. **Sword blows are real swings now
+> (17:02 local):** the wife's four attacks, her recoil, his riposte, and her plea on her knees in motion.
+> Packaged and self-played to the end card.
 > **Needs you:** the fights were paced for the old camera; on the roof you can now fire without pause.
 > I will retune with the simulated hand, but only you can say if it feels right.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
@@ -1171,3 +1178,43 @@ the steps that morning.
   ![The walk, from the side, 45 ms apart](devlog/img/2026-11-12-walk-real-clips.png)
   ![She lowers her blade through in-betweens, then walks under her guard](devlog/img/2026-11-12-guard-walk-blend.png)
   ![The trousers before and after the weight fix](devlog/img/2026-11-12-leg-skin-fix.png)
+- **16:02 UTC (17:02 local). Sword blows that are blows; a plea that moves** (this commit).
+  The key poses, even blended, were poses. The second session ran the test the lead asked for: one
+  blow keyframed from our own poses beside one stock sword slash, both on the wife, from the player's
+  camera. Its verdict, kept in its words: "ours reads as a puppet in the blow; the library clip reads
+  as a sword fight" (our strike pose had been staged for the old side view; from the front it read as
+  ducking, and the blade vanished behind her as it landed). So, by the rule set beforehand (the judge
+  is the human's eye, not the score sheet; do not polish a loser):
+  - **The wife's four attacks and her recoil when parried are library clips** (Meshy's animation
+    library on a Meshy rig of our wife, retargeted to her skeleton; sourced, logged, 26 credits;
+    licence terms read and quoted before spending). Because the licence is tied to the output it
+    came in, the human chose a rig per body when the second session asked him: the faceless have
+    their own copies and the accused has his riposte, 54 credits in all. They earn no score. They
+    make the duel a duel.
+  - **The runtime paces each blow to the game**: every clip's own moment of impact (measured from the
+    blade's speed) is stretched or squeezed to fall exactly when that attack's wind-up ends, so a
+    0.4 s jab and a 1.25 s overhead use the same clip honestly. One blow cross-fades into the next
+    from wherever the body is. A parried blow throws her back off the blade.
+  - **Generated motion, ours and scored** (Meshy text-to-motion, cheapest tier, 15 credits for five
+    tries, four kept): the wife sinking to her knees with joined hands, a stagger, two falls. The
+    plea is in: where the court saw a still of her kneeling, the director's cut shows her go down.
+    Inside a held shot a body now moves to its next pose (he raises the sword on the player's
+    press) instead of jumping to it.
+  **Found by looking:**
+  - From the player's camera the accused stood with his arms spread like an unposed model: a bug in
+    the new cross-fade (a body that had not yet played a clip stayed on its first frame). Fixed.
+  - The two fighters ended in each other's arms: the clip steps into the blow and the game stepped
+    her capsule in as well. She keeps a sword's length now.
+  - The roof duel: with the pistol free to fire the simulated hand ended it in under eight seconds.
+    He takes fifteen hits there now, not eight; a bullet sent back still counts double. This is a
+    number to be judged by a person.
+  **Checked in the real build:** packaged and self-played twice from a clean folder (after the sword
+  clips; after the plea, the riposte and the roof change): end card in 187 s and 183 s, no crash, mean
+  frame 8.4 ms with a second editor open. **Not fixed:** the roof still ends in about eight seconds of
+  self-play, so the extra hits did not do what was meant; the cause is not yet found. Meshy balance
+  1,028 of 1,100.
+
+  ![Her blow from the side: wind-up, swing, the parry, the recoil](devlog/img/2026-11-12-sword-blow-side.png)
+  ![His riposte](devlog/img/2026-11-12-riposte.png)
+  ![Her plea, in motion in the director's cut](devlog/img/2026-11-12-plea-in-motion.png)
+  ![The same exchange from the player's camera](devlog/img/2026-11-12-sword-blow-player-camera.png)

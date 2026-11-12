@@ -136,7 +136,9 @@ void AACDirector::Pose(AACFighter* Who, EACPose Key)
 {
 	if (Who)
 	{
-		Who->LockPose(Key);
+		// A pose set as a shot begins is where the cut finds the body. One set later, inside the held shot (he
+		// raises the sword on the player's press), is a movement, and is shown as one.
+		Who->LockPose(Key, StepIndex > 0 && StepTime > 0.3f);
 	}
 }
 
@@ -1178,6 +1180,9 @@ void AACDirector::TickBeat(float Step)
 				Place(Wife, TEXT("Mark_Frag1_Wife"));
 				Wife->Hold(EACHeld::None, EACHeld::None);
 				Pose(Wife, EACPose::Plead);
+				// The court was shown this as a still. Here it is alive: she is sinking to her knees as the shot
+				// opens, joins her hands and stays (a generated clip, from 1.2 s in, held on its last frame).
+				Wife->PlayClip(TEXT("Plead"), 0.0f, 0.3f, true, false, 1.2f);
 			}
 			if (Player)
 			{

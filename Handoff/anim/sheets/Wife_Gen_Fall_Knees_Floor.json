@@ -1,0 +1,104 @@
+{
+ "anim": "/Game/Anim/Wife/A_Gen_Fall_Knees_Floor",
+ "rest_lowest_foot_z": 2.7,
+ "length": 3.467,
+ "frames": 104,
+ "rows": [
+  {
+   "t": 0.0,
+   "pelvis_z": 83.2,
+   "head_z": 135.7,
+   "lowest_foot_z": 3.6,
+   "hand_to_hip_l": 15.2,
+   "hand_to_hip_r": 13.1
+  },
+  {
+   "t": 0.315,
+   "pelvis_z": 89.9,
+   "head_z": 137.0,
+   "lowest_foot_z": 3.6,
+   "hand_to_hip_l": 26.1,
+   "hand_to_hip_r": 28.2
+  },
+  {
+   "t": 0.63,
+   "pelvis_z": 88.4,
+   "head_z": 127.8,
+   "lowest_foot_z": 3.7,
+   "hand_to_hip_l": 35.4,
+   "hand_to_hip_r": 22.1
+  },
+  {
+   "t": 0.945,
+   "pelvis_z": 76.4,
+   "head_z": 119.6,
+   "lowest_foot_z": 4.9,
+   "hand_to_hip_l": 19.4,
+   "hand_to_hip_r": 15.4
+  },
+  {
+   "t": 1.261,
+   "pelvis_z": 43.7,
+   "head_z": 75.7,
+   "lowest_foot_z": 7.0,
+   "hand_to_hip_l": 45.0,
+   "hand_to_hip_r": 44.8
+  },
+  {
+   "t": 1.576,
+   "pelvis_z": 18.7,
+   "head_z": 19.1,
+   "lowest_foot_z": 15.3,
+   "hand_to_hip_l": 54.4,
+   "hand_to_hip_r": 49.2
+  },
+  {
+   "t": 1.891,
+   "pelvis_z": 10.0,
+   "head_z": 9.0,
+   "lowest_foot_z": 2.8,
+   "hand_to_hip_l": 48.3,
+   "hand_to_hip_r": 48.6
+  },
+  {
+   "t": 2.206,
+   "pelvis_z": 9.1,
+   "head_z": 8.9,
+   "lowest_foot_z": 3.2,
+   "hand_to_hip_l": 48.8,
+   "hand_to_hip_r": 49.1
+  },
+  {
+   "t": 2.521,
+   "pelvis_z": 8.7,
+   "head_z": 8.9,
+   "lowest_foot_z": 3.5,
+   "hand_to_hip_l": 49.2,
+   "hand_to_hip_r": 48.6
+  },
+  {
+   "t": 2.836,
+   "pelvis_z": 8.4,
+   "head_z": 8.5,
+   "lowest_foot_z": 3.4,
+   "hand_to_hip_l": 48.6,
+   "hand_to_hip_r": 48.7
+  },
+  {
+   "t": 3.152,
+   "pelvis_z": 7.9,
+   "head_z": 7.9,
+   "lowest_foot_z": 3.3,
+   "hand_to_hip_l": 48.8,
+   "hand_to_hip_r": 48.6
+  },
+  {
+   "t": 3.467,
+   "pelvis_z": 8.0,
+   "head_z": 8.5,
+   "lowest_foot_z": 3.4,
+   "hand_to_hip_l": 48.8,
+   "hand_to_hip_r": 48.4
+  }
+ ]
+}
