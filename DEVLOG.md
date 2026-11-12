@@ -792,3 +792,20 @@ the steps that morning.
 - For the human to decide: the HELD screen now shows the word "DLSS", NVIDIA's trademark, as a
   settings label. NVIDIA's own guidelines ask for that wording and the RTX Award needs the feature
   visible, but the jam rules bar third-party trademarks in general (rule 4).
+- **10:55 UTC. Ray tracing measured in the packaged build, and a slideshow found** (this commit). First
+  package with hardware ray tracing and the other session's DLSS integration (437 MB zipped).
+  From a clean folder it reached the end card, but the frame record showed the first 40 seconds
+  (title, court, the three fragments) at about 8 frames a second, then 4.5 ms for the rest. A
+  judge's first minute would have been a slideshow. Three runs of the same build found the cause:
+
+  | run | first 40 s | whole film, mean frame |
+  |---|---|---|
+  | ray tracing on, hit lighting (as committed an hour ago) | 115 to 150 ms | 5.47 ms |
+  | ray tracing off (`-noraytracing`) | 3.8 to 4.8 ms | 3.86 ms |
+  | ray tracing on, standard lighting mode | 4.3 to 6.5 ms | 4.43 ms |
+
+  Hit lighting has to prepare a shader for every material before it can draw, and does it while
+  the game is already running. It is out of the defaults. Ray tracing itself stays on (about half
+  a millisecond on this card). Lesson: the editor stills an hour ago said "nothing broke"; only the
+  packaged first launch showed this. Every render setting change gets a packaged run before it is
+  called done.
