@@ -643,3 +643,24 @@ the jam, at the end.
   are left out: mean 4.7 ms, the worst frame 18.6 ms, none over 33 ms in 37,000 frames (RTX 4090,
   fullest quality, about 1730 x 1120). The human checked in, is happy with the progress and said
   to keep going. The other session was told to run its packaged DLSS test now.
+- **09:43 UTC (10:43 local). The rooms are lived in** (this commit). Claude looked at full-size stills of the
+  two rooms the player walks and fights in, as a stranger would, and wrote down what was wrong:
+  bare painted boxes. Blank walls, no skirting, doors without panels, and a white patch burnt into
+  the bedroom ceiling by a bare light just under it. The warm minute at home is the thing the film
+  asks the player to lose; it cannot be an empty box.
+  All of it is boxes placed by  (565 pieces now, 487 before), in the same few colours:
+  - Kitchen: skirting, a rug under the table, panels and a brass knob on the stair door, a clock
+    over it, a coat and a scarf on hooks, a sideboard with a vase and a bowl, five framed pictures,
+    curtains.
+  - Bedroom: skirting, a dresser with a mirror, six pictures, a chair, curtains, a panelled door,
+    and a ceiling light that can be seen and shines down, in place of the bare point. The patch is
+    gone and heads and shoulders get a rim of light.
+  The wide frame was ready for this: furniture and pictures on a lifted wall go out with it.
+  One thing it was not ready for: the box and the jar standing on the dresser stayed behind,
+  floating, when the dresser left. Now whatever rests on a piece that goes, goes with it.
+  Seen once and not again: the second play session after a level rebuild gave one wide frame
+  that was black except for the swords. Three more tries did not show it. Noted, and watched
+  for in packaged runs, where it has never appeared.
+
+  ![Before (left) and after (right): the kitchen door, the bedroom](devlog/img/2026-11-12-rooms-dressed-before-after.png)
+  ![The dressed bedroom through the blades-and-bullets phase](devlog/img/2026-11-12-bedroom-dressed-duel.png)

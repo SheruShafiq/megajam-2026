@@ -307,6 +307,44 @@ void UACCombatSubsystem::LiftWallsBetween(const FVector& From, const FVector& To
 				}
 			}
 		}
+		// And whatever rests on one of those pieces (the jar on the dresser) goes with the piece: two more rounds.
+		for (int32 Round = 0; Round < 2; ++Round)
+		{
+			for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+			{
+				if (It->ActorHasTag(TEXT("Cutaway")))
+				{
+					continue;
+				}
+				const FBox Box = It->GetComponentsBoundingBox();
+				const FVector Size = Box.GetSize();
+				if ((Size.X > 400.0f && Size.Y > 400.0f) || Size.GetMax() > 2500.0f)
+				{
+					continue;
+				}
+				for (int32 Index = 0; Index < StageDressing.Num(); ++Index)
+				{
+					if (StageDressing[Index].Contains(*It))
+					{
+						continue;
+					}
+					for (const TWeakObjectPtr<AActor>& Piece : StageDressing[Index])
+					{
+						if (Piece.IsValid() && Piece->GetComponentsBoundingBox().ExpandBy(3.0f).Intersect(Box))
+						{
+							StageDressing[Index].Add(*It);
+							if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(It->GetRootComponent()))
+							{
+								Shape->SetCastHiddenShadow(true);
+								Shape->SetAffectIndirectLightingWhileHidden(true);
+								Shape->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+							}
+							break;
+						}
+					}
+				}
+			}
+		}
 	}
 	for (int32 Index = 0; Index < StageWalls.Num(); ++Index)
 	{

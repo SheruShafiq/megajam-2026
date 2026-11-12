@@ -255,6 +255,58 @@ def window(name, origin, centre, width, height, facing, pane, frame):
         box(name + "_BarH", origin, (x, y, z), (width + 10, 6, 6), frame, shadow=False)
 
 
+def _inward(value):
+    """Which way the room lies from a wall at this coordinate."""
+    return -1.0 if value > 0 else 1.0
+
+
+def skirting(name, origin, size_x, size_y, mat):
+    """A board along the foot of each wall. Each stops short of the corners so it belongs to one wall only
+    (what touches a stage wall is lifted out with it)."""
+    hx, hy, short = size_x / 2.0, size_y / 2.0, 36.0
+    box(name + "_Skirt_PX", origin, (hx - 1.5, 0, 6), (3, size_y - short, 12), mat, shadow=False)
+    box(name + "_Skirt_NX", origin, (-hx + 1.5, 0, 6), (3, size_y - short, 12), mat, shadow=False)
+    box(name + "_Skirt_PY", origin, (0, hy - 1.5, 6), (size_x - short, 3, 12), mat, shadow=False)
+    box(name + "_Skirt_NY", origin, (0, -hy + 1.5, 6), (size_x - short, 3, 12), mat, shadow=False)
+
+
+def picture(name, origin, centre, width, height, facing, frame, mat, shape=None):
+    """Framed and flat on a wall: a frame, a mat, and one plain shape on it. Centre is on the wall's inner face."""
+    x, y, z = centre
+    if facing == "x":
+        d = _inward(x)
+        box(name + "_Frame", origin, (x + d * 2, y, z), (4, width, height), frame, shadow=False)
+        box(name + "_Mat", origin, (x + d * 2.8, y, z), (4, width - 9, height - 9), mat, shadow=False)
+        if shape:
+            box(name + "_Shape", origin, (x + d * 3.4, y - width * 0.08, z - height * 0.1), (4, width * 0.42, height * 0.36), shape, shadow=False)
+    else:
+        d = _inward(y)
+        box(name + "_Frame", origin, (x, y + d * 2, z), (width, 4, height), frame, shadow=False)
+        box(name + "_Mat", origin, (x, y + d * 2.8, z), (width - 9, 4, height - 9), mat, shadow=False)
+        if shape:
+            box(name + "_Shape", origin, (x - width * 0.08, y + d * 3.4, z - height * 0.1), (width * 0.42, 4, height * 0.36), shape, shadow=False)
+
+
+def door_detail(name, origin, centre, panel, knob):
+    """Two raised panels and a knob on a door that hangs on a wall across X."""
+    x, y, z = centre
+    d = _inward(x)
+    box(name + "_PanelTop", origin, (x + d * 3.5, y, z + 46), (3, 66, 84), panel, shadow=False)
+    box(name + "_PanelLow", origin, (x + d * 3.5, y, z - 54), (3, 66, 76), panel, shadow=False)
+    box(name + "_Knob", origin, (x + d * 6, y + 37, z - 6), (6, 6, 6), knob, mesh=SPHERE, shadow=False)
+
+
+def curtains(name, origin, centre, width, height, mat, rod):
+    """A rod and two drawn-back curtains for a window on a wall across Y."""
+    x, y, z = centre
+    d = _inward(y)
+    top = z + height / 2.0 + 14
+    box(name + "_Rod", origin, (x, y + d * 7, top), (width + 96, 3, 3), rod, shadow=False)
+    for side in (-1, 1):
+        box(name + "_Curtain_%s" % ("L" if side < 0 else "R"), origin, (x + side * (width / 2.0 + 20), y + d * 7, top - (height + 44) / 2.0),
+            (38, 6, height + 44), mat)
+
+
 # ------------------------------------------------------------------------------------------------ start clean
 if eal.does_asset_exist(MAP):
     current = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
@@ -291,6 +343,9 @@ glow_cold = glow("Cold", (0.72, 0.84, 1.0), 9.0)
 glow_night = glow("Night", (0.22, 0.36, 0.85), 2.2)
 glow_moon = glow("Moon", (0.85, 0.92, 1.0), 14.0)
 glow_city = glow("City", (1.0, 0.70, 0.36), 6.0)
+glow_soft = glow("Soft", (1.0, 0.82, 0.58), 3.0)
+mirror = paint("Mirror", (0.30, 0.33, 0.38), 0.12)
+curtain = paint("Curtain", (0.13, 0.10, 0.09), 0.95)   # dark cloth: under the moon lamp a pale one burnt out
 
 # ------------------------------------------------------------------------------------------------ the practice room (beat 0)
 REH = (0.0, 0.0, 0.0)
@@ -373,6 +428,27 @@ box("Kitchen_Cord", KIT, (40, 0, 258), (1.5, 1.5, 64), black, shadow=False)
 lamp("Kitchen_Lamp", KIT, (40, 0, 186), 780.0, (1.0, 0.78, 0.48), 950.0)
 lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0, shadows=False)
 lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
+# A home is in its small things: this is the minute the film asks the player to lose.
+skirting("Kitchen", KIT, 860, 620, wood_dark)
+box("Kitchen_Rug", KIT, (40, 0, 1), (330, 230, 2), rug)
+door_detail("Kitchen_StairDoor", KIT, (428, -150, 108), wood_dark, brass)
+box("Kitchen_Hooks", KIT, (427, 20, 172), (5, 110, 7), wood_dark, shadow=False)
+box("Kitchen_Coat", KIT, (421, -8, 122), (12, 46, 96), dark)
+box("Kitchen_Scarf", KIT, (423, 50, 140), (8, 14, 62), rug)
+picture("Kitchen_Picture_A", KIT, (430, 190, 165), 72, 54, "x", wood_dark, linen, brass)
+box("Kitchen_Clock", KIT, (427, -150, 256), (30, 30, 4), linen, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
+box("Kitchen_ClockRim", KIT, (428.5, -150, 256), (34, 34, 2), wood_dark, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
+box("Kitchen_ClockHand_A", KIT, (424.5, -150, 261), (1.5, 1.5, 11), black, shadow=False)
+box("Kitchen_ClockHand_B", KIT, (424.5, -146, 256), (1.5, 9, 1.5), black, shadow=False)
+box("Kitchen_Sideboard", KIT, (-408, 150, 42), (40, 150, 84), wood)
+box("Kitchen_SideboardTop", KIT, (-407, 150, 86), (46, 156, 4), wood_dark)
+box("Kitchen_Vase", KIT, (-408, 104, 101), (13, 13, 26), brass, mesh=CYLINDER)
+box("Kitchen_Bowl", KIT, (-408, 180, 92), (26, 26, 8), linen, mesh=CYLINDER)
+picture("Kitchen_Picture_B", KIT, (-430, 150, 172), 92, 62, "x", wood_dark, linen, rug)
+picture("Kitchen_Picture_C", KIT, (-430, -150, 165), 44, 58, "x", wood_dark, linen, dark)
+curtains("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, curtain, wood_dark)
+picture("Kitchen_Picture_D", KIT, (170, -310, 165), 56, 72, "y", wood_dark, linen, dark)
+picture("Kitchen_Picture_E", KIT, (255, -310, 150), 36, 36, "y", wood_dark, linen, brass)
 mark("Mark_HomeEnter", KIT, (-330, -40), 0)
 mark("Mark_HomeTable", KIT, (40, 0), 0)
 mark("Mark_HomeWife", KIT, (170, 190), -150)
@@ -399,7 +475,26 @@ box("Bedroom_DoorFrame_T", BED, (-445, -150, 222), (10, 112, 8), wood_dark)
 box("Bedroom_Rack", BED, (120, -346, 150), (110, 6, 8), wood_dark)
 lamp("Bedroom_Lamp", BED, (400, -120, 100), 520.0, (1.0, 0.76, 0.46), 900.0)
 lamp("Bedroom_Moon", BED, (-40, -280, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
-lamp("Bedroom_Soft", BED, (0, 120, 270), 150.0, (0.9, 0.82, 0.74), 900.0, shadows=False)
+# The soft top light used to be a bare point just under the lid and burnt a white patch into it.
+# Now it is a ceiling light that can be seen, shining down: no patch, and a rim on heads and shoulders.
+box("Bedroom_CeilingLight", BED, (0, 120, 296), (56, 56, 6), glow_soft, mesh=CYLINDER, shadow=False)
+soft = spot("Bedroom_Soft", BED, (0, 120, 286), (0, 90, 0), 300.0, (0.9, 0.82, 0.74), 64.0, 900.0)
+soft.get_component_by_class(unreal.LocalLightComponent).set_editor_property("volumetric_scattering_intensity", 0.3)
+skirting("Bedroom", BED, 900, 700, wood_dark)
+door_detail("Bedroom_Door", BED, (-447, -150, 108), wood_dark, brass)
+curtains("Bedroom_Window", BED, (-40, -349, 172), 150, 150, curtain, wood_dark)
+box("Bedroom_Dresser", BED, (140, 326, 44), (150, 46, 88), wood_dark)
+box("Bedroom_DresserTop", BED, (140, 325, 90), (156, 52, 4), wood)
+box("Bedroom_DresserBox", BED, (100, 326, 98), (24, 16, 12), brass)
+box("Bedroom_DresserJar", BED, (182, 326, 102), (10, 10, 20), linen, mesh=CYLINDER)
+picture("Bedroom_Mirror", BED, (140, 350, 168), 92, 112, "y", wood, mirror)
+picture("Bedroom_Picture_A", BED, (-170, 350, 165), 62, 82, "y", wood_dark, linen, rug)
+picture("Bedroom_Picture_B", BED, (-262, 350, 150), 40, 40, "y", wood_dark, linen, dark)
+picture("Bedroom_Picture_C", BED, (450, -200, 192), 44, 34, "x", wood_dark, linen, dark)
+picture("Bedroom_Picture_D", BED, (450, -284, 192), 44, 34, "x", wood_dark, linen, brass)
+picture("Bedroom_Picture_E", BED, (450, 170, 165), 72, 102, "x", wood_dark, linen, brass)
+picture("Bedroom_Picture_F", BED, (-450, 150, 165), 82, 58, "x", wood_dark, linen, rug)
+chair("Bedroom_Chair", BED, (392, 236), 200, wood_dark)
 lamp("Bedroom_DoorSpill", BED, (-360, -150, 210), 170.0, (0.62, 0.72, 1.0), 520.0, shadows=False)
 mark("Mark_BedroomEnter", BED, (-300, 40), 0)
 mark("Mark_WifeStart", BED, (190, 20), 180)
