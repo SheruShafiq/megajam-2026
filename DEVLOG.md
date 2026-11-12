@@ -574,5 +574,7 @@ the jam, at the end.
   button, which opened a second editor on the project next to the one Claude was driving. Two
   editors on one project is the situation `CLAUDE.md` warns about (one of them silently loses the
   tool connection, and both can save the level). The second one had changed nothing; it was closed
-  and the first carried on. Which exit produced the crash dialog is not known yet: the only crash
-  folder on disk is from 06:56, hours earlier.
+  and the first carried on. The dialog itself was old: the only crash on disk is the one from
+  06:56 local (the live patch that changed a class layout, logged above), and its report file was
+  touched at 09:54, the minute the button was pressed. The dialog had been sitting open behind
+  other windows all morning. There has been no new crash.
