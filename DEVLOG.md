@@ -45,6 +45,8 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 |---|---|
 | Unreal Engine 5.9 | Engine |
 | Claude Code (Claude Fable 5.2 leading; Opus and Sonnet 5.5 for setup) + Unreal MCP | Coding agent driving the editor |
+| Hyper3D Rodin (Gen-2.5, text to 3D, and its rigging on the Unreal skeleton) | The bodies of the accused and the wife |
+| Blender 5.1 (scripted, background mode) | Normalising generated bodies; modelling the sword, sheathed sword and pistol from boxes |
 
 ## Generation ledger (paid AI calls)
 Budgets: fal $30 · Meshy 1,000 credits · Hyper3D Rodin 208 credits (the account showed 431 on Nov 12: 416 subscription + 15 regular; we still plan against 208). Every paid call is logged with
@@ -55,8 +57,8 @@ Meshy, Rodin and any other tool are logged here by hand.
 |---|---|---|---|---|---|---|
 | 2026-11-12 00:07 | Hyper3D Rodin (generate) | the accused: the player's body, on screen in every scene | full body stylized adult man standing in A-pose, arms held away from the body, lean build, short dark hair, plain charcoal work jacket buttoned up, dull red neckerchief, dark trousers, heavy boots, simple clean shapes, flat hand-painted colours, low detail, calm tired face | 0.5 credits (the balance updated a minute late, so the script logged 0.0) | 430.5 credits | **Kept**: clean A-pose, readable face, 33.8k triangles |
 | 2026-11-12 00:12 | Hyper3D Rodin (rigging) | the accused: the player's body, on screen in every scene | see generated/rodin/20261112-060735_accused/job.json | 0.5 credits (same late balance) | 430.0 credits | **Kept**: 68-bone Unreal mannequin skeleton, bone scale 1, 16.9k triangles |
-| 2026-11-12 00:35 | Hyper3D Rodin (generate) | the wife: the duel partner in the director's cut, and the figure in the first fragment | full body stylized adult woman standing in A-pose, arms held away from the body, slim build, dark hair tied back in a low bun, plain cream knitted sweater with long sleeves, dark fitted trousers, flat shoes, simple clean shapes, flat hand-painted colours, low detail, calm composed face | 0.0 (est. 0.5) credits | 430.0 credits | undecided |
-| 2026-11-12 00:36 | Hyper3D Rodin (rigging) | the wife: the duel partner in the director's cut, and the figure in the first fragment | full body stylized adult woman standing in A-pose, arms held away from the body, slim build, dark hair tied back in a low bun, plain cream knitted sweater with long sleeves, dark fitted trousers, flat shoes, simple clean shapes, flat hand-painted colours, low detail, calm composed face | 0.5 credits | 429.5 credits | undecided |
+| 2026-11-12 00:35 | Hyper3D Rodin (generate) | the wife: the duel partner in the director's cut, and the figure in the first fragment | full body stylized adult woman standing in A-pose, arms held away from the body, slim build, dark hair tied back in a low bun, plain cream knitted sweater with long sleeves, dark fitted trousers, flat shoes, simple clean shapes, flat hand-painted colours, low detail, calm composed face | 0.5 credits | 429.5 credits | **Kept**: cream sweater, hair in a bun, same style family as the accused |
+| 2026-11-12 00:36 | Hyper3D Rodin (rigging) | the wife: the duel partner in the director's cut, and the figure in the first fragment | full body stylized adult woman standing in A-pose, arms held away from the body, slim build, dark hair tied back in a low bun, plain cream knitted sweater with long sleeves, dark fitted trousers, flat shoes, simple clean shapes, flat hand-painted colours, low detail, calm composed face | 0.5 credits | 429.0 credits | **Kept**: same 68-bone skeleton, scaled to 1.66 m |
 
 ## Sourced assets (non-original, with license)
 Add every non-original asset the moment it's imported. AI-generated content isn't a sourced asset.
@@ -221,11 +223,17 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 00:10 ET / 06:10 local).** The contest period is open and the game's
-> project exists: `AsCharged/`, empty C++ project, first commit `6d90f0c` at 00:04 ET, pushed.
-> Claude is building day 1 alone while you sleep: heavy movement and camera, the gun, the parry with
-> its cut, one test enemy, then the wife's parry-only phase in grey boxes. Nothing needed from you
-> yet. When you check in: play ten minutes and tell me whether the parry is fun.
+> **Status for Sheru (updated 00:55 ET / 06:55 local).** In the first hour: the project exists, and
+> two generated, rigged bodies (the accused and the wife) fight in a grey room. He walks heavy and
+> over the shoulder, aims and fires a pistol, and parries with one button. When she commits to an
+> attack the film cuts hard to a flat side-on frame and stays there for the exchange (picture below).
+> All motion is held poses written as targets, no animation graph. Cost so far: 2 Rodin credits.
+> **To play:** open `AsCharged/AsCharged.uproject`, press Play. WASD, mouse, Space or left click to
+> parry, right mouse to aim, left mouse to fire while aiming, Shift to hurry. Type `ac.` in the
+> console (`) to see the feel numbers. **What I need from you:** ten minutes of play and one answer:
+> is the parry fun? Next for me: her parry-only phase with lines, sound, sparks, pose clean-up.
+>
+> ![First duel frame](devlog/img/2026-11-12-first-duel-frame.png)
 
 - **00:02 ET. Start.** The contest period opened at 00:00 ET (06:00 local). Claude started alone, as
   agreed the evening before, by running `tools/jam_start.ps1 -Name AsCharged`.
@@ -238,3 +246,51 @@ the jam, at the end.
 - **00:04 ET. First commit of the contest period**, `6d90f0c` "Jam start: empty AsCharged project":
   the `.uproject`, four config files and the empty C++ module. No gameplay, levels or assets.
   Everything in the game from here on is made inside the contest period.
+- **00:10-00:25 ET. The core in grey boxes** (commit `769de59`). Claude wrote the C++ in one pass:
+  player (heavy movement, over-the-shoulder camera, aim, hitscan pistol, a one-button parry with a
+  timing window and a lockout so mashing buys nothing), an enemy that attacks in strings of blows
+  with a held wind-up as the tell, a subsystem that owns game time (hitstop) and the cut, a HUD
+  drawn on the canvas, and "falling is a retake" (cut to black, TAKE 2). Every feel number is a
+  console variable (`ac.ParryWindow`, `ac.Hitstop`, `ac.CutTail`...), so it can be tuned in play.
+  Input actions and the room are built by editor Python scripts kept in `AsCharged/Scripts/`.
+  The first compile passed; live recompiles take about ten seconds.
+- **Decision: when the cut happens.** The plan said each parry cuts to a side angle. Looking at the
+  first strips, the first blow of every exchange was read from behind the player's own body, half
+  hidden. Changed: the film cuts to the side-on frame the moment the attacker commits, and stays
+  for the whole exchange. Over the shoulder is for walking and shooting; the flat frame is for
+  blades. Two cameras, two verbs. It is also the theme: the cut is the mechanic.
+  How this shows the theme: every exchange is an edit.
+
+  ![Grey-box cut](devlog/img/2026-11-12-greybox-cut.png)
+- **Problem: the side camera looked into a pillar.** One swept line from the camera to the middle
+  was not enough; a pillar off that line still hid a fighter. Fix: three swept lines (both fighters
+  and the middle), take the side with the most room, pull in and widen the lens if both are tight.
+- **00:07 and 00:35 ET. Bodies.** One Rodin generation each for the accused and the wife, then
+  Rodin's rigging on the Unreal skeleton (0.5 credit per step, 2 credits in all, in the ledger).
+  Claude looked at each model from four sides (`tools/blender/look_glb.py`, written for this)
+  before paying to rig it. Both were kept on the first attempt.
+
+  ![The accused, as generated](devlog/img/2026-11-12-accused-generated.png)
+  ![The wife, as generated](devlog/img/2026-11-12-wife-generated.png)
+  - Problem: the rig step failed first with "bone_template must be equal to one of the allowed
+    values". The CLI's help says `ue`; the service wants `human_UE` (found in the CLI's schema
+    file). Nothing was charged for the failed call. `tools/gen_character.py` corrected.
+  - Problem: Rodin's FBX arrives in Unreal with a root bone scaled 100 and the model's origin at
+    its waist. Fix: `Scripts/blender/prep_body.py` puts the feet on the floor, sets the height
+    (1.80 m and 1.66 m), applies transforms and exports GLB, which arrives exact with bone scale 1.
+  - The ledger first showed 0.0 credits per call: the balance updates a minute late. Corrected by
+    hand from the balance read afterwards (431 to 429).
+- **00:25-00:50 ET. Poses instead of animation** (commit `759ea37`). No animation graph. A fighter
+  shows one key of a pose library at a time and snaps to the next; walking steps through its keys
+  by ground covered, so feet stay near planted. The 29 poses are written as targets ("left hand
+  here, hips this low, blade pointing there") in `AsCharged/Poses/fighter.json`; the pre-jam solver
+  turns them into bone rotations for each body, scaled to its size, and photographs every pose.
+  Claude extended the solver during the jam: palms from handedness (the old guess failed on a
+  T-pose), a `blade` direction for held things, and grip frames so the sword sits in the fist.
+  The sword, the sheathed sword and the pistol are boxes modelled by a Blender script.
+  What the human did in this hour: slept. What the AI did: everything above.
+  - Problem: the editor froze inside a "save everything" call and had to be ended; unsaved imports
+    were lost. Fix: `Scripts/import_assets.py` re-imports every model and saves folder by folder
+    (one command), and nothing calls "save everything" any more.
+
+  ![First fight, real bodies](devlog/img/2026-11-12-first-fight-strip.png)
