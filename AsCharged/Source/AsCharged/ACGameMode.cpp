@@ -201,7 +201,7 @@ void AACGameMode::StagePoses(int32 PoseA, int32 PoseB)
 	Other->LockPose(static_cast<EACPose>(FMath::Clamp(PoseB, 0, Last)));
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
-		Combat->BeginExchange(Player, Other);
+		Combat->CutToPair(Player, Other, 0.0f, 1.0f);   // the pose stage is a tool: it always shows the side view
 	}
 }
 

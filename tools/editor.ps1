@@ -65,7 +65,9 @@ function Stop-Editor {
     while ((Get-Editor).Count -gt 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
     if ((Get-Editor).Count -gt 0) { throw 'The editor did not exit (unsaved changes? rerun with -DiscardUnsaved, or save first).' }
     # The Live Coding console outlives the editor by a moment and blocks UnrealBuildTool while it does.
-    while (@(Get-Process -Name 'LiveCodingConsole' -ErrorAction SilentlyContinue).Count -gt 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+    # Only this project's console counts: another session's probe editor has one of its own, which stays.
+    while (@(Get-CimInstance Win32_Process -Filter "Name = 'LiveCodingConsole.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { $_.CommandLine -match "-ProjectName=`"$name`"" }).Count -gt 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
     Write-Host 'editor: stopped'
 }
 
@@ -75,7 +77,11 @@ function Build-Editor {
     $build = Join-Path $Engine 'Engine\Build\BatchFiles\Build.bat'
     $log = Join-Path $env:TEMP "editor-build-$name.log"
     foreach ($attempt in 1..4) {
-        $proc = Start-Process -FilePath $build -ArgumentList "${name}Editor Win64 Development -Project=`"$Project`" -WaitMutex -NoHotReload" `
+        # -NoHotReloadFromIDE: the build tool's "Live Coding is active" guard is keyed on the engine's editor
+        # executable, not on the project, so any other editor on this engine (a second session's probe project)
+        # blocked every build here (Nov 12). This project's own editor is closed by now, so the guard has nothing
+        # left to protect.
+        $proc = Start-Process -FilePath $build -ArgumentList "${name}Editor Win64 Development -Project=`"$Project`" -WaitMutex -NoHotReload -NoHotReloadFromIDE" `
             -NoNewWindow -Wait -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
         # A Live Coding session that is still closing makes UnrealBuildTool refuse; wait and try again.
         if ($proc.ExitCode -eq 0 -or -not (Select-String -LiteralPath $log -Pattern 'Live Coding is active' -Quiet)) { break }

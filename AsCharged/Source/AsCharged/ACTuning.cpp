@@ -14,8 +14,8 @@ TAutoConsoleVariable<float> CVarACCutTail(TEXT("ac.CutTail"), 0.55f,
 	TEXT("Seconds the side view holds after the last blow of an exchange."));
 TAutoConsoleVariable<float> CVarACCutSlow(TEXT("ac.CutSlow"), 0.35f,
 	TEXT("Game speed during the held beat after the last blow."));
-TAutoConsoleVariable<int32> CVarACCut(TEXT("ac.Cut"), 1,
-	TEXT("1: a parry cuts to the side view for the exchange. 0: stay over the shoulder."));
+TAutoConsoleVariable<int32> CVarACCut(TEXT("ac.Cut"), 0,
+	TEXT("0: the picture stays over the player's shoulder through a fight (the rule since Nov 12: the camera is the player's). 1: every attack cuts to a side view, as the first version did."));
 TAutoConsoleVariable<float> CVarACTellLead(TEXT("ac.TellLead"), 0.26f,
 	TEXT("Seconds before a blow lands that the weapon flashes."));
 TAutoConsoleVariable<int32> CVarACGod(TEXT("ac.God"), 0,

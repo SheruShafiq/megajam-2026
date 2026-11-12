@@ -240,7 +240,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 13:55 UTC / 14:55 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 14:44 UTC / 15:44 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -275,10 +275,18 @@ the jam, at the end.
 > a glow at the foot, embers, smoke, built by script through the editor's Niagara tools. Picture below.
 > Sparks and gunshots followed the same afternoon: sparks off the blades, the bullet's line, a muzzle
 > flash with burning powder and smoke are particle systems too (second picture below).
-> The shortcuts of the same kind that are left, which I will replace in this order unless you rank
-> them differently: (1) the stars (190 small meshes; should be a sky); (2) furniture and props that
-> are still scaled boxes; (3) the settings screen and HUD, drawn on the canvas by code rather than
-> in the engine's UI framework.
+> **Your two rulings of 15:20 local are in.** (1) The camera: no more cutting away. A fight is played
+> from your own camera from first blow to last and your feet stay yours; only story beats cut (court,
+> fragments, the draw, the falls, the last charge). `ac.Cut 1` shows the old way if you ever want to
+> compare. (2) The animation: you were right, and it was not the remote stream; bodies only snapped
+> between held poses. Being rebuilt now: a real blend between poses, real walking and jogging clips
+> under the stance (15 clips per body are already made by the second session, from the engine's own
+> mannequin motion), hit reactions; sword clips are that session's next job. Not in a build yet.
+> The night sky is drawn now (stars, a moon with a face) instead of 190 glowing balls.
+> Shortcuts still to replace: furniture and props that are scaled boxes; the settings screen and HUD
+> drawn by code on the canvas.
+> **Needs you:** the fights were paced for the old camera; on the roof you can now fire without pause.
+> I will retune with the simulated hand, but only you can say if it feels right.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -1047,7 +1055,8 @@ the steps that morning.
   ![The wedge: 25 identical tongues](devlog/img/2026-11-12-fire-wedge.png)
   ![The fire, from the packaged build, before the door was opened](devlog/img/2026-11-12-fire-packaged.png)
   ![The fire and the open door](devlog/img/2026-11-12-fire-particles.png)
-- **14:25 UTC (15:25 local). Sparks and gunshots as particle systems** (this commit). Second and third items of the
+- **14:16 UTC (15:16 local). Sparks and gunshots as particle systems** (commit `4113ecf`; the time first
+  written here was a guess ten minutes ahead of the clock, corrected from the commit's own time). Second and third items of the
   no-shortcuts list. Until now a spark was a stretched cube moved by the game's own loop, a bullet was
   one long thin cube shown for two frames, and a pistol had no muzzle flash at all.
   - **`NS_Sparks`** (steel on steel, a bullet off a blade): hot streaks thrown in a cone, drawn longer
@@ -1081,3 +1090,53 @@ the steps that morning.
   ![Sparks at the blades, from the packaged build](devlog/img/2026-11-12-sparks-packaged.png)
   ![Sparks, 30 ms apart](devlog/img/2026-11-12-sparks-strip.png)
   ![The roof: his shot, its line, the powder at the muzzle, sparks off the blade, all held by the freeze](devlog/img/2026-11-12-shot-and-sparks-roof.png)
+- **14:44 UTC (15:44 local). The camera goes back to the player; a drawn night sky** (this commit).
+  **The human's ruling.** He watched test runs over a remote desktop and asked: "there's a disgusting
+  amount of cutting out from gameplay into a quick cutscene, will that happen in the actual game too?"
+  Yes, it did: by design every enemy attack cut to a flat side view and back, and stopped the
+  player's feet for as long as it lasted. From the attack tables that was a cut about every two
+  seconds in a duel, and one out and one back for every bullet on the roof. Claude had built it as
+  the theme made playable ("cuts are the game") and recommended holding one take per fight instead.
+  His answer went further, and it is the rule now: "Cutting in and out is very jarring, unless
+  there's a major story beat taking place, do not take the camera out of user's control. ALl actions
+  must be done through user, least possible pre-scripted or forced events. We need to be intelligent
+  in our gameplay design to make sure it feels as if the player's always in control."
+  **What changed.**
+  - An attack no longer cuts and no longer stops him. The game still knows who is attacking (the
+    parry raises the guard that answers that blow), but the picture and the feet stay the
+    player's. He can walk out of a blow's reach now, which the old frame forbade.
+  - The shoulder camera was a walking camera; with the whole fight seen through it, his back hid
+    half of her. It stands further back, higher and more to the side, so both bodies are in view.
+  - Story beats keep their composed frames: the court, the three fragments, the draw of the sword,
+    the two falls, the fire, the last charge (where each cut answers a press of the player's own).
+  - The old behaviour is one console switch away (`ac.Cut 1`) for comparison.
+  What this costs: the poses were staged for the side view and are now seen from behind and above,
+  which is one more reason the animation has to be redone properly (next entry's work; he called
+  the animation "god awful" in the same message, and the bodies do only snap between held poses).
+  **The night sky** (fourth item of the no-shortcuts list). The roof's and the yard's sky was 190
+  small glowing balls and a big one for the moon. It is one material now on the inside of a great
+  sphere round each outdoor set: the dark, the town's glow on the horizon, stars placed by a
+  hash of the direction (each with its own size, brightness, tint and slow flicker), and a moon
+  with seas and a darker rim in a thin halo. First try: stars a third as bright, and four could
+  be counted. The level went from 1,147 pieces to 958.
+  **Two things found on the way.**
+  - A packaged self-play sat in the kitchen for seven minutes and was thrown away. The level was
+    not at fault (the same beat passed in the editor). The likeliest cause, not proven: the test
+    window opens in front of whatever a person at the machine is typing, and P and Escape hold
+    the film; the human was writing to Claude at that minute, and the one earlier stall today also
+    happened with him at the keyboard. A self-play now takes no keys or mouse from the machine.
+  - A second session (set to work on animation clips in a probe project of its own) had its own
+    editor open, and every build here was refused with "Live Coding is active": the build tool's
+    guard is keyed on the engine's editor program, not on the project. `tools/editor.ps1` passes
+    the switch that skips the guard once this project's own editor is closed.
+  **Checked in the real build.** Packaged and self-played from a clean folder: end card in 187 s (it was
+  208: no held side views any more), no crash, 36 pictures. The duels are over the shoulder from first
+  blow to last in the build's own pictures; the wife's fall and the roof's opening keep their frames.
+  Mean frame 8.8 ms this time, with a second editor open on the machine, so no claim about speed.
+  **Known and not yet dealt with:** with the picture never leaving him the player can fire on the roof
+  without pause, and the self-play ends that duel in under eight seconds. The fights' pacing was
+  tuned for the old frame and has to be tuned again, together with the animation.
+
+  ![The first duel from the player's own camera: blow, parry, sparks, no cut](devlog/img/2026-11-12-duel-over-the-shoulder.png)
+  ![The same in the packaged build's own pictures](devlog/img/2026-11-12-duel-packaged-no-cut.png)
+  ![The roof under the new sky](devlog/img/2026-11-12-night-sky.png)

@@ -29,8 +29,10 @@ the cut; the director's cut is the playable truth.
 ## Fixed decisions
 - **Implied, never shown.** Teen rating (rule 8). The gavel falls before any killing blow in the
   first cut. No pregnancy, no gore: sparks and silhouettes.
-- **Camera.** Third person over the shoulder, slow and heavy. Each parry cuts to a composed side
-  angle for a held beat.
+- **Camera.** Third person over the shoulder, and it stays the player's through every fight. Composed
+  frames are for story beats only (the court, the fragments, the draw, the falls, the last charge).
+  Changed on Nov 12 by the human's ruling: the first version cut to a side angle on every attack,
+  about once every two seconds, and it was "very jarring"; "do not take the camera out of user's control".
 - **Combat.** One parry button answers everything. Gun always. Parries fill a meter that brings
   the sword out briefly; in the last act it stays out. The morphing gun gets two forms at most.
 - **Look.** Our own: flat painted shapes, heavy shadow, few colours, dark and grimy. Names of
@@ -57,7 +59,7 @@ the cut; the director's cut is the playable truth.
 | Fun | The parry; the rampage as contrast | 1, 2 |
 | Gameplay | Three-phase duel that teaches without a tutorial; gun plus earned sword | 1-3 |
 | Ambition | A game played twice with opposite meanings; moves authored by an agent from targets | 2-3 |
-| Visuals | One painted look across three sets; side-angle parry cuts; DLSS | 3 |
+| Visuals | One painted look across three sets; particle fire, sparks and shots; a drawn night sky; DLSS | 3 |
 | Level design | Fragments reused as full scenes; rising arc from one button to rampage | 2 |
 | Audio | Gavel, generated effects on every action, music, judge voice | 2-3 |
 

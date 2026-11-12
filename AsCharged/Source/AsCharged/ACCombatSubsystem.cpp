@@ -189,6 +189,15 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 		}
 	}
 
+	if (FightTail >= 0.0f)
+	{
+		FightTail -= Step;
+		if (FightTail < 0.0f)
+		{
+			FightAttacker = nullptr;
+		}
+	}
+
 	if (bInCut)
 	{
 		CutClock += Step;
@@ -333,9 +342,15 @@ void UACCombatSubsystem::Hitstop(float Seconds)
 
 void UACCombatSubsystem::BeginExchange(AActor* Defender, AActor* Attacker)
 {
-	if (CVarACCut.GetValueOnGameThread() == 0 || !CutCamera || !Defender || !Attacker)
+	if (!Defender || !Attacker)
 	{
 		return;
+	}
+	FightAttacker = Attacker;
+	FightTail = -1.0f;
+	if (CVarACCut.GetValueOnGameThread() == 0 || !CutCamera)
+	{
+		return;   // the picture stays with the player
 	}
 	TailLeft = -1.0f;
 	if (bInCut && CutDefender == Defender && CutAttacker == Attacker)
@@ -373,6 +388,7 @@ void UACCombatSubsystem::CutToPair(AActor* A, AActor* B, float Side, float Tight
 
 void UACCombatSubsystem::EndExchange(float TailSeconds)
 {
+	FightTail = FMath::Max(TailSeconds, 0.0f);
 	if (bInCut)
 	{
 		TailLeft = FMath::Max(TailSeconds, 0.0f);
@@ -381,6 +397,8 @@ void UACCombatSubsystem::EndExchange(float TailSeconds)
 
 void UACCombatSubsystem::CancelExchange()
 {
+	FightAttacker = nullptr;
+	FightTail = -1.0f;
 	if (!bInCut)
 	{
 		return;

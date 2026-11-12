@@ -86,8 +86,88 @@ def glow_material():
     return mat
 
 
+SKY_CODE = """
+float3 d = normalize(Dir);
+float up = saturate(d.z);
+// The night itself: almost black overhead, a paler band low down, and the town's glow lying on the horizon.
+float3 sky = lerp(float3(0.020, 0.030, 0.070), float3(0.004, 0.006, 0.016), pow(up, 0.45));
+sky += float3(0.10, 0.045, 0.015) * pow(saturate(1.0 - abs(d.z) * 6.0), 3.0);
+// Stars: a grid is laid through the sky's shell and one cell in twenty holds a star, each with its own place
+// in the cell, size, brightness, tint and slow flicker. No two frames of sky are the same and none is stored.
+float3 p = d * 90.0;
+float3 cell = floor(p);
+float3 h = frac(sin(float3(dot(cell, float3(127.1, 311.7, 74.7)), dot(cell, float3(269.5, 183.3, 246.1)),
+                           dot(cell, float3(113.5, 271.9, 124.6)))) * 43758.5453);
+float size = lerp(0.06, 0.15, h.y * h.y);
+float star = step(0.93, h.x) * saturate(1.0 - length(frac(p) - 0.5 - (h - 0.5) * 0.5) / size);
+star = star * star * (0.6 + 0.4 * sin(T * (1.0 + 3.0 * h.z) + h.y * 40.0));
+// (First try: a third of this brightness and smaller. On the roof one could count four stars.)
+sky += lerp(float3(0.75, 0.85, 1.0), float3(1.0, 0.90, 0.75), h.z) * star * lerp(10.0, 60.0, h.y * h.y) * saturate(d.z * 6.0 + 0.2);
+// The moon: a pale disc, darker toward its rim and where its seas lie, in a wide thin halo.
+float3 md = normalize(MoonDir);
+float m = dot(d, md);
+float3 mu = normalize(cross(md, float3(0.0, 0.0, 1.0)));
+float2 on = float2(dot(d, mu), dot(d, cross(md, mu))) / MoonSize;
+float r = length(on);
+float disc = saturate((1.0 - r) * 40.0) * step(0.0, m);
+float seas = Texture2DSample(Tex, TexSampler, on * 0.22 + 0.5).r;
+float3 face = float3(0.85, 0.92, 1.0) * lerp(0.62, 1.0, smoothstep(0.35, 0.62, seas)) * (0.55 + 0.45 * sqrt(saturate(1.0 - r * r)));
+float halo = (pow(saturate(m), 900.0) * 0.5 + pow(saturate(m), 90.0) * 0.06) * (1.0 - disc);
+sky = lerp(sky, face * 14.0, disc * Moon) + float3(0.55, 0.70, 1.0) * halo * Moon;
+return sky;
+"""
+
+
+def sky_material():
+    """The night sky, drawn by one unlit material on the inside of a great sphere round an outdoor set: the
+    dark, the town's glow on the horizon, stars, the moon. It replaces 190 small glowing balls and a big one."""
+    path = MAT_DIR + "/M_NightSky"
+    mat = eal.load_asset(path) if eal.does_asset_exist(path) else tools.create_asset("M_NightSky", MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(mat)
+    mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    mat.set_editor_property("two_sided", True)   # it is seen from inside
+    node = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -400, 0)
+    node.set_editor_property("code", SKY_CODE.strip())
+    node.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    pins = []
+    for pin in ("Dir", "T", "MoonDir", "MoonSize", "Moon", "Tex"):
+        item = unreal.CustomInput()
+        item.set_editor_property("input_name", pin)
+        pins.append(item)
+    node.set_editor_property("inputs", pins)
+    where = mel.create_material_expression(mat, unreal.MaterialExpressionWorldPosition, -1000, -200)
+    middle = mel.create_material_expression(mat, unreal.MaterialExpressionObjectPositionWS, -1000, -80)
+    out = mel.create_material_expression(mat, unreal.MaterialExpressionSubtract, -750, -140)
+    mel.connect_material_expressions(where, "", out, "A")
+    mel.connect_material_expressions(middle, "", out, "B")
+    clock = mel.create_material_expression(mat, unreal.MaterialExpressionTime, -750, 20)
+    moon_dir = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -750, 140)
+    moon_dir.set_editor_property("parameter_name", "MoonDir")
+    moon_dir.set_editor_property("default_value", unreal.LinearColor(0.0, 0.0, 1.0, 0.0))
+    moon_size = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -750, 360)
+    moon_size.set_editor_property("parameter_name", "MoonSize")
+    moon_size.set_editor_property("default_value", 0.042)
+    moon = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -750, 460)
+    moon.set_editor_property("parameter_name", "Moon")
+    moon.set_editor_property("default_value", 0.0)
+    picture = mel.create_material_expression(mat, unreal.MaterialExpressionTextureObject, -750, 560)
+    picture.set_editor_property("texture", eal.load_asset("/Game/FX/T_FXNoise"))   # made by make_fx.py: run that first
+    picture.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    mel.connect_material_expressions(out, "", node, "Dir")
+    mel.connect_material_expressions(clock, "", node, "T")
+    mel.connect_material_expressions(moon_dir, "", node, "MoonDir")
+    mel.connect_material_expressions(moon_size, "", node, "MoonSize")
+    mel.connect_material_expressions(moon, "", node, "Moon")
+    mel.connect_material_expressions(picture, "", node, "Tex")
+    mel.connect_material_property(node, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.recompile_material(mat)
+    eal.save_asset(path)
+    return mat
+
+
 PAINT = paint_material()
 GLOW = glow_material()
+SKY = sky_material()
 
 
 def _instance(name, parent):
@@ -363,13 +443,11 @@ practice_floor = paint("PracticeFloor", (0.16, 0.15, 0.14), 0.7)
 glow_warm = glow("Warm", (1.0, 0.72, 0.40), 22.0)
 glow_cold = glow("Cold", (0.72, 0.84, 1.0), 9.0)
 glow_night = glow("Night", (0.22, 0.36, 0.85), 2.2)
-glow_moon = glow("Moon", (0.85, 0.92, 1.0), 14.0)
 glow_city = glow("City", (1.0, 0.70, 0.36), 6.0)
 glow_soft = glow("Soft", (1.0, 0.82, 0.58), 3.0)
 mirror = paint("Mirror", (0.62, 0.65, 0.70), 0.04, 1.0)
 wet = paint("Wet", (0.045, 0.05, 0.065), 0.035)   # standing water: glass-smooth, the colour of the tar under it (a metal mirror read as a black hole from above)
 glow_red = glow("Red", (1.0, 0.10, 0.06), 10.0)
-glow_star = glow("Star", (0.86, 0.90, 1.0), 16.0)
 path_wet = paint("PathWet", (0.16, 0.17, 0.20), 0.22)
 curtain = paint("Curtain", (0.13, 0.10, 0.09), 0.95)   # dark cloth: under the moon lamp a pale one burnt out
 
@@ -596,7 +674,7 @@ for dx in (-1, 1):
 box("Roof_Mast", ROOF, (-560, -420, 190), (5, 5, 380), black)
 box("Roof_MastBar_A", ROOF, (-560, -420, 330), (5, 120, 4), black)
 box("Roof_MastBar_B", ROOF, (-560, -420, 280), (5, 80, 4), black)
-box("Roof_Moon", ROOF, (1150, -6200, 820), (520, 520, 520), glow_moon, mesh=SPHERE, shadow=False)
+# The moon and the stars are drawn by the sky (see sky(), at the end of the outdoor sets).
 for i in range(22):
     # a ring of dark towers below and around, each with a few lit windows on the side that faces the roof
     angle = random.uniform(0, 6.283)
@@ -742,20 +820,31 @@ for row in range(8):
         figure.set_editor_property("StartPose", "Watch")
 
 # ------------------------------------------------------------------------------------------------ the night sky over the two outdoor sets
-def stars(name, origin, count, seed):
-    """Small cold points high over a set. All of them sit above every roof in the level, so none can show indoors."""
-    rng = random.Random(seed)
-    for i in range(count):
-        angle = rng.uniform(0, 6.283)
-        rise = math.radians(rng.uniform(4, 52))
-        reach = rng.uniform(5200, 6800)
-        x, y, z = reach * math.cos(rise) * math.cos(angle), reach * math.cos(rise) * math.sin(angle), reach * math.sin(rise)
-        size = rng.choice((9, 10, 10, 12, 14, 18, 24))
-        box("%s_Star_%d" % (name, i), origin, (x, y, z), (size, size, size), glow_star, mesh=SPHERE, shadow=False)
+def sky(name, origin, moon=None, radius=7200.0):
+    """The night sky over an outdoor set: a great sphere seen from inside, wearing the sky material. moon: where
+    the moon hangs, as a point seen from the set's middle (only its direction counts). The sets stand 9000 apart,
+    so a sky of this size closes round one set and no other; indoors, a lifted wall still shows the dark."""
+    inst, path = _instance("MI_Sky_" + name, SKY)
+    if moon:
+        length = math.sqrt(sum(v * v for v in moon))
+        mel.set_material_instance_vector_parameter_value(inst, "MoonDir", unreal.LinearColor(moon[0] / length, moon[1] / length, moon[2] / length, 0.0))
+    mel.set_material_instance_scalar_parameter_value(inst, "Moon", 1.0 if moon else 0.0)
+    eal.save_asset(path)
+    across = 2.0 * radius
+    actor = box(name + "_Sky", origin, (0, 0, 0), (across, across, across), inst, mesh=SPHERE, shadow=False)
+    comp = actor.static_mesh_component
+    # Nothing touches the sky: no body, no camera arm, no bullet. (The ball it is made of is solid by default.)
+    comp.set_editor_property("use_default_collision", False)
+    comp.set_collision_profile_name("NoCollision")
+    comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    # Its faint light is for the eye and for reflections in the wet roof, not for lighting the set.
+    comp.set_editor_property("affect_dynamic_indirect_lighting", False)
+    actor.set_editor_property("tags", [unreal.Name("Sky")])
+    return actor
 
 
-stars("Roof", ROOF, 110, 7)
-stars("Front", FRONT, 80, 11)
+sky("Roof", ROOF, moon=(1150, -6200, 820))
+sky("Front", FRONT)
 
 # ------------------------------------------------------------------------------------------------ the look that holds across every cut
 ppv = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))

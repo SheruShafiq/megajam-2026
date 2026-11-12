@@ -233,7 +233,16 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
 - **Render settings need a packaged first launch.** Hit lighting looked fine in the editor and made a packaged first launch
   run at 8 frames a second for 40 seconds. The editor's play mode is itself capped near 11 fps while in the background:
   never read frame rates, and be wary of timing tests, from there.
-- **The wide frame** never moves in for an obstacle: tall furniture covering a fighter is hidden for the shot, and a
+- **The camera is the player's** (the human's ruling, Nov 12: "do not take the camera out of user's control" unless a
+  major story beat is taking place; "least possible pre-scripted or forced events"). An attack no longer cuts to the side
+  view or stops his feet: `BeginExchange` only notes who attacks (`ac.Cut 1` brings the old per-attack cut back for
+  comparison). Story beats cut with `CutToPair` or the director's shots. New gameplay must not take the view or the
+  controls away; if a moment wants a composed frame, make the player's own action cause it.
+- **Self-play takes no keys** (`-ACAutoPlay` disables hardware input): the test window opens in front of a person at
+  the machine and their typing held the film (P, Escape). A stalled run with someone at the keyboard was this.
+- **Other editors on this engine** (another session's probe project) block builds unless the build passes
+  `-NoHotReloadFromIDE` (`tools/editor.ps1` does); the Live Coding guard is keyed on the engine's editor, not the project.
+- **The wide frame** (story beats, and the old per-attack cut) never moves in for an obstacle: tall furniture covering a fighter is hidden for the shot, and a
   lifted wall takes what hangs on it. New tall set pieces need no tagging; walls still need `cutaway=True`.
 - **No brand names on screen** (Official Rules 15d: no trademarks in a submission, logos or words). The settings say
   "AI upscaling" and "variable refresh", never the vendors' names; the same goes for the submission video's text.

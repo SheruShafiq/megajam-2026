@@ -90,6 +90,15 @@ void AACPlayerController::BeginPlay()
 	}
 	SetInputMode(FInputModeGameOnly());
 	bShowMouseCursor = false;
+
+	// A self-play test (-ACAutoPlay) takes no keys or mouse from the machine it runs on. The test window comes
+	// up in front of whatever a person at that machine is doing, and their typing went into it: P and Escape
+	// hold the film, and a held film never reaches the end card. Two test runs were lost that way on Nov 12,
+	// both while the human was at the keyboard. The test's own hand calls the game directly and is not affected.
+	if (FParse::Param(FCommandLine::Get(), TEXT("ACAutoPlay")))
+	{
+		DisableInput(this);
+	}
 }
 
 void AACPlayerController::SetupInputComponent()

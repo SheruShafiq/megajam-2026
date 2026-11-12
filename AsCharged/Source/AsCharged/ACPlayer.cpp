@@ -16,9 +16,12 @@
 
 namespace
 {
-	const float BoomLength = 250.0f;
+	// The whole fight is seen from here now (no cut to a side view), so the camera stands further back, higher
+	// and more to the side than a walking camera would: her whole body shows past his shoulder.
+	const float BoomLength = 335.0f;
 	const float BoomLengthAim = 120.0f;
-	const float ShoulderOffset = 76.0f;
+	const float ShoulderOffset = 105.0f;
+	const float ShoulderLift = 34.0f;
 	const float ShoulderOffsetAim = 52.0f;
 	const float Lens = 72.0f;
 	const float LensAim = 52.0f;
@@ -51,7 +54,7 @@ AACPlayer::AACPlayer()
 	Boom->SetupAttachment(RootComponent);
 	Boom->SetRelativeLocation(FVector(0, 0, 72));
 	Boom->TargetArmLength = BoomLength;
-	Boom->SocketOffset = FVector(0, ShoulderOffset, 0);
+	Boom->SocketOffset = FVector(0, ShoulderOffset, ShoulderLift);
 	Boom->bUsePawnControlRotation = true;
 	Boom->bEnableCameraLag = true;
 	Boom->CameraLagSpeed = 9.0f;

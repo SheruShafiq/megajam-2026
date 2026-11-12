@@ -1133,7 +1133,7 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Draw);
 				if (Combat && Wife)
 				{
-					Combat->BeginExchange(Player, Wife);   // the duel frame, held on the draw
+					Combat->CutToPair(Player, Wife, 0.0f, 1.0f);   // a story beat: the duel frame, held on the draw
 					Combat->Hitstop(0.5f);
 				}
 			}

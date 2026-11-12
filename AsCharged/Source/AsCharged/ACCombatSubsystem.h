@@ -29,7 +29,9 @@ public:
 	/** Freeze the game for a moment (seconds measured at base speed). */
 	void Hitstop(float Seconds);
 
-	/** Cut to the side view of these two, or keep it if it is already up. */
+	/** An attack on the player begins. The game notes who attacks; the picture stays over the player's shoulder
+	 *  and his feet stay his own (the human's ruling, Nov 12: no cutting away from play). With ac.Cut 1 it also
+	 *  cuts to the side view, as the first version of the game did on every attack. */
 	void BeginExchange(AActor* Defender, AActor* Attacker);
 	/** The last blow has landed: hold the beat, then cut back. */
 	void EndExchange(float TailSeconds);
@@ -57,8 +59,10 @@ public:
 	/** Blades meet here: the sound, and a flash of light. */
 	void Clash(const FVector& Where, bool bHeavy);
 
+	/** The picture has cut to a composed frame (a story beat). Never true merely because someone attacks. */
 	bool IsInCut() const { return bInCut; }
-	AActor* GetAttacker() const { return bInCut ? CutAttacker.Get() : nullptr; }
+	/** Who is attacking the player now. A fight goes on whether or not the picture has cut to it. */
+	AActor* GetAttacker() const { return bInCut ? CutAttacker.Get() : FightAttacker.Get(); }
 	/** 0 at the cut, rises while the side view is up. For the HUD's bars. */
 	float CutAge() const { return CutClock; }
 
@@ -84,6 +88,9 @@ private:
 	double LastRealSeconds = 0.0;
 	float HitstopLeft = 0.0f;
 	float TailLeft = -1.0f;   // < 0: no tail running
+	/** The exchange as the game knows it, with the camera left alone: who attacks, and how long after the last blow that stands. */
+	TWeakObjectPtr<AActor> FightAttacker;
+	float FightTail = -1.0f;
 	float CutClock = 0.0f;
 	float CutTight = 1.0f;
 	float CutSide = 1.0f;     // which side of the fighters the camera sits on; kept between cuts
