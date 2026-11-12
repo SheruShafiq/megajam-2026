@@ -200,6 +200,10 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
 - **A hand with nerves.** `python AsCharged/Scripts/hand.py --reaction 300 [--beat 11 --until 18]` plays the film in the
   editor with human reaction times (`ac.AutoHuman`) and prints blows met, blows taken and retakes per beat. Run it after
   any change to timing, attack strings or the retake code. Per-blow teaching ease is `FACAttack(...).Eased(steps)`.
+- **Ears by measurement.** `python AsCharged/Scripts/listen.py [--beat N --until M]` records the engine's final mix during
+  self-play and prints loudness and peak per beat. `python AsCharged/Scripts/gen_sounds.py --remaster` converts every sound
+  again from the files already paid for (it never generates), then run `import_audio.py`. Targets: speech -19 LUFS, whole
+  film about -21, last charge about -17, no peak above -1 dBFS. Levels live in `ACDirector::Score` and `ACSoundBank.cpp`.
 - **The wide frame** never moves in for an obstacle: tall furniture covering a fighter is hidden for the shot, and a
   lifted wall takes what hangs on it. New tall set pieces need no tagging; walls still need `cutaway=True`.
 - **Rules still to watch at submission:** the end card's credit line and the team name are the human's to set;

@@ -91,6 +91,14 @@ SOUNDS = {
 # Who speaks a line when it is not the court.
 VOICES = {"vo_ascharged": "Brian"}
 
+# Mastering, decided from measurements (tools/audio_check.py), since nobody here can hear:
+# every spoken line is brought to the same loudness, so no line is lost under the music and none jumps out.
+VOICE_LUFS = -19.0
+# Sounds that came back as one spike over a thin body are pushed into a limiter by this many dB,
+# which lifts the body and leaves the peak where it was. Measured before: ricochet -27.7 LUFS, fire -32.2.
+LIFT_DB = {"ricochet": 8.0, "pistol": 5.0, "hit": 3.0, "gavel": 3.0, "amb_fire": 10.0}
+CEILING_DB = -1.0
+
 
 def run(command):
     return subprocess.run(command, capture_output=True, text=True)
@@ -100,6 +108,40 @@ def peak_of(path):
     probe = run(["ffmpeg", "-hide_banner", "-i", path, "-af", "volumedetect", "-f", "null", "-"])
     match = re.search(r"max_volume: (-?[0-9.]+) dB", probe.stderr)
     return float(match.group(1)) if match else 0.0
+
+
+def loudness_of(path):
+    """Integrated loudness in LUFS (ffmpeg ebur128); None when the file is too short to measure."""
+    probe = run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af", "ebur128", "-f", "null", "-"])
+    found = re.findall(r"I:\s+(-?[0-9.]+) LUFS", probe.stderr)
+    value = float(found[-1]) if found else None
+    return value if value is not None and value > -69.0 else None
+
+
+def master(name, kind, wav):
+    """Second pass over the converted file: the peak after the mono fold-down, loudness for speech, lift for thin sounds."""
+    peak = peak_of(wav)
+    target_peak = CEILING_DB if kind in ("sfx", "voice") else -3.0
+    gain = target_peak - peak
+    limit = False
+    if kind == "voice":
+        loud = loudness_of(wav)
+        if loud is not None:
+            gain = VOICE_LUFS - loud
+            limit = peak + gain > CEILING_DB
+    if name in LIFT_DB:
+        gain = (target_peak - peak) + LIFT_DB[name]
+        limit = True
+    if abs(gain) < 0.05 and not limit:
+        return 0.0
+    chain = f"volume={gain:.2f}dB"
+    if limit:
+        ceiling = 10 ** (CEILING_DB / 20.0) if kind in ("sfx", "voice") else 10 ** (-3.0 / 20.0)
+        chain += f",alimiter=limit={ceiling:.3f}:attack=2:release=80:level=disabled"
+    temp = wav + ".tmp.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", chain, "-c:a", "pcm_s16le", temp], check=True)
+    os.replace(temp, wav)
+    return gain
 
 
 def length_of(path):
@@ -115,6 +157,7 @@ def main():
     parser.add_argument("--only")
     parser.add_argument("--kind")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--remaster", action="store_true", help="convert again from the files already paid for; never generate")
     opts = parser.parse_args()
     names = opts.only.split(",") if opts.only else [n for n in SOUNDS if not opts.kind or SOUNDS[n][0] == opts.kind]
     wav_dir = os.path.join(REPO, "AsCharged", "SourceAudio")
@@ -125,6 +168,9 @@ def main():
         folder = {"sfx": "sfx_", "loop": "sfx_", "music": "", "voice": ""}[kind] + name
         out_dir = os.path.join(REPO, "generated", "fal", folder)
         found = [f for f in glob.glob(os.path.join(out_dir, "*")) if f.lower().endswith((".mp3", ".wav", ".ogg", ".flac"))]
+        if not found and opts.remaster:
+            print(f"{name}: no source file; skipped (remaster never generates)")
+            continue
         if not found:
             if kind in ("sfx", "loop"):
                 endpoint, units, cost = SFX, seconds, seconds * 0.002
@@ -179,7 +225,10 @@ def main():
                      f"[rest][head]acrossfade=d={fade}:c1=tri:c2=tri[out]")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-filter_complex", graph, "-map", "[out]",
                             "-ac", "2", "-c:a", "pcm_s16le", wav], check=True)
-        print(f"{name}: {wav} ({length_of(wav):.1f} s, gain {gain:+.1f} dB)")
+        extra = master(name, kind, wav)
+        loud = loudness_of(wav)
+        print(f"{name}: {wav} ({length_of(wav):.1f} s, gain {gain:+.1f} dB, mastering {extra:+.1f} dB, peak {peak_of(wav):.1f} dB, "
+              + (f"{loud:.1f} LUFS)" if loud is not None else "too short for LUFS)"))
     print(f"spent about ${total:.4f} in this run")
 
 

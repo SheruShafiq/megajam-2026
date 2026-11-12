@@ -32,6 +32,10 @@ private:
 	USoundBase* Find(FName Name);
 	static UACSoundBank* Get(const UObject* WorldContext);
 	void SetBed(TObjectPtr<UAudioComponent>& Player, FName& Current, const UObject* WorldContext, FName Name, float Volume, float FadeSeconds);
+	/** While a voice speaks, the music steps back under it (about 10 dB) and comes back after. */
+	void Duck(const UObject* WorldContext, float Seconds);
+	FTimerHandle DuckTimer;
+	bool bDucked = false;
 
 	UPROPERTY() TMap<FName, TObjectPtr<USoundBase>> Sounds;
 	UPROPERTY() TObjectPtr<UAudioComponent> MusicPlayer;

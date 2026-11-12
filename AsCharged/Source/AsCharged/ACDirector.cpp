@@ -645,7 +645,7 @@ void AACDirector::Score()
 {
 	FName Music = NAME_None;
 	FName Room = NAME_None;
-	float MusicLevel = 0.55f;
+	float MusicLevel = 0.45f;
 	float RoomLevel = 0.5f;
 	switch (Beat)
 	{
@@ -667,25 +667,33 @@ void AACDirector::Score()
 	case EACBeat::BrotherFalls:
 		Room = TEXT("amb_roof"); break;
 	case EACBeat::Fragment3:
-		Room = TEXT("amb_fire"); RoomLevel = 0.7f; break;
+		Room = TEXT("amb_fire"); RoomLevel = 0.9f; break;
 	case EACBeat::Fire:
-		Music = TEXT("music_home"); MusicLevel = 0.45f; Room = TEXT("amb_roof"); RoomLevel = 0.3f; break;
+		Music = TEXT("music_home"); MusicLevel = 0.45f; Room = TEXT("amb_roof"); RoomLevel = 0.17f; break;
 	case EACBeat::Home:
-		Music = TEXT("music_home"); Room = TEXT("amb_home"); break;
+		Music = TEXT("music_home"); MusicLevel = 0.5f; Room = TEXT("amb_home"); break;
 	case EACBeat::DuelOne:
-		Music = TEXT("music_duel"); MusicLevel = 0.35f; Room = TEXT("amb_room"); break;
+		Music = TEXT("music_duel"); MusicLevel = 0.30f; Room = TEXT("amb_room"); break;
 	case EACBeat::DuelTwo:
-		Music = TEXT("music_duel"); MusicLevel = 0.5f; Room = TEXT("amb_room"); break;
+		Music = TEXT("music_duel"); MusicLevel = 0.40f; Room = TEXT("amb_room"); break;
 	case EACBeat::DuelThree:
-		Music = TEXT("music_duel"); MusicLevel = 0.7f; Room = TEXT("amb_room"); break;
+		Music = TEXT("music_duel"); MusicLevel = 0.52f; Room = TEXT("amb_room"); break;
 	case EACBeat::RoofDuel:
-		Music = TEXT("music_duel"); MusicLevel = 0.6f; Room = TEXT("amb_roof"); break;
+		Music = TEXT("music_duel"); MusicLevel = 0.45f; Room = TEXT("amb_roof"); break;
 	case EACBeat::Rampage:
-		Music = TEXT("music_charge"); MusicLevel = 0.75f; Room = TEXT("amb_dream"); break;
+		Music = TEXT("music_charge"); MusicLevel = 0.68f; Room = TEXT("amb_dream"); break;
 	case EACBeat::End:
 		Music = TEXT("music_home"); MusicLevel = 0.5f; break;
 	default:
 		break;                                                  // the title, the practice room: silence
+	}
+	// Room tones were generated at very different loudness; each has its own level unless the beat set one.
+	if (FMath::IsNearlyEqual(RoomLevel, 0.5f))
+	{
+		if (Room == TEXT("amb_home")) { RoomLevel = 0.19f; }
+		else if (Room == TEXT("amb_room")) { RoomLevel = 0.22f; }
+		else if (Room == TEXT("amb_roof")) { RoomLevel = 0.24f; }
+		else if (Room == TEXT("amb_dream")) { RoomLevel = 0.32f; }
 	}
 	UACSoundBank::Music(this, Music, MusicLevel);
 	UACSoundBank::Ambience(this, Room, RoomLevel);
@@ -1225,7 +1233,7 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 1 && After(3.0f) && Pressed())
 		{
 			SetFire(true);
-			UACSoundBank::Ambience(this, TEXT("amb_fire"), 0.7f);
+			UACSoundBank::Ambience(this, TEXT("amb_fire"), 0.8f);
 			Pose(Player, EACPose::Walk0);
 			Say(TEXT(""), TEXT("He did not run."));
 			NextStep();

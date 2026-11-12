@@ -234,7 +234,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 04:05 ET / 10:05 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 04:28 ET / 10:28 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -250,6 +250,11 @@ the jam, at the end.
 > the first duel's opening blows are eased because of what it showed. Numbers in the log below.
 > Also new (04:05 ET): on its first launch on a machine the game now measures it and picks its own
 > picture quality (judges' machines are not a 4090); you can still press 1 2 3 while the game is held.
+> Also new (04:28 ET): the sound was mixed by measurement (nobody here can hear): every spoken line
+> at one loudness, the music steps back under speech, room tones pulled down, the fire and the
+> bullet-deflect lifted, the whole mix 3.5 dB up. Two clips to listen to without playing:
+> `devlog/audio/2026-11-12-court-mix.mp3` and `devlog/audio/2026-11-12-roof-and-last-charge-mix.mp3`.
+> The game also has an icon and a start-up picture now.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
 > Space is the one button. In a duel: WASD, mouse, Space or left click to parry; right mouse aims,
@@ -592,3 +597,42 @@ the jam, at the end.
   licence, since the game's text depends on it.
 
   ![Icon at the sizes Windows shows it, and the start-up picture](devlog/img/icon-preview.png)
+- **04:14-04:28 ET. Mixing without ears** (this commit). No one has heard the game: the human was
+  asleep and Claude cannot hear. Two tools stand in for ears.
+  1. `tools/audio_check.py` (pre-jam) measured all 30 sound files. What it showed:
+     - The eight spoken lines differed by 6 dB (from -14.0 to -20.2 LUFS), and the court's music
+       played at -20.8 under them: two of the lines were no louder than the music.
+     - The bedroom and roof room tones (-23.8 and -22.7 as played) were louder than the duel music
+       in its first phase (-26.1).
+     - The fire, the image of the third count, was almost silent (-35 as played): a few pops.
+     - The bullet being turned aside, the answer to a parried shot, was the weakest effect (-27.7).
+  2. `AsCharged/Scripts/listen.py` (new) has the engine record its own final mix while the game
+     plays itself, then measures the recording beat by beat. First recording: the whole film at
+     -24.6 LUFS with its highest peak at -5.0 dBFS. Quiet, with room to spare.
+
+  Changes, all from files already paid for (`gen_sounds.py --remaster`, $0.00):
+  - Every spoken line is brought to -19 LUFS. The music steps back about 10 dB while a line is
+    spoken and returns after it.
+  - Thin sounds are pushed into a limiter: bullet-deflect +8 dB, pistol +5, the fire +10, hit and
+    gavel +3. Peaks stay at -1 dBFS.
+  - Each room tone has its own level; the duel music starts lower and rises through the phases
+    (0.30, 0.40, 0.52); the tell is a little louder, since it is the cue the parry depends on.
+  - A bed that cuts now does it over a fortieth of a second, so a loop cut mid-wave does not click.
+  - The whole mix is lifted 3.5 dB.
+
+  Second recording (what the game sounds like now):
+
+  | part | loudness | highest peak |
+  |---|---|---|
+  | court and fragments | -21.7 LUFS | -1.0 dBFS |
+  | duel, blades and bullets | -21.7 | -3.2 |
+  | duel, sword out | -21.2 | -1.5 |
+  | roof | -20.0 | -2.9 |
+  | the last charge | -16.8 | -1.1 |
+
+  Nothing reaches full scale; the film gets louder toward the last charge, as written.
+  What measurement cannot say: whether any of it sounds good. Two clips for the human's ears:
+  `devlog/audio/2026-11-12-court-mix.mp3` (the court and the three fragments, 37 s) and
+  `devlog/audio/2026-11-12-roof-and-last-charge-mix.mp3` (45 s).
+  Also set: the game keeps sounding when its window is not in front, so a recording of it for the
+  submission video cannot come out silent.

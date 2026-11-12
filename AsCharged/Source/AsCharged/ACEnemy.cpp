@@ -372,7 +372,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 			{
 				bTellShown = true;
 				SetGlint(true);
-				UACSoundBank::Play(this, TEXT("tell"), 0.45f, Attack->bHeavy ? 0.8f : (bShot ? 1.35f : 1.0f), 0.03f);
+				UACSoundBank::Play(this, TEXT("tell"), 0.55f, Attack->bHeavy ? 0.8f : (bShot ? 1.35f : 1.0f), 0.03f);
 			}
 			if (!bShot && !bSwingHeard && Since >= Attack->Windup - 0.09f)
 			{

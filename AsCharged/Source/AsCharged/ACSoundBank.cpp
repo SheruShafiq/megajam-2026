@@ -6,6 +6,15 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
+#include "TimerManager.h"
+
+namespace
+{
+	const float DuckLevel = 0.32f;   // the music under a spoken line: about 10 dB down
+	// The whole mix, recorded from the engine and measured (Scripts/listen.py), came out at -24.6 LUFS with
+	// its highest peak at -5.0 dBFS: quiet, with room to spare. Everything is lifted by 3.5 dB.
+	const float MasterGain = 1.5f;
+}
 
 USoundBase* UACSoundBank::Find(FName Name)
 {
@@ -40,27 +49,48 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 	if (USoundBase* Sound = Bank->Find(Name))
 	{
 		const float FinalPitch = Pitch + (PitchSpread > 0.0f ? FMath::FRandRange(-PitchSpread, PitchSpread) : 0.0f);
-		UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume, FinalPitch);
+		UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain, FinalPitch);
+		if (Name.ToString().StartsWith(TEXT("vo_")))
+		{
+			Bank->Duck(WorldContext, Sound->GetDuration() / FMath::Max(FinalPitch, 0.1f) + 0.3f);
+		}
 	}
+}
+
+void UACSoundBank::Duck(const UObject* WorldContext, float Seconds)
+{
+	UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	if (!World)
+	{
+		return;
+	}
+	bDucked = true;
+	if (MusicPlayer && MusicPlayer->IsPlaying())
+	{
+		MusicPlayer->AdjustVolume(0.15f, DuckLevel);
+	}
+	World->GetTimerManager().SetTimer(DuckTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
+	{
+		bDucked = false;
+		if (MusicPlayer && MusicPlayer->IsPlaying())
+		{
+			MusicPlayer->AdjustVolume(0.6f, 1.0f);
+		}
+	}), Seconds, false);
 }
 
 void UACSoundBank::SetBed(TObjectPtr<UAudioComponent>& Player, FName& Current, const UObject* WorldContext, FName Name, float Volume, float FadeSeconds)
 {
 	if (Name == Current && Player && Player->IsPlaying())
 	{
-		Player->SetVolumeMultiplier(Volume);   // the same bed goes on: only its level may change
+		Player->SetVolumeMultiplier(Volume * MasterGain);   // the same bed goes on: only its level may change
 		return;
 	}
 	if (Player)
 	{
-		if (FadeSeconds > 0.0f)
-		{
-			Player->FadeOut(FadeSeconds, 0.0f);
-		}
-		else
-		{
-			Player->Stop();
-		}
+		// A bed still cuts with the picture, but over a fortieth of a second: a loop stopped dead
+		// in the middle of a wave is a click, and the measurements flagged every loop for it.
+		Player->FadeOut(FMath::Max(FadeSeconds, 0.025f), 0.0f);
 		Player = nullptr;
 	}
 	Current = Name;
@@ -70,10 +100,10 @@ void UACSoundBank::SetBed(TObjectPtr<UAudioComponent>& Player, FName& Current, c
 	}
 	if (USoundBase* Sound = Find(Name))
 	{
-		Player = UGameplayStatics::SpawnSound2D(WorldContext, Sound, Volume, 1.0f, 0.0f, nullptr, false, false);
-		if (Player && FadeSeconds > 0.0f)
+		Player = UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain, 1.0f, 0.0f, nullptr, false, false);
+		if (Player)
 		{
-			Player->FadeIn(FadeSeconds, Volume);
+			Player->FadeIn(FMath::Max(FadeSeconds, 0.02f), 1.0f);   // to the whole of its own level (the level itself is Volume)
 		}
 	}
 }
@@ -83,6 +113,10 @@ void UACSoundBank::Music(const UObject* WorldContext, FName Name, float Volume, 
 	if (UACSoundBank* Bank = Get(WorldContext))
 	{
 		Bank->SetBed(Bank->MusicPlayer, Bank->MusicName, WorldContext, Name, Volume, FadeSeconds);
+		if (Bank->bDucked && Bank->MusicPlayer)
+		{
+			Bank->MusicPlayer->AdjustVolume(0.0f, DuckLevel);   // a line is being spoken: the new music starts under it
+		}
 	}
 }
 
