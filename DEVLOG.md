@@ -232,7 +232,7 @@ the jam, at the end.
 
 ### 2026-11-12 (day 1)
 
-> **Status for Sheru (updated 04:15 ET / 10:15 local).** The game is whole, has sound and a look, and
+> **Status for Sheru (updated 04:05 ET / 10:05 local).** The game is whole, has sound and a look, and
 > the packaged Shipping build has played itself from the title to the end card from a clean folder
 > three times now (latest: 202 s, 39 pictures, no crash; fifth package of the day, 397 MB zipped).
 > It runs about six minutes in a person's hands: the court and its three counts, the three
@@ -244,9 +244,9 @@ the jam, at the end.
 > longer get stuck behind furniture; the shoulder camera no longer ends up in the back of his head
 > when he is pushed to a wall; and the on-screen lettering is designed now (no font was downloaded:
 > it is the engine's own, in four cuts). Question 4 below still stands if you want a different face.
-> Also new (03:50 ET): a simulated player with human reaction times now plays the duels for me, and
+> Also new (03:40 ET): a simulated player with human reaction times now plays the duels for me, and
 > the first duel's opening blows are eased because of what it showed. Numbers in the log below.
-> Also new (04:15 ET): on its first launch on a machine the game now measures it and picks its own
+> Also new (04:05 ET): on its first launch on a machine the game now measures it and picks its own
 > picture quality (judges' machines are not a 4090); you can still press 1 2 3 while the game is held.
 > Cost so far: 4 Rodin credits of 208, $0.64 of fal's $30.
 > **To play:** open `AsCharged/AsCharged.uproject`, press Play (or run `Packaged/AsCharged/Windows/AsCharged.exe`).
@@ -514,7 +514,7 @@ the jam, at the end.
   Lesson kept: test the failure path, not only the success path.
 - **03:12 ET. Fifth package, third packaged self-play:** 92 s to package, end card reached in
   202 s, 39 pictures, no crash. The lettering renders the same in Shipping.
-- **03:20-03:50 ET. A hand with nerves** (this commit). Claude cannot press a button in real time,
+- **03:20-03:40 ET. A hand with nerves** (this commit). Claude cannot press a button in real time,
   and the self-play hand is perfect: it meets every blow, so it never sees a hit, a fall or a
   retake. Two faults had just been found by playing badly on purpose, so the bad player became a
   tool. `ac.AutoHuman N` makes the test hand answer each tell N milliseconds later on average
@@ -554,7 +554,7 @@ the jam, at the end.
   through; that was the first time the roof's retake ran, and it works. The help a player can earn
   by falling now goes to six steps instead of four.
   The human's hands still decide whether any of this is fun.
-- **03:55-04:15 ET. The picture fits the machine** (this commit). Every test so far ran on an RTX
+- **03:45-04:05 ET. The picture fits the machine** (this commit). Every test so far ran on an RTX
   4090 at the fullest quality, and nothing chose a quality for anyone else. Now, on its first
   launch on a machine, the game runs the engine's hardware benchmark once (about a second, under
   the title card), sets each quality group from the result, turns vertical sync on (a film with
@@ -578,3 +578,6 @@ the jam, at the end.
   06:56 local (the live patch that changed a class layout, logged above), and its report file was
   touched at 09:54, the minute the button was pressed. The dialog had been sitting open behind
   other windows all morning. There has been no new crash.
+- **04:05 ET. Clock check.** Three of the time stamps above had been written from memory and ran
+  ten to twelve minutes ahead of the commit times. They are corrected to the clock; from here on
+  the stamp is read from the clock, not estimated. The commit history is the record either way.
