@@ -1122,10 +1122,32 @@ void AACDirector::TickBeat(float Step)
 				{
 					const AActor* Paper = Find(Papers[Index]);
 					MenuPaper[Index] = Paper ? Paper->GetActorLocation() : FVector::ZeroVector;
+					MenuHome[Index] = MenuPaper[Index];
+					MenuLift[Index] = 0.0f;
 				}
 			}
 			Black = 0.0f;
 			bBars = false;
+			// Paper and ink: the chosen sheet slides a hand's width toward the reader and lifts; the others settle back.
+			static const TCHAR* Sheets[] = { TEXT("Menu_Begin"), TEXT("Menu_Settings"), TEXT("Menu_Leave") };
+			if (MenuHeard != MenuChosen)
+			{
+				if (MenuHeard >= 0)
+				{
+					UACSoundBank::Play(this, TEXT("ui_paper"), 0.8f, 1.0f, 0.08f);
+				}
+				MenuHeard = MenuChosen;
+			}
+			for (int32 Index = 0; Index < 3; ++Index)
+			{
+				MenuLift[Index] = FMath::FInterpTo(MenuLift[Index], Index == MenuChosen ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), 11.0f);
+				if (AActor* Sheet = Find(Sheets[Index]))
+				{
+					const float Ease = MenuLift[Index] * MenuLift[Index] * (3.0f - 2.0f * MenuLift[Index]);
+					MenuPaper[Index] = MenuHome[Index] + FVector(-7.0f, 0.0f, 3.0f) * Ease;
+					Sheet->SetActorLocation(MenuPaper[Index]);
+				}
+			}
 		}
 		if (bMenu && Pressed(TEXT("")))
 		{

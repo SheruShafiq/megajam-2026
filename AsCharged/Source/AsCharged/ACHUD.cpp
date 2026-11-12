@@ -2,6 +2,7 @@
 
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
+#include "ACSoundBank.h"
 #include "ACUpscale.h"
 
 #include "ACCombatSubsystem.h"
@@ -333,8 +334,33 @@ void AACHUD::DrawHUD()
 	FACSettings& Chosen = FACSettings::Get();
 	if (FACMenu::Get().IsOpen())
 	{
-		DrawSettings(W, H, S);
-		return;
+		// The settings take the whole picture and this function ends here, so they read the menu's input here too.
+		// (They did not at first: the reading sat further down, past this return, and the human's mouse did nothing.)
+		FACMenuInput& Input = FACMenuInput::Get();
+		Input.Show(GetWorld(), true);
+		FVector2D Point;
+		const bool bPoint = Input.Point(Point);
+		if (bPoint && Input.TakeMoved())
+		{
+			FACMenu::Get().Mouse(Point, false);
+		}
+		while (Input.TakeClick())
+		{
+			if (bPoint)
+			{
+				FACMenu::Get().Mouse(Point, true);
+			}
+		}
+		EACMenuKey Steer;
+		while (Input.TakeKey(Steer))
+		{
+			FACMenu::Get().Key(Steer);
+		}
+		if (FACMenu::Get().IsOpen())
+		{
+			DrawSettings(W, H, S);
+			return;
+		}
 	}
 	// Three things the settings ask of every line the HUD draws.
 	static const float LineSizes[] = { 0.85f, 1.0f, 1.2f, 1.4f };
@@ -529,6 +555,7 @@ void AACHUD::DrawHUD()
 			PaperAt[Index] = FVector2D(At.X, At.Y);
 			PaperHalf[Index] = FVector2D(13.0f * Cm, 15.0f * Cm);
 			bPapersDrawn = true;
+			Director->MenuChosen = MenuChoice;
 			if (MenuChoice == Index)
 			{
 				// The chosen paper is marked the way a clerk marks one: a red rule under its word.
@@ -738,6 +765,10 @@ void AACHUD::DrawHUD()
 				{
 					if (AACPlayerController* Mine = Cast<AACPlayerController>(Hands))
 					{
+						if (Act != 0 || !bTitleMenu)
+						{
+							UACSoundBank::Play(this, TEXT("ui_stamp"), 0.9f);   // begin has the gavel instead
+						}
 						Mine->MenuAct(bTitleMenu, Act);
 					}
 					MenuChoice = 0;

@@ -116,6 +116,25 @@ def load_garment(path, name, tris):
     bm = bmesh.new()
     bm.from_mesh(g.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+    # crumbs: loose bits of a few vertices (thread ends, stray triangles) fell to the floor as flecks. Buttons stay.
+    seen, crumbs = set(), []
+    for v0 in bm.verts:
+        if v0 in seen:
+            continue
+        piece, stack = [], [v0]
+        seen.add(v0)
+        while stack:
+            v = stack.pop()
+            piece.append(v)
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if w not in seen:
+                    seen.add(w)
+                    stack.append(w)
+        if len(piece) < 25:
+            crumbs += piece
+    bmesh.ops.delete(bm, geom=crumbs, context="VERTS")
+    report[name + "_crumbs_removed"] = len(crumbs)
     bm.to_mesh(g.data)
     bm.free()
     report[name + "_tris"] = [n0, sum(len(p.vertices) - 2 for p in g.data.polygons)]
@@ -147,6 +166,38 @@ def push_out(g, tree, gap):
             n += 1
     g.data.update()
     return n
+
+
+def push_out_smooth(g, tree, gap, rounds=10):
+    """push_out, but leaving a smooth surface: each vertex shoved out on its own left the cloth faceted and spiky where
+    a third of a jacket started inside the bust, and the settle could not iron it. Push, relax the pushed region and a
+    ring around it toward its neighbours, push again; the last round is a plain push, so nothing ends inside."""
+    nb = [[] for _ in g.data.vertices]
+    for e in g.data.edges:
+        a, b = e.vertices
+        nb[a].append(b)
+        nb[b].append(a)
+    first = 0
+    for r in range(rounds):
+        n = push_out(g, tree, gap)
+        first = first or n
+        if r == rounds - 1:
+            break
+        moved = set()
+        for v in g.data.vertices:
+            loc, nrm, idx, d = tree.find_nearest(v.co)
+            if loc is not None and (v.co - loc).dot(nrm) < gap * 1.5:
+                moved.add(v.index)
+        ring = set(moved)
+        for _ in range(2):
+            ring |= {j for i in ring for j in nb[i]}
+        co = [v.co.copy() for v in g.data.vertices]
+        for i in ring:
+            if nb[i]:
+                avg = sum((co[j] for j in nb[i]), co[i] * 0) / len(nb[i])
+                g.data.vertices[i].co = co[i].lerp(avg, 0.5)
+    g.data.update()
+    return first
 
 
 def cloth(g, pin=None, bend=0.5, mass=0.3):
@@ -339,22 +390,26 @@ def paint_label(g, rect):
             report.setdefault(g.name + "_label_painted", []).append(img.name)
 
 
-def fit_pants(p):
+def fit_pants(p, waist=0.18, uniform=False, hem=0.45):
     co = [v.co for v in p.data.vertices]
     lo = Vector([min(c[i] for c in co) for i in range(3)])
     hi = Vector([max(c[i] for c in co) for i in range(3)])
-    z_top = LM["pelvis"].z + (LM["neck_01"].z - LM["pelvis"].z) * 0.18
+    z_top = LM["pelvis"].z + (LM["neck_01"].z - LM["pelvis"].z) * waist   # waist: a high-waisted cut is about 0.3
     hips = body_band(LM["thigh_l"].z - 0.10, LM["thigh_l"].z - 0.02, 0.24)
     band = [c for c in co if lo.z + (hi.z - lo.z) * 0.70 <= c.z <= lo.z + (hi.z - lo.z) * 0.80]
     gw = (max(c.x for c in band) - min(c.x for c in band)) / 2
     gd = (max(c.y for c in band) - min(c.y for c in band)) / 2
     hw = max(abs(hips[0]), abs(hips[1])) + 0.02
     hd = (hips[3] - hips[2]) / 2 + 0.02
-    hem_z = LM["foot_l"].z * 0.45          # the hem breaks above the shoe (to the floor, it pooled there)
+    hem_z = LM["foot_l"].z * hem           # the hem breaks above the shoe (to the floor, it pooled there); bare
+                                           # pointed feet caught a hem at 0.45 and pinched it: about 1.1 clears the ankle
     sz = (z_top - hem_z) / (hi.z - lo.z)
     gc = Vector(((max(c.x for c in band) + min(c.x for c in band)) / 2, (max(c.y for c in band) + min(c.y for c in band)) / 2, lo.z))
-    p.data.transform(Matrix.Translation(Vector((0, (hips[3] + hips[2]) / 2, hem_z))) @ Matrix.Diagonal((hw / gw, hd / gd, sz, 1)) @ Matrix.Translation(-gc))
-    report[p.name + "_scale"] = [round(hw / gw, 3), round(hd / gd, 3), round(sz, 3)]
+    kx, ky = hw / gw, hd / gd
+    if uniform:                            # keep the cut: one scale from the length, never narrower than the hips need
+        kx = ky = max(sz, kx * 0.92, ky * 0.92)
+    p.data.transform(Matrix.Translation(Vector((0, (hips[3] + hips[2]) / 2, hem_z))) @ Matrix.Diagonal((kx, ky, sz, 1)) @ Matrix.Translation(-gc))
+    report[p.name + "_scale"] = [round(kx, 3), round(ky, 3), round(sz, 3)]
     # the legs onto the body's legs: trouser legs are generated hanging straight, the body stands with its feet apart,
     # so its shins started out through the cloth. Each leg turns about the hip joint, blending in below the crotch.
     crotch = LM["thigh_l"].z - 0.10
@@ -378,7 +433,7 @@ def fit_pants(p):
     return z_top
 
 
-def fit_top(t):
+def fit_top(t, sleeve=1.0, height=None):
     co = [v.co for v in t.data.vertices]
     lo = Vector([min(c[i] for c in co) for i in range(3)])
     hi = Vector([max(c[i] for c in co) for i in range(3)])
@@ -396,7 +451,9 @@ def fit_top(t):
         cuff_g[s] = sum(low, Vector()) / len(low)
     g_len = sum((cuff_g[s] - sh_g[s]).length for s in "lr") / 2
     a_len = sum((LM["hand_" + s] - LM["upperarm_" + s]).length for s in "lr") / 2
-    k = a_len / g_len
+    k = a_len * sleeve / g_len          # sleeve: its share of the arm (a rolled three-quarter sleeve is about 0.7)
+    if height:                            # or sized by its length, collar to hem (sleeves that hang close fool the cuff finder)
+        k = height / H
     mid_g = (sh_g["l"] + sh_g["r"]) / 2
     chest = body_band(LM["upperarm_l"].z - 0.12, LM["upperarm_l"].z - 0.06, abs(LM["upperarm_l"].x) - 0.02)
     mid_b = Vector((0, (chest[2] + chest[3]) / 2, (LM["upperarm_l"].z + LM["upperarm_r"].z) / 2 + 0.06))
@@ -485,16 +542,24 @@ for kind, path, name, opts in GARMENTS:
     if name in LABELS:
         paint_label(g, LABELS[name])
     last = 70
+    num = lambda key, d: next((float(o[len(key):]) for o in opts if o.startswith(key)), d)
     if kind == "pants":
-        z_top = fit_pants(g)
+        z_top = fit_pants(g, num("waist", 0.18), "uniform" in opts, num("hem", 0.45))
         tree = posed_bvh(col)
         pr = g if "direct" in opts else make_proxy(g, tree)   # "direct": a clean game-ready garment is simulated itself
-        report[name + "_pushed_before"] = push_out(pr, tree, 0.008)
+        report[name + "_pushed_before"] = (push_out_smooth if pr is g else push_out)(pr, tree, 0.008)
         vg = pr.vertex_groups.new(name="pin")
         vg.add([v.index for v in pr.data.vertices if v.co.z > z_top - 0.03], 1.0, "REPLACE")
+        # separate small parts (pocket flaps, buttons, loops) are held where they sit: unpinned, they fell to the floor
+        parts = sorted(pieces_of(pr), key=len, reverse=True)
+        for sh_ in parts[1:]:
+            vg.add(list(sh_), 1.0, "REPLACE")
+        report[name + "_held_parts"] = len(parts) - 1
         pin = "pin"
     else:
-        sh_g, cuff_g, z_hem, height = fit_top(g)
+        sl = [float(o[6:]) for o in opts if o.startswith("sleeve")]
+        hg = [float(o[6:]) for o in opts if o.startswith("height")]
+        sh_g, cuff_g, z_hem, height = fit_top(g, sl[0] if sl else 1.0, hg[0] if hg else None)
         # the sleeves onto the arms, before the drape: each sleeve turns about its shoulder from its own angle (as
         # generated) to the arm's, blending in from the armpit. (Swinging the arms through the sleeves during the
         # simulation blew the cloth apart at frame 15.)
@@ -536,7 +601,7 @@ for kind, path, name, opts in GARMENTS:
             bpy.ops.object.surfacedeform_bind(modifier=sd.name)
             bpy.ops.object.surfacedeform_bind(modifier=sd.name)
             swing_open(pr, z_cut, z_hem, y_front)
-        report[name + "_pushed_before"] = push_out(pr, tree, 0.01)
+        report[name + "_pushed_before"] = (push_out_smooth if pr is g else push_out)(pr, tree, 0.01)
         # the collar band hangs from the neck and shoulders: pinned, so nothing slides off while it settles
         # every separate shell of it (jacket, inner top, a loose sleeve) hangs from its own top band: an unpinned
         # shell dropped to the floor
@@ -551,7 +616,8 @@ for kind, path, name, opts in GARMENTS:
     for d in done:            # the garments already on collide too (they follow the pose: they are bound)
         d.modifiers.new("Collision", "COLLISION")
         d.collision.thickness_outer = 0.004
-    cloth(pr, pin=pin, bend=2.0 if kind == "pants" else 5.0, mass=0.2)
+    last = int(num("frames", last))      # a game-ready garment already holds its shape: a short settle is enough
+    cloth(pr, pin=pin, bend=num("bend", 2.0 if kind == "pants" else 5.0), mass=0.2)
     run_sim(last, pr)
     freeze(g, last)
     if pr is not g:

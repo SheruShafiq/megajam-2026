@@ -87,6 +87,10 @@ public:
 	bool bMenu = false;           // the title is a menu now: begin, settings, leave
 	bool bMenuScene = false;      // and it is the top of the judge's bench: the papers are the choices
 	FVector MenuPaper[3] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector };
+	mutable int32 MenuChosen = 0;   // which paper the HUD says is chosen: it slides toward the reader and lifts
+	FVector MenuHome[3] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector };
+	float MenuLift[3] = { 0.0f, 0.0f, 0.0f };
+	int32 MenuHeard = -1;
 	float TitleRule01 = 0.0f;     // 1: the rule is still the full line; it draws in to the short rule
 
 private:
