@@ -1,0 +1,57 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab254ea/AUYHEhWapcFpPucITqXub_ReC20BEK.png",
+      "content_type": "image/png",
+      "file_name": "AUYHEhWapcFpPucITqXub_ReC20BEK.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024,
+      "map_type": "basecolor"
+    },
+    {
+      "url": "https://v3b.fal.media/files/b/0ab254ea/8wsU99XlJ77oHlILRYeIX_7BMB5Ngk.png",
+      "content_type": "image/png",
+      "file_name": "8wsU99XlJ77oHlILRYeIX_7BMB5Ngk.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024,
+      "map_type": "normal"
+    },
+    {
+      "url": "https://v3b.fal.media/files/b/0ab254ea/6Go0-7hv5jk9gBG1gbv0d_7IRafjmu.png",
+      "content_type": "image/png",
+      "file_name": "6Go0-7hv5jk9gBG1gbv0d_7IRafjmu.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024,
+      "map_type": "roughness"
+    },
+    {
+      "url": "https://v3b.fal.media/files/b/0ab254ea/JF4hRsJV1QCLylCA6wed6_n3X019fy.png",
+      "content_type": "image/png",
+      "file_name": "JF4hRsJV1QCLylCA6wed6_n3X019fy.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024,
+      "map_type": "metalness"
+    },
+    {
+      "url": "https://v3b.fal.media/files/b/0ab254ea/5iG5KvMYKQoZPmL1lZXRX_CNZFmb50.png",
+      "content_type": "image/png",
+      "file_name": "5iG5KvMYKQoZPmL1lZXRX_CNZFmb50.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024,
+      "map_type": "height"
+    }
+  ],
+  "timings": {
+    "metalness_segmentation": 0.0751430710000136,
+    "encode": 0.016721332999964034,
+    "denoise": 4.23891283100005,
+    "decode": 0.15250965000001315,
+    "upload": 0.0006197020000513476
+  },
+  "seed": 1554392505
+}

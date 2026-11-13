@@ -1,0 +1,6 @@
+{
+ "name": "map_oak",
+ "place": "panelling, doors, stair and newels",
+ "endpoint": "fal-ai/patina",
+ "from": "generated/fal/tex_oak_panel"
+}

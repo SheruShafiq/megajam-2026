@@ -2650,3 +2650,28 @@ and `CLAUDE.md` now tells the driver to run off-editor work in parallel itself.
 weight is 4K pictures (Characters 430 MB, Props 347 MB of source; some look imported twice). `NOW.md` step Z.
 **A caution given.** Unarmed figures and a man with a pistol reads as a workplace shooting: the last charge stays
 abstract (the dream hall, faceless figures, the blade and the light). Nothing here was built or played.
+
+### 2026-11-13 (day 2), 19:00-19:40 by the PC clock: the house kept stylised, and small things in it (claude-house, Blender only)
+- **The human, on the first frames**: "Iam afraid we might be going down a bit too much of a realism route, I wanna
+  remain stylised ... Otherwise we are gonna have a quality mismatch... because the rest of the game can't keep up
+  with this level of beauty. That bedroom looks ridiclously good looking." It arrived minutes after I had added
+  normal and roughness maps to the floors, brick and oak: the wrong way. They are out again.
+- **Surfaces now**: `Handoff/house/make_tex.py` cuts every tiling picture to 3 to 6 flat tones (softened, no dither,
+  pulled toward its average, darkened to the film's palette). No relief. Before and after, close:
+  `devlog/look/house/stylised_and_clutter.jpg`. Said plainly: at the film's darkness the change is small; what read
+  as real in the frames is Blender's soft light, and the cure for that is the game's own paint material, hard
+  light and grade when the driver installs the house (`Handoff/house/INSTALL.md`, "Style").
+- **Small things**: seven models, one generation each, all kept: boots, two coats and a hat, an umbrella stand,
+  slippers, books with a cup, a wireless, a coal scuttle. Rodin Gen-2.5 text-to-3D, fast tier, through fal
+  (`fal-ai/hyper3d/rodin/v2.5/text-to-3d/fast`, $0.10 each): the Rodin CLI's own login had expired, so the 400
+  credits were not touched (the human can renew it with `hyper3d auth login`). Fitted with the existing
+  `Handoff/props/scripts/fit_generated.py` (four were re-fitted, free, after the first fit stretched them along the
+  wrong axis). Places and yaws are in `house_placement.json`; prompts in `generated/fal/prop_*/place.json`.
+- **Cost**: $0.90 of fal: $0.70 the seven models; $0.20 four material sets from `fal-ai/patina` that are **not
+  used** (`generated/fal/map_*`, kept for the record). The first models request died on a rate limit before it was
+  sent; nothing was charged.
+- **Looked at**: close frames of each thing in its place under a plain lamp, and the rooms in their own light.
+  Fixed on the way: the wireless stood side-on; the coats came with their own rod, which now rests on the pegs.
+- **Not tested**: nothing is in the engine; no one has walked it.
+
+![Flat surfaces and small things](devlog/look/house/stylised_and_clutter.jpg)

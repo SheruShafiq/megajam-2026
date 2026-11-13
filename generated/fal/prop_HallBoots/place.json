@@ -1,0 +1,6 @@
+{
+ "name": "prop_HallBoots",
+ "place": "hall, by the front door on the kitchen side: house (38, 1034, 0)",
+ "prompt": "a pair of worn brown leather lace-up work boots standing side by side on the floor, scuffed toes, laces loose, simple clean shapes, flat hand-painted colours, low detail",
+ "endpoint": "fal-ai/hyper3d/rodin/v2.5/text-to-3d/fast"
+}

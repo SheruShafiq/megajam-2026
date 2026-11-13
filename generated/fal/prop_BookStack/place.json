@@ -1,0 +1,6 @@
+{
+ "name": "prop_BookStack",
+ "place": "bedroom, on the floor beside the armchair by the fire: bedroom (-318, 300, 0)",
+ "prompt": "a small leaning stack of four old cloth-bound books in faded green, red and brown, a white china teacup on a saucer standing on top, simple clean shapes, flat hand-painted colours, low detail",
+ "endpoint": "fal-ai/hyper3d/rodin/v2.5/text-to-3d/fast"
+}

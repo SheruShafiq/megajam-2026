@@ -1,0 +1,6 @@
+{
+ "name": "prop_UmbrellaStand",
+ "place": "hall, by the front door on the stair side: house (292, 1034, 0)",
+ "prompt": "a tall cylindrical brass umbrella stand holding two closed black umbrellas with curved wooden crook handles, standing on the floor, simple clean shapes, flat hand-painted colours, low detail",
+ "endpoint": "fal-ai/hyper3d/rodin/v2.5/text-to-3d/fast"
+}

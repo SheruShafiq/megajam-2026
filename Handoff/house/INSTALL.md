@@ -7,7 +7,7 @@ own light; not in the engine, not played.** Pictures: `devlog/look/house/` (star
 - `make_house.py`: the whole house from nothing, in Unreal's own centimetres. Rebuild and re-export:
   `blender -b --factory-startup --python Handoff/house/make_house.py -- --out Handoff/house/glb` (20 s; add
   `--render <dir>` for the look frames, `--views a,b` to pick some).
-- `glb/`: 38 pieces, 14 MB, about 50,000 faces in all. `house_placement.json`: every piece, the door hinges, the
+- `glb/`: 38 pieces, 7 MB, about 50,000 faces in all. `house_placement.json`: every piece, the door hinges, the
   walking marks, the wall runs (for blocking boxes), the openings, the lights as I framed them, the glow colours.
 - `tex/`: the surfaces (generator pictures, kept copies). They are inside the GLBs already.
 
@@ -51,6 +51,21 @@ film the court will cut.
 6. `Sign_PictureHouse` also belongs on a near roof of the roof set and at the far end of the street (its origin
    is the middle of its foot; it reads from +y).
 
+## Style (the human, Nov 13, on the first frames: "too much of a realism route, I wanna remain stylised")
+- Every tiling surface is now a few flat tones (`make_tex.py`: softened, cut to 3 to 6 colours, pulled toward its
+  average). No normal or roughness maps: a set was made and set aside (`generated/fal/map_*`).
+- What still reads as real in my frames is Blender's soft light, not the surfaces. In the engine, put my pieces
+  through the game's own paint material where you can (the picture as its colour, the game's flat response), and
+  give the house the same hard light and grade as the court. That, not fewer mouldings, is what will make it sit
+  with the rest of the film. If it still looks too fine next to the other sets, the first things to coarsen are
+  the wallpaper patterns (drop to plain colour) and the glazing bars.
+
+## Small things (seven generated models, `Handoff/props/generated/SM_*.glb`, manifest
+`Handoff/props/manifest_generated_house_clutter.json`, places and yaws in the JSON under `clutter`)
+Boots and an umbrella stand by the front door, two coats and a hat on the pegs, slippers by the bed, books and a
+cup by the armchair, a wireless on the dresser, a coal scuttle at the hearth. None needs collision. About 3,000
+triangles each; the whole house with them adds about 10 MB to a zip that is already near its limit.
+
 ## Not done, said plainly
 - Nothing is in the engine. The frames are Blender's light: they show shapes, surfaces and the idea of the light,
   not what the game will show. The curtains, the mirror and the camera in the hall are the three things I would
@@ -58,5 +73,4 @@ film the court will cut.
 - The house has no outside: the front set stays what the player sees from the street. The front door opens on
   nothing yet (a step and the street behind it are step H's or the street's).
 - The kitchen got the shell, trim, window and curtains only; its dressing is today's props.
-- No small clutter yet (boots, coats on the pegs, books, a radio): those want the model generators, one at a time.
 - The street itself is parked by NOW.md decision 4; nothing was built for it but the two signs.

@@ -1314,6 +1314,78 @@
    ]
   }
  ],
+ "clutter": {
+  "HallBoots": {
+   "file": "../props/generated/SM_HallBoots.glb",
+   "at": [
+    38.0,
+    1034.0,
+    0.0
+   ],
+   "yaw": 100.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  },
+  "HallCoats": {
+   "file": "../props/generated/SM_HallCoats.glb",
+   "at": [
+    12.0,
+    838.0,
+    56.0
+   ],
+   "yaw": 0.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  },
+  "UmbrellaStand": {
+   "file": "../props/generated/SM_UmbrellaStand.glb",
+   "at": [
+    292.0,
+    1034.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  },
+  "Slippers": {
+   "file": "../props/generated/SM_Slippers.glb",
+   "at": [
+    1335.0,
+    40.0,
+    370.0
+   ],
+   "yaw": -20.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  },
+  "BookStack": {
+   "file": "../props/generated/SM_BookStack.glb",
+   "at": [
+    672.0,
+    580.0,
+    370.0
+   ],
+   "yaw": 30.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  },
+  "Wireless": {
+   "file": "../props/generated/SM_Wireless.glb",
+   "at": [
+    1160.0,
+    708.0,
+    462.0
+   ],
+   "yaw": 90.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  },
+  "CoalScuttle": {
+   "file": "../props/generated/SM_CoalScuttle.glb",
+   "at": [
+    868.0,
+    676.0,
+    370.0
+   ],
+   "yaw": 0.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  }
+ },
  "glow_materials": {
   "NeonRed": [
    1.0,

@@ -1,0 +1,86 @@
+{
+ "HallBoots": {
+  "prompt": "a pair of worn brown leather lace-up work boots standing side by side on the floor, scuffed toes, laces loose, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   30,
+   32,
+   26
+  ],
+  "yaw": 0,
+  "set": "House",
+  "replaces": [],
+  "place": "hall, by the front door on the kitchen side: house (38, 1034, 0)"
+ },
+ "HallCoats": {
+  "prompt": "a long dark navy wool overcoat and a shorter grey raincoat hanging limp side by side from a short wooden peg rail, a brown felt hat hung on the end peg, no person, no mannequin, no wall, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   30,
+   110,
+   116
+  ],
+  "yaw": 90,
+  "set": "House",
+  "replaces": [],
+  "place": "hall west wall, over the peg rail: house (11, 838, 48), the coats' shoulders at the pegs (z 166)"
+ },
+ "UmbrellaStand": {
+  "prompt": "a tall cylindrical brass umbrella stand holding two closed black umbrellas with curved wooden crook handles, standing on the floor, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   30,
+   30,
+   96
+  ],
+  "yaw": 0,
+  "set": "House",
+  "replaces": [],
+  "place": "hall, by the front door on the stair side: house (292, 1034, 0)"
+ },
+ "Slippers": {
+  "prompt": "a pair of old worn dark red felt house slippers side by side on the floor, soft and flattened at the heel, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   26,
+   24,
+   9
+  ],
+  "yaw": 0,
+  "set": "House",
+  "replaces": [],
+  "place": "bedroom, by the bed on the window side of its foot: bedroom (345, -240, 0)"
+ },
+ "BookStack": {
+  "prompt": "a small leaning stack of four old cloth-bound books in faded green, red and brown, a white china teacup on a saucer standing on top, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   20,
+   18,
+   27
+  ],
+  "yaw": 0,
+  "set": "House",
+  "replaces": [],
+  "place": "bedroom, on the floor beside the armchair by the fire: bedroom (-318, 300, 0)"
+ },
+ "Wireless": {
+  "prompt": "an old wooden table radio set from the 1930s with an arched top, a round woven cloth speaker grille, a small lit dial and two dark round knobs, walnut veneer, no lettering, no logo, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   17,
+   34,
+   40
+  ],
+  "yaw": 90,
+  "set": "House",
+  "replaces": [],
+  "place": "bedroom, on the dresser's top, its face to the room: bedroom (170, 428, 92)"
+ },
+ "CoalScuttle": {
+  "prompt": "an old dented brass coal scuttle half full of black coal with a small iron shovel standing in it, a looped carrying handle, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   33,
+   28,
+   38
+  ],
+  "yaw": 0,
+  "set": "House",
+  "replaces": [],
+  "place": "bedroom, on the floor at the right of the hearth: bedroom (-122, 396, 0)"
+ }
+}

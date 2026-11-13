@@ -1,0 +1,6 @@
+{
+ "name": "prop_HallCoats",
+ "place": "hall west wall, over the peg rail: house (11, 838, 48), the coats' shoulders at the pegs (z 166)",
+ "prompt": "a long dark navy wool overcoat and a shorter grey raincoat hanging limp side by side from a short wooden peg rail, a brown felt hat hung on the end peg, no person, no mannequin, no wall, simple clean shapes, flat hand-painted colours, low detail",
+ "endpoint": "fal-ai/hyper3d/rodin/v2.5/text-to-3d/fast"
+}

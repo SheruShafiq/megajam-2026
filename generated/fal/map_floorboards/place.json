@@ -1,0 +1,6 @@
+{
+ "name": "map_floorboards",
+ "place": "floors of the hall, landing and bedroom: colour, normal and roughness as one set",
+ "endpoint": "fal-ai/patina",
+ "from": "generated/fal/tex_floorboards"
+}

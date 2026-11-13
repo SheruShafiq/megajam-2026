@@ -94,6 +94,9 @@ MATS = {
     "PicMoor": ("pic_moor.jpg", 1, None, 0.6, 0, 0, False),
     "Yard": (None, 1, (0.02, 0.022, 0.028), 0.15, 0, 0, False),        # wet flagstones: they hold the sign
 }
+# No relief maps: the game is painted flat (the human, Nov 13: "I wanna remain stylised"). A set of normal and
+# roughness maps was made and set aside; see make_tex.py. The table stays so the choice can be undone in one line.
+MAPS = {}
 _made = {}
 
 
@@ -113,6 +116,15 @@ def mat(name):
     else:
         p.inputs["Base Color"].default_value = (*rgb, 1.0)
         m.diffuse_color = (*rgb, 1.0)
+    if name in MAPS and all(os.path.exists(os.path.join(TEX, f)) for f in MAPS[name]):
+        nrm, rgh = (m.node_tree.nodes.new("ShaderNodeTexImage") for _ in range(2))
+        nrm.image = bpy.data.images.load(os.path.join(TEX, MAPS[name][0]), check_existing=True)
+        rgh.image = bpy.data.images.load(os.path.join(TEX, MAPS[name][1]), check_existing=True)
+        nrm.image.colorspace_settings.name = rgh.image.colorspace_settings.name = "Non-Color"
+        bump = m.node_tree.nodes.new("ShaderNodeNormalMap")
+        m.node_tree.links.new(nrm.outputs["Color"], bump.inputs["Color"])
+        m.node_tree.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+        m.node_tree.links.new(rgh.outputs["Color"], p.inputs["Roughness"])
     if glow:
         p.inputs["Emission Color"].default_value = (*rgb, 1.0)
         p.inputs["Emission Strength"].default_value = glow
@@ -1043,6 +1055,18 @@ OWN["Sign_PictureHouse"] = OWN["Sign_PictureHouse_Tubes"] = ((-420.0, YB + 8.0, 
 for name, (at, yaw) in OWN.items():
     place(PARTS[name], at, yaw)
 
+# Small things people leave about (generated models, fitted by Handoff/props/scripts/fit_generated.py; the list of
+# what each is and what it cost is Handoff/house/clutter_pieces.json). Where each stands in the house, and its yaw.
+CLUTTER = {
+    "HallBoots": ((38.0, 1034.0, 0.0), 100.0),             # by the front door, toes to the wall
+    "HallCoats": ((12.0, 838.0, 56.0), 0.0),               # its own rod rests on the pegs
+    "UmbrellaStand": ((292.0, 1034.0, 0.0), 0.0),          # the other side of the door
+    "Slippers": ((1335.0, 40.0, BZ), -20.0),               # by the bed
+    "BookStack": ((672.0, 580.0, BZ), 30.0),               # on the floor by the armchair
+    "Wireless": ((1160.0, 708.0, BZ + 92.0), 90.0),         # on the dresser
+    "CoalScuttle": ((868.0, 676.0, BZ), 0.0),              # at the hearth
+}
+
 # ==================================================================================================== HAND OVER
 if OUT:
     import json
@@ -1099,6 +1123,8 @@ if OUT:
             {"what": "coals in the grate, orange-red, low", "at": [FX, BY1 - FD - 8, BZ + 22]}, {"what": "bedroom pendant", "at": [990, 400, BTOP - 66]},
             {"what": "hall lantern, warm", "at": [120, 900, 455]}, {"what": "landing lamp", "at": [60, 60, BZ + 215]},
             {"what": "under the landing", "at": [40, 420, 215]}, {"what": "kitchen pendant", "at": [-410, 750, 235]}],
+        "clutter": {k: {"file": "../props/generated/SM_%s.glb" % k, "at": list(v[0]), "yaw": v[1],
+                        "note": "a generated model; origin at the middle of its footprint, lowest point"} for k, v in CLUTTER.items()},
         "glow_materials": {"NeonRed": [1.0, 0.07, 0.20], "NeonCyan": [0.10, 0.85, 1.0], "NeonAmber": [1.0, 0.55, 0.12], "WinLit": [1.0, 0.66, 0.30], "Shade": [0.80, 0.62, 0.40],
                            "note": "the film is exposed for a mid grey of 5: give the neon a glow power of 30 or more, the lit windows about 8"},
     }
@@ -1156,8 +1182,8 @@ if RENDER or BLEND:
     PROPS = os.path.join(HERE, "..", "props", "generated", "tripo")
     BO = (990.0, 280.0, BZ)
 
-    def dress(name, at, yaw=0.0, origin=BO):
-        path = os.path.join(PROPS, "SM_%s.glb" % name)
+    def dress(name, at, yaw=0.0, origin=BO, folder=None):
+        path = os.path.join(folder or PROPS, "SM_%s.glb" % name)
         if not os.path.exists(path):
             print("no prop", name)
             return
@@ -1178,6 +1204,8 @@ if RENDER or BLEND:
     for name, at, yaw in (("KitchenTableT", (40, 0), 0), ("KitchenCupboardsPlain", (7.5, 282), 0), ("KitchenDresser", (-407, 150), 0),
                           ("KitchenCupboardsSink", (-205, 278), 0), ("KitchenRange", (230, 277), 0), ("KitchenPendant", (40, 0, 247), 0)):
         dress(name, at, yaw, origin=(-450.0, 750.0, 0.0))
+    for name, (at, yaw) in CLUTTER.items():
+        dress(name, at, yaw, origin=(0.0, 0.0, 0.0), folder=os.path.join(HERE, "..", "props", "generated"))
     world = bpy.data.worlds.new("Night")
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
@@ -1225,6 +1253,11 @@ if RENDER or BLEND:
         "kitchen_window": ((-520, 800, 165), (-600, 440, 165), 26),
         "roofs": ((160, -40, BZ + 180), (-420, YB, 1900), 35),
         "under_landing_close": ((90, 520, 160), (150, 0, 120), 20),
+        "hall_door_close": ((185, 800, 150), (120, 1060, 85), 20),
+        "hall_pegs_close": ((230, 990, 150), (0, 840, 120), 22),
+        "bed_dresser_close": ((1150, 540, BZ + 140), (1150, 730, BZ + 115), 28),
+        "bed_hearth_close": ((800, 500, BZ + 120), (800, 700, BZ + 45), 26),
+        "bed_slippers_close": ((1250, 190, BZ + 120), (1335, 40, BZ), 30),
         "bed_fight": ((880, 420, BZ + 175), (1150, -60, BZ + 120), 22),
         "bed_radiator_close": ((1150, 60, BZ + 120), (1215, -170, BZ + 70), 40),
     }

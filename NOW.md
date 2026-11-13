@@ -101,7 +101,10 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
       as 38 GLBs with a placement list: `Handoff/house/INSTALL.md` is the page for step H; pictures in
       `devlog/look/house/`. The bedroom and kitchen keep today's inside sizes and door places. New in the fight
       room: a second window, a chimney breast on the north wall, a 340 ceiling (check the marks). Still to do in
-      this lane, if it runs again: small clutter from the model generators; the street when decision 4 lifts.
+      this lane, if it runs again: the street when decision 4 lifts.
+- [x] **Second pass, 19:00-19:40 (claude-house): his steer "remain stylised", and small things.** Surfaces cut to
+      a few flat tones, no relief maps; seven generated props placed (boots, coats, umbrella stand, slippers, books,
+      wireless, coal scuttle). Built, not in the engine, not played. Stopped with the usage window at 54%.
 The house's spine as pieces: kitchen, hall with the stair, landing, bedroom, a front door and a bedroom door that
 swing. Walls 20 cm, ceilings 3.4 m, doors 1.4 x 2.4 m, rooms sized for a camera arm of about 2.2 m (kitchen about
 8 x 6 m, bedroom about 10 x 7.5 m), one mesh per wall run, true-scale UVs. Start from the uncommitted stair work

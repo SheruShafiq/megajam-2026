@@ -1,0 +1,6 @@
+{
+ "name": "prop_Slippers",
+ "place": "bedroom, by the bed on the window side of its foot: bedroom (345, -240, 0)",
+ "prompt": "a pair of old worn dark red felt house slippers side by side on the floor, soft and flattened at the heel, simple clean shapes, flat hand-painted colours, low detail",
+ "endpoint": "fal-ai/hyper3d/rodin/v2.5/text-to-3d/fast"
+}

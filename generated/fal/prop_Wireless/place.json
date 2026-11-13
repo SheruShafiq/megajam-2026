@@ -1,0 +1,6 @@
+{
+ "name": "prop_Wireless",
+ "place": "bedroom, on the dresser's top, its face to the room: bedroom (170, 428, 92)",
+ "prompt": "an old wooden table radio set from the 1930s with an arched top, a round woven cloth speaker grille, a small lit dial and two dark round knobs, walnut veneer, no lettering, no logo, simple clean shapes, flat hand-painted colours, low detail",
+ "endpoint": "fal-ai/hyper3d/rodin/v2.5/text-to-3d/fast"
+}

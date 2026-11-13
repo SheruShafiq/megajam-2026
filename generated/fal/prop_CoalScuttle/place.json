@@ -1,0 +1,6 @@
+{
+ "name": "prop_CoalScuttle",
+ "place": "bedroom, on the floor at the right of the hearth: bedroom (-122, 396, 0)",
+ "prompt": "an old dented brass coal scuttle half full of black coal with a small iron shovel standing in it, a looped carrying handle, simple clean shapes, flat hand-painted colours, low detail",
+ "endpoint": "fal-ai/hyper3d/rodin/v2.5/text-to-3d/fast"
+}

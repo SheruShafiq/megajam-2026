@@ -1,0 +1,11 @@
+{
+  "model_mesh": {
+    "url": "https://v3b.fal.media/files/b/0ab25517/5DcXJjfUFbt5ivJyQ0puj_base_basic_shaded.glb",
+    "content_type": "model/gltf-binary",
+    "file_name": "base_basic_shaded.glb",
+    "file_size": 947040
+  },
+  "model_meshes": [],
+  "seed": 60373,
+  "textures": []
+}

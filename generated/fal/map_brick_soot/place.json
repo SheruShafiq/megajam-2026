@@ -1,0 +1,6 @@
+{
+ "name": "map_brick_soot",
+ "place": "the hotel's wall across the yard",
+ "endpoint": "fal-ai/patina",
+ "from": "generated/fal/tex_brick_soot"
+}

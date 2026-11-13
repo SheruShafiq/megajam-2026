@@ -1,0 +1,107 @@
+{
+ "HallBoots": {
+  "file": "generated/SM_HallBoots.glb",
+  "set": "House",
+  "size_cm": [
+   30,
+   32,
+   26
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "HallBoots",
+  "front": "toes toward +X as delivered (house yaw 100 turns them to the wall)",
+  "source": "generated/fal/prop_HallBoots (Rodin Gen-2.5 text-to-3D, fast tier, through fal; prompt in its place.json)",
+  "texture": "generated (kept), one material slot",
+  "note": "hall, by the front door on the kitchen side: house (38, 1034, 0)"
+ },
+ "HallCoats": {
+  "file": "generated/SM_HallCoats.glb",
+  "set": "House",
+  "size_cm": [
+   30,
+   110,
+   116
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "HallCoats",
+  "front": "hangs along Y, its back to -X",
+  "source": "generated/fal/prop_HallCoats (Rodin Gen-2.5 text-to-3D, fast tier, through fal; prompt in its place.json)",
+  "texture": "generated (kept), one material slot",
+  "note": "hall west wall, over the peg rail: house (11, 838, 48), the coats' shoulders at the pegs (z 166)"
+ },
+ "UmbrellaStand": {
+  "file": "generated/SM_UmbrellaStand.glb",
+  "set": "House",
+  "size_cm": [
+   30,
+   30,
+   96
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "UmbrellaStand",
+  "front": "round",
+  "source": "generated/fal/prop_UmbrellaStand (Rodin Gen-2.5 text-to-3D, fast tier, through fal; prompt in its place.json)",
+  "texture": "generated (kept), one material slot",
+  "note": "hall, by the front door on the stair side: house (292, 1034, 0)"
+ },
+ "Slippers": {
+  "file": "generated/SM_Slippers.glb",
+  "set": "House",
+  "size_cm": [
+   26,
+   24,
+   9
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "Slippers",
+  "front": "toes toward +X",
+  "source": "generated/fal/prop_Slippers (Rodin Gen-2.5 text-to-3D, fast tier, through fal; prompt in its place.json)",
+  "texture": "generated (kept), one material slot",
+  "note": "bedroom, by the bed on the window side of its foot: bedroom (345, -240, 0)"
+ },
+ "BookStack": {
+  "file": "generated/SM_BookStack.glb",
+  "set": "House",
+  "size_cm": [
+   20,
+   18,
+   27
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "BookStack",
+  "front": "any",
+  "source": "generated/fal/prop_BookStack (Rodin Gen-2.5 text-to-3D, fast tier, through fal; prompt in its place.json)",
+  "texture": "generated (kept), one material slot",
+  "note": "bedroom, on the floor beside the armchair by the fire: bedroom (-318, 300, 0)"
+ },
+ "Wireless": {
+  "file": "generated/SM_Wireless.glb",
+  "set": "House",
+  "size_cm": [
+   17,
+   34,
+   40
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "Wireless",
+  "front": "dial toward -Y at house yaw 90",
+  "source": "generated/fal/prop_Wireless (Rodin Gen-2.5 text-to-3D, fast tier, through fal; prompt in its place.json)",
+  "texture": "generated (kept), one material slot",
+  "note": "bedroom, on the dresser's top, its face to the room: bedroom (170, 428, 92)"
+ },
+ "CoalScuttle": {
+  "file": "generated/SM_CoalScuttle.glb",
+  "set": "House",
+  "size_cm": [
+   33,
+   28,
+   38
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "CoalScuttle",
+  "front": "any",
+  "source": "generated/fal/prop_CoalScuttle (Rodin Gen-2.5 text-to-3D, fast tier, through fal; prompt in its place.json)",
+  "texture": "generated (kept), one material slot",
+  "note": "bedroom, on the floor at the right of the hearth: bedroom (-122, 396, 0)"
+ }
+}
