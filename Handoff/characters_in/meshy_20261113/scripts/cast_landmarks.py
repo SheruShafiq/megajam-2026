@@ -1,7 +1,7 @@
 """Landmarks for rig_fit.py for the human's second Meshy cast (Nov 13 evening): Clyde (model 10), the judge (model 4),
 Axon (model 3), each reduced to 60,000 triangles by body_base.py.
 
-  python cast_landmarks.py <clyde|judge|axon> <meshy_joints.json> <out.json>
+  python cast_landmarks.py <clyde|judge|axon|hand_measure.json> <meshy_joints.json> <out.json>
 
 Body joints: the Meshy auto-rig of the same reduced mesh (5 credits each, DEVLOG ledger), used only as points; arms
 made symmetric (mean of left and mirrored right), since cross-sections show each mesh's two hands mirror to the mm.
@@ -52,7 +52,7 @@ HANDS = {
         },
         "thumb": [(0.532, 0.066, 1.405), (0.560, 0.048, 1.392), (0.580, 0.043, 1.378), (0.596, 0.043, 1.363)],
     },
-}[who]
+}.get(who) or json.load(open(who))      # or a hand measured by cast_hand_measure.py (the background cast)
 
 
 def along(path, f):

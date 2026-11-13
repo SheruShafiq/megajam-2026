@@ -3070,3 +3070,6 @@ her; I sampled it every three seconds, I have not watched every frame of it at f
 
 ![The rejected sweep: three arms](devlog/img/2026-11-13-vidmo-rejected-three-arms.jpg)
 ![Vee's hands with the curls the game uses now: rest (left hand, thumb side and palm) and the knife fist](devlog/img/2026-11-13-vee-game-curls-fold-backwards.jpg)
+
+- 2026-11-14 ~00:10, claude-cast stopped at the lead's request. **Axon's belly and shoes: done and pushed (622b97d)**, refitted against the old brother and posture bones matched (`scripts/cast_match_rest.py`); waiting for the driver to reimport `fitted/axonv3_ue.glb` over SK_AxonV3 and rewrite his `A_Grip_*` from `grip_curls_cast.json` (INSTALL.md, top section); not in the engine, not played.
+- **The seven NPCs: stopped half way.** All seven reduced to 60,000 triangles; four rigged on Meshy (20 credits, 224 left: the last three would cross the 20% line, question sent to the lead); ponytail, three-piece suit and casual shirt fitted (`D:/t/gen/cast1113/npc/<name>/<name>_ue.glb`, women on the wife's skeleton, men on the faceless'), business suit stopped mid-fit; none hand-checked, none shown to the human. To continue: `bash Handoff/characters_in/meshy_20261113/scripts/run_npc.sh <name> Handoff/anim/bodies/<wife|faceless>_ue.glb`, then `cast_hand_check.py` (rest grips by `--emit`), `cast_stress.py`, proof sheets.
