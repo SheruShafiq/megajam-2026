@@ -7,7 +7,8 @@ not enough).
          [--slow 1.0] [--out Handoff/anim/films/JudgeV2_GavelStrike.mp4]
 
 Uses the same stage and posing as shoot.py (ue_stage.py; the clip is set on the body as a single-node animation at
-each time). Orthographic views. --slow 0.5 also writes a half-speed copy. Written during the jam (2026-11-13).
+each time). Orthographic views. --slow 0.5 also writes a half-speed copy. --held puts a held model in a hand
+(ue_held_shot.py, the game's fist grip); --centre and --width frame a close-up. Written during the jam (2026-11-13).
 """
 import argparse
 import json
@@ -51,18 +52,34 @@ def main():
     ap.add_argument("--size", type=int, default=540)
     ap.add_argument("--slow", type=float, default=0.0, help="also write a copy at this fraction of real speed")
     ap.add_argument("--out")
+    ap.add_argument("--held", action="append", default=[],
+                    help="Object:bone:gripbody, e.g. Gavel:hand_r:faceless: the model from Handoff/held/meshes attached at that body's fist grip")
+    ap.add_argument("--centre", default="0,0,0", help="x,y,z cm added to every camera (to frame a close-up)")
     a = ap.parse_args()
     c = uemcp.Client(timeout=300)
     mesh = "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s" % (a.body, a.body.lower(), a.body)
     actor = c.python(os.path.join(HERE, "ue_stage.py"), {"mesh": mesh})["body"]
     component = actor + ".SkeletalMeshComponent0"
-    world = next(w["world"] for w in c.tool("SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {}) if w["worldType"] == "Editor")
+    if a.held:
+        grips = json.load(open(os.path.join(REPO, "Handoff", "held", "grips.json"), encoding="utf-8"))
+        items = []
+        for h in a.held:
+            obj, bone, gb = h.split(":")
+            g = grips[gb]["r_fist" if bone.endswith("_r") else "l_fist"]
+            items.append({"glb": os.path.join(REPO, "Handoff", "held", "meshes", obj + ".glb").replace("\\", "/"),
+                          "name": obj, "bone": bone, "rot": g["rotation_xyzw"], "loc": g["location_cm"]})
+        print(patient(c.python, os.path.join(REPO, "Handoff", "held", "scripts", "ue_held_shot.py"),
+                      {"mesh": mesh, "anim": "/Game/Anim/%s/A_%s" % (a.body, a.clip), "items": items}))
+    cx, cy, cz = (float(v) for v in a.centre.split(","))
+    world = next(w["world"] for w in patient(c.tool, "SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {}) if w["worldType"] == "Editor")
     anim = "/Game/Anim/%s/A_%s" % (a.body, a.clip)
-    length = c.python(os.path.join(HERE, "ue_measure.py"), {"anim": anim, "samples": 2})["length"]
+    length = patient(c.python, os.path.join(HERE, "ue_measure.py"), {"anim": anim, "samples": 2})["length"]
     frames = int(round(length * a.fps)) + 1
     tmp = os.path.join(REPO, "Handoff", "anim", "films", "_frames")
     shutil.rmtree(tmp, ignore_errors=True)
-    os.makedirs(tmp)
+    os.makedirs(tmp, exist_ok=True)   # rmtree leaves the folder if a shell sits in it
+    for f in os.listdir(tmp):
+        os.remove(os.path.join(tmp, f))
     views = a.views.split(",")
     for k in range(frames):
         t = min(k / float(a.fps), length)
@@ -71,7 +88,7 @@ def main():
             "bSavedLooping": False, "bSavedPlaying": False, "SavedPosition": t, "SavedPlayRate": 1.0}})})
         for view in views:
             s = VIEWS[view]
-            cam = {"location": {"x": s["offset"][0], "y": s["offset"][1], "z": s["offset"][2]}, "rotation": s["rotation"],
+            cam = {"location": {"x": s["offset"][0] + cx, "y": s["offset"][1] + cy, "z": s["offset"][2] + cz}, "rotation": s["rotation"],
                    "projectionMode": "Orthographic", "orthoWidth": a.width}
             patient(c.tool, "SceneCaptureToolset.SceneCaptureToolset.Capture", {"world": world, "camera": cam, "mode": "Lit",
                    "options": {"width": a.size, "height": a.size, "screenPercentage": 1.0, "visualizationSubMode": ""}},

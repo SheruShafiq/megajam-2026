@@ -67,6 +67,6 @@ for b in ARGS["bodies"]:
         ha.static_mesh_component.attach_to_component(comp, h["bone"], unreal.AttachmentRule.SNAP_TO_TARGET,
                                                      unreal.AttachmentRule.SNAP_TO_TARGET, unreal.AttachmentRule.KEEP_WORLD, False)
         ha.static_mesh_component.set_relative_location_and_rotation(unreal.Vector(*h["loc"]), unreal.Quat(*h["rot"]).rotator(), False, False)
-        ha.static_mesh_component.set_visibility(False, True)   # the film shows it per frame (hiding the actor in the editor overrode that)
+        ha.static_mesh_component.set_visibility(bool(h.get("visible")), True)   # the film shows it per frame (hiding the actor in the editor overrode that); "visible": shown from the start (film_cloth.py plays the world)
         out["held"][b["label"]] = ha.get_path_name()
 out

@@ -2033,3 +2033,40 @@ The court's bench top went to its own session meanwhile (oak and a leather desk 
 sessions took turns at the editor through `Handoff/editor.lock`.
 **Open.** A person has not looked yet.
 
+
+### 2026-11-13 (day 2), 11:25-12:00 local: the gavel in the judge's hand and his coat as cloth (Kimodo session, continued)
+
+The session that made the Kimodo gavel strike stopped mid-task ("Credit balance too low": Claude Code bills purchased
+API credit, and the $100 promotional credit covers the API and Agent SDK, not Claude Code). A new session carried on
+in the same probes (FxProbe, port 18089; AnimProbe, port 18079), never the game's editor.
+
+**The gavel in his fist.** The human approved the seated strike and asked for the gavel in his hand and the coat fixed.
+- The faceless body's gavel curl, laid on the new judge, left his fingers straight: the curl is a set of local bone
+  turns, and his finger bones rest at different angles from the old faceless rig's. His skeleton was dumped
+  (`AsCharged/Poses/judgev2_skeleton.json`) and his own curl solved with the same solver
+  (`grip_curls.py judgev2`). The generator now merges into `grip_curls.json`: run plain, it had silently dropped
+  the knife curls added since (caught by comparing the file before and after; restored).
+- The wrist is bent 90 degrees about the palm's normal (`compose_grip.py --roll-axis y --roll-hand -90`): the handle
+  points forward and the head strikes face-down. Without it he held the gavel upright like a torch.
+- The handle sat on top of his curled fingers. The other bodies' grip rule (from the measured fist centre: z x 0.685)
+  put it at his fingertips. Measured in hand space, his finger joints form a hook (knuckles z 9.2 cm, middle joints
+  3 cm toward the palm at z 11, last joints z 8.8); the grip is now that hook's inside, (-1.2, -2.5, 9.3) cm, a new
+  `judgev2` entry in `grips.json`. Close-ups at the strike and the settle show the fingers wrapped over the handle.
+  `compose_grip.py --grip-from` takes a donor body's grip axes.
+
+![The gavel in the judge's fist, side and front, 1.67 s and 1.33 s](devlog/img/2026-11-13-judge-gavel-grip.png)
+
+**The coat.** AnimProbe already had the judge's coat skirt as Chaos cloth (character session). Its editor had crashed
+and sat at a hidden "Restore Packages" dialog; the human chose to restore the autosaves (his body and the figure
+materials among them). The clip was copied across and filmed while the world runs, slowed (`film_cloth.py`, which now
+takes `--held`, `--loop`, `--dist`, `--aim`): the coat simulates, falls from his hips behind the seat, and his thighs no
+longer show through it. It drops straight to the floor because the probe has no chair or bench.
+
+![The seated strike with the coat as cloth, 12 frames over one swing](devlog/img/2026-11-13-judge-gavel-cloth.png)
+
+Film: `Handoff/anim/films/JudgeV2_GavelSeated_Cloth.mp4` (real speed). `clip_film.py` gained `--held` and `--centre`
+(close-ups) and waits out the editor's slow tasks.
+
+**Open.** In the game the new judge is the faceless body (`ACFighter.cpp`), so he holds the gavel with the faceless
+grip and the faceless curl clip: if those were not rebuilt for his skeleton, his in-game hand has the same open-finger
+fault. The clip itself (`A_GavelSeated`, Kimodo) is not in the game yet. A person has not seen the film.

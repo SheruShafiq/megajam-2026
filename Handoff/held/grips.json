@@ -238,5 +238,65 @@
    ],
    "note": "the left grip moved into the curl by the right hand's correction, mirrored across the hand's X (2026-11-12)"
   }
+ },
+ "judgev2": {
+  "r": {
+   "rotation_xyzw": [
+    0.034289,
+    -0.047843,
+    -0.139674,
+    0.988447
+   ],
+   "location_cm": [
+    -1.6,
+    -3.284,
+    7.205
+   ],
+   "vs_shared_cm": 2.53,
+   "vs_shared_deg": 22.4
+  },
+  "l": {
+   "rotation_xyzw": [
+    0.013495,
+    0.025366,
+    -0.993256,
+    0.112323
+   ],
+   "location_cm": [
+    0.513,
+    -3.321,
+    7.346
+   ],
+   "vs_shared_cm": 0.66,
+   "vs_shared_deg": 14.6
+  },
+  "r_fist": {
+   "rotation_xyzw": [
+    0.034289,
+    -0.047843,
+    -0.139674,
+    0.988447
+   ],
+   "location_cm": [
+    -1.2,
+    -2.5,
+    9.3
+   ],
+   "note": "the new judge (Nov 13): faceless's grip axes; location the inside of his own curled fingers' hook (ue_fist_centre.py on A_GavelSeated_Held with his own gavel curl from grip_curls.py: knuckles z 9.2, middle joints y -3 z 11, last joints y -4.5 z 8.8). The other bodies' rule (z*0.685) put the handle at his fingertips, on top of the fingers in close-up"
+  },
+  "l_fist": {
+   "rotation_xyzw": [
+    0.013495,
+    0.025366,
+    -0.993256,
+    0.112323
+   ],
+   "location_cm": [
+    0.51,
+    -3.32,
+    7.35
+   ],
+   "note": "the left grip moved into the curl by the right hand's correction, mirrored across the hand's X (2026-11-12)"
+  }
  }
 }

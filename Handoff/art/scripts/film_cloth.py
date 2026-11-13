@@ -4,7 +4,10 @@ world with a fixed camera. Each frame's game time is read, so the video plays at
 
   set UE_MCP_URL=http://127.0.0.1:<probe port>/mcp
   python Handoff/art/scripts/film_cloth.py --out Handoff/art/clyde_coat_cloth.mp4 [--clip Walk_F] [--seconds 4]
-      [--slomo 0.25] [--body ClydeV2] [--cam side|front|three]
+      [--slomo 0.25] [--body ClydeV2] [--cam side|front|three] [--held Gavel:hand_r:judgev2] [--loop 0]
+
+--held puts a model from /Game/Held in a hand at that body's fist grip (Handoff/held/grips.json); --loop 0 plays the
+clip once and holds its last frame (a strike, not a walk cycle).
 
 Never while a packaged game runs (the caller checks). Written during the jam (2026-11-13).
 """
@@ -39,18 +42,28 @@ def main():
     ap.add_argument("--body", default="ClydeV2")
     ap.add_argument("--cam", default="three")
     ap.add_argument("--width", type=int, default=1280)
+    ap.add_argument("--held", help="Object:bone:gripbody, e.g. Gavel:hand_r:judgev2")
+    ap.add_argument("--loop", type=int, default=1)
+    ap.add_argument("--dist", type=float, default=560.0, help="camera distance, cm")
+    ap.add_argument("--aim", type=float, default=92.0, help="height looked at, cm (a seated figure: about 75)")
     a = ap.parse_args()
     c = uemcp.Client(timeout=600)
     bodies = [dict(b, at=[0, 0]) for b in BODIES if b["label"] == a.body] or [{
         "label": a.body, "mesh": "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s" % (a.body, a.body.lower(), a.body),
         "at": [0, 0], "yaw": 0, "outline": "/Game/Look/Figure/MI_%s_Outline" % a.body}]
+    if a.held:
+        obj, bone, gb = a.held.split(":")
+        g = json.load(open(os.path.join(REPO, "Handoff", "held", "grips.json"), encoding="utf-8"))[gb]["r_fist" if bone.endswith("_r") else "l_fist"]
+        for b in bodies:
+            b["held"] = {"mesh": "/Game/Held/%s/%s/StaticMeshes/%s" % (obj, obj, obj), "bone": bone,
+                         "loc": g["location_cm"], "rot": g["rotation_xyzw"], "visible": True}
     st = call(c.python, os.path.join(HERE, "ue_figure_stage.py"), {"origin": O, "bodies": bodies, "lamps": LAMPS, "dark": True,
                                                                      "floor": "/Game/Look/MI_FloorWood", "floor_z": FLOOR_Z})
     anim = "/Game/Anim/%s/A_%s" % (a.body, a.clip)
     call(c.tool, "EditorToolset.ObjectToolset.SetProperties", {
         "instance": {"refPath": st["bodies"][a.body] + ".SkeletalMeshComponent0"},
         "values": json.dumps({"AnimationMode": "AnimationSingleNode", "AnimationData": {
-            "AnimToPlay": anim + "." + anim.rsplit("/", 1)[1], "bSavedLooping": True, "bSavedPlaying": True,
+            "AnimToPlay": anim + "." + anim.rsplit("/", 1)[1], "bSavedLooping": bool(a.loop), "bSavedPlaying": True,
             "SavedPosition": 0.0, "SavedPlayRate": 1.0}})})
     gt_file = os.path.join(os.environ.get("TEMP", HERE), "film_cloth_gt_%d.py" % os.getpid())
     open(gt_file, "w", encoding="utf-8").write(GT)
@@ -58,9 +71,9 @@ def main():
     shutil.rmtree(frames_dir, ignore_errors=True)
     os.makedirs(frames_dir)
     yaw = {"side": 90.0, "front": 0.0, "three": 45.0, "back": 180.0}[a.cam]
-    r = 560.0
-    cam = [O[0] + r * math.sin(math.radians(yaw)), O[1] + r * math.cos(math.radians(yaw)), O[2] + 115]
-    tgt = [O[0], O[1], O[2] + 92]
+    r = a.dist
+    cam = [O[0] + r * math.sin(math.radians(yaw)), O[1] + r * math.cos(math.radians(yaw)), O[2] + a.aim + 23]
+    tgt = [O[0], O[1], O[2] + a.aim]
     call(c.tool, "EditorToolset.EditorAppToolset.StartPIE", {})
     times = []
     try:

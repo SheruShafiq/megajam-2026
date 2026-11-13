@@ -51,6 +51,7 @@ def main():
     ap.add_argument("--side", default="r")
     ap.add_argument("--skeleton", help="skeleton JSON (names, parents) for a body not in AsCharged/Poses")
     ap.add_argument("--curl-from", help="take the curl from this body's entry in grip_curls.json (default: the body)")
+    ap.add_argument("--grip-from", help="take the grip axes from this body's entry in grips.json (the new judge holds things as faceless)")
     ap.add_argument("--rot-only", action="store_true", help="the curl turns the finger bones but keeps their own lengths")
     a = ap.parse_args()
     c = uemcp.Client(timeout=900)
@@ -62,7 +63,7 @@ def main():
     parent_of = {b["name"]: b["parent"] for b in skel["bones"]}
     curls = json.load(open(os.path.join(REPO, "Handoff", "held", "grip_curls.json"), encoding="utf-8"))["poses"][(a.curl_from or a.body).lower()]
     grips = json.load(open(os.path.join(REPO, "Handoff", "held", "grips.json"), encoding="utf-8"))
-    gb = grips.get(a.body.lower()) or grips[(a.curl_from or a.body).lower()]   # a new body uses its curl donor's grip axes
+    gb = grips.get((a.grip_from or a.body).lower()) or grips[(a.curl_from or a.body).lower()]   # a new body uses its curl donor's grip axes
     gq = np.array(gb[a.side]["rotation_xyzw"])
     over = {}
     for key in a.curl:

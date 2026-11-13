@@ -1,6 +1,9 @@
 """Finger-curl poses per body, object and hand, solved offline with the game's own solver (tools/pose/posekit.py).
 
-  python Handoff/held/scripts/grip_curls.py            -> Handoff/held/grip_curls.json
+  python Handoff/held/scripts/grip_curls.py [judgev2 ...]   -> Handoff/held/grip_curls.json
+
+Bodies named on the command line are solved and merged into the file; others in it (and objects added to it by other
+scripts, such as the knife's curls) are kept. With no names, the original four bodies.
 
 For each body (accused, wife, brother, faceless), object (Sword, SheathedSword, Pistol, Gavel) and hand (r, l):
 the local rotations of the 15 finger and thumb bones, closed around that object's handle. How far each finger
@@ -34,10 +37,12 @@ def finger_bones(sk, side):
 
 
 def main():
-    out = {}
-    for body in ("accused", "wife", "brother", "faceless"):
+    path = os.path.join(REPO, "Handoff", "held", "grip_curls.json")
+    old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"objects": {}, "poses": {}}
+    out = old["poses"]
+    for body in sys.argv[1:] or ("accused", "wife", "brother", "faceless"):
+        out.setdefault(body, {})
         sk = posekit.Skeleton.load(os.path.join(REPO, "AsCharged", "Poses", "%s_skeleton.json" % body))
-        out[body] = {}
         for obj, o in OBJECTS.items():
             for side in ("r", "l"):
                 pose = posekit.solve(sk, {"fingers_" + side: o["curl"]})
@@ -52,7 +57,8 @@ def main():
                         bones[b] = {"rot": list(straighter.local_rot[i]), "pos": list(straighter.local_pos[i])}
                 out[body]["%s_%s" % (obj, side.upper())] = bones
         print("%-9s %d poses x %d bones" % (body, len(out[body]), len(next(iter(out[body].values())))))
-    json.dump({"objects": OBJECTS, "poses": out}, open(os.path.join(REPO, "Handoff", "held", "grip_curls.json"), "w"), indent=0)
+    old["objects"].update(OBJECTS)
+    json.dump({"objects": old["objects"], "poses": out}, open(path, "w"), indent=1)
 
 
 if __name__ == "__main__":
