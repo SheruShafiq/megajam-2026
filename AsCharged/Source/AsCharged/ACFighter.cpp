@@ -332,6 +332,14 @@ void AACFighter::SetBody(EACBody NewBody)
 	}
 }
 
+void AACFighter::LookToward(bool bOn, const FVector& World)
+{
+	if (UACAnimInstance* Motion = Anim())
+	{
+		Motion->SetLookAt(bOn, World);
+	}
+}
+
 bool AACFighter::EnsureClip(const FString& Name)
 {
 	if (Clips.Contains(FName(*Name)))

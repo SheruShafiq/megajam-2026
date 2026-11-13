@@ -66,6 +66,8 @@ public:
 	bool HasClip(const TCHAR* Name) const { return Clips.Contains(Name); }
 	/** A clip of this body's own folder by name, loaded on first use (candidates the human picks from, Nov 13). */
 	bool EnsureClip(const FString& Name);
+	/** Turn the head toward a place (its opponent's head) while fighting, or let go. */
+	void LookToward(bool bOn, const FVector& World);
 	FString ClipFolder;
 	TArray<FString> ClipFolders;
 	void StopClip(float BlendOut = 0.2f);

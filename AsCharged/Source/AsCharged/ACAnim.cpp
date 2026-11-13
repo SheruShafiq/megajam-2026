@@ -192,6 +192,9 @@ void UACAnimInstance::SetStride(bool bNowWalking, bool bNowStance)
 	}
 }
 
+static TAutoConsoleVariable<float> CVarACLookAt(
+	TEXT("ac.LookAt"), 1.0f,
+	TEXT("How far a fighting body turns its head toward its opponent (0 the clip's own head, 1 all the way, at most 60 degrees). Live. (Nov 13: Vee stared off while she fought.)"));
 static TAutoConsoleVariable<FString> CVarACKnifeWrist(
 	TEXT("ac.KnifeWrist"), TEXT("-30 0 0"),
 	TEXT("A knife in the right hand: its wrist turned by these degrees (about the hand bone's own X, Y, Z) over whatever the clip does (the human, Nov 13: her hand curls up to hold the knife, not down). Live."));
@@ -301,6 +304,7 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		AimHold = FMath::FInterpConstantTo(AimHold, Want, DeltaSeconds, Want > AimHold ? 5.0f : 12.0f);
 	}
 	HeadUp = FMath::FInterpConstantTo(HeadUp, bHeadUp && CVarACTwoHands.GetValueOnGameThread() != 0 ? 1.0f : 0.0f, DeltaSeconds, 3.0f);
+	Look = FMath::FInterpConstantTo(Look, bLook && CVarACLookAt.GetValueOnGameThread() > 0.0f ? FMath::Min(CVarACLookAt.GetValueOnGameThread(), 1.0f) : 0.0f, DeltaSeconds, 3.0f);
 	ActionClock += DeltaSeconds;   // always: a body that never played a clip must not wait in a cross-fade for ever
 	if (Action)
 	{
@@ -397,6 +401,8 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	Frame.bPinLeftTurn = Body->bPinLeftTurn;
 	Frame.AimHold = Body->AimHold;
 	Frame.HeadUp = Body->HeadUp;
+	Frame.Look = Body->Look;
+	Frame.LookAt = Body->LookAt;
 	Frame.bKnifeWrist = Body->bKnifeWrist;
 	{
 		TArray<FString> Parts;
@@ -683,7 +689,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 
 	// Hands put on things, last of all: the arm is solved from the shoulder to where the game says the hand is (the
 	// engine's own two-bone solver). The elbow keeps the side it was already on.
-	if (Frame.PinRightWeight > 0.001f || Frame.PinLeftWeight > 0.001f || Frame.AimHold > 0.001f || Frame.HeadUp > 0.001f)
+	if (Frame.PinRightWeight > 0.001f || Frame.PinLeftWeight > 0.001f || Frame.AimHold > 0.001f || Frame.HeadUp > 0.001f || Frame.Look > 0.001f)
 	{
 		const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
 		FCSPose<FCompactPose> Whole;
@@ -756,7 +762,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 		// made for the first-day brother, whose neck bones rest at other angles): the head's forward, as it is in the
 		// body's rest pose, turned toward level ahead, or along the barrel while aiming; neck two fifths, head the rest;
 		// at most 50 degrees
-		if (Frame.HeadUp > 0.001f && Frame.HeadLevel > 0.001f)
+		if ((Frame.HeadUp > 0.001f || Frame.Look > 0.001f) && Frame.HeadLevel > 0.001f)
 		{
 			const auto BoneAt = [&](const TCHAR* Name) -> FCompactPoseBoneIndex
 			{
@@ -776,6 +782,15 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 				const FVector Looking = HeadNow.GetRotation().RotateVector(ForwardLocal).GetSafeNormal();
 				FVector Wanted(Looking.X, Looking.Y, 0.0);   // level, the way the face already points
 				Wanted = Wanted.GetSafeNormal(UE_SMALL_NUMBER, FVector(0, 1, 0));
+				if (Frame.Look > 0.001f)
+				{
+					// toward the opponent: from the head as it is now to the place given, in component space
+					const FVector Toward = (GetComponentTransform().InverseTransformPosition(Frame.LookAt) - HeadNow.GetLocation()).GetSafeNormal();
+					if (!Toward.IsNearlyZero())
+					{
+						Wanted = FMath::Lerp(Wanted, Toward, Frame.Look).GetSafeNormal();
+					}
+				}
 				if (Frame.AimHold > 0.001f && RightHand.IsValid())
 				{
 					const FTransform Gun = Frame.GunInHand * Whole.GetComponentSpaceTransform(RightHand);
@@ -783,7 +798,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 					Wanted = FMath::Lerp(Wanted, Barrel, Frame.AimHold).GetSafeNormal();
 				}
 				FQuat Turn = FQuat::FindBetweenNormals(Looking, Wanted);
-				const float Angle = FMath::Min(Turn.GetAngle(), FMath::DegreesToRadians(50.0f)) * Frame.HeadLevel * Frame.HeadUp;
+				const float Angle = FMath::Min(Turn.GetAngle(), FMath::DegreesToRadians(Frame.Look > 0.001f ? 60.0f : 50.0f)) * Frame.HeadLevel * FMath::Max(Frame.HeadUp, Frame.Look);
 				Turn = FQuat(Turn.GetRotationAxis(), Angle);
 				const FQuat NeckPart = FQuat::Slerp(FQuat::Identity, Turn, 0.4f);
 				FTransform NeckNow = Whole.GetComponentSpaceTransform(Neck);

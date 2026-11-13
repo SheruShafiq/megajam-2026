@@ -89,6 +89,8 @@ struct FACAnimFrame
 	float HeadUp = 0.0f;
 	bool bKnifeWrist = false;
 	FQuat KnifeWrist = FQuat::Identity;
+	float Look = 0.0f;
+	FVector LookAt = FVector::ZeroVector;   // world
 };
 
 struct FACAnimProxy : public FAnimInstanceProxy
@@ -170,6 +172,8 @@ public:
 	}
 	/** Keep the head up, looking level ahead (along the barrel while aiming). */
 	void SetHeadUp(bool bOn) { bHeadUp = bOn; }
+	/** Turn the head toward a place in the world (the opponent's head), or let go. */
+	void SetLookAt(bool bOn, const FVector& World = FVector::ZeroVector) { bLook = bOn; LookAt = World; }
 	/** A knife in the right hand: its wrist turned by ac.KnifeWrist (the knuckles forward, not cocked up; Nov 13). */
 	void SetKnifeWrist(bool bOn) { bKnifeWrist = bOn; }
 
@@ -200,6 +204,9 @@ private:
 	float AimHold = 0.0f;
 	bool bHeadUp = false;
 	float HeadUp = 0.0f;
+	bool bLook = false;
+	float Look = 0.0f;
+	FVector LookAt = FVector::ZeroVector;
 	bool bKnifeWrist = false;
 	FTransform GunInHand = FTransform::Identity;
 	FTransform LeftFist = FTransform::Identity;

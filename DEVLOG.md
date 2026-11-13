@@ -2907,3 +2907,21 @@ rigged / all of our characters ... maybe the AI generated animations are better 
   at -30, his Mixamo knife idle as her guard and his Stabbing as her cut and thrust (the blade passes at 0.75 s,
   measured), "assasin alt" as the backhand (0.63 s), the quicker generated walks at 165 cm/s, the resting left hand.
   In play, 10 s of the bedroom fight: **0 flags** over 195 samples (arms never closer than 28 cm, wrists at most 61).
+
+### 2026-11-13 (day 2), 21:30-21:50 by the PC clock: she looks at him; a first capture (claude-anim)
+His play of the fixed Vee: Axon "definitely a lot better"; Vee "staring off into random directions while fighting her
+husband", "prepares her knife to stab but then uses her hand to hit".
+- **The hand strike, found**: his Mixamo Stabbing stabs with the knife hand at about 1.1 s and follows through with the
+  empty hand at 1.5-1.8 s (rendered the source character frame by frame); the trim kept both. Cut after the stab
+  (`A_Mx_StabB2`), now her cut and thrust.
+- **She looks at him**: a look-at layer turns a fighting body's neck and head (two fifths and the rest, at most 60
+  degrees) toward its opponent's head every frame (`ac.LookAt`, on). His word: "her facing him is great ... we need a
+  lot more logical correction systems like these so that all moments feel put together" (a list of the next ones is in
+  the hand-over note).
+- **A first capture**: two short knife takes recorded at home on a phone, converted on this PC with NVIDIA GEM-X
+  (video to motion; the intake another session built, `Handoff/capture_in/gem_to_bvh.py`), which matched the video beat
+  for beat (body joints within 0.000 cm of GEM-X's own). Her guard, a slash and an overhead stab cut out
+  (`A_Cap_Guard`, `A_Cap_Slash`, `A_Cap_Stab`, landing 0.75 s in, measured on the hand), every joint within limits.
+  The video stays on this PC, out of git. Sent: `devlog/video/vee_wife_capture_first.mp4` (Vee only). Behind switches.
+- Tools added to the list: NVIDIA GEM-X (Apache 2.0 code, NVIDIA Open Model License weights), Mixamo (sourced, logged).
+- Hand-over for the next session written (side-session notes, anim-handover.md); not played.

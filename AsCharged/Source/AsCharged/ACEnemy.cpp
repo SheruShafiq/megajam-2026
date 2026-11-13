@@ -349,9 +349,9 @@ void AACEnemy::BeginString()
 	BeginAttack();
 }
 
-static TAutoConsoleVariable<FString> CVarVeeCut(TEXT("ac.VeeCut"), TEXT("Mx_StabB"), TEXT("A candidate knife cut for Vee by clip name (Cand_Cut5); empty: the one in the game. Next blow."));
+static TAutoConsoleVariable<FString> CVarVeeCut(TEXT("ac.VeeCut"), TEXT("Mx_StabB2"), TEXT("A candidate knife cut for Vee by clip name (Cand_Cut5); empty: the one in the game. Next blow."));
 static TAutoConsoleVariable<FString> CVarVeeSweep(TEXT("ac.VeeSweep"), TEXT("Mx_AltB"), TEXT("A candidate knife sweep for Vee by clip name (Cand_Sweep1). Next blow."));
-static TAutoConsoleVariable<FString> CVarVeeThrust(TEXT("ac.VeeThrust"), TEXT("Mx_StabB"), TEXT("A candidate knife thrust for Vee by clip name (Cand_Thrust0). Next blow."));
+static TAutoConsoleVariable<FString> CVarVeeThrust(TEXT("ac.VeeThrust"), TEXT("Mx_StabB2"), TEXT("A candidate knife thrust for Vee by clip name (Cand_Thrust0). Next blow."));
 
 void AACEnemy::BeginAttack()
 {
@@ -418,6 +418,8 @@ void AACEnemy::Tick(float DeltaSeconds)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const float Since = static_cast<float>(Now() - ModeStamp);
 	GetCharacterMovement()->MaxWalkSpeed = Now() < RushUntil ? WalkSpeed * 2.3f : WalkSpeed;
+	// she looks at him: the head turned toward his head while she fights (Nov 13: she stared off)
+	LookToward(!Player->IsDead(), Player->GetMesh()->GetBoneLocation(TEXT("head")));
 	const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
 	const float Distance = ToPlayer.Size2D();
 	const FVector Direction = ToPlayer.GetSafeNormal2D();
