@@ -282,7 +282,7 @@ the jam, at the end.
 > engine's, and that one needs Epic's trademark licence from him).
 > **His decisions tonight:** names Clyde, Vee, Axon, the handler; the film opens on darkness, the hammer, the gavel
 > on its block, a court session already running; kneel, carry and light are in.
-> **Waiting on him:** the bench menu yes/no; a yes to clear this PC's shader cache for a true first-launch test.
+> **Waiting on him:** ~~the bench menu yes/no~~ (yes, 23:10; built since, see 01:35 below); a yes to clear this PC's shader cache for a true first-launch test.
 >
 > *20:40 local, for the record:* build `AsCharged_2037.zip` went to the share, with the laptop notes worked through.
 > Same address: `http://192.168.2.72:8765`. It is packaged and it played itself to the end card (205 s, 8.8 ms a frame).
@@ -1670,3 +1670,80 @@ the steps that morning.
   look he wants to "just the body shape, face and eyes ... hair on top, none of the starry skin and have clothes
   on top", which is inspiration and not a copy; the cautions he was given: no horns, another eye colour, and
   neither those sheets nor that character's name into a generator.
+
+- **22:00-00:35 UTC (23:00-01:35 local). The menu becomes the judge's bench; the film's first shot; the cast arrives.**
+  Written at 01:45 local by a third Claude session from the commits, their messages, the handoff notes and the
+  frames in `devlog/img`; it drove nothing. The quotes are the human's. Two sessions did the work: the lead (Claude,
+  the game's editor) and the character session (Claude, a probe editor of its own on another port).
+
+  **1. The bench menu.** He said yes to the idea ("I like the menu idea, it's cool"). The first sketch (23:17): three
+  papers on the judge's bench, his hands, the gavel and its block, the words typed onto the papers by the HUD and
+  sized to each sheet as the camera sees it. Begin: he raises the gavel, it lands 1.2 s later, and that is the cut to
+  the court.
+
+  ![The first sketch of the bench menu](devlog/img/2026-11-12-bench-menu-sketch.png)
+  ![Begin: the gavel comes down](devlog/img/2026-11-12-bench-menu-begin-strike.png)
+
+  **2. "The mouse control over UI is abyssmal."** Also: "I clicked settings and it started the game", "Why are u
+  binding menu options to keys... who does that." The cause was structural: the menus listened on the game's own
+  bindings, so a click was also *fire*, which was also *begin*. Now one unseen input layer (`ACMenuSurface`) owns the
+  mouse and keys while any menu is up: the pointer chooses, a click takes, arrows and pad steer, Enter takes, Escape
+  goes back. No letter is bound to a choice and none is printed. The settings had ignored the mouse for a second
+  reason (they stop the HUD's drawing before the point where menu input was read); they read it themselves now.
+
+  **3. "Make it a 1000 times cooler and more fun and reactive and impressive."** On the first paper-and-ink slice.
+  The camera breathes and leans toward the pointer; words are typed onto the sheets key by key; the chosen sheet
+  slides toward the reader and lifts; a stamp (SO ORDERED, ADJOURNED, PROCEED) lands before a choice is acted on.
+  The stamps, the typewriter key and two interface sounds (a sheet sliding, a stamp) were made with PIL and numpy
+  (`make_ui_art.py`), no generation.
+
+  **4. The settings as an order of the court.** "Still sucks a wee bit", "Iam missing the per setting preview that
+  perfectly showcases what each setting does in realtime", "text on the options is a bit blurry". The sheet is typed,
+  ruled and punched, its red rule travels to the chosen line, a changed value is red for a moment. Twenty-seven lines
+  each name a scene the picture cuts to when the line is chosen, and the scenes move (she cuts and steel sparks, a
+  shot crosses, the judge strikes), because a setting about shadows, effects or blur cannot be judged on a still.
+  Dark type lost its drop shadow and sits on whole pixels (the blur). Then: "dont use actual in game scenes as
+  examples... dont want spoilers". So every preview now cuts to an exhibit room that is in no scene: two faceless
+  figures on a rug, standing water with a brass ball and a mirror, a window with its shaft of light, a fire in a
+  brazier, generated furniture for surfaces. The held film became a court recess slip.
+
+  ![The settings as an order of the court](devlog/img/2026-11-13-settings-court-order.png)
+  ![The recess slip, and a preview that moves](devlog/img/2026-11-13-recess-and-moving-preview.png)
+  ![The exhibit room: nothing of the film before it is played](devlog/img/2026-11-13-exhibit-room-previews.png)
+
+  **5. The film's first shot, as he gave it.** "The very first thing the player sees when beginning the game is
+  darkness followed by a sound of hammer, we see the gravel pressing against the the sound block, that's the first
+  shot with the audio que of an ongoing court session, we drop in mid dialogue". Built that way: dark, the gallery
+  murmuring (one paid sound, $0.018 at fal), the hammer, the picture opening on the gavel resting on its block in
+  the judge's hand. Recorded in `AsCharged/STORYBOARD.md` with his other decisions: names Clyde, Vee, Axon and "the
+  handler"; the street walk moves to the start of the night; kneel, carry and light are in ("Oh yeah lets go!").
+
+  ![The film's first shot: the gavel on its block](devlog/img/2026-11-13-opening-shot-gavel.png)
+
+  After his first try: "the jump to gameplay remains exceedingly abrupt", "we need a soundtrack while you are still
+  in menu", "some sounds are louder than the others". The menu has the court's music under it; begin fades the bench
+  and the music out over a second; the first picture rises from the dark over half a second as the music comes in;
+  interface sounds are about half as loud. And a fault his play exposed: sounds were read from disk at first use,
+  which stalled the picture and made effects late; all are loaded at start now. The menu words became plain (PLAY,
+  SETTINGS, QUIT, court words small; the pause slip says PAUSED). `Play As Charged.bat` and a desktop shortcut start
+  the newest package.
+
+  **6. The cast, from his own models.** He made Clyde, Vee, the brother, the judge and two elders in Meshy. The
+  character session reduced each to 60,000 triangles (UVs and textures kept), used a Meshy auto-rig per body only for
+  its joint positions (5 credits each, in the ledger), and fitted the game's own 68-bone skeleton to them with
+  bone-heat weights, so the clips the game has play on them. Hands were found by script, not by eye
+  (`Handoff/anim/scripts/auto_landmarks.py`): each hand is turned to point down its own length, cut every 3 mm, and
+  the loops followed up from the tips; checked against hand-read joints on Vee, tips within 0.6 cm. The first judge
+  had both hands fused into his coat pockets; the human regenerated him with hands out.
+
+  The coat skirts of Clyde and the judge are real-time cloth (Chaos Cloth built through Dataflow, all by script):
+  the skirt cut away below 0.95 m as its own section, its top 6 cm pinned, free up to 40 cm below that, tethered, and
+  colliding with the body's physics asset. The judge's coat front came from the generator with faces turned inward,
+  so the white outline shell showed through it; `split_skirt.py` now turns faces outward per connected piece. Seen in
+  motion in a probe editor: `Handoff/art/clyde_coat_cloth.mp4`, `Handoff/art/judge_coat_cloth.mp4` (the coat swings
+  and trails with the walk), `Handoff/art/brother_and_elders.mp4`. Cloth values are the template's until a person has
+  seen them in play. How to put them in the game: `Handoff/anim/INSTALL_NEW_BODIES.md`; installing started at 01:35.
+
+  **Tested and not.** Menus, settings and previews were judged on editor frames; the mouse, the lean and the stamp
+  only by the human's own hands. The last build (sounds preloaded, the fade) was compiled and packaged, not run.
+  The human, at 01:40: "no more self-plays today, too many happened already". Meshy: 716 of 1,100 credits left.
