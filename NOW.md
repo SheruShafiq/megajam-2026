@@ -61,6 +61,10 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
       on death, pushed along the blow), 3 (a trail on the knife and the gavel), 7 (heads turn to their target).
       Beside it, off the editor: 5 (he performs six moves on his phone, a video-to-motion service, the Kimodo
       intake path) and 6 (Kimodo in-betweens the poses we solved: one 90-minute try on his cut).
+      **5b (his yes, Nov 13, 22:00; claude-vidmo, side, no editor, 90 minutes):** the same intake fed by a
+      generated video instead of a phone: one clip of Vee's reverse-grip slash, video model then GEM-X then BVH,
+      judged on stick figures before the driver is asked for anything. If it reads as trained, the bedroom
+      fight's blows come this way (cap $8) and replace the Mixamo clips (sourced, unscored); if not, he films.
 - [ ] B1. The rim and the outline on every body in the game, at the film's brightness, one colour per set. Source:
       `Handoff/art/scripts/ue_figure_materials.py`; the overlay is set in `AACFighter::SetBody` at play start.
       With it (`IDEAS.md`, first section): a tell is the line flaring; death is the line going out.

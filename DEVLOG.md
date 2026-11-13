@@ -2942,3 +2942,44 @@ wrist 80 (was 94); Axon on the roof: fingers in range, wrist 80, his left elbow 
 and his sleeves touch in the two-handed aim. Close-ups in `devlog/look/cast_v3/` (hands, gavel, heads).
 **Tools:** the editor's MCP, Python. Cost: nothing paid. **Built, measured, filmed by hand-bone cameras; not played.**
 `joint_limits.py` and `hand_shots.py` take `--tag player` now (the player's body has no tag).
+
+### 2026-11-13 (day 2), 21:55-22:20 by the PC clock: motion from a generated video, first try (claude-vidmo, a side session)
+**What the human asked.** He wants animation automated and does not want to film every move or lean on Mixamo (a
+sourced library, unscored). His idea was a swarm of small agents keying in Blender; the answer he took instead:
+motion always comes from video through the capture intake that already exists, and a video model can be the
+performer. "Yeah run it, figure the whole thing out, lets see it!"
+
+**What the AI did** (Claude Fable 5.2; no game editor, a throwaway probe editor for the film).
+- **A first frame** (fal: Seedream v5 flash, text to image, $0.027): a generated performer, nobody real, in a
+  reverse-grip knife guard in an empty grey studio, framed by the rules of `Handoff/capture_in/SHOOT.md` (whole
+  body, floor visible, plain wall, close-fitting clothes). Prompt: `Handoff/anim/vidmo/frame_in.json`.
+- **Five seconds of video from it** (fal: Kling 4.0 Flash, image to video, 720p, $0.47), asked for a locked camera,
+  real speed, one committed reverse-grip slash and back to the same guard. Prompt: `Handoff/anim/vidmo/video_in.json`.
+  What came back: a backhand slash out to her right with a step, the free hand at the jaw throughout, the camera
+  still, no smeared limbs (the knife blurs, the arm does not).
+- **GEM-X on that video** exactly as on phone footage (2 minutes on the 4090), then to BVH. The clip opens in a
+  bladed guard with no A-pose, so the converter's "face the way the hips point" would have turned it 39 degrees off
+  her opponent: a copy with `--face-camera` (`Handoff/anim/vidmo/gem_to_bvh_cam.py`; the original is claude-capture's)
+  makes the camera the opponent's eye.
+- **Measured on the solved figure**: wrist from rest to its fastest (5.4 m/s) in 0.23 s, full reach 0.33 s after the
+  first movement, back in guard within 1 cm per joint about 1.2 s after it; feet do not drift while planted
+  (0.0 and 1.1 cm in the first second); the held guard is still (hand 4 cm/s); the left hand stays 26-29 cm from
+  the head. Cut guard to guard: 1.6 s, `Handoff/anim/vidmo/vidmo_slash1.bvh`; the hand crosses her centre line about
+  0.45 s in (the land time to measure properly with the knife on, at the tip).
+- **On Vee** (the probe project, the same retarget as her Kimodo clips, arms 8 degrees wider): elbows, knees and
+  wrists within limits (wrist 51 at most); **one flag: her forearms pass 6 cm through each other at 0.43 s**, in the
+  wind-up where the knife arm crosses under the guard hand (her fuller chest and sleeves; the performer's arms cross
+  there too, without touching).
+- Cost: $0.50 of fal in all, one image and one video, no retries. Wall time from prompt to a film on Vee: 25 minutes,
+  10 of them a probe editor stuck on an old restore prompt.
+
+**Tested and not.** Filmed in the probe on her bare body: no knife, no grip curl, no look-at, no opponent. **Not in
+the game, not played, not yet seen by him.** One clip proves the road, not the range: side-on thrusts, hit reactions
+and anything that travels toward the camera are untried. If he likes it, the driver brings it in with
+`bash Handoff/anim/scripts/kimodo_to_vee.sh Handoff/anim/vidmo/vidmo_slash1.bvh Vid_Slash1`, behind a switch, with
+the reverse-grip hold the capture clips already need. Tools to add to "Tools used" when a clip from this road is in
+the game: Kling 4.0 Flash and Seedream v5 (both through fal), NVIDIA GEM-X.
+
+![The generated video, frame by frame through the strike](devlog/img/2026-11-13-vidmo-slash-generated-frames.jpg)
+![The same motion on Vee: 0.33, 0.47, 0.57 and 0.73 s](devlog/img/2026-11-13-vidmo-slash-on-vee.jpg)
+Films: `devlog/video/vidmo_slash1_video_vs_solved.mp4`, `devlog/video/vidmo_slash1_on_vee.mp4`.
