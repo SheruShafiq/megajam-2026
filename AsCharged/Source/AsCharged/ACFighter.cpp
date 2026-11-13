@@ -364,6 +364,15 @@ void AACFighter::BeginPlay()
 	{
 		PistolMesh = Found;
 	}
+	// Clyde's own pistol, made by the human (Handoff/held/meshes/PistolClyde.glb, Nov 12; imported Nov 13, after he asked
+	// "I made a special gun for Clyde, where is it?"). Same grip frame as the generated one.
+	if (Body == EACBody::Accused)
+	{
+		if (UStaticMesh* Found = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Held/PistolClyde/PistolClyde/StaticMeshes/PistolClyde.PistolClyde"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+		{
+			PistolMesh = Found;
+		}
+	}
 	if (UStaticMesh* Found = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Held/Gavel/StaticMeshes/SM_HeldGavel.SM_HeldGavel"), nullptr, LOAD_NoWarn | LOAD_Quiet))
 	{
 		GavelMesh = Found;
@@ -668,7 +677,13 @@ void AACFighter::Footfalls(bool bAllowed, float Volume, float Pitch)
 		else if (bBallUp[Foot] && Height < 8.5f)
 		{
 			bBallUp[Foot] = false;
-			ACFoley::Step(this, Volume, Pitch, 0.07f);
+			// A foot that bounces near the floor in a run is one step, not two (Nov 13: "the run remains a bit all over the place").
+			const double StepNow = FPlatformTime::Seconds();
+			if (StepNow - LastStep[Foot] > 0.2 && StepNow - LastStep[1 - Foot] > 0.12)
+			{
+				LastStep[Foot] = StepNow;
+				ACFoley::Step(this, Volume, Pitch, 0.07f);
+			}
 		}
 	}
 }

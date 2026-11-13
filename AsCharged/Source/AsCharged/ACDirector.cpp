@@ -476,7 +476,7 @@ void AACDirector::Pose(AACFighter* Who, EACPose Key)
 	}
 }
 
-void AACDirector::Cut(FName ShotTag, FName FocusTag)
+void AACDirector::Cut(FName ShotTag, FName FocusTag, float BlendSeconds)
 {
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	AActor* Shot = Find(ShotTag);
@@ -490,10 +490,17 @@ void AACDirector::Cut(FName ShotTag, FName FocusTag)
 	{
 		Walls->SetFilmHoldsCamera(true);
 	}
-	PC->SetViewTarget(Shot);
-	if (PC->PlayerCameraManager)
+	if (BlendSeconds > 0.0f)
 	{
-		PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+		PC->SetViewTargetWithBlend(Shot, BlendSeconds, EViewTargetBlendFunction::VTBlend_EaseInOut, 2.0f);
+	}
+	else
+	{
+		PC->SetViewTarget(Shot);
+		if (PC->PlayerCameraManager)
+		{
+			PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+		}
 	}
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
@@ -516,10 +523,18 @@ void AACDirector::CutToPlayer()
 	{
 		Walls->SetFilmHoldsCamera(false);
 	}
-	PC->SetViewTarget(PC->GetPawn());
-	if (PC->PlayerCameraManager)
+	if (BlendBackSeconds > 0.0f)
 	{
-		PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+		PC->SetViewTargetWithBlend(PC->GetPawn(), BlendBackSeconds, EViewTargetBlendFunction::VTBlend_EaseInOut, 2.0f);
+		BlendBackSeconds = 0.0f;
+	}
+	else
+	{
+		PC->SetViewTarget(PC->GetPawn());
+		if (PC->PlayerCameraManager)
+		{
+			PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+		}
 	}
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
@@ -773,7 +788,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Wife->SetDormant(false);
 			Wife->BeginPhaseTwo();
 			Brother->SetDormant(false);
-			Brother->BeginGunman(3.0f);
+			Brother->BeginGunman(3.0f, 5.0f);   // two hits and he runs (Nov 13: "I can just shoot Axon and he doesn't die?")
 			Checkpoint();
 		}
 		CutToPlayer();
@@ -792,7 +807,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 				{
 					Place(Brother, TEXT("Mark_BedroomDoor"));
 					Brother->SetDormant(false);
-					Brother->BeginGunman(3.0f);
+					Brother->BeginGunman(3.0f, 5.0f);   // two hits and he runs (Nov 13: "I can just shoot Axon and he doesn't die?")
 				}
 			}
 			Player->UnlockPose();
@@ -833,7 +848,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			// With the camera never leaving the player's hands the pistol can be fired without pause: six points of
 			// damage (he yields at 2 of 8) were gone in under eight seconds. He takes fourteen here; a bullet sent
 			// back still counts double, so stopping his shots is still the quick way.
-			Brother->BeginGunman(2.0f, 16.0f);
+			Brother->BeginGunman(2.0f, 5.0f);   // three hits on the roof (NOW A5; he took fourteen)
 			UACSoundBank::Play(this, TEXT("knife_draw"), 0.5f);
 			Checkpoint();
 		}
@@ -1205,15 +1220,17 @@ void AACDirector::Score()
 	case EACBeat::Verdict:
 		Room = TEXT("amb_court"); break;                       // no music: only the room, and the answer
 	case EACBeat::Fragment1:
+		Room = TEXT("amb_room"); Music = TEXT("music_court"); MusicLevel = 0.22f; break;
 	case EACBeat::WifeFalls:
 	case EACBeat::BrotherEnters:
 	case EACBeat::Draws:
-		Room = TEXT("amb_room"); break;                        // the fragments have no score: nothing tells you what to feel
+		Room = TEXT("amb_room"); break;                        // the night's own beats: no score   // the court's score goes on under its exhibits, low (Nov 13: "the music keeps stopping")
 	case EACBeat::Fragment2:
+		Room = TEXT("amb_roof"); Music = TEXT("music_court"); MusicLevel = 0.22f; break;
 	case EACBeat::BrotherFalls:
 		Room = TEXT("amb_roof"); break;
 	case EACBeat::Fragment3:
-		Room = TEXT("amb_fire"); RoomLevel = 0.9f; break;
+		Room = TEXT("amb_fire"); RoomLevel = 0.9f; Music = TEXT("music_court"); MusicLevel = 0.22f; break;
 	case EACBeat::Fire:
 		Music = TEXT("music_home"); MusicLevel = 0.45f; Room = TEXT("amb_fire"); RoomLevel = 0.75f; break;   // Nov 13, the human: the fire "needs sfx" (it had the roof's wind)
 	case EACBeat::Home:
@@ -1630,15 +1647,15 @@ void AACDirector::TickBeat(float Step)
 			UACSoundBank::Play(this, TEXT("ui_paper"), 0.18f, 0.9f, 0.04f);
 			if (Beat == EACBeat::Charge1)
 			{
-				Say(TEXT("COUNT ONE  /  MURDER"), TEXT("Count one. That on the night in question you murdered your wife, Vee."));
+				Say(TEXT("COUNT ONE  /  MURDER"), TEXT("Count one. That on the night in question you murdered your wife, Venetia Halloran."));
 			}
 			if (Beat == EACBeat::Charge2)
 			{
-				Say(TEXT("COUNT TWO  /  MURDER"), TEXT("Count two. That on the same night you murdered your brother, Axon."));
+				Say(TEXT("COUNT TWO  /  MURDER"), TEXT("Count two. That on the same night you murdered Axon Wray, nineteen years of age."));
 			}
 			if (Beat == EACBeat::Charge3)
 			{
-				Say(TEXT("COUNT THREE  /  ARSON"), TEXT("Count three. That you set fire to the house you shared with them, the said Vee and Axon lying within."));
+				Say(TEXT("COUNT THREE  /  ARSON"), TEXT("Count three. That you set fire to the house you shared with them, the said Venetia and Axon lying within."));
 			}
 			if (Beat == EACBeat::Charge4)
 			{
@@ -1775,18 +1792,16 @@ void AACDirector::TickBeat(float Step)
 			Say(TEXT("THE COURT"), TEXT("You have heard the indictment and seen the exhibits. How do you plead?"));
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(0.6f))
+		else if (StepIndex == 1 && After(0.4f))
 		{
-			Say(TEXT("THE ACCUSED"), TEXT("Play the whole night first. Nothing cut."));
+			ClearText();   // he does not answer (the court has played its cut; he has nothing it would hear)
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(0.5f))
+		else if (StepIndex == 2 && After(2.2f))
 		{
-			UACSoundBank::Play(this, TEXT("gallery_react"), 0.2f);
-			Say(TEXT("THE COURT"), TEXT("Let the record show that the recording is played in full."));
 			NextStep();
 		}
-		else if (StepIndex == 3 && After(0.3f))
+		else if (StepIndex == 3)
 		{
 			Gavel();
 			ClearText();
@@ -1800,9 +1815,9 @@ void AACDirector::TickBeat(float Step)
 			Black = 1.0f;
 			if (After(2.6f))
 			{
-				Card(TEXT("This is the night, uncut."), TEXT("THE DIRECTOR'S CUT"));
+				Card(TEXT("This is the night, uncut. No one in that court will ever see it."), TEXT("THE DIRECTOR'S CUT"));
 			}
-			if (After(5.6f))
+			if (After(6.6f))
 			{
 				Gavel();
 				GoTo(EACBeat::Home);
@@ -1838,25 +1853,41 @@ void AACDirector::TickBeat(float Step)
 				Brother->Hold(EACHeld::Pistol, EACHeld::None);
 				Pose(Brother, EACPose::Aim);
 			}
-			Cut(TEXT("Shot_BedroomDoor"), TEXT("Mark_BedroomDoor"));
-			Say(TEXT("AXON"), TEXT("Vee, get clear of him!"));
+			// The door first, heard; the camera turns to it (a glide, not a cut: the human, Nov 13, "not very creative or
+			// smooth"), then her answer, then the camera comes back to him and the fight is his again.
 			UACSoundBank::Play(this, TEXT("door"), 0.9f);
-			UACSoundBank::Play(this, TEXT("tell"), 0.5f, 0.7f);
+			Cut(TEXT("Shot_BedroomDoor"), TEXT("Mark_BedroomDoor"), 0.55f);
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(2.6f))
+		else if (StepIndex == 1 && After(0.45f))
 		{
+			UACSoundBank::Play(this, TEXT("tell"), 0.5f, 0.7f);
+			Say(TEXT("AXON"), TEXT("Vee, get clear of him!"));
+			NextStep();
+		}
+		else if (StepIndex == 2 && After(0.2f))
+		{
+			Say(TEXT("VEE"), TEXT("Clyde, no. He's my brother. He's our baby."));
+			NextStep();
+		}
+		else if (StepIndex == 3 && After(0.3f))
+		{
+			ClearText();
+			BlendBackSeconds = 0.8f;   // DuelTwo's CutToPlayer glides back
 			GoTo(EACBeat::DuelTwo);
 		}
 		break;
 
 	case EACBeat::DuelTwo:
 		Hint = After(24.0f) ? TEXT("") : TEXT("LMB fire   RMB knife   SPACE step   R reload");
-		Tip = After(12.0f) ? TEXT("") : TEXT("The knife stops a bullet too, raised as he fires. He will not fire through her.");
+		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon ran for the stairs, up to the roof.")
+			: (After(12.0f) ? TEXT("") : TEXT("The knife stops a bullet too, raised as he fires. He will not fire through her."));
 		if (Brother && Brother->HasFled() && !bBrotherGone)
 		{
 			bBrotherGone = true;
-			UACSoundBank::Play(this, TEXT("flee"), 0.35f);
+			UACSoundBank::Play(this, TEXT("flee"), 0.6f);
+			Say(TEXT("AXON"), TEXT("I'm sorry, Vee. I'm sorry!"));   // he leaves his sister to it (Nov 13: "I had no idea Axon ran upstairs")
+			FledShownUntil = FPlatformTime::Seconds() + 6.0;
 		}
 		if (Player && Player->GetMeter() >= 0.999f && !Player->IsDead() && !(Combat && Combat->IsInCut()))
 		{
@@ -2113,7 +2144,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2 && (ToTable < 260.0f || After(7.0f)))
 		{
-			Say(TEXT("AXON"), TEXT("The handler rang the house. Twice. What did you say to him?"));
+			Say(TEXT("AXON"), TEXT("Your office rang. Twice. What did you tell them?"));
 			Pose(Brother, EACPose::Lean);
 			UACSoundBank::Play(this, TEXT("chair"), 0.35f, 1.0f, 0.06f);
 			Pose(Wife, EACPose::Watch);
@@ -2127,13 +2158,13 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 4 && After(0.3f))
 		{
-			Say(TEXT("AXON"), TEXT("Nobody says no to that office."));
+			Say(TEXT("AXON"), TEXT("They won't like that."));
 			Pose(Brother, EACPose::Idle);
 			NextStep();
 		}
 		else if (StepIndex == 5 && After(0.3f))
 		{
-			Say(TEXT("CLYDE"), TEXT("Then I'm the first. I'm done, Axon."));
+			Say(TEXT("CLYDE"), TEXT("Let them not like it. I'm done, Axon."));
 			NextStep();
 		}
 		else if (StepIndex == 6 && After(0.9f))
@@ -2163,7 +2194,6 @@ void AACDirector::TickBeat(float Step)
 		if (StepIndex == 0)
 		{
 			Cut(TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart"));
-			Say(TEXT(""), TEXT("They all wore the same face."));
 			CountShown = 0;
 			NextStep();
 		}

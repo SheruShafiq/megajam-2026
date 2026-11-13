@@ -1,7 +1,7 @@
 {
  "name": "vo_k_rang",
  "place": "kitchen: at the table",
- "text": "[the grin gone, low, careful] The handler rang the house. [beat] Twice. What did you say to him?",
+ "text": "[the grin gone, low, careful] Your office rang. Twice. What did you tell them?",
  "voice": "Liam",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

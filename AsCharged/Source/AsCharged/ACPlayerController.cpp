@@ -228,6 +228,11 @@ void AACPlayerController::OnFire(const FInputActionValue& Value)
 	{
 		return;
 	}
+	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
+	{
+		Mode->ChooseAfterFall(0);   // a click after a fall: this take again
+		return;
+	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
 		Body->InputPrimary();
@@ -341,6 +346,14 @@ void AACPlayerController::BindMenuKeys()
 			}
 		}
 	});
+	// B after a fall: the whole fight again from its first phase.
+	Bind(EKeys::B, IE_Pressed, [this]()
+	{
+		if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
+		{
+			Mode->ChooseAfterFall(1);
+		}
+	});
 	// N skips to the next part of the film (Nov 13, the human: "I need a skip button to get to the desired portion
 	// faster"). Kept in the game: a judge replaying it may want it too.
 	Bind(EKeys::N, IE_Pressed, [this]()
@@ -450,6 +463,11 @@ void AACPlayerController::OnQuitKey()
 	if (FACMenu::Get().IsOpen())
 	{
 		FACMenu::Get().Key(EACMenuKey::PagePrev);   // Q and E turn the pages
+		return;
+	}
+	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
+	{
+		Mode->ChooseAfterFall(2);   // after a fall: back to the title
 		return;
 	}
 	if (false)   // leaving is a line of the menu now, not a letter

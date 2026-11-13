@@ -1,7 +1,7 @@
 {
  "name": "vo_c_count2",
  "place": "count two",
- "text": "Count two. That on the same night you murdered your brother, Axon.",
+ "text": "Count two. That on the same night you murdered Axon Wray, nineteen years of age.",
  "voice": "Bill",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_quietly",
+ "place": "the second fight",
+ "text": "[steadying the pistol, voice shaking, nineteen and scared] They told me you'd come quietly.",
+ "voice": "Liam",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

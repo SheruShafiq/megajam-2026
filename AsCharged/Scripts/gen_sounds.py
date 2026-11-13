@@ -101,8 +101,8 @@ SOUNDS = {
     # Nov 13 afternoon, the SFX session's inventory (DEVLOG): what still happened in silence.
     "step_stone": ("sfx", "a leather shoe on stone: the court, the dream hall, the practice room", 0.6,
                    "A single leather dress shoe footstep on a polished stone floor in a large hall, crisp heel click, close, a little room, no voices"),
-    "step_roof": ("sfx", "a shoe on the wet tar roof", 0.6,
-                  "A single leather shoe footstep on a wet flat tar rooftop with a little grit, soft gritty crunch and a slight wet tick, outdoors, close and dry, no voices"),
+    "step_roof": ("sfx", "a shoe on the roof (remade Nov 13: the first was harsh and loud; kept as sfx_step_roof_v_nov13_harsh)", 0.5,
+                  "A single soft leather shoe footstep on a flat gravel and tar rooftop, a gentle low gritty crunch, quiet and close, no echo, no voices"),
     "step_wood2": ("sfx", "a second take of the wooden step, alternated with the first", 0.6,
                    "A single leather shoe footstep on old wooden floorboards, a soft knock and a faint creak of the board, close and dry, no voices"),
     "casing_stone": ("sfx", "his spent shell landing on the roof's tar and stone", 1.2,

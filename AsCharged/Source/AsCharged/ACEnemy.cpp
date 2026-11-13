@@ -197,7 +197,7 @@ void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 		// Stopping a bullet is new: the first is eased two steps and the next one, so it can be learned on the first try.
 		String({ FACAttack(K::Shot, 1.15f, 0.60f).Eased(2) }, 2.6f, TEXT("")),
 		String({ FACAttack(K::Shot, 0.95f, 0.40f).Eased(1), FACAttack(K::Shot, 0.60f, 0.60f) }, 2.8f),
-		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("You taught me this. Breathe out, you said.")),
+		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("They told me you'd come quietly.")),
 		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("Nobody walks. You know nobody walks.")),
 	};
 	bRanged = true;
@@ -333,8 +333,9 @@ void AACEnemy::BeginString()
 	}
 	StringIndex = bStringsInOrder ? (StringIndex + 1) % Strings.Num() : FMath::RandRange(0, Strings.Num() - 1);
 	AttackIndex = 0;
-	if (!Strings[StringIndex].Line.IsEmpty())
+	if (!Strings[StringIndex].Line.IsEmpty() && !LinesSaid.Contains(Strings[StringIndex].Line))
 	{
+		LinesSaid.Add(Strings[StringIndex].Line);   // said once in a night (Nov 13: the roof repeated the bedroom's lines)
 		Say(Strings[StringIndex].Line);
 	}
 	if (CVarACCutOnWindup.GetValueOnGameThread() != 0)

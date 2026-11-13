@@ -1,0 +1,7 @@
+{
+ "name": "vo_ascharged2",
+ "place": "the plea: the last words",
+ "text": "[quiet, flat, hollow, empty, nothing left in him] As charged.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

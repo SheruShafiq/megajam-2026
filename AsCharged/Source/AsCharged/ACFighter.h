@@ -101,6 +101,7 @@ public:
 	/** A footstep each time a foot comes down (call every tick; Allowed false resets). */
 	void Footfalls(bool bAllowed, float Volume, float Pitch);
 	bool bBallUp[2] = { false, false };
+	double LastStep[2] = { -100.0, -100.0 };
 
 	UPROPERTY(EditAnywhere, Category = "AC|Body") EACBody Body = EACBody::Accused;
 	UPROPERTY(EditAnywhere, Category = "AC|Body") TObjectPtr<UAnimSequence> PoseLibrary;

@@ -2536,3 +2536,29 @@ He: "lets get the full voicing suite in... I am very excited!"
 - Refused: the surnames he proposed for Vee and Clyde are those of two real people (Pluto's namer and its
   discoverer); rule 3 forbids real people, and pinning a murder on them would read as disparagement. Invented names
   proposed instead.
+
+### 2026-11-13 (day 2), 18:00-19:00 local: his fifth round (claude-main)
+- **The vanishing heads and bodies, found at last by measuring.** A log of every fighter's bones for a second after
+  each clip showed the spine, neck, head and hand collapsing onto one point 0.4 to 0.7 s into a shot or a blow taken
+  (on Axon, the whole body): the clip asked for at exactly its end came back empty, scale zero. `Sample` never reads a
+  non-looping clip at its very end now, and any bone that comes back empty stands at rest. Measured after: 133
+  samples of the same fight, no collapse. (The root-family change earlier in the day was harmless, not the cure.)
+- **Story, his calls:** Axon is Vee's younger brother (her plea when he comes in: "Clyde, no. He's my brother. He's our
+  baby."); the court names them Venetia Halloran and Axon Wray, nineteen; the court never sees the night uncut (he does
+  not answer the plea; "This is the night, uncut. No one in that court will ever see it."); the kitchen is less
+  explicit ("Your office rang. Twice. What did you tell them?" / "They won't like that." / "Let them not like it. I'm
+  done, Axon."); Axon's "You taught me this" became "They told me you'd come quietly"; Axon flees with "I'm sorry, Vee"
+  and a tip that he ran for the roof; "They all wore the same face" is no longer said; "As charged" re-voiced flat and
+  hollow. Ten lines, about $0.05. No line of a fight is said twice in a night (the roof repeated the bedroom's).
+- **Play:** a death now offers click (this take again), B (the fight from its first phase), Q (the title); every
+  opponent shows a name and a health bar; Axon runs after two hits in the bedroom and falls after three on the roof
+  (NOW A5); the ammo count in figures, "RELOADING" and "R reload"; a reload a blow broke into picks up again; Axon's
+  entrance glides to the door and back instead of two hard cuts; game sounds pause with the game (PlaySound2D plays
+  through a pause unless told it is not a UI sound); the court's music goes on under its exhibits; roof footsteps
+  remade and quieter; no foot steps twice within a fifth of a second.
+- **His pistol** (Handoff/held/meshes/PistolClyde.glb, made Nov 12, never imported) is in Clyde's hand.
+- **Refused:** "DLSS" on screen (rule 3: a third-party trademark; it belongs in the entry form and this log).
+- `tools/play.cmd` no longer forces a window mode (it overrode his saved settings); `tools/practice.cmd` opens the
+  practice room.
+- Tested: builds; bones measured; Axon's entrance, the HUD, the gun close-up filmed. Not tested: the death choice and
+  the whole film with sound (only he can).

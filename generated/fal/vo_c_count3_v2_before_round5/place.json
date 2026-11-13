@@ -1,0 +1,7 @@
+{
+ "name": "vo_c_count3",
+ "place": "count three",
+ "text": "Count three. That you set fire to the house you shared with them, the said Vee and Axon lying within.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

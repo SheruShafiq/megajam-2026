@@ -115,6 +115,8 @@ private:
 	/** This long into the step, and no recorded line still being spoken (a scene never talks over itself). */
 	bool After(float Seconds) const { return StepTime >= Seconds && FPlatformTime::Seconds() >= VoiceEndsAt; }
 	double VoiceEndsAt = 0.0;
+	float BlendBackSeconds = 0.0f;   // the next CutToPlayer glides back over this long
+	double FledShownUntil = 0.0;
 	/** Shows the prompt and reports a press. */
 	bool Pressed(const TCHAR* What = TEXT("SPACE"));
 	void Card(const TCHAR* Small, const TCHAR* Large) { CardSmall = Small; CardLarge = Large; }
@@ -128,7 +130,7 @@ private:
 	 *  Answers how many seconds from now that is. From: where in the swing to begin (0: from the bench). */
 	float SwingGavel(AACFighter* Who, float From = 0.0f);
 	/** Hard cut to a camera placed in the set, looking at a mark; walls in the way are lifted out. */
-	void Cut(FName ShotTag, FName FocusTag);
+	void Cut(FName ShotTag, FName FocusTag, float BlendSeconds = 0.0f);
 	void CutToPlayer();
 	AActor* Find(FName Tag);
 	void Place(AActor* Who, FName MarkTag);

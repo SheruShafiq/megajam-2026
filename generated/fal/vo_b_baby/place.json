@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_baby",
+ "place": "Axon at the door: she pleads for her brother",
+ "text": "[terrified, pleading, breaking] Clyde, no. He's my brother. [sob] He's our baby.",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

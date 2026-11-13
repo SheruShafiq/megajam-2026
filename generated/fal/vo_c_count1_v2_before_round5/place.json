@@ -1,0 +1,7 @@
+{
+ "name": "vo_c_count1",
+ "place": "count one",
+ "text": "Count one. That on the night in question you murdered your wife, Vee.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

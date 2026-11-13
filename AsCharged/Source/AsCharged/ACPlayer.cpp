@@ -234,6 +234,13 @@ void AACPlayer::Tick(float DeltaSeconds)
 	// A timed mode has run out: he is his own again, and what he has been asking for meanwhile happens now.
 	const auto ComeFree = [this, T]()
 	{
+		if (ReloadStamp >= 0.0)
+		{
+			// A reload a blow broke into goes on from where it was (Nov 13, the human: "if I'm interrupted during the
+			// reload there's no continuing"): the timer never stopped, now the hands pick it up again.
+			const float Done = FMath::Clamp(static_cast<float>(T - ReloadStamp) / FMath::Max(ReloadTime, 0.1f), 0.0f, 0.95f);
+			PlayPaced(TEXT("Reload"), 2.55f, ReloadTime * (1.0f - Done), true);
+		}
 		if ((bGuardHeld || T < GuardTapUntil) && GetTool() != EACTool::Pistol)
 		{
 			RaiseGuard();

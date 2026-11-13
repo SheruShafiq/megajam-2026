@@ -42,6 +42,10 @@ public:
 	float TakeAge() const;
 	/** Real seconds since the accused fell, or -1. */
 	float DeadAge() const;
+	/** After a fall, the player chooses (Nov 13, the human: "give me an option to retry, quit to menu or retry from which
+	 *  phase"): 0 this take again from the checkpoint, 1 the whole fight from its first phase, 2 back to the title. */
+	bool IsAwaitingChoice() const { return DiedStamp >= 0.0 && FPlatformTime::Seconds() - DiedStamp > 1.5; }
+	void ChooseAfterFall(int32 Choice);
 
 private:
 	void Retake();

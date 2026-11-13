@@ -69,25 +69,27 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("The indictment, my lord. The defendant has not yet heard it read."), TEXT("vo_clerk_read") },
 		{ TEXT("Then he will hear it now. The defendant will stand."), TEXT("vo_c_stand") },
 		{ TEXT("The defendant will remain standing while the indictment is read."), TEXT("vo_c_remain") },
-		{ TEXT("Count one. That on the night in question you murdered your wife, Vee."), TEXT("vo_c_count1") },
-		{ TEXT("Count two. That on the same night you murdered your brother, Axon."), TEXT("vo_c_count2") },
-		{ TEXT("Count three. That you set fire to the house you shared with them, the said Vee and Axon lying within."), TEXT("vo_c_count3") },
+		{ TEXT("Count one. That on the night in question you murdered your wife, Venetia Halloran."), TEXT("vo_c_count1") },
+		{ TEXT("Count two. That on the same night you murdered Axon Wray, nineteen years of age."), TEXT("vo_c_count2") },
+		{ TEXT("Count three. That you set fire to the house you shared with them, the said Venetia and Axon lying within."), TEXT("vo_c_count3") },
 		{ TEXT("Count four. The murder of one hundred and fourteen others."), TEXT("vo_count4") },
 		{ TEXT("You have heard the indictment and seen the exhibits. How do you plead?"), TEXT("vo_c_plead1") },
 		{ TEXT("Play the whole night first. Nothing cut."), TEXT("vo_clyde_whole") },
 		{ TEXT("Let the record show that the recording is played in full."), TEXT("vo_c_record") },
 		{ TEXT("There you are. I'd nearly given your plate to Axon."), TEXT("vo_k_there") },
 		{ TEXT("She did. I gave it back. Mostly."), TEXT("vo_k_mostly") },
-		{ TEXT("The handler rang the house. Twice. What did you say to him?"), TEXT("vo_k_rang") },
+		{ TEXT("Your office rang. Twice. What did you tell them?"), TEXT("vo_k_rang") },
 		{ TEXT("I said no."), TEXT("vo_k_no") },
-		{ TEXT("Nobody says no to that office."), TEXT("vo_k_nobody") },
-		{ TEXT("Then I'm the first. I'm done, Axon."), TEXT("vo_k_first") },
+		{ TEXT("They won't like that."), TEXT("vo_k_nobody") },
+		{ TEXT("Let them not like it. I'm done, Axon."), TEXT("vo_k_first") },
 		{ TEXT("...Go up and wash. I'll bring your plate."), TEXT("vo_k_wash") },
 		{ TEXT("They rang before you were home."), TEXT("vo_b_rang") },
 		{ TEXT("Use it. Please. Use it."), TEXT("vo_b_useit") },
 		{ TEXT("Don't make me do this slowly."), TEXT("vo_b_slowly") },
 		{ TEXT("Vee, get clear of him!"), TEXT("vo_b_clear") },
-		{ TEXT("You taught me this. Breathe out, you said."), TEXT("vo_b_breathe") },
+		{ TEXT("They told me you'd come quietly."), TEXT("vo_b_quietly") },
+		{ TEXT("Clyde, no. He's my brother. He's our baby."), TEXT("vo_b_baby") },
+		{ TEXT("I'm sorry, Vee. I'm sorry!"), TEXT("vo_b_sorry") },
 		{ TEXT("Nobody walks. You know nobody walks."), TEXT("vo_b_walks") },
 		{ TEXT("You were a posting. Eleven years of a posting."), TEXT("vo_b_posting") },
 		{ TEXT("There you are."), TEXT("vo_b_thereyou") },
@@ -101,7 +103,7 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("He did not run."), TEXT("vo_rec_run") },
 		{ TEXT("They all wore the same face."), TEXT("vo_rec_face") },
 		{ TEXT("The defendant will answer now. How do you plead?"), TEXT("vo_c_plead2") },
-		{ TEXT("As charged."), TEXT("vo_ascharged") },
+		{ TEXT("As charged."), TEXT("vo_ascharged2") },
 		{ TEXT("I meant everything I said. Everything."), TEXT("vo_x_vee_meant") },
 		{ TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."), TEXT("vo_x_axon_wait") },
 	};
@@ -195,7 +197,8 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 		const float Fader = FaderMaster * (bVoice ? FaderVoice : FaderEffects);
 		if (Fader > 0.001f)
 		{
-			UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain * Fader * (bVoice ? 1.0f : EffectsLift), FinalPitch);
+			// Not a UI sound unless it is one: UI sounds play through a pause (Nov 13: lines went on speaking with the game paused).
+			UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain * Fader * (bVoice ? 1.0f : EffectsLift), FinalPitch, 0.0f, nullptr, nullptr, Name.ToString().StartsWith(TEXT("ui_")));
 		}
 		if (bVoice && Fader * Volume > 0.001f)
 		{
@@ -319,7 +322,7 @@ void ACFoley::Step(const AActor* Who, float Volume, float Pitch, float Spread)
 		UACSoundBank::Play(Who, TEXT("step_stone"), Level * 0.9f, Pitch, Spread);
 		break;
 	case EFloor::Roof:
-		UACSoundBank::Play(Who, TEXT("step_roof"), Level * 0.7f, Pitch, Spread);   // generated 9 dB hotter than the wooden step
+		UACSoundBank::Play(Who, TEXT("step_roof"), Level * 0.3f, Pitch, Spread);   // generated hot (Nov 13: "obnoxiously loud")
 		break;
 	default:
 		UACSoundBank::Play(Who, (++Alternate % 2) ? TEXT("step") : TEXT("step_wood2"), Level, Pitch, Spread);

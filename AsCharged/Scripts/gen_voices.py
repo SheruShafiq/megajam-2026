@@ -35,9 +35,9 @@ LINES = {
     "vo_clerk_read": (CLERK, STEADY, "the clerk, off", "The indictment, my lord. The defendant has not yet heard it read."),
     "vo_c_stand": (COURT, STEADY, "the dock: he rises", "Then he will hear it now. The defendant will stand."),
     "vo_c_remain": (COURT, STEADY, "before the counts", "The defendant will remain standing while the indictment is read."),
-    "vo_c_count1": (COURT, STEADY, "count one", "Count one. That on the night in question you murdered your wife, Vee."),
-    "vo_c_count2": (COURT, STEADY, "count two", "Count two. That on the same night you murdered your brother, Axon."),
-    "vo_c_count3": (COURT, STEADY, "count three", "Count three. That you set fire to the house you shared with them, the said Vee and Axon lying within."),
+    "vo_c_count1": (COURT, STEADY, "count one", "Count one. That on the night in question you murdered your wife, Venetia Halloran."),
+    "vo_c_count2": (COURT, STEADY, "count two", "Count two. That on the same night you murdered Axon Wray, nineteen years of age."),
+    "vo_c_count3": (COURT, STEADY, "count three", "Count three. That you set fire to the house you shared with them, the said Venetia and Axon lying within."),
     # Count four as written ("...you murdered one hundred and fourteen persons", and again with "unlawfully killed") was
     # refused twice by the service's content checker (violence). The game keeps the court's Nov 12 line, vo_count4:
     # "Count four. The murder of one hundred and fourteen others."
@@ -48,10 +48,10 @@ LINES = {
     # 4. The kitchen.
     "vo_k_there": (VEE, DIRECTED, "kitchen: he comes in", "[warm, teasing, relieved he is home] There you are. I'd nearly given your plate to Axon."),
     "vo_k_mostly": (AXON, DIRECTED, "kitchen", "[mouth half full, grinning] She did. [chuckles] I gave it back. Mostly."),
-    "vo_k_rang": (AXON, DIRECTED, "kitchen: at the table", "[the grin gone, low, careful] The handler rang the house. [beat] Twice. What did you say to him?"),
+    "vo_k_rang": (AXON, DIRECTED, "kitchen: at the table", "[the grin gone, low, careful] Your office rang. Twice. What did you tell them?"),
     "vo_k_no": (CLYDE, DIRECTED, "kitchen", "[flat, tired, final] I said no."),
-    "vo_k_nobody": (AXON, DIRECTED, "kitchen", "[quiet, frightened for him] Nobody says no to that office."),
-    "vo_k_first": (CLYDE, DIRECTED, "kitchen", "[gently, but with no doubt in it] Then I'm the first. [sighs] I'm done, Axon."),
+    "vo_k_nobody": (AXON, DIRECTED, "kitchen", "[quiet, worried for him] They won't like that."),
+    "vo_k_first": (CLYDE, DIRECTED, "kitchen", "[gentle, tired, final] Let them not like it. I'm done, Axon."),
     "vo_k_wash": (VEE, DIRECTED, "kitchen: she sends him up", "[a long pause, her voice too bright, hiding something] ...Go up and wash. I'll bring your plate."),
     # The bedroom.
     "vo_b_rang": (VEE, DIRECTED, "bedroom: she comes up with a knife", "[quietly, voice shaking, holding back tears] They rang before you were home."),
@@ -74,6 +74,10 @@ LINES = {
     # words... Vee saying she meant it... Axon trying to weasel his way out").
     "vo_x_vee_meant": (VEE, DIRECTED, "exhibit 1: on her knees", "[on her knees, crying, desperate for him to believe her] I meant everything I said. [sob] Everything."),
     "vo_x_axon_wait": (AXON, DIRECTED, "exhibit 2: backed to the edge", "[backing away, breathless, wheedling, talking fast] Clyde. Clyde, wait. [nervous laugh] I'll tell them you ran. I'll tell them anything you want."),
+    "vo_b_quietly": (AXON, DIRECTED, "the second fight", "[steadying the pistol, voice shaking, nineteen and scared] They told me you'd come quietly."),
+    "vo_b_baby": (VEE, DIRECTED, "Axon at the door: she pleads for her brother", "[terrified, pleading, breaking] Clyde, no. He's my brother. [sob] He's our baby."),
+    "vo_b_sorry": (AXON, DIRECTED, "Axon flees up the stairs", "[panicked, running away, voice cracking] I'm sorry, Vee. I'm sorry!"),
+    "vo_ascharged2": (CLYDE, DIRECTED, "the plea: the last words", "[quiet, flat, hollow, empty, nothing left in him] As charged."),
     "vo_r_stay": (AXON, DIRECTED, "the roof", "[shouting over the wind, voice cracking] Stay there! I mean it. Stay there!"),
     "vo_r_done": (AXON, DIRECTED, "he is down", "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would."),
     "vo_r_leave": (AXON, DIRECTED, "he is down: his last words", "[dying, weakly, begging] So don't leave me... [breath] for them to send again."),

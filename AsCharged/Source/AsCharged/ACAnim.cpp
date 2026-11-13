@@ -13,8 +13,23 @@ namespace
 
 	void Sample(const UAnimSequence* Clip, double Time, FPoseContext& Into, bool bLoop)
 	{
+		// Never at the very end of a clip that does not loop (Nov 13, measured: a pose asked for at exactly its length came
+		// back empty, scale zero, so every bone under it shrank to a point: heads and chests vanished 0.4 to 0.7 s into a
+		// shot or a blow taken, as the clip ended and faded out. This, not the root families below, was the vanishing).
+		const double Length = Clip->GetPlayLength();
+		if (!bLoop && Length > 0.0)
+		{
+			Time = FMath::Clamp(Time, 0.0, FMath::Max(0.0, Length - 1.0 / 240.0));
+		}
 		FAnimationPoseData Data(Into);
 		Clip->GetAnimationPose(Data, FAnimExtractContext(Time, false, FDeltaTimeRecord(), bLoop));
+		for (const FCompactPoseBoneIndex Bone : Into.Pose.ForEachBoneIndex())
+		{
+			if (Into.Pose[Bone].GetScale3D().GetAbsMin() < 0.01 || Into.Pose[Bone].ContainsNaN())
+			{
+				Into.Pose[Bone] = Into.Pose.GetRefPose(Bone);   // a bone that came back empty stands at rest, never at nothing
+			}
+		}
 		// Two families of clips (Nov 13, found by measuring his bones mid-shot): the library and Y-up imports keep
 		// "stand up" in the root (roll -90) and the hips; the upright imports keep the root at rest. Each plays well
 		// alone, but a pose of one blended with a pose of the other folds the body at the hips: he vanished on every

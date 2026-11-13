@@ -172,7 +172,8 @@ void AACGameMode::Tick(float DeltaSeconds)
 			Combat->CancelExchange();
 		}
 	}
-	if (DiedStamp >= 0.0 && FPlatformTime::Seconds() - DiedStamp > CutToRetake)
+	// (A fall no longer retakes by itself: the player chooses, ChooseAfterFall. The practice room still does.)
+	if (DiedStamp >= 0.0 && FPlatformTime::Seconds() - DiedStamp > CutToRetake && Director && Director->GetBeat() == EACBeat::Rehearsal)
 	{
 		Retake();
 	}
@@ -217,6 +218,30 @@ void AACGameMode::StagePoses(int32 PoseA, int32 PoseB)
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		Combat->CutToPair(Player, Other, 0.0f, 1.0f);   // the pose stage is a tool: it always shows the side view
+	}
+}
+
+void AACGameMode::ChooseAfterFall(int32 Choice)
+{
+	if (!IsAwaitingChoice())
+	{
+		return;
+	}
+	const EACBeat Was = Director ? Director->GetBeat() : EACBeat::Title;
+	Retake();
+	if (!Director)
+	{
+		return;
+	}
+	if (Choice == 1)
+	{
+		// The fight from its first phase: the bedroom from her first blow, the roof from the top.
+		const bool bBedroom = Was == EACBeat::DuelOne || Was == EACBeat::BrotherEnters || Was == EACBeat::DuelTwo || Was == EACBeat::Draws || Was == EACBeat::DuelThree;
+		Director->GoTo(bBedroom ? EACBeat::DuelOne : Was);
+	}
+	else if (Choice == 2)
+	{
+		Director->GoTo(EACBeat::Title);
 	}
 }
 

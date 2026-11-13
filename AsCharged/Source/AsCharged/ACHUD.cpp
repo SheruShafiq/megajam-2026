@@ -498,6 +498,10 @@ void AACHUD::DrawHUD()
 					DrawRect(bThere ? FLinearColor(0.92f, 0.9f, 0.85f, Back > 0.0f ? 0.5f : 0.95f) : FLinearColor(0.2f, 0.2f, 0.2f, 0.6f),
 						W - 60.0f * S - (Full - Index) * 14.0f * S, Bottom - 8.0f * S, 8.0f * S, Mark * 0.42f + 8.0f * S);
 				}
+				// The count in figures, and what to do about it (Nov 13: "there's next to no HUD letting me know how much ammo I have").
+				const float CountX = W - 60.0f * S - Full * 14.0f * S * 0.5f;
+				const FString Count = Back > 0.0f ? FString(TEXT("RELOADING")) : (Player->GetRounds() <= 0 ? FString(TEXT("R  reload")) : FString::Printf(TEXT("%d / %d"), Player->GetRounds(), Full));
+				Type(Count, CountX, Bottom - 54.0f * S, 18.0f * S, Player->GetRounds() <= 0 && Back <= 0.0f ? FLinearColor(0.95f, 0.3f, 0.25f, 0.95f) : FLinearColor(0.92f, 0.9f, 0.85f, 0.85f), TEXT("TypedBold"), 120);
 			}
 			if (Player->IsAiming() || (Player->bGunAllowed && Player->GetTool() != EACTool::Sword))
 			{
@@ -570,19 +574,31 @@ void AACHUD::DrawHUD()
 		}
 		if (Nearest)
 		{
-			if (!bInCut && Nearest->MaxPosture > 0.0f)
+			// Every opponent in the fight, stacked at the top: a name, the guard (when they have one), their strength
+			// (Nov 13, the human: "he doesn't even have a health bar. Neither does Vee in phase 2").
+			if (!bInCut)
 			{
-				const float BarWidth = 420.0f * S;
-				const float Top = 64.0f * S;
-				DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
-				const float Fill = BarWidth * FMath::Clamp(Nearest->GetPosture01(), 0.0f, 1.0f);
-				DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), W * 0.5f - Fill * 0.5f, Top, Fill, 6.0f * S);
-				if (Nearest->bSpentBreaks)
+				int32 Row = 0;
+				for (TActorIterator<AACEnemy> Each(GetWorld()); Each; ++Each)
 				{
-					// Her strength, under her guard: it only goes one way.
-					const float Left01 = FMath::Clamp(Nearest->GetHealth01(), 0.0f, 1.0f);
-					DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f), W * 0.5f - BarWidth * 0.5f, Top + 10.0f * S, BarWidth, 4.0f * S);
-					DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f), W * 0.5f - BarWidth * 0.5f, Top + 10.0f * S, BarWidth * Left01, 4.0f * S);
+					const AACEnemy* Foe = *Each;
+					if (Foe->IsDown() || Foe->IsDormant() || Foe->MaxHealth <= 0.0f || FVector::Dist(Foe->GetActorLocation(), Player->GetActorLocation()) > 2200.0f)
+					{
+						continue;
+					}
+					const float BarWidth = 360.0f * S;
+					const float Top = (72.0f + 58.0f * Row) * S;
+					++Row;
+					const TCHAR* Name = Foe->Body == EACBody::Wife ? TEXT("VEE") : (Foe->Body == EACBody::Brother ? TEXT("AXON") : TEXT(""));
+					Type(Name, W * 0.5f, Top - 32.0f * S, 15.0f * S, FLinearColor(0.85f, 0.8f, 0.72f, 0.85f), TEXT("CarvedBold"), 380);
+					if (Foe->MaxPosture > 0.0f && Foe->GetPosture01() > 0.001f)
+					{
+						const float Fill = BarWidth * FMath::Clamp(Foe->GetPosture01(), 0.0f, 1.0f);
+						DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), W * 0.5f - Fill * 0.5f, Top - 6.0f * S, Fill, 4.0f * S);
+					}
+					const float Left01 = FMath::Clamp(Foe->GetHealth01(), 0.0f, 1.0f);
+					DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
+					DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth * Left01, 6.0f * S);
 				}
 			}
 			if (RealNow - Nearest->GetLineStamp() < Nearest->GetLineSeconds() && !Nearest->GetCurrentLine().IsEmpty())
@@ -855,6 +871,14 @@ void AACHUD::DrawHUD()
 			if (Dead > 0.35f)
 			{
 				Type(TEXT("CUT"), W * 0.5f, H * 0.40f, 150.0f, Paper, TEXT("CarvedBold"), 240);
+			}
+			if (GameMode->IsAwaitingChoice())
+			{
+				const float Fade = FMath::Clamp((Dead - 1.5f) / 0.3f, 0.0f, 1.0f);
+				const FLinearColor Ink(Paper.R, Paper.G, Paper.B, Fade);
+				Type(TEXT("CLICK   take it again"), W * 0.5f, H * 0.60f, 30.0f, Ink, TEXT("TypedBold"), 200);
+				Type(TEXT("B   the whole fight from the start"), W * 0.5f, H * 0.65f, 26.0f, Ink, TEXT("Typed"), 160);
+				Type(TEXT("Q   back to the title"), W * 0.5f, H * 0.70f, 26.0f, Ink, TEXT("Typed"), 160);
 			}
 		}
 		else if (GameMode->TakeAge() < 1.6f && GameMode->GetTake() > 1)
