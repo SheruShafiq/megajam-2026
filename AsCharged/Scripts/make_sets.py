@@ -493,12 +493,23 @@ box("Court_CanopyTop", COURT, (850, 0, 540), (60, 360, 22), wood_dark)
 window("Court_Window", COURT, (893, 0, 650), 150, 190, "x", glow_cold, black)
 box("Court_Platform", COURT, (770, 0, 75), (260, 560, 150), wood_dark)
 # Furniture is generated where it exists (prop: the second session, Nov 12 evening) and boxes where it does not.
-if not prop("Court_Bench", COURT, (604, 0), 0, "CourtBench"):
+# The bench (Tripo, Nov 13): three panelled sections side by side, each capped with the green-leather slab cut from
+# judge_bench_top (wide in the middle, short at the ends). Sections stand 236.3 tall and the slab is 4 cm: the top stays at 240.3, where the papers, the
+# sound block and the judge's resting hand are set (ACDirector::TickBench reads it from the block).
+if prop("Court_BenchFront_C", COURT, (604, 0), 0, "CourtBenchFront"):
+    for tag, py in (("L", 157), ("R", -157)):
+        prop("Court_BenchFront_" + tag, COURT, (604, py), 0, "CourtBenchFront")
+    prop("Court_BenchTop_C", COURT, (604, 0, 236.3), 0, "CourtBenchTopWide", solid=False)   # the menu sees this one only
+    for tag, py in (("L", 177.5), ("R", -177.5)):
+        prop("Court_BenchTop_" + tag, COURT, (604, py, 236.3), 0, "CourtBenchTop", solid=False)
+elif not prop("Court_Bench", COURT, (604, 0), 0, "CourtBench"):
     box("Court_Bench", COURT, (610, 0, 112), (60, 440, 224), wood_dark)
     box("Court_BenchCap", COURT, (600, 0, 231), (92, 470, 14), wood)
     box("Court_BenchInlay", COURT, (578, 0, 120), (4, 300, 150), wood)
-box("Court_Clerk_L", COURT, (430, 350, 45), (120, 170, 90), wood_dark)
-box("Court_Clerk_R", COURT, (430, -350, 45), (120, 170, 90), wood_dark)
+for tag, side in (("L", 1), ("R", -1)):
+    # the clerks' writing desks: the writer's side toward the bench, the tall back to the dock
+    if not prop("Court_Clerk_" + tag, COURT, (430, side * 350), 0, "ClerkDesk"):
+        box("Court_Clerk_" + tag, COURT, (430, side * 350, 45), (120, 170, 90), wood_dark)
 if not prop("Court_Dock", COURT, (-199, 0), 0, "CourtDock", solid=False):   # he stands inside it: no box round him
     box("Court_DockRail", COURT, (-130, 0, 52), (14, 170, 104), wood_dark)
     box("Court_DockSide_L", COURT, (-200, 85, 52), (150, 12, 104), wood_dark)
@@ -507,7 +518,11 @@ if not prop("Court_Dock", COURT, (-199, 0), 0, "CourtDock", solid=False):   # he
 for row in range(3):
     for side in (-1, 1):
         tag = "%d_%s" % (row, "L" if side > 0 else "R")
-        if not prop("Court_Pew_" + tag, COURT, (-520 - row * 110, side * 430), 0, "CourtPew", solid=False):
+        # three short pews to a row (Tripo, Nov 13; one stretched to 420 cm would be all ends), else the long one
+        if prop("Court_Pew_%s_0" % tag, COURT, (-520 - row * 110, side * 290), 0, "CourtPewShort", solid=False):
+            for i, py in ((1, 430), (2, 570)):
+                prop("Court_Pew_%s_%d" % (tag, i), COURT, (-520 - row * 110, side * py), 0, "CourtPewShort", solid=False)
+        elif not prop("Court_Pew_" + tag, COURT, (-520 - row * 110, side * 430), 0, "CourtPew", solid=False):
             box("Court_Gallery_" + tag, COURT, (-520 - row * 110, side * 430, 24), (56, 420, 48), wood_dark)
 # The court is the frame of the whole film: it has to look like a place with power in it.
 # Behind the judge's blank head, a brass ring: the only ornament, and it reads as a halo from the dock.
@@ -520,22 +535,28 @@ for side in (-1, 1):
     box("Court_Banner_%s" % tag, COURT, (872, side * 250, 410), (4, 74, 440), rug)
     box("Court_BannerRod_%s" % tag, COURT, (870, side * 250, 634), (5, 92, 5), brass, shadow=False)
     # a lamp at each end of the bench: the only warm light in the room
-    box("Court_BenchLampStem_%s" % tag, COURT, (600, side * 190, 252), (4, 4, 28), brass, shadow=False)
-    box("Court_BenchLampShade_%s" % tag, COURT, (600, side * 190, 272), (20, 20, 15), glow_warm, mesh=SPHERE, shadow=False)
+    if not prop("Court_BenchLampModel_%s" % tag, COURT, (600, side * 190, 240.3), 0, "BenchLamp", solid=False):   # green shade over the judge's side
+        box("Court_BenchLampStem_%s" % tag, COURT, (600, side * 190, 252), (4, 4, 28), brass, shadow=False)
+        box("Court_BenchLampShade_%s" % tag, COURT, (600, side * 190, 272), (20, 20, 15), glow_warm, mesh=SPHERE, shadow=False)
     lamp("Court_BenchLamp_%s" % tag, COURT, (590, side * 190, 262), 70.0, (1.0, 0.76, 0.46), 420.0, shadows=False)
     # panelling along the side walls, and tall windows above it
     box("Court_Wainscot_%s" % tag, COURT, (0, side * 696, 86), (1740, 6, 172), wood_dark)
     box("Court_WainscotCap_%s" % tag, COURT, (0, side * 694, 174), (1740, 10, 6), wood, shadow=False)
     for i in range(5):
-        window("Court_SideWindow_%s_%d" % (tag, i), COURT, (-640 + i * 320, side * 698, 440), 92, 340, "y", glow_night, black)
+        # arched windows in stone (Tripo, Nov 13), glazed both sides, standing in the wall's face from z 250
+        if not prop("Court_SideWindow_%s_%d" % (tag, i), COURT, (-640 + i * 320, side * 690, 250), -90 * side, "CourtWindow", solid=False):
+            window("Court_SideWindow_%s_%d" % (tag, i), COURT, (-640 + i * 320, side * 698, 440), 92, 340, "y", glow_night, black)
     # brass edges of the runner
     box("Court_RunnerEdge_%s" % tag, COURT, (215, side * 77, 1.0), (700, 4, 2), brass, shadow=False)
 box("Court_Runner", COURT, (215, 0, 0.8), (700, 150, 1.6), rug)
 box("Court_WainscotBack", COURT, (-896, 0, 86), (6, 1340, 172), wood_dark)
+prop("Court_Doors", COURT, (-885, 0), 0, "CourtDoors", solid=False)   # the way in, behind the gallery's aisle
 # the bar: a rail between the court and those who watch, open in the middle
 for side in (-1, 1):
     tag = "L" if side > 0 else "R"
-    if not prop("Court_Rail_%s" % tag, COURT, (-390, side * 380), 0, "CourtRail"):
+    if prop("Court_Rail_%s_0" % tag, COURT, (-390, side * 235), 0, "CourtBalustrade"):   # two lengths of turned balusters
+        prop("Court_Rail_%s_1" % tag, COURT, (-390, side * 525), 0, "CourtBalustrade")
+    elif not prop("Court_Rail_%s" % tag, COURT, (-390, side * 380), 0, "CourtRail"):
         box("Court_BarRail_%s" % tag, COURT, (-390, side * 380, 96), (10, 580, 8), wood)
         for i in range(6):
             box("Court_BarPost_%s_%d" % (tag, i), COURT, (-390, side * (100 + i * 110), 48), (7, 7, 96), wood_dark)
@@ -546,8 +567,9 @@ for side in (-1, 1):
 # three lamps hung high down the middle
 for i in range(3):
     x = -520 + i * 420
-    box("Court_Pendant_%d" % i, COURT, (x, 0, 560), (64, 64, 8), glow_cold, mesh=CYLINDER, shadow=False)
-    box("Court_PendantCord_%d" % i, COURT, (x, 0, 662), (1.5, 1.5, 196), black, shadow=False)
+    if not prop("Court_Pendant_%d" % i, COURT, (x, 0, 590), 0, "CourtPendant", solid=False):   # brass ring of globes, chain to the ceiling
+        box("Court_Pendant_%d" % i, COURT, (x, 0, 560), (64, 64, 8), glow_cold, mesh=CYLINDER, shadow=False)
+        box("Court_PendantCord_%d" % i, COURT, (x, 0, 662), (1.5, 1.5, 196), black, shadow=False)
     lamp("Court_PendantLight_%d" % i, COURT, (x, 0, 540), 150.0, (0.66, 0.76, 1.0), 900.0, shadows=False)
 spot("Court_Shaft", COURT, (840, 0, 690), (-230, 0, 40), 26000.0, (0.74, 0.84, 1.0), 26.0, 3200.0)
 lamp("Court_Fill", COURT, (0, 0, 700), 420.0, (0.55, 0.65, 0.9), 2600.0, shadows=False)
@@ -569,6 +591,11 @@ for tag, py, turn in (("Menu_Begin", -40, 4), ("Menu_Settings", 0, -3), ("Menu_L
     sheet = box("Court_" + tag, COURT, (598, py, 240.9), (40, 28, 0.5), paper, rot=(0, turn, 0), shadow=False)
     sheet.set_editor_property("tags", [unreal.Name(tag)])
     sheet.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)   # the chosen sheet slides toward the reader
+# what a judge keeps on the bench, clear of the papers (y -60 to 60), the sound block and his resting hand
+for label, at, yaw, name in (("Court_CaseFiles", (604, 118, 240.3), 8, "CaseFiles"),
+                             ("Court_Inkwell", (596, -98, 240.3), -15, "Inkwell"),
+                             ("Court_Stamp", (614, -140, 240.3), 0, "Stamp")):
+    prop(label, COURT, at, yaw, name, solid=False)
 block = box("Court_SoundBlock", COURT, (638, -100, 243.3), (17, 17, 5), wood, mesh=CYLINDER)   # the game slides it under the gavel as it lands
 block.set_editor_property("tags", [unreal.Name("SoundBlock")])
 block.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)

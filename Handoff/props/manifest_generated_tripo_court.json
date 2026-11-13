@@ -1,0 +1,210 @@
+{
+ "CourtBenchFront": {
+  "file": "generated/tripo/SM_CourtBenchFront.glb",
+  "set": "Court",
+  "size_cm": [
+   92,
+   157,
+   236.3
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtBenchFront",
+  "front": "-X (toward the dock)",
+  "fit_yaw": 180,
+  "source": "Handoff/props_in/court_bench.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "three side by side; top at 236.3, the slab brings it to 240.3"
+ },
+ "CourtBenchTop": {
+  "file": "generated/tripo/SM_CourtBenchTop.glb",
+  "set": "Court",
+  "size_cm": [
+   100,
+   115,
+   4
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtBenchTop",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/judge_bench_top.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "the top slice only: green leather in a brass-studded rim; top at 240.3; the two ends"
+ },
+ "CourtPewShort": {
+  "file": "generated/tripo/SM_CourtPewShort.glb",
+  "set": "Court",
+  "size_cm": [
+   60,
+   136,
+   95
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtPewShort",
+  "front": "+X (toward the judge)",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/court_pew.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "three per row of the gallery; seat faces +X as made"
+ },
+ "CourtBalustrade": {
+  "file": "generated/tripo/SM_CourtBalustrade.glb",
+  "set": "Court",
+  "size_cm": [
+   12,
+   290,
+   100
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtBalustrade",
+  "front": "either side",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/court_balustrade.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "two per side of the bar"
+ },
+ "CourtWindow": {
+  "file": "generated/tripo/SM_CourtWindow.glb",
+  "set": "Court",
+  "size_cm": [
+   30,
+   180,
+   380
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtWindow",
+  "front": "both sides glazed",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/court_window.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "came out turned about 20 degrees in plan; squared"
+ },
+ "CourtDoors": {
+  "file": "generated/tripo/SM_CourtDoors.glb",
+  "set": "Court",
+  "size_cm": [
+   30,
+   240,
+   300
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtDoors",
+  "front": "+X (into the room)",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/court_doors.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "CourtPendant": {
+  "file": "generated/tripo/SM_CourtPendant.glb",
+  "set": "Court",
+  "size_cm": [
+   100,
+   100,
+   170
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtPendant",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/court_pendant.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "origin at the bottom globe; the chain reaches the 760 cm ceiling from z 590"
+ },
+ "ClerkDesk": {
+  "file": "generated/tripo/SM_ClerkDesk.glb",
+  "set": "Court",
+  "size_cm": [
+   60,
+   90,
+   115
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "ClerkDesk",
+  "front": "+X: the writer's side (drawer, slope down to him); the tall back faces the dock",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/clerk_desk.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "BenchLamp": {
+  "file": "generated/tripo/SM_BenchLamp.glb",
+  "set": "Court",
+  "size_cm": [
+   29,
+   35,
+   40
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "BenchLamp",
+  "front": "shade over +X (the judge)",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/brass_desk_lamp.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "CaseFiles": {
+  "file": "generated/tripo/SM_CaseFiles.glb",
+  "set": "Court",
+  "size_cm": [
+   30,
+   36,
+   22
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CaseFiles",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/case_files.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "Inkwell": {
+  "file": "generated/tripo/SM_Inkwell.glb",
+  "set": "Court",
+  "size_cm": [
+   16,
+   13,
+   11
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "Inkwell",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/inkwell_tray.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "Stamp": {
+  "file": "generated/tripo/SM_Stamp.glb",
+  "set": "Court",
+  "size_cm": [
+   8,
+   8,
+   13
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "Stamp",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/rubber_stamp.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "CourtBenchTopWide": {
+  "file": "generated/tripo/SM_CourtBenchTopWide.glb",
+  "set": "Court",
+  "size_cm": [
+   100,
+   240,
+   4
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtBenchTopWide",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/judge_bench_top.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "the middle: one piece wide enough that the menu's camera sees no seam"
+ }
+}

@@ -39,6 +39,7 @@ saved
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", default="accused,wife,brother,faceless,props")
+    parser.add_argument("--pieces", default="", help="furniture: only these manifest names (comma list); default all")
     opts = parser.parse_args()
     wanted = opts.only.split(",")
     client = uemcp.Client(timeout=600)
@@ -76,6 +77,8 @@ def main():
             with open(manifest, "r", encoding="utf8") as handle:
                 pieces = json.load(handle)
             for name, piece in pieces.items():
+                if opts.pieces and name not in opts.pieces.split(","):
+                    continue
                 source = os.path.join(REPO, "Handoff", "props", piece["file"]).replace("\\", "/")
                 if not os.path.exists(source):
                     print("furniture", name, "missing", source)

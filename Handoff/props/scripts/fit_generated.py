@@ -2,9 +2,13 @@
 
   blender --background --python Handoff/props/scripts/fit_generated.py -- <in.glb> <out.glb> --name Bed
           --size 224 164 144 [--yaw 90] [--tall-end +x] [--tris 3000] [--slot Bed] [--render sheet.png]
+          [--square] [--keep-above 0.88]
 
 Steps, in order:
   1. join the model into one object, apply its transforms;
+  1b. --keep-above f: keep only what lies above f of its height (the top slab of a desk, say), cut flat;
+  1c. --square: turn it about the vertical so its footprint is the smallest rectangle (a model that came out
+      standing a few degrees askew in plan is straightened before anything else);
   2. turn it about the vertical by --yaw degrees (Unreal yaw, counter-clockwise seen from above) so that its
      front or head points the way the set needs; with --tall-end +x the end of the longest axis that stands
      highest (a bed's headboard) is turned to Unreal +X automatically;
@@ -41,6 +45,8 @@ tall_end = arg("--tall-end")
 tris = arg("--tris", default=3000, cast=int)
 slot = arg("--slot", default=name)
 render_path = arg("--render")
+square = "--square" in argv
+keep_above = arg("--keep-above", default=None, cast=float)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -72,6 +78,32 @@ def turn(deg):
     obj.data.transform(Matrix.Rotation(math.radians(-deg), 4, "Z"))
 
 
+if keep_above is not None:
+    import bmesh
+    lo, hi = bounds()
+    cut = lo.z + (hi.z - lo.z) * keep_above
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, cut),
+                           plane_no=(0, 0, 1), clear_inner=True)
+    bm.to_mesh(obj.data)
+    bm.free()
+    print("FIT kept above z %.3f (%.0f %% of the height)" % (cut, keep_above * 100))
+if square:
+    pts = [(v.co.x, v.co.y) for v in obj.data.vertices]
+    best = None
+    for tenth in range(0, 900):                     # 0 to 90 degrees in tenths
+        a = math.radians(tenth / 10.0)
+        c, s_ = math.cos(a), math.sin(a)
+        xs = [x * c - y * s_ for x, y in pts]
+        ys = [x * s_ + y * c for x, y in pts]
+        area = (max(xs) - min(xs)) * (max(ys) - min(ys))
+        if best is None or area < best[0]:
+            best = (area, tenth / 10.0)
+    if best[1] > 45.0:
+        best = (best[0], best[1] - 90.0)            # the smaller turn that gives the same rectangle
+    obj.data.transform(Matrix.Rotation(math.radians(best[1]), 4, "Z"))
+    print("FIT squared: turned %.1f degrees in plan (Blender)" % best[1])
 if tall_end:
     lo, hi = bounds()
     long_axis = 0 if (hi.x - lo.x) >= (hi.y - lo.y) else 1

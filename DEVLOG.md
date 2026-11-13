@@ -54,6 +54,7 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 | Python with Pillow (scripts written by Claude) | The game's icon and start-up picture (`AsCharged/Scripts/make_icon.py`), contact sheets of test frames |
 | Unreal Niagara, built through the Unreal MCP's Niagara toolset (`AsCharged/Scripts/make_fx.py`) | The fire (flame tongues, the glow at its foot, embers, smoke), the sparks off the blades, the gunshot (the bullet's line, muzzle flash, burning powder, smoke). No hand opened the Niagara editor |
 | Python with numpy (script written by Claude) | The tiling noise picture the flame and smoke materials are shaped by |
+| Tripo v3.1 (text to 3D), run by Codex from Claude's prompt list (`Handoff/props_in/MESHY_PROMPTS.md`) | The environment models: the court's bench, pews, rail, windows, doors, hanging lamps, clerks' desks and the things on the bench (more sets to follow) |
 | NVIDIA DLSS 4.5 Super Resolution (UE plugin 8.7.2, ported to UE 5.9 by `tools/dlss59-port.ps1`) | Upscaling the picture on RTX cards; the engine's own upscaler everywhere else. Key 4 on the HELD screen switches it |
 
 ## Generation ledger (paid AI calls)
@@ -1926,3 +1927,38 @@ the lead out of usage, said "go for it yourself" for the install.
   **Where it stands.** The blow has weight: up in front, overhead, down, a recovery, still. It is too big for a judge:
   at the low point he bends about 45 degrees over. Not yet: the gavel in the hand (grip and finger curl), the root bone
   (the retargeter put it at hip height; the game wants it on the floor), cloth on his coat with it, a person's look.
+
+### 2026-11-13 (day 2), afternoon: Codex's Tripo models into the court (environment session)
+
+**What the human asked.** Put the 40 new environment models (Tripo, made by Codex) into the sets in film order,
+court first, one set finished and shown before the next.
+
+**What the AI did.**
+- **Looked before fitting.** Every court candidate rendered flat from its four sides and from above
+  (`Handoff/props/scripts/views_sheet.py`), to read which way it faces. Found: the bench front was made facing +X
+  (turned to the dock), the window came out standing 11 degrees askew in plan, the clerk's desk has its writer's
+  side at +X.
+- **Fitter.** `fit_generated.py` learned `--square` (turn the footprint to its smallest rectangle) and `--keep-above`
+  (keep only the top slice of a model). `fit_tripo.py` holds every piece's size, turn and note and writes
+  `manifest_generated_tripo_court.json`; the models keep their full 15-19k triangles. `import_assets.py --pieces`
+  imports only the named ones.
+- **Placed (each with its box fallback kept):** the bench as three panelled sections (one model stretched to 470 cm
+  would have tripled its panels) with the green-leather top of `judge_bench_top` cut off as a 4 cm slab, one wide
+  piece in the middle so the menu sees no seam; the top stays at 240.3. Two green-shaded brass lamps, case files,
+  an inkwell and a stamp on the bench, clear of the papers, the sound block and the judge's resting hand. Three
+  short pews to each gallery row, two lengths of balusters to each side of the bar, ten arched stone windows,
+  double doors behind the gallery, three brass pendants, two clerks' writing desks.
+- **Left out, on purpose:** `gavel` and `sound_block` (both are a gavel on a block; a second gavel on the bench
+  fights the one the judge holds); `accused_dock` (a canopy and a planked lid over the man in it; the Rodin dock
+  stays); `judge_bench_top` used only as its top slice.
+- **Seen in lit frames** from the game's cameras (`lookbook.py`, now with `menu` and `court_wide_cut`) and from
+  anywhere in the room (`AsCharged/Scripts/look_from.py`: the beat's camera moved in the play world only).
+
+![The court's own shots with the new pieces](devlog/look/court_tripo_1.png)
+![The rest of the room](devlog/look/court_tripo_room.png)
+![The menu with one wide top](devlog/look/court_tripo_2.png)
+
+**Open.** The green top's studs at its corners and sides can read as a billiard table's pockets from the menu's
+camera. The clerks' desks stand in the dark (no light reaches them; no shot shows them). Size: the 13 new meshes are
+48 MB in the editor's files; the zip's real figure comes with the next package. A person has not looked yet.
+

@@ -21,7 +21,9 @@ import uemcp  # noqa: E402
 
 # name, beat number (see EACBeat), seconds to wait, extra console commands
 SHOTS = [
+    ("menu", 1, 4.0, []),
     ("court_wide", 2, 2.6, []),
+    ("court_wide_cut", 2, 8.5, []),
     ("count_one", 3, 2.4, []),
     ("fragment_wife", 4, 2.0, []),
     ("fragment_brother", 6, 2.0, []),
