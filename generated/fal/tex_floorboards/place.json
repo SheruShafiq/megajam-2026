@@ -1,0 +1,6 @@
+{
+ "name": "tex_floorboards",
+ "place": "floors of the kitchen, hall, landing and bedroom",
+ "prompt": "old dark oak floorboards seen from straight above, long narrow planks all running left to right, worn varnish, deep brown with warmer worn paths, thin dark gaps between boards, a few nail heads, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

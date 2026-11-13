@@ -33,6 +33,7 @@ kills and he is the one man who can cut a bullet out of the air.**
 | 4 | The street walk | Parked until the Nov 14 evening build is green. |
 | 5 | Packaged runs | Yes: one package and one unattended run at the end of each day, never after each change. |
 | 6 | The second-draft script | Goes into the game; he reads it by playing the court. |
+| 7 | The night and the neon (Nov 13, 18:15, to the side session: "You are the boss") | Decided by the side session: **the night after rain** (cold, wet, moon between clouds, low fog, a light wind; no falling rain), a hotel's pink sign across the yard seen through the bedroom, landing and kitchen windows, a picture house's amber sign on the roofs. Why and what each part costs: `Handoff/house/INSTALL.md`. He has seen three work-in-progress frames; he has not answered yet. |
 Order of work is by score (his word: "I'll leave the scoring to you"): the fights and the first two minutes first.
 
 ## The driver's queue, in this order
@@ -70,6 +71,11 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
 - [ ] Nov 15: the fix list; gate 4 at about 14:00; freeze 18:00; final package, video, the short dev log, upload.
 
 ## The side job (one session, Blender only, when the usage card shows room)
+- [x] **Built, not in the engine, not played (claude-house, Nov 13, 18:20-18:55 by the PC clock).** The whole spine
+      as 38 GLBs with a placement list: `Handoff/house/INSTALL.md` is the page for step H; pictures in
+      `devlog/look/house/`. The bedroom and kitchen keep today's inside sizes and door places. New in the fight
+      room: a second window, a chimney breast on the north wall, a 340 ceiling (check the marks). Still to do in
+      this lane, if it runs again: small clutter from the model generators; the street when decision 4 lifts.
 The house's spine as pieces: kitchen, hall with the stair, landing, bedroom, a front door and a bedroom door that
 swing. Walls 20 cm, ceilings 3.4 m, doors 1.4 x 2.4 m, rooms sized for a camera arm of about 2.2 m (kitchen about
 8 x 6 m, bedroom about 10 x 7.5 m), one mesh per wall run, true-scale UVs. Start from the uncommitted stair work

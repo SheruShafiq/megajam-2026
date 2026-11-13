@@ -1,0 +1,1345 @@
+{
+ "units": "Unreal centimetres, relative to the house origin (the hall's south-west inside corner, ground floor). Every piece is placed at 'at' with 'yaw' and no scale; all but the door leaf and the picture house sign sit at the origin.",
+ "pieces": {
+  "Backdrop_Hotel": {
+   "file": "glb/SM_House_Backdrop_Hotel.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -1400.0,
+    -2370.0,
+    -20.0
+   ],
+   "box_max": [
+    3200.0,
+    -200.0,
+    1790.0
+   ],
+   "faces": 1242,
+   "materials": [
+    "Brick",
+    "Marble",
+    "Yard",
+    "Paint",
+    "WinLit",
+    "SignMetal",
+    "WinDark"
+   ]
+  },
+  "Bed_Curtains": {
+   "file": "glb/SM_House_Bed_Curtains.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    812.4,
+    -170.0,
+    371.5
+   ],
+   "box_max": [
+    1347.6,
+    -150.2,
+    667.1
+   ],
+   "faces": 18444,
+   "materials": [
+    "Oak",
+    "Brass",
+    "Velvet",
+    "Cord"
+   ]
+  },
+  "Bed_DoorFrame": {
+   "file": "glb/SM_House_Bed_DoorFrame.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    315.6,
+    46.5,
+    369.0
+   ],
+   "box_max": [
+    344.4,
+    213.5,
+    624.5
+   ],
+   "faces": 440,
+   "materials": [
+    "Paint",
+    "Oak"
+   ]
+  },
+  "Bed_E": {
+   "file": "glb/SM_House_Bed_E.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    1640.0,
+    -170.0,
+    340.0
+   ],
+   "box_max": [
+    1660.0,
+    730.0,
+    710.0
+   ],
+   "faces": 9,
+   "materials": [
+    "Plaster",
+    "BedDado",
+    "BedPaper"
+   ]
+  },
+  "Bed_Fireplace": {
+   "file": "glb/SM_House_Bed_Fireplace.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    670.0,
+    648.0,
+    370.0
+   ],
+   "box_max": [
+    850.0,
+    730.0,
+    710.0
+   ],
+   "faces": 1208,
+   "materials": [
+    "BedDado",
+    "BedPaper",
+    "Plaster",
+    "Soot",
+    "Hearth",
+    "Marble",
+    "Iron",
+    "Brass",
+    "Gilt",
+    "Mirror",
+    "Oak",
+    "Ivory"
+   ]
+  },
+  "Bed_Floor": {
+   "file": "glb/SM_House_Bed_Floor.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    340.0,
+    -170.0,
+    340.0
+   ],
+   "box_max": [
+    1640.0,
+    730.0,
+    370.0
+   ],
+   "faces": 6,
+   "materials": [
+    "BoardsX",
+    "Plaster",
+    "Paint"
+   ]
+  },
+  "Bed_Glass": {
+   "file": "glb/SM_House_Bed_Glass.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    882.5,
+    -182.5,
+    452.0
+   ],
+   "box_max": [
+    1277.5,
+    -177.5,
+    632.5
+   ],
+   "faces": 4,
+   "materials": [
+    "Glass"
+   ]
+  },
+  "Bed_Lid": {
+   "file": "glb/SM_House_Bed_Lid.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    340.0,
+    -170.0,
+    710.0
+   ],
+   "box_max": [
+    1640.0,
+    730.0,
+    740.0
+   ],
+   "faces": 6,
+   "materials": [
+    "Plaster",
+    "Paint"
+   ]
+  },
+  "Bed_Life": {
+   "file": "glb/SM_House_Bed_Life.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    340.4,
+    -166.0,
+    370.0
+   ],
+   "box_max": [
+    1639.6,
+    729.6,
+    710.0
+   ],
+   "faces": 2102,
+   "materials": [
+    "Gilt",
+    "Soot",
+    "PicHarbour",
+    "Cord",
+    "Brass",
+    "Oak",
+    "PicMoor",
+    "PicBotanical",
+    "Paint",
+    "Shade",
+    "Ivory"
+   ]
+  },
+  "Bed_N": {
+   "file": "glb/SM_House_Bed_N.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    340.0,
+    730.0,
+    340.0
+   ],
+   "box_max": [
+    1660.0,
+    750.0,
+    710.0
+   ],
+   "faces": 9,
+   "materials": [
+    "Plaster",
+    "BedDado",
+    "BedPaper"
+   ]
+  },
+  "Bed_Rug": {
+   "file": "glb/SM_House_Bed_Rug.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    720.0,
+    120.0,
+    370.0
+   ],
+   "box_max": [
+    1260.0,
+    480.0,
+    371.3
+   ],
+   "faces": 7,
+   "materials": [
+    "RunnerEdge",
+    "Rug"
+   ]
+  },
+  "Bed_S": {
+   "file": "glb/SM_House_Bed_S.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    320.0,
+    -190.0,
+    340.0
+   ],
+   "box_max": [
+    1660.0,
+    -170.0,
+    710.0
+   ],
+   "faces": 51,
+   "materials": [
+    "Plaster",
+    "BedDado",
+    "BedPaper",
+    "Paint"
+   ]
+  },
+  "Bed_Trim": {
+   "file": "glb/SM_House_Bed_Trim.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    340.0,
+    -170.0,
+    370.0
+   ],
+   "box_max": [
+    1640.0,
+    730.0,
+    710.0
+   ],
+   "faces": 384,
+   "materials": [
+    "Paint"
+   ]
+  },
+  "Bed_Windows": {
+   "file": "glb/SM_House_Bed_Windows.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    862.5,
+    -195.0,
+    428.0
+   ],
+   "box_max": [
+    1297.5,
+    -164.5,
+    653.5
+   ],
+   "faces": 964,
+   "materials": [
+    "Paint",
+    "Brass"
+   ]
+  },
+  "DoorLeaf": {
+   "file": "glb/SM_House_DoorLeaf.glb",
+   "at": [
+    337.8,
+    62.3,
+    370.0
+   ],
+   "yaw": -28.0,
+   "box_min": [
+    -9.1,
+    -0.3,
+    0.6
+   ],
+   "box_max": [
+    9.1,
+    135.4,
+    239.2
+   ],
+   "faces": 442,
+   "materials": [
+    "Oak",
+    "Brass"
+   ]
+  },
+  "Hall_E": {
+   "file": "glb/SM_House_Hall_E.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    320.0,
+    -170.0,
+    0.0
+   ],
+   "box_max": [
+    340.0,
+    1060.0,
+    710.0
+   ],
+   "faces": 109,
+   "materials": [
+    "Plaster",
+    "Oak",
+    "HallPaper",
+    "BedDado",
+    "BedPaper",
+    "Paint"
+   ]
+  },
+  "Hall_Floor": {
+   "file": "glb/SM_House_Hall_Floor.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    0.0,
+    -0.0,
+    -30.0
+   ],
+   "box_max": [
+    320.0,
+    1060.0,
+    0.0
+   ],
+   "faces": 6,
+   "materials": [
+    "BoardsY",
+    "Plaster",
+    "Paint"
+   ]
+  },
+  "Hall_Glass": {
+   "file": "glb/SM_House_Hall_Glass.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    50.0,
+    -12.5,
+    252.0
+   ],
+   "box_max": [
+    212.5,
+    1069.5,
+    632.5
+   ],
+   "faces": 3,
+   "materials": [
+    "Glass"
+   ]
+  },
+  "Hall_Lid": {
+   "file": "glb/SM_House_Hall_Lid.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    0.0,
+    -0.0,
+    710.0
+   ],
+   "box_max": [
+    320.0,
+    1060.0,
+    740.0
+   ],
+   "faces": 6,
+   "materials": [
+    "Plaster",
+    "Paint"
+   ]
+  },
+  "Hall_N": {
+   "file": "glb/SM_House_Hall_N.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -20.0,
+    1060.0,
+    0.0
+   ],
+   "box_max": [
+    340.0,
+    1080.0,
+    710.0
+   ],
+   "faces": 36,
+   "materials": [
+    "Oak",
+    "HallPaper",
+    "Plaster",
+    "Paint"
+   ]
+  },
+  "Hall_S": {
+   "file": "glb/SM_House_Hall_S.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -20.0,
+    -20.0,
+    0.0
+   ],
+   "box_max": [
+    320.0,
+    0.0,
+    710.0
+   ],
+   "faces": 41,
+   "materials": [
+    "Plaster",
+    "Oak",
+    "HallPaper",
+    "Paint"
+   ]
+  },
+  "Hall_Trim": {
+   "file": "glb/SM_House_Hall_Trim.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -24.4,
+    -25.0,
+    -1.0
+   ],
+   "box_max": [
+    344.4,
+    1084.4,
+    710.0
+   ],
+   "faces": 4391,
+   "materials": [
+    "Oak",
+    "Paint",
+    "Brass",
+    "Runner",
+    "RunnerEdge",
+    "Soot",
+    "PicPier",
+    "PicViaduct",
+    "PicStreet",
+    "Iron",
+    "Shade"
+   ]
+  },
+  "Hall_W": {
+   "file": "glb/SM_House_Hall_W.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -20.0,
+    -0.0,
+    0.0
+   ],
+   "box_max": [
+    0.0,
+    1060.0,
+    710.0
+   ],
+   "faces": 55,
+   "materials": [
+    "KitBoard",
+    "KitPaper",
+    "Plaster",
+    "Oak",
+    "HallPaper",
+    "Paint"
+   ]
+  },
+  "Kit_Curtains": {
+   "file": "glb/SM_House_Kit_Curtains.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -737.6,
+    440.0,
+    74.5
+   ],
+   "box_max": [
+    -462.4,
+    459.8,
+    267.1
+   ],
+   "faces": 9222,
+   "materials": [
+    "Oak",
+    "Brass",
+    "Velvet",
+    "Cord"
+   ]
+  },
+  "Kit_Floor": {
+   "file": "glb/SM_House_Kit_Floor.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -880.0,
+    440.0,
+    -30.0
+   ],
+   "box_max": [
+    -20.0,
+    1060.0,
+    0.0
+   ],
+   "faces": 6,
+   "materials": [
+    "KitTiles",
+    "Plaster",
+    "Paint"
+   ]
+  },
+  "Kit_Glass": {
+   "file": "glb/SM_House_Kit_Glass.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -667.5,
+    427.5,
+    102.0
+   ],
+   "box_max": [
+    -532.5,
+    432.5,
+    232.5
+   ],
+   "faces": 2,
+   "materials": [
+    "Glass"
+   ]
+  },
+  "Kit_Lid": {
+   "file": "glb/SM_House_Kit_Lid.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -880.0,
+    440.0,
+    340.0
+   ],
+   "box_max": [
+    -20.0,
+    1060.0,
+    370.0
+   ],
+   "faces": 6,
+   "materials": [
+    "Plaster",
+    "Paint"
+   ]
+  },
+  "Kit_N": {
+   "file": "glb/SM_House_Kit_N.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -900.0,
+    1060.0,
+    0.0
+   ],
+   "box_max": [
+    -20.0,
+    1080.0,
+    370.0
+   ],
+   "faces": 9,
+   "materials": [
+    "KitBoard",
+    "KitPaper",
+    "Plaster"
+   ]
+  },
+  "Kit_S": {
+   "file": "glb/SM_House_Kit_S.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -900.0,
+    420.0,
+    0.0
+   ],
+   "box_max": [
+    -20.0,
+    440.0,
+    370.0
+   ],
+   "faces": 32,
+   "materials": [
+    "Plaster",
+    "KitBoard",
+    "KitPaper",
+    "Paint"
+   ]
+  },
+  "Kit_Trim": {
+   "file": "glb/SM_House_Kit_Trim.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -880.0,
+    415.0,
+    0.0
+   ],
+   "box_max": [
+    -20.0,
+    1060.0,
+    340.0
+   ],
+   "faces": 674,
+   "materials": [
+    "Paint",
+    "Brass"
+   ]
+  },
+  "Kit_W": {
+   "file": "glb/SM_House_Kit_W.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -900.0,
+    440.0,
+    0.0
+   ],
+   "box_max": [
+    -880.0,
+    1060.0,
+    370.0
+   ],
+   "faces": 9,
+   "materials": [
+    "Plaster",
+    "KitBoard",
+    "KitPaper"
+   ]
+  },
+  "Landing": {
+   "file": "glb/SM_House_Landing.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    0.0,
+    -0.0,
+    340.0
+   ],
+   "box_max": [
+    320.0,
+    260.0,
+    370.0
+   ],
+   "faces": 6,
+   "materials": [
+    "BoardsY",
+    "Plaster",
+    "Oak"
+   ]
+  },
+  "Sign_Hotel": {
+   "file": "glb/SM_House_Sign_Hotel.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    872.0,
+    -1750.7,
+    330.0
+   ],
+   "box_max": [
+    1028.0,
+    -1600.0,
+    1021.4
+   ],
+   "faces": 74,
+   "materials": [
+    "SignMetal"
+   ]
+  },
+  "Sign_Hotel_Tubes": {
+   "file": "glb/SM_House_Sign_Hotel_Tubes.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    880.4,
+    -1596.6,
+    340.4
+   ],
+   "box_max": [
+    1019.6,
+    -1591.7,
+    999.6
+   ],
+   "faces": 640,
+   "materials": [
+    "NeonRed",
+    "NeonCyan"
+   ]
+  },
+  "Sign_PictureHouse": {
+   "file": "glb/SM_House_Sign_PictureHouse.glb",
+   "at": [
+    -420.0,
+    -1742.0,
+    1790.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -350.0,
+    -142.1,
+    -1.2
+   ],
+   "box_max": [
+    350.0,
+    4.0,
+    330.0
+   ],
+   "faces": 198,
+   "materials": [
+    "SignMetal"
+   ]
+  },
+  "Sign_PictureHouse_Tubes": {
+   "file": "glb/SM_House_Sign_PictureHouse_Tubes.glb",
+   "at": [
+    -420.0,
+    -1742.0,
+    1790.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    -320.0,
+    4.7,
+    38.2
+   ],
+   "box_max": [
+    320.0,
+    9.3,
+    323.8
+   ],
+   "faces": 1342,
+   "materials": [
+    "NeonAmber",
+    "NeonCyan"
+   ]
+  },
+  "Stair": {
+   "file": "glb/SM_House_Stair.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    159.4,
+    253.9,
+    0.0
+   ],
+   "box_max": [
+    320.0,
+    781.0,
+    376.0
+   ],
+   "faces": 2215,
+   "materials": [
+    "Oak",
+    "Paint",
+    "Runner",
+    "RunnerEdge",
+    "Brass"
+   ]
+  },
+  "Stair_Balustrade": {
+   "file": "glb/SM_House_Stair_Balustrade.glb",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "box_min": [
+    0.0,
+    247.5,
+    0.0
+   ],
+   "box_max": [
+    172.5,
+    792.0,
+    503.8
+   ],
+   "faces": 6264,
+   "materials": [
+    "Oak",
+    "Paint"
+   ]
+  }
+ },
+ "old_sets": {
+  "kitchen_origin": [
+   -450,
+   750,
+   0
+  ],
+  "bedroom_origin": [
+   990,
+   280,
+   370.0
+  ],
+  "note": "today's Kitchen and Bedroom marks, props and lamps keep their numbers when KIT and BED are moved to house origin + these. Ceilings are 340 now (were 290 and 300): pendants and ceiling lamps go up."
+ },
+ "doors": {
+  "leaf_mesh": "DoorLeaf (136 x 239, hinge at its origin, runs along +y at yaw 0)",
+  "front": {
+   "hinge": [
+    52.3,
+    1064.0,
+    0
+   ],
+   "closed_yaw": -90,
+   "opens": "into the hall: yaw toward -180"
+  },
+  "kitchen": {
+   "hinge": [
+    -16.0,
+    532.3,
+    0
+   ],
+   "closed_yaw": 0,
+   "opens": "into the kitchen: yaw toward +90"
+  },
+  "bedroom": {
+   "hinge": [
+    337.8,
+    62.3,
+    370.0
+   ],
+   "closed_yaw": 0,
+   "opens": "into the bedroom: yaw toward -90"
+  },
+  "front_room": {
+   "hinge": [
+    324.0,
+    852.3,
+    0
+   ],
+   "closed_yaw": 0,
+   "opens": "never: nothing is behind it"
+  }
+ },
+ "walk": {
+  "front_door_inside": [
+   120,
+   1000,
+   0
+  ],
+  "stair_foot": [
+   240,
+   813.0,
+   0
+  ],
+  "stair_top": [
+   240,
+   230,
+   370.0
+  ],
+  "bedroom_door_landing_side": [
+   270,
+   130,
+   370.0
+  ],
+  "kitchen_door_hall_side": [
+   60,
+   600,
+   0
+  ],
+  "stair_ramp": {
+   "from": [
+    240,
+    773.0,
+    0
+   ],
+   "to": [
+    240,
+    260,
+    370.0
+   ],
+   "width": 150,
+   "note": "lay the unseen ramp here as the old stair had; the balustrade side (x 160) needs a blocking wall from the ramp up 100, and the landing edge y 260 for x 0..160 the same"
+  }
+ },
+ "walls": [
+  {
+   "name": "Hall_S",
+   "axis": "x",
+   "low_face": -20.0,
+   "from": -20.0,
+   "to": 320,
+   "z0": 0,
+   "z1": 710
+  },
+  {
+   "name": "Hall_N",
+   "axis": "x",
+   "low_face": 1060,
+   "from": -20.0,
+   "to": 340,
+   "z0": 0,
+   "z1": 710
+  },
+  {
+   "name": "Hall_W",
+   "axis": "y",
+   "low_face": -20.0,
+   "from": 0,
+   "to": 1060,
+   "z0": 0,
+   "z1": 710
+  },
+  {
+   "name": "Hall_E",
+   "axis": "y",
+   "low_face": 320,
+   "from": -170,
+   "to": 1060,
+   "z0": 0,
+   "z1": 710
+  },
+  {
+   "name": "Bed_S",
+   "axis": "x",
+   "low_face": -190.0,
+   "from": 320,
+   "to": 1660.0,
+   "z0": 340,
+   "z1": 710
+  },
+  {
+   "name": "Bed_N",
+   "axis": "x",
+   "low_face": 730.0,
+   "from": 340,
+   "to": 1660.0,
+   "z0": 340,
+   "z1": 710
+  },
+  {
+   "name": "Bed_E",
+   "axis": "y",
+   "low_face": 1640.0,
+   "from": -170.0,
+   "to": 730.0,
+   "z0": 340,
+   "z1": 710
+  },
+  {
+   "name": "Kit_S",
+   "axis": "x",
+   "low_face": 420,
+   "from": -900,
+   "to": -20.0,
+   "z0": 0,
+   "z1": 370
+  },
+  {
+   "name": "Kit_N",
+   "axis": "x",
+   "low_face": 1060,
+   "from": -900,
+   "to": -20.0,
+   "z0": 0,
+   "z1": 370
+  },
+  {
+   "name": "Kit_W",
+   "axis": "y",
+   "low_face": -900,
+   "from": 440,
+   "to": 1060,
+   "z0": 0,
+   "z1": 370
+  }
+ ],
+ "openings": {
+  "bedroom_windows": [
+   [
+    950.0,
+    150.0,
+    445.0,
+    640.0
+   ],
+   [
+    1210.0,
+    150.0,
+    445.0,
+    640.0
+   ]
+  ],
+  "landing_window": [
+   160.0,
+   120.0,
+   450.0,
+   640.0
+  ],
+  "kitchen_window": [
+   -600.0,
+   150.0,
+   95.0,
+   240.0
+  ],
+  "door_width": 140.0,
+  "door_height": 240.0,
+  "chimney_breast": {
+   "centre_x": 760.0,
+   "width": 180.0,
+   "depth": 36.0,
+   "wall": "bedroom north, y 730",
+   "coals": [
+    760.0,
+    708.0,
+    390.0
+   ]
+  }
+ },
+ "lights_as_framed_in_blender": [
+  {
+   "what": "the hotel sign's light through the bedroom windows: a spot, deep pink (1.0, 0.06, 0.22)",
+   "from": [
+    950.0,
+    -1560.0,
+    760
+   ],
+   "aim": [
+    950.0,
+    250,
+    410.0
+   ],
+   "cone_deg": 40
+  },
+  {
+   "what": "the same through the landing window",
+   "from": [
+    950.0,
+    -1560.0,
+    760
+   ],
+   "aim": [
+    160,
+    60,
+    470
+   ],
+   "cone_deg": 11
+  },
+  {
+   "what": "the same through the kitchen window",
+   "from": [
+    950.0,
+    -1560.0,
+    760
+   ],
+   "aim": [
+    -600.0,
+    520,
+    120
+   ],
+   "cone_deg": 9
+  },
+  {
+   "what": "the moon: a directional light, pale blue (0.55, 0.70, 1.0), travelling",
+   "direction": [
+    900,
+    1200,
+    -930
+   ]
+  },
+  {
+   "what": "bedside lamp, warm",
+   "at": [
+    1590,
+    60,
+    475.0
+   ]
+  },
+  {
+   "what": "corner lamp, warm",
+   "at": [
+    670,
+    640,
+    520.0
+   ]
+  },
+  {
+   "what": "coals in the grate, orange-red, low",
+   "at": [
+    760.0,
+    686.0,
+    392.0
+   ]
+  },
+  {
+   "what": "bedroom pendant",
+   "at": [
+    990,
+    400,
+    644.0
+   ]
+  },
+  {
+   "what": "hall lantern, warm",
+   "at": [
+    120,
+    900,
+    455
+   ]
+  },
+  {
+   "what": "landing lamp",
+   "at": [
+    60,
+    60,
+    585.0
+   ]
+  },
+  {
+   "what": "under the landing",
+   "at": [
+    40,
+    420,
+    215
+   ]
+  },
+  {
+   "what": "kitchen pendant",
+   "at": [
+    -410,
+    750,
+    235
+   ]
+  }
+ ],
+ "glow_materials": {
+  "NeonRed": [
+   1.0,
+   0.07,
+   0.2
+  ],
+  "NeonCyan": [
+   0.1,
+   0.85,
+   1.0
+  ],
+  "NeonAmber": [
+   1.0,
+   0.55,
+   0.12
+  ],
+  "WinLit": [
+   1.0,
+   0.66,
+   0.3
+  ],
+  "Shade": [
+   0.8,
+   0.62,
+   0.4
+  ],
+  "note": "the film is exposed for a mid grey of 5: give the neon a glow power of 30 or more, the lit windows about 8"
+ }
+}

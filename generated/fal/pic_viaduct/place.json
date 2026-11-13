@@ -1,0 +1,6 @@
+{
+ "name": "pic_viaduct",
+ "place": "small framed picture on the stair wall, middle",
+ "prompt": "a small old oil painting of a steam train crossing a tall stone viaduct in a rainy valley at dusk, smoke trailing, sombre greens and greys, painterly stylised illustration, muted colours, no text, no signature, no frame, no border",
+ "endpoint": "fal-ai/z-image/turbo"
+}

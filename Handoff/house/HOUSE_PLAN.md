@@ -1,6 +1,8 @@
 # The house, remade as one place you walk through (proposal, 2026-11-13 afternoon)
 
-**Status: waiting for the human's yes.** Picture: `Handoff/house/house_plan_v1.png` (made by `draw_plan.py`).
+**Status: a proposal, trimmed by NOW.md decision 2 and then built smaller on Nov 13 evening (hall, stair, landing,
+bedroom, kitchen; no front room, bathroom, box room or roof terrace). What was built and how it goes in:
+`Handoff/house/INSTALL.md`.** Picture of the proposal: `Handoff/house/house_plan_v1.png` (made by `draw_plan.py`).
 
 ## Why
 The human, Nov 13: the house is "the only location you get to play in, it should be worth while", "so cramped", the

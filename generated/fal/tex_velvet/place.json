@@ -1,0 +1,6 @@
+{
+ "name": "tex_velvet",
+ "place": "the curtains of the bedroom, kitchen and landing windows",
+ "prompt": "heavy cotton velvet curtain fabric, deep wine red, soft short pile with faint vertical crush marks and sheen variation, almost plain, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

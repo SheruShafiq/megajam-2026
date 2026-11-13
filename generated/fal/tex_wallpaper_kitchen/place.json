@@ -1,0 +1,6 @@
+{
+ "name": "tex_wallpaper_kitchen",
+ "place": "kitchen walls above the dado rail",
+ "prompt": "old kitchen wallpaper from the 1930s, warm ochre and mustard ground with a small regular sprig and dot print in darker brown and faded cream, clearly visible pattern, matte paper, slightly greasy and aged, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab253fb/k-h4YZYilgWck31RsgR-t_LMZxcLz9.png",
+      "content_type": "image/png",
+      "file_name": "k-h4YZYilgWck31RsgR-t_LMZxcLz9.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "timings": {
+    "inference": 5.593750550000095,
+    "safety_checker": 0.023784949000173583
+  },
+  "seed": 2094041533,
+  "has_nsfw_concepts": [
+    false
+  ],
+  "prompt": "old kitchen wallpaper from the 1930s, warm ochre and mustard ground with a small regular sprig and dot print in darker brown and faded cream, clearly visible pattern, matte paper, slightly greasy and aged, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text"
+}

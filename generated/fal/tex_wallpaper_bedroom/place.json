@@ -1,0 +1,5 @@
+{
+ "name": "tex_wallpaper_bedroom",
+ "place": "bedroom walls above the dado rail",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

@@ -1,0 +1,6 @@
+{
+ "name": "tex_rug_bedroom",
+ "place": "the rug in the middle of the bedroom floor (replaces the script-drawn one)",
+ "prompt": "a large old hand-knotted wool rug photographed from straight above, the rug fills the whole picture edge to edge, deep indigo blue field with a faded wine-red central medallion and cream and rust geometric border bands, worn and threadbare in places, flat even light, no floor visible, no shadows, no fringe, no text",
+ "endpoint": "fal-ai/z-image/turbo"
+}

@@ -1,0 +1,6 @@
+{
+ "name": "tex_runner",
+ "place": "the stair runner and the hall runner",
+ "prompt": "woven wool stair carpet runner seen from straight above, deep crimson field with a small repeating dark navy diamond motif, flat weave texture, worn, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

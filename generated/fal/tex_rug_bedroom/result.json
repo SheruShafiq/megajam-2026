@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab25443/XYQOSaNmc-4bJsBChiPOF_9VnDDTwD.png",
+      "content_type": "image/png",
+      "file_name": "XYQOSaNmc-4bJsBChiPOF_9VnDDTwD.png",
+      "file_size": null,
+      "width": 1536,
+      "height": 1024
+    }
+  ],
+  "timings": {
+    "inference": 1.4756541120000293,
+    "safety_checker": 0.03000931400003992
+  },
+  "seed": 169453332,
+  "has_nsfw_concepts": [
+    false
+  ],
+  "prompt": "a large old hand-knotted wool rug photographed from straight above, the rug fills the whole picture edge to edge, deep indigo blue field with a faded wine-red central medallion and cream and rust geometric border bands, worn and threadbare in places, flat even light, no floor visible, no shadows, no fringe, no text"
+}

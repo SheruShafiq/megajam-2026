@@ -2589,3 +2589,37 @@ He: "lets get the full voicing suite in... I am very excited!"
 - A shot whose aim point lies beside or behind the muzzle (someone at arm's length on the camera's line) now flies
   along the crosshair's own direction from the muzzle, not off at an angle (his "doesn't fire in the direction of the
   crosshair", seen twice). Built; not reproduced, so not proved.
+
+### 2026-11-13 (day 2), 18:20-18:55 by the PC clock: the house as one place, and neon in the night (claude-house, the side session; Blender only)
+The human, 18:15: "work in blender to improve our world fidelity, house, street etc ... a prettier, lived in world.
+I also want some neon lighting in there. It's a cold winter night, with fog and light breeze, moonlight. Or maybe
+it's raining? You are the boss." He was playing the fights with the driver meanwhile.
+- **What was wrong** (frames of Nov 13): the rooms were flat-painted boxes: no skirting, no window you could believe
+  in, an empty ceiling, one drawn rug. Picture before: `devlog/look/bedroom_fix2.png`, `kitchen_smalls_home.png`.
+- **Built** (`Handoff/house/make_house.py`, Blender 5.1 headless, 20 s a build): the hall with a straight stair
+  (20 risers, turned balusters, newels, a runner under brass rods, a panelled spandrel), the landing with its
+  window, the bedroom and the kitchen at today's inside sizes, all as one house. One mesh per wall run; oak
+  panelling, dado and picture rails, cornices, six-over-six sash windows (one left open a hand), six-panel doors,
+  heavy curtains on poles with rings and cords, a chimney breast with a slate mantel, grate, clock, candlesticks
+  and a mirror that faces the windows, a column radiator, a pendant on a ceiling rose, a hall lantern, coat pegs,
+  nine framed pictures hung by cords from the rail and climbing the stair wall. 38 GLBs, 14 MB, about 50,000 faces.
+- **Neon**: single-stroke letters of bent tube, made by script (every letter is a path with its corners turned on a
+  radius, swept into a tube: no font, so nothing to license). A blade sign HOTEL across the yard, pink in a cyan
+  border, placed where the bedroom's west window frames it; PICTURE HOUSE in amber on the roofs (the theme's own
+  word: the night is the film the court will cut).
+- **The weather call**: the night after rain; no falling rain (it would hide the moon the bedroom and roof are lit
+  by, and argue with the fire). Reasons and the engine jobs it means: `Handoff/house/INSTALL.md`.
+- **Tools and cost**: fal `z-image/turbo/tiling` and `z-image/turbo`, 19 pictures, about $0.29 (the ledger is
+  `devlog/fal-generations.jsonl`, prompts beside each picture in `generated/fal/tex_*` and `pic_*`): three
+  wallpapers, floorboards, kitchen tiles, plaster, brick, oak, a carpet, the bedroom rug, six pictures for the
+  walls. Two were not used and say so here: `tex_velvet` (it drew folds into the cloth) and `tex_runner` (it drew
+  stair shading); the carpet was asked for again once, flat. Levels only were changed on the kept copies
+  (`Handoff/house/tex`). Geometry is all script; the furniture in the frames is the game's own Tripo pieces.
+- **Looked at**: eleven Blender frames from standing height and three close-ups under a plain lamp
+  (`devlog/look/house/house_sheet.jpg`). Found and fixed on the way: the sign hidden behind the pier between the
+  windows, panelling running across the landing window, a lantern lighting nothing, a runner that read as plastic.
+- **Not tested**: nothing is in the engine; Blender's light is not the game's; no one has walked it. The curtains
+  were his worst complaint and have only been judged by me in Blender.
+- **The human**: asked for it and set the direction; was sent three frames at 18:40.
+
+![The house, Blender frames](devlog/look/house/house_sheet.jpg)

@@ -1,0 +1,6 @@
+{
+ "name": "tex_brick_soot",
+ "place": "the building across the yard seen through the windows, and the chimney breast",
+ "prompt": "old city brick wall, small dark sooty red-brown and purple-black bricks in stretcher bond, twelve courses high, recessed dark mortar, rain-darkened, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

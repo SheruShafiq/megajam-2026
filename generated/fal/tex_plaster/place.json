@@ -1,0 +1,6 @@
+{
+ "name": "tex_plaster",
+ "place": "ceilings and the plaster frieze above the picture rail",
+ "prompt": "old painted lime plaster ceiling, warm off-white, very faint hairline cracks and soft uneven brush marks, subtle soot shading, almost plain, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

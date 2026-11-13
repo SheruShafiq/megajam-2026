@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab25402/bfUWjGxzqWuADphAoDAUG_LvjcfP04.png",
+      "content_type": "image/png",
+      "file_name": "bfUWjGxzqWuADphAoDAUG_LvjcfP04.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "timings": {
+    "inference": 6.001201594000008,
+    "safety_checker": 0.0205721380000341
+  },
+  "seed": 377003148,
+  "has_nsfw_concepts": [
+    false
+  ],
+  "prompt": "dark stained oak wood, straight vertical grain, rich brown with darker streaks, old shellac varnish, subtle, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text"
+}

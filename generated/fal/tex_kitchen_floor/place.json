@@ -1,0 +1,6 @@
+{
+ "name": "tex_kitchen_floor",
+ "place": "kitchen floor",
+ "prompt": "old kitchen floor of square quarry tiles laid in a chequer of terracotta red and soft black, seen from straight above, eight tiles across, worn matte glaze, thin dark grout lines, chipped corners, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

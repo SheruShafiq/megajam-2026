@@ -1,0 +1,6 @@
+{
+ "name": "pic_moor",
+ "place": "framed picture over the dresser, bedroom north wall",
+ "prompt": "an old landscape painting of an empty winter moor road at dusk, bare trees, low grey clouds with a break of pale gold light on the horizon, sombre browns and greys, painterly stylised illustration, muted colours, no text, no signature, no frame, no border",
+ "endpoint": "fal-ai/z-image/turbo"
+}

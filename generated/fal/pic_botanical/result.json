@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab25444/H1tH0XN4Mq3DmwKIlkFa1_4RurvJ4z.png",
+      "content_type": "image/png",
+      "file_name": "H1tH0XN4Mq3DmwKIlkFa1_4RurvJ4z.png",
+      "file_size": null,
+      "width": 896,
+      "height": 1280
+    }
+  ],
+  "timings": {
+    "inference": 1.0682471100000157,
+    "safety_checker": 0.0264820840000084
+  },
+  "seed": 1959008188,
+  "has_nsfw_concepts": [
+    false
+  ],
+  "prompt": "an antique botanical print of a single branch of a flowering quince on yellowed paper, fine ink line and faded watercolour, plain cream background, painterly stylised illustration, muted colours, no text, no signature, no frame, no border"
+}

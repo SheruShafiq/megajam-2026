@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab253fe/O7msqwmqB-CIG-1i30ua6_jS9VvOgn.png",
+      "content_type": "image/png",
+      "file_name": "O7msqwmqB-CIG-1i30ua6_jS9VvOgn.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "timings": {
+    "inference": 7.866635411999994,
+    "safety_checker": 0.020251121999990573
+  },
+  "seed": 1727774431,
+  "has_nsfw_concepts": [
+    false
+  ],
+  "prompt": "old painted lime plaster ceiling, warm off-white, very faint hairline cracks and soft uneven brush marks, subtle soot shading, almost plain, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text"
+}

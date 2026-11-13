@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab253fd/GUGh0zeSKV_CAvOg3hVQn_7iwOYIhL.png",
+      "content_type": "image/png",
+      "file_name": "GUGh0zeSKV_CAvOg3hVQn_7iwOYIhL.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "timings": {
+    "inference": 5.952968298999849,
+    "safety_checker": 0.026137474000051952
+  },
+  "seed": 1691337488,
+  "has_nsfw_concepts": [
+    false
+  ],
+  "prompt": "old kitchen floor of square quarry tiles laid in a chequer of terracotta red and soft black, seen from straight above, eight tiles across, worn matte glaze, thin dark grout lines, chipped corners, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text"
+}

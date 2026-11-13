@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab25474/8bcHZixWgtCjG7I5cjAKj_gHxAG4cu.png",
+      "content_type": "image/png",
+      "file_name": "8bcHZixWgtCjG7I5cjAKj_gHxAG4cu.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 768
+    }
+  ],
+  "timings": {
+    "inference": 0.7456263080002827,
+    "safety_checker": 0.02311713500012047
+  },
+  "seed": 1408899202,
+  "has_nsfw_concepts": [
+    false
+  ],
+  "prompt": "an old sepia photograph of a seaside pier in winter, empty benches, gulls, grey sea, faded and foxed at the edges, painterly stylised illustration, muted colours, no text, no signature, no frame, no border"
+}

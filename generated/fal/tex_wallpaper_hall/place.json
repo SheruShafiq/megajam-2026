@@ -1,0 +1,6 @@
+{
+ "name": "tex_wallpaper_hall",
+ "place": "hall, stair and landing walls above the panelling",
+ "prompt": "old hallway wallpaper from the 1930s, deep bottle green ground with narrow vertical tone-on-tone stripes and a thin faded gold pinstripe, clearly visible stripes, matte paper, aged and slightly scuffed, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

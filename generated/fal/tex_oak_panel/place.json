@@ -1,0 +1,6 @@
+{
+ "name": "tex_oak_panel",
+ "place": "wall panelling, doors, stair and window woodwork",
+ "prompt": "dark stained oak wood, straight vertical grain, rich brown with darker streaks, old shellac varnish, subtle, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

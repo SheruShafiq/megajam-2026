@@ -1,0 +1,6 @@
+{
+ "name": "pic_street",
+ "place": "small framed picture on the stair wall, highest",
+ "prompt": "an old etching of a narrow terraced street at night in rain, one gas lamp lit, wet cobbles shining, a single figure with an umbrella seen from behind, fine black line on cream paper, painterly stylised illustration, muted colours, no text, no signature, no frame, no border",
+ "endpoint": "fal-ai/z-image/turbo"
+}

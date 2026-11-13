@@ -1,0 +1,6 @@
+{
+ "name": "tex_carpet_runner",
+ "place": "the stair runner and the hall runner (second try: the first drew stair shading into the cloth)",
+ "prompt": "seamless tiling texture of a flat woven wool carpet seen from straight above, perfectly even light, deep crimson red field with a small regular lattice of tiny dark navy diamonds, visible wool pile, no folds, no creases, no stripes of light, no shadows, no perspective, no text",
+ "endpoint": "fal-ai/z-image/turbo/tiling"
+}

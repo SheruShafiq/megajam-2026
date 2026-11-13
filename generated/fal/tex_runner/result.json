@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab25401/bCX6Qr3NXpyQajGF0JRK7_ewh9Pm54.png",
+      "content_type": "image/png",
+      "file_name": "bCX6Qr3NXpyQajGF0JRK7_ewh9Pm54.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "timings": {
+    "inference": 5.938111537999987,
+    "safety_checker": 0.024705782000012277
+  },
+  "seed": 259153737,
+  "has_nsfw_concepts": [
+    false
+  ],
+  "prompt": "woven wool stair carpet runner seen from straight above, deep crimson field with a small repeating dark navy diamond motif, flat weave texture, worn, seamless tiling texture, flat front view, hand-painted stylised look, soft even light, no shadows, no perspective, no text"
+}

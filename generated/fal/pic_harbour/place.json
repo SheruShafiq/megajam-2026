@@ -1,0 +1,6 @@
+{
+ "name": "pic_harbour",
+ "place": "framed picture over the bed's head, bedroom east wall",
+ "prompt": "an old oil painting of a small harbour at night under a full moon, fishing boats at anchor, moonlight on dark water, deep blue and grey with one warm lamp on the quay, painterly stylised illustration, muted colours, no text, no signature, no frame, no border",
+ "endpoint": "fal-ai/z-image/turbo"
+}

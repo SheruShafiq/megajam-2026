@@ -1,0 +1,6 @@
+{
+ "name": "pic_pier",
+ "place": "small framed picture on the stair wall, lowest",
+ "prompt": "an old sepia photograph of a seaside pier in winter, empty benches, gulls, grey sea, faded and foxed at the edges, painterly stylised illustration, muted colours, no text, no signature, no frame, no border",
+ "endpoint": "fal-ai/z-image/turbo"
+}
