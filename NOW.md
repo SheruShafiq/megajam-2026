@@ -65,7 +65,8 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
 - [ ] A7. The last charge, by decision 3.
 - [ ] **End of every day: package (`tools/package.ps1`), one unattended run, the result in the dev log.**
 - [ ] **Gate 3 (Nov 14, about 19:00): the whole film from a package on his laptop, twice.** After it: fixes only.
-- [ ] Fix list so far: switching to fullscreen inside the game crashes it (Nov 13, his play); the brother's fingers on his entry pose; Vee's walk and most attacks look poor (only the spin is good).
+- [ ] Fix list so far (his play, Nov 13): switching to fullscreen inside the game crashes it; the brother's fingers on his entry pose; Vee's walk and most attacks look poor (only the spin is good); the judge's paper hand bends wrongly and his gavel strikes sideways; a shot now and then flies off the crosshair's line (seen twice); sword grip; Vee's hair (cloth, 2 to 4 h, after the animations). Next big step by his word: animations.
+- [x] C3 (Nov 13, 16:50-19:00): the second draft is in and every line is voiced, with his story calls (Vee's brother Axon, Halloran and Wray, the court never sees the night). Built, played by him in part.
 - [ ] Nov 15: the fix list; gate 4 at about 14:00; freeze 18:00; final package, video, the short dev log, upload.
 
 ## The side job (one session, Blender only, when the usage card shows room)
