@@ -2701,3 +2701,35 @@ claude-main). Nothing was in flight: the three passes above are committed and th
 - **What is left in this lane** (none of it started): small things for the kitchen and more for the bedroom, if
   wanted; the street, when NOW.md decision 4 lifts; his answer on the weather (the night after rain, no rain
   falling). About 401 Rodin credits remain and expire Nov 20.
+
+### 2026-11-13 (day 2), 19:00-19:35 by the PC clock: the animation pass, first round (claude-anim, the driver)
+His words: Vee's walk and most attacks look poor (only the spin is good); Axon's fingers mangled at the door; the
+judge's paper hand bends impossibly and the gavel strikes sideways.
+- **Vee's knife fight, generated for her** with NVIDIA Kimodo (text to motion, local on the 4090, free; tool already
+  in "Tools used"): 26 variations from 8 prompts (knife cut, flat sweep, stab, heavy, stalk forward, back off,
+  side-steps, guard), picked by measurement and stick-figure sheets, not by eye alone. Her library clips were sword
+  slashes on a woman holding a knife, and her walk the engine's brisk mannequin stride (a catwalk, the lower leg
+  flicking up behind). Now: the cut, the sweep and the thrust are knife blows (`A_Atk_*_K`, the blade-pass time
+  measured on the hand: 0.63, 0.60, 0.80 s after the clip starts); **the heavy keeps the library spin** (measured:
+  its pelvis turns a full circle, so it is the one he liked). While the knife is in her right hand she walks a
+  crouched stalk, backs off, side-steps and stands in a guard (`A_Walk_F/B/L/R_K`, `A_Idle_K`): one stride each,
+  cut where pose and pose speed match best (`Handoff/anim/scripts/loopfind.py`), in place, the heading drift taken out
+  (`loop_bvh.py`), roots put on the floor (`mirror_clip.py --root-floor`). The stride pace now follows each gait's
+  own speed (`ACAnim.cpp`). Prompts are in `D:/t/gen/kimodo/vee/*.log`; no names in any prompt.
+- Faults met and fixed on the way: the first walk sank her to the waist (the clips carried the hips' height on the
+  root, which the gait ignores); my loop cutter had also subtracted the height. Filmed after: she stands.
+- **Axon's hands**: his pistol curls were solved for the first-day brother's finger bones; re-solved on his own
+  (`hinge_curl.py brotherv2`, a straighter index on the gun), and his free hand, which had no curl at all (only the
+  judge's empty hands got one), rests in a light curl of its own. Close-ups at the door: fingers round the grip,
+  the free hand closed.
+- **The judge**: the gavel model (Rodin) had a barrel head in line with its handle, a club, so any strike landed on
+  its side. Its head is turned across the handle in Blender (`Handoff/held/scripts/gavel_head_upright.py`, same
+  surfaces, the fin at the joint removed) and rolled in the strike so a face meets the block. The page now lies flat
+  on the bench with his hand palm-down on its corner and the wrist straight; it used to stand up from a pinch, which
+  forced the wrist back 90 degrees and over. Close-ups: the head face-down on the block, the page hand flat.
+- Small tool fixes: `watch.py --who <Tag>` and `--up` (hands at the face); `retarget.py save_all false` (it had
+  re-saved every clip in the folder; those re-saves were reverted, nothing else changed).
+- **Built, filmed, not played.** Not done: Clyde's parry variety, Vee's hair. The new Meshy cast now being fitted by
+  claude-cast will need its own curls (the same recipe).
+
+![Vee's new walk and cut, side and near](devlog/img/2026-11-13-vee-knife-kimodo.jpg)

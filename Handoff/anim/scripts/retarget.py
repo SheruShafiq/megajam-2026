@@ -104,7 +104,7 @@ for name, path in CLIPS.items():
         eal.rename_asset(old, new)
         renamed.append(new)
 report["clips"] = renamed
-eal.save_directory(OUT_DIR, only_if_is_dirty=False, recursive=True)
-eal.save_directory(RIG_DIR, only_if_is_dirty=False, recursive=True)
+eal.save_directory(OUT_DIR, only_if_is_dirty=not ARGS.get("save_all", True), recursive=True)   # save_all false: only what changed (Nov 13: it re-saved every clip of the folder)
+eal.save_directory(RIG_DIR, only_if_is_dirty=not ARGS.get("save_all", True), recursive=True)
 report
 

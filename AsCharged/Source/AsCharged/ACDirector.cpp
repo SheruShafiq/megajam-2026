@@ -276,16 +276,25 @@ void AACDirector::TickBench()
 	// the handle lies back toward his right side
 	Judge->RestRightThing(Head, -Ahead * 0.8f + Right * 0.6f, Tilt, 1.0f);
 	// His other hand holds the indictment he reads from (the human, Nov 13: the empty hand's fingers were the worst thing
-	// in a close-up). The page is placed and the hand follows: its foot a hand's width above the bench, left of his
-	// middle, leaning back from him so its face is turned up to his eyes and its text runs away from him.
+	// in a close-up). The page lies flat on the bench, left of his middle, its text running away from him so he reads it
+	// looking down; his hand rests palm down on its near corner, fingers forward and a little inward, the wrist straight
+	// along the forearm. (Until Nov 13 evening the page stood up from a pinch and the hand was turned to suit the page:
+	// the wrist bent back 90 degrees and over, "in impossible directions".)
 	if (Judge->GetHeldLeft() != EACHeld::Paper)
 	{
 		Judge->Hold(Judge->GetHeldRight(), EACHeld::Paper);
 	}
-	const FVector PageUp = (FVector::UpVector * 0.77f + Ahead * 0.64f).GetSafeNormal();
-	const FVector PageCorner = FVector(At.X, At.Y, 0.0f) + Ahead * 28.0f - Right * 20.0f + FVector(0, 0, BenchTop + 6.0f);
-	// the page runs from the held corner toward his middle (its -X), up along its Z
-	Judge->RestLeftThing(FTransform(FRotationMatrix::MakeFromXZ(-Right, PageUp).ToQuat(), PageCorner), 1.0f);
+	const FVector Fingers = (Ahead * 0.85f + Right * 0.45f).GetSafeNormal();
+	// hand space: the fingers run +Z, the palm faces -Y (measured on the judge, ue_fist_centre.py): palm to the bench
+	const FQuat PalmDown = FRotationMatrix::MakeFromZY(Fingers, FVector::UpVector).ToQuat();
+	const FVector PageCorner = FVector(At.X, At.Y, 0.0f) + Ahead * 22.0f - Right * 30.0f + FVector(0, 0, BenchTop + 0.4f);
+	const FTransform PageWanted(FRotationMatrix::MakeFromXZ(-Right, Ahead).ToQuat(), PageCorner);   // its -X toward his middle, its Z away
+	const FTransform HandWanted(PalmDown, PageCorner + Right * 6.0f - Fingers * 3.0f + FVector(0, 0, 3.0f));
+	if (Judge->LeftItem)
+	{
+		Judge->LeftItem->SetRelativeTransform(PageWanted.GetRelativeTransform(HandWanted));
+	}
+	Judge->RestLeftThing(PageWanted, 1.0f);
 }
 
 bool AACDirector::WarmUpTick()

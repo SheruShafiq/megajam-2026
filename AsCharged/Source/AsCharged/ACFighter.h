@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "ACPoses.h"
+#include "ACAnim.h"
 #include "ACFighter.generated.h"
 
 class UAnimSequence;
@@ -133,6 +134,11 @@ private:
 	/** Where a held thing sits in the left hand: the closed fist (this body's), and a page held by its corner. */
 	FTransform LeftFistGrip = FTransform::Identity;
 	FTransform LeftPaperGrip = FTransform::Identity;
+	/** How this body walks with empty hands, and (Vee, Nov 13) with a knife in her right: a crouched stalk, side-steps and
+	 *  a guard, generated with Kimodo. Hold() picks one. */
+	UPROPERTY() FACGait PlainGait;
+	UPROPERTY() FACGait KnifeGait;
+	void ApplyGait();
 
 	UACAnimInstance* Anim() const;
 	/** bLiving: where this body has the stance as a clip (a fighting stance, a held guard), show the clip. A pose

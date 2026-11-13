@@ -223,6 +223,7 @@ void AACFighter::SetBody(EACBody NewBody)
 	Clips.Reset();
 	for (const TCHAR* Name : { TEXT("Hit_Light"), TEXT("Hit_Heavy"), TEXT("Pistol_Fire"), TEXT("Pistol_Aim"), TEXT("Death_A"), TEXT("Death_B"),
 		TEXT("Atk_Cut"), TEXT("Atk_Sweep"), TEXT("Atk_Thrust"), TEXT("Atk_Heavy"), TEXT("Atk_Parried"), TEXT("Atk_Riposte"),
+		TEXT("Atk_Cut_K"), TEXT("Atk_Sweep_K"), TEXT("Atk_Thrust_K"), TEXT("Idle_K"),   // Vee's knife blows and guard (Kimodo, Nov 13)
 		TEXT("Plead"), TEXT("Stagger"), TEXT("Fall_Knees"), TEXT("Fall_Back"),
 		// The move-set (Nov 12): a living stance, held guards, a guard struck, steps aside and back, blows taken.
 		TEXT("Stance"), TEXT("Guard"), TEXT("Guard_Two"), TEXT("Guard_Hit"), TEXT("Dodge_L"), TEXT("Dodge_R"), TEXT("Dodge_B"), TEXT("Dodge_F"),
@@ -238,10 +239,27 @@ void AACFighter::SetBody(EACBody NewBody)
 			Clips.Add(Name, Found);
 		}
 	}
-	if (UACAnimInstance* Motion = Anim())
+	PlainGait = Gait;
+	// Vee's knife gait (Kimodo, Nov 13: "her walk looks poor"): one stride each way, in place, cut to loop
+	// (D:/t/gen/kimodo/vee/loop_bvh.py); the jog stays the plain one for her rush. Only where all five exist.
+	KnifeGait = FACGait();
 	{
-		Motion->SetGait(Gait);
+		FACGait Knife = Gait;
+		Knife.Idle = Clip(TEXT("Idle_K"));
+		Knife.Stroll = nullptr;
+		Knife.WalkSpeed = 130.0f;   // the stalk's own ground speed, measured on the hips
+		bool bAll = Knife.Idle != nullptr;
+		for (int32 Way = 0; Way < 4; ++Way)
+		{
+			Knife.Walk[Way] = Clip(*FString::Printf(TEXT("Walk_%s_K"), Ways[Way]));
+			bAll = bAll && Knife.Walk[Way];
+		}
+		if (bAll)
+		{
+			KnifeGait = Knife;
+		}
 	}
+	ApplyGait();
 	RefreshGrip();
 	const EACPose Shown = ShownPose;
 	ShownPose = EACPose::Count;
@@ -269,7 +287,8 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 			switch (Pose)
 			{
 			case EACPose::Ready: case EACPose::E_Guard:
-				Living = bSwordInHand ? TEXT("Stance") : nullptr;
+				// a knife in the right hand: her generated guard (Vee, Kimodo, Nov 13)
+				Living = bSwordInHand ? TEXT("Stance") : (HeldRight == EACHeld::KnifeForward ? TEXT("Idle_K") : nullptr);
 				break;
 			case EACPose::Idle: case EACPose::G_Ready:
 				// A pistol at rest: the arm carried clear of the thigh (in the plain idle the gun sinks into the leg).
@@ -487,7 +506,8 @@ void AACFighter::RefreshGrip()
 		{
 			// The judge's clips were made for another body and leave his empty hand splayed and crooked (the human, Nov 13:
 			// "some of his hands still look insane"): an empty hand of his rests in the light hinge curl of his page hand.
-			if (Body == EACBody::Judge)
+			// So does any body given a rest curl of its own (Axon, Nov 13: his free hand's fingers were the old brother's
+			// clip fingers on his new bones, hooked and splayed on his entrance).
 			{
 				if (const TObjectPtr<UAnimSequence>* Rest = Clips.Find(FName(*FString::Printf(TEXT("Grip_Rest_%s"), Hand))))
 				{
@@ -512,10 +532,19 @@ void AACFighter::RefreshGrip()
 	}
 }
 
+void AACFighter::ApplyGait()
+{
+	if (UACAnimInstance* Motion = Anim())
+	{
+		Motion->SetGait(HeldRight == EACHeld::KnifeForward && KnifeGait.IsUsable() ? KnifeGait : PlainGait);
+	}
+}
+
 void AACFighter::Hold(EACHeld Right, EACHeld Left)
 {
 	HeldRight = Right;
 	HeldLeft = Left;
+	ApplyGait();
 	RightItem->SetStaticMesh(MeshFor(Right));
 	LeftItem->SetStaticMesh(MeshFor(Left));
 	LeftItem->SetRelativeTransform(Left == EACHeld::Paper ? LeftPaperGrip : LeftFistGrip);
@@ -581,7 +610,24 @@ void AACFighter::RestRightThing(const FVector& HeadAt, const FVector& TowardHand
 	FVector Back = TowardHand.GetSafeNormal2D();
 	Back = (Back * (1.0f - 0.85f * Tilt) - FVector::UpVector * Tilt).GetSafeNormal();   // the head rises: the handle points down from it
 	const FVector AxisNow = ItemNow.TransformVectorNoScale(-Axis).GetSafeNormal();        // from the far end back to the hand, now
-	const FQuat Turn = FQuat::FindBetweenNormals(AxisNow, Back) * ItemNow.GetRotation();
+	FQuat Turn = FQuat::FindBetweenNormals(AxisNow, Back) * ItemNow.GetRotation();
+	if (HeldRight == EACHeld::Gavel)
+	{
+		// The head's own axis is the model's Z (Handoff/held/scripts/gavel_head_upright.py): rolled about the handle until
+		// it stands as near upright as the handle's tilt allows, so a face of the head meets the block, not its side
+		// (the human, Nov 13: "the gavel strikes sideways").
+		const FVector HeadAxis = Turn.RotateVector(FVector::UpVector);
+		FVector WantAxis = (FVector::UpVector - Back * FVector::DotProduct(FVector::UpVector, Back)).GetSafeNormal();
+		if (FVector::DotProduct(HeadAxis, WantAxis) < 0.0f)
+		{
+			WantAxis = -WantAxis;   // either face strikes: the smaller roll
+		}
+		const FVector HeadFlat = (HeadAxis - Back * FVector::DotProduct(HeadAxis, Back)).GetSafeNormal();
+		if (!HeadFlat.IsNearlyZero() && !WantAxis.IsNearlyZero())
+		{
+			Turn = FQuat::FindBetweenNormals(HeadFlat, WantAxis) * Turn;
+		}
+	}
 	FTransform ItemWanted(Turn, FVector::ZeroVector, ItemNow.GetScale3D());
 	ItemWanted.SetLocation(HeadAt - ItemWanted.TransformVector(Far));
 	// The hand that puts it there: the thing sits in the hand the same way wherever the hand is.

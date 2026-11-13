@@ -369,9 +369,23 @@ void AACEnemy::BeginAttack()
 		static const struct { K Kind; const TCHAR* Clip; float Land; } Blows[] = {
 			{ K::Cut, TEXT("Atk_Cut"), 0.52f }, { K::Sweep, TEXT("Atk_Sweep"), 0.73f },
 			{ K::Thrust, TEXT("Atk_Thrust"), 0.72f }, { K::Heavy, TEXT("Atk_Heavy"), 0.98f } };
+		// Vee's knife (Nov 13, the human: "her attacks look poor, only the spin is good"): the library's sword slashes
+		// gave way to knife blows generated for her with Kimodo (text to motion, local), where she has them. Each _K clip
+		// starts half a second before its wind-up; the blade passes the target at the time given (measured on the hand,
+		// D:/t/gen/kimodo/vee). The heavy keeps the library's spin.
+		static const struct { K Kind; const TCHAR* Clip; float Land; } Knife[] = {
+			{ K::Cut, TEXT("Atk_Cut_K"), 0.63f }, { K::Sweep, TEXT("Atk_Sweep_K"), 0.60f }, { K::Thrust, TEXT("Atk_Thrust_K"), 0.80f } };
+		bool bPlayed = false;
+		for (const auto& Entry : Knife)
+		{
+			if (Entry.Kind == Blow->Kind && GetHeldRight() == EACHeld::KnifeForward && HasClip(Entry.Clip))
+			{
+				bPlayed = PlayBlow(Entry.Clip, Entry.Land, Blow->Windup);
+			}
+		}
 		for (const auto& Entry : Blows)
 		{
-			if (Entry.Kind == Blow->Kind)
+			if (!bPlayed && Entry.Kind == Blow->Kind)
 			{
 				PlayBlow(Entry.Clip, Entry.Land, Blow->Windup);
 			}

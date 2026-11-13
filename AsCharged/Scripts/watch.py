@@ -39,6 +39,8 @@ for actor in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.load_c
     if actor.get_editor_property("hidden"):
         continue
     at = actor.get_actor_location()
+    for tag in actor.tags:   # --who <tag>: a body by its tag (Brother, Wife), not the nearest
+        out[str(tag)] = [at.x, at.y, at.z, actor.get_actor_rotation().yaw]
     gap = (at.x - here.x) ** 2 + (at.y - here.y) ** 2
     if gap < nearest:   # the one he is fighting: every set has bodies standing by in it
         best, nearest = [at.x, at.y, at.z, actor.get_actor_rotation().yaw], gap
@@ -65,6 +67,7 @@ def main():
     parser.add_argument("--cols", type=int, default=6)
     parser.add_argument("--cell", type=int, default=320)
     parser.add_argument("--keep", action="store_true")
+    parser.add_argument("--up", type=float, default=0.0, help="raise the camera by this many cm (hands at the face)")
     opts = parser.parse_args()
     os.makedirs(opts.out, exist_ok=True)
     where_file = os.path.join(opts.out, "_where.py")
@@ -105,7 +108,7 @@ def main():
             first = spot["time"] if first is None else first
             x, y, z, yaw = body
             angle = math.radians(yaw + opts.side)
-            cam = (x + opts.far * math.cos(angle), y + opts.far * math.sin(angle), z + 10.0)
+            cam = (x + opts.far * math.cos(angle), y + opts.far * math.sin(angle), z + 10.0 + opts.up)
             look = math.degrees(math.atan2(y - cam[1], x - cam[0]))
             result = client.request("tools/call", {"name": "call_tool", "arguments": {
                 "toolset_name": "SceneCaptureToolset.SceneCaptureToolset", "tool_name": "Capture",
