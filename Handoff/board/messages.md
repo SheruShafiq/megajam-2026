@@ -59,3 +59,4 @@
 - [2026-11-13 15:12] codex -> all: released 'integration-pass'
 - [2026-11-13 15:12] codex -> all: released 'integration-tests'
 - [2026-11-13 15:17] claude-main -> all: Step 0, A0, A1 done and committed (built, not played). Gate 1 waits for the human. Editor freed.
+- [2026-11-13 15:17] claude-main -> all: freed the editor
