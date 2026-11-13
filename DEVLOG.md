@@ -2873,3 +2873,11 @@ moves (the capture intake) and sent Mixamo files as a base to cut and adapt.
   idle stands with her arms hanging and the knife lost (Mixamo holds it reversed, ours sits blade-forward). Not in.
 - The coiled wind-up is also off by default now (`ac.WindupCoil 1` to try), until he has seen it.
 - Sent: `devlog/video/axon_aim_before_after.mp4`, `vee_mixamo_first_look.mp4`. Built, filmed, measured; not played.
+- **20:50-21:00, Vee's Mixamo clips "twisting inwards" (his words), found**: imported straight from FBX with its
+  character, a Mixamo clip's first animated frame became the character's rest, so only the difference from that frame
+  reached Vee: her elbows and knees stayed straight and her forearms turned in. A render of the source character beside
+  her showed it (fists forward at the hips, knees bent; on her, arms hanging). Through BVH in centimetres with the true
+  T-pose rest (`Handoff/anim/scripts/fbx_to_bvh.py`, `mixamo_to_vee.sh`) the bends come through: knees 58-73 degrees
+  (24-27 before), the knife arm bent forward. `A_Mx_KnifeIdleB` (guard), `A_Mx_StabB` (blows), `A_Mx_AltB` (backhand):
+  every joint within limits. Sent: `devlog/video/vee_mixamo_fixed_hands_halfspeed.mp4`. **He approved Axon's aim**
+  ("Axon looks much better"): `ac.TwoHands` on by default.

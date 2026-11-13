@@ -70,8 +70,11 @@ rc.assign_ik_rig_to_all_ops(unreal.RetargetSourceOrTarget.TARGET, tgt_rig)
 rc.auto_map_chains(unreal.AutoMapChainType.FUZZY, True)
 # The two rest poses differ (Rodin's A-pose and the mannequin's); match the target's chains to the source's.
 try:
-    rc.auto_align_all_bones(unreal.RetargetSourceOrTarget.TARGET)
-    report["align"] = "ok"
+    if ARGS.get("align", True):   # "align": false keeps the target's own rest pose (Nov 13, Mixamo onto Vee lost its elbow bends)
+        rc.auto_align_all_bones(unreal.RetargetSourceOrTarget.TARGET)
+    if ARGS.get("align_source"):  # a source whose import took an animated frame as its rest (Mixamo FBX with a character)
+        rc.auto_align_all_bones(unreal.RetargetSourceOrTarget.SOURCE)
+    report["align"] = "ok" if ARGS.get("align", True) else "skipped"
 except Exception as e:
     report["align"] = "failed: " + str(e)
 # ARGS "target_pose_offsets": {"upperarm_l": [roll, pitch, yaw], ...} turns bones of the target's retarget pose (Nov 13:

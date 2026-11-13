@@ -199,7 +199,7 @@ static TAutoConsoleVariable<float> CVarACAimHead(
 	TEXT("ac.AimHead"), 1.0f,
 	TEXT("How far an aiming body's head turns to look along the barrel (0 the clip's own head, 1 all the way). Live."));
 static TAutoConsoleVariable<int32> CVarACTwoHands(
-	TEXT("ac.TwoHands"), 0,
+	TEXT("ac.TwoHands"), 1,
 	TEXT("1: an aiming pistol is held in both hands, eyes along the barrel (Nov 13); 0: the clip's own arms and head."));
 
 static TAutoConsoleVariable<int32> CVarACWindupCoil(
