@@ -36,16 +36,16 @@ kills and he is the one man who can cut a bullet out of the air.**
 Order of work is by score (his word: "I'll leave the scoring to you"): the fights and the first two minutes first.
 
 ## The driver's queue, in this order
-- [ ] 0. Before anything: build. Codex stopped at 14:23 in the middle of an integration pass: four headers changed
+- [x] 0. (Done 15:20 by claude-main: builds clean, five commits of the stopped sessions' work, the test kept, Codex's lock broken. Not pushed: waits for his word.) Before anything: build. Codex stopped at 14:23 in the middle of an integration pass: four headers changed
       (`ACPlayer.h`, `ACEnemy.h`, `ACDirector.h`, `ACSoundBank.h`) and a new `Source/AsCharged/Tests` file exists;
       nobody knows whether it compiles. Finish or back out the test file. Then commit the stopped sessions' work,
       one commit per session, saying whose it was, and push. Codex's editor lock (14:21) is stale: break it with a
       message.
-- [ ] A0. Hands first (faults, not tuning): a tapped right mouse parries for its whole window (today the knife
+- [x] A0. (Built, not played: 618f8b6.) Hands first (faults, not tuning): a tapped right mouse parries for its whole window (today the knife
       drops after 0.12 s, so a tap fails where a hold works); left mouse is never silently dead (remember one
       press; let him fire with the knife up); the bullet leaves the muzzle for the point the camera aims at; a
       crosshair he can see. The test hand taps for 0.30 s and never moves: it cannot find these, a person can.
-- [ ] A1. Feel: fight speed, acceleration, turn rate, camera arm, side offset and lens as `ac.*` console variables
+- [x] A1. (Built, not played: 331f75e. Vertical sync: he types `r.VSync 0`.) Feel: fight speed, acceleration, turn rate, camera arm, side offset and lens as `ac.*` console variables
       (most are `const` today). Hit-stop, a camera kick (none exists) and a shove on every landed thing, his own
       bullets included. Vertical sync is on by default: let him try the fights with it off.
 - [ ] **Gate 1: he plays the practice room and the bedroom and sets the numbers himself.**

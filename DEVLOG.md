@@ -2435,3 +2435,18 @@ account's usage card at 14:46 said the five-hour window was 93% used, and this r
 large part of that. The rule now: one session drives the editor; at most one more, away from the editor, when
 the window has room; a new job gets a fresh session. (Time stamps in this entry were first written from memory
 and ran about an hour ahead; they are corrected to the clock.)
+
+### 2026-11-13 (day 2), 15:10-15:45 local: step 0, A0 and A1 (claude-main, the driver)
+- **Step 0.** Codex's stopped integration pass builds clean (editor target); its one native test is kept. The stopped
+  sessions' uncommitted work committed by the lead, one commit per session: Codex (c6a5a35), environment (66c14c1),
+  effects frames (6b37349), combat and Kimodo files (eb23df7), review and dev log (9c64309). Codex's editor lock broken.
+  Not pushed (waits for the human).
+- **A0, the hands** (618f8b6, `ACPlayer.cpp`, `ACHUD.cpp`): a tapped right mouse keeps the knife up for the whole parry
+  window (it used to drop 0.12 s after release); a pistol press made while he is busy is kept 0.6 s and obeyed, and he
+  may fire with the knife up; the bullet now flies from the muzzle to the point the camera aims at (two traces); a
+  crosshair of a dot and four ticks on a dark edge replaces the faint 5 px dot.
+- **A1, feel** (331f75e): `ac.Speed` (multiplier), `ac.Accel`, `ac.Brake`, `ac.TurnRate`, `ac.CamArm`, `ac.CamSide`,
+  `ac.CamLift`, `ac.Lens`, `ac.CamLag`, read every frame; a camera kick (`ac.Kick`, 0 turns it off) on landed blows,
+  shots, parries and hits taken; hit-stop when his own bullet lands. Vertical sync: `r.VSync 0`.
+- **Tested:** builds; a 4 s look at the first duel (`tools/strip.py`, ac.AutoPlay) runs with parries and sparks.
+  **Not played by a person.** Gate 1 is his. Cost: Claude usage only, no paid calls.
