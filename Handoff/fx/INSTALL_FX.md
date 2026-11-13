@@ -20,7 +20,22 @@ makes `NS_Blood` (new). Do not run it while a package cooks.
   that fall; a small flash and a horizontal glint. The light on the fighters stays the game's `ClashLight`.
 - **Shot** borrows a setting from sparks; unchanged otherwise.
 
-## 2. Two small code changes (for the lead; need an editor restart, a header changes)
+## 2. Two small code changes: DONE in source on Nov 13 (12:50 local), not yet built into the editor
+Written without the game's editor (another session held it) and compiled for the Shipping target file by file.
+Before anyone sees them: run step 1, then `tools/editor.ps1 -Project AsCharged\AsCharged.uproject -Action restart`.
+- `Clash(Where, bHeavy, Toward)`: `Toward` defaults to up (so `ACDirector`'s staged clash is unchanged); every duel
+  call passes `UACCombatSubsystem::ThrownOff(attacker, defender)`. A shot knocked off a blade throws them back
+  along the bullet's way (it used to be a clash plus a second spray; now one).
+- `Blood(At, Toward, Count, Speed)` and `StruckAt(Who, Travel)` (the chest bone `spine_03`, 14 cm toward the
+  blow). Called in `AACEnemy::TakeBlow` (a landed blade), `AACEnemy::TakeShot` (after the knocked-off case, at the
+  bullet's point, Count 16, Speed 420) and `AACPlayer::TakeHit`. Never on a parried or blocked blow.
+- `ac.Fx blood` shows it a step in front of the player; `ac.Fx sparks|heavy` now throws across the picture.
+- Seen? No. Without `NS_Blood` in the content the call does nothing (no crash).
+- Still to look at: `ACDirector` passes points, not directions, as `Toward` to `Sparks` (lines ~357, ~1280);
+  with the fan-shaped NS_Sparks those sprays will point somewhere arbitrary. Left alone: another session was editing
+  that file.
+
+### What was asked for (kept for reference)
 1. **Sparks fly the way the blow is thrown off.** `UACCombatSubsystem::Clash` passes `FVector::UpVector` as the
    direction, so every parry now throws a fan straight up. Better: the parrying blade's outward direction
    (from the attacker toward the defender's knife, tilted up 30 degrees), e.g. add a `Toward` parameter to `Clash`.

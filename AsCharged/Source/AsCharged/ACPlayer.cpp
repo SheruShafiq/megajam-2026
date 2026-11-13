@@ -8,6 +8,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -753,7 +754,7 @@ void AACPlayer::LandMove()
 		}
 		else if (Result == EACAttackResult::Blocked && Combat)
 		{
-			Combat->Clash(Enemy->RightItemPoint(52.0f), false);
+			Combat->Clash(Enemy->RightItemPoint(52.0f), false, UACCombatSubsystem::ThrownOff(GetActorLocation(), Enemy->GetActorLocation()));
 			Combat->Hitstop(0.03f);
 		}
 	}
@@ -1045,6 +1046,9 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		Combat->Hitstop(0.06f);
+		// A blow or a bullet that found him (one met or blocked never comes here).
+		const FVector Travel = From ? (GetActorLocation() - From->GetActorLocation()).GetSafeNormal2D() : -GetActorForwardVector();
+		Combat->Blood(UACCombatSubsystem::StruckAt(this, Travel), Travel, Attack.bHeavy ? 16 : 12, Attack.bHeavy ? 380.0f : 320.0f);
 	}
 	if (Health <= 0)
 	{

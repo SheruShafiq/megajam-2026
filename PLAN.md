@@ -89,6 +89,10 @@ Never cut: the court frame, the parry, the packaged build on day 2.
   editor and save, then the two code changes (sparks thrown the way the blade throws them, not straight up;
   `Blood()` where blows and shots land), restart, and look at each in its own set (house front fire, a bedroom
   parry, a landed blow) at game speed. Then ask the human to look.
+  **Code half done (Nov 13, 12:50 local; compiled for Shipping, not yet built into the editor or seen):** `Blood()`
+  and `ThrownOff()` in `UACCombatSubsystem`, `Clash(..., Toward)` with sparks thrown from attacker to defender
+  tilted up 30 degrees, blood on landed blows and shots (enemy and player). What is left: `make_fx.py` + `save_all.py`
+  in the game's editor, then `tools/editor.ps1 -Action restart` (a header changed), then look (`ac.Fx blood` is new).
 - **UE 5.9 features we are not using yet** (audit, Nov 13 03:10 local, against Epic's 5.9 Preview notes and what is
   installed in `C:\Program Files\Epic Games\UE_5.9`). In order of what they would do for the score:
   1. **Kimodo (animation, our weakest area).** NVIDIA's text-to-motion model, shipped as engine plugins `Kimodo` +

@@ -673,7 +673,8 @@ void AACEnemy::Strike()
 	{
 		if (Combat && !bShot)
 		{
-			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy || bLast || Player->bLastParryPerfect);
+			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy || bLast || Player->bLastParryPerfect,
+				UACCombatSubsystem::ThrownOff(GetActorLocation(), Player->GetActorLocation()));
 		}
 		++ParriedCount;
 		// A blow met exactly costs her more.
@@ -684,7 +685,7 @@ void AACEnemy::Strike()
 		// Stopped on a guard that was simply up: the string goes on, and she has spent a little of herself on it.
 		if (Combat && !bShot)
 		{
-			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy);
+			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy, UACCombatSubsystem::ThrownOff(GetActorLocation(), Player->GetActorLocation()));
 		}
 		Spend(0.5f, ACLookFor(Attack.Kind).Clash);
 	}
@@ -766,7 +767,7 @@ EACAttackResult AACEnemy::TakeBlow(AACPlayer* From, float Damage, float PostureD
 	if (bRanged)
 	{
 		// A man with a pistol has no guard against a blade.
-		TakeShot(Damage, GetActorLocation(), Away);
+		TakeShot(Damage, UACCombatSubsystem::StruckAt(this, Away), Away);
 		return EACAttackResult::Hit;
 	}
 
@@ -796,6 +797,10 @@ EACAttackResult AACEnemy::TakeBlow(AACPlayer* From, float Damage, float PostureD
 
 	Health -= Mode == EACEnemyMode::Broken ? Damage * 1.5f : Damage;
 	UACSoundBank::Play(this, TEXT("hit"), 0.9f, 1.05f, 0.05f);
+	if (Combat)
+	{
+		Combat->Blood(UACCombatSubsystem::StruckAt(this, Away), Away, bCrush ? 16 : 12, bCrush ? 380.0f : 320.0f);   // a blow that lands, not one met
+	}
 	AddActorWorldOffset(Away * (bCrush ? 55.0f : 28.0f), true);
 	if (Health <= 0.0f)
 	{
@@ -845,7 +850,7 @@ void AACEnemy::TakeRiposte(float PostureDamage)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	if (bRanged)
 	{
-		TakeShot(PostureDamage, GetActorLocation(), -GetActorForwardVector());   // his own bullet comes back
+		TakeShot(PostureDamage, UACCombatSubsystem::StruckAt(this, -GetActorForwardVector()), -GetActorForwardVector());   // his own bullet comes back
 		return;
 	}
 	Posture += PostureDamage;
@@ -882,8 +887,8 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		// It wears her guard. A steady shot, or one that finds her open, is another matter.
 		if (Combat)
 		{
-			Combat->Clash(RightItemPoint(40.0f), false);
-			Combat->Sparks(RightItemPoint(40.0f), -Direction, 10, 420.0f);
+			// Knocked back the way it came, a little upward.
+			Combat->Clash(RightItemPoint(40.0f), false, (-Direction.GetSafeNormal2D() * 0.866f + FVector::UpVector * 0.5f).GetSafeNormal());
 		}
 		UACSoundBank::Play(this, TEXT("ricochet"), 0.8f, 1.1f, 0.06f);
 		if (!PlayClip(TEXT("Guard_Hit"), 0.04f, 0.22f))
@@ -914,6 +919,10 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 	}
 	Health -= Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage;
 	UACSoundBank::Play(this, TEXT("hit"), 0.7f, 1.1f, 0.05f);
+	if (Combat)
+	{
+		Combat->Blood(Where, Direction, 16, 420.0f);   // the way the bullet was going
+	}
 
 	if (FleeHealth >= 0.0f && Health <= FleeHealth)
 	{

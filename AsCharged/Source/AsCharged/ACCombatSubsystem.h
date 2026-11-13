@@ -6,6 +6,7 @@
 
 class ACameraActor;
 class APointLight;
+class ACharacter;
 class UNiagaraSystem;
 
 /**
@@ -60,8 +61,17 @@ public:
 	/** A shot (a particle system): the bullet's line, the flash at the muzzle, burning powder, smoke; and its light. */
 	void Tracer(const FVector& From, const FVector& To);
 
-	/** Blades meet here: the sound, and a flash of light. */
-	void Clash(const FVector& Where, bool bHeavy);
+	/** Blood where a blow or a shot lands (a particle system). Brief: no pools, nothing stays on a body or the floor. */
+	void Blood(const FVector& At, const FVector& Toward, int32 Count = 12, float Speed = 320.0f);
+
+	/** Blades meet here: the sound, sparks and a flash of light. Toward: the way the sparks are thrown (zero: up). */
+	void Clash(const FVector& Where, bool bHeavy, const FVector& Toward = FVector::ZeroVector);
+
+	/** The way sparks leave a parry: from the one whose blow it was toward the one who met it, tilted up 30 degrees. */
+	static FVector ThrownOff(const FVector& Attacker, const FVector& Defender);
+
+	/** Where a blow travelling this way finds a body: the chest, on the side it came from. */
+	static FVector StruckAt(const ACharacter* Who, const FVector& Travel);
 
 	/** The picture has cut to a composed frame (a story beat). Never true merely because someone attacks. */
 	bool IsInCut() const { return bInCut; }
@@ -81,6 +91,7 @@ private:
 	/** Particle systems, built by Scripts/make_fx.py and loaded at play start. */
 	UPROPERTY() TObjectPtr<UNiagaraSystem> SparksFx;
 	UPROPERTY() TObjectPtr<UNiagaraSystem> ShotFx;
+	UPROPERTY() TObjectPtr<UNiagaraSystem> BloodFx;
 	TArray<TWeakObjectPtr<AActor>> LiftedWalls;
 	TArray<TWeakObjectPtr<AActor>> StageWalls;
 	/** What hangs on each stage wall or stands against it (a window, a door, a wardrobe): it goes out with the wall. */

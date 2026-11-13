@@ -12,8 +12,10 @@
 #include "Engine/PointLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -109,6 +111,7 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	// a constructor: an asset found in a constructor is pinned and can no longer be rebuilt by script.
 	SparksFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Sparks.NS_Sparks"));
 	ShotFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Shot.NS_Shot"));
+	BloodFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Blood.NS_Blood"));
 	LastRealSeconds = FPlatformTime::Seconds();
 }
 
@@ -127,6 +130,53 @@ void UACCombatSubsystem::Sparks(const FVector& At, const FVector& Toward, int32 
 		Fx->SetVariableFloat(TEXT("User.Speed"), Speed);
 		Fx->Activate(true);
 	}
+}
+
+void UACCombatSubsystem::Blood(const FVector& At, const FVector& Toward, int32 Count, float Speed)
+{
+	if (!BloodFx)
+	{
+		return;   // NS_Blood is made by Scripts/make_fx.py; until it is, a landed blow has none
+	}
+	// Thrown along the system's forward: the way the blow or the bullet travelled.
+	const FVector Axis = Toward.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+	if (UNiagaraComponent* Fx = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), BloodFx, At, Axis.Rotation(),
+		FVector::OneVector, true, false, ENCPoolMethod::AutoRelease))
+	{
+		Fx->SetVariableInt(TEXT("User.Count"), Count);
+		Fx->SetVariableFloat(TEXT("User.Speed"), Speed);
+		Fx->Activate(true);
+	}
+}
+
+FVector UACCombatSubsystem::ThrownOff(const FVector& Attacker, const FVector& Defender)
+{
+	const FVector Flat = (Defender - Attacker).GetSafeNormal2D();
+	if (Flat.IsNearlyZero())
+	{
+		return FVector::UpVector;
+	}
+	// cos 30 and sin 30
+	return (Flat * 0.866f + FVector::UpVector * 0.5f).GetSafeNormal();
+}
+
+FVector UACCombatSubsystem::StruckAt(const ACharacter* Who, const FVector& Travel)
+{
+	if (!Who)
+	{
+		return FVector::ZeroVector;
+	}
+	// The chest bone where the body has one (every body here is the one skeleton family); else above the capsule's middle.
+	FVector Chest = Who->GetActorLocation() + FVector(0.0f, 0.0f, 35.0f);
+	if (const USkeletalMeshComponent* Mesh = Who->GetMesh())
+	{
+		if (Mesh->GetBoneIndex(TEXT("spine_03")) != INDEX_NONE)
+		{
+			Chest = Mesh->GetBoneLocation(TEXT("spine_03"));
+		}
+	}
+	// On the near side: the blow arrives travelling along Travel, so it meets the body before its middle.
+	return Chest - Travel.GetSafeNormal2D() * 14.0f;
 }
 
 bool UACCombatSubsystem::RequestAttack(AActor* Who)
@@ -168,10 +218,11 @@ void UACCombatSubsystem::Tracer(const FVector& From, const FVector& To)
 	}
 }
 
-void UACCombatSubsystem::Clash(const FVector& Where, bool bHeavy)
+void UACCombatSubsystem::Clash(const FVector& Where, bool bHeavy, const FVector& Toward)
 {
 	UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), 1.0f, 1.0f, 0.05f);
-	Sparks(Where, FVector::UpVector, bHeavy ? 30 : 16, bHeavy ? 620.0f : 460.0f);
+	// NS_Sparks throws a fan along its forward (since Nov 13), so the way matters: thrown off the blade, not up.
+	Sparks(Where, Toward.IsNearlyZero() ? FVector::UpVector : Toward,bHeavy ? 30 : 16, bHeavy ? 620.0f : 460.0f);
 	if (ClashLight)
 	{
 		ClashLight->SetActorLocation(Where);
@@ -575,10 +626,10 @@ void UACCombatSubsystem::PlaceCutCamera()
 	CutCamera->GetCameraComponent()->SetFieldOfView(Lens);
 }
 
-// A way to look at an effect on its own, a step in front of the player: ac.Fx sparks | heavy | shot.
+// A way to look at an effect on its own, a step in front of the player: ac.Fx sparks | heavy | shot | blood.
 // (An effect that lives a third of a second inside a duel is hard to photograph; this is how they are judged.)
 static FAutoConsoleCommandWithWorldAndArgs GACShowEffect(
-	TEXT("ac.Fx"), TEXT("Show an effect a step in front of the player: sparks, heavy, shot."),
+	TEXT("ac.Fx"), TEXT("Show an effect a step in front of the player: sparks, heavy, shot, blood."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		UACCombatSubsystem* Combat = World ? World->GetSubsystem<UACCombatSubsystem>() : nullptr;
@@ -595,8 +646,14 @@ static FAutoConsoleCommandWithWorldAndArgs GACShowEffect(
 			// From beside him, away across the room and to the right: the whole of the bullet's line is in the picture.
 			Combat->Tracer(At, At + Pawn->GetActorRightVector() * 330.0f + Pawn->GetActorForwardVector() * 260.0f);
 		}
+		else if (What == TEXT("blood"))
+		{
+			// Thrown across the picture, as from a blow struck from his left.
+			Combat->Blood(At, Pawn->GetActorRightVector());
+		}
 		else
 		{
-			Combat->Clash(At, What == TEXT("heavy"));
+			// Thrown off across the picture, as a blow from his left met on a blade.
+			Combat->Clash(At, What == TEXT("heavy"), UACCombatSubsystem::ThrownOff(At - Pawn->GetActorRightVector() * 100.0f, At));
 		}
 	}));
