@@ -1,4 +1,4 @@
-#include "ACDirector.h"
+﻿#include "ACDirector.h"
 
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
@@ -39,6 +39,9 @@ AACDirector::AACDirector()
 {
 	PrimaryActorTick.bCanEverTick = true;
 }
+
+// Set when he walks through the bedroom door at the end of the kitchen: the first duel then begins where he stands.
+static bool GWalkedIntoDuelOne = false;
 
 void AACDirector::BeginPlay()
 {
@@ -770,7 +773,15 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		bVeePleaded = false;
 		if (Player && Wife)
 		{
-			Place(Player, TEXT("Mark_BedroomEnter"));
+			// walked in from the landing (the house): the fight begins where he is; jumped here or retaken: at the mark
+			const AActor* Enter = Find(TEXT("Mark_BedroomEnter"));
+			const bool bWalkedIn = Enter && FVector::Dist2D(Player->GetActorLocation(), Enter->GetActorLocation()) < 700.0f
+				&& FMath::Abs(Player->GetActorLocation().Z - Enter->GetActorLocation().Z) < 150.0f && GWalkedIntoDuelOne;
+			if (!bWalkedIn)
+			{
+				Place(Player, TEXT("Mark_BedroomEnter"));
+			}
+			GWalkedIntoDuelOne = false;
 			Place(Wife, TEXT("Mark_WifeStart"));
 			Player->ResetForTake(Player->GetActorTransform());
 			Player->SetAgency(EACAgency::Fight);
@@ -1102,7 +1113,27 @@ void AACDirector::AutoPlayTick(float Step)
 			const FVector Side = Table->GetActorLocation() + FVector(-110.0f, -150.0f, 0.0f);
 			const bool bPastTable = Here.X > Side.X - 20.0f;
 			const FVector Goal = bPastTable ? Stairs->GetActorLocation() : Side;
-			if (FVector::Dist2D(Here, Stairs->GetActorLocation()) > 90.0f)
+			const AActor* Hall = Find(TEXT("Mark_HomeHall"));
+			const AActor* Foot = Find(TEXT("Mark_HomeStairFoot"));
+			const AActor* Top = Find(TEXT("Mark_HomeStairTop"));
+			const AActor* Door = Find(TEXT("Mark_HomeBedroomDoor"));
+			if (Hall && Foot && Top && Door && bPastTable)
+			{
+				// in the house (Nov 13 night): an ordered walk, each point passed within half a metre
+				const FVector H = Hall->GetActorLocation(), F = Foot->GetActorLocation(), T = Top->GetActorLocation(), D = Door->GetActorLocation();
+				const FVector Route[] = { H, FVector(H.X, F.Y + 50.0f, H.Z), F + FVector(0.0f, 40.0f, 0.0f), T, D, D + FVector(250.0f, 0.0f, 0.0f) };
+				static int32 Leg = 0;
+				if (Here.X < H.X - 120.0f && Here.Z < T.Z - 100.0f)
+				{
+					Leg = 0;   // still in the kitchen
+				}
+				if (Leg < UE_ARRAY_COUNT(Route) - 1 && FVector::Dist2D(Here, Route[Leg]) < 50.0f)
+				{
+					++Leg;
+				}
+				Player->AddMovementInput((Route[Leg] - Here).GetSafeNormal2D(), 1.0f);
+			}
+			else if (FVector::Dist2D(Here, Stairs->GetActorLocation()) > 90.0f)
 			{
 				Player->AddMovementInput((Goal - Here).GetSafeNormal2D(), 1.0f);
 			}
@@ -2195,7 +2226,52 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 7 && After(1.2f))
 		{
-			if (ToStairs < 170.0f)
+			// The house (Nov 13 night, his "I wanna open the door, go up the stairs into a room"): the kitchen door, the
+			// hall, the stair, the landing; the bedroom door swings open as he comes to it, and the fight begins when he
+			// is through it, where he stands. Without the house's marks: the far door and a key, as before.
+			const AActor* DoorMark = Find(TEXT("Mark_HomeBedroomDoor"));
+			if (DoorMark && Player)
+			{
+				const FVector Here = Player->GetActorLocation();
+				const FVector Door = DoorMark->GetActorLocation();
+				const bool bUpstairs = Here.Z > Door.Z - 60.0f;
+				for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+				{
+					if (!It->ActorHasTag(TEXT("BedroomDoorLeaf")))
+					{
+						continue;
+					}
+					static TWeakObjectPtr<AActor> Leaf;
+					static float ClosedYaw = 0.0f;
+					if (Leaf.Get() != *It)
+					{
+						Leaf = *It;
+						ClosedYaw = It->GetActorRotation().Yaw;
+					}
+					const bool bNear = bUpstairs && FVector::Dist(Here, Door) < 230.0f;
+					const float Now = It->GetActorRotation().Yaw;
+					const float Want = ClosedYaw - (bNear || Here.X > Door.X + 60.0f ? 95.0f : 0.0f);
+					if (!FMath::IsNearlyEqual(Now, Want, 0.5f))
+					{
+						if (bNear && FMath::IsNearlyEqual(Now, ClosedYaw, 0.5f))
+						{
+							UACSoundBank::Play(this, TEXT("door"), 0.8f);
+						}
+						It->SetActorRotation(FRotator(0.0f, FMath::FixedTurn(Now, Want, 160.0f * Step), 0.0f));
+					}
+					break;
+				}
+				if (bUpstairs && Here.X > Door.X + 150.0f)
+				{
+					GWalkedIntoDuelOne = true;
+					GoTo(EACBeat::DuelOne);
+				}
+				else if (After(14.0f) && !bUpstairs)
+				{
+					Say(TEXT(""), TEXT("Upstairs. The bedroom."));
+				}
+			}
+			else if (ToStairs < 170.0f)
 			{
 				if (Pressed(TEXT("SPACE  go up")))
 				{

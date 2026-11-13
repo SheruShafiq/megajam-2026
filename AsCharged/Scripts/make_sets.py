@@ -674,9 +674,133 @@ for row in range(3):
                               (-520 - row * 110 + 45, side * (290 + seat * 95)), -90 * side, who)
             watcher.set_editor_property("StartPose", "Watch")
 
+# ------------------------------------------------------------------------------------------------ the house: kitchen, hall, stair, landing, bedroom
+# One house (claude-house, Nov 13 evening, Blender by script: Handoff/house/INSTALL.md and house_placement.json), so he
+# walks from the kitchen up the stair to the bedroom door and opens it himself (his "I wanna open the door, go up the
+# stairs into a room"). The kitchen and the bedroom keep their inside sizes and door places, so every mark, prop and
+# lamp below keeps its numbers: KIT and BED are the house's origin plus the offsets in the placement list. Without the
+# imported pieces (import_assets.py --only house) the two rooms stand apart as before.
+import json as _json
+import os as _os
+HOUSE = (-8550.0, -750.0, 0.0)
+_HOUSE_JSON = _os.path.join(unreal.Paths.project_dir(), "..", "Handoff", "house", "house_placement.json")
+HOUSE_IN = eal.does_asset_exist("/Game/Props/House/SM_House_Bed_Floor/StaticMeshes/SM_House_Bed_Floor") and _os.path.exists(_HOUSE_JSON)
+HOUSE_PLAN = _json.load(open(_HOUSE_JSON, encoding="utf-8")) if HOUSE_IN else {}
+HOUSE_GLOWS = {}
+
+
+def house_mesh(name):
+    return eal.load_asset("/Game/Props/House/SM_House_%s/StaticMeshes/SM_House_%s" % (name, name))
+
+
+def house_piece(name, at=(0.0, 0.0, 0.0), yaw=0.0, label=None, solid=True):
+    """One of the house's pieces at the house origin (or its own place), walls lifted out for the camera like room()'s,
+    every face solid (complex as simple: a wall with a door hole must not be one box)."""
+    mesh = house_mesh(name)
+    setup = mesh.get_editor_property("body_setup")
+    if solid:
+        if setup and setup.get_editor_property("collision_trace_flag") != unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE:
+            setup.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+            eal.save_loaded_asset(mesh)
+    else:
+        # nothing to stand on or bump into: the importer's hull goes (the hall's glass hull filled the stairwell and
+        # stopped him half way up; an actor's own collision switch does not survive the level's load)
+        meshes = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        changed = False
+        if meshes.get_simple_collision_count(mesh) > 0:
+            meshes.remove_collisions(mesh)
+            changed = True
+        if setup and setup.get_editor_property("collision_trace_flag") != unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX:
+            setup.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX)
+            changed = True
+        if changed:
+            eal.save_loaded_asset(mesh)
+    actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, V(HOUSE, at[0], at[1], at[2]), unreal.Rotator(0, 0, 0))
+    actor.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), False)
+    actor.set_actor_label(label or "House_" + name)
+    comp = actor.static_mesh_component
+    comp.set_static_mesh(mesh)
+    if not solid:   # as the sky does it: the profile is what the level keeps
+        comp.set_editor_property("use_default_collision", False)
+        comp.set_collision_profile_name("NoCollision")
+        comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    # the glow surfaces through the game's own glow material: the film's exposure eats a weak one (powers: INSTALL.md)
+    for i, slot in enumerate(comp.get_material_slot_names()):
+        tone = HOUSE_GLOWS.get(str(slot))
+        if tone:
+            comp.set_material(i, tone)
+    if name.endswith(("_S", "_N", "_E", "_W", "_Lid")):
+        cut_away(actor)
+    elif not name.endswith("_Floor"):
+        no_column(actor)   # trim, stair, glass, curtains, landing: the camera passes, no column (ACCombatSubsystem)
+    # the shoulder camera passes through every piece of the house (the hall is 1.6 m wide by the stair: its trim, the
+    # landing and the door leaves pulled the camera into his head, Nov 13 night)
+    comp.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
+    return actor
+
+
+if HOUSE_IN:
+    _g = HOUSE_PLAN["glow_materials"]
+    HOUSE_GLOWS = {"NeonRed": glow("NeonRed", _g["NeonRed"], 40.0), "NeonCyan": glow("NeonCyan", _g["NeonCyan"], 40.0),
+                   "NeonAmber": glow("NeonAmber", _g["NeonAmber"], 34.0), "WinLit": glow("WinLit", _g["WinLit"], 8.0),
+                   "Shade": glow("Shade", _g["Shade"], 8.0)}
+    for _name, _p in HOUSE_PLAN["pieces"].items():
+        if _name == "DoorLeaf" or _name.startswith("Sign_PictureHouse"):
+            continue
+        house_piece(_name, tuple(_p["at"]), _p["yaw"],
+                    # the stair's steps are for the eye: he walks the unseen ramp below, held by the unseen rail
+                    solid=not _name.endswith(("Glass", "Curtains", "Life", "Rug")) and not _name.startswith(("Sign_", "Backdrop", "Stair")))
+    # the doors: the front shut, the kitchen's standing open into the kitchen, the bedroom's shut until he opens it
+    _d = HOUSE_PLAN["doors"]
+    for _key, _open in (("front", 0.0), ("kitchen", 80.0), ("bedroom", 0.0), ("front_room", 0.0)):
+        _leaf = house_piece("DoorLeaf", tuple(_d[_key]["hinge"]), _d[_key]["closed_yaw"] + _open, label="House_Door_" + _key)
+        if _key in ("front", "front_room"):   # shut for good: they stop the camera like a wall (it left by the front door)
+            _leaf.set_editor_property("tags", [])
+        else:
+            no_column(_leaf, *(["BedroomDoorLeaf"] if _key == "bedroom" else []))
+        if _key == "bedroom":
+            _leaf.static_mesh_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
+    # the stair's unseen ramp (the steps are for the eye), a rail along the balustrade and the landing's open edge
+    _r = HOUSE_PLAN["walk"]["stair_ramp"]
+    _f, _t = _r["from"], _r["to"]
+    _run, _rise = _f[1] - _t[1], _t[2] - _f[2]
+    _len = math.hypot(_run, _rise)
+    _ramp = box("House_StairRamp", HOUSE, ((_f[0] + _t[0]) / 2.0, (_f[1] + _t[1]) / 2.0, (_f[2] + _t[2]) / 2.0 + 2.0),
+                (_r["width"], _len, 4), dark, rot=(0, 0, math.degrees(math.atan2(_rise, _run))))
+    _ramp.set_actor_hidden_in_game(True)
+    no_column(_ramp)
+    for _label, _c, _sz in (("House_StairRail", (160, 520, 240), (6, 530, 480)), ("House_LandingEdge", (80, 262, 420), (160, 6, 100))):
+        _b = box(_label, HOUSE, _c, _sz, dark)
+        _b.set_actor_hidden_in_game(True)
+        _b.static_mesh_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
+        no_column(_b)
+    # the small things (generated, Handoff/props/manifest_generated_house_clutter.json)
+    for _name, _c in HOUSE_PLAN["clutter"].items():
+        _solid = _name in ("LongcaseClock", "HallTable", "Aspidistra")
+        _a = prop("House_" + _name, HOUSE, tuple(_c["at"]), _c["yaw"], _name, solid=_solid)
+        if _a:
+            _a.static_mesh_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
+        if _a and not _solid:   # slippers and books do not trip him
+            _a.static_mesh_component.set_editor_property("use_default_collision", False)
+            _a.static_mesh_component.set_collision_profile_name("NoCollision")
+    # the walk up, for the director and the test hand
+    _w = HOUSE_PLAN["walk"]
+    mark("Mark_HomeHall", HOUSE, tuple(_w["kitchen_door_hall_side"]), 90)
+    mark("Mark_HomeStairFoot", HOUSE, tuple(_w["stair_foot"]), -90)
+    mark("Mark_HomeStairTop", HOUSE, tuple(_w["stair_top"]), -90)
+    mark("Mark_HomeBedroomDoor", HOUSE, tuple(_w["bedroom_door_landing_side"]), 0)
+    # the hall's own light: a warm lantern over the stair foot, a cold spill at the landing window
+    lamp("House_HallLantern", HOUSE, (160, 820, 300), 260.0, (1.0, 0.74, 0.44), 700.0)
+    lamp("House_LandingSpill", HOUSE, (160, 120, 640), 140.0, (0.55, 0.66, 1.0), 600.0, shadows=False)
+    # the hotel's sign through the windows (the light as framed in Blender) and the sky round it all
+    for _i, _l in enumerate(HOUSE_PLAN["lights_as_framed_in_blender"]):
+        if "cone_deg" in _l:
+            spot("House_Neon_%d" % _i, HOUSE, tuple(_l["from"]), tuple(_l["aim"]), 900.0 if _i == 0 else 500.0, (1.0, 0.06, 0.22), _l["cone_deg"], 4000.0)
+
 # ------------------------------------------------------------------------------------------------ the kitchen: amber, one lamp over the table
-KIT = (-9000.0, 0.0, 0.0)
-room("Kitchen", KIT, 860, 620, 290, kitchen_wall, floor_wood, wood_dark, doors=[("PX", -150, 96, 216)])   # the far door: the stairs
+KIT = (HOUSE[0] - 450.0, HOUSE[1] + 750.0, 0.0) if HOUSE_IN else (-9000.0, 0.0, 0.0)
+if not HOUSE_IN:
+    room("Kitchen", KIT, 860, 620, 290, kitchen_wall, floor_wood, wood_dark, doors=[("PX", -150, 96, 216)])   # the far door: the stairs
 # Tripo pieces (Codex, Nov 13) first, then the Rodin ones of Nov 12, then boxes.
 if not (prop("Kitchen_Table", KIT, (40, 0), 0, "KitchenTableT") or prop("Kitchen_Table", KIT, (40, 0), 0, "KitchenTable")):
     table("Kitchen_Table", KIT, (40, 0), (190, 95, 76), wood, wood_dark)
@@ -711,10 +835,11 @@ for i in range(7):
             scale=(1, 1, (22 + (i % 3) * 6) / 28.0)):
         continue
     box("Kitchen_Jar_%d" % i, KIT, (-270 + i * 50, 296, 194 + (i % 3) * 3), (14, 14, 22 + (i % 3) * 6), linen if i % 2 else brass, mesh=CYLINDER)
-window("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, "y", glow_night, wood_dark)
+if not HOUSE_IN:
+    window("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, "y", glow_night, wood_dark)
 # The far door is a real opening now (Nov 13, the human: the cut to the bedroom was abrupt, he means to walk up and
 # open the door himself). Its leaf stands open into the kitchen, so the lit stair shows through it from the table.
-kitchen_door = door_in_wall("Kitchen_StairDoor", KIT, (445, -150), 180, 100, wood_dark)
+kitchen_door = None if HOUSE_IN else door_in_wall("Kitchen_StairDoor", KIT, (445, -150), 180, 100, wood_dark)
 if prop("Kitchen_Shade", KIT, (40, 0, 197), 0, "KitchenPendant", solid=False) or prop("Kitchen_Shade", KIT, (40, 0, 197), 0, "KitchenLamp", solid=False):
     box("Kitchen_Bulb", KIT, (40, 0, 203), (16, 16, 12), glow_warm, mesh=SPHERE, shadow=False)   # the generated shade does not glow: its bulb does
 else:
@@ -724,7 +849,8 @@ lamp("Kitchen_Lamp", KIT, (40, 0, 186), 780.0, (1.0, 0.78, 0.48), 950.0)
 lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0, shadows=False)
 lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
 # A home is in its small things: this is the minute the film asks the player to lose.
-skirting("Kitchen", KIT, 860, 620, wood_dark)
+if not HOUSE_IN:
+    skirting("Kitchen", KIT, 860, 620, wood_dark)
 if not prop("Kitchen_Rug", KIT, (40, 0), 0, "RugKitchen", solid=False):
     box("Kitchen_Rug", KIT, (40, 0, 1), (330, 230, 2), rug)
 if not prop("Kitchen_Hooks", KIT, (430, 20, 172), 0, "KitchenHookRail", solid=False):   # his coat and her scarf, hung by cloth simulation
@@ -744,7 +870,8 @@ if not prop("Kitchen_Dresser", KIT, (-407, 150), 0, "KitchenDresser"):   # a dre
     box("Kitchen_Bowl", KIT, (-408, 180, 92), (26, 26, 8), linen, mesh=CYLINDER)
     picture("Kitchen_Picture_B", KIT, (-430, 150, 172), 92, 62, "x", wood_dark, linen, rug)
 picture("Kitchen_Picture_C", KIT, (-430, -150, 165), 44, 58, "x", wood_dark, linen, dark)
-curtains("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, curtain, wood_dark)
+if not HOUSE_IN:
+    curtains("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, curtain, wood_dark)
 picture("Kitchen_Picture_D", KIT, (170, -310, 165), 56, 72, "y", wood_dark, linen, dark)
 picture("Kitchen_Picture_E", KIT, (255, -310, 150), 36, 36, "y", wood_dark, linen, brass)
 for i, (kx, ky) in enumerate([(-300, -40), (-60, 150), (170, 190), (330, -140)]):
@@ -760,9 +887,10 @@ mark("Mark_HomeStairs", KIT, (370, -150), 0)
 # is exceedingly small", the human, after playing it). The bed's corner is as it was; the rest of the floor is room
 # to move, with a few things to stand behind when someone is shooting from the door. Furniture is generated where
 # it exists (prop) and the first day's boxes where it does not.
-BED = (9000.0, 0.0, 0.0)
+BED = (HOUSE[0] + 990.0, HOUSE[1] + 280.0, 370.0) if HOUSE_IN else (9000.0, 0.0, 0.0)
 BHX, BHY = 650, 450   # half the room, in cm: walls at x = -650 and 650, y = -450 and 450
-room("Bedroom", BED, 2 * BHX, 2 * BHY, 300, bedroom_wall, floor_wood, black)
+if not HOUSE_IN:
+    room("Bedroom", BED, 2 * BHX, 2 * BHY, 300, bedroom_wall, floor_wood, black)
 # Tripo pieces (Codex, Nov 13) first, then the Rodin ones of Nov 12, then boxes; fronts as the Nov 12 pieces had them.
 if not (prop("Bedroom_Bed", BED, (BHX - 175, -BHY + 110), 0, "BedT") or prop("Bedroom_Bed", BED, (BHX - 175, -BHY + 110), 0, "Bed")):
     box("Bedroom_BedFrame", BED, (BHX - 180, -BHY + 110, 22), (214, 164, 44), wood_dark)
@@ -775,13 +903,15 @@ if not (prop("Bedroom_Wardrobe", BED, (-250, -BHY + 31), 0, "WardrobeT") or prop
 if not (prop("Bedroom_Nightstand", BED, (BHX - 30, -BHY + 230), 0, "NightstandLamp") or prop("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230), 0, "Nightstand")):
     box("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230, 30), (48, 48, 60), wood_dark)
     box("Bedroom_Shade", BED, (BHX - 40, -BHY + 230, 86), (26, 26, 26), glow_warm, mesh=CYLINDER, shadow=False)
-if not prop("Bedroom_Rug", BED, (0, 20), 0, "RugBedroom", solid=False):   # a worn wool rug, drawn by script
+if not HOUSE_IN and not prop("Bedroom_Rug", BED, (0, 20), 0, "RugBedroom", solid=False):   # a worn wool rug, drawn by script
     box("Bedroom_Rug", BED, (0, 20, 1), (430, 290, 2), rug)
-if prop("Bedroom_Window", BED, (-40, -BHY, 172), -90, "BedroomWindow", solid=False):   # a painted sash window, six over six
+if HOUSE_IN:
+    pass
+elif prop("Bedroom_Window", BED, (-40, -BHY, 172), -90, "BedroomWindow", solid=False):   # a painted sash window, six over six
     box("Bedroom_Window_Pane", BED, (-40, -BHY + 1, 172), (150, 2, 150), glow_night, shadow=False)   # the night behind its panes
 else:
     window("Bedroom_Window", BED, (-40, -BHY + 11, 172), 150, 150, "y", glow_night, wood_dark)
-bedroom_door = prop("Bedroom_Door", BED, (-BHX, -150), 180, "BedroomDoor", solid=False)   # four panels, painted architrave
+bedroom_door = True if HOUSE_IN else prop("Bedroom_Door", BED, (-BHX, -150), 180, "BedroomDoor", solid=False)   # four panels, painted architrave
 if not bedroom_door:
     box("Bedroom_Door", BED, (-BHX + 3, -150, 108), (6, 96, 216), black)
     box("Bedroom_DoorFrame_L", BED, (-BHX + 5, -202, 112), (10, 8, 224), wood_dark)
@@ -792,13 +922,15 @@ lamp("Bedroom_Lamp", BED, (BHX - 50, -BHY + 230, 100), 520.0, (1.0, 0.76, 0.46),
 lamp("Bedroom_Moon", BED, (-40, -BHY + 70, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
 # The soft top light used to be a bare point just under the lid and burnt a white patch into it.
 # Now it is a ceiling light that can be seen, shining down: no patch, and a rim on heads and shoulders.
-box("Bedroom_CeilingLight", BED, (0, 120, 296), (56, 56, 6), glow_soft, mesh=CYLINDER, shadow=False)
-soft = spot("Bedroom_Soft", BED, (0, 120, 286), (0, 90, 0), 300.0, (0.9, 0.82, 0.74), 64.0, 900.0)
+if not HOUSE_IN:   # the house hangs its own pendant at (0, 120), its shade 262 to 288 above the floor
+    box("Bedroom_CeilingLight", BED, (0, 120, 296), (56, 56, 6), glow_soft, mesh=CYLINDER, shadow=False)
+soft = spot("Bedroom_Soft", BED, (0, 120, 255 if HOUSE_IN else 286), (0, 90, 0), 300.0, (0.9, 0.82, 0.74), 64.0, 900.0)
 soft.get_component_by_class(unreal.LocalLightComponent).set_editor_property("volumetric_scattering_intensity", 0.3)
-skirting("Bedroom", BED, 2 * BHX, 2 * BHY, wood_dark)
+if not HOUSE_IN:
+    skirting("Bedroom", BED, 2 * BHX, 2 * BHY, wood_dark)
 if not bedroom_door:
     door_detail("Bedroom_Door", BED, (-BHX + 3, -150, 108), wood_dark, brass)
-if not (prop("Bedroom_Curtains", BED, (-40, -BHY + 6, 262), -90, "BedroomCurtains", solid=False)   # cloth-simulated, on a rod
+if not HOUSE_IN and not (prop("Bedroom_Curtains", BED, (-40, -BHY + 6, 262), -90, "BedroomCurtains", solid=False)   # cloth-simulated, on a rod
         or prop("Bedroom_Curtains", BED, (-40, -BHY + 9), 0, "Curtains", solid=False)):
     curtains("Bedroom_Window", BED, (-40, -BHY + 1, 172), 150, 150, curtain, wood_dark)
 if not (prop("Bedroom_Dresser", BED, (140, BHY - 25), 0, "DresserT") or prop("Bedroom_Dresser", BED, (140, BHY - 26), 0, "Dresser")):
@@ -845,7 +977,7 @@ lamp("Bedroom_CornerLamp", BED, (-320, 360, 150), 360.0, (1.0, 0.74, 0.44), 800.
 
 lamp("Bedroom_DoorSpill", BED, (-BHX + 90, -150, 210), 170.0, (0.62, 0.72, 1.0), 520.0, shadows=False)
 for i, kx in enumerate((-570, -380, -190, 0, 190, 380, 570)):
-    kicker("Bedroom_Kicker_%d" % i, BED, (kx, 20, 288), 110.0, (0.74, 0.84, 1.0))
+    kicker("Bedroom_Kicker_%d" % i, BED, (kx, 20, 325 if HOUSE_IN else 288), 110.0, (0.74, 0.84, 1.0))
 # He used to start 1.8 m from the door wall: the camera behind him had nowhere to be and came to rest on top of the
 # bookcase. Four metres of floor behind him now.
 mark("Mark_BedroomEnter", BED, (-250, 60), 0)
@@ -1153,6 +1285,8 @@ def sky(name, origin, moon=None, radius=7200.0):
 
 sky("Roof", ROOF, moon=(1150, -6200, 820))
 sky("Front", FRONT)
+if HOUSE_IN:   # round the house and the hotel across the yard, 17 m south of the bedroom
+    sky("House", (HOUSE[0] + 400, HOUSE[1] - 400, 0.0), moon=(400, -6000, 2200), radius=4200.0)
 
 # ------------------------------------------------------------------------------------------------ the look that holds across every cut
 ppv = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))

@@ -2993,3 +2993,26 @@ still in the editor (`ac.CastV3 0`), not in the package, which has no console to
 bodies stay in: they carry the skeletons and the crowd. First package failed on the rigs' reference (2 cook errors),
 second OK. **Zip 691.4 MB (was 884.7 MB, limit 1 GB)**; pak 544 MB. Packaged, not run yet (the day's unattended run
 comes after the house).
+
+### 2026-11-13 (day 2), 22:30-23:30 by the PC clock: the house in the game (claude-drive, NOW.md step H)
+**What.** claude-house's house is in `L_Main`: 38 pieces (`import_assets.py --only house` -> /Game/Props/House) and its
+ten generated small things (`--only furniture --pieces ...`), placed by `make_sets.py` from `house_placement.json`.
+The kitchen and the bedroom now stand in one house (KIT = house + (-450, 750, 0), BED = house + (990, 280, 370)), so
+every mark, prop and lamp kept its numbers; the old boxes the house replaces (both rooms' shells, skirting, the
+kitchen's window, curtains and stair door, the bedroom's window, curtains, door, rug and ceiling disc) are built only
+without the house. Glow slots on the game's glow material (neon 34-40, lit windows and shade 8), the hotel's pink light
+through the windows as framed in Blender, a hall lantern, a cold spill on the landing, a sky round the house.
+**The walk:** no more "SPACE go up". He leaves the kitchen by its open door, crosses the hall, climbs the stair, and
+the bedroom door swings open (with its sound) as he comes to it on the landing; stepping through starts the first duel
+where he stands (ACDirector Home step 7 and DuelOne; a retake or `ac.Beat 11` still uses the mark). The test hand walks
+the same route (hall, stair foot, top, door).
+**What it took:** the stair is walked on an unseen ramp with an unseen rail along the balustrade (the steps are for the
+eye); the glass, curtains, rug, signs and backdrop touch nothing (actor profile `NoCollision`: an imported hull on the
+hall's glass filled the stairwell and stopped him half way up); the camera: `ACCombatSubsystem` raised a camera
+column over every tall piece and the glass's bounds run the hall's length, so the camera sat in his head on the stair.
+It now honours `NoColumn` again (and skips pieces that touch nothing); the house's trim, stair, landing, glass and
+open doors carry it, its walls stop the camera as every room's do, the two shut doors stop it too.
+**Checked:** the test hand, kitchen to the duel, 0 stops (positions sampled every 4 s); frames from his own camera at
+the kitchen door, hall, stair foot, landing, bedroom: `devlog/look/house_ue/house_sheet.png`. Not judged: the neon and
+the moon in the game's own light, exposure per set, the kitchen's ceiling lamp hanging 1.4 m (ceilings went 290 -> 340).
+**Built, measured, framed; not played.** Cost: nothing paid. Time-box was 4 h; used about 1.

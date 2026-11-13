@@ -53,6 +53,18 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	AActor* Columns = InWorld.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, ColumnParams);
 	for (TActorIterator<AStaticMeshActor> It(&InWorld); It; ++It)
 	{
+		// A piece he walks through or past and never stands behind (the house's stair, glass, trim, doors; tagged by
+		// make_sets.py's no_column), or one nothing touches: no column, and the camera passes through it. Without this
+		// the hall's glass, whose bounds run the length of the hall, raised a column that pulled the camera into his
+		// head all the way up the stair (Nov 13 night).
+		if (It->ActorHasTag(TEXT("NoColumn")) || (It->GetStaticMeshComponent() && It->GetStaticMeshComponent()->GetCollisionEnabled() == ECollisionEnabled::NoCollision))
+		{
+			if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(It->GetRootComponent()))
+			{
+				Shape->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+			}
+			continue;
+		}
 		const FBox Bounds = It->GetComponentsBoundingBox();
 		const FVector Size = Bounds.GetSize();
 		const bool bRoom = It->ActorHasTag(TEXT("Cutaway")) || (Size.X > 400.0f && Size.Y > 400.0f) || Size.GetMax() > 2500.0f;
