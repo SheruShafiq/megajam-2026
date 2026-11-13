@@ -2576,3 +2576,13 @@ He: "lets get the full voicing suite in... I am very excited!"
   then kneel in the next scene). The title's stamp stays on the sheet for 2.5 s and play starts 0.6 s after it lands.
   Gunshots have three takes (two new, about $0.005). The paper rustle on each count is gone (it read as random).
   Fight lines from the scene clear 1.2 s after they are said, and a fighter's line moves above the scene's.
+
+### 2026-11-13 (day 2), 19:50-20:30 local: the day's package and unattended run (claude-main, the human away)
+- **Shipping package** (`tools/package.ps1 -ZipName Dev_AsCharged`): OK in 1.7 min; zip **843.8 MB** (limit 1 GB:
+  156 MB to spare; watch it). The first package since 01:35.
+- **Unattended run from a clean folder** (`AsCharged/Scripts/selfplay.ps1`): reached the end card in 262 s, no crash
+  report, 44 pictures (`devlog/img/selfplay/2026-11-13-evening-sheet.png`); frame time 6.7 ms mean, none over 16 ms
+  (on his streamed virtual display, Sunshine). Every beat shows the second-draft words; no body vanished or T-posed.
+- **The fullscreen crash**: switching window modes from the command line (exclusive and borderless) does not crash;
+  his crash's log ended on the HDR switch, which every settings apply made, in the same frame as a new window mode.
+  HDR is now switched only when its setting changes. Not yet confirmed by the settings screen itself.

@@ -716,9 +716,12 @@ void FACSettings::ApplyDisplay(bool bResolution)
 		User->ApplyResolutionSettings(false);
 	}
 	User->ApplyNonResolutionSettings();
-	if (User->SupportsHDRDisplayOutput())
+	// HDR only when it is asked to change (Nov 13: the game crashed switching to fullscreen from the settings; its log ended
+	// on the HDR switch, which was made on every apply, in the same frame as the new window mode).
+	const bool bWantHDR = Choice(TEXT("hdr")) > 0;
+	if (User->SupportsHDRDisplayOutput() && bWantHDR != User->IsHDREnabled())
 	{
-		User->EnableHDRDisplayOutput(Choice(TEXT("hdr")) > 0, FMath::RoundToInt(Value(TEXT("hdrpeak"), 1000.0f)));
+		User->EnableHDRDisplayOutput(bWantHDR, FMath::RoundToInt(Value(TEXT("hdrpeak"), 1000.0f)));
 	}
 	User->SaveSettings();
 	ApplyUpscale();   // the engine's own apply puts its render scale back; ours goes on top again
