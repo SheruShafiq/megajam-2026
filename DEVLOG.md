@@ -3149,3 +3149,29 @@ said), she comes in behind him and strikes once (slowed), SPACE pushes her off, 
 retake starts at the fight. [14] The exhibits are played: over his shoulder, pistol up, the crosshair already on her
 or him, look but not walk; LMB fires and the court cuts away on the heavy shot. Frames:
 `devlog/look/review_nov14/waveb_*.png`. **Built, frames taken; not played.** Generation ledger: fal logs itself.
+
+### 2026-11-14 (day 3), 00:30-01:00 by the PC clock: a second batch from generated video: Clyde, Axon, the crowd (claude-vidmo)
+**What the human said.** "While that is happening you should still continue generating more video and refine it for
+our other characters and scenes." So, beside the driver and with no editor at all: eleven clips chosen from his
+play-through notes, by score (the player's own moves first).
+- **Clyde** (pistol in the right hand, knife blade-down in the left): his shot (note 26: no shooting animation), his
+  cut, his guard held, a hit to the chest, standing over Vee with the pistol on her and his head down (note 9),
+  lighting the fire on one knee (notes 13, 35). **Axon**: his frightened two-handed aim, his shots, a bullet into his
+  shoulder. **The crowd**: two startled reactions for the last charge.
+- Four first frames (Seedream v5 flash) and eleven videos (Kling 4.0 Flash, 49 s in all), one attempt each, no
+  retries (one job was rate-limited and sent again; it was not charged twice). **$4.71**; $9.56 for the whole road;
+  about $18 of fal left. Prompts and request ids: `Handoff/anim/vidmo/set_batch2.json`, `devlog/fal-generations.jsonl`.
+- **Reviewed before GEM-X this time** (`Handoff/anim/vidmo/review_sheet.py`): each video's moving part on a 4 x 4
+  sheet, the body 385 to 435 px tall, frames 0.13 to 0.33 s apart. Two arms in every frame looked at, on all eleven.
+  That is sixteen frames a clip, not every frame. In two clips (the hits) the video model drew blood and a red
+  mist; only the body's motion is taken and those videos stay out of the repo.
+- Solved with GEM-X (about 2 minutes each, the GPU shared with the game's editor), turned to face the camera or the
+  picture's right edge, cut, measured: every BVH reproduces GEM-X's joints to 0.000 cm. What is odd about each clip
+  is written beside it in the manifest: Clyde's cut is two moves in one clip, Axon's flinch is faint, the second
+  crowd reaction raises both hands like a surrender (the caution in `NOW.md` for the last charge argues against it).
+- **Tested and not.** The solved figure was compared with its video at one key frame per clip (pictures below) and
+  as a reel. **Never put on a body, not in the game, not played, not seen by him yet.** Hands, grips and weapons are
+  the game's work, as for Vee.
+
+![Clyde: shot, cut, guard, hit, over her, the match](devlog/img/2026-11-14-vidmo-batch2-clyde.jpg)
+![Axon's aim, shot and hit; the two crowd reactions](devlog/img/2026-11-14-vidmo-batch2-axon-crowd.jpg)

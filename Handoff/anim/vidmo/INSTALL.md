@@ -41,6 +41,14 @@ bedroom fight. Nothing here is in the game yet. `set_vee.json` lists each clip: 
 Time-box three hours. If the reverse-grip hold is not right by then, the clips stay behind their switches with the
 forward grip, and the note to him says so.
 
+## Batch 2 (Nov 14, 00:30-01:00): Clyde, Axon, two crowd reactions. Not for this install; on his word
+Eleven more clips by the same road, on his word ("you should still continue generating more video ... for our other
+characters and scenes"): `set_batch2.json` (who, which of his notes each serves, cut, what is odd about each),
+`vidmo_clyde_*.bvh`, `vidmo_axon_*.bvh`, `vidmo_surprise_*.bvh`. Solved, cut, measured and filmed as stick figures
+only (`devlog/video/vidmo_batch2_reel.mp4`): never on a body, not in the game. Clyde is left-handed with the knife
+(blade down) and holds the pistol in his right. To bring one in, `kimodo_to_vee.sh` is the pattern, with that body's
+own mesh, folder and retarget pose in place of Vee's; check hands with `cast_hand_check.py` first.
+
 ## Later, on his word only
 His wife's two takes of the judge (26 s: every standard-cut scene; 10 s: the fourth charge) are in
 `D:\t\judge_takes` (a real person: outside the repo, never in git or the dev log). Not solved: a GEM-X run was

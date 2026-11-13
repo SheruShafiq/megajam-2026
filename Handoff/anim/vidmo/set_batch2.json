@@ -1,0 +1,268 @@
+{
+ "endpoint": "kling/v4/flash/image-to-video",
+ "common_start": "Static locked-off camera on a tripod, no camera movement, no zoom, no cuts, his whole body stays in frame from head to feet the whole time. Real-time speed, no slow motion. He is alone; no one else ever appears. Anatomically correct: he has exactly two arms and two hands at all times. ",
+ "common_end": " Plain grey studio, nothing else moves.",
+ "first_frames": {
+  "clyde_front": "frames2/clyde_front.jpg",
+  "clyde_side": "frames2/clyde_side.jpg",
+  "axon_side": "frames2/axon_side.jpg",
+  "neutral_front": "frames2/neutral_front.jpg"
+ },
+ "review_rule": "every generated video is looked at frame by frame over its moving part, the body at least 300 px tall, before GEM-X",
+ "clips": [
+  {
+   "name": "clyde_fire",
+   "who": "Clyde",
+   "slot": "his shot (his note 26: no shooting animation)",
+   "frame": "clyde_side",
+   "face": "right",
+   "seconds": 4,
+   "prompt": "A man, seen side-on and facing right, raises the training pistol in his right hand in one smooth motion to the full length of his arm at shoulder height, aiming at the right edge of the picture, one-handed, his left arm staying down at his side. He fires three separate shots: with each shot a small hard recoil kicks his wrist and forearm up and his shoulder takes it, then the pistol settles back on aim. After the third shot he holds the aim for a moment, then lowers the pistol back beside his thigh. His feet stay planted and he stays side-on to the camera.",
+   "cut_s": [
+    0.1,
+    4.0
+   ],
+   "bvh": "vidmo_clyde_fire.bvh",
+   "clip": "Vid_ClydeFire",
+   "measured": [
+    "moves from 0.27 s to 3.57 s; suggested cut 0.02 to 3.87",
+    "RightHand fastest 2.6 m/s at 0.50 s",
+    "LeftHand  fastest 0.2 m/s at 3.67 s",
+    "hips: travel at most 0.03 m (at 2.17 s), end 0.01 m from the start, height 0.94 to 0.95 m, forward (z) -0.02 to +0.01, side (x) +0.00 to +0.03",
+    "pose distance from the opening pose every 0.5 s (m): 0.00 0.07 0.12 0.12 0.12 0.12 0.12 0.03"
+   ],
+   "note": "raise, three small recoils, lower, all in one clip: the driver cuts it into raise / one shot / lower"
+  },
+  {
+   "name": "clyde_cut",
+   "who": "Clyde",
+   "slot": "his cut (the bullet cut out of the air)",
+   "frame": "clyde_front",
+   "face": "camera",
+   "seconds": 4,
+   "prompt": "A man holds his ready stance for a brief moment. Then his left fist, the hand that holds the knife blade-down, snaps up and slashes outward across his body from his right shoulder out to his left side at head height: one fast, tight, precise defensive cut, like swatting something out of the air, the blade lying along his forearm. His body barely moves and his right hand keeps the pistol low beside his thigh. He freezes for a split second with the left arm out, then returns to exactly the same ready stance and holds it. His feet stay planted.",
+   "cut_s": [
+    0.42,
+    2.9
+   ],
+   "bvh": "vidmo_clyde_cut.bvh",
+   "clip": "Vid_ClydeCut",
+   "measured": [
+    "moves from 0.23 s to 2.17 s; suggested cut 0.00 to 2.47",
+    "RightHand fastest 1.0 m/s at 1.20 s",
+    "LeftHand  fastest 8.4 m/s at 1.33 s",
+    "hips: travel at most 0.17 m (at 0.73 s), end 0.01 m from the start, height 0.81 to 0.95 m, forward (z) -0.16 to +0.00, side (x) -0.10 to +0.01",
+    "pose distance from the opening pose every 0.5 s (m): 0.00 0.10 0.16 0.15 0.09"
+   ],
+   "note": "two moves in one clip: the cut out to his left at about 0.8 s, then the arm comes back across at about 1.3 s (the hand's fastest moment). Use the first; land time to be measured at the knife's tip"
+  },
+  {
+   "name": "clyde_guard",
+   "who": "Clyde",
+   "slot": "his parry held (Guard_Knife)",
+   "frame": "clyde_front",
+   "face": "camera",
+   "seconds": 4,
+   "prompt": "A man holds his ready stance for a brief moment. Then his left forearm snaps up across his chest into a tight guard, the knife blade lying along the outside of his forearm, his elbow down and his chin tucked, braced for an impact. His right hand keeps the pistol low beside his thigh. He holds the guard firmly, almost still, for two seconds. Then he lowers the arm back into the same ready stance. His feet stay planted.",
+   "cut_s": [
+    0.35,
+    3.1
+   ],
+   "bvh": "vidmo_clyde_guard.bvh",
+   "clip": "Vid_ClydeGuard",
+   "measured": [
+    "moves from 0.27 s to 2.47 s; suggested cut 0.02 to 2.77",
+    "RightHand fastest 0.7 m/s at 0.47 s",
+    "LeftHand  fastest 2.5 m/s at 0.43 s",
+    "hips: travel at most 0.15 m (at 0.73 s), end 0.00 m from the start, height 0.85 to 0.93 m, forward (z) -0.15 to +0.00, side (x) -0.01 to +0.02",
+    "pose distance from the opening pose every 0.5 s (m): 0.00 0.11 0.12 0.12 0.12 0.03"
+   ],
+   "note": "a high forearm block held from about 0.6 s to 2.0 s of the clip"
+  },
+  {
+   "name": "clyde_hit",
+   "who": "Clyde",
+   "slot": "Hit_Front on the player",
+   "frame": "clyde_front",
+   "face": "camera",
+   "seconds": 4,
+   "prompt": "A man holds his ready stance for a brief moment. Then he is suddenly struck hard in the chest by an invisible blow: his chest caves in, he folds sharply, his shoulders round forward, he takes half a step back and grimaces. He recovers quickly, straightens and returns to the same ready stance and holds it.",
+   "cut_s": [
+    0.95,
+    2.77
+   ],
+   "bvh": "vidmo_clyde_hit.bvh",
+   "clip": "Vid_ClydeHit",
+   "measured": [
+    "moves from 0.27 s to 1.53 s; suggested cut 0.02 to 1.83",
+    "RightHand fastest 1.4 m/s at 0.53 s",
+    "LeftHand  fastest 1.0 m/s at 0.43 s",
+    "hips: travel at most 0.37 m (at 1.00 s), end 0.11 m from the start, height 0.79 to 0.98 m, forward (z) -0.36 to +0.00, side (x) -0.09 to +0.00",
+    "pose distance from the opening pose every 0.5 s (m): 0.00 0.19 0.15 0.07"
+   ],
+   "note": "the video model drew blood on the chest and a red mist; only the body's motion is used, the video stays out of the repo"
+  },
+  {
+   "name": "clyde_over_her",
+   "who": "Clyde",
+   "slot": "standing over Vee (his note 9)",
+   "frame": "clyde_side",
+   "face": "right",
+   "seconds": 5,
+   "prompt": "A man, seen side-on and facing right, slowly raises the training pistol in his right hand with his arm straight, but aims it downward at a spot on the floor two metres in front of him, as if at someone kneeling before him. His head bows to look down along the pistol at that spot. His left hand hangs open at his side. He holds this pose almost still for three seconds, breathing heavily. Then his head slowly turns a little away while the arm stays where it is. Slow, heavy, reluctant movement. He stays side-on to the camera and his feet stay planted.",
+   "cut_s": [
+    0.0,
+    5.0
+   ],
+   "bvh": "vidmo_clyde_over_her.bvh",
+   "clip": "Vid_ClydeOverHer",
+   "measured": [
+    "never faster than 0.6 m/s anywhere: a held pose",
+    "RightHand fastest 0.5 m/s at 0.93 s",
+    "LeftHand  fastest 0.1 m/s at 0.77 s",
+    "hips: travel at most 0.05 m (at 2.37 s), end 0.03 m from the start, height 0.93 to 0.94 m, forward (z) -0.05 to +0.00, side (x) -0.00 to +0.03",
+    "pose distance from the opening pose every 0.5 s (m): 0.00 0.01 0.06 0.08 0.08 0.08 0.08 0.07 0.07 0.07 0.07"
+   ],
+   "note": "the pistol arm angled down, head bowed, held; he does not turn his head away at the end as asked"
+  },
+  {
+   "name": "clyde_match",
+   "who": "Clyde",
+   "slot": "lighting the fire (his notes 13, 35)",
+   "frame": "neutral_front",
+   "face": "camera",
+   "seconds": 6,
+   "prompt": "A man slowly crouches down onto one knee. With both hands low in front of him he strikes a match, one small quick flick of one hand against the other, and holds the tiny flame for a moment, looking at it. He lets it fall to the floor. He stands up slowly, looks down at the floor in front of him for a moment, then turns to his right and takes one slow step away. Slow, heavy movement.",
+   "cut_s": [
+    0.2,
+    6.0
+   ],
+   "bvh": "vidmo_clyde_match.bvh",
+   "clip": "Vid_ClydeMatch",
+   "measured": [
+    "moves from 0.50 s to 5.50 s; suggested cut 0.25 to 5.80",
+    "RightHand fastest 1.4 m/s at 4.23 s",
+    "LeftHand  fastest 0.7 m/s at 0.77 s",
+    "hips: travel at most 0.52 m (at 5.27 s), end 0.50 m from the start, height 0.43 to 0.95 m, forward (z) -0.51 to +0.00, side (x) -0.12 to +0.09",
+    "pose distance from the opening pose every 0.5 s (m): 0.00 0.05 0.19 0.23 0.25 0.25 0.24 0.32 0.27 0.12 0.06 0.06"
+   ],
+   "note": "kneel, strike, the flame, set it down, stand, look down; ends 0.5 m back from where he started"
+  },
+  {
+   "name": "axon_aim",
+   "who": "Axon",
+   "slot": "Pistol_Aim, held (nineteen and frightened)",
+   "frame": "axon_side",
+   "face": "right",
+   "seconds": 5,
+   "prompt": "A frightened young man, seen side-on and facing right, holds his aim with both hands, arms locked straight, shoulders raised and tense, breathing fast, a small tremor in his hands, shifting his weight nervously from foot to foot, his head pushed forward. He never fires and never lowers the pistol. He stays side-on to the camera.",
+   "cut_s": [
+    0.0,
+    5.0
+   ],
+   "bvh": "vidmo_axon_aim.bvh",
+   "clip": "Vid_AxonAim",
+   "measured": [
+    "never faster than 0.6 m/s anywhere: a held pose",
+    "RightHand fastest 0.2 m/s at 1.77 s",
+    "LeftHand  fastest 0.2 m/s at 1.77 s",
+    "hips: travel at most 0.11 m (at 5.00 s), end 0.11 m from the start, height 0.92 to 0.94 m, forward (z) +0.00 to +0.11, side (x) -0.01 to +0.07",
+    "pose distance from the opening pose every 0.5 s (m): 0.00 0.00 0.01 0.04 0.03 0.03 0.03 0.02 0.02 0.01 0.01"
+   ],
+   "note": "a held aim with nervous shifting of the feet; a loop needs a cut where the feet match"
+  },
+  {
+   "name": "axon_fire",
+   "who": "Axon",
+   "slot": "his shot",
+   "frame": "axon_side",
+   "face": "right",
+   "seconds": 4,
+   "prompt": "A frightened young man, seen side-on and facing right, aims with both hands. He fires three shots, flinching at each of his own shots: his eyes squeeze shut, his head jerks back, the recoil kicks his locked arms up, and each time he drags the pistol back onto his aim. After the third shot he holds the aim, shaking. His feet stay planted and he stays side-on to the camera.",
+   "cut_s": [
+    0.0,
+    4.0
+   ],
+   "bvh": "vidmo_axon_fire.bvh",
+   "clip": "Vid_AxonFire",
+   "measured": [
+    "never faster than 0.6 m/s anywhere: a held pose",
+    "RightHand fastest 0.4 m/s at 0.60 s",
+    "LeftHand  fastest 0.4 m/s at 0.60 s",
+    "hips: travel at most 0.02 m (at 2.83 s), end 0.01 m from the start, height 0.90 to 0.91 m, forward (z) -0.02 to +0.00, side (x) -0.01 to +0.00",
+    "pose distance from the opening pose every 0.5 s (m): 0.00 0.00 0.03 0.01 0.01 0.03 0.03 0.01 0.01"
+   ],
+   "note": "three small kicks, the body hardly moves: the flinch I asked for is faint"
+  },
+  {
+   "name": "axon_hit",
+   "who": "Axon",
+   "slot": "a bullet comes back into his shoulder",
+   "frame": "axon_side",
+   "face": "right",
+   "seconds": 5,
+   "prompt": "A frightened young man, seen side-on and facing right, aims with both hands for a brief moment. Then he is hit in his right shoulder by an invisible bullet: the shoulder is thrown back, his arms come apart, he half spins away and drops onto one knee, his left hand clutching the shoulder, the pistol still in his right hand. He struggles back up onto his feet and backs away two steps to the left, hunched over the shoulder.",
+   "cut_s": [
+    1.45,
+    5.03
+   ],
+   "bvh": "vidmo_axon_hit.bvh",
+   "clip": "Vid_AxonHit",
+   "measured": [
+    "moves from 0.23 s to 3.30 s; suggested cut 0.00 to 3.57",
+    "RightHand fastest 1.3 m/s at 0.67 s",
+    "LeftHand  fastest 3.1 m/s at 0.33 s",
+    "hips: travel at most 0.60 m (at 3.53 s), end 0.60 m from the start, height 0.50 to 0.95 m, forward (z) -0.49 to +0.02, side (x) -0.02 to +0.33",
+    "pose distance from the opening pose every 0.5 s (m): 0.01 0.17 0.29 0.29 0.30 0.31 0.29 0.28"
+   ],
+   "note": "the video model drew a red mist; body: drops to one knee, left hand to the right shoulder, the pistol arm stays out, up and backing away 0.6 m"
+  },
+  {
+   "name": "surprise_a",
+   "who": "crowd",
+   "slot": "the last charge: surprised at his arrival",
+   "frame": "neutral_front",
+   "face": "camera",
+   "seconds": 4,
+   "prompt": "A man stands idle and relaxed for a moment. Then something to his left startles him: his head and shoulders snap round toward his left, he takes half a step back away from it, and his open hands start to rise in front of his chest. He freezes in that startled pose and holds it.",
+   "cut_s": [
+    1.15,
+    2.93
+   ],
+   "bvh": "vidmo_surprise_a.bvh",
+   "clip": "Vid_SurpriseA",
+   "measured": [
+    "moves from 0.27 s to 1.50 s; suggested cut 0.02 to 1.80",
+    "RightHand fastest 1.3 m/s at 0.33 s",
+    "LeftHand  fastest 1.4 m/s at 0.33 s",
+    "hips: travel at most 0.49 m (at 1.20 s), end 0.39 m from the start, height 0.89 to 0.93 m, forward (z) -0.48 to +0.00, side (x) -0.00 to +0.13",
+    "pose distance from the opening pose every 0.5 s (m): 0.00 0.16 0.19 0.17"
+   ],
+   "note": "startled to his left, hands up in front of the chest, a step away; holds the end pose"
+  },
+  {
+   "name": "surprise_b",
+   "who": "crowd",
+   "slot": "the last charge: surprised at his arrival",
+   "frame": "neutral_front",
+   "face": "camera",
+   "seconds": 4,
+   "prompt": "A man stands idle and relaxed for a moment, looking down at the floor. Then he looks up and is startled by something straight in front of him: he flinches, his weight rocks back onto his heels, he takes one step back, both open hands come up to shoulder height and his head pulls back. He freezes in that startled pose and holds it.",
+   "cut_s": [
+    1.12,
+    2.77
+   ],
+   "bvh": "vidmo_surprise_b.bvh",
+   "clip": "Vid_SurpriseB",
+   "measured": [
+    "moves from 0.23 s to 1.33 s; suggested cut 0.00 to 1.63",
+    "RightHand fastest 1.6 m/s at 1.17 s",
+    "LeftHand  fastest 1.6 m/s at 1.13 s",
+    "hips: travel at most 0.40 m (at 1.60 s), end 0.40 m from the start, height 0.93 to 0.95 m, forward (z) -0.40 to +0.00, side (x) -0.04 to +0.02",
+    "pose distance from the opening pose every 0.5 s (m): 0.01 0.05 0.07 0.19"
+   ],
+   "note": "looks up and raises both open hands to shoulder height: this reads as surrender. NOW.md's caution for the last charge (no pleading or cowering before a man with a pistol) argues against using it there"
+  }
+ ],
+ "limb_check": "all eleven videos looked at on 4 x 4 sheets of frames 0.13 to 0.33 s apart, the body 385 to 435 px tall: two arms throughout. Not every frame was looked at."
+}
