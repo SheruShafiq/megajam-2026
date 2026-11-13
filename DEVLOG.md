@@ -3104,3 +3104,48 @@ generated-video motion for the held shots first, the last charge as the montage 
 
 **Where it pushed back on the human.** The hunt for wrong wrists has a floor; freeze the cast; hold gate three's
 time even if the list is not finished; one card, not two, at the Director's Cut.
+
+### 2026-11-13/14 (night), 23:40-00:35 by the PC clock: his Nov 13 night notes, wave A (claude-notes, the driver)
+**What, by his numbers.** [5, 1] The judge is back on his previous body (`ac.JudgeV3 0`; his v2 body is cooked again, the
+v3 one is not) and the court opens on three gavel strikes, the murmur thinning after each. [3] Pausing now holds every
+voice: `SpawnSound2D` marks what it makes as a UI sound, and UI sounds play through a pause; voices are now created,
+marked as game sounds and started (music and ambience too). Proved in play: a 5.3 s line paused 1.2 s in was still
+active 8.4 s after it began, resumed on unpause and ended about 5 s later (`au.DumpActiveSounds`). [4, 7] Typing quieter
+(0.26 -> 0.15); the pointer moving over the menu's papers and the settings rows is silent, only keys make the sound.
+[8] One subtitle style everywhere: the engine's plain sans, sentence case, white with a soft shadow, low in the frame
+(in the lower bar when there is one, above a prompt when there is one); the speaker's name only when they are not in the
+picture. [11] One new sound, `exhibit_shot` (ElevenLabs sound effects through fal, 2 s, $0.004): Axon's exhibit fires it,
+Vee's exhibit cuts on it. [12] At the fire the figure light turns to the fire's colour and moves to its side; the cold
+night lamp goes to 30%. [15] The camera is close over the shoulder: arm 180, side 62, lift 20, lens 68 (all `ac.*`).
+[21, 25] Camera through walls: the house's floors, landing and chimney breast now stop it (they let it through), the
+probe is 18 cm (`ac.CamProbe`; it was 10 and the near plane cut slanted walls). [19] Every body matte (one dynamic
+instance per slot of the new `M_FigureMatte` with the slot's own pictures: roughness 0.85, no metal, no light given),
+the ink outline as the overlay (`M_FigureOutline`, 0.45 cm, `ac.OutlineCm`), and a faint glow in a 1.4 cm sphere round
+each eye placed from the head bone (`ac.EyeGlow`, `ac.EyeUp/Fwd/Side`: placed by estimate, check in a close-up).
+`ac.FigureLook 0` brings the imported materials back. [20] House light pass: hall, landing, kitchen and bedroom about
+doubled, three soft fills added. [22] The bedroom door starts shut; a small mark and "Bedroom" show where it is, and
+SPACE opens it. [28] The black bar in Vee's fall was the near wall's picture rail and the back of the house's picture
+over the dresser, seen through the lifted wall: the shot now stands inside the room, and a room's trim goes with its
+wall in story shots. [26] Space is the knife's parry, right mouse aims (whatever is in the other hand), left mouse
+fires; the hints and the settings page say so. Clyde's shot was invisible because the fire clip is small and the aim
+holds the arm: a recoil kick is laid over the right forearm and hand (Axon's too). [27] The mouse is locked and
+captured to the game window always (code and `DefaultInput.ini`).
+**Review** (his ask): 43 frames of every beat from the player's camera with the test hand playing,
+`devlog/look/review_nov14/beats_part0-4.png`. Fixed from it: Clyde aimed at Vee with the knife still in his left hand
+(blade up beside the pistol); tips ran into the ammo count. The animation faults went into
+`Handoff/anim/HIS_NOTES_NOV13_NIGHT.md` (R1-R7).
+**Not done / not checked:** the eye glow's place on each face (no lit close-up); the stylised paint on the house (his
+"too realistic": not attempted). **Built, frames taken; not played.**
+
+### 2026-11-14, 00:00-00:35 by the PC clock: wave B (claude-notes)
+[24] The bedroom fight as an argument: nine lines for Clyde from `Handoff/words/FIGHT_LINES.md`, tightened, voiced
+(`gen_voices.py`, his voice, stability 0.15 with directions, $0.035; all nine heard right by `hear_voices.py`). Vee says
+nothing until her fourth string; he asks as her first blows are met; he answers "Use it" and "slowly"; "Not you too" as
+Axon comes in; "Eleven years. Was any of it real?" after "You were a posting"; "Forgive me" as he raises it. One line at
+a time: a line asked for while someone speaks waits (Clyde's and the fighters' both). Axon in the bedroom turns every
+shot away except one to the legs; that drops him and he drags himself out by the door (the roof follows Vee's fall as
+before). [23] She no longer simply appears: he is sent to the washstand ("Wash", at the dresser: "Go up and wash", she
+said), she comes in behind him and strikes once (slowed), SPACE pushes her off, he turns on her, the fight begins. A
+retake starts at the fight. [14] The exhibits are played: over his shoulder, pistol up, the crosshair already on her
+or him, look but not walk; LMB fires and the court cuts away on the heavy shot. Frames:
+`devlog/look/review_nov14/waveb_*.png`. **Built, frames taken; not played.** Generation ledger: fal logs itself.

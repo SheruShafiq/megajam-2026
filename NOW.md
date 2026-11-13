@@ -139,6 +139,10 @@ three build), the page, the short dev log (idea 66: the review session writes it
       Animation pass round 1 (claude-anim, Nov 13 19:35, built, not played): Vee's knife walk, guard and three knife blows (Kimodo; the spin kept); Axon's grip and free hand; the judge's gavel head and page hand. Left: Clyde's parries, Vee's hair.
       Round 2 (claude-anim, Nov 13 21:30, his yes: "I like everything more about the new fixed Vee"): Vee's guard and stab from his Mixamo files through her own bones, her own knife grip, her donor clips re-transferred to her bones, Axon's two-handed aim and level head. Next: re-transfer Axon's, Clyde's and the judge's donor clips (their rests are 15-145 deg off); the new cast bodies need the same. 21:50: Vee looks at Clyde (ac.LookAt); his wife's capture (GEM-X) on Vee as candidates (Cap_*); next: more correction layers (his ask), Axon/Clyde/judge re-transfer.
 - [x] C3 (Nov 13, 16:50-19:00): the second draft is in and every line is voiced, with his story calls (Vee's brother Axon, Halloran and Wray, the court never sees the night). Built, played by him in part.
+- [x] His Nov 13 night notes, waves A and B (claude-notes, Nov 14 00:35 by the PC clock): built, frames taken, not played.
+      See DEVLOG. B1's outline and matte bodies are in (`ac.FigureLook`); the line's tells and death are not.
+      Open: the roof's "brick hut" (the stair housing; the generated hut scaled to 4.2 m so its door fits a man, so it
+      reads as a cottage). Recommendation: a squat flat-roofed stairhead from the house script in Blender (free, about 1 h).
 - [ ] Nov 15: the fix list; gate 4 at about 14:00; freeze 18:00; final package, video, the short dev log, upload.
 
 ## Ideas: all approved (the human, Nov 13, 19:30: "I love all your ideas, yes go for them!")
