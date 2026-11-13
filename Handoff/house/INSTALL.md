@@ -52,6 +52,8 @@ film the court will cut.
    is the middle of its foot; it reads from +y).
 
 ## Style (the human, Nov 13, on the first frames: "too much of a realism route, I wanna remain stylised")
+- **His answer (Nov 13, about 19:45): "Yes, keep the shapes."** The mouldings, stair, windows and doors stay as built;
+  the house is matched to the rest of the film through paint and light, on the engine side (below).
 - Every tiling surface is now a few flat tones (`make_tex.py`: softened, cut to 3 to 6 colours, pulled toward its
   average). No normal or roughness maps: a set was made and set aside (`generated/fal/map_*`).
 - What still reads as real in my frames is Blender's soft light, not the surfaces. In the engine, put my pieces

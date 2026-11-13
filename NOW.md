@@ -39,7 +39,7 @@ kills and he is the one man who can cut a bullet out of the air.**
 | 4 | The street walk | Parked until the Nov 14 evening build is green. |
 | 5 | Packaged runs | Yes: one package and one unattended run at the end of each day, never after each change. |
 | 6 | The second-draft script | Goes into the game; he reads it by playing the court. |
-| 7 | The night and the neon (Nov 13, 18:15, to the side session: "You are the boss") | Decided by the side session: **the night after rain** (cold, wet, moon between clouds, low fog, a light wind; no falling rain), a hotel's pink sign across the yard seen through the bedroom, landing and kitchen windows, a picture house's amber sign on the roofs. Why and what each part costs: `Handoff/house/INSTALL.md`. He has seen three work-in-progress frames; he has not answered yet. |
+| 7 | The night and the neon (Nov 13, 18:15, to the side session: "You are the boss") | Decided by the side session: **the night after rain** (cold, wet, moon between clouds, low fog, a light wind; no falling rain), a hotel's pink sign across the yard seen through the bedroom, landing and kitchen windows, a picture house's amber sign on the roofs. Why and what each part costs: `Handoff/house/INSTALL.md`. He has not answered on the weather. On style he has (19:15: "I wanna remain stylised"; 19:45: "Yes, keep the shapes"): the house keeps its shapes and is matched to the film by the game's paint material and hard light at step H (`INSTALL.md`, "Style"). |
 Order of work is by score (his word: "I'll leave the scoring to you"): the fights and the first two minutes first.
 
 ## The driver's queue, in this order
