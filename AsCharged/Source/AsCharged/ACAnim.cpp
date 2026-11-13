@@ -512,9 +512,10 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 		Close(Frame.GripLeft, FingersLeft);
 	}
 
-	OwnProportions(Output.Pose);
-
+	// kept before the body's own lengths go on: the next clip blends from it, and it is scaled again at the end (stored
+	// after, every blend into a clip lifted the judge 18 cm and let him settle: his hips are a fifth higher than the faceless')
 	LastFinal.CopyBonesFrom(Output.Pose);
 	bHaveFinal = true;
+	OwnProportions(Output.Pose);
 	return true;
 }

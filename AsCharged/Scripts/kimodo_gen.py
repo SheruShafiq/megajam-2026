@@ -91,6 +91,9 @@ def main():
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--variations", type=int, default=1)
     ap.add_argument("--steps", type=int, default=100)
+    # The plugin's foot-contact clean-up is done by the editor's C++ (a file service the worker talks to): it is
+    # not there outside the editor, so it is off here. Fine for motion with planted feet; watch for foot slide.
+    ap.add_argument("--post", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
@@ -99,7 +102,8 @@ def main():
     frames = int(round(a.seconds * a.fps))
     t0 = time.time()
     res = kg.infer_only({"description": a.text, "num_frames": frames, "frame_rate": a.fps, "random_seed": a.seed,
-                         "num_variations": a.variations, "use_trajectory": False, "diffusion_steps": a.steps},
+                         "num_variations": a.variations, "use_trajectory": False, "diffusion_steps": a.steps,
+                         "post_processing": a.post},
                         progress_cb=None, status_detail_cb=lambda s: s and print("[status]", s, flush=True))
     if res.get("result_code") != 0:
         sys.exit("Kimodo failed (%s): %s" % (res.get("result_code"), res.get("error_message")))

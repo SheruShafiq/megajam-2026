@@ -1,0 +1,1005 @@
+{
+  "jobs": {
+    "gavel": {
+      "status": "succeeded",
+      "prompt": "a wooden judge's gavel, turned dark walnut, a brass band round the head, lying on its side, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "estimated_credits": 20,
+      "balance_before": 1000.0,
+      "started_utc": "2026-11-13T00:43:43.257930+00:00",
+      "result": {
+        "task_id": "14842aba-c87a-4507-b9f7-6cf0410452a1",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\gavel\\tripo-out\\gavel-14842aba",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\gavel\\tripo-out\\gavel-14842aba\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\gavel\\tripo-out\\gavel-14842aba\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\gavel.glb"
+    },
+    "sound_block": {
+      "status": "succeeded",
+      "prompt": "a round wooden sound block for a gavel, dark walnut, slightly worn in the middle, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "estimated_credits": 20,
+      "balance_before": 980.0,
+      "started_utc": "2026-11-13T00:45:59.241059+00:00",
+      "result": {
+        "task_id": "ef85ea0e-9676-484c-81d0-04fb3830aeec",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\sound_block\\tripo-out\\sound-block-ef85ea0e",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\sound_block\\tripo-out\\sound-block-ef85ea0e\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\sound_block\\tripo-out\\sound-block-ef85ea0e\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\sound_block.glb"
+    },
+    "judge_bench_top": {
+      "status": "succeeded",
+      "prompt": "the top of a judge's bench as a low slab: dark oak with a green leather inlay and a brass edge, seen as one flat desk top, 220 cm wide, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "estimated_credits": 20,
+      "balance_before": 960.0,
+      "started_utc": "2026-11-13T00:48:14.978401+00:00",
+      "result": {
+        "task_id": "b3bb7980-2c11-4ef3-97ce-bd29c5ffb169",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\judge_bench_top\\tripo-out\\judge-bench-top-b3bb7980",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\judge_bench_top\\tripo-out\\judge-bench-top-b3bb7980\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\judge_bench_top\\tripo-out\\judge-bench-top-b3bb7980\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\judge_bench_top.glb"
+    },
+    "brass_desk_lamp": {
+      "status": "succeeded",
+      "prompt": "an old brass desk lamp with a green glass shade, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "estimated_credits": 20,
+      "balance_before": 940.0,
+      "started_utc": "2026-11-13T00:50:30.995126+00:00",
+      "result": {
+        "task_id": "3fd499bc-63d9-4a7d-9abd-8b611e0b1387",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\brass_desk_lamp\\tripo-out\\brass-desk-lamp-3fd499bc",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\brass_desk_lamp\\tripo-out\\brass-desk-lamp-3fd499bc\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\brass_desk_lamp\\tripo-out\\brass-desk-lamp-3fd499bc\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\brass_desk_lamp.glb"
+    },
+    "case_files": {
+      "status": "succeeded",
+      "prompt": "a stack of worn cardboard case files tied with red ribbon, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "estimated_credits": 20,
+      "balance_before": 920.0,
+      "started_utc": "2026-11-13T00:52:15.394809+00:00",
+      "result": {
+        "task_id": "daff41a4-1664-48cf-a58b-14bda61373a8",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\case_files\\tripo-out\\case-files-daff41a4",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\case_files\\tripo-out\\case-files-daff41a4\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\case_files\\tripo-out\\case-files-daff41a4\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\case_files.glb"
+    },
+    "inkwell_tray": {
+      "status": "succeeded",
+      "prompt": "a glass inkwell with a brass lid and a steel dip pen lying beside it on a small tray, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "estimated_credits": 20,
+      "balance_before": 900.0,
+      "started_utc": "2026-11-13T00:55:01.853422+00:00",
+      "result": {
+        "task_id": "8a6fc278-3e87-4d88-a3e7-358d61796885",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\inkwell_tray\\tripo-out\\inkwell-tray-8a6fc278",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\inkwell_tray\\tripo-out\\inkwell-tray-8a6fc278\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\inkwell_tray\\tripo-out\\inkwell-tray-8a6fc278\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\inkwell_tray.glb"
+    },
+    "rubber_stamp": {
+      "status": "succeeded",
+      "prompt": "a rubber stamp with a turned wooden handle, standing on a red ink pad in a tin, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "estimated_credits": 20,
+      "balance_before": 880.0,
+      "started_utc": "2026-11-13T00:57:17.426935+00:00",
+      "result": {
+        "task_id": "3b1bee5e-cddf-4f07-b861-cc05b01c4ee5",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\rubber_stamp\\tripo-out\\rubber-stamp-3b1bee5e",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\rubber_stamp\\tripo-out\\rubber-stamp-3b1bee5e\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\rubber_stamp\\tripo-out\\rubber-stamp-3b1bee5e\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\rubber_stamp.glb"
+    },
+    "court_bench": {
+      "status": "succeeded",
+      "prompt": "the front of a tall judge's bench, dark carved oak panels, a cornice along the top, 470 cm wide, 240 cm tall, flat back, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "2. The courtroom",
+      "estimated_credits": 20,
+      "balance_before": 860.0,
+      "started_utc": "2026-11-13T00:59:32.106179+00:00",
+      "result": {
+        "task_id": "07984e3e-153c-4acc-947a-5d5fdf524c0c",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_bench\\tripo-out\\court-bench-07984e3e",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_bench\\tripo-out\\court-bench-07984e3e\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_bench\\tripo-out\\court-bench-07984e3e\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\court_bench.glb"
+    },
+    "accused_dock": {
+      "status": "succeeded",
+      "prompt": "a wooden dock for the accused in an old courtroom: a waist-high enclosure of dark oak panels with a brass rail, open at the back, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "2. The courtroom",
+      "estimated_credits": 20,
+      "balance_before": 840.0,
+      "started_utc": "2026-11-13T01:01:17.002209+00:00",
+      "result": {
+        "task_id": "2d245823-688c-482b-b211-bac4cd2296a3",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\accused_dock\\tripo-out\\accused-dock-2d245823",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\accused_dock\\tripo-out\\accused-dock-2d245823\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\accused_dock\\tripo-out\\accused-dock-2d245823\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\accused_dock.glb"
+    },
+    "court_pew": {
+      "status": "succeeded",
+      "prompt": "a long wooden courtroom pew with a high back, dark oak, worn seat, 420 cm long, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "2. The courtroom",
+      "estimated_credits": 20,
+      "balance_before": 820.0,
+      "started_utc": "2026-11-13T01:04:03.279685+00:00",
+      "result": {
+        "task_id": "161c37a9-0a23-492c-863c-1757c003c5db",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_pew\\tripo-out\\court-pew-161c37a9",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_pew\\tripo-out\\court-pew-161c37a9\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_pew\\tripo-out\\court-pew-161c37a9\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\court_pew.glb"
+    },
+    "court_balustrade": {
+      "status": "succeeded",
+      "prompt": "a wooden courtroom balustrade: a row of turned balusters under a handrail, dark oak, 580 cm long, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "2. The courtroom",
+      "estimated_credits": 20,
+      "balance_before": 800.0,
+      "started_utc": "2026-11-13T01:06:49.894066+00:00",
+      "result": {
+        "task_id": "3bb334bb-e0af-4cee-8763-909e07e9bbfc",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_balustrade\\tripo-out\\court-balustrade-3bb334bb",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_balustrade\\tripo-out\\court-balustrade-3bb334bb\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_balustrade\\tripo-out\\court-balustrade-3bb334bb\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\court_balustrade.glb"
+    },
+    "court_window": {
+      "status": "succeeded",
+      "prompt": "a tall narrow arched courtroom window with a stone surround and leaded glass, 500 cm tall, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "2. The courtroom",
+      "estimated_credits": 20,
+      "balance_before": 780.0,
+      "started_utc": "2026-11-13T01:08:34.722089+00:00",
+      "result": {
+        "task_id": "51a7d5b1-6447-4861-89a3-0effa45628cf",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_window\\tripo-out\\court-window-51a7d5b1",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_window\\tripo-out\\court-window-51a7d5b1\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_window\\tripo-out\\court-window-51a7d5b1\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\court_window.glb"
+    },
+    "clerk_desk": {
+      "status": "succeeded",
+      "prompt": "a clerk's writing desk, dark oak, sloped top, a low gallery rail round it, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "2. The courtroom",
+      "estimated_credits": 20,
+      "balance_before": 760.0,
+      "started_utc": "2026-11-13T01:10:50.254678+00:00",
+      "result": {
+        "task_id": "d1ff0113-368c-487e-8f96-6f8329dd285b",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\clerk_desk\\tripo-out\\clerk-desk-d1ff0113",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\clerk_desk\\tripo-out\\clerk-desk-d1ff0113\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\clerk_desk\\tripo-out\\clerk-desk-d1ff0113\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\clerk_desk.glb"
+    },
+    "court_doors": {
+      "status": "succeeded",
+      "prompt": "a pair of tall double courtroom doors, dark oak panels, brass handles, in a stone frame, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "2. The courtroom",
+      "estimated_credits": 20,
+      "balance_before": 740.0,
+      "started_utc": "2026-11-13T01:13:05.890857+00:00",
+      "result": {
+        "task_id": "6992a806-e677-45dd-ab85-4a3c9d4253a6",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_doors\\tripo-out\\court-doors-6992a806",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_doors\\tripo-out\\court-doors-6992a806\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_doors\\tripo-out\\court-doors-6992a806\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\court_doors.glb"
+    },
+    "court_pendant": {
+      "status": "succeeded",
+      "prompt": "a hanging courtroom pendant light, a ring of brass with frosted glass globes, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "2. The courtroom",
+      "estimated_credits": 20,
+      "balance_before": 720.0,
+      "started_utc": "2026-11-13T01:15:21.687415+00:00",
+      "result": {
+        "task_id": "13a2ec6e-fb72-4104-9e8a-bdd3fdbed2de",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_pendant\\tripo-out\\court-pendant-13a2ec6e",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_pendant\\tripo-out\\court-pendant-13a2ec6e\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\court_pendant\\tripo-out\\court-pendant-13a2ec6e\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\court_pendant.glb"
+    },
+    "terraced_house_front": {
+      "status": "succeeded",
+      "prompt": "the front wall of a two-storey terraced brick house, a panelled front door with two stone steps, four sash windows with drawn curtains, flat like a stage flat, 800 cm wide, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "3. The street (the walk home)",
+      "estimated_credits": 20,
+      "balance_before": 700.0,
+      "started_utc": "2026-11-13T01:17:06.789069+00:00",
+      "result": {
+        "task_id": "27249c17-47c6-4697-8389-4763012083b2",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\terraced_house_front\\tripo-out\\terraced-house-front-27249c17",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\terraced_house_front\\tripo-out\\terraced-house-front-27249c17\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\terraced_house_front\\tripo-out\\terraced-house-front-27249c17\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\terraced_house_front.glb"
+    },
+    "bay_window_house_front": {
+      "status": "succeeded",
+      "prompt": "the front wall of a two-storey terraced house with a ground-floor bay window and a slate roof edge, flat like a stage flat, 900 cm wide, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "3. The street (the walk home)",
+      "estimated_credits": 20,
+      "balance_before": 680.0,
+      "started_utc": "2026-11-13T01:19:53.738087+00:00",
+      "result": {
+        "task_id": "cf7c1c42-8346-4023-a069-e4389c862546",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bay_window_house_front\\tripo-out\\bay-window-house-front-cf7c1c42",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bay_window_house_front\\tripo-out\\bay-window-house-front-cf7c1c42\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bay_window_house_front\\tripo-out\\bay-window-house-front-cf7c1c42\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\bay_window_house_front.glb"
+    },
+    "street_lamp": {
+      "status": "succeeded",
+      "prompt": "an old cast-iron street lamp with a glass lantern, 430 cm tall, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "3. The street (the walk home)",
+      "estimated_credits": 20,
+      "balance_before": 660.0,
+      "started_utc": "2026-11-13T01:22:09.590172+00:00",
+      "result": {
+        "task_id": "fd01c054-70e3-4d65-8e2f-039dadfcb285",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\street_lamp\\tripo-out\\street-lamp-fd01c054",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\street_lamp\\tripo-out\\street-lamp-fd01c054\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\street_lamp\\tripo-out\\street-lamp-fd01c054\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\street_lamp.glb"
+    },
+    "garden_wall_gate": {
+      "status": "succeeded",
+      "prompt": "a low brick garden wall with a wrought-iron gate between two brick posts, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "3. The street (the walk home)",
+      "estimated_credits": 20,
+      "balance_before": 640.0,
+      "started_utc": "2026-11-13T01:23:23.711173+00:00",
+      "result": {
+        "task_id": "d8c09972-329d-4eee-aadb-9fa917c39085",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\garden_wall_gate\\tripo-out\\garden-wall-gate-d8c09972",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\garden_wall_gate\\tripo-out\\garden-wall-gate-d8c09972\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\garden_wall_gate\\tripo-out\\garden-wall-gate-d8c09972\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\garden_wall_gate.glb"
+    },
+    "privet_hedge": {
+      "status": "succeeded",
+      "prompt": "a clipped privet hedge, 300 cm long, 130 cm tall, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "3. The street (the walk home)",
+      "estimated_credits": 20,
+      "balance_before": 620.0,
+      "started_utc": "2026-11-13T01:25:08.585900+00:00",
+      "result": {
+        "task_id": "a2d69a04-e09c-4375-827f-32ad8ef4461e",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\privet_hedge\\tripo-out\\privet-hedge-a2d69a04",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\privet_hedge\\tripo-out\\privet-hedge-a2d69a04\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\privet_hedge\\tripo-out\\privet-hedge-a2d69a04\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\privet_hedge.glb"
+    },
+    "saloon_car": {
+      "status": "succeeded",
+      "prompt": "a small rounded four-door saloon car from the middle of the last century, dark green, chrome bumpers, no badges, no number plate, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "3. The street (the walk home)",
+      "estimated_credits": 20,
+      "balance_before": 600.0,
+      "started_utc": "2026-11-13T01:27:55.006223+00:00",
+      "result": {
+        "task_id": "3b7d1f21-30b7-46b3-802c-120cbc7224a1",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\saloon_car\\tripo-out\\saloon-car-3b7d1f21",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\saloon_car\\tripo-out\\saloon-car-3b7d1f21\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\saloon_car\\tripo-out\\saloon-car-3b7d1f21\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\saloon_car.glb"
+    },
+    "winter_tree": {
+      "status": "succeeded",
+      "prompt": "a bare winter street tree with a full round crown of branches, 650 cm tall, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "3. The street (the walk home)",
+      "estimated_credits": 20,
+      "balance_before": 580.0,
+      "started_utc": "2026-11-13T01:30:11.530490+00:00",
+      "result": {
+        "task_id": "ceb1413a-6838-4f37-a50c-6847e051483f",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\winter_tree\\tripo-out\\winter-tree-ceb1413a",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\winter_tree\\tripo-out\\winter-tree-ceb1413a\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\winter_tree\\tripo-out\\winter-tree-ceb1413a\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\winter_tree.glb"
+    },
+    "dustbin": {
+      "status": "succeeded",
+      "prompt": "a galvanised metal dustbin with a lid, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "3. The street (the walk home)",
+      "estimated_credits": 20,
+      "balance_before": 560.0,
+      "started_utc": "2026-11-13T01:31:55.471471+00:00",
+      "result": {
+        "task_id": "a050ed1c-6482-4c85-bd37-4298d6b9551e",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\dustbin\\tripo-out\\dustbin-a050ed1c",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\dustbin\\tripo-out\\dustbin-a050ed1c\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\dustbin\\tripo-out\\dustbin-a050ed1c\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\dustbin.glb"
+    },
+    "bicycle": {
+      "status": "succeeded",
+      "prompt": "a black upright bicycle leaning on its stand, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "3. The street (the walk home)",
+      "estimated_credits": 20,
+      "balance_before": 540.0,
+      "started_utc": "2026-11-13T01:34:40.864238+00:00",
+      "result": {
+        "task_id": "f77ec956-4c75-406e-9e8f-7d288bd95ace",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bicycle\\tripo-out\\bicycle-f77ec956",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bicycle\\tripo-out\\bicycle-f77ec956\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bicycle\\tripo-out\\bicycle-f77ec956\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\bicycle.glb"
+    },
+    "kitchen_table": {
+      "status": "succeeded",
+      "prompt": "a plain scrubbed wooden kitchen table, 190 cm long, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "4. The kitchen",
+      "estimated_credits": 20,
+      "balance_before": 520.0,
+      "started_utc": "2026-11-13T01:36:55.565613+00:00",
+      "result": {
+        "task_id": "b3b109d3-db0d-4f55-a39a-13d7a4884fe1",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_table\\tripo-out\\kitchen-table-b3b109d3",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_table\\tripo-out\\kitchen-table-b3b109d3\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_table\\tripo-out\\kitchen-table-b3b109d3\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\kitchen_table.glb"
+    },
+    "kitchen_chair": {
+      "status": "succeeded",
+      "prompt": "a plain wooden kitchen chair with a spindle back, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "4. The kitchen",
+      "estimated_credits": 20,
+      "balance_before": 500.0,
+      "started_utc": "2026-11-13T01:39:11.615279+00:00",
+      "result": {
+        "task_id": "7339736c-8f91-43d1-88b7-40c8052d0ee7",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_chair\\tripo-out\\kitchen-chair-7339736c",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_chair\\tripo-out\\kitchen-chair-7339736c\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_chair\\tripo-out\\kitchen-chair-7339736c\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\kitchen_chair.glb"
+    },
+    "kitchen_range": {
+      "status": "succeeded",
+      "prompt": "an old enamel kitchen range with two ovens and a hob, cream and black, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "4. The kitchen",
+      "estimated_credits": 20,
+      "balance_before": 480.0,
+      "started_utc": "2026-11-13T01:41:26.658047+00:00",
+      "result": {
+        "task_id": "34c54236-f94d-44d5-a349-0b22cedfc913",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_range\\tripo-out\\kitchen-range-34c54236",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_range\\tripo-out\\kitchen-range-34c54236\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_range\\tripo-out\\kitchen-range-34c54236\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\kitchen_range.glb"
+    },
+    "kitchen_cupboards": {
+      "status": "succeeded",
+      "prompt": "a run of painted wooden kitchen cupboards with a wooden worktop and a ceramic sink with one brass tap, 420 cm long, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "4. The kitchen",
+      "estimated_credits": 20,
+      "balance_before": 460.0,
+      "started_utc": "2026-11-13T01:44:11.701735+00:00",
+      "result": {
+        "task_id": "9b461c29-0852-4d4d-8a26-5e21519baff7",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_cupboards\\tripo-out\\kitchen-cupboards-9b461c29",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_cupboards\\tripo-out\\kitchen-cupboards-9b461c29\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_cupboards\\tripo-out\\kitchen-cupboards-9b461c29\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\kitchen_cupboards.glb"
+    },
+    "kitchen_pendant": {
+      "status": "succeeded",
+      "prompt": "a hanging kitchen lamp with a dark enamel shade on a cloth cord, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "4. The kitchen",
+      "estimated_credits": 20,
+      "balance_before": 440.0,
+      "started_utc": "2026-11-13T01:45:55.394717+00:00",
+      "result": {
+        "task_id": "0a687399-2c5d-4725-8b90-da6b00921d80",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_pendant\\tripo-out\\kitchen-pendant-0a687399",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_pendant\\tripo-out\\kitchen-pendant-0a687399\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_pendant\\tripo-out\\kitchen-pendant-0a687399\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\kitchen_pendant.glb"
+    },
+    "kitchen_dresser": {
+      "status": "succeeded",
+      "prompt": "a kitchen dresser with plates on its shelves, painted wood, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "4. The kitchen",
+      "estimated_credits": 20,
+      "balance_before": 420.0,
+      "started_utc": "2026-11-13T01:47:40.401034+00:00",
+      "result": {
+        "task_id": "687556d7-bbd1-4b90-a145-04f6fff95249",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_dresser\\tripo-out\\kitchen-dresser-687556d7",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_dresser\\tripo-out\\kitchen-dresser-687556d7\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\kitchen_dresser\\tripo-out\\kitchen-dresser-687556d7\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\kitchen_dresser.glb"
+    },
+    "double_bed": {
+      "status": "succeeded",
+      "prompt": "an iron-framed double bed with a wooden headboard, a pale blanket and two pillows, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "5. The bedroom",
+      "estimated_credits": 20,
+      "balance_before": 400.0,
+      "started_utc": "2026-11-13T01:50:26.823276+00:00",
+      "result": {
+        "task_id": "9676a192-3dd0-44ff-b9b0-7ab03c52d046",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\double_bed\\tripo-out\\double-bed-9676a192",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\double_bed\\tripo-out\\double-bed-9676a192\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\double_bed\\tripo-out\\double-bed-9676a192\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\double_bed.glb"
+    },
+    "wardrobe": {
+      "status": "succeeded",
+      "prompt": "a tall dark wooden wardrobe with two doors and a mirror in one, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "5. The bedroom",
+      "estimated_credits": 20,
+      "balance_before": 380.0,
+      "started_utc": "2026-11-13T01:52:43.156543+00:00",
+      "result": {
+        "task_id": "cb67c01d-7dad-4152-a7a2-0b1cb8133211",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\wardrobe\\tripo-out\\wardrobe-cb67c01d",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\wardrobe\\tripo-out\\wardrobe-cb67c01d\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\wardrobe\\tripo-out\\wardrobe-cb67c01d\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\wardrobe.glb"
+    },
+    "folding_screen": {
+      "status": "succeeded",
+      "prompt": "a three-panel folding screen, dark wooden frames with pale cloth panels, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "5. The bedroom",
+      "estimated_credits": 20,
+      "balance_before": 360.0,
+      "started_utc": "2026-11-13T01:54:28.627238+00:00",
+      "result": {
+        "task_id": "609e4fa6-5ea6-4220-86ab-1c32dbfdf800",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\folding_screen\\tripo-out\\folding-screen-609e4fa6",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\folding_screen\\tripo-out\\folding-screen-609e4fa6\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\folding_screen\\tripo-out\\folding-screen-609e4fa6\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\folding_screen.glb"
+    },
+    "red_armchair": {
+      "status": "succeeded",
+      "prompt": "a worn red velvet armchair with rounded arms, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "5. The bedroom",
+      "estimated_credits": 20,
+      "balance_before": 340.0,
+      "started_utc": "2026-11-13T01:56:13.636673+00:00",
+      "result": {
+        "task_id": "386a584a-58ba-4305-96b4-ad9a6497f62e",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\red_armchair\\tripo-out\\red-armchair-386a584a",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\red_armchair\\tripo-out\\red-armchair-386a584a\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\red_armchair\\tripo-out\\red-armchair-386a584a\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\red_armchair.glb"
+    },
+    "bookcase": {
+      "status": "succeeded",
+      "prompt": "a tall bookcase full of old books, dark wood, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "5. The bedroom",
+      "estimated_credits": 20,
+      "balance_before": 320.0,
+      "started_utc": "2026-11-13T01:58:59.183824+00:00",
+      "result": {
+        "task_id": "5b346841-1e99-47ef-b773-2dc9ba79db23",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bookcase\\tripo-out\\bookcase-5b346841",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bookcase\\tripo-out\\bookcase-5b346841\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bookcase\\tripo-out\\bookcase-5b346841\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\bookcase.glb"
+    },
+    "chest_of_drawers": {
+      "status": "succeeded",
+      "prompt": "a chest of drawers with a small mirror on top, dark wood, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "5. The bedroom",
+      "estimated_credits": 20,
+      "balance_before": 300.0,
+      "started_utc": "2026-11-13T02:00:48.453938+00:00",
+      "result": {
+        "task_id": "aba80e13-9a39-40ac-8f5b-daeeabd71026",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\chest_of_drawers\\tripo-out\\chest-of-drawers-aba80e13",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\chest_of_drawers\\tripo-out\\chest-of-drawers-aba80e13\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\chest_of_drawers\\tripo-out\\chest-of-drawers-aba80e13\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\chest_of_drawers.glb"
+    },
+    "bedside_table": {
+      "status": "succeeded",
+      "prompt": "a bedside table with a small lamp with a cloth shade, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "5. The bedroom",
+      "estimated_credits": 20,
+      "balance_before": 280.0,
+      "started_utc": "2026-11-13T02:03:03.701497+00:00",
+      "result": {
+        "task_id": "923cd5bf-0961-453c-87f8-efe854a7a68e",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bedside_table\\tripo-out\\bedside-table-923cd5bf",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bedside_table\\tripo-out\\bedside-table-923cd5bf\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\bedside_table\\tripo-out\\bedside-table-923cd5bf\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\bedside_table.glb"
+    },
+    "chimney_stack": {
+      "status": "succeeded",
+      "prompt": "a brick chimney stack with four clay pots, 220 cm tall, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "6. The roof",
+      "estimated_credits": 20,
+      "balance_before": 260.0,
+      "started_utc": "2026-11-13T02:04:48.729104+00:00",
+      "result": {
+        "task_id": "672b4ea0-bc3f-4e96-a8d1-181474a777d8",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\chimney_stack\\tripo-out\\chimney-stack-672b4ea0",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\chimney_stack\\tripo-out\\chimney-stack-672b4ea0\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\chimney_stack\\tripo-out\\chimney-stack-672b4ea0\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\chimney_stack.glb"
+    },
+    "roof_water_tank": {
+      "status": "succeeded",
+      "prompt": "a rooftop water tank on a steel frame, riveted, weathered, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "6. The roof",
+      "estimated_credits": 20,
+      "balance_before": 240.0,
+      "started_utc": "2026-11-13T02:06:33.766159+00:00",
+      "result": {
+        "task_id": "f770825a-8d39-4469-91f0-2b0546a88344",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\roof_water_tank\\tripo-out\\roof-water-tank-f770825a",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\roof_water_tank\\tripo-out\\roof-water-tank-f770825a\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\roof_water_tank\\tripo-out\\roof-water-tank-f770825a\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\roof_water_tank.glb"
+    },
+    "roof_access_hut": {
+      "status": "succeeded",
+      "prompt": "a rooftop access housing: a small brick hut with a metal door, single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+      "model": "v3.1-20260211",
+      "section": "6. The roof",
+      "estimated_credits": 20,
+      "balance_before": 220.0,
+      "started_utc": "2026-11-13T02:08:49.616969+00:00",
+      "result": {
+        "task_id": "9a38fd47-8810-4dc4-a0ab-caf4d2e0b327",
+        "type": "text_to_model",
+        "status": "success",
+        "credits_consumed": 20,
+        "output_dir": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\roof_access_hut\\tripo-out\\roof-access-hut-9a38fd47",
+        "files": [
+          "model.glb",
+          "rendered_image.webp",
+          "generated_image.jpeg",
+          "preview.png"
+        ],
+        "model_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\roof_access_hut\\tripo-out\\roof-access-hut-9a38fd47\\model.glb",
+        "preview": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\tripo\\roof_access_hut\\tripo-out\\roof-access-hut-9a38fd47\\preview.png"
+      },
+      "delivered_file": "D:\\code\\UnrealGameJam\\Handoff\\props_in\\roof_access_hut.glb"
+    }
+  },
+  "initial_balance": 1000.0
+}

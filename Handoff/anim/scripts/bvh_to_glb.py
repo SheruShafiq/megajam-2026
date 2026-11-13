@@ -1,4 +1,4 @@
-"""Turn a BVH motion clip into a GLB Unreal can import: the BVH skeleton plus a plain stick body skinned
+﻿"""Turn a BVH motion clip into a GLB Unreal can import: the BVH skeleton plus a plain stick body skinned
 rigidly to it (Unreal needs a skinned mesh to create a skeleton), with the motion as one animation.
 
   blender --background --python Handoff/anim/scripts/bvh_to_glb.py -- <clip.bvh> <out.glb> [--name A_Clip]
@@ -15,14 +15,49 @@ from mathutils import Matrix, Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 src, dst = argv[0], argv[1]
 name = argv[argv.index("--name") + 1] if "--name" in argv else "Motion"
+# --start / --end: seconds of the clip to keep (Nov 13: the judge's presiding clip steps out at 7.2 s; the strike
+# has two blows and only the first is wanted)
+start_s = float(argv[argv.index("--start") + 1]) if "--start" in argv else None
+end_s = float(argv[argv.index("--end") + 1]) if "--end" in argv else None
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_anim.bvh(filepath=src, global_scale=0.01, update_scene_fps=True, update_scene_duration=True,
-                        axis_forward="-Z", axis_up="Y")
+if src.lower().endswith(".fbx"):   # Meshy text-to-motion "prime" gives FBX; its own mesh is dropped for the stick body
+    bpy.ops.import_scene.fbx(filepath=src, use_anim=True)
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    # its armature comes in at scale 0.01 (centimetres): baked, or the clip reaches Unreal a hundredth the size
+    a0 = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+    bpy.ops.object.select_all(action="DESELECT")
+    a0.select_set(True)
+    bpy.context.view_layer.objects.active = a0
+    k = a0.scale.x
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if a0.animation_data and a0.animation_data.action and abs(k - 1.0) > 1e-6:
+        act0 = a0.animation_data.action
+        curves = list(getattr(act0, "fcurves", []) or [])
+        for layer in getattr(act0, "layers", []):          # Blender 5: layered actions keep curves in channel bags
+            for strip in layer.strips:
+                for bag in getattr(strip, "channelbags", []):
+                    curves += list(bag.fcurves)
+        for fc in curves:   # the keyed positions were in the old units too
+            if fc.data_path.endswith(".location"):
+                for kp in fc.keyframe_points:
+                    kp.co[1] *= k
+                    kp.handle_left[1] *= k
+                    kp.handle_right[1] *= k
+    fps_src = bpy.context.scene.render.fps
+else:
+    bpy.ops.import_anim.bvh(filepath=src, global_scale=0.01, update_scene_fps=True, update_scene_duration=True,
+                            axis_forward="-Z", axis_up="Y")
 arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
 act = arm.animation_data.action
 act.name = name
 first, last = int(act.frame_range[0]), int(act.frame_range[1])
+fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
+if start_s is not None:
+    first = max(first, first + int(round(start_s * fps)))
+if end_s is not None:
+    last = min(last, int(act.frame_range[0]) + int(round(end_s * fps)))
 bpy.context.scene.frame_start, bpy.context.scene.frame_end = first, last
 bpy.context.scene.frame_set(first)
 

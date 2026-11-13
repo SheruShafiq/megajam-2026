@@ -144,8 +144,9 @@ void AACFighter::SetBody(EACBody NewBody)
 	// left hand mirrors the right across the hand's x.
 	static const FVector CastRight[] = { FVector(-0.27, -3.32, 7.84), FVector(-0.42, -3.87, 7.92), FVector(-0.63, -4.51, 8.11),
 		FVector::ZeroVector, FVector(-0.39, -3.13, 7.48), FVector(-0.39, -3.13, 7.48), FVector(-0.42, -3.87, 7.92) };
-	// whose hand frame each was fitted to: Clyde, the brother, the judge and the old man the accused's; Vee and the old woman the wife's
-	static const int32 CastRotationFrom[] = { 0, 1, 0, 3, 0, 0, 1 };
+	// whose hand frame each was fitted to (the body whose clips it plays): Clyde the accused's, Vee and the old woman the
+	// wife's, the brother the old brother's, the judge and the old man the faceless'
+	static const int32 CastRotationFrom[] = { 0, 1, 2, 3, 3, 3, 1 };
 	if (bCast)
 	{
 		const int32 From = CastRotationFrom[Index];
@@ -165,11 +166,31 @@ void AACFighter::SetBody(EACBody NewBody)
 
 	// Each body has its own copies of the clips (its own skeleton, its own proportions): /Game/Anim/<Body>/A_<Clip>.
 	// A body without them still stands and blends between its poses; it only cannot walk properly.
-	static const TCHAR* Folders[] = { TEXT("Accused"), TEXT("Wife"), TEXT("Brother"), TEXT("Faceless") };
-	auto Clip = [Donor](const TCHAR* Name) -> UAnimSequence*
+	static const TCHAR* Folders[] = { TEXT("Accused"), TEXT("Wife"), TEXT("Brother"), TEXT("Faceless"), TEXT("Judge"), TEXT("ElderMan"), TEXT("ElderWoman") };
+	// A body of the cast looks in a folder of its own first (the judge's presiding and strike were made for him, Nov 13),
+	// then in its donor's.
+	const int32 Own = bCast ? Index : Donor;
+	auto ClipIn = [](const TCHAR* Folder, const TCHAR* Name) -> UAnimSequence*
 	{
-		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), Folders[Donor], Name, Name);
+		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), Folder, Name, Name);
 		return LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	};
+	auto Clip = [Own, Donor, &ClipIn](const TCHAR* Name) -> UAnimSequence*
+	{
+		if (Own != Donor)
+		{
+			if (UAnimSequence* Mine = ClipIn(Folders[Own], Name))
+			{
+				return Mine;
+			}
+			// a clip of its own and the donor's "held" version of it: the own one wins (the director asks for _Held first)
+			const FString Plain(Name);
+			if (Plain.EndsWith(TEXT("_Held")) && ClipIn(Folders[Own], *Plain.LeftChop(5)))
+			{
+				return nullptr;
+			}
+		}
+		return ClipIn(Folders[Donor], Name);
 	};
 	FACGait Gait;
 	Gait.Idle = Clip(TEXT("Idle"));
@@ -189,7 +210,9 @@ void AACFighter::SetBody(EACBody NewBody)
 		TEXT("Hit_Front"), TEXT("Hit_Hard"), TEXT("Gavel_Strike"), TEXT("Gavel_Strike_Held"), TEXT("Reload"), TEXT("Pistol_Rest"),
 		// Fingers closed on a thing, one frame each: A_Grip_<Thing>_<R|L>.
 		TEXT("Grip_Pistol_R"), TEXT("Grip_Pistol_L"), TEXT("Grip_Gavel_R"), TEXT("Grip_Sword_R"), TEXT("Grip_Sheath_L"),
-		TEXT("Grip_Knife_L"), TEXT("Grip_Knife_R"), TEXT("Guard_Knife"), TEXT("Deflect_Knife") })
+		TEXT("Grip_Knife_L"), TEXT("Grip_Knife_R"), TEXT("Guard_Knife"), TEXT("Deflect_Knife"),
+		// The judge's own (Nov 13): presiding with his hands on the bench, alive.
+		TEXT("Preside") })
 	{
 		if (UAnimSequence* Found = Clip(Name))
 		{
@@ -232,6 +255,9 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 			case EACPose::Idle: case EACPose::G_Ready:
 				// A pistol at rest: the arm carried clear of the thigh (in the plain idle the gun sinks into the leg).
 				Living = RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh ? TEXT("Pistol_Rest") : nullptr;
+				break;
+			case EACPose::Preside:
+				Living = TEXT("Preside");   // a body without it keeps the keyed stance
 				break;
 			case EACPose::Parry: case EACPose::ParryLow: case EACPose::ParrySide: case EACPose::ParryHigh:
 				// The drawn blade; or the knife in the left hand, raised across the body; or the sheath in both hands.

@@ -8,9 +8,10 @@ BODY = ARGS["body"]
 CLIPS = ARGS["clips"]
 SOURCE_MESH = ARGS.get("source_mesh", "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple")
 SOURCE_NAME = ARGS.get("source_name", "Manny")
-TARGET_MESH = "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s" % (BODY, BODY.lower(), BODY)
+# target_mesh / out_dir: for the game, where a new body sits in its donor's folder (Nov 13)
+TARGET_MESH = ARGS.get("target_mesh", "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s" % (BODY, BODY.lower(), BODY))
 RIG_DIR = "/Game/Anim/Rigs"
-OUT_DIR = "/Game/Anim/%s" % BODY
+OUT_DIR = ARGS.get("out_dir", "/Game/Anim/%s" % BODY)
 
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 eal = unreal.EditorAssetLibrary
@@ -32,9 +33,17 @@ def make_rig(path, mesh_path, fixes=None):
     ok_chains = ctrl.apply_auto_generated_retarget_definition()
     ok_ik = ctrl.apply_auto_fbik()
     # Corrections to the automatic chains: {"Spine": ["Spine02", "Spine"]} sets a chain's start and end bones.
+    # A chain the automatic pass did not find is added (Nov 13: the Meshy "prime" motion names its bones the SMPL way,
+    # L_Shoulder, R_Wrist, and no arm or spine chain was found); "root" sets the retarget root.
+    have = {str(c.get_editor_property("chain_name")) for c in ctrl.get_retarget_chains()}
     for chain, (start, end) in (fixes or {}).items():
-        ctrl.set_retarget_chain_start_bone(chain, start)
-        ctrl.set_retarget_chain_end_bone(chain, end)
+        if chain == "root":
+            ctrl.set_retarget_root(start)
+        elif chain in have:
+            ctrl.set_retarget_chain_start_bone(chain, start)
+            ctrl.set_retarget_chain_end_bone(chain, end)
+        else:
+            ctrl.add_retarget_chain(chain, start, end, "")
     chains = []
     for c in ctrl.get_retarget_chains():
         n = c.get_editor_property("chain_name")

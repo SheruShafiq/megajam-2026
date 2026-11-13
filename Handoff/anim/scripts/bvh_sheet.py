@@ -17,7 +17,14 @@ src, dst = argv[0], argv[1]
 count = int(argv[argv.index("--frames") + 1]) if "--frames" in argv else 12
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_anim.bvh(filepath=src, global_scale=0.01, update_scene_fps=True, update_scene_duration=True)
+if src.lower().endswith(".fbx"):          # Meshy text-to-motion "prime" gives FBX (cm units are scaled by the importer)
+    bpy.ops.import_scene.fbx(filepath=src, use_anim=True)
+    acts = [a for a in bpy.data.actions]
+    if acts:
+        lo, hi = acts[0].frame_range
+        bpy.context.scene.frame_start, bpy.context.scene.frame_end = int(lo), int(hi)
+else:
+    bpy.ops.import_anim.bvh(filepath=src, global_scale=0.01, update_scene_fps=True, update_scene_duration=True)
 arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
 scene = bpy.context.scene
 act = arm.animation_data.action if arm.animation_data else None
@@ -25,7 +32,16 @@ first, last = (int(act.frame_range[0]), int(act.frame_range[1])) if act else (sc
 fps = scene.render.fps / scene.render.fps_base
 
 
+# the prime FBX names its bones another way (L_Wrist for LeftHand, Spine3 for Chest ...)
+ALIAS = {"Hips": "Pelvis", "Chest": "Spine3", "Neck1": "Neck", "HeadEnd": "Head",
+         "LeftArm": "L_Shoulder", "LeftForeArm": "L_Elbow", "LeftHand": "L_Wrist", "LeftHandMiddleEnd": "L_Middle3",
+         "RightArm": "R_Shoulder", "RightForeArm": "R_Elbow", "RightHand": "R_Wrist", "RightHandMiddleEnd": "R_Middle3",
+         "LeftLeg": "L_Hip", "LeftShin": "L_Knee", "LeftFoot": "L_Ankle", "LeftToeEnd": "L_Foot",
+         "RightLeg": "R_Hip", "RightShin": "R_Knee", "RightFoot": "R_Ankle", "RightToeEnd": "R_Foot"}
+
+
 def find(*names):
+    names = list(names) + [ALIAS[n] for n in names if n in ALIAS]
     for n in names:
         for b in arm.pose.bones:
             if b.name.lower() == n.lower():
