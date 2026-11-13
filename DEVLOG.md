@@ -2231,6 +2231,46 @@ A second editor of the game (opened 12:52 from a script; no session and not the 
 library and blocked the rebuild; it was asked to close normally (so it could prompt to save) and closed at once.
 
 
+### 2026-11-13 (day 2), afternoon: every action gets a sound (SFX session)
+
+The human, after his 12:45 play: "I am missing a whole plethora of SFX, a lot of things happen with zero sfx." The
+inventory came first, read from every beat's code in `ACDirector::TickBeat` and every `UACSoundBank::Play` call site
+(the editor was held by another session, so it was not played by ear; `listen.py` measures the result afterwards).
+Speech and grunts are the voice session's; the guard, the body fall and the missed shot's thud were added by a parallel
+session the same hour and are only listed here. Ticked = a sound now plays there in the game.
+
+What already sounded: the gavel, the gallery's first murmur, the counts and court lines, his pistol (shot, dry, reload,
+casing), her blade (tell, swing, parry, heavy parry), hits, ricochet, whizz, the bullet into cover, the step aside
+(step + cloth), his steps and hers (one wooden step for every floor), the brother's door, the slow-down, the slate on a
+retake, a kneel in the last charge, the menu (paper, keys, stamp), the room tones and the music.
+
+What happened in silence, and its sound now:
+- [ ] **Steps on stone** (court floor, the dream hall, the practice room): every step was a wooden board. New `step_stone`.
+- [ ] **Steps on the roof** (wet tar and grit): new `step_roof`.
+- [ ] **One wooden step for everyone, every time**: a second take, `step_wood2`, alternated with the first; pitch and
+      level spread on every step.
+- [ ] **The casing on stone and tar** (the roof): it always bounced on wood. New `casing_stone`.
+- [ ] **The hammer cocked**: the court's first fragment used the blade's glint for it; the wife's and the brother's
+      endings raise the pistol in silence. New `cock`.
+- [ ] **The pistol drawn** ("He raises it", beat 14) played the magazine reload. New `holster` (out of leather).
+- [ ] **The knife taken up** at the start of each fight. New `knife_draw`.
+- [ ] **The house catching fire** (beat 19, the press that lights it): only the room tone changed. New `ignite`.
+- [ ] **The gallery answers**: after the fourth count and after "As charged" the room stayed still. New `gallery_react`.
+- [ ] **The judge's page**: he reads from the indictment and no page turned. The menu's `ui_paper`, lower and quieter.
+- [ ] **Her knees** in the director's cut (beat 16: she sinks as the shot opens): `kneel`, reused.
+- [ ] **After the one shot in the dark** (beats 16 and 18): a body falls, far off, then nothing. `fall`, reused, quiet.
+- [ ] **The last charge's kills**: a swing and nothing landed. `hit` on every kill, a pistol shot when the figure caught
+      is a gunman, and the cut's swing pitched by kill.
+- [ ] **The brother running off the roof** when hurt (he simply vanished): new `flee`, running steps going away.
+- [ ] **A chair** when the brother leans back at the kitchen table (beat 10): new `chair`.
+- [ ] **The cut from the bedroom to the roof** (two and a half seconds of black after the shot): the roof's wind
+      comes up under the black, by fading the roof's room tone in before the picture.
+
+Left to other sessions on purpose: the stairs and the bedroom door (the walk upstairs is being built by the
+kitchen-to-bedroom session; `step_wood`/`door` are there for it), the guard and combat feel (combat session), all
+speech and grunts (voice session), the gavel (done at 12:45).
+
+
 ### 2026-11-13 (day 2), 12:35-13:10 local: blood, sparks thrown off the blade, fight fixes (effects-code session)
 
 Picked up the top open item, the effects install, while another session held the game's editor, so everything here
@@ -2268,3 +2308,130 @@ run. None of it has been seen or played yet.
 **For the next session in the game's editor:** `make_fx.py`, `import_audio.py`, `save_all.py`, then
 `tools/editor.ps1 -Project AsCharged\AsCharged.uproject -Action restart` (a header changed), then `ac.Fx blood`,
 `ac.Fx sparks` (beat 0) and a landed blow in the bedroom, at game speed.
+
+### Nov 13, afternoon: combat, what is it (combat session)
+Asked the human four questions before building. His answers, in his words: on what felt worst, "everything, the
+combat has no identity. We need to figure out what our combat even is. DO we shoot the enemy? Can't really do that I
+think, cuz that's an imediate kill... so do we sword fight??? ... WHere is the difficulty. When it's two v one how do
+we make it a doable fight if the brother has a gun. None of our combat framework makes any sense at this moment." He
+counts three fights (the wife; the brother and the wife; the crowd of the last charge) and asked "Can we do
+extravegant melee aniamtions??" He also ticked no agency, hits that don't land, attacks he can't read, laggy
+controls. The knife deflect: "Didn't get that far". Enemies: pressing, aggressive. Difficulty: not the issue.
+My diagnosis from the code: the fights are call-and-response. She plays a scripted string, he presses on a flash, and
+his own shots and cuts mostly stop on her guard; enemies take turns. Proposal written to `AsCharged/COMBAT.md`
+("A bullet kills. He is the one man who can cut a bullet out of the air."): aim lines on every gun, blades that
+press and circle, a deflect that opens them, left mouse at an open enemy is a takedown, hit-stop and knock-back on
+everything that lands. Waiting for his yes before building.
+
+
+### 2026-11-13 (day 2), 13:10 local: Codex picks up the missing action sounds
+
+The human confirmed the main Claude account had hit its usage limit and asked Codex to continue. Work is split
+through `tools/board.py`: `claude-fx` installs the generated FX and imports audio in the editor; `codex` finishes
+story/action sound cues in `ACDirector.cpp`. Existing uncommitted Foley, upstairs and voice-session work is preserved.
+No generation calls and no credits spent by Codex.
+
+- The already-generated knife draw now plays at the bedroom and roof fight starts; the pistol being raised plays
+  its leather draw instead of a magazine reload. Both endings have a hammer cock as he raises the pistol.
+- The wife sinking to her knees, the brother leaning back in his chair, his retreat, the house catching fire,
+  the judge's paper and the gallery's response to count four and to the plea now have sounds. Retreat is guarded
+  so it is heard once, rather than on every frame the brother remains fled.
+- In each ending, the offscreen body fall follows the shot by 0.55 s. In the bedroom ending the roof's wind comes
+  up during the black at 0.9 s, before the next picture. Threshold crossings play each cue once without adding
+  steps or changing the scene's timing.
+- Every last-charge strike now has a hit, and an armed gunman fires; the swing's pitch rises a little with the count.
+- Fixed the three director spark calls that passed world positions as spray directions (warm-up and settings
+  previews). They now pass up, the attack-to-defender direction, or the direction back from the impact.
+
+Validation: the source whitespace check passes; all 19 literal director sound references have source WAV files
+(the nine newly used Foley/reaction files are valid mono 48 kHz). All 13 required sound assets are imported.
+The editor target rebuilt in 16 s with these changes. `claude-fx` ran the 300 ms hand through beats 11-15:
+16 blows met, three taken, zero retakes. Codex also compiled and linked the full Shipping target successfully
+(21 build actions, 31.4 s). A recorded final-mix check is still pending: this shell cannot open the editor's
+local MCP socket (WinError 10013), and the native UI helper could not start. No game was launched by Codex.
+The offline voice audit is complete: all 63 generated dialogue/grunt files were transcribed with the cached local
+speech recogniser. No spoken stage directions were flagged; every dialogue line passed the existing word-match
+threshold. Full output: `devlog/audio/2026-11-13-codex-voice-audit.txt`. Several grunts contain repeated utterances
+(the transcript shows two or three per clip), so those still need a trim/listen before frequent combat use. This
+checks existing files; it does not voice or approve a new script.
+
+
+**Shipping build, restricted-shell route.** The full C++ Shipping target compiled and linked successfully.
+`tools/package.ps1` now accepts `-SkipEditorBuild` (use the editor target already built; no host-process query),
+`-UbtArgs`, `-CookerArgs`, and `-CookOutputDir`. Its normal defaults are unchanged. This cook uses a separate
+`Packaged/AsCharged_Codex_20261113/CookedFiles` directory and `-SkipZenStore`, with an installed-engine pak plus
+file DDC cache, because this shell cannot connect to local Zen. It does not change the game's rendering or
+runtime settings. It is a separate archive candidate, not a replacement for the usual final-package path.
+
+Build-environment notes read from this installed engine's source: UAT's `uebp_LogFolder`, `uebp_FinalLogFolder`
+and `uebp_EngineSavedFolder` can keep all build logs inside the output folder. In 5.9 `-NoUBA` still constructs
+the UBA executor (it disables detours), so `-UBARootDir`/`UBA_ROOT` must point to a writable workspace cache too.
+The original cook directory and the human's saved settings/shader cache are preserved. No full self-play and
+no packaged game launch: the user's Nov 13 01:40 instruction in `minimal-testing-and-codex-generation.md` says
+not to self-play again today and to ask before a packaged run. Cook/archive validation only.
+
+
+**Outcome at 13:47 local:** the isolated cook finished successfully (1,312 packages; zero errors, two warnings).
+All 13 sound assets needed by the new cues and all four FX systems are present in the cooked output. Staging
+then stopped on a protected engine-install path:
+`C:/Program Files/Epic Games/UE_5.9/Engine/Intermediate/Build/BuildCookRun/StagedBuild_AsCharged.ini`.
+The installed `CopyBuildToStagingDirectory.Automation.cs` creates that marker under `SC.EngineRoot` unconditionally
+(lines 1890 onward); no output-folder option for that particular file was found. No engine files or permissions
+were modified. No zip was produced, so this is a compiled-and-cooked candidate, not a runnable package.
+
+Cooked candidate: `Packaged/AsCharged_Codex_20261113/CookedFiles/AsCharged/Content`.
+Build/cook/staging record: `Packaged/AsCharged_Codex_20261113/UATLogs-1339/Log.txt`.
+Codex's source changes remain uncommitted: this session has read-only access to `.git`; inherited uncommitted
+Claude work has not been staged or committed. Incremental own-change snapshots are in `Handoff/board/read`
+(ignored), to distinguish this work from the inherited pending changes.
+
+
+### 2026-11-13 (day 2), 14:10-14:55 local: a review of the whole project (review session)
+
+**What the human asked.** A session whose only job is quality across everything: "Is some coding session going about
+a task a wholly wrong way? Something very obviously wrong somewhere but nothing's addressing it?" And: "question
+everything, including my own words as well ... things like the Claude.md and other instructions for the agent itself
+were flawed ... You are supposed to optimise them for the other agents."
+
+**What the AI did.** Read the plan, script, storyboard, the combat and house proposals, the day's log, the board,
+the fight, enemy and director code, the level script, about twenty of the game's own frames and one film. It drove
+nothing and changed no game code. Six parallel audits were started; four were cut off by the account's usage limit
+and replaced by a narrower reading by the session itself. Full text: `REVIEW.md`.
+
+**What it found, shortest form.**
+- The cast's bright rim and outline, the look that makes the dark figures a style, exists only in the probe's test
+  films. The install notes say "The game has its own look; check them under it", and nobody did.
+- The game still shows the first-draft words the human rejected on Nov 12 ("That is the cut the court was shown.").
+  The second draft is written and partly voiced, and not wired in.
+- The fights are slow by their own numbers (walk 170 cm/s, 0.55 s between shots of 1 damage against 16 health) and
+  seen from a camera 3.35 m back and 1.05 m to the side in rooms 3 m high: the likely cause of "cramped".
+- The last charge is one button pressed 37 times (the count runs ahead of the hand), with the sword that was thrown
+  out. (Corrected at 14:39: this line first said 114 presses; the reviewer had read the kill count as the press
+  count. The fight audit that finished later caught it.)
+- From that audit of the fight code (a sub-agent read every line; nothing was run): a tapped parry fails where a
+  held one works (the knife drops after 0.12 s; the test hand taps for 0.30 s and never saw it); left mouse is
+  silently dead with the knife up and inside 0.55 s; what ends each fight is hidden; no camera shake exists.
+- Nothing since the new cast went in (01:35) has been packaged or run outside the editor. "No more self-plays
+  today" had been read as "no packaged launch today".
+- 250 changed and 306 new files were uncommitted, from sessions that stopped at the usage limit.
+- Ten sessions in parallel had each widened a lane; no one owned a finished minute or a build.
+
+**What it changed.** `CLAUDE.md` rewritten as a short rulebook (339 lines to about 150: how we work, usage as a
+budget, lanes, the STOP rules); every engine and tool fact moved word for word to `docs/FACTS.md`; `NOW.md` added as
+the one page that says what is being built, by whom, in what order, what is cut and what waits for the human;
+`AGENTS.md` rewritten for Codex with what its sandbox cannot do.
+
+**Waiting for the human.** Six decisions in `NOW.md` (the fights, the house, the last charge, the street, packaged
+runs, the script). Not tested by this session: anything. It did not play the game or hear it.
+
+**The human's answers, 14:45.** The fights: his own brief for the combat session, waiting for usage. The house:
+"I wanna open the door, go up the stairs into a room", and he asked whether a found 3D house model tweaked in
+Blender would be cheaper; the answer he got: no (a sourced asset is unscored, needs a licence and has no interior
+that fits), the shell is built by script in Blender as a side job. The last charge, the street, the script: yes.
+On packaged runs he asked why they matter when they block work for minutes; agreed as one package and one
+unattended run at the end of each day. On order of work: "I'll leave the scoring to you." He also asked whether
+one working session at a time would be better than several, "because of the whole editor lock business". The
+account's usage card at 14:46 said the five-hour window was 93% used, and this review with its sub-agents was a
+large part of that. The rule now: one session drives the editor; at most one more, away from the editor, when
+the window has room; a new job gets a fresh session. (Time stamps in this entry were first written from memory
+and ran about an hour ahead; they are corrected to the clock.)
