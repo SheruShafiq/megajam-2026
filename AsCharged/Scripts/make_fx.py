@@ -288,10 +288,12 @@ def fire():
     # tall sprites that stand on their foot. Each plays it once over its life and fades in and out, and several
     # overlap at different points of it, so no loop is ever seen. (Until Nov 13 the tongues were a teardrop worn by
     # noise in the material: it read as a flat cut-out sheet.)
-    emitter(system, "Flames", rate=4.0, life=(1.8, 2.5), size=((190, 380),), speed=(4, 14), cone=10, lift=0, drag=1.0,
+    # Nov 13, 13:40: seen in the game at the house front, four tongues of up to 3.8 m from 76 cm read as one flat
+    # painted wedge over the window. A crowd instead: smaller, more of them, from a wider bed.
+    emitter(system, "Flames", rate=9.0, life=(1.6, 2.3), size=((110, 230),), speed=(4, 14), cone=10, lift=0, drag=1.0,
             rgb="float3(34.0, 34.0, 34.0)",
             alpha="saturate(%s * 6.0) * saturate((1.0 - %s) * 3.5)" % (AGE, AGE),
-            material=BOOK, radius=38, foot=True, sorted_=True, book=(8, 8))
+            material=BOOK, radius=60, foot=True, sorted_=True, book=(8, 8))
     emitter(system, "Embers", rate=16, life=(1.6, 3.4), size=(2.5, 5.5), speed=(110, 300), cone=24, lift=46, drag=0.35,
             rgb="lerp(float3(60.0, 28.0, 6.0), float3(24.0, 4.0, 0.4), %s)" % AGE,
             alpha="saturate(%s * 10.0) * saturate((1.0 - %s) * 3.0)" % (AGE, AGE),

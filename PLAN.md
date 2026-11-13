@@ -84,8 +84,8 @@ Never cut: the court frame, the parry, the packaged build on day 2.
 - Submits. Agents never upload or submit (rule 17).
 
 ## Open
-- **FIRST, in the next session that drives the game's editor (the human's top priority, Nov 13 03:00 local):
-  install the new fire, parry sparks and blood.** Follow `Handoff/fx/INSTALL_FX.md`: run `make_fx.py` in the game's
+- **DONE Nov 13, 13:45 (claude-fx), waiting for the human's eye: install the new fire, parry sparks and blood.**
+  Installed, rebuilt, looked at; the fire's tongues made smaller and more numerous after the first look. Follow `Handoff/fx/INSTALL_FX.md`: run `make_fx.py` in the game's
   editor and save, then the two code changes (sparks thrown the way the blade throws them, not straight up;
   `Blood()` where blows and shots land), restart, and look at each in its own set (house front fire, a bedroom
   parry, a landed blow) at game speed. Then ask the human to look.
