@@ -1,7 +1,7 @@
 # The human's second cast, fitted (claude-cast, Nov 13, 19:29-19:55 by the PC clock)
 
-**Status: built, not in the engine, not played. Waiting for the human's yes on the proof sheets** (`sheets/*_proof.jpg`).
-Install only the bodies he approves.
+**Status: approved by the human (20:12 by the PC clock, on the proof sheets: "Yes, all three").** Built, not in the
+engine, not played. Ready for the driver to install.
 
 ## The bodies
 | File | Who (his Meshy model) | Replaces | Skeleton to import onto | Fitted against (frames copied from) |

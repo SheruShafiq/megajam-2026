@@ -2786,3 +2786,6 @@ address as many things as possible."
 been told on the board. Still waiting for the human's yes on the new bodies.
 
 ![The current bodies' grips, rebuilt: Clyde's pistol, Vee's sword, the judge's gavel and paper](devlog/img/2026-11-13-grips-fixed-v2.png)
+
+- 20:12 by the PC clock: **the human approved all three new bodies** on the proof sheets ("Yes, all three"). They go to the
+  driver for install (`Handoff/characters_in/meshy_20261113/fitted/INSTALL.md`). Not yet in the engine or played.
