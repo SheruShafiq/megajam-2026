@@ -1,0 +1,7 @@
+{
+ "name": "vo_c_plead1",
+ "place": "the plea asked",
+ "text": "You have heard the indictment and seen the exhibits. How do you plead?",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

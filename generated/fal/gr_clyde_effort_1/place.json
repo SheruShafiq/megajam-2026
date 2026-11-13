@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_effort_1",
+ "place": "Clyde's guard thrown open",
+ "text": "[strained effort grunt] Nngh!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

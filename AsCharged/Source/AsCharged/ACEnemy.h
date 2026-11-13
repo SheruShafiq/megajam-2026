@@ -99,6 +99,7 @@ protected:
 	virtual void OnStrideKey(int32 Step, int32 Count) override;
 
 private:
+	friend class FACIntegrationStateTest;
 	void SetMode(EACEnemyMode NewMode);
 	void BeginString();
 	void BeginAttack();
@@ -138,6 +139,7 @@ private:
 	bool bSwingHeard = false;
 	bool bIsDormant = false;
 	bool bFled = false;
+	FTimerHandle FallSoundTimer;
 	/** A blow that lands sends her back to the start of the same string: the lesson repeats. */
 	bool bRepeatStringOnHit = false;
 	EACPose BrokenClash = EACPose::E_Clash;

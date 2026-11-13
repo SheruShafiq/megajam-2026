@@ -1,0 +1,7 @@
+{
+ "name": "vo_c_record",
+ "place": "the recording played in full",
+ "text": "Let the record show that the recording is played in full.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

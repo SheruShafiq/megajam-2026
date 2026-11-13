@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_thereyou",
+ "place": "he raises it",
+ "text": "[softly] There you are.",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

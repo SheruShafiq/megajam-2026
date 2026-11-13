@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_walks",
+ "place": "the second fight",
+ "text": "Nobody walks. You know nobody walks.",
+ "voice": "Liam",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

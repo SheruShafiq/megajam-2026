@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_slowly",
+ "place": "the first fight, later",
+ "text": "[through tears] Don't make me do this slowly.",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

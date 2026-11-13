@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_hurt_3",
+ "place": "Clyde struck",
+ "text": "[pained gasp] Ah!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

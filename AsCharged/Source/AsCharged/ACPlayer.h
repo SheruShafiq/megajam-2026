@@ -158,6 +158,7 @@ protected:
 	virtual void OnStrideKey(int32 Step, int32 Count) override;
 
 private:
+	friend class FACIntegrationStateTest;
 	void SetMode(EACPlayerMode NewMode);
 	void TakeHit(AACEnemy* From, const FACAttack& Attack);
 	void Die();
@@ -218,5 +219,6 @@ private:
 	double SteadyUntil = -100.0;       // a blow just passed him: until then his next shot is steady and counts double
 	int32 Rounds = 6;
 	double ReloadStamp = -100.0;       // when the reload under way began; negative: none
+	uint32 CasingGeneration = 0;   // a scene change cancels shells from preceding shots
 	void BeginReload();
 };

@@ -1,0 +1,7 @@
+{
+ "name": "vo_c_remain",
+ "place": "before the counts",
+ "text": "The defendant will remain standing while the indictment is read.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_down",
+ "place": "Clyde falls: the take ends",
+ "text": "[falling, a long pained groan] Aagh...",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,0 +1,7 @@
+{
+ "name": "gr_faceless_2",
+ "place": "a figure of the last charge falls",
+ "text": "[choked grunt] Hgk!",
+ "voice": "Callum",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

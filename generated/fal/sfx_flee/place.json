@@ -1,0 +1,7 @@
+{
+ "name": "flee",
+ "kind": "sfx",
+ "place": "the brother running off across the roof when he is hurt",
+ "prompt": "One man running away fast across a flat gritty rooftop, quick footsteps fading into the distance, outdoors at night, no voices, no music",
+ "seconds": 2.5
+}

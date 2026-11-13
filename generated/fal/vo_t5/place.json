@@ -1,0 +1,7 @@
+{
+ "name": "vo_t5",
+ "place": "street, thought 5",
+ "text": "[quietly, warmer] Vee will have kept a plate warm. She'll say she forgot to turn the oven off.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

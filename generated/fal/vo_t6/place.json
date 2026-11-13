@@ -1,0 +1,7 @@
+{
+ "name": "vo_t6",
+ "place": "street, thought 6",
+ "text": "[quietly, fond] By this hour her hair smells of the stove. I wait all day for that and I've never told her.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

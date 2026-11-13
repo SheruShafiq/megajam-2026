@@ -1,0 +1,7 @@
+{
+ "name": "vo_t1",
+ "place": "street, thought 1",
+ "text": "[quietly, to himself] Eleven hours at that desk. Nine of them spent pretending the folder wasn't on it.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

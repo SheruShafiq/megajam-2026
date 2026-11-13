@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_better",
+ "place": "the third fight",
+ "text": "They'll send others. Better than us.",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

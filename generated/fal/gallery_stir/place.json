@@ -1,0 +1,7 @@
+{
+ "name": "gallery_stir",
+ "place": "the gallery reacts to a count",
+ "text": "A crowded old courtroom public gallery stirs: a short wave of low disapproving murmurs rising and falling away, indistinct, no clear words, reverberant stone room, no music",
+ "voice": null,
+ "endpoint": "elevenlabs/sound-effects/v3"
+}

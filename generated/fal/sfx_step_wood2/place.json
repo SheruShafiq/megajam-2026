@@ -1,0 +1,7 @@
+{
+ "name": "step_wood2",
+ "kind": "sfx",
+ "place": "a second take of the wooden step, alternated with the first",
+ "prompt": "A single leather shoe footstep on old wooden floorboards, a soft knock and a faint creak of the board, close and dry, no voices",
+ "seconds": 0.6
+}

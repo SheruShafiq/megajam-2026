@@ -1,0 +1,7 @@
+{
+ "name": "gallery_gasp",
+ "place": "count four: one hundred and fourteen",
+ "text": "A crowded old courtroom public gallery gasps together in shock, then a few shocked whispers, indistinct, no clear words, reverberant stone room, no music",
+ "voice": null,
+ "endpoint": "elevenlabs/sound-effects/v3"
+}

@@ -1,0 +1,7 @@
+{
+ "name": "vo_t2",
+ "place": "street, thought 2",
+ "text": "[quietly, to himself] I read it twice, as if I'd misread it. I hadn't.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

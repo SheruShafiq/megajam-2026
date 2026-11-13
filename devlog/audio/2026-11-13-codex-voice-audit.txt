@@ -1,0 +1,64 @@
+ok             vo_c_cleared       1.00 heard: 'And if the gallery cannot be quiet, the gallery will be cleared.'
+ok             vo_c_where         1.00 heard: 'Mr. Clerk, where were we?'
+ok             vo_clerk_read      1.00 heard: 'The indictment, my lord. The defendant has not yet heard it read.'
+ok             vo_c_stand         1.00 heard: 'Then he will hear it now. The defendant will stand.'
+ok             vo_c_remain        1.00 heard: 'The defendant will remain standing while the indictment is read.'
+ok             vo_c_count1        0.92 heard: 'Count one, that on the night in question, you murdered your wife, V.'
+ok             vo_c_count2        1.00 heard: 'Count two, that on the same night you murdered your brother Axon.'
+ok             vo_c_count3        0.95 heard: 'Count three, that you set fire to the house you shared with them, the said V and axon lying within.'
+ok             vo_c_plead1        1.00 heard: 'You have heard the indictment and seen the exhibits. How do you plead?'
+ok             vo_clyde_whole     1.00 heard: 'Play the whole night first, nothing cut.'
+ok             vo_c_record        1.00 heard: 'Let the record show that the recording is played in full.'
+ok             vo_k_there         0.90 heard: "There you are. I've nearly given your plate to Axon."
+ok             vo_k_mostly        1.00 heard: 'She did, I gave it back. Mostly.'
+ok             vo_k_rang          1.00 heard: 'The handler rang the house, twice. What did you say to him?'
+ok             vo_k_no            1.00 heard: 'I said no.'
+ok             vo_k_nobody        1.00 heard: 'Nobody says no to that office.'
+ok             vo_k_first         1.00 heard: "Then, I'm the first. I'm done, Axon."
+ok             vo_k_wash          1.00 heard: "Go up and wash. I'll bring your plate."
+ok             vo_b_rang          1.00 heard: 'They rang before you were home.'
+ok             vo_b_useit         1.00 heard: 'Use it. Please. Use it.'
+ok             vo_b_slowly        1.00 heard: "Don't make me do this slowly."
+ok             vo_b_clear         0.80 heard: 'V, get clear of him!'
+ok             vo_b_breathe       1.00 heard: 'You taught me this. Breathe out, you said.'
+ok             vo_b_walks         1.00 heard: 'Nobody walks. You know nobody walks.'
+ok             vo_b_posting       0.94 heard: 'You were a posting, 11 years of a posting.'
+ok             vo_b_thereyou      1.00 heard: 'There you are.'
+ok             vo_b_better        1.00 heard: "They'll send others better than us."
+ok             vo_v_dontbe        1.00 heard: "They'll send others. Don't be here when they come."
+ok             vo_v_onlyme        1.00 heard: "It wasn't all the posting. Some of it was only me."
+ok             vo_r_stay          1.00 heard: 'Stay there! I mean it! Stay there!'
+ok             vo_r_done          1.00 heard: "I'd have done it. You know I would."
+ok             vo_r_leave         1.00 heard: "So don't leave me for them to send again."
+ok             vo_c_plead2        1.00 heard: 'The defendant will answer now. How do you plead?'
+ok             vo_t1              0.97 heard: "11 hours at that desk, nine of them spent pretending the folder wasn't on it."
+ok             vo_t2              1.00 heard: "I read it twice, as if I'd misread it. I hadn't."
+ok             vo_t3              1.00 heard: 'I said, no, I heard myself say it. The handler capped his pen and told me to sleep on it.'
+ok             vo_t4              0.90 heard: 'As if a knight could make that folder any lighter.'
+ok             vo_t5              0.88 heard: "V will have kept the plate warm. She'll say she forgot to turn the oven off."
+ok             vo_t6              1.00 heard: "By this hour, her hair smells of the stove. I wait all day for that and I've never told her."
+ok             vo_t7              1.00 heard: "Axon will have eaten half of mine and blamed the cat. We don't have a cat."
+ok             vo_t8              0.97 heard: '20 steps. Then her arms, my hand in her hair, and the door shut on all of them.'
+ok             vo_t9              0.87 heard: 'Tomorrow, I tell her everything. Tonight, I only wanna be home.'
+ok             gr_clyde_hurt_1         heard: 'HUH! HUH!'
+ok             gr_clyde_hurt_2         heard: 'Ugh!'
+ok             gr_clyde_hurt_3         heard: 'Ugh, ugh!'
+ok             gr_clyde_effort_1       heard: 'Ugh, ugh!'
+ok             gr_clyde_effort_2       heard: 'HA! HA!'
+ok             gr_clyde_dodge_1        heard: 'HUH? HUH? HUH?'
+ok             gr_clyde_dodge_2        heard: 'Hm, hm, hm.'
+ok             gr_clyde_down           heard: 'Ugh! Ugh!'
+ok             gr_vee_effort_1         heard: 'Ha! Ha!'
+ok             gr_vee_effort_2         heard: 'Mm-mm!'
+ok             gr_vee_effort_3         heard: 'HUH? HUH? HUH? HIA!'
+ok             gr_vee_hurt_1           heard: 'Ugh!'
+ok             gr_vee_hurt_2           heard: 'Oh'
+ok             gr_vee_break            heard: 'Oh, oh.'
+ok             gr_axon_effort_1        heard: 'Whew. Whew.'
+ok             gr_axon_hurt_1          heard: 'Ugh! Ugh!'
+ok             gr_axon_hurt_2          heard: 'HUH? HUH?'
+ok             gr_axon_break           heard: 'Ugh, ugh.'
+ok             gr_faceless_1           heard: 'Ugh! Ugh!'
+ok             gr_faceless_2           heard: 'Ugh, ugh, ugh!'
+ok             gr_faceless_3           heard: 'Ugh...'
+to look at: none

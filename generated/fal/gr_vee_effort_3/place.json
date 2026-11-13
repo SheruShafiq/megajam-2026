@@ -1,0 +1,7 @@
+{
+ "name": "gr_vee_effort_3",
+ "place": "Vee's blow, sobbing",
+ "text": "[a sobbing cry of effort] Hyah!",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

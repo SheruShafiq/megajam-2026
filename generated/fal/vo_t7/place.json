@@ -1,0 +1,7 @@
+{
+ "name": "vo_t7",
+ "place": "street, thought 7",
+ "text": "[quietly, amused] Axon will have eaten half of mine and blamed the cat. We don't have a cat.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

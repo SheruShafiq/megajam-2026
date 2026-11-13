@@ -1,0 +1,7 @@
+{
+ "name": "vo_c_cleared",
+ "place": "first words: the court losing patience",
+ "text": "...and if the gallery cannot be quiet, the gallery will be cleared.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

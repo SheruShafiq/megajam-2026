@@ -13,6 +13,9 @@
   Output lands in <Out>\Windows. With -ZipName the build is also zipped as <Out>\<ZipName>.zip
   with one top folder inside, and the size is checked against the jam's 1 GB limit.
 
+  -SkipEditorBuild uses an already-built editor target and skips host process detection.
+  -UbtArgs passes extra compiler options, and -CookerArgs passes extra cook options.
+
 .EXAMPLE
   .\tools\package.ps1 -Project "C:\Users\Sheru\Documents\Unreal Projects\TestProject\TestProject.uproject"
 
@@ -27,7 +30,12 @@ param(
     [string]$Engine = 'C:\Program Files\Epic Games\UE_5.9',
     [string]$ZipName,
     [switch]$Clean,
-    [switch]$KeepDebugInfo
+    [switch]$KeepDebugInfo,
+    # Use an already-built editor target without querying host processes (for restricted shells).
+    [switch]$SkipEditorBuild,
+    [string]$UbtArgs,
+    [string]$CookerArgs,
+    [string]$CookOutputDir
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,8 +57,11 @@ foreach ($need in $uat, $editorCmd, $appLocal) {
 }
 
 # The editor locks its own module DLL. If it has this project open, leave the editor target alone.
-$editorOpen = @(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" |
-        Where-Object { $_.CommandLine -like "*$name.uproject*" }).Count -gt 0
+$editorOpen = $SkipEditorBuild.IsPresent
+if (-not $SkipEditorBuild) {
+    $editorOpen = @(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" |
+            Where-Object { $_.CommandLine -like "*$name.uproject*" }).Count -gt 0
+}
 
 $uatArgs = @(
     'BuildCookRun',
@@ -67,9 +78,13 @@ if (Test-Path -LiteralPath (Join-Path $projectDir "Source\$name.Target.cs")) { $
 if (-not $KeepDebugInfo) { $uatArgs += '-nodebuginfo' }
 if ($editorOpen) { $uatArgs += '-nocompileeditor' }
 if ($Clean) { $uatArgs += '-clean' }
+if ($UbtArgs) { $uatArgs += "-ubtargs=`"$UbtArgs`"" }
+if ($CookerArgs) { $uatArgs += "-additionalcookeroptions=`"$CookerArgs`"" }
+if ($CookOutputDir) { $uatArgs += "-cookoutputdir=`"$CookOutputDir`"" }
 
 Write-Host "Packaging $name ($Config) -> $Out"
-Write-Host "Editor open on this project: $editorOpen"
+if ($SkipEditorBuild) { Write-Host 'Using the existing editor target; process detection skipped (-SkipEditorBuild).' }
+else { Write-Host "Editor open on this project: $editorOpen" }
 Write-Host "Log: $log"
 
 $proc = Start-Process -FilePath $uat -ArgumentList ($uatArgs -join ' ') -NoNewWindow -Wait -PassThru `

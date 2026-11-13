@@ -1,0 +1,7 @@
+{
+ "name": "gr_vee_break",
+ "place": "Vee's guard breaks: to her knees",
+ "text": "[sinking down, a broken sob] Oh...",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

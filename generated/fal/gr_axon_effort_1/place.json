@@ -1,0 +1,7 @@
+{
+ "name": "gr_axon_effort_1",
+ "place": "Axon fires",
+ "text": "[tense breath out] Hhh.",
+ "voice": "Liam",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

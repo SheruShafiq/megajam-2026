@@ -106,6 +106,7 @@ public:
 	float TitleRule01 = 0.0f;     // 1: the rule is still the full line; it draws in to the short rule
 
 private:
+	friend class FACIntegrationStateTest;
 	void EnterBeat(bool bKeepStage);
 	void ClearStage();
 	void TickBeat(float Step);
@@ -157,7 +158,8 @@ private:
 	bool bPressed = false;
 	bool bWaitingForButton = false;
 	bool bOwnsCamera = false;
-	bool bBrotherGone = false;      // he ran before the sword came out
+	bool bBrotherGone = false;
+	bool bBrotherGoneAtCheckpoint = false; // a failed third phase cannot change who was present at its start
 	bool bTaughtParry = false;
 
 	// Self-play, for testing a packaged build end to end: -ACAutoPlay [-ACAutoShots] [-ACAutoQuit]

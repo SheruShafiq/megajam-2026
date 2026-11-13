@@ -1,0 +1,7 @@
+{
+ "name": "knife_draw",
+ "kind": "sfx",
+ "place": "the knife taken up at the start of a fight",
+ "prompt": "A small steel knife drawn quickly from a leather sheath: a short bright metallic slide, close and dry, no ring, no voices",
+ "seconds": 1.0
+}

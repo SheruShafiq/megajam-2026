@@ -1,0 +1,7 @@
+{
+ "name": "vo_t3",
+ "place": "street, thought 3",
+ "text": "[quietly, to himself] I said no. I heard myself say it. The handler capped his pen and told me to sleep on it.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

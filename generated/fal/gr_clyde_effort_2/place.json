@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_effort_2",
+ "place": "Clyde knocks a heavy blow away",
+ "text": "[short hard effort] Hah!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

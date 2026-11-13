@@ -1,0 +1,7 @@
+{
+ "name": "vo_clyde_whole",
+ "place": "his request: the Director's Cut",
+ "text": "Play the whole night first. Nothing cut.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

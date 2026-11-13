@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_dodge_2",
+ "place": "Clyde steps out of the line",
+ "text": "[short exhale through the nose] Hmph.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

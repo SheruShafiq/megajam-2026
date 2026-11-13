@@ -1,0 +1,7 @@
+{
+ "name": "vo_t8",
+ "place": "street, thought 8: at the gate",
+ "text": "[quietly] Twenty steps. Then her arms, my hand in her hair, and the door shut on all of them.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

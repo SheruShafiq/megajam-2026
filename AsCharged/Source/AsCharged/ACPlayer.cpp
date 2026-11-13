@@ -473,7 +473,7 @@ void AACPlayer::OnStrideKey(int32 Step, int32 Count)
 	const bool bFootfall = Count == 8 ? Step % 4 == 0 : Step % 2 == 0;
 	if (bFootfall)
 	{
-		UACSoundBank::Play(this, TEXT("step"), bSprinting ? 0.5f : 0.34f, 1.0f, 0.07f);
+		ACFoley::Step(this, bSprinting ? 0.5f : 0.34f, 1.0f, 0.07f);
 	}
 }
 
@@ -491,6 +491,7 @@ void AACPlayer::SetAgency(EACAgency NewAgency)
 	}
 	if (Agency == EACAgency::None)
 	{
+		++CasingGeneration;
 		bSprinting = false;
 		MoveInput = FVector2D::ZeroVector;
 		GetCharacterMovement()->StopMovementImmediately();
@@ -796,7 +797,7 @@ void AACPlayer::InputDodge()
 	{
 		PlayClip(Clip, 0.05f, 0.18f);
 	}
-	UACSoundBank::Play(this, TEXT("step"), 0.6f, 0.86f, 0.05f);
+	ACFoley::Step(this, 0.6f, 0.86f, 0.05f);
 	UACSoundBank::Play(this, TEXT("cloth"), 0.6f, 1.0f, 0.06f);
 }
 
@@ -857,9 +858,13 @@ void AACPlayer::Fire()
 	{
 		// The spent shell finds the floor a moment later.
 		FTimerHandle Shell;
-		GetWorldTimerManager().SetTimer(Shell, FTimerDelegate::CreateWeakLambda(this, [this]()
+		const uint32 Generation = CasingGeneration;
+		GetWorldTimerManager().SetTimer(Shell, FTimerDelegate::CreateWeakLambda(this, [this, Generation]()
 		{
-			UACSoundBank::Play(this, TEXT("casing"), 0.32f, 1.0f, 0.12f);
+			if (Generation == CasingGeneration)
+			{
+				ACFoley::Casing(this, 0.32f);
+			}
 		}), 0.42f, false);
 	}
 
@@ -1089,6 +1094,7 @@ void AACPlayer::Die()
 
 void AACPlayer::ResetForTake(const FTransform& Start)
 {
+	++CasingGeneration;
 	Health = MaxHealth;
 	Meter = 0.0f;
 	GuardWear = 0.0f;

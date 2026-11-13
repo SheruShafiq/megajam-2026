@@ -74,6 +74,7 @@ void AACEnemy::BeginPlay()
 
 void AACEnemy::ResetForTake()
 {
+	GetWorldTimerManager().ClearTimer(FallSoundTimer);
 	Health = MaxHealth;
 	Posture = 0.0f;
 	ParriedCount = 0;
@@ -105,6 +106,7 @@ void AACEnemy::SetDormant(bool bDormant)
 	GetCharacterMovement()->StopMovementImmediately();
 	if (bDormant)
 	{
+		GetWorldTimerManager().ClearTimer(FallSoundTimer);
 		SetGlint(false);
 		EndTurn();
 	}
@@ -239,6 +241,18 @@ void AACEnemy::Say(const FString& Words)
 {
 	CurrentLine = Words;
 	LineStamp = FPlatformTime::Seconds();
+	// Only recordings whose words already match the live script. The revised script remains a separate handoff.
+	if (CVarACVoice.GetValueOnGameThread() != 0)
+	{
+		if (Words == TEXT("Nobody walks. You know nobody walks."))
+		{
+			UACSoundBank::Play(this, TEXT("vo_b_walks"));
+		}
+		else if (Words == TEXT("There you are."))
+		{
+			UACSoundBank::Play(this, TEXT("vo_b_thereyou"));
+		}
+	}
 }
 
 void AACEnemy::EndTurn()
@@ -567,7 +581,7 @@ void AACEnemy::OnStrideKey(int32 Step, int32 Count)
 {
 	if (Step % 2 == 0)
 	{
-		UACSoundBank::Play(this, TEXT("step"), 0.16f, 1.3f, 0.08f);   // lighter shoes, further away
+		ACFoley::Step(this, 0.16f, 1.3f, 0.08f);   // lighter shoes, further away
 	}
 }
 
@@ -730,8 +744,7 @@ void AACEnemy::Fall()
 	{
 		SetMode(EACEnemyMode::Down);
 		// Heard when the body meets the floor, not when the clip starts.
-		FTimerHandle Thud;
-		GetWorldTimerManager().SetTimer(Thud, FTimerDelegate::CreateWeakLambda(this, [this]()
+		GetWorldTimerManager().SetTimer(FallSoundTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
 		{
 			UACSoundBank::Play(this, TEXT("fall"), 0.8f, 1.0f, 0.06f);
 		}), 0.55f, false);

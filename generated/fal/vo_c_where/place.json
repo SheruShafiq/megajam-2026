@@ -1,0 +1,7 @@
+{
+ "name": "vo_c_where",
+ "place": "the murmur drops away",
+ "text": "Mr. Clerk. Where were we.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

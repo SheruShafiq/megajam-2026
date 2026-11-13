@@ -1,0 +1,7 @@
+{
+ "name": "vo_t9",
+ "place": "street, thought 9: hand on the door",
+ "text": "[quietly] Tomorrow I tell her everything. Tonight I only want to be home.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

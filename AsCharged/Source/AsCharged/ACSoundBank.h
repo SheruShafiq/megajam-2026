@@ -4,6 +4,7 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "ACSoundBank.generated.h"
 
+class AActor;
 class UAudioComponent;
 class USoundBase;
 
@@ -22,6 +23,8 @@ class ASCHARGED_API UACSoundBank : public UGameInstanceSubsystem
 public:
 	/** Plays a sound flat (not placed in the room): the picture cuts between cameras, the sound should not jump. */
 	static void Play(const UObject* WorldContext, FName Name, float Volume = 1.0f, float Pitch = 1.0f, float PitchSpread = 0.0f);
+	/** Length of an imported cue, or zero when absent; used to keep a spoken line inside its shot. */
+	static float Duration(const UObject* WorldContext, FName Name);
 
 	/** The music bed. NAME_None stops it. */
 	static void Music(const UObject* WorldContext, FName Name, float Volume = 0.6f, float FadeSeconds = 0.0f);
@@ -31,6 +34,7 @@ public:
 	static void SetLevels(const UObject* WorldContext, float Master, float MusicLevel, float VoiceLevel, float AmbienceLevel, float EffectsLevel);
 
 private:
+	friend class FACIntegrationStateTest;
 	USoundBase* Find(FName Name);
 	static UACSoundBank* Get(const UObject* WorldContext);
 	/** Loads every sound now. A sound read from disk at the moment it is first played stops the picture for a
@@ -52,3 +56,17 @@ private:
 	float MusicBase = 0.0f;      // what the film asked for, before the player's faders
 	float AmbienceBase = 0.0f;
 };
+
+/**
+ * Sounds that depend on where they happen (Nov 13: every step was a wooden board, on stone and on the roof too).
+ * The floor is read from the material under the actor: wood, stone (court, dream hall, practice room) or the roof.
+ */
+namespace ACFoley
+{
+	enum class EFloor : uint8 { Wood, Stone, Roof };
+	ASCHARGED_API EFloor FloorUnder(const AActor* Who);
+	/** One footstep for Who on the floor under it; on wood two takes alternate. */
+	ASCHARGED_API void Step(const AActor* Who, float Volume, float Pitch = 1.0f, float Spread = 0.07f);
+	/** A spent shell landing by Who, on the floor under it. */
+	ASCHARGED_API void Casing(const AActor* Who, float Volume);
+}

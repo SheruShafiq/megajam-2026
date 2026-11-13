@@ -1,0 +1,7 @@
+{
+ "name": "vo_c_plead2",
+ "place": "the plea, at last",
+ "text": "The defendant will answer now. How do you plead?",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

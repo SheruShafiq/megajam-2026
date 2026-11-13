@@ -1,0 +1,7 @@
+{
+ "name": "vo_c_stand",
+ "place": "the dock: he rises",
+ "text": "Then he will hear it now. The defendant will stand.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

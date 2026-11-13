@@ -7,6 +7,9 @@
 #include "Components/AudioComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Components/PrimitiveComponent.h"
+#include "GameFramework/Actor.h"
+#include "Materials/MaterialInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
@@ -63,6 +66,13 @@ UACSoundBank* UACSoundBank::Get(const UObject* WorldContext)
 	return Instance ? Instance->GetSubsystem<UACSoundBank>() : nullptr;
 }
 
+float UACSoundBank::Duration(const UObject* WorldContext, FName Name)
+{
+	UACSoundBank* Bank = Get(WorldContext);
+	USoundBase* Sound = Bank ? Bank->Find(Name) : nullptr;
+	return Sound ? Sound->GetDuration() : 0.0f;
+}
+
 void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, float Pitch, float PitchSpread)
 {
 	UACSoundBank* Bank = Get(WorldContext);
@@ -79,7 +89,7 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 		{
 			UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain * Fader, FinalPitch);
 		}
-		if (bVoice)
+		if (bVoice && Fader * Volume > 0.001f)
 		{
 			Bank->Duck(WorldContext, Sound->GetDuration() / FMath::Max(FinalPitch, 0.1f) + 0.3f);
 		}
@@ -94,6 +104,8 @@ void UACSoundBank::Duck(const UObject* WorldContext, float Seconds)
 		return;
 	}
 	bDucked = true;
+	// A shorter second line must not bring the music back over a longer line that is still speaking.
+	Seconds = FMath::Max(Seconds, World->GetTimerManager().GetTimerRemaining(DuckTimer));
 	if (MusicPlayer && MusicPlayer->IsPlaying())
 	{
 		MusicPlayer->AdjustVolume(0.15f, DuckLevel);
@@ -129,7 +141,7 @@ void UACSoundBank::SetBed(TObjectPtr<UAudioComponent>& Player, FName& Current, c
 	}
 	if (USoundBase* Sound = Find(Name))
 	{
-		Player = UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain, 1.0f, 0.0f, nullptr, false, false);
+		Player = UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain, 1.0f, 0.0f, nullptr, false, true);
 		if (Player)
 		{
 			Player->FadeIn(FMath::Max(FadeSeconds, 0.02f), 1.0f);   // to the whole of its own level (the level itself is Volume)
@@ -157,6 +169,60 @@ void UACSoundBank::Ambience(const UObject* WorldContext, FName Name, float Volum
 		Bank->AmbienceBase = Volume;
 		Bank->SetBed(Bank->AmbiencePlayer, Bank->AmbienceName, WorldContext, Name, Volume * FaderMaster * FaderAmbience, FadeSeconds);
 	}
+}
+
+ACFoley::EFloor ACFoley::FloorUnder(const AActor* Who)
+{
+	UWorld* World = Who ? Who->GetWorld() : nullptr;
+	if (!World)
+	{
+		return EFloor::Wood;
+	}
+	// Floors are painted by the level script (make_sets.py): MI_FloorWood, MI_CourtFloor, MI_RoofTar, MI_Wet,
+	// MI_PracticeFloor, MI_Black (the dream hall). Anything else under a foot (a rug, a model's floor) counts as wood.
+	const FVector From = Who->GetActorLocation();
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(ACFloorUnder), false, Who);
+	FHitResult Hit;
+	if (!World->LineTraceSingleByChannel(Hit, From, From - FVector(0, 0, 260.0f), ECC_Visibility, Params))
+	{
+		return EFloor::Wood;
+	}
+	const UPrimitiveComponent* Floor = Hit.GetComponent();
+	const UMaterialInterface* Material = Floor ? Floor->GetMaterial(0) : nullptr;
+	const FString Name = Material ? Material->GetName() : FString();
+	if (Name.Contains(TEXT("Tar")) || Name.Contains(TEXT("Wet")) || Name.Contains(TEXT("Roof")))
+	{
+		return EFloor::Roof;
+	}
+	if (Name.Contains(TEXT("Court")) || Name.Contains(TEXT("Practice")) || Name.Contains(TEXT("Stone")) || Name.EndsWith(TEXT("_Black")))
+	{
+		return EFloor::Stone;
+	}
+	return EFloor::Wood;
+}
+
+void ACFoley::Step(const AActor* Who, float Volume, float Pitch, float Spread)
+{
+	static uint32 Alternate = 0;
+	const float Level = Volume * FMath::FRandRange(0.85f, 1.0f);   // no two steps alike
+	switch (FloorUnder(Who))
+	{
+	case EFloor::Stone:
+		UACSoundBank::Play(Who, TEXT("step_stone"), Level * 0.9f, Pitch, Spread);
+		break;
+	case EFloor::Roof:
+		UACSoundBank::Play(Who, TEXT("step_roof"), Level * 0.7f, Pitch, Spread);   // generated 9 dB hotter than the wooden step
+		break;
+	default:
+		UACSoundBank::Play(Who, (++Alternate % 2) ? TEXT("step") : TEXT("step_wood2"), Level, Pitch, Spread);
+		break;
+	}
+}
+
+void ACFoley::Casing(const AActor* Who, float Volume)
+{
+	const bool bHard = FloorUnder(Who) != EFloor::Wood;
+	UACSoundBank::Play(Who, bHard ? TEXT("casing_stone") : TEXT("casing"), Volume * (bHard ? 1.1f : 1.0f), 1.0f, 0.12f);
 }
 
 void UACSoundBank::SetLevels(const UObject* WorldContext, float Master, float MusicLevel, float VoiceLevel, float AmbienceLevel, float EffectsLevel)

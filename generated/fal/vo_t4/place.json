@@ -1,0 +1,7 @@
+{
+ "name": "vo_t4",
+ "place": "street, thought 4",
+ "text": "[quietly, to himself] As if a night could make that folder any lighter.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

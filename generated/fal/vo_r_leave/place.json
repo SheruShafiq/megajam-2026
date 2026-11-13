@@ -1,0 +1,7 @@
+{
+ "name": "vo_r_leave",
+ "place": "he is down: his last words",
+ "text": "[weakly] So don't leave me for them to send again.",
+ "voice": "Liam",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

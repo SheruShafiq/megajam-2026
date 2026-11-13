@@ -1,0 +1,7 @@
+{
+ "name": "gr_vee_hurt_1",
+ "place": "Vee struck",
+ "text": "[pained cry] Ah!",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

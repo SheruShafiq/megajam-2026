@@ -1,0 +1,7 @@
+{
+ "name": "gr_vee_effort_2",
+ "place": "Vee's blow",
+ "text": "[through clenched teeth, effort] Nngh!",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

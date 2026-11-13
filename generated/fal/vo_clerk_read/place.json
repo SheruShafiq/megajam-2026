@@ -1,0 +1,7 @@
+{
+ "name": "vo_clerk_read",
+ "place": "the clerk, off",
+ "text": "The indictment, my lord. The defendant has not yet heard it read.",
+ "voice": "George",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}
