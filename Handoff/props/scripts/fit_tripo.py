@@ -45,6 +45,17 @@ SETS = {
         "Inkwell": dict(src="inkwell_tray", size=(16, 13, 11), fit_yaw=0, front="any"),
         "Stamp": dict(src="rubber_stamp", size=(8, 8, 13), fit_yaw=0, front="any"),
     },
+    "bedroom": {
+        # fronts match the Nov 12 pieces they replace, so their placements in make_sets.py stand
+        "BedT": dict(src="double_bed", size=(220, 162, 124), fit_yaw=180, front="headboard at +X", note="pillows were at -X as made"),
+        "WardrobeT": dict(src="wardrobe", size=(120, 60, 210), fit_yaw=90, front="+Y (doors and mirror)"),
+        "NightstandLamp": dict(src="bedside_table", size=(42, 52, 96), fit_yaw=180, front="-X (drawer)",
+                               note="the table and its lamp in one; the lamp's light stays scripted"),
+        "DresserT": dict(src="chest_of_drawers", size=(140, 50, 92), fit_yaw=-90, front="-Y (drawers)"),
+        "ScreenT": dict(src="folding_screen", size=(180, 14, 180), fit_yaw=90, front="either face (+Y / -Y)"),
+        "BookcaseT": dict(src="bookcase", size=(80, 38, 210), fit_yaw=90, front="+Y (books)", note="two side by side"),
+        "ArmchairT": dict(src="red_armchair", size=(84, 92, 86), fit_yaw=0, front="+X (the seat)"),
+    },
     "kitchen": {
         "KitchenTableT": dict(src="kitchen_table", size=(190, 95, 77), fit_yaw=90, front="any", note="made long along Y: turned"),
         "KitchenChairT": dict(src="kitchen_chair", size=(48, 44, 95), fit_yaw=0, front="+X (the seat's front)",

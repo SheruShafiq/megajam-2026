@@ -709,15 +709,16 @@ mark("Mark_HomeStairs", KIT, (370, -150), 0)
 BED = (9000.0, 0.0, 0.0)
 BHX, BHY = 650, 450   # half the room, in cm: walls at x = -650 and 650, y = -450 and 450
 room("Bedroom", BED, 2 * BHX, 2 * BHY, 300, bedroom_wall, floor_wood, black)
-if not prop("Bedroom_Bed", BED, (BHX - 175, -BHY + 110), 0, "Bed"):
+# Tripo pieces (Codex, Nov 13) first, then the Rodin ones of Nov 12, then boxes; fronts as the Nov 12 pieces had them.
+if not (prop("Bedroom_Bed", BED, (BHX - 175, -BHY + 110), 0, "BedT") or prop("Bedroom_Bed", BED, (BHX - 175, -BHY + 110), 0, "Bed")):
     box("Bedroom_BedFrame", BED, (BHX - 180, -BHY + 110, 22), (214, 164, 44), wood_dark)
     box("Bedroom_Mattress", BED, (BHX - 182, -BHY + 110, 51), (204, 154, 16), linen)
     box("Bedroom_Pillow", BED, (BHX - 105, -BHY + 110, 65), (40, 112, 12), linen)
     box("Bedroom_Headboard", BED, (BHX - 68, -BHY + 110, 84), (10, 164, 120), wood_dark)
     box("Bedroom_Blanket", BED, (BHX - 222, -BHY + 110, 60), (124, 158, 6), rug)
-if not prop("Bedroom_Wardrobe", BED, (-250, -BHY + 32), 0, "Wardrobe"):
+if not (prop("Bedroom_Wardrobe", BED, (-250, -BHY + 31), 0, "WardrobeT") or prop("Bedroom_Wardrobe", BED, (-250, -BHY + 32), 0, "Wardrobe")):
     box("Bedroom_Wardrobe", BED, (-250, -BHY + 32, 108), (150, 58, 216), wood_dark)
-if not prop("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230), 0, "Nightstand"):
+if not (prop("Bedroom_Nightstand", BED, (BHX - 30, -BHY + 230), 0, "NightstandLamp") or prop("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230), 0, "Nightstand")):
     box("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230, 30), (48, 48, 60), wood_dark)
     box("Bedroom_Shade", BED, (BHX - 40, -BHY + 230, 86), (26, 26, 26), glow_warm, mesh=CYLINDER, shadow=False)
 box("Bedroom_Rug", BED, (0, 20, 1), (430, 290, 2), rug)
@@ -736,13 +737,15 @@ soft = spot("Bedroom_Soft", BED, (0, 120, 286), (0, 90, 0), 300.0, (0.9, 0.82, 0
 soft.get_component_by_class(unreal.LocalLightComponent).set_editor_property("volumetric_scattering_intensity", 0.3)
 skirting("Bedroom", BED, 2 * BHX, 2 * BHY, wood_dark)
 door_detail("Bedroom_Door", BED, (-BHX + 3, -150, 108), wood_dark, brass)
-if not prop("Bedroom_Curtains", BED, (-40, -BHY + 9), 0, "Curtains", solid=False):
+if not (prop("Bedroom_Curtains", BED, (-40, -BHY + 6, 262), -90, "BedroomCurtains", solid=False)   # cloth-simulated, on a rod
+        or prop("Bedroom_Curtains", BED, (-40, -BHY + 9), 0, "Curtains", solid=False)):
     curtains("Bedroom_Window", BED, (-40, -BHY + 1, 172), 150, 150, curtain, wood_dark)
-if not prop("Bedroom_Dresser", BED, (140, BHY - 26), 0, "Dresser"):
+if not (prop("Bedroom_Dresser", BED, (140, BHY - 25), 0, "DresserT") or prop("Bedroom_Dresser", BED, (140, BHY - 26), 0, "Dresser")):
     box("Bedroom_Dresser", BED, (140, BHY - 24, 44), (150, 46, 88), wood_dark)
     box("Bedroom_DresserTop", BED, (140, BHY - 25, 90), (156, 52, 4), wood)
 box("Bedroom_DresserBox", BED, (100, BHY - 24, 98), (24, 16, 12), brass)
-box("Bedroom_DresserJar", BED, (182, BHY - 24, 102), (10, 10, 20), linen, mesh=CYLINDER)
+if not prop("Bedroom_DresserJar", BED, (182, BHY - 24, 92), 30, "KitchenCrock", solid=False, scale=(0.75, 0.75, 0.75)):
+    box("Bedroom_DresserJar", BED, (182, BHY - 24, 102), (10, 10, 20), linen, mesh=CYLINDER)
 picture("Bedroom_Mirror", BED, (140, BHY, 168), 92, 112, "y", wood, mirror)
 picture("Bedroom_Picture_A", BED, (-170, BHY, 165), 62, 82, "y", wood_dark, linen, rug)
 picture("Bedroom_Picture_B", BED, (-262, BHY, 150), 40, 40, "y", wood_dark, linen, dark)
@@ -750,7 +753,7 @@ picture("Bedroom_Picture_C", BED, (BHX, -BHY + 150, 192), 44, 34, "x", wood_dark
 picture("Bedroom_Picture_D", BED, (BHX, -BHY + 66, 192), 44, 34, "x", wood_dark, linen, brass)
 picture("Bedroom_Picture_E", BED, (BHX, 170, 165), 72, 102, "x", wood_dark, linen, brass)
 picture("Bedroom_Picture_F", BED, (-BHX, 150, 165), 82, 58, "x", wood_dark, linen, rug)
-if not prop("Bedroom_Chair", BED, (BHX - 58, BHY - 114), 200, "Chair"):
+if not (prop("Bedroom_Chair", BED, (BHX - 58, BHY - 114), 200, "KitchenChairT") or prop("Bedroom_Chair", BED, (BHX - 58, BHY - 114), 200, "Chair")):   # the kitchen's spindle chair
     chair("Bedroom_Chair", BED, (BHX - 58, BHY - 114), 200, wood_dark)
 
 # The other half of the room: somewhere to sit, a second pool of warm light, and three things tall enough to stand
@@ -759,13 +762,15 @@ if not prop("Bedroom_Chair", BED, (BHX - 58, BHY - 114), 200, "Chair"):
 # The screen stood at (-330, -40), on the line between the door and the bed: the first frame of the first duel had
 # it across the left third of the picture. It stands south of that line now, where a step puts it between him
 # and whoever fires from the door.
-if not prop("Bedroom_Screen", BED, (-300, -235), 85, "Screen"):
+if not (prop("Bedroom_Screen", BED, (-300, -235), 85, "ScreenT") or prop("Bedroom_Screen", BED, (-300, -235), 85, "Screen")):
     box("Bedroom_Screen_StandIn", BED, (-300, -235, 92), (180, 12, 184), wood_dark, rot=(0, 85, 0))
-if not prop("Bedroom_Bookcase", BED, (-BHX + 22, 170), -90, "Bookcase"):   # its front is +Y: turned to face the room
+if prop("Bedroom_Bookcase_A", BED, (-BHX + 19, 130), -90, "BookcaseT"):   # two narrow ones where the wide one stood
+    prop("Bedroom_Bookcase_B", BED, (-BHX + 19, 210), -90, "BookcaseT")
+elif not prop("Bedroom_Bookcase", BED, (-BHX + 22, 170), -90, "Bookcase"):   # its front is +Y: turned to face the room
     box("Bedroom_Bookcase_StandIn", BED, (-BHX + 22, 170, 105), (38, 160, 210), wood_dark)
-if not prop("Bedroom_Armchair_A", BED, (-250, 270), -50, "Armchair"):
+if not (prop("Bedroom_Armchair_A", BED, (-250, 270), -50, "ArmchairT") or prop("Bedroom_Armchair_A", BED, (-250, 270), -50, "Armchair")):
     box("Bedroom_Armchair_A_StandIn", BED, (-250, 270, 46), (86, 86, 92), curtain, rot=(0, -50, 0))
-if not prop("Bedroom_Armchair_B", BED, (-90, 330), -105, "Armchair"):
+if not (prop("Bedroom_Armchair_B", BED, (-90, 330), -105, "ArmchairT") or prop("Bedroom_Armchair_B", BED, (-90, 330), -105, "Armchair")):
     box("Bedroom_Armchair_B_StandIn", BED, (-90, 330, 46), (86, 86, 92), curtain, rot=(0, -105, 0))
 if not prop("Bedroom_LowTable", BED, (-170, 210), 0, "LowTable"):
     box("Bedroom_LowTable_StandIn", BED, (-170, 210, 22), (70, 70, 44), wood, mesh=CYLINDER)

@@ -2016,7 +2016,7 @@ tight, moiré at the ends); second try widened the rings and flattened the arche
 
 **What the human said** to the kitchen pictures: "Fix kitchen first": the things still drawn as boxes and cylinders.
 Codex made no models for them, so they are modelled by script in Blender 5.1
-(`Handoff/props/scripts/make_kitchen_smalls.py`; no generator, no credits):
+(`Handoff/props/scripts/make_kitchen_smalls.py`, renamed `make_house_smalls.py` with the bedroom; no generator, no credits):
 - turned from profiles: three dinner plates (cream glaze, blue band), a cast-iron pot with lid, brass knob and loop
   handles ("Sit, it is still warm"), a stoneware crock with a cork stopper and a painted tin with a brass lid, which
   stand on the shelf at three heights (`prop(..., scale=)` is new in `make_sets.py`);
@@ -2070,3 +2070,25 @@ Film: `Handoff/anim/films/JudgeV2_GavelSeated_Cloth.mp4` (real speed). `clip_fil
 **Open.** In the game the new judge is the faceless body (`ACFighter.cpp`), so he holds the gavel with the faceless
 grip and the faceless curl clip: if those were not rebuilt for his skeleton, his in-game hand has the same open-finger
 fault. The clip itself (`A_GavelSeated`, Kimodo) is not in the game yet. A person has not seen the film.
+
+### 2026-11-13 (day 2), afternoon: the bedroom in Tripo models, and curtains by cloth simulation (environment session)
+
+**What the AI did.**
+- Rendered the bedroom's seven models from every side and fitted each so its front faces the way the Nov 12 piece it
+  replaces faced; the placements in `make_sets.py` stand, each now trying the Tripo piece, then the Rodin one, then
+  boxes. The iron bed (pillows were at -X as made: turned), the wardrobe with its mirror door, a nightstand with its
+  lamp in one piece, the chest of drawers, the three-panel screen, two red leather armchairs, and **two** narrow
+  bookcases where one wide one stood (one stretched to 1.6 m would have doubled every shelf). The bedroom chair is the
+  kitchen's spindle chair. The trunk and the low table keep their Nov 12 models (none made for them). The exhibit room
+  (settings previews) still uses the Nov 12 Bookcase, Armchair and Trunk, untouched.
+- **Found by looking:** the Nov 12 curtains read as a picket fence against the moonlit window. Remade by script: two
+  dark panels gathered on a wooden rod, hung by cloth simulation (the coat's method), pleats uneven as a hand
+  gathers them (even ones read as stripes). The dresser's jar is the kitchen's crock, smaller.
+
+![The bedroom from five places](devlog/look/bedroom_tripo_1.png)
+![The game's two bedroom shots](devlog/look/bedroom_tripo_shots.png)
+![The fragment shot with the new curtains](devlog/look/bedroom_tripo_frag.png)
+
+**Open.** The window itself is still a flat pane with a cross of bars; the chest of drawers came with a grey panel let
+into its top (a mirror laid flat, from "a small mirror on top"), dark in the game's light. A person has not looked yet.
+

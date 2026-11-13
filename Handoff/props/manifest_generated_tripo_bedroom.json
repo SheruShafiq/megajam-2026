@@ -1,0 +1,114 @@
+{
+ "BedT": {
+  "file": "generated/tripo/SM_BedT.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   220,
+   162,
+   124
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "BedT",
+  "front": "headboard at +X",
+  "fit_yaw": 180,
+  "source": "Handoff/props_in/double_bed.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "pillows were at -X as made"
+ },
+ "WardrobeT": {
+  "file": "generated/tripo/SM_WardrobeT.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   120,
+   60,
+   210
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "WardrobeT",
+  "front": "+Y (doors and mirror)",
+  "fit_yaw": 90,
+  "source": "Handoff/props_in/wardrobe.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "NightstandLamp": {
+  "file": "generated/tripo/SM_NightstandLamp.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   42,
+   52,
+   96
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "NightstandLamp",
+  "front": "-X (drawer)",
+  "fit_yaw": 180,
+  "source": "Handoff/props_in/bedside_table.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "the table and its lamp in one; the lamp's light stays scripted"
+ },
+ "DresserT": {
+  "file": "generated/tripo/SM_DresserT.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   140,
+   50,
+   92
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "DresserT",
+  "front": "-Y (drawers)",
+  "fit_yaw": -90,
+  "source": "Handoff/props_in/chest_of_drawers.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "ScreenT": {
+  "file": "generated/tripo/SM_ScreenT.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   180,
+   14,
+   180
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "ScreenT",
+  "front": "either face (+Y / -Y)",
+  "fit_yaw": 90,
+  "source": "Handoff/props_in/folding_screen.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "BookcaseT": {
+  "file": "generated/tripo/SM_BookcaseT.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   80,
+   38,
+   210
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "BookcaseT",
+  "front": "+Y (books)",
+  "fit_yaw": 90,
+  "source": "Handoff/props_in/bookcase.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "two side by side"
+ },
+ "ArmchairT": {
+  "file": "generated/tripo/SM_ArmchairT.glb",
+  "set": "Bedroom",
+  "size_cm": [
+   84,
+   92,
+   86
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "ArmchairT",
+  "front": "+X (the seat)",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/red_armchair.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ }
+}
