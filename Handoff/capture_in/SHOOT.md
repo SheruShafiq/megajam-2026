@@ -171,8 +171,13 @@ Stars are the ones to get first. Two good takes of each.
 ## 6. After
 
 - Copy the videos to `Handoff/capture_in/video/`. That folder is kept out of git, so they stay on this PC.
-- **Converting: shoot first, test two clips free, pay after.** The footage works with every converter, so nothing
-  here waits on the choice. No fair side-by-side test of these tools on fast moves has been published; the only
+- **Converting, first choice: on this PC, free (found Nov 13, 20:40).** NVIDIA's GEM-X turns one video into motion
+  on the SOMA skeleton, the same one Kimodo uses, so it goes through the path our Kimodo clips already take. Code
+  Apache 2.0, weights under the NVIDIA Open Model License, runs on the 4090, no seconds to count, hands included,
+  and your videos never leave the PC. Unproven on our footage and on Windows: a side session has two hours to
+  show one good clip. The cloud route below is the fallback.
+- **Converting, fallback: shoot first, test two clips free, pay after.** The footage works with every converter,
+  so nothing here waits on the choice. No fair side-by-side test of these tools on fast moves has been published; the only
   honest test is our own clip. So: trim `vee cut` (a side-on lunge) and `clyde cut high` (a fast arm across the
   body) to about four seconds each, put both through Rokoko's free 30 seconds, and drop the two FBX files in
   `Handoff/capture_in/test/`. The review session lays them beside the video's frames and says in ten minutes
