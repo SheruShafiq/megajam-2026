@@ -1,0 +1,322 @@
+{
+ "accused_dock": {
+  "size": [
+   0.851,
+   0.987,
+   1.0
+  ],
+  "tris": 16565
+ },
+ "bay_window_house_front": {
+  "size": [
+   0.768,
+   0.96,
+   1.0
+  ],
+  "tris": 17523
+ },
+ "bedside_table": {
+  "size": [
+   0.438,
+   0.566,
+   1.0
+  ],
+  "tris": 18884
+ },
+ "bicycle": {
+  "size": [
+   1.0,
+   0.492,
+   0.745
+  ],
+  "tris": 18972
+ },
+ "bookcase": {
+  "size": [
+   0.233,
+   0.426,
+   1.0
+  ],
+  "tris": 17050
+ },
+ "brass_desk_lamp": {
+  "size": [
+   0.728,
+   0.871,
+   1.0
+  ],
+  "tris": 19012
+ },
+ "case_files": {
+  "size": [
+   0.861,
+   1.0,
+   0.922
+  ],
+  "tris": 17782
+ },
+ "chest_of_drawers": {
+  "size": [
+   0.597,
+   1.0,
+   0.691
+  ],
+  "tris": 17630
+ },
+ "chimney_stack": {
+  "size": [
+   0.392,
+   0.344,
+   1.0
+  ],
+  "tris": 19672
+ },
+ "clerk_desk": {
+  "size": [
+   0.538,
+   0.799,
+   1.0
+  ],
+  "tris": 17996
+ },
+ "court_balustrade": {
+  "size": [
+   0.185,
+   1.0,
+   0.403
+  ],
+  "tris": 18628
+ },
+ "court_bench": {
+  "size": [
+   0.283,
+   0.607,
+   1.0
+  ],
+  "tris": 15008
+ },
+ "court_doors": {
+  "size": [
+   0.19,
+   0.838,
+   1.0
+  ],
+  "tris": 16202
+ },
+ "court_pendant": {
+  "size": [
+   0.698,
+   0.659,
+   1.0
+  ],
+  "tris": 19416
+ },
+ "court_pew": {
+  "size": [
+   0.462,
+   1.0,
+   0.843
+  ],
+  "tris": 18518
+ },
+ "court_window": {
+  "size": [
+   0.277,
+   0.476,
+   1.0
+  ],
+  "tris": 18452
+ },
+ "double_bed": {
+  "size": [
+   1.0,
+   0.739,
+   0.563
+  ],
+  "tris": 18393
+ },
+ "dustbin": {
+  "size": [
+   0.804,
+   0.825,
+   1.0
+  ],
+  "tris": 18804
+ },
+ "folding_screen": {
+  "size": [
+   0.072,
+   1.0,
+   0.913
+  ],
+  "tris": 16816
+ },
+ "garden_wall_gate": {
+  "size": [
+   0.173,
+   1.0,
+   0.499
+  ],
+  "tris": 19304
+ },
+ "gavel": {
+  "size": [
+   0.834,
+   1.0,
+   0.624
+  ],
+  "tris": 19116
+ },
+ "inkwell_tray": {
+  "size": [
+   1.0,
+   0.813,
+   0.726
+  ],
+  "tris": 18830
+ },
+ "judge_bench_top": {
+  "size": [
+   0.61,
+   1.0,
+   0.508
+  ],
+  "tris": 18256
+ },
+ "kitchen_chair": {
+  "size": [
+   0.606,
+   0.523,
+   1.0
+  ],
+  "tris": 18858
+ },
+ "kitchen_cupboards": {
+  "size": [
+   0.374,
+   1.0,
+   0.455
+  ],
+  "tris": 17142
+ },
+ "kitchen_dresser": {
+  "size": [
+   0.551,
+   0.969,
+   1.0
+  ],
+  "tris": 17820
+ },
+ "kitchen_pendant": {
+  "size": [
+   0.771,
+   0.771,
+   1.0
+  ],
+  "tris": 19686
+ },
+ "kitchen_range": {
+  "size": [
+   0.718,
+   0.904,
+   1.0
+  ],
+  "tris": 18025
+ },
+ "kitchen_table": {
+  "size": [
+   0.707,
+   1.0,
+   0.411
+  ],
+  "tris": 18324
+ },
+ "privet_hedge": {
+  "size": [
+   1.0,
+   0.468,
+   0.7
+  ],
+  "tris": 18799
+ },
+ "red_armchair": {
+  "size": [
+   0.848,
+   1.0,
+   0.919
+  ],
+  "tris": 19138
+ },
+ "roof_access_hut": {
+  "size": [
+   0.87,
+   1.0,
+   0.979
+  ],
+  "tris": 18188
+ },
+ "roof_water_tank": {
+  "size": [
+   0.522,
+   0.523,
+   1.0
+  ],
+  "tris": 19068
+ },
+ "rubber_stamp": {
+  "size": [
+   0.603,
+   0.603,
+   1.0
+  ],
+  "tris": 19654
+ },
+ "saloon_car": {
+  "size": [
+   1.0,
+   0.481,
+   0.487
+  ],
+  "tris": 19287
+ },
+ "sound_block": {
+  "size": [
+   0.759,
+   1.0,
+   0.88
+  ],
+  "tris": 19334
+ },
+ "street_lamp": {
+  "size": [
+   0.165,
+   0.179,
+   1.0
+  ],
+  "tris": 19042
+ },
+ "terraced_house_front": {
+  "size": [
+   0.834,
+   0.998,
+   1.0
+  ],
+  "tris": 17695
+ },
+ "wardrobe": {
+  "size": [
+   0.416,
+   0.52,
+   1.0
+  ],
+  "tris": 17874
+ },
+ "winter_tree": {
+  "size": [
+   0.692,
+   0.94,
+   1.0
+  ],
+  "tris": 18586
+ }
+}
