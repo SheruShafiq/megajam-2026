@@ -123,3 +123,104 @@ line for everything the animation cannot carry:
 - **An office set for the last charge:** unarmed figures at desks and a man with a pistol reads as a workplace
   shooting. Keep that scene abstract: the dream hall, faceless figures, the blade and the line going out.
 - **Sample-exact scheduling on a music clock:** real, but fiddly from C++ in the time; idea 19 gets most of it.
+
+---
+
+# Round two (Nov 13, 19:35 local)
+
+The human, on round one: "I love all your ideas, yes go for them! And keep thinking, things like these are what's
+gonna win us the jam!" So ideas 1 to 30 are approved; `NOW.md` gives the order. Round two is below. Every one of
+these can be undone in under two hours, so the driver may take one when a slot opens and show it at a gate; the
+two that change something he already chose are marked **his ears** and **his eyes**.
+
+## One more rule for the whole picture: the court is paper, the night is film
+Everything the court shows is paper: typed dockets, exhibit stamps, the clerk's page, the stenographer's keys.
+Everything in the night is film: a leader counting in, a timecode in the corner, slates on retakes, cue marks
+before a reel change, a rewind on death. Two cuts, two materials. Any new piece of screen furniture is one or the
+other, never a third thing.
+
+## The theme, made visible
+31. **The cut is narrow; the night is the whole frame (D, 1 h). His eyes.** The exhibits play boxed in to 4:3
+    like evidence footage; the court sits under wide film bars. At "the recording is played in full" the bars
+    slide away and the picture opens to the full screen for the first time. The frame itself says what a cut
+    withholds. It also gives the video its best three seconds.
+32. **What the cut hid, side by side (D, 1-2 h).** Before the plea, three frames across the screen with their
+    timecodes: the frame after each of the court's cuts, the one it never saw. Stills made in development and
+    shown as pictures, so nothing can go wrong at run time.
+33. **Cue marks (D, 20 min).** A small circle in the top right corner, seven seconds and one second before each
+    change of scene in the night, as a projectionist would see. Costs nothing; film people will grin.
+34. **The stamp is the last image (D, 30 min).** "AS CHARGED" does not fade up: it is stamped in red across the
+    held last frame, with the stamp's sound and a jolt. The cover picture for the page too.
+35. **Cuts are counted (D, 30 min, with idea 29).** Every cut of his is a number in the record: the court's three,
+    his own, the last charge's. The end card reads them out.
+
+## People who seem alive without lip-sync
+36. **Voices light their speakers (S to measure, D to wire, 1-1.5 h; needs B1).** Each voiced line has a loudness
+    curve, measured when the file is converted. While someone speaks, their outline brightens with their voice
+    and their head moves with it. Who is talking reads at once, with still faces, in our own style.
+37. **Listeners look at the speaker (D, 30 min on top of idea 7).** The kitchen becomes a conversation.
+38. **The pistol points where he looks (D, 45 min).** The spine bends with the camera's pitch while a gun is up.
+39. **He leans into his own movement (D, 30 min).** A few degrees of tilt from acceleration: weight in every start,
+    stop and turn.
+
+## Sound
+40. **The wireless plays on (D, 1 h, with step H). His ears.** The home's warm tune comes out of the wireless in
+    the kitchen (the prop exists), small and boxy. Upstairs it carries on, muffled through the floor, while she
+    comes at him; it is still playing when he walks back down. The saddest way to score that fight is not to.
+41. **The judge's voice runs the game (S to voice, D to wire, 45 min, cents).** A death: "Strike that from the
+    record", then the rewind (idea 25). Pause: "The court is in recess." Quit: "This court is adjourned." The
+    best thing we have in sound, used for every system moment.
+42. **Weight under the gavel (S, 20 min).** A short low thump laid under the gavel's own sound when it is
+    converted. Felt more than heard.
+43. **The gallery is an instrument (D, 30 min).** It stirs before a count, gasps when an exhibit freezes, and goes
+    silent on the gavel. The sounds exist.
+
+## The room answers
+44. **Stray bullets put the lights out (D, 1-1.5 h, with step H).** Each lamp dies to one bullet: a pop, sparks,
+    dark. A fight that begins in warm lamplight ends lit by the sign across the yard, with the outlines burning
+    brighter in the dark. The player makes that change himself, without knowing he is lighting the scene.
+45. **Light that moves (D, 1 h).** Branch shadows blown across the bedroom wall, and water running down the pane
+    thrown onto it, through a light function on the moon's lamp. The neon flickers, and dies at "He raises it".
+46. **He opens the door at his own speed (D, 45 min).** The bedroom door moves only while he holds the key, and
+    creaks by how fast. Thirty centimetres of dread that he controls.
+47. **The walk out (D, 30-60 min once the house is in).** After the roof he comes down through the dark house and
+    out of the front door, the wireless still playing. No prompts. "He left the door open" becomes something he
+    did.
+48. **The telephone (S, one model; a hall table with one is being generated now).** Off the hook, the receiver
+    swinging as he passes to the stairs. "They rang before you were home."
+
+## The fights
+49. **A way past, offered by the court (D, 30 min). Judge-proofing: do it early.** After the third take of any
+    fight the screen offers: "Let the record show he survived." A judge who cannot parry still sees the film; the
+    human himself could not get past the second duel on Nov 12.
+50. **The bullet is a thing you can see (D, 1 h).** In the slowed beat it crosses the room as a bright bead with
+    a short tail, and the cut happens where it is.
+51. **Hurt is in the picture (D, 20 min).** The frame closes in and drains of colour as he is hurt; the row of
+    marks can go.
+52. **The lens flinches (D, 20 min).** A blink of colour fringing and a kick of the lens on an exact cut.
+
+## The entry itself
+53. **The video is cut by the gavel (plan now, cut on Nov 15).** Fifty seconds: the bullet splitting in the
+    first five; a gavel; "Count one" over the exhibit freezing and the stamp; "Play the whole night first"; the
+    bars opening; four fight moments, each ended by a gavel; the outlines going dark in the last charge; "How do
+    you plead?"; black; the stamp. Build the moments so they can be filmed: each is one of the ideas above.
+54. **The page reads like a court record (S, 1 h, with the human).** Cover: the kneeling exhibit under its stamp.
+    Text: the indictment, then one plain paragraph on what you do. Five frames, some paper, some film.
+
+## The phone shot list (idea 5)
+Phone on its side, fixed at chest height three to four metres away, whole body in frame with the feet, plain
+wall, even light, close-fitting clothes. One move per clip, three to six seconds, two or three takes, starting
+and ending in a plain stand. A wooden spoon is the knife (held blade-down in the left hand), anything
+pistol-sized is the pistol.
+1. **His cut.** A fast slash outward across the chest with the left hand; hold the end for a second. Once high,
+   once low.
+2. **He raises it.** The right arm comes up from his side to aim, slowly, unwillingly; hold.
+3. **Her blow.** A step in and a committed downward strike with the right hand, then back. Then the same begun
+   and broken off.
+4. **Her knees.** She sinks to her knees, hands open at her sides, head up.
+5. **Shot.** Struck in the left shoulder: a twist, a step back, balance caught. Then struck low: a fold.
+6. **Surprise.** Standing idle; the head and shoulders turn sharply to one side, half a step back, the hands
+   starting to rise; hold. Three different ones, for the crowd.
+
+Files go into `Handoff/capture_in/`, named by the move. The service is his to choose and sign up to; read its
+licence for the output first and write it into the dev log's tools list.

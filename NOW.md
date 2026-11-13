@@ -96,6 +96,26 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
 - [x] C3 (Nov 13, 16:50-19:00): the second draft is in and every line is voiced, with his story calls (Vee's brother Axon, Halloran and Wray, the court never sees the night). Built, played by him in part.
 - [ ] Nov 15: the fix list; gate 4 at about 14:00; freeze 18:00; final package, video, the short dev log, upload.
 
+## Ideas: all approved (the human, Nov 13, 19:30: "I love all your ideas, yes go for them!")
+The steps above already carry ideas 1 to 7, 9, 10, 18, 21, 23, 24, 26 and 28. Round two (31 to 54 in `IDEAS.md`)
+needs no further yes: each can be undone in under two hours, so take one when a slot opens and show it at a gate.
+**The order for free slots:**
+1. 49: a way past a fight, offered after three takes. Judge-proofing: do it first.
+2. 31: the cut is narrow, the night is the whole frame (his eyes at the gate).
+3. 13 and 43: the gavel moves the room, the gallery answers. The first two minutes.
+4. 41 and 25: the judge's voice on a death, then the rewind.
+5. 36 and 37, once B1 is in: voices light their speakers; listeners look at the speaker.
+6. With step H: 40 (the wireless plays on: his ears), 44 (stray bullets put the lights out), 45 (light that
+   moves), 46 (the door at his own speed), 47 (the walk out).
+7. One sound job off the editor: 16, 20, 42 (trim to the transient, the court's tail, weight under the gavel);
+   the driver finishes 17 (foley from the bones).
+8. The twenty-minute ones: 34 (the stamp as the last image), 33 (cue marks), 52, 51, 30.
+9. 32, 50, 38, 39. Then 19, 8, 11, 27, 22, 29 with 35, 12, 14, 15.
+
+Off the editor, any time: 5 (his phone: the shot list is at the end of `IDEAS.md`, files into
+`Handoff/capture_in/`), 6 (Kimodo between our poses), 53 (the video's shot list), 54 (the page).
+One rule for every piece of screen furniture: **the court is paper, the night is film.**
+
 ## The side job (one session, Blender only, when the usage card shows room)
 - [x] **Built, not in the engine, not played (claude-house, Nov 13, 18:20-18:55 by the PC clock).** The whole spine
       as 38 GLBs with a placement list: `Handoff/house/INSTALL.md` is the page for step H; pictures in
