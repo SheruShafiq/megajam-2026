@@ -1,0 +1,26 @@
+{
+ "StairFlight": {
+  "file": "generated/made/SM_StairFlight.glb",
+  "set": "Stairs",
+  "origin": "the foot of the first riser, the middle of the width, on the floor; climbs toward +X",
+  "slot": "StairFlight",
+  "source": "modelled by script in Blender (AsCharged/Scripts/blender/make_stairs.py); no generator",
+  "note": "18 risers of 18 cm, 17 treads of 27 cm, 160 cm wide; oak treads, painted risers and strings, red runner on brass rods, wall handrail"
+ },
+ "DoorFrame": {
+  "file": "generated/made/SM_DoorFrame.glb",
+  "set": "Stairs",
+  "origin": "the bottom middle of the opening, in the middle of a 30 cm wall; the leaf's side is +X",
+  "slot": "DoorFrame",
+  "source": "modelled by script in Blender (AsCharged/Scripts/blender/make_stairs.py); no generator",
+  "note": "linings and architraves on both faces of a 96 x 216 opening, door stop on the +X side"
+ },
+ "DoorLeaf": {
+  "file": "generated/made/SM_DoorLeaf.glb",
+  "set": "Stairs",
+  "origin": "the hinge line at the floor; the leaf runs along +Y",
+  "slot": "DoorLeaf",
+  "source": "modelled by script in Blender (AsCharged/Scripts/blender/make_stairs.py); no generator",
+  "note": "four-panel leaf 92 x 214 x 4, panels and brass knob both faces, two butt hinges"
+ }
+}

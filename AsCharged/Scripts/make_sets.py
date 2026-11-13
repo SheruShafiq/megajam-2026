@@ -259,14 +259,30 @@ def cut_away(actor):
     return actor
 
 
-def room(name, origin, size_x, size_y, height, wall, floor, ceiling=None):
-    """Floor, four walls that can be lifted out, and a lid. Inside size; origin is the middle of the floor."""
+def room(name, origin, size_x, size_y, height, wall, floor, ceiling=None, doors=()):
+    """Floor, four walls that can be lifted out, and a lid. Inside size; origin is the middle of the floor.
+    doors: (side, along, width, tall) openings cut through a wall, side "PX" "NX" "PY" "NY", along measured on the
+    wall's own axis from the room's middle; the wall is built as the pieces either side and the one over the top."""
     hx, hy, t = size_x / 2.0, size_y / 2.0, 30.0
     box(name + "_Floor", origin, (0, 0, -t / 2), (size_x + 2 * t, size_y + 2 * t, t), floor)
-    box(name + "_Wall_PX", origin, (hx + t / 2, 0, height / 2), (t, size_y + 2 * t, height), wall, True)
-    box(name + "_Wall_NX", origin, (-hx - t / 2, 0, height / 2), (t, size_y + 2 * t, height), wall, True)
-    box(name + "_Wall_PY", origin, (0, hy + t / 2, height / 2), (size_x + 2 * t, t, height), wall, True)
-    box(name + "_Wall_NY", origin, (0, -hy - t / 2, height / 2), (size_x + 2 * t, t, height), wall, True)
+    holes = {d[0]: d[1:] for d in doors}
+    for side, across, length in (("PX", hx + t / 2, size_y + 2 * t), ("NX", -hx - t / 2, size_y + 2 * t),
+                                 ("PY", hy + t / 2, size_x + 2 * t), ("NY", -hy - t / 2, size_x + 2 * t)):
+        along_x = side in ("PY", "NY")
+
+        def piece(label, a0, a1, z0, z1):
+            centre, size = (a0 + a1) / 2.0, a1 - a0
+            if along_x:
+                box(label, origin, (centre, across, (z0 + z1) / 2.0), (size, t, z1 - z0), wall, True)
+            else:
+                box(label, origin, (across, centre, (z0 + z1) / 2.0), (t, size, z1 - z0), wall, True)
+        if side not in holes:
+            piece(name + "_Wall_" + side, -length / 2, length / 2, 0, height)
+            continue
+        at, wide, tall = holes[side]
+        piece(name + "_Wall_" + side, -length / 2, at - wide / 2, 0, height)
+        piece(name + "_Wall_" + side + "_B", at + wide / 2, length / 2, 0, height)
+        piece(name + "_Wall_" + side + "_Head", at - wide / 2, at + wide / 2, tall, height)
     if ceiling:
         box(name + "_Lid", origin, (0, 0, height + t / 2), (size_x + 2 * t, size_y + 2 * t, t), ceiling)
 
@@ -428,6 +444,38 @@ def door_detail(name, origin, centre, panel, knob):
     box(name + "_PanelTop", origin, (x + d * 3.5, y, z + 46), (3, 66, 84), panel, shadow=False)
     box(name + "_PanelLow", origin, (x + d * 3.5, y, z - 54), (3, 66, 76), panel, shadow=False)
     box(name + "_Knob", origin, (x + d * 6, y + 37, z - 6), (6, 6, 6), knob, mesh=SPHERE, shadow=False)
+
+
+def no_column(actor, *more):
+    """Tells the game not to raise a camera column over this piece (UACCombatSubsystem::OnWorldBeginPlay): a stair
+    or a doorway he walks through, not furniture to stand behind."""
+    actor.set_editor_property("tags", [unreal.Name("NoColumn")] + [unreal.Name(m) for m in more])
+    return actor
+
+
+def door_in_wall(name, origin, at, yaw, swing, fallback, tag=None):
+    """A door hung in a 96 x 216 opening through a 30 cm wall (the room's doors= cut it). at: the middle of the
+    opening in the wall's thickness; yaw: 0 when the leaf's side (the room it opens into) is +X, 180 for -X.
+    swing: how far the leaf stands open, in degrees, into that room. The leaf is its own actor, hinged on the
+    -Y jamb as seen with yaw 0, movable, tagged so the game can swing it (tag)."""
+    frame = prop(name + "_Frame", origin, at, yaw, "DoorFrame", solid=False)
+    if frame:
+        no_column(frame)
+    else:
+        sgn = 1 if yaw == 0 else -1
+        for dy, label in ((-53, "_Frame_L"), (53, "_Frame_R")):
+            no_column(box(name + label, origin, (at[0] + sgn * 17, at[1] + dy, 112), (4, 10, 224), fallback))
+        no_column(box(name + "_Frame_T", origin, (at[0] + sgn * 17, at[1], 221), (4, 116, 10), fallback))
+    # the hinge: 2 cm in from the -Y jamb (+Y with yaw 180), the leaf's middle 12 cm in from the wall's middle
+    c, s_ = (1, 0) if yaw == 0 else (-1, 0)
+    hinge = (at[0] + c * 12, at[1] - c * 46, 0)
+    leaf_yaw = yaw - swing if yaw == 0 else yaw - swing
+    leaf = prop(name + "_Leaf", origin, hinge, leaf_yaw, "DoorLeaf")
+    if not leaf:
+        return frame
+    leaf.static_mesh_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
+    no_column(leaf, *( [tag] if tag else []))
+    return frame
 
 
 def curtains(name, origin, centre, width, height, mat, rod):
@@ -628,7 +676,7 @@ for row in range(3):
 
 # ------------------------------------------------------------------------------------------------ the kitchen: amber, one lamp over the table
 KIT = (-9000.0, 0.0, 0.0)
-room("Kitchen", KIT, 860, 620, 290, kitchen_wall, floor_wood, wood_dark)
+room("Kitchen", KIT, 860, 620, 290, kitchen_wall, floor_wood, wood_dark, doors=[("PX", -150, 96, 216)])   # the far door: the stairs
 # Tripo pieces (Codex, Nov 13) first, then the Rodin ones of Nov 12, then boxes.
 if not (prop("Kitchen_Table", KIT, (40, 0), 0, "KitchenTableT") or prop("Kitchen_Table", KIT, (40, 0), 0, "KitchenTable")):
     table("Kitchen_Table", KIT, (40, 0), (190, 95, 76), wood, wood_dark)
@@ -664,12 +712,9 @@ for i in range(7):
         continue
     box("Kitchen_Jar_%d" % i, KIT, (-270 + i * 50, 296, 194 + (i % 3) * 3), (14, 14, 22 + (i % 3) * 6), linen if i % 2 else brass, mesh=CYLINDER)
 window("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, "y", glow_night, wood_dark)
-kitchen_door = prop("Kitchen_StairDoor", KIT, (427, -150), 0, "KitchenDoor", solid=False)
-if not kitchen_door:
-    box("Kitchen_StairDoor", KIT, (428, -150, 108), (6, 96, 216), black)
-    box("Kitchen_StairFrame_L", KIT, (426, -202, 112), (10, 8, 224), wood_dark)
-    box("Kitchen_StairFrame_R", KIT, (426, -98, 112), (10, 8, 224), wood_dark)
-    box("Kitchen_StairFrame_T", KIT, (426, -150, 222), (10, 112, 8), wood_dark)
+# The far door is a real opening now (Nov 13, the human: the cut to the bedroom was abrupt, he means to walk up and
+# open the door himself). Its leaf stands open into the kitchen, so the lit stair shows through it from the table.
+kitchen_door = door_in_wall("Kitchen_StairDoor", KIT, (445, -150), 180, 100, wood_dark)
 if prop("Kitchen_Shade", KIT, (40, 0, 197), 0, "KitchenPendant", solid=False) or prop("Kitchen_Shade", KIT, (40, 0, 197), 0, "KitchenLamp", solid=False):
     box("Kitchen_Bulb", KIT, (40, 0, 203), (16, 16, 12), glow_warm, mesh=SPHERE, shadow=False)   # the generated shade does not glow: its bulb does
 else:
@@ -682,8 +727,6 @@ lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, sha
 skirting("Kitchen", KIT, 860, 620, wood_dark)
 if not prop("Kitchen_Rug", KIT, (40, 0), 0, "RugKitchen", solid=False):
     box("Kitchen_Rug", KIT, (40, 0, 1), (330, 230, 2), rug)
-if not kitchen_door:
-    door_detail("Kitchen_StairDoor", KIT, (428, -150, 108), wood_dark, brass)
 if not prop("Kitchen_Hooks", KIT, (430, 20, 172), 0, "KitchenHookRail", solid=False):   # his coat and her scarf, hung by cloth simulation
     box("Kitchen_Hooks", KIT, (427, 20, 172), (5, 110, 7), wood_dark, shadow=False)
     box("Kitchen_Coat", KIT, (421, -8, 122), (12, 46, 96), dark)
@@ -1001,10 +1044,12 @@ else:
 lamp("Front_Night", FRONT, (-700, -500, 700), 2200.0, (0.50, 0.62, 1.0), 2800.0)
 lamp("Front_Porchlight", FRONT, (250, 0, 236), 130.0, (1.0, 0.78, 0.5), 520.0)
 # The flames start half a metre under each fire's place: at the doorstep, and at the sills of two windows.
-if house:   # at the new house's doorstep (step top at 50) and the sills of its lower-left and upper-right windows
-    fire("Front_Fire_Door", FRONT, (310, 0, 100), 1900.0, 180)
-    fire("Front_Fire_Left", FRONT, (310, -207, 170), 1100.0, 180)
-    fire("Front_Fire_Up", FRONT, (310, 207, 430), 1400.0, 180)
+if house:   # in the new house's doorway (step top at 50) and at the sills of its lower-left and upper-right windows,
+    # close to the wall: 40 cm out (where the drawn facade had them) they hung in the air seen from the side; 10 cm out
+    # the brick reveals cut the window flames off square
+    fire("Front_Fire_Door", FRONT, (357, 0, 100), 1900.0, 180)
+    fire("Front_Fire_Left", FRONT, (325, -207, 170), 1100.0, 180)
+    fire("Front_Fire_Up", FRONT, (325, 207, 430), 1400.0, 180)
 else:
     fire("Front_Fire_Door", FRONT, (300, 0, 75), 1900.0, 180)
     fire("Front_Fire_Left", FRONT, (310, -360, 160), 1100.0, 180)
