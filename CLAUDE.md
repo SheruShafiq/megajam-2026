@@ -14,7 +14,7 @@ https://epicgames.box.com/s/a7xcgl07fqoieeb99sjtd3juhj4agc4z · re-read both if 
 2. This file.
 3. Only what your task touches: `docs/FACTS.md` (engine, tool and project facts: search it for your subject, do not
    read it through), `AsCharged/SCRIPT.md` (the words), the newest `DEVLOG.md` entries for your area, `REVIEW.md`
-   (why the queue is what it is).
+   (why the queue is what it is), `IDEAS.md` (new approaches, numbered; `NOW.md` attaches them to steps).
 
 Do not read the whole dev log to find out where things stand. It is 2,400 lines; ten sessions doing that is how the
 account's usage ran out on Nov 13.
@@ -60,7 +60,11 @@ quality; on Nov 13 ten sessions each widened their own lane and nothing was put 
   At most one side session beside it, only on work that needs no editor, C++ or level script (Blender, words,
   lists), and only while the usage card shows the five-hour window under half used. `NOW.md` says who is which.
 - **A new job gets a fresh session** that reads `NOW.md`. A long session pays for its whole history at every step.
-- Keep contexts small: search, read the part you need, do not re-read. No fan-outs of sub-agents.
+- Keep contexts small: search, read the part you need, do not re-read.
+- **Work that needs no editor runs in parallel, by the driver's own hand.** Generator calls, conversions and Kimodo
+  runs as background jobs; Blender, audio and list work through at most two sub-agents at a time, each with a
+  written brief (which files, what done looks like). Check every result before it goes in. Never two things in the
+  editor, and no sub-agent only to read code.
 - The strongest model for the fights and for design; cheaper ones for placing props, wiring cues and lists.
 - Test only what your change touches (a frame or two, a short run of that beat). One package and one unattended
   self-play at the end of each day, never after each change, and on the final candidate. It is what is submitted,

@@ -4,13 +4,14 @@
 to find out where things stand. If your task is not on this page, say so to the human and on the board before you
 start it. Only the human or the review session changes the order; whoever does a line ticks it.
 
-Last edited: Nov 13, 14:55 local, by the review session, after the human's answers. Why each line is here:
-[REVIEW.md](REVIEW.md).
+Last edited by the review session: Nov 13, 19:25 local (his combat brief, the ideas, parallel work, the size of the
+build). Why each line is here: [REVIEW.md](REVIEW.md). **New approaches, numbered: [IDEAS.md](IDEAS.md)**; the
+queue below says which idea goes with which step.
 
 ## The clock (local time, UTC+1)
 - Feature freeze **Nov 15, 18:00**. Submitted by the human **Nov 16, 00:00**. Hard deadline Nov 16, 02:59.
-- Usage, read from the account at 14:46: the five-hour window is **93% used** and resets at **19:10**; the weekly
-  limits are at 16% (all models) and 31% (Fable). Extra usage is off. Codex is out of usage too.
+- Usage: the five-hour window ran out twice on Nov 13 (13:07 and about 15:10). Look at the usage card before
+  starting a side job; the weekly limits were at 16% (all models) and 31% (Fable) at 14:46. Extra usage is off.
 
 ## How many sessions (the human's question, Nov 13; this is the rule now)
 1. **One session works in the game's editor at a time: the driver.** Nobody else builds, imports, saves or plays.
@@ -19,6 +20,11 @@ Last edited: Nov 13, 14:55 local, by the review session, after the human's answe
    when the usage card shows the five-hour window under half used, and it never touches C++ or the level script.
 3. **A new job gets a fresh session that reads this page.** A session carrying hundreds of thousands of tokens of
    history pays for all of it at every step; the review session alone took a large share of one window.
+4. **Work that needs no editor is done in parallel by the driver itself** (the human, Nov 13: "if there's work,
+   like working in blender or getting some generations made etc that can be done parallel, then it's also done
+   parallel"): generator calls, conversions and Kimodo runs as background jobs; Blender, audio and list work
+   through at most two sub-agents at a time, each with a written brief (which files, what done looks like). The
+   driver checks every result before it goes in. Never two things in the editor.
 
 ## The one sentence the game has to prove
 A court shows three cuts of one night and calls it murder; the player then plays the night uncut, where **a bullet
@@ -27,9 +33,9 @@ kills and he is the one man who can cut a bullet out of the air.**
 ## Decided by the human (Nov 13, 14:45)
 | # | Decision | His answer |
 |---|---|---|
-| 1 | The fights | His own brief for the combat session, typed and waiting for usage. The audit's list (A0 to A7 below) is what that brief has to cover. |
+| 1 | The fights | His brief (Nov 13, 15:00): "I like all the ideas in Combat.md except 3, the crowd doesn't fight." So every rule of `COMBAT.md` for the wife and the brother, takedowns and the disarm included, built cheap half first (A2 to A6), takedowns after, by idea 9. |
 | 2 | The house | "I wanna open the door, go up the stairs into a room." Yes to exactly that: kitchen, hall and stair, landing, bedroom door, bedroom, as one shell. Built by script in Blender as the side job. No downloaded house model (a sourced asset: unscored, needs a licence, has no interior that fits). |
-| 3 | The last charge | Yes: an arena if the bullet cut is good in his hands by Nov 14 midday; otherwise today's montage of 37 presses stays, with pistol and knife. The sword goes either way. |
+| 3 | The last charge | Changed by him (Nov 13, 15:00): "the crowd doesn't fight, the framing is they had no idea he was coming, they should idle and non hostile, surprised at his arrival, and we more or less blender through them." No arena, no enemy logic, no way to fail; he moves freely. The review's form for it and one caution are in step A7. The sword goes. |
 | 4 | The street walk | Parked until the Nov 14 evening build is green. |
 | 5 | Packaged runs | Yes: one package and one unattended run at the end of each day, never after each change. |
 | 6 | The second-draft script | Goes into the game; he reads it by playing the court. |
@@ -50,20 +56,40 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
       (most are `const` today). Hit-stop, a camera kick (none exists) and a shove on every landed thing, his own
       bullets included. Vertical sync is on by default: let him try the fights with it off.
 - [ ] **Gate 1: he plays the practice room and the bedroom and sets the numbers himself.** (Under way since 15:45: he plays `tools/play.cmd`, describes, the driver tweaks. Practice room is the combat sandbox: 1/2/3 tools, T new take.)
+- [ ] AN. The animation pass (the driver now, by his word). Before more clips are bought or keyed, the cheap ways
+      in `IDEAS.md`: 2 (blows retimed on a curve: held wind-up, a two-frame strike, held follow-through), 1 (ragdoll
+      on death, pushed along the blow), 3 (a trail on the knife and the gavel), 7 (heads turn to their target).
+      Beside it, off the editor: 5 (he performs six moves on his phone, a video-to-motion service, the Kimodo
+      intake path) and 6 (Kimodo in-betweens the poses we solved: one 90-minute try on his cut).
 - [ ] B1. The rim and the outline on every body in the game, at the film's brightness, one colour per set. Source:
       `Handoff/art/scripts/ue_figure_materials.py`; the overlay is set in `AACFighter::SetBody` at play start.
+      With it (`IDEAS.md`, first section): a tell is the line flaring; death is the line going out.
 - [ ] A2. The aim line on every gunman, the aim locked when it appears, the line checked for every shot of a
       string (bullets pass through Vee today); the cut; a bullet cut in its last 0.15 s goes back down its line
-      (the code exists, gated on the old sword); one bullet kills a faceless gunman.
+      (the code exists, gated on the old sword); one bullet kills a faceless gunman. Ideas 4 (the bullet splits in
+      two) and 18 (a rising tone for exactly as long as the line tightens).
 - [ ] A3. Tells by light on the outline. A4. Blades press: no backing off between strings; backing away no
       longer wins the first duel. A5. Open, then shoot; the roof: Axon takes three, not fourteen. A6. What ends
       each fight is shown; the steady shot is shown; swords off the screen (practice partner, the kitchen).
-- [ ] **Gate 2 (Nov 14, about 12:00): he plays the bedroom slice. It decides the last charge.**
+- [ ] **Gate 2 (Nov 14, about 12:00): he plays the bedroom slice.**
+- [ ] Z. **Size, before the house goes in.** The zip is 884.7 MB against the 1 GB limit (about 115 MB of room if
+      the limit is counted in thousands), and the house's 38 pieces, depth maps and clutter are not in it. The
+      weight is pictures: Characters 430 MB and Props 347 MB of source, 4K maps of 15 to 19 MB each, and some look
+      imported twice (same size: `Image_0` and `Image_01`, `Image_2` and `Image_21`). Cap character maps at 2048
+      and prop maps at 1024 by folder, by script; drop the doubles and the first day's bodies from the cook;
+      package; read the size. Aim: under 700 MB with the house in.
 - [ ] H. The house goes in: the side job's pieces placed by `make_sets.py`, the Home beat ends at the bedroom
-      door he opens himself (no "SPACE go up"), ceilings 3.4 m, a light pass, exposure and grade per set.
-- [ ] C3. `SCRIPT.md` draft two into the game: cards, lines, names, the voiced files, each line held for its clip.
-      C4. The fragments' press becomes the trigger; the exhibit's timecode and its return in the night.
-- [ ] A7. The last charge, by decision 3.
+      door he opens himself (no "SPACE go up"), ceilings 3.4 m, a light pass, exposure and grade per set. Ideas 26
+      (doorways that swallow the light, for the way to the roof) and 10 (dust in the shafts of light).
+- [ ] C4. The fragments' press becomes the trigger. Idea 24: the exhibit freezes, takes a typed timecode and the
+      stamp, and in the night the same frame runs on. Idea 23: sound arrives before the picture on every cut.
+      Idea 28: the loading graphic is a film leader, at launch and again at "the recording is played in full".
+- [ ] A7. The last charge (decision 3): free movement through an idle, surprised crowd that does not fight. The
+      review's form: the step is the attack (he goes through them), the line goes out on each figure behind him,
+      bodies fall by physics (idea 1), heads turn as he comes in (7), the murmur thins to silence (21), the count
+      runs. **Caution (rule 8, teen-appropriate):** unarmed figures and a man with a pistol reads as a workplace
+      shooting. Keep it abstract: the dream hall, faceless figures, the blade and the light, no gunfire on the
+      unarmed, no desks, no pleading or cowering, no blood.
 - [ ] **End of every day: package (`tools/package.ps1`), one unattended run, the result in the dev log.** (Nov 13, 20:00: OK, end card reached, 843.8 MB.)
 - [ ] **Gate 3 (Nov 14, about 19:00): the whole film from a package on his laptop, twice.** After it: fixes only.
 - [ ] Fix list so far (his play, Nov 13): switching to fullscreen inside the game crashes it; the brother's fingers on his entry pose; Vee's walk and most attacks look poor (only the spin is good); the judge's paper hand bends wrongly and his gavel strikes sideways; a shot now and then flies off the crosshair's line (seen twice); sword grip; Vee's hair (cloth, 2 to 4 h, after the animations). Next big step by his word: animations.
@@ -86,7 +112,8 @@ installs it (step H). Time-box: six hours. If it is not good by then the old roo
 and light changes only.
 
 ## Not being built (do not start these)
-New settings, launch or menu work. New tools, probes or test harnesses. Takedown, disarm or carry animation.
+New settings or menu work (the launch gets idea 28 and nothing else). New tools, probes or test harnesses. Carrying
+the bodies.
 Cloth on coats. Nanite, order-independent transparency, the world cache. More Kimodo trials than a fight needs.
 A sixth set. Anything in `PLAN.md` "Open" that is not on this page.
 

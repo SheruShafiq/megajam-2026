@@ -8,6 +8,10 @@ Each idea: what it is, what it does for the game, what it costs. **D** needs the
 run beside it (Python, Blender, generators: no editor). Nothing here is played or built; costs are estimates.
 `NOW.md` says which are in the queue; the rest wait in the order given.
 
+Status, Nov 13, 19:25: written at 15:10 and committed by the lead, but nothing pointed here until now. Two were
+begun that afternoon by the driver on its own: footsteps from the fighters' feet (part of 17) and exhibits that
+speak (the start of 22).
+
 ## One thread through all of them: light is the language
 The cast are dark figures drawn by a bright line (once step B1 puts the rim and outline in the game). Use that
 line for everything the animation cannot carry:

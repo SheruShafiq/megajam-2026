@@ -2623,3 +2623,30 @@ it's raining? You are the boss." He was playing the fights with the driver meanw
 - **The human**: asked for it and set the direction; was sent three frames at 18:40.
 
 ![The house, Blender frames](devlog/look/house/house_sheet.jpg)
+
+
+### 2026-11-13 (day 2), 15:00-15:10 and 19:12-19:30 local: the ideas the review left out (review session)
+
+**The human, on the review:** "most of your review was based on what we are already doing. You know maybe a better
+way to do animations, better particle effects, maybe some way to get better timed sfx... maybe some cool transition
+technique we could use to give the illusion of seemlessness, maybe a cool loading graphic. WHere's all that stuff."
+He was right: it had audited and not invented. His combat brief the same hour: "I like all the ideas in Combat.md
+except 3, the crowd doesn't fight, the framing is they had no idea he was coming, they should idle and non hostile,
+surprised at his arrival, and we more or less blender through them." And for the worker: work that needs no editor
+(Blender, generations) is done in parallel.
+
+**What the AI did.** Wrote `IDEAS.md`: thirty numbered approaches with what each does and costs, around one thread
+(the cast is drawn by a line of light, so a tell is the line flaring and death is the line going out). Among them:
+ragdoll deaths, blows retimed on a curve, trails on fast edges, the bullet splitting in two, the human performing
+moves on his phone for a video-to-motion service, Kimodo in-betweening the poses already solved, sound trimmed to
+its transient by measurement, foley from bone speeds, cuts that play the next note of the duel's tune, the
+exhibits cut from the victims' own words, a death that rewinds the recording, doorways that swallow the light, a
+film leader as the loading graphic. Five were considered and dropped, with reasons. The usage limit stopped the
+session at 15:10 with the file written; the lead committed it, but nothing pointed to it for four hours, so no
+worker read it. At 19:25 it was wired into `NOW.md` step by step, the brief and the changed last charge recorded,
+and `CLAUDE.md` now tells the driver to run off-editor work in parallel itself.
+
+**Found on returning.** The day's zip is 884.7 MB against the 1 GB limit, before the house's 38 pieces go in. The
+weight is 4K pictures (Characters 430 MB, Props 347 MB of source; some look imported twice). `NOW.md` step Z.
+**A caution given.** Unarmed figures and a man with a pistol reads as a workplace shooting: the last charge stays
+abstract (the dream hall, faceless figures, the blade and the light). Nothing here was built or played.
