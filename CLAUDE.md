@@ -183,6 +183,8 @@ Ambition/innovation · Theme · Fun · Gameplay · Visuals · Level design & pro
 
 ## The jam project: AsCharged (facts from day 1, 2026-11-12)
 Read `PLAN.md` for the design and the status block at the top of today's entry in `DEVLOG.md` first.
+- **TOP PRIORITY for whichever session next drives the game's editor:** install the new fire, sparks and blood
+  (`Handoff/fx/INSTALL_FX.md`; first item of `PLAN.md` → Open). Remove this line once it is done and seen in the game.
 - **What exists.** `AsCharged/` is the game: C++ only (no Blueprints), one map `L_Main` holding every
   set, built by script. The film runs as beats in `ACDirector` (`EACBeat`, numbered in the header);
   `ac.Beat N` jumps to one (0 practice room, 11 first duel, 13 blades and bullets, 17 roof, 21 last

@@ -84,6 +84,37 @@ Never cut: the court frame, the parry, the packaged build on day 2.
 - Submits. Agents never upload or submit (rule 17).
 
 ## Open
+- **FIRST, in the next session that drives the game's editor (the human's top priority, Nov 13 03:00 local):
+  install the new fire, parry sparks and blood.** Follow `Handoff/fx/INSTALL_FX.md`: run `make_fx.py` in the game's
+  editor and save, then the two code changes (sparks thrown the way the blade throws them, not straight up;
+  `Blood()` where blows and shots land), restart, and look at each in its own set (house front fire, a bedroom
+  parry, a landed blow) at game speed. Then ask the human to look.
+- **UE 5.9 features we are not using yet** (audit, Nov 13 03:10 local, against Epic's 5.9 Preview notes and what is
+  installed in `C:\Program Files\Epic Games\UE_5.9`). In order of what they would do for the score:
+  1. **Kimodo (animation, our weakest area).** NVIDIA's text-to-motion model, shipped as engine plugins `Kimodo` +
+     `AnimGenOffline` (Experimental), not enabled. Runs locally on the 4090: free and unlimited, against Meshy's
+     paid text-to-motion. Takes a text prompt plus constraints (key poses, hand and foot targets, a path on the
+     floor), writes ordinary animation clips, so the shipped game does not depend on it. Model weights download
+     from Hugging Face on first use (NVIDIA Open Model License, trained on licensed mocap; downloads are
+     pre-approved, log the licence). Output is on NVIDIA's SOMA skeleton: retarget to ours (item 3). Try it in a
+     probe first: one clip (the judge's gavel strike, say), look, decide. Log it under Tools used.
+  2. **Order-independent transparency (`r.AVBOIT.Support=1`, `r.OIT.Method`).** Overlapping translucent things
+     (flame sprites, smoke, sparks, glass) blend correctly in any order: no popping where they cross. Straight
+     at the new fire. Needs a shader rebuild, and the notes say translucent materials must output only their
+     own colour, so the alpha-composite materials may need a change. Try it in the effects probe; measure the
+     cost on the human's RTX 4060 laptop before turning it on in the game.
+  3. **Retargeting operations `Proximity IK`, `Pelvis Volume`, `Limb Twist`** (plugin `RelativeIKOp`, not enabled):
+     keep hands and contacts right across bodies of different proportions. That is the new cast's problem (new
+     bodies, old clips) and Kimodo's (SOMA to ours). `Handoff/anim/scripts/retarget.py` uses only the default ops.
+  4. **Lumen World Cache (`r.Lumen.WorldCache.Allowed`).** Lumen lighting that also works for skinned and
+     deforming meshes and the generated props, with no mesh cards. Needs hardware ray tracing (ours is on). Risk:
+     first-launch cost, like hit lighting on Nov 12 (8 fps for 40 s). Test in a package on the laptop or leave off.
+  5. **Nanite on the generated props.** `import_assets.py` never enables it; dense Rodin and Tripo meshes are what
+     it is for. A free win in frame time; check the zip size after.
+  Not worth it this jam: moving the game's animation to the Unreal Animation Framework (Experimental; a rewrite
+  of working code three days out), Dynamic Wind (no foliage), Unreal Canvas and the Knowledge Base (tools, not
+  the game). Nothing found that holds the engine back: hit lighting is off on purpose (measured), DLSS runs
+  through our own port, the build toolchain is right.
 - **To do when the human has rebuilt the judge** (his word, Nov 12 night: "keep that in a todo until I have rebuilt
   the judge as well"): the judge's gavel hand. The old body's hand has no fingers, so the gavel in his fist reads as
   lying beside it, most of all from the menu's overhead camera. With the new body: rig with finger bones, re-fit
