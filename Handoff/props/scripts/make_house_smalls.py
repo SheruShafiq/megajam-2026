@@ -11,6 +11,8 @@ Origins:
   HookRail: the middle of the rail's back on the wall, at the rail's height; everything hangs toward -X and down.
   BedroomWindow: the middle of the opening, on the wall; faces -X (place with yaw -90 on a wall that faces +Y).
   DresserRunner: the middle of the dresser's top, at its height (a cloth laid on a 140 x 50 top).
+  RugBedroom, RugKitchen: the middle of the rug on the floor (texture from make_rug_texture.py).
+  BedroomDoor: the bottom middle of the opening, on the wall; faces -X (place with yaw 180 on a wall that faces +X).
   BedroomCurtains: the middle of the rod's back on the wall, at rod height; hangs toward -X and down (place with
   yaw -90 on a wall that faces +Y).
 Written during the jam (2026-11-13).
@@ -61,6 +63,24 @@ DRAPE = material("Drape", (0.16, 0.12, 0.10), 0.95)   # dark cloth: under the mo
 ROD = material("Rod", (0.10, 0.06, 0.035), 0.5)
 SASH = material("SashPaint", (0.55, 0.52, 0.46), 0.55)   # old off-white paint on the window's wood
 LINEN = material("Linen", (0.72, 0.68, 0.58), 0.9)
+DOORWOOD = material("DoorWood", (0.10, 0.055, 0.03), 0.45)   # dark stain: the door spill light paled a lighter one
+FRINGE = material("Fringe", (0.66, 0.60, 0.48), 0.95)
+RUG_TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "generated", "made", "tex", "rug.png")
+
+
+def textured(name, path, rough=0.95):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nodes = m.node_tree.nodes
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(os.path.abspath(path))
+    m.node_tree.links.new(tex.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    nodes["Principled BSDF"].inputs["Roughness"].default_value = rough
+    m.diffuse_color = (0.4, 0.08, 0.07, 1)
+    return m
+
+
+RUG = textured("RugWool", RUG_TEX)
 
 
 def obj_from(name, verts, faces, mats, face_mats):
@@ -358,6 +378,48 @@ for p in runner.data.polygons:
 runner.data.materials.append(LINEN)
 bpy.data.objects.remove(top, do_unlink=True)
 made.append(join("DresserRunner", [runner]))
+
+# ---- rugs: a 1 cm pile with the drawn pattern on top and a cream fringe at both short ends
+def rug(name, length, width):
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 1.0 * CM))
+    top = bpy.context.active_object
+    top.scale = (length * CM, width * CM, 1)
+    bpy.ops.object.transform_apply(scale=True)
+    top.data.materials.append(RUG)
+    sol = top.modifiers.new("Pile", "SOLIDIFY")
+    sol.thickness = 1.0 * CM
+    bpy.ops.object.modifier_apply(modifier="Pile")
+    parts = [top]
+    for sx in (-1, 1):
+        for i in range(int(width / 2.2)):
+            y = -width / 2 + 1.1 + i * 2.2
+            parts.append(box("Fr", (sx * (length / 2 + 3.0), y + 0.4 * math.sin(i * 1.7), 0.15), (6.0, 0.7, 0.3), FRINGE))
+    return join(name, parts)
+
+
+made.append(rug("RugBedroom", 430, 290))
+made.append(rug("RugKitchen", 330, 230))
+
+# ---- a four-panel door in a moulded architrave: opening 96 x 216, built facing -X on the wall (x 0)
+OW, OH = 96.0, 216.0
+door = [box("Leaf", (-1.2, 0, OH / 2), (2.4, OW - 4, OH - 2), DOORWOOD)]
+for (py, pz, ph) in ((-21, 158, 92), (21, 158, 92), (-21, 50, 74), (21, 50, 74)):
+    door.append(box("Field", (-3.6, py, pz), (2.6, 30, ph - 4), DOORWOOD))        # the raised field, 2.4 cm proud
+    door.append(box("BevelT", (-2.9, py, pz + ph / 2 + 1.5), (1.0, 36, 2), DOORWOOD))
+    door.append(box("BevelB", (-2.9, py, pz - ph / 2 - 1.5), (1.0, 36, 2), DOORWOOD))
+    door.append(box("BevelL", (-2.9, py - 17.5, pz), (1.0, 2, ph + 6), DOORWOOD))
+    door.append(box("BevelR", (-2.9, py + 17.5, pz), (1.0, 2, ph + 6), DOORWOOD))
+for sy in (-1, 1):
+    door.append(box("Arch", (-1.6, sy * (OW / 2 + 5), (OH + 10) / 2), (3.2, 10, OH + 10), SASH))
+    door.append(box("Plinth", (-2.0, sy * (OW / 2 + 5), 11), (4.0, 11, 22), SASH))
+door.append(box("ArchTop", (-1.6, 0, OH + 5), (3.2, OW + 20, 10), SASH))
+door.append(box("ArchCap", (-2.6, 0, OH + 11), (5.2, OW + 26, 2.5), SASH))
+door.append(lathe("Rose", [(0, 0), (3.0, 0), (3.0, 0.6), (0, 0.9)], [BRASS], segs=24))
+door.append(lathe("Knob", [(0, 0.9), (1.0, 0.9), (1.0, 3.2), (2.6, 4.2), (2.8, 5.6), (2.0, 6.6), (0, 6.9)], [BRASS], segs=24))
+door.append(box("Escutcheon", (-9, 0, 0.3), (6.0, 2.6, 0.6), BRASS))   # in the knob's frame: x becomes up
+for part in door[-3:]:                                   # knob set: turned to face -X, 38 cm in from the hinge, 100 up
+    part.data.transform(Matrix.Translation((-2.4 * CM, (OW / 2 - 12) * CM, 100 * CM)) @ Matrix.Rotation(math.radians(-90), 4, "Y"))
+made.append(join("BedroomDoor", door))
 
 for ob in made:
     export(ob)

@@ -670,7 +670,8 @@ lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0
 lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
 # A home is in its small things: this is the minute the film asks the player to lose.
 skirting("Kitchen", KIT, 860, 620, wood_dark)
-box("Kitchen_Rug", KIT, (40, 0, 1), (330, 230, 2), rug)
+if not prop("Kitchen_Rug", KIT, (40, 0), 0, "RugKitchen", solid=False):
+    box("Kitchen_Rug", KIT, (40, 0, 1), (330, 230, 2), rug)
 if not kitchen_door:
     door_detail("Kitchen_StairDoor", KIT, (428, -150, 108), wood_dark, brass)
 if not prop("Kitchen_Hooks", KIT, (430, 20, 172), 0, "KitchenHookRail", solid=False):   # his coat and her scarf, hung by cloth simulation
@@ -721,16 +722,19 @@ if not (prop("Bedroom_Wardrobe", BED, (-250, -BHY + 31), 0, "WardrobeT") or prop
 if not (prop("Bedroom_Nightstand", BED, (BHX - 30, -BHY + 230), 0, "NightstandLamp") or prop("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230), 0, "Nightstand")):
     box("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230, 30), (48, 48, 60), wood_dark)
     box("Bedroom_Shade", BED, (BHX - 40, -BHY + 230, 86), (26, 26, 26), glow_warm, mesh=CYLINDER, shadow=False)
-box("Bedroom_Rug", BED, (0, 20, 1), (430, 290, 2), rug)
+if not prop("Bedroom_Rug", BED, (0, 20), 0, "RugBedroom", solid=False):   # a worn wool rug, drawn by script
+    box("Bedroom_Rug", BED, (0, 20, 1), (430, 290, 2), rug)
 if prop("Bedroom_Window", BED, (-40, -BHY, 172), -90, "BedroomWindow", solid=False):   # a painted sash window, six over six
     box("Bedroom_Window_Pane", BED, (-40, -BHY + 1, 172), (150, 2, 150), glow_night, shadow=False)   # the night behind its panes
 else:
     window("Bedroom_Window", BED, (-40, -BHY + 11, 172), 150, 150, "y", glow_night, wood_dark)
-box("Bedroom_Door", BED, (-BHX + 3, -150, 108), (6, 96, 216), black)
-box("Bedroom_DoorFrame_L", BED, (-BHX + 5, -202, 112), (10, 8, 224), wood_dark)
-box("Bedroom_DoorFrame_R", BED, (-BHX + 5, -98, 112), (10, 8, 224), wood_dark)
-box("Bedroom_DoorFrame_T", BED, (-BHX + 5, -150, 222), (10, 112, 8), wood_dark)
-box("Bedroom_Rack", BED, (120, -BHY + 4, 150), (110, 6, 8), wood_dark)
+bedroom_door = prop("Bedroom_Door", BED, (-BHX, -150), 180, "BedroomDoor", solid=False)   # four panels, painted architrave
+if not bedroom_door:
+    box("Bedroom_Door", BED, (-BHX + 3, -150, 108), (6, 96, 216), black)
+    box("Bedroom_DoorFrame_L", BED, (-BHX + 5, -202, 112), (10, 8, 224), wood_dark)
+    box("Bedroom_DoorFrame_R", BED, (-BHX + 5, -98, 112), (10, 8, 224), wood_dark)
+    box("Bedroom_DoorFrame_T", BED, (-BHX + 5, -150, 222), (10, 112, 8), wood_dark)
+# (Bedroom_Rack, a bare plank on the wall by the window, read as nothing and is gone, Nov 13)
 lamp("Bedroom_Lamp", BED, (BHX - 50, -BHY + 230, 100), 520.0, (1.0, 0.76, 0.46), 900.0)
 lamp("Bedroom_Moon", BED, (-40, -BHY + 70, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
 # The soft top light used to be a bare point just under the lid and burnt a white patch into it.
@@ -739,7 +743,8 @@ box("Bedroom_CeilingLight", BED, (0, 120, 296), (56, 56, 6), glow_soft, mesh=CYL
 soft = spot("Bedroom_Soft", BED, (0, 120, 286), (0, 90, 0), 300.0, (0.9, 0.82, 0.74), 64.0, 900.0)
 soft.get_component_by_class(unreal.LocalLightComponent).set_editor_property("volumetric_scattering_intensity", 0.3)
 skirting("Bedroom", BED, 2 * BHX, 2 * BHY, wood_dark)
-door_detail("Bedroom_Door", BED, (-BHX + 3, -150, 108), wood_dark, brass)
+if not bedroom_door:
+    door_detail("Bedroom_Door", BED, (-BHX + 3, -150, 108), wood_dark, brass)
 if not (prop("Bedroom_Curtains", BED, (-40, -BHY + 6, 262), -90, "BedroomCurtains", solid=False)   # cloth-simulated, on a rod
         or prop("Bedroom_Curtains", BED, (-40, -BHY + 9), 0, "Curtains", solid=False)):
     curtains("Bedroom_Window", BED, (-40, -BHY + 1, 172), 150, 150, curtain, wood_dark)

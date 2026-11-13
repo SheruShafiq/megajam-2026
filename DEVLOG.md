@@ -2112,3 +2112,14 @@ by cloth simulation on the chest of drawers, over the grey mirror-panel its top 
 ![The window and the dresser](devlog/look/bedroom_fix.png)
 ![The fragment shot with the sash window](devlog/look/bedroom_fix_frag.png)
 
+**Bedroom, third pass ("More bedroom fixes").** A survey from six places found the door a flat black slab, a bare
+plank floating by the window, and the rugs (bedroom and kitchen) a plain red sheet that fills much of the duel's
+frame. Now: a four-panel door in a painted architrave with a brass knob (script, like the sash window); the plank
+gone; both rugs a worn red wool rug with borders, corner pieces and a medallion, the pattern drawn by
+`Handoff/props/scripts/make_rug_texture.py` (Pillow and numpy), on a 1 cm pile with fringed ends.
+**Problem and fix:** the door stayed pale after it was made darker. Re-importing a GLB keeps the material instances
+the first import made (their colour factors do not follow the file); the colour was set on the material directly.
+
+![The door and the rug](devlog/look/bedroom_fix2.png)
+![The kitchen and the duel with the new rugs](devlog/look/bedroom_fix2_shots.png)
+

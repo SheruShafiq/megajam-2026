@@ -70,5 +70,29 @@
   "slot": "DresserRunner",
   "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "linen runner laid by cloth simulation on a 140 x 50 top; hides the grey panel the chest of drawers came with"
+ },
+ "RugBedroom": {
+  "file": "generated/made/SM_RugBedroom.glb",
+  "set": "Bedroom",
+  "origin": " the middle of the rug on the floor",
+  "slot": "RugBedroom",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "430 x 290 wool rug, pattern drawn by make_rug_texture.py, fringed ends"
+ },
+ "RugKitchen": {
+  "file": "generated/made/SM_RugKitchen.glb",
+  "set": "Kitchen",
+  "origin": " the middle of the rug on the floor",
+  "slot": "RugKitchen",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "330 x 230, the same rug"
+ },
+ "BedroomDoor": {
+  "file": "generated/made/SM_BedroomDoor.glb",
+  "set": "Bedroom",
+  "origin": " the bottom middle of the opening, on the wall",
+  "slot": "BedroomDoor",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "four-panel door in a painted architrave, brass knob; faces -X: yaw 180 on a wall facing +X"
  }
 }

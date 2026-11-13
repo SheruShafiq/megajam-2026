@@ -306,7 +306,8 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   voiced. No narration that explains the theme to the player; the court speaks like a court; people use contractions.
 - **Generated props** come in as manifests from the second session (`Handoff/props/manifest_generated*.json`), are
   imported with `import_assets.py --only furniture` and placed in `make_sets.py` with `prop(...)`, each with a box
-  fallback. Do not import while a package cooks. Zip was 535 MB on Nov 12 evening; the limit is 1 GB.
+  fallback. Do not import while a package cooks. Re-importing a GLB (`bReplaceExisting`) keeps the material instances of the first
+  import: a changed colour in the file does not arrive; set `BaseColorFactor` on the instance or delete it first. Zip was 535 MB on Nov 12 evening; the limit is 1 GB.
 - **How the game starts** (ACLaunch.cpp, since Nov 12 night; the human's plan from here is to work through the game
   in order, start first, one thing finished at a time). The first map is `L_Boot` (`make_boot.py`; game mode
   `AACBootMode` by map name in DefaultEngine.ini): nearly empty, world rendering off, it shows the cards while
