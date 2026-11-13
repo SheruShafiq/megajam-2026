@@ -2881,3 +2881,24 @@ moves (the capture intake) and sent Mixamo files as a base to cut and adapt.
   (24-27 before), the knife arm bent forward. `A_Mx_KnifeIdleB` (guard), `A_Mx_StabB` (blows), `A_Mx_AltB` (backhand):
   every joint within limits. Sent: `devlog/video/vee_mixamo_fixed_hands_halfspeed.mp4`. **He approved Axon's aim**
   ("Axon looks much better"): `ac.TwoHands` on by default.
+
+### 2026-11-13 (day 2), 21:00-21:20 by the PC clock: is it the rig? (claude-anim)
+His words: "her hands are still curling upwards to hold the knife"; then "Something is very wrong with either how Vee is
+rigged / all of our characters ... maybe the AI generated animations are better than we thought."
+- **The rigs, measured** (rest pose of each cast body against the skeleton it wears, bone by bone): Vee off the wife's by
+  18-24 degrees at the neck and head, 37 at the upper arm, 40 at the hand, 25 at the foot; Axon off the brother's by 28 at
+  the neck, 39 at the upper arm, **145 at the hand**; Clyde 19 / 24 / 36 (neck, hand, foot); the judge 15-27. Every clip
+  made for a donor body is played on the cast with its joint angles as they are, so off by as much. Fixed by
+  re-transferring each donor clip onto the cast body's own bones (`ac.OwnClips 1`, folders `Anim/VeeV3`, later
+  `BrotherV2`, `ClydeV2`, `JudgeV2`, searched before the donor's). Vee's 32 done; the re-transfer changes each joint by
+  exactly the rest difference (neck 17.7, head 23.4, hand 41). **But on Vee it changes little that can be seen**: the
+  faults measured in her fight are the same with it off and on. The clips I made today (Kimodo, Mixamo, the curls) were
+  made on her own bones already. Her twist bones (a third of each upper arm, most of each shin is weighted to them) sit
+  at her own rest angle in every new clip (0 degrees off), so they are not wringing her. The flailing in the generated
+  clips is in the motion itself (the stick figures of Kimodo's own skeleton show it).
+- **Her knife hand**: the curl she held it with was solved for the first-day wife; on her bones it only hooked the
+  fingers forward and the handle lay across the open hand. Solved again on her own bones (`hinge_curl.py veev3 Knife`),
+  the handle put inside the loop the fingers make (`ac.KnifeGrip`), the wrist turned -30 (`ac.KnifeWrist`): fingers round
+  the handle from every side; the wrist bends 23 degrees typically, 64 at most (his option 6, -120, bent it to 154).
+  `ac.CandKnife 1` until he picks. `Handoff/anim/scripts/hand_shots.py`: close-ups from the hand bone itself.
+- Sent: `devlog/img/2026-11-13-vee-knife-grip.jpg`, `devlog/video/vee_own_bones_before_after.mp4`. Not played.

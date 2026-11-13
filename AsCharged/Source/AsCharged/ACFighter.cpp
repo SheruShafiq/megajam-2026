@@ -16,6 +16,15 @@
 static TAutoConsoleVariable<int32> CVarOldBodies(
 	TEXT("ac.OldBodies"), 0,
 	TEXT("1: the first day's bodies instead of the human's cast (for comparison). Takes effect when a body is set (play start)."));
+static TAutoConsoleVariable<int32> CVarOwnClips(
+	TEXT("ac.OwnClips"), 0,
+	TEXT("1: the cast play their donors' clips re-transferred onto their own bones (Anim/VeeV3, BrotherV2, ClydeV2, JudgeV2); 0: the donors' clips as they are. Play start."));
+static TAutoConsoleVariable<int32> CVarCandKnife(
+	TEXT("ac.CandKnife"), 0,
+	TEXT("1: Vee's candidate knife curl (solved on her own bones) with the handle at ac.KnifeGrip, for the human to pick. When the knife is taken."));
+static TAutoConsoleVariable<FString> CVarKnifeGrip(
+	TEXT("ac.KnifeGrip"), TEXT("-0.4 -2.5 9.0"),
+	TEXT("Where the knife's handle sits in the hand with ac.CandKnife 1 (hand space, cm: x across the knuckles, y toward the palm side, z along the fingers)."));
 static TAutoConsoleVariable<int32> CVarCandRest(
 	TEXT("ac.CandRest"), 0,
 	TEXT("1: show the candidate rest curl for an empty hand (Cand_Grip_Rest_*), for the human to pick."));
@@ -176,6 +185,7 @@ void AACFighter::SetBody(EACBody NewBody)
 		RightItem->SetRelativeTransform(RightGrips[Donor]);
 		LeftFistGrip = LeftGrips[Donor];
 	}
+	RightItemGrip = RightItem->GetRelativeTransform();
 	// A page by its corner (Paper.glb's origin), between the thumb and the fingers of the judge's pinch (A_Grip_Paper_L,
 	// hinge_curl.py), turned a quarter about the palm's normal so its text runs up from the hand (grips.json l_paper).
 	LeftPaperGrip = FTransform(FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-90.0f)), FVector(1.0, -1.6, 10.0));
@@ -191,10 +201,25 @@ void AACFighter::SetBody(EACBody NewBody)
 	// A body of the cast looks in a folder of its own first (the judge's presiding and strike were made for him, Nov 13),
 	// then in its donor's.
 	const int32 Own = bCast ? Index : Donor;
-	ClipFolder = Folders[Own];
-	auto ClipIn = [](const TCHAR* Folder, const TCHAR* Name) -> UAnimSequence*
+	// Each cast body's own copy of its donor's clips, re-transferred onto its own bones (Nov 13: the cast wear their donors'
+	// skeletons with the bones re-placed, by 20 to 145 degrees at the shoulder, wrist, neck and foot; every donor clip
+	// played on them twisted by as much: the human's "something is very wrong with how Vee is rigged").
+	static const TCHAR* Retargeted[] = { TEXT("ClydeV2"), TEXT("VeeV3"), TEXT("BrotherV2"), nullptr, TEXT("JudgeV2"), nullptr, nullptr };
+	TArray<FString> Search;   // where a clip is looked for, first to last
+	if (Own != Donor)
 	{
-		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), Folder, Name, Name);
+		Search.Add(Folders[Own]);   // made for this body alone (the judge's presiding and strike)
+	}
+	if (bCast && Retargeted[Index] && CVarOwnClips.GetValueOnGameThread() != 0)
+	{
+		Search.Add(Retargeted[Index]);
+	}
+	Search.Add(Folders[Donor]);
+	ClipFolders = Search;
+	ClipFolder = Search[0];
+	auto ClipIn = [](const FString& Folder, const TCHAR* Name) -> UAnimSequence*
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), *Folder, Name, Name);
 		UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
 #if WITH_EDITOR
 		// Played from the project (not a package) a clip's compressed data is made in the background the first time it is
@@ -207,22 +232,22 @@ void AACFighter::SetBody(EACBody NewBody)
 #endif
 		return Loaded;
 	};
-	auto Clip = [Own, Donor, &ClipIn](const TCHAR* Name) -> UAnimSequence*
+	auto Clip = [&Search, &ClipIn](const TCHAR* Name) -> UAnimSequence*
 	{
-		if (Own != Donor)
+		for (int32 k = 0; k < Search.Num(); ++k)
 		{
-			if (UAnimSequence* Mine = ClipIn(Folders[Own], Name))
+			if (UAnimSequence* Found = ClipIn(Search[k], Name))
 			{
-				return Mine;
+				return Found;
 			}
 			// a clip of its own and the donor's "held" version of it: the own one wins (the director asks for _Held first)
 			const FString Plain(Name);
-			if (Plain.EndsWith(TEXT("_Held")) && ClipIn(Folders[Own], *Plain.LeftChop(5)))
+			if (k < Search.Num() - 1 && Plain.EndsWith(TEXT("_Held")) && ClipIn(Search[k], *Plain.LeftChop(5)))
 			{
 				return nullptr;
 			}
 		}
-		return ClipIn(Folders[Donor], Name);
+		return nullptr;
 	};
 	FACGait Gait;
 	Gait.Idle = Clip(TEXT("Idle"));
@@ -237,7 +262,7 @@ void AACFighter::SetBody(EACBody NewBody)
 	for (const TCHAR* Name : { TEXT("Hit_Light"), TEXT("Hit_Heavy"), TEXT("Pistol_Fire"), TEXT("Pistol_Aim"), TEXT("Death_A"), TEXT("Death_B"),
 		TEXT("Atk_Cut"), TEXT("Atk_Sweep"), TEXT("Atk_Thrust"), TEXT("Atk_Heavy"), TEXT("Atk_Parried"), TEXT("Atk_Riposte"),
 		TEXT("Atk_Cut_K"), TEXT("Atk_Sweep_K"), TEXT("Atk_Thrust_K"), TEXT("Idle_K"),   // Vee's knife blows and guard (Kimodo, Nov 13)
-		TEXT("Cand_Cut1"), TEXT("Cand_Cut2"), TEXT("Cand_Cut3"), TEXT("Cand_Grip_Rest_L"), TEXT("Cand_Grip_Rest_R"),   // candidates for the human to pick from (ac.VeeCut, ac.CandRest)
+		TEXT("Cand_Cut1"), TEXT("Cand_Cut2"), TEXT("Cand_Cut3"), TEXT("Cand_Grip_Rest_L"), TEXT("Cand_Grip_Rest_R"), TEXT("Grip_Knife_R_V3"),   // candidates for the human to pick from (ac.VeeCut, ac.CandRest)
 		TEXT("Plead"), TEXT("Stagger"), TEXT("Fall_Knees"), TEXT("Fall_Back"),
 		// The move-set (Nov 12): a living stance, held guards, a guard struck, steps aside and back, blows taken.
 		TEXT("Stance"), TEXT("Guard"), TEXT("Guard_Two"), TEXT("Guard_Hit"), TEXT("Dodge_L"), TEXT("Dodge_R"), TEXT("Dodge_B"), TEXT("Dodge_F"),
@@ -313,8 +338,15 @@ bool AACFighter::EnsureClip(const FString& Name)
 	{
 		return Clips.FindRef(FName(*Name)) != nullptr;
 	}
-	const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), *ClipFolder, *Name, *Name);
-	UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UAnimSequence* Loaded = nullptr;
+	for (const FString& Folder : ClipFolders)
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), *Folder, *Name, *Name);
+		if ((Loaded = LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet)) != nullptr)
+		{
+			break;
+		}
+	}
 #if WITH_EDITOR
 	if (Loaded && !Loaded->IsCompressedDataValid())
 	{
@@ -601,6 +633,15 @@ void AACFighter::RefreshGrip()
 			}
 			return nullptr;
 		}
+		// a candidate knife curl solved on Vee's own bones (Nov 13: the first-day wife's curl only hooked her fingers
+		// forward, the handle sat in her palm with the fingers past it), shown with ac.CandKnife 1 until picked
+		if (Held == EACHeld::KnifeForward && FCString::Strcmp(Hand, TEXT("R")) == 0 && CVarCandKnife.GetValueOnGameThread() != 0)
+		{
+			if (const TObjectPtr<UAnimSequence>* Cand = Clips.Find(TEXT("Grip_Knife_R_V3")))
+			{
+				return *Cand;
+			}
+		}
 		// A body without this thing's own curl closes its hand as on a pistol: closed beats open.
 		for (const TCHAR* Thing : { Things[static_cast<int32>(Held)], TEXT("Pistol") })
 		{
@@ -632,6 +673,20 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 	HeldLeft = Left;
 	ApplyGait();
 	RightItem->SetStaticMesh(MeshFor(Right));
+	if (!RightItemGrip.Equals(FTransform::Identity))
+	{
+		RightItem->SetRelativeTransform(RightItemGrip);
+	}
+	if (Right == EACHeld::KnifeForward && CVarCandKnife.GetValueOnGameThread() != 0 && Clips.Contains(TEXT("Grip_Knife_R_V3")))
+	{
+		// the handle inside the loop the candidate curl makes (hand space, cm), not in the palm
+		TArray<FString> Parts;
+		CVarKnifeGrip.GetValueOnGameThread().ParseIntoArray(Parts, TEXT(" "));
+		if (Parts.Num() == 3)
+		{
+			RightItem->SetRelativeLocation(FVector(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FCString::Atof(*Parts[2])));
+		}
+	}
 	LeftItem->SetStaticMesh(MeshFor(Left));
 	LeftItem->SetRelativeTransform(Left == EACHeld::Paper ? LeftPaperGrip : LeftFistGrip);
 	RefreshGrip();

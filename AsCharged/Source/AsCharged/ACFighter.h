@@ -67,6 +67,7 @@ public:
 	/** A clip of this body's own folder by name, loaded on first use (candidates the human picks from, Nov 13). */
 	bool EnsureClip(const FString& Name);
 	FString ClipFolder;
+	TArray<FString> ClipFolders;
 	void StopClip(float BlendOut = 0.2f);
 	void Hold(EACHeld Right, EACHeld Left);
 	/** Change who this is. A body that is not made yet falls back to the accused's. */
@@ -137,6 +138,8 @@ private:
 	/** Where a held thing sits in the left hand: the closed fist (this body's), and a page held by its corner. */
 	FTransform LeftFistGrip = FTransform::Identity;
 	FTransform LeftPaperGrip = FTransform::Identity;
+	/** Where the right hand's thing sits, as SetBody set it (a candidate knife grip moves it; Nov 13). */
+	FTransform RightItemGrip = FTransform::Identity;
 	/** How this body walks with empty hands, and (Vee, Nov 13) with a knife in her right: a crouched stalk, side-steps and
 	 *  a guard, generated with Kimodo. Hold() picks one. */
 	UPROPERTY() FACGait PlainGait;
