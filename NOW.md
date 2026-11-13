@@ -125,6 +125,9 @@ One rule for every piece of screen furniture: **the court is paper, the night is
 - [x] **Second pass, 19:00-19:40 (claude-house): his steer "remain stylised", and small things.** Surfaces cut to
       a few flat tones, no relief maps; seven generated props placed (boots, coats, umbrella stand, slippers, books,
       wireless, coal scuttle). Built, not in the engine, not played. Stopped with the usage window at 54%.
+- [x] **Third pass, 19:20-19:50 (claude-house), after he renewed the Rodin login:** a longcase clock and a hall table
+      with a telephone under the landing, a plant on the landing (1.5 Rodin credits, 401.0 left). Built, not in the
+      engine, not played.
 The house's spine as pieces: kitchen, hall with the stair, landing, bedroom, a front door and a bedroom door that
 swing. Walls 20 cm, ceilings 3.4 m, doors 1.4 x 2.4 m, rooms sized for a camera arm of about 2.2 m (kitchen about
 8 x 6 m, bedroom about 10 x 7.5 m), one mesh per wall run, true-scale UVs. Start from the uncommitted stair work

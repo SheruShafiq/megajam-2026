@@ -62,10 +62,13 @@ film the court will cut.
   with the rest of the film. If it still looks too fine next to the other sets, the first things to coarsen are
   the wallpaper patterns (drop to plain colour) and the glazing bars.
 
-## Small things (seven generated models, `Handoff/props/generated/SM_*.glb`, manifest
+## Small things (ten generated models, `Handoff/props/generated/SM_*.glb`, manifest
 `Handoff/props/manifest_generated_house_clutter.json`, places and yaws in the JSON under `clutter`)
 Boots and an umbrella stand by the front door, two coats and a hat on the pegs, slippers by the bed, books and a
-cup by the armchair, a wireless on the dresser, a coal scuttle at the hearth. None needs collision. About 3,000
+cup by the armchair, a wireless on the dresser, a coal scuttle at the hearth. Under the landing: a longcase clock facing up the passage (it
+wants a tick, and it is what the eye lands on from the front door) and a hall table with a telephone and a lamp (the
+lamp wants a small warm light: in the JSON). On the landing: a plant on a stand by the window. The clock, the table
+and the plant stand should stop feet (the importer's hull will do). None needs collision. About 3,000
 triangles each; the whole house with them adds about 10 MB to a zip that is already near its limit.
 
 ## Not done, said plainly

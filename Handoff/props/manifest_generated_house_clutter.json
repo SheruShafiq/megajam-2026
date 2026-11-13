@@ -103,5 +103,50 @@
   "source": "generated/fal/prop_CoalScuttle (Rodin Gen-2.5 text-to-3D, fast tier, through fal; prompt in its place.json)",
   "texture": "generated (kept), one material slot",
   "note": "bedroom, on the floor at the right of the hearth: bedroom (-122, 396, 0)"
+ },
+ "LongcaseClock": {
+  "file": "generated/SM_LongcaseClock.glb",
+  "set": "House",
+  "size_cm": [
+   56,
+   32,
+   212
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "LongcaseClock",
+  "front": "dial toward +Y at house yaw 0",
+  "source": "Hyper3D Rodin Gen-2.5-Medium, text prompt, 0.5 credit (receipt in Handoff/props/rodin_log.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "hall, under the landing against the south wall, its face up the passage: house (92, 17, 0)"
+ },
+ "HallTable": {
+  "file": "generated/SM_HallTable.glb",
+  "set": "House",
+  "size_cm": [
+   76,
+   47,
+   112
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "HallTable",
+  "front": "long side along X as delivered; house yaw 90 lays it along the west wall",
+  "source": "Hyper3D Rodin Gen-2.5-Medium, text prompt, 0.5 credit (receipt in Handoff/props/rodin_log.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "hall, under the landing against the west wall: house (19, 150, 0)"
+ },
+ "Aspidistra": {
+  "file": "generated/SM_Aspidistra.glb",
+  "set": "House",
+  "size_cm": [
+   70,
+   70,
+   131
+  ],
+  "origin": "middle of the footprint, lowest point",
+  "slot": "Aspidistra",
+  "front": "round",
+  "source": "Hyper3D Rodin Gen-2.5-Medium, text prompt, 0.5 credit (receipt in Handoff/props/rodin_log.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "landing, in the corner by the window: house (36, 36, 370)"
  }
 }

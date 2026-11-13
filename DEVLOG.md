@@ -2675,3 +2675,20 @@ abstract (the dream hall, faceless figures, the blade and the light). Nothing he
 - **Not tested**: nothing is in the engine; no one has walked it.
 
 ![Flat surfaces and small things](devlog/look/house/stylised_and_clutter.jpg)
+
+### 2026-11-13 (day 2), 19:20-19:50 by the PC clock: three larger things for the hall and landing, on the Rodin credits (claude-house)
+- **The human** renewed the Rodin login ("Logged into hyper 3D") and, on the house's style, answered "Yes, keep the
+  shapes": the house stays as built and is matched to the film by paint and light in the engine.
+- **Made** (Hyper3D Rodin Gen-2.5-Medium from a text prompt, through the existing `Handoff/props/scripts/gen_props.py`,
+  one generation each, all kept): a longcase clock, a hall table with a telephone and a lamp, a plant on a stand.
+  **1.5 credits; balance 402.5 before, 401.0 after** (receipts and prompts: `Handoff/props/rodin_log.jsonl`,
+  `Handoff/house/clutter_pieces.json`). Each was re-fitted once, free, to its own proportions (the first fit
+  stretched them to my guessed boxes).
+- **Where**: the clock under the landing against the south wall, facing up the passage, so it is what the eye lands
+  on from the front door; the table beside it on the west wall; the plant in the landing's corner by the window.
+  Places in `house_placement.json` under `clutter`; a small warm light for the table lamp is in its light list.
+- **Looked at**: close under a plain lamp and in the hall's own light (`devlog/look/house/hall_nook_and_landing.jpg`).
+- **Not tested**: nothing is in the engine; no one has walked it. The usage window stood at 57% when this began,
+  over the half line for a side session; it was kept to these three pieces.
+
+![The nook under the landing, and the landing's corner](devlog/look/house/hall_nook_and_landing.jpg)

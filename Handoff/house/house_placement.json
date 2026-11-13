@@ -1306,6 +1306,14 @@
    ]
   },
   {
+   "what": "the hall table's lamp, small and warm",
+   "at": [
+    26,
+    128,
+    100
+   ]
+  },
+  {
    "what": "kitchen pendant",
    "at": [
     -410,
@@ -1380,6 +1388,36 @@
    "at": [
     868.0,
     676.0,
+    370.0
+   ],
+   "yaw": 0.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  },
+  "LongcaseClock": {
+   "file": "../props/generated/SM_LongcaseClock.glb",
+   "at": [
+    92.0,
+    18.5,
+    0.0
+   ],
+   "yaw": 0.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  },
+  "HallTable": {
+   "file": "../props/generated/SM_HallTable.glb",
+   "at": [
+    26.0,
+    150.0,
+    0.0
+   ],
+   "yaw": 90.0,
+   "note": "a generated model; origin at the middle of its footprint, lowest point"
+  },
+  "Aspidistra": {
+   "file": "../props/generated/SM_Aspidistra.glb",
+   "at": [
+    40.0,
+    40.0,
     370.0
    ],
    "yaw": 0.0,

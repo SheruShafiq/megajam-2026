@@ -1065,6 +1065,9 @@ CLUTTER = {
     "BookStack": ((672.0, 580.0, BZ), 30.0),               # on the floor by the armchair
     "Wireless": ((1160.0, 708.0, BZ + 92.0), 90.0),         # on the dresser
     "CoalScuttle": ((868.0, 676.0, BZ), 0.0),              # at the hearth
+    "LongcaseClock": ((92.0, 18.5, 0.0), 0.0),             # under the landing, its face up the passage
+    "HallTable": ((26.0, 150.0, 0.0), 90.0),               # under the landing, along the west wall: telephone and lamp
+    "Aspidistra": ((40.0, 40.0, BZ), 0.0),                 # the landing's corner by the window
 }
 
 # ==================================================================================================== HAND OVER
@@ -1122,7 +1125,7 @@ if OUT:
             {"what": "bedside lamp, warm", "at": [1590, 60, BZ + 105]}, {"what": "corner lamp, warm", "at": [670, 640, BZ + 150]},
             {"what": "coals in the grate, orange-red, low", "at": [FX, BY1 - FD - 8, BZ + 22]}, {"what": "bedroom pendant", "at": [990, 400, BTOP - 66]},
             {"what": "hall lantern, warm", "at": [120, 900, 455]}, {"what": "landing lamp", "at": [60, 60, BZ + 215]},
-            {"what": "under the landing", "at": [40, 420, 215]}, {"what": "kitchen pendant", "at": [-410, 750, 235]}],
+            {"what": "under the landing", "at": [40, 420, 215]}, {"what": "the hall table's lamp, small and warm", "at": [26, 128, 100]}, {"what": "kitchen pendant", "at": [-410, 750, 235]}],
         "clutter": {k: {"file": "../props/generated/SM_%s.glb" % k, "at": list(v[0]), "yaw": v[1],
                         "note": "a generated model; origin at the middle of its footprint, lowest point"} for k, v in CLUTTER.items()},
         "glow_materials": {"NeonRed": [1.0, 0.07, 0.20], "NeonCyan": [0.10, 0.85, 1.0], "NeonAmber": [1.0, 0.55, 0.12], "WinLit": [1.0, 0.66, 0.30], "Shade": [0.80, 0.62, 0.40],
@@ -1171,6 +1174,7 @@ if RENDER or BLEND:
     light("Lantern", "POINT", (120, 900, 455), 120, (1.0, 0.68, 0.38), size=0.12)
     light("LandingLamp", "POINT", (60, 60, BZ + 215), 35, (1.0, 0.70, 0.42), size=0.08)
     light("UnderLanding", "POINT", (40, 420, 215), 30, (1.0, 0.66, 0.36), size=0.08)
+    light("TableLamp", "POINT", (34, 128, 104), 14, (1.0, 0.68, 0.38), size=0.06)
     n2 = light("NeonLanding", "SPOT", (SX, SY + 40, 760), 9000, (1.0, 0.06, 0.22), aim=(160, 60, 470), size=0.9, spot=math.radians(11))
     n3 = light("NeonKitchen", "SPOT", (SX, SY + 40, 760), 7000, (1.0, 0.06, 0.22), aim=(KW[0], 520, 120), size=0.9, spot=math.radians(9))
     n2.data.volume_factor = n3.data.volume_factor = 0.02
@@ -1255,6 +1259,9 @@ if RENDER or BLEND:
         "under_landing_close": ((90, 520, 160), (150, 0, 120), 20),
         "hall_door_close": ((185, 800, 150), (120, 1060, 85), 20),
         "hall_pegs_close": ((230, 990, 150), (0, 840, 120), 22),
+        "hall_nook_close": ((120, 430, 165), (60, 40, 105), 22),
+        "hall_nook": ((120, 430, 165), (60, 40, 105), 22),
+        "landing_plant_close": ((215, 215, BZ + 150), (60, 30, BZ + 70), 24),
         "bed_dresser_close": ((1150, 540, BZ + 140), (1150, 730, BZ + 115), 28),
         "bed_hearth_close": ((800, 500, BZ + 120), (800, 700, BZ + 45), 26),
         "bed_slippers_close": ((1250, 190, BZ + 120), (1335, 40, BZ), 30),

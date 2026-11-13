@@ -82,5 +82,41 @@
   "set": "House",
   "replaces": [],
   "place": "bedroom, on the floor at the right of the hearth: bedroom (-122, 396, 0)"
+ },
+ "LongcaseClock": {
+  "prompt": "a tall old longcase grandfather clock in dark oak with a round cream dial, brass hands, a glazed door showing a brass pendulum, a plain arched hood, no lettering, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   56,
+   32,
+   212
+  ],
+  "yaw": 0,
+  "set": "House",
+  "replaces": [],
+  "place": "hall, under the landing against the south wall, its face up the passage: house (92, 17, 0)"
+ },
+ "HallTable": {
+  "prompt": "a narrow dark wooden hall console table with one drawer and turned legs, an old black rotary dial telephone and a small brass table lamp with a cream fabric shade standing on top, no lettering, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   76,
+   47,
+   112
+  ],
+  "yaw": 0,
+  "set": "House",
+  "replaces": [],
+  "place": "hall, under the landing against the west wall: house (19, 150, 0)"
+ },
+ "Aspidistra": {
+  "prompt": "a large leafy dark green aspidistra house plant in a glazed blue ceramic pot standing on a tall slender three-legged wooden plant stand, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   70,
+   70,
+   131
+  ],
+  "yaw": 0,
+  "set": "House",
+  "replaces": [],
+  "place": "landing, in the corner by the window: house (36, 36, 370)"
  }
 }
