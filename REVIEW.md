@@ -46,7 +46,7 @@ checkout would lose hours.
   committed by the lead, one commit per session, saying whose it was. Then push.
 
 **A3. Usage is now the scarcest budget, above every credit.** At 13:07 the main account hit its five-hour limit with
-about ten sessions open; at 14:19 a weekly limit was reported as well (reset 05:00, Nov 14). Each new session spends
+about ten sessions open; at 14:19 a weekly limit was reported as well (its reset was shown as 05:00). Each new session spends
 tens of thousands of tokens only to find out where things stand, because the status is spread over a 2,400-line
 dev log, a plan from Nov 11 and three half-superseded design files.
 - Do: at most three sessions at once. `NOW.md` (60 lines) replaces "read the dev log" as the way in. No fan-outs
@@ -71,7 +71,7 @@ dev log, a plan from Nov 11 and three half-superseded design files.
 | The last charge is one button, 114 times, with a sword | `ACDirector.cpp:2036-2068` (`Kills >= 114`, `Pressed()`), `:782` `DrawSword()` | The climax breaks the project's own rule ("press on time is not gameplay") and still holds the weapon he threw out |
 | The cast has no rim, no outline | No `/Game/Look/Figure`, no overlay or material code in `ACFighter.cpp`, `install_bodies.py` sets no materials; `Handoff/anim/INSTALL_NEW_BODIES.md:32`: "The game has its own look; check them under it." Nobody did | Dark glossy figures in dark rooms: faces and limbs vanish (`devlog/look/bedroom_tripo_shots.png`, `street_tripo.png`). In `Handoff/art/figures_v3_in_action.mp4` the same bodies are striking |
 | First-draft words | `ACDirector.cpp:1686, 1694` still show "That is the cut the court was shown." and "This is the night, uncut."; `:1995-2016` the old kitchen lines; speakers are "HIS WIFE", "HIS BROTHER" | The human's sharpest note on writing, 20 hours old. `SCRIPT.md` draft two answers it and is not in the game |
-| The bedroom is a hall | `make_sets.py:764-765`: 13 x 9 m under a 3 m lid, one lamp of 520 cd | Enlarging the room answered "cramped" with emptiness (`devlog/look/bedroom_fix2_shots.png`) |
+| The bedroom is a hall | `make_sets.py:764-765, 791-848`: 13 x 9 m under a 3 m lid, lit by four small lamps (170 to 520 cd) and a row of kickers | Enlarging the room answered "cramped" with emptiness (`devlog/look/bedroom_fix2_shots.png`) |
 | One exposure for every set | `make_sets.py:1170-1171` fixed at 5.0 | The clerk's corner is black (`devlog/look/court_tripo_room.png`); fights are muddy; the rim values tuned in the probe (0.8) are invisible at this exposure |
 | Mixed prop styles | chunky-brick Tripo hut beside flat painted walls and a flat disc moon (`devlog/look/roof_fix_shots.png`) | "We don't have an art style" |
 | Kitchen to bedroom is "SPACE go up" | `ACDirector.cpp:2021-2026` | His note 4 (walk upstairs); a session started it, uncommitted (`Scripts/blender/make_stairs.py`) |

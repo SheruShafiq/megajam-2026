@@ -8,8 +8,8 @@ Last edited: Nov 13, 15:15 local, by the review session. Why each line is here: 
 
 ## The clock (local time, UTC+1)
 - Feature freeze **Nov 15, 18:00**. Submitted by the human **Nov 16, 00:00**. Hard deadline Nov 16, 02:59.
-- Usage: the main account's five-hour limit resets at 17:30 on Nov 13; a weekly limit was reported at 14:19 with a
-  reset at 05:00 on Nov 14. **At most three sessions at once from here on.**
+- Usage: the main account's five-hour limit resets at 17:30 on Nov 13; a weekly limit was reported at 14:19, its
+  reset shown as 05:00. **At most three sessions at once from here on.**
 
 ## The one sentence the game has to prove
 A court shows three cuts of one night and calls it murder; the player then plays the night uncut, where **a bullet
@@ -36,7 +36,7 @@ the fight beats of `ACDirector.cpp` (DuelOne to RoofDuel, Rampage, their cases i
       bullet kills a faceless gunman.
 - [ ] A3. Tells by light on the outline (needs B1).
 - [ ] A4. Blades press: no backing off between strings, shorter rests.
-- [ ] A5. Open, then shoot. Vee's phase one faster. The roof: Axon takes three, not sixteen.
+- [ ] A5. Open, then shoot. Vee's phase one faster. The roof: Axon takes three, not fourteen.
 - [ ] A6. The last charge, by decision 3.
 
 **Lane B: look and house.** Owns `AsCharged/Scripts/make_sets.py`, the look scripts, materials and lights.
