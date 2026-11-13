@@ -24,6 +24,25 @@ the v3 bones where they put the v2 ones. Measured against the game's own skeleto
 values by about 154 deg only because Brother v2 stands in an A with palms back and Axon in a T with palms down; the
 anatomy relation is the same.
 
+## Axon refitted, Nov 13 night (his play: "a strange square belly", "shoes twisted in bizarre ways")
+**Reimport `axonv3_ue.glb` over `SK_AxonV3`** (same name, same Brother skeleton) **and rewrite his grip clips**
+(`/Game/Anim/AxonV3/A_Grip_*` from `grip_curls_cast.json`, body `axonv3`: their rotations moved by up to 16 deg).
+His grip points are unchanged (section 4).
+- **Cause:** the game plays the old brother's clips on him as they are. He had been fitted against Brother v2,
+  whose bones sit differently in the flesh from the old brother's (they were themselves copied from the accused),
+  and his knee and ankle joints were placed where Meshy put them, not where the old brother's sit. At the brother's
+  rest pose his thighs swung back, his head bowed about 10 deg and his shoes pitched up and turned (pictures:
+  `sheets/axonv3_before_after.jpg`).
+- **Fix:** fitted against the old brother himself (`Handoff/anim/bodies/brother_ue.glb`, which matches the game's
+  brother skeleton exactly), then `scripts/cast_match_rest.py`: the pelvis, spine, neck, head, legs and feet take the
+  old brother's rest orientation in the world, so his clips leave those parts standing as Axon stands (checked: 0.02
+  deg). Arms and hands keep the fit along the limb (he stands in a T, the brother in an A). Weights as before.
+- **Proof:** a turntable in the brother's rest pose (`sheets/axonv3_turnaround.mp4`), belly, feet and hands close
+  (`sheets/axonv3_closeups.jpg`), every grip measured in range, the stress poses held. Not in the engine.
+- **The same cause is likely behind "the judge's face and body bent all over"** (he wears the faceless skeleton but
+  was fitted against Judge v2) **and may touch Clyde** (fitted against Clyde v2, feet 35 deg from the accused's).
+  The same two steps (fit against the clip donor, then cast_match_rest.py) apply if either is wanted.
+
 ## The hands: read this before the grips go in
 1. **His own grips: `grip_curls_cast.json`** (same format as `Handoff/held/grip_curls.json`: engine local rotations,
    cm), bodies `clydev3`, `judgev3`, `axonv3`, every object the v2 bodies have plus `Rest_L/R`. Write them as the

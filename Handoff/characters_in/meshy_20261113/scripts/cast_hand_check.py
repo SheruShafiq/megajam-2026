@@ -26,6 +26,12 @@ from mathutils import Matrix, Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 PALM_SIDE = argv[argv.index("--palm") + 1] if "--palm" in argv else "down"   # down | up: where the palms face at rest
 NOSHOT = "--no-shots" in argv
+BODYSHOTS = "--body-shots" in argv
+argv = [a for a in argv if a != "--body-shots"]
+TURN = int(argv[argv.index("--turntable") + 1]) if "--turntable" in argv else 0
+if TURN:
+    i = argv.index("--turntable")
+    argv = argv[:i] + argv[i + 2:]
 EMIT = None
 if "--emit" in argv:
     i = argv.index("--emit")
@@ -113,6 +119,8 @@ def pose_source(spec):
         d = json.load(open(path))["poses"][body][pose]
         return {b: v["rot"] for b, v in d.items()}
     sk = json.load(open(os.path.join(REPO, rest)))["bones"]
+    if kind == "all":       # every bone at that skeleton's rest rotation: what a clip keyed on it does to this body
+        return {b["name"]: b["rot"] for b in sk if b["name"] != "root" and not b["name"].startswith("ik_")}
     return {b["name"]: b["rot"] for b in sk if any(b["name"].startswith(f) for f in FING + ("thumb",))}
 
 
@@ -338,6 +346,26 @@ for pname, P in ({} if NOSHOT else POSED).items():
         pb = arm.pose.bones[b]
         pb.matrix = Matrix((np.linalg.inv(AW) @ (C @ P[b] @ Ci) @ K[b]).tolist())
         bpy.context.view_layer.update()
+    if BODYSHOTS:
+        for view, d, at, hw in (("body_front", (0, -1, 0.1), (0, 0, 0.9), 1.0), ("body_side", (1, 0, 0.1), (0, 0, 0.9), 1.0),
+                                ("belly", (0.3, -1, 0.1), (0, 0, 1.05), 0.3), ("feet", (0.5, -1, 0.4), (0, -0.05, 0.08), 0.3)):
+            d = Vector(d).normalized()
+            cam.data.type = "ORTHO"
+            cam.data.ortho_scale = 2 * hw
+            cam.location = Vector(at) + d * 4
+            cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+            sc.render.filepath = os.path.join(OUT, "%s_%s.png" % (pname, view))
+            bpy.ops.render.render(write_still=True)
+        for i in range(TURN):         # a turntable, 1.6 m out, at chest height, for a video of the whole body
+            a = 2 * math.pi * i / TURN
+            d = Vector((math.sin(a), -math.cos(a), 0.12)).normalized()
+            cam.data.type = "PERSP"
+            cam.data.lens = 50
+            cam.location = Vector((0, 0, 0.95)) + d * 3.4
+            cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+            sc.render.filepath = os.path.join(OUT, "%s_turn_%03d.png" % (pname, i))
+            bpy.ops.render.render(write_still=True)
+        cam.data.type = "PERSP"
     for s in [k for k in report[pname] if k in ("l", "r")]:
         h = Vector((C @ P["hand_" + s] @ np.array([0, 0, 0, 1.0]))[:3])
         m = Vector((C @ P["middle_02_" + s] @ np.array([0, 0, 0, 1.0]))[:3])
