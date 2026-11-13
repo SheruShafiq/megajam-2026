@@ -223,5 +223,23 @@ pistol-sized is the pistol.
 6. **Surprise.** Standing idle; the head and shoulders turn sharply to one side, half a step back, the hands
    starting to rise; hold. Three different ones, for the crowd.
 
-Files go into `Handoff/capture_in/`, named by the move. The service is his to choose and sign up to; read its
-licence for the output first and write it into the dev log's tools list.
+How to film so one camera can read it: 60 frames a second if the phone offers it; a second of standing still
+before and after each move; each move a little slower than life (the game retimes it, idea 2); moves that travel
+forward (her blow, his arm coming up) filmed side-on so they cross the frame, the rest facing the phone. Keep
+each move under four seconds.
+
+The converter, as read on Nov 13 (web search; check the pages again before relying on them):
+- **Rokoko Vision** (the pick): a free account processes 30 seconds of video a month and exports FBX (BVH is
+  paid). So the first batch is the six shortest, most-seen moves: the high cut, the raise, her blow, her knees,
+  the shoulder shot, one surprise. Its page says exports may be used in any project, commercial included, in a
+  passage about its motion library; the terms for video output were not found, so he reads them.
+- **DeepMotion**: about 60 seconds a month free, FBX, BVH and GLB, but the free plan is non-commercial; a
+  commercial licence starts at about $9 to $15 a month. A purchase, so his decision.
+- **With no account at all:** pose landmarks from the video by an Apache-licensed library on this PC, fed to our
+  own `posekit` frame by frame. Rougher, unlimited, two to three hours of an agent to build. Only if the two
+  above fail.
+
+Files go into `Handoff/capture_in/` (FBX named by the move: `cut_high`, `raise`, `blow`, `kneel`, `shot_shoulder`,
+`surprise_1`), videos into `Handoff/capture_in/video/`. Intake: FBX into Blender, out as GLB (Blender's FBX
+skeletons arrive at scale 100 in the engine), then the retarget the Kimodo clips use. The service goes into the
+dev log's tools list with its licence line.
