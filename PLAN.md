@@ -114,7 +114,10 @@ Never cut: the court frame, the parry, the packaged build on day 2.
      deforming meshes and the generated props, with no mesh cards. Needs hardware ray tracing (ours is on). Risk:
      first-launch cost, like hit lighting on Nov 12 (8 fps for 40 s). Test in a package on the laptop or leave off.
   5. **Nanite on the generated props.** `import_assets.py` never enables it; dense Rodin and Tripo meshes are what
-     it is for. A free win in frame time; check the zip size after.
+     it is for. A free win in frame time; check the zip size after. `AsCharged/Scripts/nanite_props.py` (Nov 13,
+     untried: written while another session held the editor) reports per mesh in its default mode; `APPLY = True` turns
+     it on for meshes of 20,000+ triangles with no translucent material. Re-run it after every props import (a
+     re-import may reset the setting).
   Not worth it this jam: moving the game's animation to the Unreal Animation Framework (Experimental; a rewrite
   of working code three days out), Dynamic Wind (no foliage), Unreal Canvas and the Knowledge Base (tools, not
   the game). Nothing found that holds the engine back: hit lighting is off on purpose (measured), DLSS runs
