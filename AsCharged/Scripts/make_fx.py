@@ -20,6 +20,8 @@ TEMPLATE = "/Niagara/DefaultAssets/Templates/Systems/DirectionalBurst.Directiona
 SPRITES = "/Script/Niagara.NiagaraSpriteRendererProperties"
 ADD = "/Game/FX/M_FXAdd.M_FXAdd"
 FLAME = "/Game/FX/M_FXFlame.M_FXFlame"
+BOOK = "/Game/FX/M_FXFlameBook.M_FXFlameBook"
+SUBUV = "/Niagara/Modules/Update/SubUV/SubUVAnimation.SubUVAnimation"
 SMOKE = "/Game/FX/M_FXSmoke.M_FXSmoke"
 AGE = "Particles.NormalizedAge"
 NOISE_FILE = os.path.join(os.path.dirname(HERE), "SourceArt", "FX", "T_FXNoise.png")
@@ -71,7 +73,7 @@ def new_system(name):
 
 
 def emitter(system, name, rate, life, size, speed, cone, lift, drag, rgb, alpha, material, radius=10.0, aligned=False, curl=0.0,
-            foot=False, sorted_=False):
+            foot=False, sorted_=False, book=None):
     """One sprite emitter. life, size and speed are (min, max); size may be ((w, h)) for a tall sprite.
     rgb and alpha are HLSL over the particle's age (0 at birth, 1 at death). foot: the sprite stands on the
     particle's place (a flame rises from it) instead of being centred on it. sorted_: far sprites are drawn
@@ -84,15 +86,20 @@ def emitter(system, name, rate, life, size, speed, cone, lift, drag, rgb, alpha,
     put("ParticleSpawnScript", "InitializeParticle", "Color", colour(1, 1, 1, 1))
     if isinstance(size[0], tuple):
         put("ParticleSpawnScript", "InitializeParticle", "Sprite Size Mode", enum("/Niagara/Enums/ENiagara_SizeScaleMode.ENiagara_SizeScaleMode", "ENiagara_SizeScaleMode::NewEnumerator4"))
-        put("ParticleSpawnScript", "InitializeParticle", "Sprite Size", v2(*size[0]))
+        if book:
+            # Each flame its own height (0.75 to 1.25 of the given size): equal sprites made a flat-topped comb.
+            put("ParticleSpawnScript", "InitializeParticle", "Sprite Size", hlsl(
+                "float2(%g, %g) * (0.75 + 0.5 * frac(sin(Engine.Time * 917.31 + Emitter.Age * 37.7) * 43758.5453))" % size[0]))
+        else:
+            put("ParticleSpawnScript", "InitializeParticle", "Sprite Size", v2(*size[0]))
     else:
         put("ParticleSpawnScript", "InitializeParticle", "Uniform Sprite Size Min", f(size[0]))
         put("ParticleSpawnScript", "InitializeParticle", "Uniform Sprite Size Max", f(size[1]))
     if foot:
         # The template turns every sprite a random 0 to 360 degrees: right for a round dab, wrong for a flame,
         # which stands up and only leans a little.
-        put("ParticleSpawnScript", "InitializeParticle", "Sprite Rotation Angle Min", f(-7.0))
-        put("ParticleSpawnScript", "InitializeParticle", "Sprite Rotation Angle Max", f(7.0))
+        put("ParticleSpawnScript", "InitializeParticle", "Sprite Rotation Angle Min", f(-10.0))
+        put("ParticleSpawnScript", "InitializeParticle", "Sprite Rotation Angle Max", f(10.0))
     put("ParticleSpawnScript", "ShapeLocation", "Sphere Radius", f(radius))
     call("SetStackInputData", {"stackInputRef": stack(system, name, "ParticleSpawnScript", "AddVelocity", ["Velocity Speed", "Minimum"]), "inputData": f(speed[0])})
     call("SetStackInputData", {"stackInputRef": stack(system, name, "ParticleSpawnScript", "AddVelocity", ["Velocity Speed", "Maximum"]), "inputData": f(speed[1])})
@@ -120,8 +127,19 @@ def emitter(system, name, rate, life, size, speed, cone, lift, drag, rgb, alpha,
                 # read of the list is the judge of whether anything is still wrong.
                 if "No stack issue" not in str(error):
                     raise
-    look = '{"Material":{"refPath":"%s"},"Alignment":"%s","bCastShadows":false,"PivotInUVSpace":{"x":0.5,"y":%s},"SortMode":"%s"}' % (
-        material, "VelocityAligned" if aligned else "Unaligned", "1.0" if foot else "0.5", "ViewDepth" if sorted_ else "None")
+    if book:
+        # The engine's SubUV Animation module: each particle plays the flipbook's frames once over its life.
+        call("AddModule", {"moduleLocationRef": stack(system, name, "ParticleUpdateScript"), "moduleAsset": ref(SUBUV)})
+        # The plain (first) version of the module: frame = lookup x frames. The newer one reads the frame count
+        # from a renderer it must be pointed at, and left alone it played one frame for ever (seen Nov 13).
+        # Each particle starts somewhere else in the flipbook (its own random, written at birth): started
+        # together, the tongues rose in step like a comb.
+        put("ParticleUpdateScript", "SubUVAnimation", "Number Of Frames", f(book[0] * book[1]))
+        put("ParticleUpdateScript", "SubUVAnimation", "SubUV Lookup Index",
+            hlsl("frac(Particles.MaterialRandom + %s * 0.9) * 0.999" % AGE))
+    look = '{"Material":{"refPath":"%s"},"Alignment":"%s","bCastShadows":false,"PivotInUVSpace":{"x":0.5,"y":%s},"SortMode":"%s"%s}' % (
+        material, "VelocityAligned" if aligned else "Unaligned", "1.0" if foot else "0.5", "ViewDepth" if sorted_ else "None",
+        ',"SubImageSize":{"x":%d,"y":%d},"bSubImageBlend":true' % book if book else "")
     call("SetRendererData", {"rendererRef": stack(system, name, renderer=0), "rendererData": {"propertyValues": look}})
 
 
@@ -237,23 +255,25 @@ def fire():
     so flame sits at 15 to 45. The first try used 2 to 4 and could not be seen at all against a lit wall."""
     system = new_system("NS_Fire")
     # Smoke: lit orange from below where it leaves the flames, dark by the time it is overhead.
-    emitter(system, "Smoke", rate=9, life=(2.6, 4.4), size=(150, 240), speed=(80, 140), cone=12, lift=30, drag=0.2,
-            rgb="lerp(float3(1.6, 0.6, 0.18), float3(0.10, 0.085, 0.08), saturate(%s * 2.5))" % AGE,
-            # It shows only once it has climbed out of the flames: smoke inside them turned the gold grey-green.
-            alpha="0.55 * saturate((%s - 0.22) * 3.0) * saturate((1.0 - %s) * 1.6)" % (AGE, AGE),
+    emitter(system, "Smoke", rate=7, life=(3.0, 4.6), size=(170, 280), speed=(110, 170), cone=12, lift=30, drag=0.2,
+            rgb="lerp(float3(2.4, 0.9, 0.3), float3(0.22, 0.19, 0.17), saturate((%s - 0.3) * 2.5))" % AGE,
+            # It shows only once it has climbed well out of the flames (a dark blob sitting on them read as a hat),
+            # and stays thin: a veil the wall shows through.
+            alpha="0.32 * saturate((%s - 0.38) * 3.0) * saturate((1.0 - %s) * 1.6)" % (AGE, AGE),
             material=SMOKE, radius=40, sorted_=True)
     # The glow at the foot: a few big soft dabs, so the flames have a bright bed to rise from.
-    emitter(system, "Glow", rate=10, life=(0.35, 0.6), size=(110, 160), speed=(10, 40), cone=30, lift=0, drag=1.0,
-            rgb="float3(20.0, 9.0, 2.2)",
+    emitter(system, "Glow", rate=14, life=(0.35, 0.6), size=(140, 200), speed=(10, 40), cone=30, lift=0, drag=1.0,
+            rgb="float3(34.0, 15.0, 3.5)",
             alpha="0.5 * saturate(%s * 6.0) * saturate(1.0 - %s)" % (AGE, AGE),
             material=ADD, radius=20)
-    # The flames: tall upright tongues standing on their foot. They hardly travel; the rising is the noise that
-    # climbs through them. Their colour is the material's (deep red, orange, gold); the particle gives the
-    # strength, and its alpha is the flame's life: as it falls the tongue is worn to wisps.
-    emitter(system, "Flames", rate=15, life=(0.7, 1.3), size=((96, 240),), speed=(15, 45), cone=20, lift=30, drag=0.4,
-            rgb="float3(20.0, 20.0, 20.0)",
-            alpha="saturate(%s * 5.0) * saturate(1.15 - %s)" % (AGE, AGE),
-            material=FLAME, radius=44, foot=True, sorted_=True)
+    # The flames: a simulated flame played as a flipbook (fx_sim.py; 64 frames, about two seconds of fire) on a few
+    # tall sprites that stand on their foot. Each plays it once over its life and fades in and out, and several
+    # overlap at different points of it, so no loop is ever seen. (Until Nov 13 the tongues were a teardrop worn by
+    # noise in the material: it read as a flat cut-out sheet.)
+    emitter(system, "Flames", rate=4.0, life=(1.8, 2.5), size=((190, 380),), speed=(4, 14), cone=10, lift=0, drag=1.0,
+            rgb="float3(34.0, 34.0, 34.0)",
+            alpha="saturate(%s * 6.0) * saturate((1.0 - %s) * 3.5)" % (AGE, AGE),
+            material=BOOK, radius=38, foot=True, sorted_=True, book=(8, 8))
     emitter(system, "Embers", rate=16, life=(1.6, 3.4), size=(2.5, 5.5), speed=(110, 300), cone=24, lift=46, drag=0.35,
             rgb="lerp(float3(60.0, 28.0, 6.0), float3(24.0, 4.0, 0.4), %s)" % AGE,
             alpha="saturate(%s * 10.0) * saturate((1.0 - %s) * 3.0)" % (AGE, AGE),

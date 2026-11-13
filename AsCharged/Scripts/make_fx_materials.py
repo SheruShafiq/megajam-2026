@@ -8,6 +8,8 @@ The sprite materials of the particle effects. Each takes its strength and tint f
                       deep red, orange, gold by how thick and low the flame is; the particle gives the strength
   /Game/FX/M_FXSmoke  a billow that lies over the picture: a dab broken up by slow noise
   /Game/FX/M_FXBeam   the bullet's line (a ribbon): a hard bright core in a faint sleeve
+  /Game/FX/M_FXFlameBook  a flame played from a flipbook (T_Flame_8x8, simulated by fx_sim.py): the engine's
+                      sub-image node blends one frame into the next; the particle gives strength (RGB) and cover (A)
 The noise is read in world space, so neighbouring sprites share one moving pattern and read as one fire.
 Written during the jam (2026-11-12).
 """
@@ -60,6 +62,54 @@ float across = 1.0 - abs(UV.y * 2.0 - 1.0);            // 1 on the centre line o
 float f = (pow(across, 6.0) + 0.16 * across * across) * Life;   // a hard bright core in a faint sleeve
 return float4(f, f, f, f);
 """
+
+
+def import_picture(filename, name):
+    task = unreal.AssetImportTask()
+    task.set_editor_property("filename", filename)
+    task.set_editor_property("destination_path", FOLDER)
+    task.set_editor_property("destination_name", name)
+    task.set_editor_property("replace_existing", True)
+    task.set_editor_property("automated", True)
+    task.set_editor_property("save", True)
+    tools.import_asset_tasks([task])
+    texture = eal.load_asset(FOLDER + "/" + name)
+    if not texture:
+        raise RuntimeError(name + " did not import from " + filename)
+    return texture
+
+
+def book(name, picture, cover=0.9):
+    """A sprite that plays a simulated flipbook (8 by 8 frames). The particle's frame is set in Niagara (the
+    engine's SubUV Animation module); the sub-image node here blends the two frames either side of it, so
+    64 frames play smoothly over a second or two. Light is weighed by cover (alpha composite): the thin edge of
+    a flame adds its glow, the thick core covers what is behind it."""
+    texture = import_picture(os.path.join(os.path.dirname(NOISE_FILE), picture + ".png"), picture)
+    texture.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_DEFAULT)
+    texture.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP)
+    eal.save_asset(FOLDER + "/" + picture)
+    mat, path = begin(name, unreal.BlendMode.BLEND_ALPHA_COMPOSITE)
+    sub = mel.create_material_expression(mat, unreal.MaterialExpressionParticleSubUV, -700, 0)
+    sub.set_editor_property("texture", texture)
+    sub.set_editor_property("blend", True)
+    colour = mel.create_material_expression(mat, unreal.MaterialExpressionParticleColor, -700, 300)
+    alpha = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -400, 200)
+    mel.connect_material_expressions(sub, "A", alpha, "A")
+    mel.connect_material_expressions(colour, "A", alpha, "B")
+    lit = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -400, 0)
+    mel.connect_material_expressions(sub, "RGB", lit, "A")
+    mel.connect_material_expressions(colour, "RGB", lit, "B")
+    light = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -150, 0)
+    mel.connect_material_expressions(lit, "", light, "A")
+    mel.connect_material_expressions(alpha, "", light, "B")
+    covered = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -150, 200)
+    covered.set_editor_property("const_b", cover)
+    mel.connect_material_expressions(alpha, "", covered, "A")
+    mel.connect_material_property(light, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.connect_material_property(covered, "", unreal.MaterialProperty.MP_OPACITY)
+    mel.recompile_material(mat)
+    eal.save_asset(path)
+    return path
 
 
 def noise_texture():
@@ -172,5 +222,6 @@ made = [dab("M_FXAdd", unreal.BlendMode.BLEND_ADDITIVE, 1.6),
         # stacked additive tongues summed to a white cloud.
         shaped("M_FXFlame", unreal.BlendMode.BLEND_ALPHA_COMPOSITE, FLAME, noise),
         shaped("M_FXSmoke", unreal.BlendMode.BLEND_ALPHA_COMPOSITE, SMOKE, noise),
-        shaped("M_FXBeam", unreal.BlendMode.BLEND_ADDITIVE, BEAM, noise, ribbon=True)]
+        shaped("M_FXBeam", unreal.BlendMode.BLEND_ADDITIVE, BEAM, noise, ribbon=True),
+        book("M_FXFlameBook", "T_Flame_8x8")]
 made
