@@ -168,7 +168,7 @@ void AACHUD::Keycap(const FString& Key, const FString& Verb, float CentreX, floa
 	}
 }
 
-int32 AACHUD::HeldLineAt(const FVector2D& Position, float Top) const
+int32 AACHUD::HeldLineAt(const FVector2D& Position, float Top, int32 Count) const
 {
 	if (!Canvas)
 	{
@@ -188,10 +188,10 @@ int32 AACHUD::HeldLineAt(const FVector2D& Position, float Top) const
 		}
 		return -1;
 	}
-	const float Lines[] = { Top, Top + 0.055f, Top + 0.110f };
-	for (int32 Index = 0; Index < 3; ++Index)
+	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		if (Position.X >= Left && Position.X <= Left + 360.0f * S && Position.Y >= H * Lines[Index] - 6.0f * S && Position.Y <= H * Lines[Index] + 42.0f * S)
+		const float Line = Top + 0.055f * Index;
+		if (Position.X >= Left && Position.X <= Left + 400.0f * S && Position.Y >= H * Line - 6.0f * S && Position.Y <= H * Line + 42.0f * S)
 		{
 			return Index;
 		}
@@ -560,9 +560,9 @@ void AACHUD::DrawHUD()
 		const float TitleIn = FMath::Clamp(Age / 0.6f, 0.0f, 1.0f);
 		Type(TEXT("AS CHARGED"), W * 0.5f, H * (0.075f - 0.012f * (1.0f - TitleIn)), 58.0f, Faded(Paper, TitleIn), TEXT("Carved"), 300);
 		Rule(W * 0.5f, H * 0.158f, 64.0f * S * TitleIn, Red);
-		static const TCHAR* Words[] = { TEXT("BEGIN"), TEXT("SETTINGS"), TEXT("ADJOURN") };
-		static const TCHAR* Heads[] = { TEXT("indictment"), TEXT("order of the court"), TEXT("motion") };
-		static const TCHAR* Feet[] = { TEXT("the state v. clyde"), TEXT("picture, sound, controls"), TEXT("the court will rise") };
+		static const TCHAR* Words[] = { TEXT("PLAY"), TEXT("SETTINGS"), TEXT("QUIT") };
+		static const TCHAR* Heads[] = { TEXT("indictment"), TEXT("order of the court"), TEXT("adjournment") };
+		static const TCHAR* Feet[] = { TEXT("begin the hearing"), TEXT("picture, sound, controls"), TEXT("exit to desktop") };
 		int32 Typed = 0;
 		for (int32 Index = 0; Index < 3; ++Index)
 		{
@@ -575,7 +575,8 @@ void AACHUD::DrawHUD()
 			const FVector Beside = Canvas->Project(Director->MenuPaper[Index] + FVector(0, 10, 0));
 			const float Cm = FMath::Abs(Beside.X - At.X) / 10.0f;
 			const float Px = Cm / S;   // Type takes sizes for a 1080-line picture
-			PaperAt[Index] = FVector2D(At.X, At.Y);
+			const FVector Rest = Canvas->Project(Director->MenuHome[Index]);
+			PaperAt[Index] = FVector2D(Rest.X, Rest.Y);
 			PaperHalf[Index] = FVector2D(13.0f * Cm, 15.0f * Cm);
 			bPapersDrawn = true;
 			Director->MenuChosen = MenuChoice;
@@ -745,7 +746,7 @@ void AACHUD::DrawHUD()
 			const FLinearColor Sheet(0.80f, 0.76f, 0.66f, 1.0f);
 			const FLinearColor Ink(0.05f, 0.04f, 0.04f, 1.0f);
 			const FLinearColor RedInk(0.62f, 0.08f, 0.07f, 1.0f);
-			const float SlipW = 470.0f * S, SlipTop = H * 0.315f, SlipH = H * 0.42f;
+			const float SlipW = 470.0f * S, SlipTop = H * 0.315f, SlipH = H * 0.475f;
 			const float SlipLeft = W * 0.5f - 150.0f * S;
 			for (int32 Step = 0; Step < 6; ++Step)
 			{
@@ -753,14 +754,14 @@ void AACHUD::DrawHUD()
 			}
 			DrawRect(Sheet, SlipLeft, SlipTop, SlipW, SlipH);
 			const float Column = W * 0.5f - 110.0f * S;
-			TypeAt(TEXT("the court is in"), Column, H * 0.345f, 16.0f, FLinearColor(Ink.R, Ink.G, Ink.B, 0.7f), TEXT("TypedItalic"), 0, -1);
-			TypeAt(TEXT("RECESS"), Column, H * 0.368f, 62.0f, Ink, TEXT("TypedBold"), 120, -1);
+			TypeAt(TEXT("the court is in recess"), Column, H * 0.345f, 16.0f, FLinearColor(Ink.R, Ink.G, Ink.B, 0.7f), TEXT("TypedItalic"), 0, -1);
+			TypeAt(TEXT("PAUSED"), Column, H * 0.368f, 62.0f, Ink, TEXT("TypedBold"), 120, -1);
 			DrawRect(Ink, Column, H * 0.462f, SlipW - 80.0f * S, FMath::Max(1.0f, 2.0f * S));
 			DrawRect(Ink, Column, H * 0.462f + 5.0f * S, SlipW - 80.0f * S, FMath::Max(1.0f, 1.0f * S));
-			static const TCHAR* HeldWords[] = { TEXT("resume the hearing"), TEXT("order of the court"), TEXT("adjourn") };
+			static const TCHAR* HeldWords[] = { TEXT("resume"), TEXT("settings"), TEXT("main menu"), TEXT("quit to desktop") };
 			static float SlipRule = 0.0f;
 			SlipRule = FMath::FInterpTo(SlipRule, static_cast<float>(MenuChoice), static_cast<float>(FApp::GetDeltaTime()), 16.0f);
-			for (int32 Index = 0; Index < 3; ++Index)
+			for (int32 Index = 0; Index < 4; ++Index)
 			{
 				const bool bHere = Index == MenuChoice;
 				TypeAt(HeldWords[Index], Column, H * (0.525f + 0.055f * Index), 26.0f, bHere ? Ink : FLinearColor(Ink.R, Ink.G, Ink.B, 0.5f), bHere ? TEXT("TypedBold") : TEXT("Typed"), 0, -1);
@@ -831,15 +832,17 @@ void AACHUD::DrawHUD()
 			else
 			{
 				const float Top = bTitleMenu ? 0.645f : 0.525f;
+				const int32 Count = bTitleMenu ? 3 : 4;
+				MenuChoice = FMath::Clamp(MenuChoice, 0, Count - 1);
 				int32 Act = -1;
 				if (bPoint && bMoved)
 				{
-					const int32 Over = HeldLineAt(Point, Top);
+					const int32 Over = HeldLineAt(Point, Top, Count);
 					MenuChoice = Over >= 0 ? Over : MenuChoice;
 				}
 				while (Input.TakeClick())
 				{
-					const int32 Over = bPoint ? HeldLineAt(Point, Top) : -1;
+					const int32 Over = bPoint ? HeldLineAt(Point, Top, Count) : -1;
 					if (Over >= 0)
 					{
 						MenuChoice = Over;
@@ -848,8 +851,8 @@ void AACHUD::DrawHUD()
 				}
 				while (Input.TakeKey(Key))
 				{
-					if (Key == EACMenuKey::Up || Key == EACMenuKey::Left) { MenuChoice = (MenuChoice + 2) % 3; }
-					else if (Key == EACMenuKey::Down || Key == EACMenuKey::Right) { MenuChoice = (MenuChoice + 1) % 3; }
+					if (Key == EACMenuKey::Up || Key == EACMenuKey::Left) { MenuChoice = (MenuChoice + Count - 1) % Count; }
+					else if (Key == EACMenuKey::Down || Key == EACMenuKey::Right) { MenuChoice = (MenuChoice + 1) % Count; }
 					else if (Key == EACMenuKey::Accept) { Act = MenuChoice; }
 					else if (Key == EACMenuKey::Back && bHeld) { Act = 0; }   // Escape lets go of a held film
 				}
@@ -953,11 +956,11 @@ void AACHUD::DrawSettings(float W, float H, float S)
 	const float Right = X1 - 34.0f * S;
 
 	// head of the form
-	TypeAt(TEXT("in the matter of the picture, the sound and the controls"), Left, Y0 + 26.0f * S, 14.0f, Faded(Ink, 0.7f), TEXT("TypedItalic"), 0, -1);
-	TypeAt(TEXT("ORDER OF THE COURT"), Left, Y0 + 46.0f * S, 38.0f, Ink, TEXT("TypedBold"), 60, -1);
+	TypeAt(TEXT("order of the court, in the matter of picture, sound and controls"), Left, Y0 + 26.0f * S, 14.0f, Faded(Ink, 0.7f), TEXT("TypedItalic"), 0, -1);
+	TypeAt(TEXT("SETTINGS"), Left, Y0 + 46.0f * S, 38.0f, Ink, TEXT("TypedBold"), 60, -1);
 	DrawRect(Ink, Left, Y0 + 96.0f * S, Right - Left, FMath::Max(1.0f, 2.0f * S));
 	DrawRect(Ink, Left, Y0 + 101.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
-	const FString ModeText = Settings.bSimple ? TEXT("short form") : TEXT("long form");
+	const FString ModeText = Settings.bSimple ? TEXT("basic  (show all)") : TEXT("all settings  (show basic)");
 	const float ModeWidth = TypeAt(ModeText, Right, Y0 + 26.0f * S, 14.0f, RedInk, TEXT("TypedBold"), 60, 1);
 	Hit(Right - ModeWidth - 10.0f * S, Y0 + 16.0f * S, Right + 6.0f * S, Y0 + 48.0f * S, 5, 0);
 
@@ -1028,7 +1031,7 @@ void AACHUD::DrawSettings(float W, float H, float S)
 			TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), Right, Y + 4.0f * S, 14.0f, Faded(Ink, 0.6f), TEXT("Typed"), 0, 1);
 			break;
 		case EACSettingKind::Action:
-			TypeAt(TEXT("so order"), Right, Y + 2.0f * S, 17.0f, bHere ? RedInk : Faded(Ink, 0.5f), TEXT("TypedBold"), 60, 1);
+			TypeAt(TEXT("apply"), Right, Y + 2.0f * S, 17.0f, bHere ? RedInk : Faded(Ink, 0.5f), TEXT("TypedBold"), 60, 1);
 			Hit(Right - 140.0f * S, Y, Right, Y + RowHeight, 3, Index);
 			break;
 		case EACSettingKind::Slider:

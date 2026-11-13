@@ -1,0 +1,217 @@
+{
+  "model": "v3.1-20260211",
+  "params": {
+    "texture": true,
+    "texture_quality": "standard",
+    "face_limit": 20000,
+    "pbr": false
+  },
+  "style_suffix": ", single object, isolated, centred, no background, no floor, no people, no text, no lettering, no logos, stylized hand-painted, clean readable shapes, dark aged materials, game asset",
+  "jobs": [
+    {
+      "name": "gavel",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "prompt": "a wooden judge's gavel, turned dark walnut, a brass band round the head, lying on its side"
+    },
+    {
+      "name": "sound_block",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "prompt": "a round wooden sound block for a gavel, dark walnut, slightly worn in the middle"
+    },
+    {
+      "name": "judge_bench_top",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "prompt": "the top of a judge's bench as a low slab: dark oak with a green leather inlay and a brass edge, seen as one flat desk top, 220 cm wide"
+    },
+    {
+      "name": "brass_desk_lamp",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "prompt": "an old brass desk lamp with a green glass shade"
+    },
+    {
+      "name": "case_files",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "prompt": "a stack of worn cardboard case files tied with red ribbon"
+    },
+    {
+      "name": "inkwell_tray",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "prompt": "a glass inkwell with a brass lid and a steel dip pen lying beside it on a small tray"
+    },
+    {
+      "name": "rubber_stamp",
+      "section": "1. The opening shot and the menu (the judge's bench, seen close)",
+      "prompt": "a rubber stamp with a turned wooden handle, standing on a red ink pad in a tin"
+    },
+    {
+      "name": "court_bench",
+      "section": "2. The courtroom",
+      "prompt": "the front of a tall judge's bench, dark carved oak panels, a cornice along the top, 470 cm wide, 240 cm tall, flat back"
+    },
+    {
+      "name": "accused_dock",
+      "section": "2. The courtroom",
+      "prompt": "a wooden dock for the accused in an old courtroom: a waist-high enclosure of dark oak panels with a brass rail, open at the back"
+    },
+    {
+      "name": "court_pew",
+      "section": "2. The courtroom",
+      "prompt": "a long wooden courtroom pew with a high back, dark oak, worn seat, 420 cm long"
+    },
+    {
+      "name": "court_balustrade",
+      "section": "2. The courtroom",
+      "prompt": "a wooden courtroom balustrade: a row of turned balusters under a handrail, dark oak, 580 cm long"
+    },
+    {
+      "name": "court_window",
+      "section": "2. The courtroom",
+      "prompt": "a tall narrow arched courtroom window with a stone surround and leaded glass, 500 cm tall"
+    },
+    {
+      "name": "clerk_desk",
+      "section": "2. The courtroom",
+      "prompt": "a clerk's writing desk, dark oak, sloped top, a low gallery rail round it"
+    },
+    {
+      "name": "court_doors",
+      "section": "2. The courtroom",
+      "prompt": "a pair of tall double courtroom doors, dark oak panels, brass handles, in a stone frame"
+    },
+    {
+      "name": "court_pendant",
+      "section": "2. The courtroom",
+      "prompt": "a hanging courtroom pendant light, a ring of brass with frosted glass globes"
+    },
+    {
+      "name": "terraced_house_front",
+      "section": "3. The street (the walk home)",
+      "prompt": "the front wall of a two-storey terraced brick house, a panelled front door with two stone steps, four sash windows with drawn curtains, flat like a stage flat, 800 cm wide"
+    },
+    {
+      "name": "bay_window_house_front",
+      "section": "3. The street (the walk home)",
+      "prompt": "the front wall of a two-storey terraced house with a ground-floor bay window and a slate roof edge, flat like a stage flat, 900 cm wide"
+    },
+    {
+      "name": "street_lamp",
+      "section": "3. The street (the walk home)",
+      "prompt": "an old cast-iron street lamp with a glass lantern, 430 cm tall"
+    },
+    {
+      "name": "garden_wall_gate",
+      "section": "3. The street (the walk home)",
+      "prompt": "a low brick garden wall with a wrought-iron gate between two brick posts"
+    },
+    {
+      "name": "privet_hedge",
+      "section": "3. The street (the walk home)",
+      "prompt": "a clipped privet hedge, 300 cm long, 130 cm tall"
+    },
+    {
+      "name": "saloon_car",
+      "section": "3. The street (the walk home)",
+      "prompt": "a small rounded four-door saloon car from the middle of the last century, dark green, chrome bumpers, no badges, no number plate"
+    },
+    {
+      "name": "winter_tree",
+      "section": "3. The street (the walk home)",
+      "prompt": "a bare winter street tree with a full round crown of branches, 650 cm tall"
+    },
+    {
+      "name": "dustbin",
+      "section": "3. The street (the walk home)",
+      "prompt": "a galvanised metal dustbin with a lid"
+    },
+    {
+      "name": "bicycle",
+      "section": "3. The street (the walk home)",
+      "prompt": "a black upright bicycle leaning on its stand"
+    },
+    {
+      "name": "kitchen_table",
+      "section": "4. The kitchen",
+      "prompt": "a plain scrubbed wooden kitchen table, 190 cm long"
+    },
+    {
+      "name": "kitchen_chair",
+      "section": "4. The kitchen",
+      "prompt": "a plain wooden kitchen chair with a spindle back"
+    },
+    {
+      "name": "kitchen_range",
+      "section": "4. The kitchen",
+      "prompt": "an old enamel kitchen range with two ovens and a hob, cream and black"
+    },
+    {
+      "name": "kitchen_cupboards",
+      "section": "4. The kitchen",
+      "prompt": "a run of painted wooden kitchen cupboards with a wooden worktop and a ceramic sink with one brass tap, 420 cm long"
+    },
+    {
+      "name": "kitchen_pendant",
+      "section": "4. The kitchen",
+      "prompt": "a hanging kitchen lamp with a dark enamel shade on a cloth cord"
+    },
+    {
+      "name": "kitchen_dresser",
+      "section": "4. The kitchen",
+      "prompt": "a kitchen dresser with plates on its shelves, painted wood"
+    },
+    {
+      "name": "double_bed",
+      "section": "5. The bedroom",
+      "prompt": "an iron-framed double bed with a wooden headboard, a pale blanket and two pillows"
+    },
+    {
+      "name": "wardrobe",
+      "section": "5. The bedroom",
+      "prompt": "a tall dark wooden wardrobe with two doors and a mirror in one"
+    },
+    {
+      "name": "folding_screen",
+      "section": "5. The bedroom",
+      "prompt": "a three-panel folding screen, dark wooden frames with pale cloth panels"
+    },
+    {
+      "name": "red_armchair",
+      "section": "5. The bedroom",
+      "prompt": "a worn red velvet armchair with rounded arms"
+    },
+    {
+      "name": "bookcase",
+      "section": "5. The bedroom",
+      "prompt": "a tall bookcase full of old books, dark wood"
+    },
+    {
+      "name": "chest_of_drawers",
+      "section": "5. The bedroom",
+      "prompt": "a chest of drawers with a small mirror on top, dark wood"
+    },
+    {
+      "name": "bedside_table",
+      "section": "5. The bedroom",
+      "prompt": "a bedside table with a small lamp with a cloth shade"
+    },
+    {
+      "name": "chimney_stack",
+      "section": "6. The roof",
+      "prompt": "a brick chimney stack with four clay pots, 220 cm tall"
+    },
+    {
+      "name": "roof_water_tank",
+      "section": "6. The roof",
+      "prompt": "a rooftop water tank on a steel frame, riveted, weathered"
+    },
+    {
+      "name": "roof_access_hut",
+      "section": "6. The roof",
+      "prompt": "a rooftop access housing: a small brick hut with a metal door"
+    },
+    {
+      "name": "roof_ventilation",
+      "section": "6. The roof",
+      "prompt": "a metal ventilation unit for a rooftop, boxy, louvred sides"
+    }
+  ]
+}

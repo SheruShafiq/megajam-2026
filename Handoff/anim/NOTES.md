@@ -438,3 +438,16 @@ Unreal's own cloth (Chaos Cloth, a Dataflow-built cloth asset), all by script th
   the video at real speed): `art/clyde_coat_cloth.mp4`. The panels hang and swing while the legs stride behind them.
 - Not yet: the stiffness, damping and collision values are the template's; tune after a person has seen it. Vee's
   trousers and hair could take the same path (her hair is fused to her head, so it needs its own split first).
+
+### The brother v2 and two elders: Meshy models rigged with automatic hands (2026-11-13, 00:55-01:30 local)
+Delivered: `bodies/brother_v2_ue.glb`, `bodies/elder_man_ue.glb`, `bodies/elder_woman_ue.glb`, landmarks and sheets;
+in the probe as BrotherV2, ElderMan, ElderWoman with idle, walk and pistol clips; film `art/brother_and_elders.mp4`.
+- Same path as Clyde v2 (reduced to 60,000 triangles, a Meshy auto-rig each for the body joints, 5 credits each), but
+  the hands were not read by eye: `scripts/auto_landmarks.py` turns each hand to point down along its own direction
+  (wrist to its farthest points: a bent wrist put the old man's fingers side-on to a forearm cut), cuts it every 3 mm and
+  follows each loop up from the tips; the thumb is the digit that parts nearest the wrist, the fingers are ordered from
+  it. Fingers lying together part late; a knuckle is then placed at about half the hand's length. Checked against the
+  joints read by eye on Vee v3: tips within 0.6 cm, knuckles within 1.2, the thumb's middle joint 2.2.
+- The overcoat man (the judge) had both hands in his coat pockets, fused there: the human is regenerating him.
+- To watch: the elder woman's pleated skirt splits between her legs in a stride (a second cloth job, like Clyde's coat);
+  the elder man's trousers have olive blotches in the generated texture itself.

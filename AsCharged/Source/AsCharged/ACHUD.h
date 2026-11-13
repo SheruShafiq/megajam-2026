@@ -42,7 +42,7 @@ private:
 
 public:
 	/** The held screen's three lines can be clicked: which one is under this point (0 go on, 1 settings, 2 leave), or -1. */
-	int32 HeldLineAt(const FVector2D& Position, float Top = 0.525f) const;
+	int32 HeldLineAt(const FVector2D& Position, float Top = 0.525f, int32 Count = 3) const;
 	/** Where the bench menu's three papers were on screen the last time they were drawn (centre, half size). */
 	FVector2D PaperAt[3];
 	FVector2D PaperHalf[3];

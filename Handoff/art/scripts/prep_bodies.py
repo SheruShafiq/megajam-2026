@@ -1,4 +1,4 @@
-"""Get rigged bodies ready to film in the probe: import each GLB, give it the figure look (rim per slot, outline),
+﻿"""Get rigged bodies ready to film in the probe: import each GLB, give it the figure look (rim per slot, outline),
 retarget the mannequin's idle, walk and pistol clips onto it, and compose the pistol-held versions (the curl of a donor
 body, rotation only, so the body's own finger lengths stay). The root is locked in every clip (the film stands them
 in place; the game moves bodies itself).
@@ -28,6 +28,12 @@ BODIES = {
                 "skeleton": "D:/t/gen/clyde_v2/clydev2_skeleton.json", "curl_from": "accused", "hint": "humanoid"},
     "VeeV3": {"glb": "D:/t/gen/vee_v3/veev3_ue.glb", "src": "D:/t/gen/vee_v3/vee_v3_ue.glb",
               "skeleton": "D:/t/gen/vee_v3/veev3_skeleton.json", "curl_from": "wife", "hint": "humanoid"},
+    "BrotherV2": {"glb": "D:/t/gen/npc4/brotherv2_ue.glb", "src": "D:/t/gen/npc4/YoungMan_ue.glb",
+                  "skeleton": "D:/t/gen/npc4/brotherv2_skeleton.json", "curl_from": "accused", "hint": "humanoid"},
+    "ElderMan": {"glb": "D:/t/gen/npc4/elderman_ue.glb", "src": "D:/t/gen/npc4/ElderlyMan_ue.glb",
+                 "skeleton": "D:/t/gen/npc4/elderman_skeleton.json", "curl_from": "accused", "hint": "humanoid"},
+    "ElderWoman": {"glb": "D:/t/gen/npc4/elderwoman_ue.glb", "src": "D:/t/gen/npc4/ElderlyWoman_ue.glb",
+                   "skeleton": "D:/t/gen/npc4/elderwoman_skeleton.json", "curl_from": "wife", "hint": "humanoid"},
 }
 LOCK = r'''
 import unreal

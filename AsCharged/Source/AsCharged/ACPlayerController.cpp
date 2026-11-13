@@ -406,17 +406,30 @@ void AACPlayerController::OnQuitKey()
 
 void AACPlayerController::MenuAct(bool bTitle, int32 Choice)
 {
-	if (Choice == 1)
+	// The title: play, settings, quit. A held film: resume, settings, main menu, quit. Leaving a hearing for the
+	// menu and leaving the game for the desktop are two things (the human, Nov 13).
+	const int32 Settings = 1;
+	const int32 Quit = bTitle ? 2 : 3;
+	if (Choice == Settings)
 	{
 		FACMenu::Get().Open(GetWorld());
 	}
-	else if (Choice == 2)
+	else if (Choice == Quit)
 	{
 		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
 	}
 	else if (bTitle)
 	{
-		FilmTakesButton();   // begin
+		FilmTakesButton();   // play
+	}
+	else if (Choice == 2)
+	{
+		SetPause(false);
+		const AACGameMode* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode<AACGameMode>() : nullptr;
+		if (AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr)
+		{
+			Director->GoTo(EACBeat::Title);   // back to the bench
+		}
 	}
 	else
 	{

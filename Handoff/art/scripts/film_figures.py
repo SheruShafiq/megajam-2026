@@ -41,8 +41,14 @@ if os.environ.get("FIG_SET", "v3") == "v3":   # the human's Meshy models (Nov 13
          "outline": "/Game/Look/Figure/MI_ClydeV2_Outline", "grip_from": "accused", "pistol": "/Game/Held/PistolClyde/PistolClyde/StaticMeshes/PistolClyde",
          "grip_loc": [float(v) for v in os.environ.get("FIG_GRIP_CLYDE", "0.6,-2.5,11.5").split(",")]},
     ]
+if os.environ.get("FIG_SET") == "npc":    # the brother and the two elders (Nov 13); no pistols
+    BODIES = [{"label": n, "mesh": "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s" % (n, n.lower(), n), "at": [x, 0], "yaw": 0,
+               "outline": "/Game/Look/Figure/MI_%s_Outline" % n, "grip_from": g, "grip_loc": [0.6, -2.5, 11.5]}
+              for n, x, g in (("ElderWoman", -150, "wife"), ("BrotherV2", 0, "accused"), ("ElderMan", 150, "accused"))]
 SEGMENTS = [("Idle", 2.0, False), ("Walk_F", 2.4, False), ("Pistol_Walk_Held", 2.4, True), ("Pistol_Aim_Held", 2.0, True),
             ("Pistol_Fire_Held", 0.7, True), ("Pistol_Aim_Held", 1.2, True)]
+if os.environ.get("FIG_SET") == "npc":
+    SEGMENTS = [("Idle", 2.5, False), ("Walk_F", 3.5, False)]
 LAMPS = [[-260, 320, 260, 45.0, [1.0, 0.78, 0.5], 1200.0],     # warm key, front left
          [0, -260, 240, 70.0, [0.55, 0.65, 1.0], 1200.0],      # cool back light: the rim reads against it
          [260, 260, 120, 12.0, [1.0, 0.85, 0.7], 900.0]]       # a faint fill, front right

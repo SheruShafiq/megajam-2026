@@ -33,6 +33,11 @@ public:
 private:
 	USoundBase* Find(FName Name);
 	static UACSoundBank* Get(const UObject* WorldContext);
+	/** Loads every sound now. A sound read from disk at the moment it is first played stops the picture for a
+	 *  moment and arrives late (the human, Nov 13: "laggy freezy", sounds not "timed right"). */
+public:
+	static void WarmAll(const UObject* WorldContext);
+private:
 	void SetBed(TObjectPtr<UAudioComponent>& Player, FName& Current, const UObject* WorldContext, FName Name, float Volume, float FadeSeconds);
 	/** While a voice speaks, the music steps back under it (about 10 dB) and comes back after. */
 	void Duck(const UObject* WorldContext, float Seconds);

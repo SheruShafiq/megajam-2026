@@ -1,5 +1,8 @@
 #include "ACSoundBank.h"
 
+#include "AssetRegistry/AssetData.h"
+#include "AssetRegistry/AssetRegistryModule.h"
+
 #include "AsCharged.h"
 #include "Components/AudioComponent.h"
 #include "Engine/GameInstance.h"
@@ -32,6 +35,25 @@ USoundBase* UACSoundBank::Find(FName Name)
 	}
 	Sounds.Add(Name, Loaded);   // remembered either way: a missing sound is asked for once
 	return Loaded;
+}
+
+void UACSoundBank::WarmAll(const UObject* WorldContext)
+{
+	UACSoundBank* Bank = Get(WorldContext);
+	if (!Bank)
+	{
+		return;
+	}
+	TArray<FAssetData> Found;
+	FAssetRegistryModule::GetRegistry().GetAssetsByPath(TEXT("/Game/Audio"), Found, true);
+	for (const FAssetData& Each : Found)
+	{
+		const FString Name = Each.AssetName.ToString();
+		if (Name.StartsWith(TEXT("S_")))
+		{
+			Bank->Find(FName(*Name.Mid(2)));
+		}
+	}
 }
 
 UACSoundBank* UACSoundBank::Get(const UObject* WorldContext)

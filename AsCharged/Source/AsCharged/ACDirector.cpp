@@ -71,6 +71,7 @@ void AACDirector::BeginPlay()
 			CrowdHome.Add(It->GetActorTransform());
 		}
 	}
+	UACSoundBank::WarmAll(this);
 	bAutoPlay = FParse::Param(FCommandLine::Get(), TEXT("ACAutoPlay"));
 	bAutoShots = FParse::Param(FCommandLine::Get(), TEXT("ACAutoShots"));
 	bAutoQuit = FParse::Param(FCommandLine::Get(), TEXT("ACAutoQuit"));
@@ -1280,8 +1281,10 @@ void AACDirector::TickBeat(float Step)
 			static const TCHAR* Sheets[] = { TEXT("Menu_Begin"), TEXT("Menu_Settings"), TEXT("Menu_Leave") };
 			if (MenuHeard != MenuChosen)
 			{
-				if (MenuHeard >= 0)
+				static double PaperHeardAt = 0.0;
+				if (MenuHeard >= 0 && FPlatformTime::Seconds() - PaperHeardAt > 0.3)
 				{
+					PaperHeardAt = FPlatformTime::Seconds();
 					UACSoundBank::Play(this, TEXT("ui_paper"), 0.45f, 1.0f, 0.08f);
 				}
 				MenuHeard = MenuChosen;
@@ -1325,7 +1328,8 @@ void AACDirector::TickBeat(float Step)
 			Black = 1.0f;
 			if (After(GavelLands))
 			{
-				Gavel();
+				UACSoundBank::Play(this, TEXT("gavel"), 1.0f);   // no white frame here: the picture rises out of the dark
+				UACSoundBank::Music(this, TEXT("music_court"), 0.45f, 2.5f);
 				// The picture opens on the gavel where it has just landed, held there.
 				APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 				const UStaticMeshComponent* Thing = Judge ? Judge->RightThing() : nullptr;
@@ -1376,7 +1380,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Black = 0.0f;   // the dark lifts with the blow
+			Black = FMath::Clamp(1.0f - StepTime / 0.5f, 0.0f, 1.0f);   // the dark lifts after the blow, over half a second
 			if (After(0.5f))
 			{
 				Say(TEXT("THE COURT"), TEXT("...and if the gallery cannot be quiet, the gallery will be cleared."));
