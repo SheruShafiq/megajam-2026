@@ -88,3 +88,6 @@ Handoff/props_in/tripo/
 Handoff/board/claims/
 Handoff/board/read/
 Handoff/board/editor.lock.json
+
+# The human on camera (capture videos stay on this PC)
+Handoff/capture_in/video/
