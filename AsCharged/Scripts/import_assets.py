@@ -87,6 +87,17 @@ def main():
                     "folderPath": "/Game/Props/Set", "assetName": "SM_Set_" + name, "sourceFile": source, "bReplaceExisting": True})
                 print("furniture", name, "->", [r["refPath"] for r in result if "StaticMeshes" in r["refPath"]])
         folders.append("/Game/Props/Set")
+    if "house" in wanted:
+        # the house's shell (claude-house, Handoff/house/INSTALL.md): 38 pieces, each placed by make_sets.py from house_placement.json
+        import glob
+        for source in sorted(glob.glob(os.path.join(REPO, "Handoff", "house", "glb", "SM_House_*.glb"))):
+            name = os.path.splitext(os.path.basename(source))[0]
+            if opts.pieces and name not in opts.pieces.split(","):
+                continue
+            result = client.tool("EditorToolset.StaticMeshToolset.ImportFile", {
+                "folderPath": "/Game/Props/House", "assetName": name, "sourceFile": source.replace("\\", "/"), "bReplaceExisting": True})
+            print("house", name, "->", [r["refPath"] for r in result if "StaticMeshes" in r["refPath"]])
+        folders.append("/Game/Props/House")
     path = os.path.join(os.environ.get("TEMP", "."), "ac_save_folders.py")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("FOLDERS = " + repr(folders) + "\n" + SAVE)

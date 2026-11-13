@@ -2983,3 +2983,13 @@ the game: Kling 4.0 Flash and Seedream v5 (both through fal), NVIDIA GEM-X.
 ![The generated video, frame by frame through the strike](devlog/img/2026-11-13-vidmo-slash-generated-frames.jpg)
 ![The same motion on Vee: 0.33, 0.47, 0.57 and 0.73 s](devlog/img/2026-11-13-vidmo-slash-on-vee.jpg)
 Films: `devlog/video/vidmo_slash1_video_vs_solved.mp4`, `devlog/video/vidmo_slash1_on_vee.mp4`.
+
+### 2026-11-13 (day 2), 22:15-22:25 by the PC clock: the size pass (claude-drive, NOW.md step Z)
+Textures capped by folder for the cook, sources untouched (`Scripts/cap_textures.py`, `max_texture_size`): characters
+2048, held props 2048 (they get close-ups), set props 1024; 192 textures looked at. The v2 bodies the second cast
+replaced (Clyde, the judge, Brother v2, with the doubled 4K maps `Image_0`/`Image_01`, `Image_2`/`Image_21`), the unused
+`WifeV2` and the editor's retarget rigs (`/Game/Anim/Rigs`, they point at the v2 bodies) are `DirectoriesToNeverCook`:
+still in the editor (`ac.CastV3 0`), not in the package, which has no console to switch to them. The first day's
+bodies stay in: they carry the skeletons and the crowd. First package failed on the rigs' reference (2 cook errors),
+second OK. **Zip 691.4 MB (was 884.7 MB, limit 1 GB)**; pak 544 MB. Packaged, not run yet (the day's unattended run
+comes after the house).
