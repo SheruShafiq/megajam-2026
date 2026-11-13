@@ -2994,7 +2994,7 @@ bodies stay in: they carry the skeletons and the crowd. First package failed on 
 second OK. **Zip 691.4 MB (was 884.7 MB, limit 1 GB)**; pak 544 MB. Packaged, not run yet (the day's unattended run
 comes after the house).
 
-### 2026-11-13 (day 2), 22:30-23:30 by the PC clock: the house in the game (claude-drive, NOW.md step H)
+### 2026-11-13 (day 2), 22:30-23:05 by the PC clock: the house in the game (claude-drive, NOW.md step H)
 **What.** claude-house's house is in `L_Main`: 38 pieces (`import_assets.py --only house` -> /Game/Props/House) and its
 ten generated small things (`--only furniture --pieces ...`), placed by `make_sets.py` from `house_placement.json`.
 The kitchen and the bedroom now stand in one house (KIT = house + (-450, 750, 0), BED = house + (990, 280, 370)), so
@@ -3016,3 +3016,9 @@ open doors carry it, its walls stop the camera as every room's do, the two shut 
 the kitchen door, hall, stair foot, landing, bedroom: `devlog/look/house_ue/house_sheet.png`. Not judged: the neon and
 the moon in the game's own light, exposure per set, the kitchen's ceiling lamp hanging 1.4 m (ceilings went 290 -> 340).
 **Built, measured, framed; not played.** Cost: nothing paid. Time-box was 4 h; used about 1.
+
+### 2026-11-13 (day 2), 23:10-23:30 by the PC clock: the day's package and unattended run (claude-drive)
+Shipping package from a clean stage with the second cast, the sound job, the size pass and the house: **zip 613.4 MB**
+(`Dev_AsCharged.zip`; 691.4 MB before the house, because seven textures capped earlier had not been saved and now
+are). `selfplay.ps1` from the zip: **reached the end card**, mean frame 9.75 ms over 29,623 frames (beats 11 to 23
+listed in the run's table). A run of the test hand, not a person: built, not played.
