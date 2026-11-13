@@ -6,7 +6,7 @@ import unreal
 
 mesh = unreal.load_asset(ARGS["mesh"])
 skeleton = mesh.get_editor_property("skeleton")
-folder = "/Game/Anim/" + ARGS["body"].capitalize()
+folder = ARGS.get("folder") or "/Game/Anim/" + ARGS["body"].capitalize()
 made = []
 for key, bones in ARGS["poses"].items():
     name = "A_Grip_" + key

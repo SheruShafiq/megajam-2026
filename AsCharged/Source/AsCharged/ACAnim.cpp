@@ -1,4 +1,4 @@
-#include "ACAnim.h"
+﻿#include "ACAnim.h"
 #include "HAL/IConsoleManager.h"
 
 #include "Animation/AnimSequence.h"
@@ -195,6 +195,9 @@ void UACAnimInstance::SetStride(bool bNowWalking, bool bNowStance)
 static TAutoConsoleVariable<float> CVarACLookAt(
 	TEXT("ac.LookAt"), 1.0f,
 	TEXT("How far a fighting body turns its head toward its opponent (0 the clip's own head, 1 all the way, at most 60 degrees). Live. (Nov 13: Vee stared off while she fought.)"));
+static TAutoConsoleVariable<float> CVarACWristMax(
+	TEXT("ac.WristMax"), 80.0f,
+	TEXT("No wrist bends further than this (degrees between forearm and hand) on any body; the hand is swung back to it (Nov 13, the human: no joint a human cannot do; the judge's presiding clip held 94-110). 0: off."));
 static TAutoConsoleVariable<FString> CVarACKnifeWrist(
 	TEXT("ac.KnifeWrist"), TEXT("-30 0 0"),
 	TEXT("A knife in the right hand: its wrist turned by these degrees (about the hand bone's own X, Y, Z) over whatever the clip does (the human, Nov 13: her hand curls up to hold the knife, not down). Live."));
@@ -508,6 +511,63 @@ void FACAnimProxy::Locomotion(FPoseContext& Out) const
 	}
 }
 
+namespace
+{
+	// No wrist past ac.WristMax: the hand swung back toward the forearm's line, about the axis the bend is around (the
+	// judge's presiding hand on the gavel held 94 deg on his new body, 110 on the old; Nov 13, the human's rule).
+	void ClampWrists(FCompactPose& Pose)
+	{
+		const float MaxDeg = CVarACWristMax.GetValueOnAnyThread();
+		const FBoneContainer& Bones = Pose.GetBoneContainer();
+		static const TCHAR* const WristBones[2][2] = { { TEXT("hand_r"), TEXT("middle_01_r") }, { TEXT("hand_l"), TEXT("middle_01_l") } };
+		for (const auto& Names : WristBones)
+		{
+			if (MaxDeg <= 0.0f)
+			{
+				break;
+			}
+			const int32 HandMesh = Bones.GetPoseBoneIndexForBoneName(Names[0]);
+			const int32 KnuckleMesh = Bones.GetPoseBoneIndexForBoneName(Names[1]);
+			if (HandMesh == INDEX_NONE || KnuckleMesh == INDEX_NONE)
+			{
+				continue;
+			}
+			const FCompactPoseBoneIndex Hand = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(HandMesh));
+			FCompactPoseBoneIndex Knuckle = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(KnuckleMesh));
+			if (!Hand.IsValid() || !Knuckle.IsValid())
+			{
+				continue;
+			}
+			// the knuckle in the hand's own space (through any bone between them)
+			FVector InHand = FVector::ZeroVector;
+			bool bReached = false;
+			for (FCompactPoseBoneIndex B = Knuckle; B.IsValid(); B = Bones.GetParentBoneIndex(B))
+			{
+				if (B == Hand)
+				{
+					bReached = true;
+					break;
+				}
+				InHand = Pose[B].TransformPosition(InHand);
+			}
+			const FVector Forearm = Pose[Hand].GetTranslation().GetSafeNormal();   // in the forearm's space
+			if (!bReached || InHand.IsNearlyZero() || Forearm.IsNearlyZero())
+			{
+				continue;
+			}
+			const FQuat HandRot = Pose[Hand].GetRotation();
+			const FVector Pointing = HandRot.RotateVector(InHand).GetSafeNormal();
+			const float Bend = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Forearm, Pointing), -1.0f, 1.0f)));
+			if (Bend > MaxDeg)
+			{
+				const FQuat Back = FQuat::FindBetweenNormals(Pointing, Forearm);
+				const FQuat Part(Back.GetRotationAxis(), FMath::DegreesToRadians(Bend - MaxDeg));
+				Pose[Hand].SetRotation((Part * HandRot).GetNormalized());
+			}
+		}
+	}
+}
+
 bool FACAnimProxy::Evaluate(FPoseContext& Output)
 {
 	Output.ResetToRefPose();
@@ -681,6 +741,8 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 		Close(Frame.GripLeft, FingersLeft);
 	}
 
+	ClampWrists(Output.Pose);
+
 	// kept before the body's own lengths go on: the next clip blends from it, and it is scaled again at the end (stored
 	// after, every blend into a clip lifted the judge 18 cm and let him settle: his hips are a fifth higher than the faceless')
 	LastFinal.CopyBonesFrom(Output.Pose);
@@ -810,6 +872,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 			}
 		}
 		FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(Whole), Output.Pose);
+		ClampWrists(Output.Pose);   // a pinned hand turned to lay a thing down (the judge's gavel) is held to it too
 	}
 	return true;
 }

@@ -24,7 +24,10 @@ WHERE = r'''
 import unreal, json
 w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
 out = {}
-for a in unreal.GameplayStatics.get_all_actors_with_tag(w, ARGS["tag"]):
+found = list(unreal.GameplayStatics.get_all_actors_with_tag(w, ARGS["tag"]))
+if ARGS["tag"] == "player":   # the player's body has no tag
+    found = [unreal.GameplayStatics.get_player_pawn(w, 0)]
+for a in found:
     m = a.get_component_by_class(unreal.SkeletalMeshComponent)
     h = m.get_socket_location(ARGS["bone"])
     f = a.get_actor_forward_vector()

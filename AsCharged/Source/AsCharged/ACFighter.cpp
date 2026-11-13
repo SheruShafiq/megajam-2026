@@ -16,6 +16,9 @@
 static TAutoConsoleVariable<int32> CVarOldBodies(
 	TEXT("ac.OldBodies"), 0,
 	TEXT("1: the first day's bodies instead of the human's cast (for comparison). Takes effect when a body is set (play start)."));
+static TAutoConsoleVariable<int32> CVarCastV3(
+	TEXT("ac.CastV3"), 1,
+	TEXT("1: the human's second cast (Clyde, the judge and Axon v3, Nov 13 evening); 0: the v2 bodies. Play start."));
 static TAutoConsoleVariable<int32> CVarOwnClips(
 	TEXT("ac.OwnClips"), 1,
 	TEXT("1: the cast play their donors' clips re-transferred onto their own bones (Anim/VeeV3, BrotherV2, ClydeV2, JudgeV2); 0: the donors' clips as they are. Play start."));
@@ -121,7 +124,28 @@ void AACFighter::SetBody(EACBody NewBody)
 	int32 Donor = Donors[Index];
 	USkeletalMesh* NewMesh = nullptr;
 	bool bCast = false;
-	if (CVarOldBodies.GetValueOnGameThread() == 0 && CastMeshes[Index])
+	// The second cast (claude-cast, Nov 13 evening, his "Yes, all three"): each bone framed as the v2 body's, so every
+	// clip the v2 body plays serves it; its own finger curls in /Game/Anim/<ClydeV3|JudgeV3|AxonV3>
+	// (Scripts/install_cast_v3_grips.py), its own grip points (fitted/INSTALL.md section 4). ac.CastV3 0: the v2 body.
+	static const TCHAR* CastV3Meshes[] = {
+		TEXT("/Game/Characters/Accused/clydev3_ue/SkeletalMeshes/SK_ClydeV3.SK_ClydeV3"),
+		nullptr,
+		TEXT("/Game/Characters/Brother/axonv3_ue/SkeletalMeshes/SK_AxonV3.SK_AxonV3"),
+		nullptr,
+		TEXT("/Game/Characters/Faceless/judgev3_ue/SkeletalMeshes/SK_JudgeV3.SK_JudgeV3"),
+		nullptr, nullptr };
+	static const TCHAR* CastV3Folders[] = { TEXT("ClydeV3"), nullptr, TEXT("AxonV3"), nullptr, TEXT("JudgeV3"), nullptr, nullptr };
+	// Right-hand grip points measured on each v3 body's own closed fist (*v3_grip_points.json, the rule with the palm at +Y):
+	// Clyde and Axon on the pistol, the judge on the gavel.
+	static const FVector CastV3Right[] = { FVector(-0.93, 3.37, 7.60), FVector::ZeroVector, FVector(-1.53, 3.83, 6.78),
+		FVector::ZeroVector, FVector(-0.95, 3.79, 6.82), FVector::ZeroVector, FVector::ZeroVector };
+	bool bV3 = false;
+	if (CVarOldBodies.GetValueOnGameThread() == 0 && CVarCastV3.GetValueOnGameThread() != 0 && CastV3Meshes[Index])
+	{
+		NewMesh = LoadObject<USkeletalMesh>(nullptr, CastV3Meshes[Index], nullptr, LOAD_NoWarn | LOAD_Quiet);
+		bV3 = bCast = NewMesh != nullptr;
+	}
+	if (!NewMesh && CVarOldBodies.GetValueOnGameThread() == 0 && CastMeshes[Index])
 	{
 		NewMesh = LoadObject<USkeletalMesh>(nullptr, CastMeshes[Index], nullptr, LOAD_NoWarn | LOAD_Quiet);
 		bCast = NewMesh != nullptr;
@@ -136,6 +160,7 @@ void AACFighter::SetBody(EACBody NewBody)
 		Index = 0;   // not cast yet: the accused stands in
 		Donor = 0;
 		bCast = false;
+		bV3 = false;
 		NewMesh = LoadObject<USkeletalMesh>(nullptr, Meshes[0]);
 		Library = LoadObject<UAnimSequence>(nullptr, Libraries[0]);
 	}
@@ -173,7 +198,16 @@ void AACFighter::SetBody(EACBody NewBody)
 	// whose hand frame each was fitted to (the body whose clips it plays): Clyde the accused's, Vee and the old woman the
 	// wife's, the brother the old brother's, the judge and the old man the faceless'
 	static const int32 CastRotationFrom[] = { 0, 1, 2, 3, 3, 3, 1 };
-	if (bCast)
+	if (bV3)
+	{
+		// the v3 hands' palms face +Y: the donor's fist turned half round about the fingers' axis (INSTALL.md section 4)
+		const int32 From = CastRotationFrom[Index];
+		const FQuat Half(FVector::ZAxisVector, PI);
+		const FVector R = CastV3Right[Index];
+		RightItem->SetRelativeTransform(FTransform(Half * RightGrips[From].GetRotation(), R));
+		LeftFistGrip = FTransform(Half * LeftGrips[From].GetRotation(), FVector(-R.X, R.Y, R.Z));
+	}
+	else if (bCast)
 	{
 		const int32 From = CastRotationFrom[Index];
 		const FVector R = CastRight[Index];
@@ -206,11 +240,15 @@ void AACFighter::SetBody(EACBody NewBody)
 	// played on them twisted by as much: the human's "something is very wrong with how Vee is rigged").
 	static const TCHAR* Retargeted[] = { TEXT("ClydeV2"), TEXT("VeeV3"), TEXT("BrotherV2"), nullptr, TEXT("JudgeV2"), nullptr, nullptr };
 	TArray<FString> Search;   // where a clip is looked for, first to last
+	if (bV3 && CastV3Folders[Index])
+	{
+		Search.Add(CastV3Folders[Index]);   // the v3 body's own finger curls
+	}
 	if (Own != Donor)
 	{
 		Search.Add(Folders[Own]);   // made for this body alone (the judge's presiding and strike)
 	}
-	if (bCast && Retargeted[Index] && CVarOwnClips.GetValueOnGameThread() != 0)
+	if (bCast && !bV3 && Retargeted[Index] && CVarOwnClips.GetValueOnGameThread() != 0)
 	{
 		Search.Add(Retargeted[Index]);
 	}

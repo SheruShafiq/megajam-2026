@@ -1,4 +1,4 @@
-﻿"""Install the new character bodies beside the old ones in the open game editor, each sharing its old body's skeleton
+"""Install the new character bodies beside the old ones in the open game editor, each sharing its old body's skeleton
 asset so every clip, pose library and curl made for that body binds to it unchanged.
 
   python AsCharged/Scripts/install_bodies.py [--only accused,wife,brother]
@@ -28,6 +28,10 @@ NEW = {
     "judge": ("Handoff/anim/bodies/game/judgev2_ue.glb", "Faceless", "SK_JudgeV2"),
     "elderman": ("Handoff/anim/bodies/game/elderman_ue.glb", "Faceless", "SK_ElderMan"),
     "elderwoman": ("Handoff/anim/bodies/game/elderwoman_ue.glb", "Wife", "SK_ElderWoman"),
+    # the human's second cast (Nov 13 evening, approved "Yes, all three"): bones framed as the v2 bodies', so their clips serve
+    "clydev3": ("Handoff/characters_in/meshy_20261113/fitted/clydev3_ue.glb", "Accused", "SK_ClydeV3"),
+    "judgev3": ("Handoff/characters_in/meshy_20261113/fitted/judgev3_ue.glb", "Faceless", "SK_JudgeV3"),
+    "axonv3": ("Handoff/characters_in/meshy_20261113/fitted/axonv3_ue.glb", "Brother", "SK_AxonV3"),
 }
 SHARE = r'''
 import unreal
@@ -58,7 +62,7 @@ def call(fn, *a, **k):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default=",".join(NEW))
+    ap.add_argument("--only", default="accused,wife,brother,judge,elderman,elderwoman")
     a = ap.parse_args()
     c = uemcp.Client(timeout=900)
     pairs = []

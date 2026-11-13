@@ -2925,3 +2925,20 @@ husband", "prepares her knife to stab but then uses her hand to hit".
   The video stays on this PC, out of git. Sent: `devlog/video/vee_wife_capture_first.mp4` (Vee only). Behind switches.
 - Tools added to the list: NVIDIA GEM-X (Apache 2.0 code, NVIDIA Open Model License weights), Mixamo (sourced, logged).
 - Hand-over for the next session written (side-session notes, anim-handover.md); not played.
+
+### 2026-11-13 (day 2), 21:52-22:15 by the PC clock: the second cast in the game, the sound job imported, wrists held to 80 (claude-drive, the driver)
+**What.** The human's second cast (approved "Yes, all three") is the default: Clyde v3, the judge v3 and Axon v3,
+imported onto the old skeletons beside the v2 bodies (`install_bodies.py --only clydev3,judgev3,axonv3`), each with
+its own finger curls from claude-cast's `grip_curls_cast.json` (`Scripts/install_cast_v3_grips.py` -> /Game/Anim/ClydeV3,
+JudgeV3, AxonV3, looked in first) and its own grip point (fitted/INSTALL.md section 4: palm at +Y, the donor's fist
+rotation turned half round). `ac.CastV3 0` brings back the v2 bodies; `ac.OldBodies 1` the first day's, as before.
+The 37 trimmed sounds of the sound job (b6e9d9e) are imported (`import_audio.py`, every WAV, then `save_all.py`).
+New correction layer (his ask: "no joint a human cannot do"): `ac.WristMax` (80, 0 off) swings any wrist bent past 80
+degrees back to 80, after the clips and again after the hands are pinned by IK (the judge's gavel hand is pinned with a
+turn, and it sat at 94 deg on his new body, 110 on the old).
+**Measured** (`joint_limits.py`, 8-10 s of play each; the new hands need the opposite palm sign to the old Axon's,
+{"l": -1, "r": 1}, found by `--calibrate` on Axon's fists): Clyde in the bedroom fight 0 flags; the judge in court:
+wrist 80 (was 94); Axon on the roof: fingers in range, wrist 80, his left elbow bends backwards for 2 samples near 3 s
+and his sleeves touch in the two-handed aim. Close-ups in `devlog/look/cast_v3/` (hands, gavel, heads).
+**Tools:** the editor's MCP, Python. Cost: nothing paid. **Built, measured, filmed by hand-bone cameras; not played.**
+`joint_limits.py` and `hand_shots.py` take `--tag player` now (the player's body has no tag).

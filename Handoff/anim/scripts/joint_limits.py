@@ -33,7 +33,10 @@ import unreal, json
 w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
 out = {}
 if w:
-    for a in unreal.GameplayStatics.get_all_actors_with_tag(w, ARGS["tag"]):
+    found = list(unreal.GameplayStatics.get_all_actors_with_tag(w, ARGS["tag"]))
+    if ARGS["tag"] == "player":   # the player's body has no tag
+        found = [unreal.GameplayStatics.get_player_pawn(w, 0)]
+    for a in found:
         m = a.get_component_by_class(unreal.SkeletalMeshComponent)
         for b in ARGS["bones"]:
             t = m.get_socket_transform(b, unreal.RelativeTransformSpace.RTS_WORLD)
