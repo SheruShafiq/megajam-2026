@@ -278,11 +278,11 @@
     0.988447
    ],
    "location_cm": [
-    -1.2,
-    -2.5,
-    9.3
+    -1.3,
+    -2.8,
+    9.4
    ],
-   "note": "the new judge (Nov 13): faceless's grip axes; location the inside of his own curled fingers' hook (ue_fist_centre.py on A_GavelSeated_Held with his own gavel curl from grip_curls.py: knuckles z 9.2, middle joints y -3 z 11, last joints y -4.5 z 8.8). The other bodies' rule (z*0.685) put the handle at his fingertips, on top of the fingers in close-up"
+   "note": "the new judge (Nov 13): faceless's grip axes; location the inside of his hinge-curled fingers' loop (hinge_curl.py Gavel: knuckles y 0 z 9.2, middle joints y -2.7 z 11.9, last joints y -4.9 z 10.6, tips y -5.5 z 8.2; ue_fist_centre.py)"
   },
   "l_fist": {
    "rotation_xyzw": [

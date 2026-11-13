@@ -2092,3 +2092,14 @@ fault. The clip itself (`A_GavelSeated`, Kimodo) is not in the game yet. A perso
 **Open.** The window itself is still a flat pane with a cross of bars; the chest of drawers came with a grey panel let
 into its top (a mirror laid flat, from "a small mirror on top"), dark in the game's light. A person has not looked yet.
 
+
+**12:10, the human on the close-ups: "the fingers look crazy".** He was right: posekit's curl assumes the mannequin's
+finger axes and bent this rig's joints partly sideways into knots. `Handoff/held/scripts/hinge_curl.py` replaces it
+for the judge: every finger joint turns about the hand's own across-the-knuckles axis (55, 75, 45 degrees), so a
+finger can only fold toward the palm; the thumb about its own hinge (35, 50, 40). The grip moved into the new finger
+loop, (-1.3, -2.8, 9.4) cm. `hand_closeups.py` photographs one hand from the back, the palm and the fingertips with the
+other forearm hidden (the open left hand behind it had made the side views unreadable). From the fingertips it reads
+as a fist round the handle; from the palm the thumb may still stand off at the strike, and the glove's ball-shaped
+fingertips are in the model itself. The coat film above was shot with the earlier curl.
+
+![The judge's right hand on the gavel, hinge curl: back, palm, fingertips at 1.33 and 1.67 s](devlog/img/2026-11-13-judge-gavel-hinge.png)
