@@ -83,7 +83,7 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
       (doorways that swallow the light, for the way to the roof) and 10 (dust in the shafts of light).
 - [ ] C4. The fragments' press becomes the trigger. Idea 24: the exhibit freezes, takes a typed timecode and the
       stamp, and in the night the same frame runs on. Idea 23: sound arrives before the picture on every cut.
-      Idea 28: the loading graphic is a film leader, at launch and again at "the recording is played in full".
+      Idea 28: the loading graphic is a film leader, at launch and again at the Director's Cut card.
 - [ ] A7. The last charge (decision 3): free movement through an idle, surprised crowd that does not fight. The
       review's form: the step is the attack (he goes through them), the line goes out on each figure behind him,
       bodies fall by physics (idea 1), heads turn as he comes in (7), the murmur thins to silence (21), the count
@@ -103,7 +103,8 @@ needs no further yes: each can be undone in under two hours, so take one when a 
 1. 49: a way past a fight, offered after three takes. Judge-proofing: do it first.
 2. 31: the cut is narrow, the night is the whole frame (his eyes at the gate).
 3. 13 and 43: the gavel moves the room, the gallery answers. The first two minutes.
-4. 41 and 25: the judge's voice on a death, then the rewind.
+4. 25: a death rewinds the film, with a slate. 41: the judge's voice for pause and quit only, never inside the
+   night (his story call: the court never sees it).
 5. 36 and 37, once B1 is in: voices light their speakers; listeners look at the speaker.
 6. With step H: 40 (the wireless plays on: his ears), 44 (stray bullets put the lights out), 45 (light that
    moves), 46 (the door at his own speed), 47 (the walk out).

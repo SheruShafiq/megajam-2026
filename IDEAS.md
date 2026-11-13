@@ -95,7 +95,7 @@ line for everything the animation cannot carry:
 24. **The exhibit freezes, is stamped, and later runs on (D, 1-2 h, step C4).** The fragment stops a frame before
     the shot, drains of colour, takes a typed timecode and the red stamp (the art and the sound exist). In the
     night the same frame and timecode come up and the numbers keep running.
-25. **A death rewinds the recording (D, 1 h).** No fade to black: the picture tears sideways, the timecode runs
+25. **A death rewinds the film (D, 1 h).** No fade to black: the picture tears sideways, the timecode runs
     backwards for half a second, a slate reads the take, and he is back. A retake is "that is not how it went".
 26. **Doorways that swallow the light (D, 1 h).** Where the game must move him between sets (the stair hut to the
     roof), the picture darkens with his own steps toward the door and opens with his steps out. No timed fade,
@@ -106,8 +106,8 @@ line for everything the animation cannot carry:
 ## The start
 28. **The loading graphic is a film leader (D, 1.5-2 h).** A ring, a sweeping hand, numerals in our own lettering,
     scratches, a projector's hum: the sweep is the real load. On two, one frame of tone and black; then the
-    murmur, then the gavel. Drawn in code, so it is ours. Used twice: at launch, and again at "let the record show
-    that the recording is played in full", where the same leader counts into the night. The wait becomes the
+    murmur, then the gavel. Drawn in code, so it is ours. Used twice: at launch, and again at the
+    Director's Cut card, where the same leader counts into the night the court never sees. The wait becomes the
     film being threaded.
 29. **The end card is the record (D, 30 min).** "Blows cut. Bullets returned. Takes." in the court's type, from
     numbers the game already keeps.
@@ -141,8 +141,8 @@ other, never a third thing.
 
 ## The theme, made visible
 31. **The cut is narrow; the night is the whole frame (D, 1 h). His eyes.** The exhibits play boxed in to 4:3
-    like evidence footage; the court sits under wide film bars. At "the recording is played in full" the bars
-    slide away and the picture opens to the full screen for the first time. The frame itself says what a cut
+    like evidence footage; the court sits under wide film bars. At the Director's Cut card ("No one in that court will
+    ever see it") the bars slide away and the picture opens to the full screen for the first time. The frame itself says what a cut
     withholds. It also gives the video its best three seconds.
 32. **What the cut hid, side by side (D, 1-2 h).** Before the plea, three frames across the screen with their
     timecodes: the frame after each of the court's cuts, the one it never saw. Stills made in development and
@@ -167,9 +167,10 @@ other, never a third thing.
 40. **The wireless plays on (D, 1 h, with step H). His ears.** The home's warm tune comes out of the wireless in
     the kitchen (the prop exists), small and boxy. Upstairs it carries on, muffled through the floor, while she
     comes at him; it is still playing when he walks back down. The saddest way to score that fight is not to.
-41. **The judge's voice runs the game (S to voice, D to wire, 45 min, cents).** A death: "Strike that from the
-    record", then the rewind (idea 25). Pause: "The court is in recess." Quit: "This court is adjourned." The
-    best thing we have in sound, used for every system moment.
+41. **The judge's voice runs the menus (S to voice, D to wire, 30 min, cents).** Pause: "The court is in recess."
+    Quit: "This court is adjourned." Never inside the night: by the human's story call the court never sees it,
+    so a death there stays film (the rewind and a slate, idea 25). (Corrected Nov 13, 19:50: this first had the
+    judge say "Strike that from the record" on a death, which would have put the court inside the night.)
 42. **Weight under the gavel (S, 20 min).** A short low thump laid under the gavel's own sound when it is
     converted. Felt more than heard.
 43. **The gallery is an instrument (D, 30 min).** It stirs before a count, gasps when an exhibit freezes, and goes
