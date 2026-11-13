@@ -63,12 +63,18 @@ def mat_to_quat(m):
     return q / np.linalg.norm(q, axis=-1, keepdims=True)
 
 
-def rest_on_first_frame(parents, offsets, rots):
+REST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "SourceArt", "Anim", "kimodo_rest_standing.npz")
+
+
+def rest_on_first_frame(parents, offsets, rots, rest=None):
     """Kimodo's rest (identity rotations) is not a standing figure: its bone offsets point every which way and
     only the rotations make a person. A retargeter lines the target body up against the source's rest, so with
     that rest the judge's legs were twisted (Nov 13). Re-express the clip with the first frame as the rest:
     new offsets are the first frame's bone vectors in world space, new rest rotations are identity, and each
-    frame's rotations become W'(f) = W(f) W(0)^-1, made local again. The motion itself is unchanged."""
+    frame's rotations become W'(f) = W(f) W(0)^-1, made local again. The motion itself is unchanged.
+    rest: local rotations (J, 4) of a pose to use as the rest instead of the first frame. Every clip uses the same
+    standing pose (REST, the first frame of the first gavel strike): a seated clip's own first frame made "seated"
+    the rest, and the retargeter would have stood the judge up at chair height."""
     J, F = rots.shape[0], rots.shape[1]
     L = qmat(rots)                                   # (J, F, 3, 3) local
     W = np.zeros_like(L)
@@ -81,8 +87,15 @@ def rest_on_first_frame(parents, offsets, rots):
                 seen.add(j)
     for j in order:
         W[j] = L[j] if parents[j] < 0 else W[parents[j]] @ L[j]
-    new_off = np.array([offsets[j] if parents[j] < 0 else W[parents[j], 0] @ offsets[j] for j in range(J)])
-    Wn = W @ np.linalg.inv(W[:, :1])                 # world rotation relative to the first frame
+    if rest is None:
+        W0 = W[:, 0]
+    else:
+        Lr = qmat(np.asarray(rest))
+        W0 = np.zeros_like(Lr)
+        for j in order:
+            W0[j] = Lr[j] if parents[j] < 0 else W0[parents[j]] @ Lr[j]
+    new_off = np.array([offsets[j] if parents[j] < 0 else W0[parents[j]] @ offsets[j] for j in range(J)])
+    Wn = W @ np.linalg.inv(W0)[:, None]              # world rotation relative to the rest pose
     Ln = np.array([Wn[j] if parents[j] < 0 else np.swapaxes(Wn[parents[j]], -1, -2) @ Wn[j] for j in range(J)])
     return new_off, mat_to_quat(Ln)
 
@@ -175,9 +188,10 @@ def main():
         # The root's rest offset carries the standing pelvis height (frame 0), as Meshy's BVH does: with the hips
         # resting on the floor the retargeter scaled root motion by target/source pelvis height (about 100 to 0)
         # and threw the judge 100 m into the air (Nov 13).
-        offsets[pelvis - 1] = [0.0, float(pos[v, pelvis, 0, 1]), 0.0]
+        # (the standing rest's own height, the same for every clip: a seated clip's 53 cm would have doubled its hips)
+        offsets[pelvis - 1] = [0.0, float(np.load(REST)["hips_height"]), 0.0]
         stem = "%s_v%d" % (a.out, v)
-        offsets, rots_v = rest_on_first_frame(parents, offsets, rot[v, 1:])
+        offsets, rots_v = rest_on_first_frame(parents, offsets, rot[v, 1:], np.load(REST)["rotations"][1:])
         # centimetres: the BVH path into the game (bvh_to_glb.py, bvh_sheet.py) reads BVH as centimetres, as Meshy writes it
         write_bvh(stem + ".bvh", jn, parents, offsets * 100.0, root_pos * 100.0, rots_v, int(res["frame_rate"]))
         np.savez(stem + ".npz", names=np.array(names), positions=pos[v], rotations=rot[v],

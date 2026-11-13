@@ -1,6 +1,7 @@
 """Score Kimodo variations (the .npz files kimodo_gen.py writes) by measurement, so the pick is not by eye:
 the right hand's fastest fall (m/s, the blow), how far the torso tips from upright at worst (degrees), how far the
-hips drop (cm, knee bend) and how far the feet slide (cm). Written during the jam (2026-11-13).
+hips drop (cm, knee bend), the hips' height range (a seated clip stays near 50 cm), how far the hand rises above
+where it starts (cm) and how far the feet slide (cm). Written during the jam (2026-11-13).
 
     python AsCharged/Scripts/kimodo_score.py D:/t/gen/kimodo/strike*_v*.npz
 """
@@ -47,7 +48,9 @@ def score(path):
     slide = max(np.linalg.norm((W[:, i[k]] - W[0, i[k]])[:, [0, 2]], axis=1).max() for k in ("LeftFoot", "RightFoot")) * 100
     return {"clip": path.replace("\\", "/").rsplit("/", 1)[-1], "blow_m_s": round(fall.max(), 2),
             "blow_at_s": round(int(fall.argmax()) / fps, 2), "hand_top_m": round(hand[:, 1].max(), 2),
-            "tilt_max_deg": round(tilt.max(), 1), "hips_drop_cm": round(hips_drop, 1), "foot_slide_cm": round(slide, 1)}
+            "tilt_max_deg": round(tilt.max(), 1), "hips_drop_cm": round(hips_drop, 1),
+            "hips_cm": [round(W[:, i["Hips"], 1].min() * 100), round(W[:, i["Hips"], 1].max() * 100)],
+            "hand_rise_cm": round((hand[:, 1].max() - hand[0, 1]) * 100), "foot_slide_cm": round(slide, 1)}
 
 
 if __name__ == "__main__":
