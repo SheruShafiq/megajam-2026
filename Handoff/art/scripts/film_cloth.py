@@ -41,7 +41,9 @@ def main():
     ap.add_argument("--width", type=int, default=1280)
     a = ap.parse_args()
     c = uemcp.Client(timeout=600)
-    bodies = [dict(b, at=[0, 0]) for b in BODIES if b["label"] == a.body]
+    bodies = [dict(b, at=[0, 0]) for b in BODIES if b["label"] == a.body] or [{
+        "label": a.body, "mesh": "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s" % (a.body, a.body.lower(), a.body),
+        "at": [0, 0], "yaw": 0, "outline": "/Game/Look/Figure/MI_%s_Outline" % a.body}]
     st = call(c.python, os.path.join(HERE, "ue_figure_stage.py"), {"origin": O, "bodies": bodies, "lamps": LAMPS, "dark": True,
                                                                      "floor": "/Game/Look/MI_FloorWood", "floor_z": FLOOR_Z})
     anim = "/Game/Anim/%s/A_%s" % (a.body, a.clip)

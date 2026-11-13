@@ -63,6 +63,7 @@ Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-13 01:16 | Meshy rigging (character session) | the judge (the human's regenerated Meshy model, hands out, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `Judge_base.glb`, height 1.80 m, task 01a1d242-c69a-768a-b38e-ad6adfba5b3d | 5 credits | 716 | **Kept** |
 | 2026-11-13 01:00 | Meshy rigging (character session) | YoungMan (the human's Meshy model, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `YoungMan_base.glb`, height 1.78 m, task 01a1d233-aeac-72f9-a78b-102de3602063 | 5 credits | 721 | **Kept** |
 | 2026-11-13 00:59 | Meshy rigging (character session) | ElderlyWoman (the human's Meshy model, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `ElderlyWoman_base.glb`, height 1.62 m, task 01a1d232-b22f-72e1-a029-b539ef4b4fd1 | 5 credits | 726 | **Kept** |
 | 2026-11-13 00:58 | Meshy rigging (character session) | ElderlyMan (the human's Meshy model, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `ElderlyMan_base.glb`, height 1.72 m, task 01a1d231-d284-71f0-9786-d22d45cc43d9 | 5 credits (the balance also fell 150 between 00:55 and this call: the human's own Meshy generations) | 731 | **Kept** |

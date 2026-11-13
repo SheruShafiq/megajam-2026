@@ -43,6 +43,34 @@ def leg_dist(p):
 mw = body.matrix_world
 bm = bmesh.new()
 bm.from_mesh(body.data)
+# faces turned inward (the judge's coat front, from the generator): a one-sided game material dropped them and the
+# white outline shell showed through. Point every face outward, consistently per connected piece.
+before_n = {f: f.normal.copy() for f in bm.faces}
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+# recalc chooses each piece's side by itself and turned most of the judge inward; keep each piece's majority side,
+# so only the faces that disagreed with their neighbours change
+seen, turned = set(), 0
+for f0 in bm.faces:
+    if f0 in seen:
+        continue
+    piece, st = [], [f0]
+    seen.add(f0)
+    while st:
+        f = st.pop()
+        piece.append(f)
+        for e in f.edges:
+            for g in e.link_faces:
+                if g not in seen:
+                    seen.add(g)
+                    st.append(g)
+    flipped = [f for f in piece if f.normal.dot(before_n[f]) < 0]
+    if len(flipped) * 2 > len(piece):
+        bmesh.ops.reverse_faces(bm, faces=piece)
+        turned += len(piece) - len(flipped)
+    else:
+        turned += len(flipped)
+bm.normal_update()
+print("NORMALS turned", turned)
 bm.faces.ensure_lookup_table()
 below = {f.index for f in bm.faces if (mw @ f.calc_center_median()).z < CUT}
 # glTF splits vertices along texture seams: faces count as joined where they share an edge by position

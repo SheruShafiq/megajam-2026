@@ -30,6 +30,8 @@ BODIES = {
               "skeleton": "D:/t/gen/vee_v3/veev3_skeleton.json", "curl_from": "wife", "hint": "humanoid"},
     "BrotherV2": {"glb": "D:/t/gen/npc4/brotherv2_ue.glb", "src": "D:/t/gen/npc4/YoungMan_ue.glb",
                   "skeleton": "D:/t/gen/npc4/brotherv2_skeleton.json", "curl_from": "accused", "hint": "humanoid"},
+    "JudgeV2": {"glb": "D:/t/gen/judge/judgev2_ue.glb", "src": "D:/t/gen/judge/Judge_ue.glb",
+                "skeleton": "D:/t/gen/judge/judgev2_skeleton.json", "curl_from": "accused", "hint": "humanoid"},
     "ElderMan": {"glb": "D:/t/gen/npc4/elderman_ue.glb", "src": "D:/t/gen/npc4/ElderlyMan_ue.glb",
                  "skeleton": "D:/t/gen/npc4/elderman_skeleton.json", "curl_from": "accused", "hint": "humanoid"},
     "ElderWoman": {"glb": "D:/t/gen/npc4/elderwoman_ue.glb", "src": "D:/t/gen/npc4/ElderlyWoman_ue.glb",
