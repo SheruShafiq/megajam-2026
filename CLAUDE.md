@@ -56,18 +56,21 @@ quality; on Nov 13 ten sessions each widened their own lane and nothing was put 
   the human did). If you are about to run out of usage, do this first.
 
 ## Usage is a budget, the scarcest one
-- **At most three sessions at once**, one per lane in `NOW.md`. A lane owns its files.
+- **One session works in the game's editor at a time: the driver.** Nobody else builds, imports, saves or plays.
+  At most one side session beside it, only on work that needs no editor, C++ or level script (Blender, words,
+  lists), and only while the usage card shows the five-hour window under half used. `NOW.md` says who is which.
+- **A new job gets a fresh session** that reads `NOW.md`. A long session pays for its whole history at every step.
 - Keep contexts small: search, read the part you need, do not re-read. No fan-outs of sub-agents.
 - The strongest model for the fights and for design; cheaper ones for placing props, wiring cues and lists.
-- Test only what your change touches (a frame or two, a short run of that beat). The full self-play runs once a
-  night on the packaged build, unseen or while the human is away, and on the final candidate.
+- Test only what your change touches (a frame or two, a short run of that beat). One package and one unattended
+  self-play at the end of each day, never after each change, and on the final candidate. It is what is submitted,
+  and on this preview engine the package has already failed twice where the editor was fine.
 
 ## Several agents share this checkout: the board
 Claude sessions and Codex (which reads `AGENTS.md`) work here at once. `python tools/board.py status | inbox --me
 claude-<job> | claim | release | say | editor take/free | who`. Sign as `claude-main` (the lead) or `claude-<job>`.
 - Take the editor lock before any call into the game's editor; free it when you finish. One session drives it.
-- Claim files before editing them. `ACDirector.cpp` is shared by two lanes: claim it with the names of the beats
-  you will touch, keep to them, and say when you build.
+- Claim files before editing them. Only the driver edits C++ and `make_sets.py`.
 - Commit only your own files (`git add <paths>`, never `-A`). Never revert, stash or reset anyone's work.
   Uncommitted work whose session will not come back is committed by the lead, one commit per session, saying whose
   it was. Commit often; never rewrite or squash history (rule 7h: Epic may ask for it). Pushing goes to the private
@@ -106,7 +109,7 @@ claude-<job> | claim | release | say | editor take/free | who`. Sign as `claude-
 12. **Honest history.** See the board section.
 
 ## Spend rules
-Balances on Nov 13, 15:00 local: fal about $28 of $30 · Rodin about 400 credits (they expire Nov 20; unspent they
+Balances on Nov 13, 14:30 local: fal about $28 of $30 · Rodin about 400 credits (they expire Nov 20; unspent they
 are worth nothing, and winners who used Rodin share a prize pool) · Meshy between 560 and 716 of 1,100 (two
 records disagree: check before spending) · **Tripo API 200 of 1,000: at the 20% line, ask the human first** ·
 Anthropic API 125 EUR, the human's, agents never handle the key.

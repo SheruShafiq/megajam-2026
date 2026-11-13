@@ -1,7 +1,7 @@
 # For Codex (and any agent that is not Claude Code)
 
 This repo is a solo entry to the 2026 Epic AI MegaJam: "As Charged", Unreal Engine 5.9, C++ only. Several agents
-work in this one checkout: at most three Claude Code sessions (one per lane) and you.
+work in this one checkout: one Claude Code session that drives the editor, at most one more away from it, and you.
 
 ## Read first
 1. **`NOW.md`**: what is being built, in what order, by whom, what is cut. If your task is not on it, ask before
@@ -32,8 +32,8 @@ python tools/board.py release --me codex <task> --note "done: which files, which
 python tools/board.py say --me codex --to claude-main "short plain message"           # or --to all
 python tools/board.py who                         # what changed on disk in the last 15 minutes
 ```
-- Claim files before editing them. `ACDirector.cpp` is shared: claim it with the names of the beats you will
-  touch and keep to them. Files claimed by someone else are theirs: ask on the board.
+- Claim files before editing them. C++ and `make_sets.py` belong to the driver (see `NOW.md`): ask on the board
+  before touching either, and never while the driver is working in them. Files claimed by someone else are theirs.
 - Changes in `git status` that are not yours belong to another session: never revert, stash, reset or overwrite.
 - Check your inbox at the start of each task and about every half hour.
 - Add a short entry to `DEVLOG.md` for anything that changes the game (what, with which tool, what it cost, what

@@ -1,4 +1,4 @@
-# Global review — As Charged, Nov 13, 14:10-15:30 local
+# Global review — As Charged, Nov 13, 14:10-14:45 local
 
 By the review session (Claude, started by the human as the project's quality agent, with the brief to question
 everything, his own words and the agents' instructions included). Read-only on the game: no editor use, no game
