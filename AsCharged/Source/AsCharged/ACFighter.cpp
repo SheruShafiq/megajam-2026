@@ -217,7 +217,7 @@ void AACFighter::SetBody(EACBody NewBody)
 		TEXT("Hit_Front"), TEXT("Hit_Hard"), TEXT("Gavel_Strike"), TEXT("Gavel_Strike_Held"), TEXT("Reload"), TEXT("Pistol_Rest"),
 		// Fingers closed on a thing, one frame each: A_Grip_<Thing>_<R|L>.
 		TEXT("Grip_Pistol_R"), TEXT("Grip_Pistol_L"), TEXT("Grip_Gavel_R"), TEXT("Grip_Sword_R"), TEXT("Grip_Sheath_L"),
-		TEXT("Grip_Knife_L"), TEXT("Grip_Knife_R"), TEXT("Guard_Knife"), TEXT("Deflect_Knife"), TEXT("Grip_Paper_L"),
+		TEXT("Grip_Knife_L"), TEXT("Grip_Knife_R"), TEXT("Guard_Knife"), TEXT("Deflect_Knife"), TEXT("Grip_Paper_L"), TEXT("Grip_Rest_L"), TEXT("Grip_Rest_R"),
 		// The judge's own (Nov 13): presiding with his hands on the bench, alive.
 		TEXT("Preside") })
 	{
@@ -464,6 +464,15 @@ void AACFighter::RefreshGrip()
 	{
 		if (Held == EACHeld::None)
 		{
+			// The judge's clips were made for another body and leave his empty hand splayed and crooked (the human, Nov 13:
+			// "some of his hands still look insane"): an empty hand of his rests in the light hinge curl of his page hand.
+			if (Body == EACBody::Judge)
+			{
+				if (const TObjectPtr<UAnimSequence>* Rest = Clips.Find(FName(*FString::Printf(TEXT("Grip_Rest_%s"), Hand))))
+				{
+					return *Rest;
+				}
+			}
 			return nullptr;
 		}
 		// A body without this thing's own curl closes its hand as on a pistol: closed beats open.

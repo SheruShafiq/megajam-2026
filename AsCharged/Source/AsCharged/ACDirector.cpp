@@ -175,6 +175,12 @@ void AACDirector::EndPreview()
 namespace
 {
 	const float StrikeLands = 0.62f;   // seconds from the judge beginning to raise the gavel to its head meeting the block
+	// The gavel is heard when its head meets the block (the human, Nov 13: "the gavel still has no sfx": a strike seen
+	// off the story's own cue landed silent). The story's cue (AACDirector::Gavel) and the landing are one sound:
+	// whichever comes second within this window is not played again.
+	double GLastGavelHeard = -100.0;
+	double GLastStrikeHeard = -100.0;   // the strike (by its start time) whose landing has been heard
+	const double GavelOneSound = 0.35;
 }
 
 static FAutoConsoleCommandWithWorld GACStrikeCommand(
@@ -217,17 +223,28 @@ void AACDirector::TickBench()
 	{
 		BenchTop = Block->GetActorLocation().Z - 2.5f;   // as the level script stands it on the bench
 	}
-	const float BlockTall = 5.0f;
+	// A sound block is a palm across and a finger thick (the human, Nov 13: 17 by 5 cm was "obnoxiously huge").
+	const float BlockTall = 3.0f;
+	const float BlockAcross = 11.0f;
 	const FVector BlockAt = FVector(At.X, At.Y, 0.0f) + Ahead * 38.0f + Right * 20.0f + FVector(0, 0, BenchTop + BlockTall * 0.5f);
 	if (Block)
 	{
-		Block->SetActorScale3D(FVector(0.17f, 0.17f, BlockTall / 100.0f));
+		Block->SetActorScale3D(FVector(BlockAcross / 100.0f, BlockAcross / 100.0f, BlockTall / 100.0f));
 		Block->SetActorLocation(BlockAt);
 	}
 	BenchBlockTop = BlockAt + FVector(0, 0, BlockTall * 0.5f);
 
 	// The gavel's head: resting on the block, or on its way up and down.
 	const float Since = static_cast<float>(FPlatformTime::Seconds() - StrikeBegan);
+	if (Since >= StrikeLands && Since < StrikeLands + 0.5f && GLastStrikeHeard != StrikeBegan)
+	{
+		GLastStrikeHeard = StrikeBegan;
+		if (FPlatformTime::Seconds() - GLastGavelHeard > GavelOneSound)
+		{
+			GLastGavelHeard = FPlatformTime::Seconds();
+			UACSoundBank::Play(this, TEXT("gavel"), 1.0f);
+		}
+	}
 	float Lift = 0.0f, Tilt = 0.0f;
 	if (Since >= 0.0f && Since < StrikeLands)
 	{
@@ -512,7 +529,11 @@ void AACDirector::CutToPlayer()
 
 void AACDirector::Gavel()
 {
-	UACSoundBank::Play(this, TEXT("gavel"), 1.0f);
+	if (FPlatformTime::Seconds() - GLastGavelHeard > GavelOneSound)
+	{
+		GLastGavelHeard = FPlatformTime::Seconds();
+		UACSoundBank::Play(this, TEXT("gavel"), 1.0f);
+	}
 	FlashStamp = FPlatformTime::Seconds();
 }
 

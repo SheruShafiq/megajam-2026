@@ -4,7 +4,7 @@ looks there before his donor's, ACFighter::SetBody), and the page he reads from 
   python Handoff/held/scripts/install_judge_hands.py          (the game's editor, port 18059)
 
 Curls from Handoff/held/grip_curls.json -> judgev2 (hinge_curl.py): Gavel_R (a fist round the handle) and Paper_L (a
-light pinch). The grip points are in the code (ACFighter.cpp). Then save with AsCharged/Scripts/save_all.py.
+light pinch), Rest_L/R (an empty hand, relaxed: his clips leave it splayed). The grip points are in the code (ACFighter.cpp). Then save with AsCharged/Scripts/save_all.py.
 Written during the jam (2026-11-13).
 """
 import json
@@ -24,7 +24,7 @@ def main():
     curls = json.load(open(os.path.join(REPO, "Handoff", "held", "grip_curls.json"), encoding="utf-8"))["poses"]["judgev2"]
     r = patient(c.python, os.path.join(HERE, "ue_write_grips.py"), {
         "body": "judge", "mesh": "/Game/Characters/Faceless/judgev2_ue/SkeletalMeshes/SK_JudgeV2.SK_JudgeV2",
-        "poses": {k: curls[k] for k in ("Gavel_R", "Paper_L")}})
+        "poses": {k: curls[k] for k in ("Gavel_R", "Paper_L", "Rest_L", "Rest_R")}})
     print("curls", r)
     result = patient(c.tool, "EditorToolset.StaticMeshToolset.ImportFile", {
         "folderPath": "/Game/Props/Held", "assetName": "SM_HeldPaper",

@@ -25,7 +25,7 @@ WHERE = r'''
 import unreal
 w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
 out = {}
-for a in unreal.GameplayStatics.get_all_actors_with_tag(w, "Judge"):
+for a in unreal.GameplayStatics.get_all_actors_with_tag(w, ARGS.get("tag", "Judge")):
     m = a.get_component_by_class(unreal.SkeletalMeshComponent)
     for b in ("hand_r", "hand_l", "head", "middle_01_r", "middle_01_l"):
         v = m.get_socket_location(b)
@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--strike-at", default="0.3")
     ap.add_argument("--settle", type=float, default=6.0)
     ap.add_argument("--size", type=int, default=360)
+    ap.add_argument("--tag", default="Judge", help="Judge (the court) or DreamJudge")
     a = ap.parse_args()
     c = uemcp.Client(timeout=300)
     tmp = os.path.join(os.environ.get("TEMP", HERE), "judge_where.py")
@@ -59,13 +60,13 @@ def main():
         patient(c.tool, "ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": "ac.Beat " + a.beat})
         time.sleep(a.settle)
         world = next(w["world"] for w in patient(c.tool, "SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {}) if w["worldType"] in ("PIE", "Game"))
-        moments = [("rest", None)] + [("strike %.2fs" % float(t), float(t)) for t in a.strike_at.split(",")]
+        moments = [("rest", None)] + [("strike %.2fs" % float(t), float(t)) for t in a.strike_at.split(",") if t]
         for label, t in moments:
             if t is not None:
                 patient(c.tool, "ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": "ac.Strike"})
                 time.sleep(t)
                 patient(c.tool, "ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": "pause"})
-            P = patient(c.python, tmp, {})
+            P = patient(c.python, tmp, {"tag": a.tag})
             f = P["forward"]
             right = [-f[1], f[0], 0.0]
             shots = []

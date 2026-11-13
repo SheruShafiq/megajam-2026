@@ -46,7 +46,10 @@ Fill in as they're actually used in the game (needed for the "Tools you used" fi
 | Unreal Engine 5.9 | Engine |
 | Claude Code (Claude Fable 5.2 leading; Opus and Sonnet 5.5 for setup) + Unreal MCP | Coding agent driving the editor |
 | Hyper3D Rodin (Gen-2.5, text to 3D, and its rigging on the Unreal skeleton) | The bodies of the whole cast: the accused, the wife, the brother, the faceless figures (judge, gallery, the last charge) |
-| Blender 5.1 (scripted, background mode) | Normalising generated bodies; cleaning their skin weights by rule; modelling the sword, sheathed sword, pistol and gavel from boxes |
+| Blender 5.1 (scripted, background mode) | Normalising generated bodies; cleaning their skin weights by rule; modelling the sword, sheathed sword, pistol and gavel from boxes; since Nov 13 the small things no generator made (kitchen plates, pot, crocks, tins, clock and hook rail; the bedroom door, sash window, rug and runner; the roof's air unit and vents; the judge's indictment page; the bench top's oak and leather) |
+| Meshy (the human's own models; its auto-rig) | Since Nov 13 the cast is the human's: he made Clyde, Vee, the brother, the judge and two elders in Meshy himself. Meshy's auto-rig gave the joints we fit the game skeleton to |
+| NVIDIA Kimodo (UE 5.9 plugins `Kimodo` + `AnimGenOffline`, Experimental; run locally on the RTX 4090) | Text-to-motion for the judge's gavel strike, written out as ordinary clips (the shipped game does not need it). NVIDIA Open Model License; Meta Llama 3 as its text encoder, not shipped |
+| Unreal Chaos Cloth (built by script through Dataflow) | The coat skirts of Clyde and the judge, the bedroom curtains, the runner on the drawers, the coat and scarf on the kitchen's hook rail |
 | Meshy (rigging, text-to-motion; its motion library for the clips listed under Sourced assets) | Generated motion: the wife's plea on her knees, the staggers, the falls to the knees and onto the back. A Meshy rig per body carries its library sword clips onto our skeletons |
 | fal: ElevenLabs sound effects v3 | Every sound effect and room tone: blades, pistol, footsteps, the gavel, the slate, fire, wind |
 | fal: Google Lyria 3.5 | The four pieces of music (court, home, duel, the last charge) |
@@ -2196,3 +2199,33 @@ Problem: the first rebuild was refused while the editor ran a slow task (another
 ![The roof's two shots](devlog/look/roof_fix_shots.png)
 ![Parapet and mast](devlog/look/roof_fix.png)
 
+
+### 2026-11-13 (day 2), 12:45 local: the human plays the court and the house (editor build, standalone window)
+
+His notes, in his words: "the improvements are all definitely there"; the judge's head nods "look natural and fun".
+Against: (1) "I am missing a whole plethora of SFX, a lot of things happen with zero sfx"; (2) dialogue and grunts for
+everyone, if voicing is cheap; (3) "the gavel's striking pad is obnoxiously huge and the gavel still has no sfx";
+(4) the cut from kitchen to bedroom is abrupt: he should walk upstairs and open the door himself; (5) "our combat is
+dogshit"; (6) "some of his hands still look insane". No marks were taken.
+
+What happened to each: (2) is a parallel session, "Voice the dialogue, grunts and breaths" (cost estimated first,
+then voiced). (1), (4) and (5) are proposed as sessions of their own (sound effects; the walk upstairs; combat, which
+starts by asking him what felt worst). (3) and (6) are done here:
+- **The sound block** is now a palm across and a finger thick (11 by 3 cm; it was 17 by 5), in `TickBench`.
+- **The gavel's sound** plays when the head meets the block, on every strike, not only on the story's own cues. The
+  sound itself was fine (-22.7 LUFS, peak -0.9 dBFS): it was simply not played for strikes off those cues. The cue
+  and the landing share one sound (whichever comes second within 0.35 s is not played again).
+- **His empty hands.** The clips he plays were made for another body and leave an empty hand splayed and crooked: the
+  dream judge's left hand showed it (photographed with `judge_hands.py --tag DreamJudge --beat 22`). An empty hand
+  of the judge now takes a relaxed hinge curl, `A_Grip_Rest_L/R` (fingers 18/28/18 degrees).
+- A Live Coding patch crashed the editor as play began (an engine type check, the fault CLAUDE.md warns of); a full
+  rebuild and restart cured it. Prefer `tools/editor.ps1 -Action restart` for any change you will play.
+
+![The court judge's hands at beat 9 (top) and the dream judge's at beat 22 (bottom), before the rest curl](devlog/img/2026-11-13-judge-hands-court-and-dream.png)
+- After the rest curl (built properly, no live patch), the dream judge's empty left hand is an open hand with the
+  fingers gently bent instead of a crooked claw (top: before; bottom: after):
+
+![The dream judge's hands before and after the rest curl](devlog/img/2026-11-13-dream-judge-rest-hand.png)
+
+A second editor of the game (opened 12:52 from a script; no session and not the human claimed it) held the code
+library and blocked the rebuild; it was asked to close normally (so it could prompt to save) and closed at once.
