@@ -1,0 +1,7 @@
+{
+ "name": "vo_f_real",
+ "place": "after 'You were a posting.'",
+ "text": "[hollow] Eleven years. [beat] Was any of it real?",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

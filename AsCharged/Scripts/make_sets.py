@@ -990,6 +990,7 @@ for i, kx in enumerate((-570, -380, -190, 0, 190, 380, 570)):
 # bookcase. Four metres of floor behind him now.
 mark("Mark_BedroomEnter", BED, (-250, 60), 0)
 mark("Mark_WifeStart", BED, (240, 20), 180)
+mark("Mark_BedWash", BED, (140, 350), 90)   # at the dresser, facing it: he washes, she comes in behind him (his note 23)
 mark("Mark_Frag1_Accused", BED, (-30, 40), 0)
 mark("Mark_Frag1_Wife", BED, (105, 40), 180)
 # inside the room (his note 28, Nov 13 night): from 8 m outside, through the lifted north wall, the back of the house's

@@ -1,0 +1,7 @@
+{
+ "name": "vo_f_wont",
+ "place": "after 'Use it. Please. Use it.'",
+ "text": "[hoarse, refusing] I won't. I won't hurt you.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

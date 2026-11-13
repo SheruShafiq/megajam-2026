@@ -124,6 +124,20 @@ private:
 	float BlendBackSeconds = 0.0f;   // the next CutToPlayer glides back over this long
 	double FledShownUntil = 0.0;
 	bool bVeePleaded = false;
+	/** The bedroom fight as an argument (his note 24, Nov 13 night): Clyde says a line once a night, when nobody else is
+	 *  speaking; a line asked for while someone speaks waits its turn. */
+	void Argue(const TCHAR* Words);
+	void LegsOnly(class AACEnemy* Who);
+	void StartDuelOne();
+	void AimExhibit(const AActor* Target);
+	void AimAtExhibit();
+	TWeakObjectPtr<const AActor> ExhibitTarget;
+	void TickAmbush(float Step);
+	bool bAmbush = false;       // the bedroom: she attacks from behind at the washstand first (his note 23)
+	bool bAmbushDone = false;
+	void TickArgument();
+	TSet<FString> ArguedLines;
+	FString ArguePending;
 	double LineClearsAt = 0.0;
 	/** Shows the prompt and reports a press. */
 	bool Pressed(const TCHAR* What = TEXT("SPACE"));

@@ -1,0 +1,7 @@
+{
+ "name": "vo_f_stopit",
+ "place": "a blow taken late in the first fight",
+ "text": "[grief, almost a whisper] Make it stop. [breath] Please.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

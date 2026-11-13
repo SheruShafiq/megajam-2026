@@ -28,6 +28,7 @@ public:
 	/** The recording of a spoken line, by its exact words (SCRIPT.md draft two), or NAME_None. */
 	static FName VoiceFor(const FString& Words);
 	/** Stops the line being spoken (skipping ahead, a new take). */
+	static bool IsSpeaking(const UObject* WorldContext);   // a spoken line is playing now (one line at a time, never over another)
 	static void StopVoice(const UObject* WorldContext);
 	TWeakObjectPtr<class UAudioComponent> Speaking;
 	/** Length of an imported cue, or zero when absent; used to keep a spoken line inside its shot. */

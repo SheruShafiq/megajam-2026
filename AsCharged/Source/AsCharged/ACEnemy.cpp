@@ -79,10 +79,12 @@ void AACEnemy::ResetForTake()
 	Posture = 0.0f;
 	ParriedCount = 0;
 	StringIndex = -1;
+	PendingLine.Reset();
 	AttackIndex = 0;
 	bAwake = false;
 	bTellShown = false;
 	bFled = false;
+	bCrawling = false;
 	bSpent = false;
 	RushUntil = -100.0;
 	bLastBlocked = false;
@@ -118,10 +120,12 @@ void AACEnemy::BeginPhaseOne()
 	Strings = {
 		// The first blows are eased (an earlier tell, a longer guard) and the ease runs out by the end:
 		// the first parry a player ever makes should land, and the last of this phase should be earned.
-		String({ FACAttack(K::Cut, 0.95f, 0.50f).Eased(4) }, 1.5f, TEXT("They rang before you were home.")),
-		String({ FACAttack(K::Sweep, 0.90f, 0.50f).Eased(4) }, 1.4f),
-		String({ FACAttack(K::Cut, 0.78f, 0.32f).Eased(3), FACAttack(K::Sweep, 0.50f, 0.50f).Eased(3) }, 1.5f, TEXT("")),
-		String({ FACAttack(K::Thrust, 0.90f, 0.55f).Eased(2) }, 1.4f),
+		// His note 24 (Nov 13 night): the fight is an argument. She says nothing to his first questions (the director
+		// has Clyde ask them as her first blows are met) and speaks at the fourth string.
+		String({ FACAttack(K::Cut, 0.95f, 0.50f).Eased(4) }, 2.2f),
+		String({ FACAttack(K::Sweep, 0.90f, 0.50f).Eased(4) }, 2.2f),
+		String({ FACAttack(K::Cut, 0.78f, 0.32f).Eased(3), FACAttack(K::Sweep, 0.50f, 0.50f).Eased(3) }, 2.2f, TEXT("")),
+		String({ FACAttack(K::Thrust, 0.90f, 0.55f).Eased(2) }, 1.6f, TEXT("They rang before you were home.")),
 		String({ FACAttack(K::Heavy, 1.25f, 0.65f).Eased(2) }, 1.5f, TEXT("Use it. Please. Use it.")),
 		String({ FACAttack(K::Sweep, 0.74f, 0.30f).Eased(1), FACAttack(K::Cut, 0.46f, 0.30f).Eased(1), FACAttack(K::Thrust, 0.62f, 0.55f).Eased(1) }, 1.6f),
 		String({ FACAttack(K::Cut, 0.68f, 0.28f), FACAttack(K::Cut, 0.42f, 0.32f), FACAttack(K::Heavy, 1.05f, 0.65f) }, 1.6f, TEXT("Don't make me do this slowly.")),
@@ -204,6 +208,7 @@ void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 	bStringsInOrder = true;
 	bRepeatStringOnHit = false;
 	bImmuneToShots = false;
+	bLegsOnly = false;   // the bedroom sets it again (ACDirector::LegsOnly); on the roof he can be hit anywhere
 	bSpentBreaks = false;
 	MaxPosture = 0.0f;
 	MaxHealth = InMaxHealth;
@@ -239,6 +244,13 @@ void AACEnemy::SetMode(EACEnemyMode NewMode)
 
 void AACEnemy::Say(const FString& Words)
 {
+	// Never over another line (his note 24, Nov 13 night: the fight is an argument, and both of them speak in it).
+	if (UACSoundBank::IsSpeaking(this) && !UACSoundBank::VoiceFor(Words).IsNone())
+	{
+		PendingLine = Words;
+		return;
+	}
+	PendingLine.Reset();
 	CurrentLine = Words;
 	LineStamp = FPlatformTime::Seconds();
 	LineSeconds = 3.4f;
@@ -408,6 +420,31 @@ void AACEnemy::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Footfalls(!IsDormant() && !IsDown(), 0.28f, 1.25f);   // lighter shoes, further away
+	if (!PendingLine.IsEmpty() && !UACSoundBank::IsSpeaking(this) && !IsDormant())
+	{
+		Say(PendingLine);
+	}
+
+	if (bCrawling && !bIsDormant)
+	{
+		// Down on a shot leg, he drags himself to the door and out (his note 24). After a moment on his knees.
+		const float Down = static_cast<float>(Now() - CrawlStamp);
+		const FVector Toward = (CrawlTo - GetActorLocation()) * FVector(1, 1, 0);
+		GetCharacterMovement()->MaxWalkSpeed = 70.0f;
+		if (Down > 1.4f && Toward.Size() > 40.0f)
+		{
+			ShowPose(EACPose::Plead);
+			SetActorRotation(FMath::RInterpTo(GetActorRotation(), Toward.Rotation(), GetWorld()->GetDeltaSeconds(), 3.0f));
+			AddMovementInput(Toward.GetSafeNormal());
+		}
+		if (Down > 1.4f && (Toward.Size() <= 40.0f || Down > 9.0f))
+		{
+			bCrawling = false;
+			bFled = true;   // gone through the door; the film finds him again on the roof
+			SetDormant(true);
+		}
+		return;
+	}
 
 	AACPlayer* Player = FindPlayer();
 	if (!Player || Mode == EACEnemyMode::Down || IsPoseLocked() || bIsDormant)
@@ -939,6 +976,40 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 	}
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	bAwake = true;
+	if (bCrawling)
+	{
+		return;   // down and dragging himself away: Clyde does not finish him here
+	}
+	if (bLegsOnly)
+	{
+		// His note 24 (Nov 13 night): Axon turns every shot away (he was taught this too: "You taught me this"),
+		// all but one low, to the legs, which drops him.
+		const float Feet = GetActorLocation().Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		if (Where.Z - Feet > 80.0f)
+		{
+			if (Combat)
+			{
+				Combat->Clash(RightItemPoint(30.0f), false, (-Direction.GetSafeNormal2D() * 0.866f + FVector::UpVector * 0.5f).GetSafeNormal());
+			}
+			UACSoundBank::Play(this, TEXT("ricochet"), 0.85f, 1.05f, 0.06f);
+			PlayClip(TEXT("Guard_Hit"), 0.04f, 0.22f, false, true);
+			return;
+		}
+		UACSoundBank::Play(this, TEXT("bullet_hit"), 1.0f, 1.0f, 0.05f);
+		Grunt(TEXT("hurt"), 1.0f, 0.0f);
+		if (Combat)
+		{
+			Combat->Blood(Where, Direction, 10, 300.0f);
+			Combat->EndExchange(0.2f);
+		}
+		EndTurn();
+		bCrawling = true;
+		CrawlStamp = Now();
+		Hold(EACHeld::None, EACHeld::None);   // the pistol is dropped
+		PlayClip(TEXT("Fall_Knees"), 0.06f, 0.3f, true);
+		UACSoundBank::Play(this, TEXT("fall"), 0.5f);
+		return;
+	}
 	if (!bRanged && (Mode == EACEnemyMode::Idle || Mode == EACEnemyMode::Approach) && Damage < 1.5f)
 	{
 		// She has a blade and the hands to use it: standing ready she knocks a plain shot away, as he does hers.

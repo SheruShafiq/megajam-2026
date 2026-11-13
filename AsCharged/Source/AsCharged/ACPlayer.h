@@ -97,7 +97,10 @@ public:
 	void SetMeter(float Value) { Meter = FMath::Clamp(Value, 0.0f, 1.0f); }
 	EACAgency GetAgency() const { return Agency; }
 
-	bool IsAiming() const { return bAiming; }
+	bool IsAiming() const { return bAiming || bForceAim; }
+	/** The court's exhibits (his note 14, Nov 13 night): he is put in over the shoulder, pistol up, on the mark; he
+	 *  cannot walk, only look and fire. */
+	bool bForceAim = false;
 	/** The guard went up a moment ago and would stop a blow dead right now. */
 	bool IsParryLive() const;
 	bool IsGuarding() const { return Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::GuardHit; }

@@ -78,6 +78,17 @@ LINES = {
     "vo_b_baby": (VEE, DIRECTED, "Axon at the door: she pleads for her brother", "[terrified, pleading, breaking] Clyde, no. He's my brother. [sob] He's our baby."),
     "vo_b_sorry": (AXON, DIRECTED, "Axon flees up the stairs: sorry to the man he came to kill", "[panicked, running away, voice cracking, ashamed] I'm sorry, Clyde. I'm sorry!"),
     # The take said it twice; he liked the first: AsCharged/SourceAudio/vo_ascharged2.wav is cut at 2.0 s by hand (Nov 13).
+    # The bedroom fight as an argument (his note 24, Nov 13 night; Handoff/words/FIGHT_LINES.md, tightened): Clyde never
+    # strikes and says why; Vee is silent for his first two questions; Axon's entrance breaks him.
+    "vo_f_vee": (CLYDE, DIRECTED, "her first blow met", "[shocked, catching her wrist, not understanding] Vee? Vee, what are you doing?"),
+    "vo_f_why": (CLYDE, DIRECTED, "her second blow", "[pleading, afraid] Why? What did I do?"),
+    "vo_f_stop": (CLYDE, DIRECTED, "her third blow, she still says nothing", "[shouting, desperate] Stop! Stop and listen to me!"),
+    "vo_f_wont": (CLYDE, DIRECTED, "after 'Use it. Please. Use it.'", "[hoarse, refusing] I won't. I won't hurt you."),
+    "vo_f_doing": (CLYDE, DIRECTED, "after 'Don't make me do this slowly.'", "[breaking] Why are you doing this?"),
+    "vo_f_stopit": (CLYDE, DIRECTED, "a blow taken late in the first fight", "[grief, almost a whisper] Make it stop. [breath] Please."),
+    "vo_f_notyou": (CLYDE, DIRECTED, "Axon at the door", "[disbelief, breaking] No. No, no, no. [beat] Not you too."),
+    "vo_f_real": (CLYDE, DIRECTED, "after 'You were a posting.'", "[hollow] Eleven years. [beat] Was any of it real?"),
+    "vo_f_forgive": (CLYDE, DIRECTED, "he raises it", "[quiet, broken] Forgive me."),
     "vo_ascharged2": (CLYDE, DIRECTED, "the plea: the last words", "[quiet, flat, hollow, empty, nothing left in him] As charged."),
     "vo_r_stay": (AXON, DIRECTED, "the roof", "[shouting over the wind, voice cracking] Stay there! I mean it. Stay there!"),
     "vo_r_done": (AXON, DIRECTED, "he is down", "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would."),

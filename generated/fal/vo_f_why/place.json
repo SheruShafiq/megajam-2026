@@ -1,0 +1,7 @@
+{
+ "name": "vo_f_why",
+ "place": "her second blow",
+ "text": "[pleading, afraid] Why? What did I do?",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

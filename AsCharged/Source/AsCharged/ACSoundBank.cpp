@@ -106,9 +106,26 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("As charged."), TEXT("vo_ascharged2") },
 		{ TEXT("I meant everything I said. Everything."), TEXT("vo_x_vee_meant") },
 		{ TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."), TEXT("vo_x_axon_wait") },
+		// The bedroom fight as an argument (his note 24, Nov 13 night): Clyde's side of it.
+		{ TEXT("Vee? Vee, what are you doing?"), TEXT("vo_f_vee") },
+		{ TEXT("Why? What did I do?"), TEXT("vo_f_why") },
+		{ TEXT("Stop! Stop and listen to me!"), TEXT("vo_f_stop") },
+		{ TEXT("I won't. I won't hurt you."), TEXT("vo_f_wont") },
+		{ TEXT("Why are you doing this?"), TEXT("vo_f_doing") },
+		{ TEXT("Make it stop. Please."), TEXT("vo_f_stopit") },
+		{ TEXT("No. No, no, no. Not you too."), TEXT("vo_f_notyou") },
+		{ TEXT("Eleven years. Was any of it real?"), TEXT("vo_f_real") },
+		{ TEXT("Forgive me."), TEXT("vo_f_forgive") },
 	};
 	const FName* Found = Lines.Find(Words);
 	return Found ? *Found : NAME_None;
+}
+
+bool UACSoundBank::IsSpeaking(const UObject* WorldContext)
+{
+	const UACSoundBank* Bank = Get(WorldContext);
+	const UAudioComponent* Line = Bank ? Bank->Speaking.Get() : nullptr;
+	return Line && Line->IsPlaying();
 }
 
 void UACSoundBank::StopVoice(const UObject* WorldContext)

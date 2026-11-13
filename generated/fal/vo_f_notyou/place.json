@@ -1,0 +1,7 @@
+{
+ "name": "vo_f_notyou",
+ "place": "Axon at the door",
+ "text": "[disbelief, breaking] No. No, no, no. [beat] Not you too.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -78,6 +78,9 @@ public:
 	/** A shot being aimed: 0 when none, rising to 1 as it fires (the HUD draws the line of fire from it). */
 	float ShotAim() const;
 	float GetLineSeconds() const { return LineSeconds; }
+	int32 GetStringIndex() const { return StringIndex; }
+	/** Her line has been spoken and its time is over (a reply may follow it). */
+	bool HasFinishedLine(const TCHAR* Words) const { return LinesSaid.Contains(Words) && CurrentLine == Words && FPlatformTime::Seconds() - LineStamp > LineSeconds - 0.4; }
 	TSet<FString> LinesSaid;
 
 	UPROPERTY(EditAnywhere, Category = "AC") TArray<FACAttackString> Strings;
@@ -95,6 +98,11 @@ public:
 	UPROPERTY(EditAnywhere, Category = "AC") float WakeRange = 900.0f;
 	/** Shots do nothing (a scene rule: he will not fire on her). */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bImmuneToShots = false;
+	/** Axon in the bedroom (his note 24, Nov 13 night): he turns every shot away but one to the legs, which drops him,
+	 *  and he drags himself out by the door (CrawlTo). */
+	bool bLegsOnly = false;
+	FVector CrawlTo = FVector::ZeroVector;
+	bool IsCrawling() const { return bCrawling; }
 	/** Fights with a pistol from a distance instead of closing in. */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bRanged = false;
 	UPROPERTY(EditAnywhere, Category = "AC") float KeepDistance = 330.0f;
@@ -143,12 +151,15 @@ private:
 	bool bSwingHeard = false;
 	bool bIsDormant = false;
 	bool bFled = false;
+	bool bCrawling = false;
+	double CrawlStamp = 0.0;
 	FTimerHandle FallSoundTimer;
 	/** A blow that lands sends her back to the start of the same string: the lesson repeats. */
 	bool bRepeatStringOnHit = false;
 	EACPose BrokenClash = EACPose::E_Clash;
 	FTransform StartTransform;
 	FString CurrentLine;
+	FString PendingLine;   // a line waiting for whoever is speaking to finish (one line at a time, his note 24)
 	double LineStamp = -100.0;
 	float LineSeconds = 3.4f;
 };

@@ -22,6 +22,9 @@
 #include "ACTuning.h"
 #include "Camera/PlayerCameraManager.h"
 #include "EngineUtils.h"
+#include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
@@ -197,6 +200,211 @@ static FAutoConsoleCommandWithWorld GACStrikeCommand(
 			Director->StrikeNow();
 		}
 	}));
+
+void AACDirector::AimExhibit(const AActor* Target)
+{
+	AACPlayer* Player = Accused();
+	// His note 14 (Nov 13 night): the exhibit is his to fire. Over his shoulder, pistol up, the crosshair already on her
+	// (or him); he can look, not walk; firing cuts away and the court implies the rest.
+	if (!Player || !Target)
+	{
+		return;
+	}
+	Player->Hold(EACHeld::Pistol, EACHeld::None);
+	Player->SetAgency(EACAgency::None);   // not a fight: in one, she would get up off her knees and come at him
+	Player->bForceAim = true;
+	ExhibitTarget = Target;
+	// over the shoulder at a little more than arm's length: two metres and a half back from the mark, along the line
+	{
+		const FVector Away = (Player->GetActorLocation() - Target->GetActorLocation()).GetSafeNormal2D();
+		const FVector From = Target->GetActorLocation() + Away * FMath::Max(FVector::Dist2D(Player->GetActorLocation(), Target->GetActorLocation()), 280.0f);
+		Player->SetActorLocation(FVector(From.X, From.Y, Player->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+	CutToPlayer();
+	bBars = true;   // still the court's picture
+	AimAtExhibit();
+}
+
+void AACDirector::AimAtExhibit()
+{
+	AACPlayer* Player = Accused();
+	const AActor* Target = ExhibitTarget.Get();
+	if (!Player || !Target)
+	{
+		return;
+	}
+	if (AController* Hands = Player->GetController())
+	{
+		// the chest, by height above the feet: she kneels (her clip is not yet in the bones when this is first set)
+		const ACharacter* Body = Cast<ACharacter>(Target);
+		const float Feet = Body ? Target->GetActorLocation().Z - Body->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : Target->GetActorLocation().Z;
+		const FVector Chest(Target->GetActorLocation().X, Target->GetActorLocation().Y, Feet + (Target == Wife.Get() ? 72.0f : 128.0f));
+		// from the camera (over his right shoulder with the pistol up, about half a metre out), so the crosshair is on her
+		const FVector Flat = (Chest - Player->GetActorLocation()).GetSafeNormal2D();
+		const FVector Eye = Player->GetActorLocation() + FVector(0, 0, 92.0f) + FVector::CrossProduct(FVector::UpVector, Flat) * 52.0f - Flat * 120.0f;
+		Player->SetActorRotation(FRotator(0, (Chest - Eye).Rotation().Yaw, 0));
+		Hands->SetControlRotation((Chest - Eye).Rotation());
+	}
+}
+
+void AACDirector::StartDuelOne()
+{
+	AACPlayer* Player = Accused();
+	if (!Player || !Wife)
+	{
+		return;
+	}
+	bAmbush = false;
+	Player->SetAgency(EACAgency::Fight);
+	Player->bGunAllowed = false;      // he will not raise it at her
+	Player->bMeterEnabled = false;
+	Wife->SetDormant(false);
+	Wife->BeginPhaseOne();
+	if (AACGameMode* GameMode = GetWorld()->GetAuthGameMode<AACGameMode>())
+	{
+		GameMode->SetCheckpoint(Player->GetActorTransform());
+	}
+}
+
+void AACDirector::TickAmbush(float Step)
+{
+	AACPlayer* Player = Accused();
+	// His note 23: the washstand, her attack from behind (scripted, once), his push; then the fight.
+	const AActor* Wash = Find(TEXT("Mark_BedWash"));
+	if (!Player || !Wife || !Wash)
+	{
+		StartDuelOne();
+		return;
+	}
+	const FVector Here = Player->GetActorLocation();
+	if (StepIndex == 0)
+	{
+		GoalMarker = Wash->GetActorLocation() + FVector(0, 0, 120.0f);
+		GoalLabel = TEXT("Wash");
+		Hint = TEXT("W A S D walk   MOUSE look");
+		if (FVector::Dist2D(Here, Wash->GetActorLocation()) < 110.0f && Pressed(TEXT("SPACE  wash")))
+		{
+			GoalLabel.Reset();
+			Hint.Reset();
+			Player->SetAgency(EACAgency::None);
+			Player->SetActorRotation(Wash->GetActorRotation());
+			UACSoundBank::Play(this, TEXT("cloth"), 0.5f);
+			NextStep();
+		}
+	}
+	else if (StepIndex == 1 && After(1.6f))
+	{
+		// She is behind him: a board gives under her, the knife comes out.
+		const FVector Ahead = Player->GetActorForwardVector().GetSafeNormal2D();
+		const FVector Behind = Here - Ahead * 95.0f;
+		Wife->SetDormant(false);
+		Wife->SetActorLocationAndRotation(FVector(Behind.X, Behind.Y, Here.Z), Ahead.Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+		Wife->Hold(EACHeld::KnifeForward, EACHeld::None);
+		UACSoundBank::Play(this, TEXT("knife_draw"), 0.7f);
+		Wife->PlayClip(TEXT("Atk_Thrust_K"), 0.08f, 0.2f, true) || Wife->PlayClip(TEXT("Atk_Thrust"), 0.08f, 0.2f, true);
+		NextStep();
+	}
+	else if (StepIndex == 2 && After(0.45f))
+	{
+		// The blow lands across his back; he staggers into the dresser. Slow, so the push is his to make.
+		Player->PlayClip(TEXT("Hit_Front"), 0.04f, 0.25f);
+		UACSoundBank::Play(this, TEXT("hit"), 0.8f);
+		UACSoundBank::Play(this, TEXT("gr_clyde_hurt_1"), 0.8f);
+		if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+		{
+			Combat->SlowBeat(2.5f, 0.35f);
+		}
+		NextStep();
+	}
+	else if (StepIndex == 3 && Pressed(TEXT("SPACE  push her off")))
+	{
+		// He turns and throws her off; she lands on her feet two metres away, knife up. The fight is his.
+		const FVector Away = (Wife->GetActorLocation() - Here).GetSafeNormal2D();
+		Player->SetActorRotation(Away.Rotation());
+		if (AController* Hands = Player->GetController())
+		{
+			Hands->SetControlRotation(FRotator(-10.0f, Away.Rotation().Yaw, 0.0f));   // he turns on her: the camera with him
+		}
+		Player->PlayClip(TEXT("Deflect_Knife"), 0.04f, 0.2f, false, true);
+		Wife->StopClip(0.1f);
+		Wife->LaunchCharacter(Away * 650.0f + FVector(0, 0, 120.0f), true, true);
+		UACSoundBank::Play(this, TEXT("parry"), 0.9f);
+		UACSoundBank::Play(this, TEXT("gr_clyde_effort_1"), 0.8f);
+		bAmbushDone = true;
+		NextStep();
+	}
+	else if (StepIndex == 4 && After(0.5f))
+	{
+		StartDuelOne();
+	}
+}
+
+void AACDirector::LegsOnly(AACEnemy* Who)
+{
+	// In the bedroom Axon turns every shot away but one to the legs, and drags himself out by the door (his note 24).
+	if (Who)
+	{
+		Who->bLegsOnly = true;
+		const AActor* Door = Find(TEXT("Mark_HomeBedroomDoor"));
+		if (!Door)
+		{
+			Door = Find(TEXT("Mark_BedroomDoor"));
+		}
+		Who->CrawlTo = Door ? Door->GetActorLocation() : Who->GetActorLocation();
+	}
+}
+
+void AACDirector::Argue(const TCHAR* Words)
+{
+	if (ArguedLines.Contains(Words) || ArguePending == Words)
+	{
+		return;
+	}
+	if (UACSoundBank::IsSpeaking(this) || !ArguePending.IsEmpty())
+	{
+		if (ArguePending.IsEmpty())
+		{
+			ArguePending = Words;
+		}
+		return;
+	}
+	ArguedLines.Add(Words);
+	Say(TEXT("CLYDE"), Words);
+}
+
+void AACDirector::TickArgument()
+{
+	AACPlayer* Player = Accused();
+	if (!ArguePending.IsEmpty() && !UACSoundBank::IsSpeaking(this))
+	{
+		const FString Next = ArguePending;
+		ArguePending.Reset();
+		Argue(*Next);
+	}
+	if (!Wife || !Player)
+	{
+		return;
+	}
+	if (Beat == EACBeat::DuelOne)
+	{
+		// He never strikes, and he says why. Her first blows met: he asks; she says nothing until her fourth string.
+		const int32 Met = Wife->GetParriedCount();
+		if (Met >= 1) { Argue(TEXT("Vee? Vee, what are you doing?")); }
+		if (Met >= 2) { Argue(TEXT("Why? What did I do?")); }
+		if (Met >= 4) { Argue(TEXT("Stop! Stop and listen to me!")); }
+		if (Wife->HasFinishedLine(TEXT("Use it. Please. Use it."))) { Argue(TEXT("I won't. I won't hurt you.")); }
+		if (Wife->HasFinishedLine(TEXT("Don't make me do this slowly."))) { Argue(TEXT("Why are you doing this?")); }
+		// a blow taken late in the fight: grief
+		if (Wife->GetStringIndex() >= 5 && Player->SinceHitReal() < 0.4f && ArguedLines.Contains(TEXT("Why are you doing this?")))
+		{
+			Argue(TEXT("Make it stop. Please."));
+		}
+	}
+	else if (Beat == EACBeat::DuelTwo)
+	{
+		if (Wife->HasFinishedLine(TEXT("You were a posting. Eleven years of a posting."))) { Argue(TEXT("Eleven years. Was any of it real?")); }
+	}
+}
 
 void AACDirector::TickBench()
 {
@@ -704,6 +912,16 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	AutoHold = 0.0f;
 	GoalLabel.Reset();
 	bBedroomDoorOpened = false;
+	if (AACPlayer* Him = Accused(); Him && Beat != EACBeat::Fragment1 && Beat != EACBeat::Fragment2)
+	{
+		Him->bForceAim = false;
+	}
+	if (Beat == EACBeat::Home || Beat == EACBeat::CourtOpen || Beat == EACBeat::Title)
+	{
+		bAmbushDone = false;
+		ArguedLines.Reset();   // a new night: his lines may be said again
+		ArguePending.Reset();
+	}
 	bPressed = false;
 	bWaitingForButton = false;
 	Black = 0.0f;
@@ -785,15 +1003,21 @@ void AACDirector::EnterBeat(bool bKeepStage)
 				Place(Player, TEXT("Mark_BedroomEnter"));
 			}
 			GWalkedIntoDuelOne = false;
-			Place(Wife, TEXT("Mark_WifeStart"));
 			Player->ResetForTake(Player->GetActorTransform());
-			Player->SetAgency(EACAgency::Fight);
-			Player->bGunAllowed = false;      // he will not raise it at her
-			Player->bMeterEnabled = false;
-			Wife->SetDormant(false);
-			Wife->BeginPhaseOne();
-			UACSoundBank::Play(this, TEXT("knife_draw"), 0.55f);
-			Checkpoint();
+			// His note 23 (Nov 13 night): she no longer simply appears. The first time in a night he goes to the
+			// washstand ("Go up and wash", she told him), she comes in behind him and attacks once, and the fight
+			// begins when he pushes her off. A retake starts at the fight itself.
+			bAmbush = !bAmbushDone && Find(TEXT("Mark_BedWash")) != nullptr;
+			if (bAmbush)
+			{
+				Player->SetAgency(EACAgency::Walk);
+				Wife->SetDormant(true);
+			}
+			else
+			{
+				Place(Wife, TEXT("Mark_WifeStart"));
+				StartDuelOne();
+			}
 		}
 		CutToPlayer();
 		break;
@@ -814,6 +1038,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Wife->BeginPhaseTwo();
 			Brother->SetDormant(false);
 			Brother->BeginGunman(3.0f, 5.0f);   // two hits and he runs (Nov 13: "I can just shoot Axon and he doesn't die?")
+			LegsOnly(Brother);
 			Checkpoint();
 		}
 		CutToPlayer();
@@ -833,6 +1058,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 					Place(Brother, TEXT("Mark_BedroomDoor"));
 					Brother->SetDormant(false);
 					Brother->BeginGunman(3.0f, 5.0f);   // two hits and he runs (Nov 13: "I can just shoot Axon and he doesn't die?")
+					LegsOnly(Brother);
 				}
 			}
 			Player->UnlockPose();
@@ -1152,6 +1378,18 @@ void AACDirector::AutoPlayTick(float Step)
 		}
 	}
 
+	// The bedroom (his note 23): to the washstand, where she comes in behind him.
+	if (Beat == EACBeat::DuelOne && bAmbush && StepIndex == 0 && Player)
+	{
+		if (const AActor* Wash = Find(TEXT("Mark_BedWash")))
+		{
+			if (FVector::Dist2D(Player->GetActorLocation(), Wash->GetActorLocation()) > 70.0f)
+			{
+				Player->AddMovementInput((Wash->GetActorLocation() - Player->GetActorLocation()).GetSafeNormal2D(), 1.0f);
+			}
+		}
+	}
+
 	// The sword is out: the test hand cuts at whoever is in reach and not about to strike.
 	if (Player && Player->IsSwordOut() && Player->GetAgency() == EACAgency::Fight && Beat != EACBeat::Rampage)
 	{
@@ -1181,7 +1419,7 @@ void AACDirector::AutoPlayTick(float Step)
 		{
 			Mark = Wife;
 		}
-		else if (Brother && !Brother->IsDormant())
+		else if (Brother && !Brother->IsDormant() && !Brother->IsCrawling())
 		{
 			Mark = Brother;
 		}
@@ -1194,7 +1432,8 @@ void AACDirector::AutoPlayTick(float Step)
 			FVector Eye;
 			FRotator Looking;
 			Hands->GetPlayerViewPoint(Eye, Looking);
-			Hands->SetControlRotation((Mark->GetActorLocation() + FVector(0, 0, 20.0f) - Eye).Rotation());
+			// Axon in the bedroom turns away every shot but one to the legs (his note 24): the hand aims at his knees.
+			Hands->SetControlRotation((Mark->GetActorLocation() + FVector(0, 0, Mark->bLegsOnly ? -55.0f : 20.0f) - Eye).Rotation());
 			AutoFire += Step;
 			const UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 			if (AutoFire > 0.8f && !(Combat && Combat->IsInCut()))
@@ -1497,6 +1736,7 @@ void AACDirector::Tick(float DeltaSeconds)
 
 void AACDirector::TickBeat(float Step)
 {
+	TickArgument();
 	AACPlayer* Player = Accused();
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	// A one-shot cue inside a held step: crossing the time plays it once, including on a slow frame.
@@ -1823,17 +2063,32 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::Pistol, EACHeld::None);
 				Pose(Player, EACPose::Aim);
 			}
-			Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife"));
+			AimExhibit(Wife);
+			if (Wife)
+			{
+				Wife->LockPose(EACPose::Plead, false);
+				Wife->PlayClip(TEXT("Plead"), 0.0f, 0.3f, true, false, 1.2f);   // sinking to her knees and held there, as in her fall
+			}
+			UACSoundBank::Play(this, TEXT("cock"), 0.8f, 1.0f, 0.03f);   // the hammer is already back
 			Say(TEXT("VEE"), TEXT("I meant everything I said. Everything."));   // the press waits for her words
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(0.9f) && Pressed())
+		else if (StepIndex == 1 && StepTime < 0.3f)
 		{
-			UACSoundBank::Play(this, TEXT("cock"), 0.8f, 1.0f, 0.03f);   // the hammer coming back
+			AimAtExhibit();   // held on her while the shot settles (the camera's own reset came after the first aim)
+		}
+		else if (StepIndex == 1 && After(0.6f) && Pressed(TEXT("LMB  fire")))
+		{
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(0.16f))
+		else if (StepIndex == 2 && After(0.05f))
 		{
+			Player->bForceAim = false;
+			if (Wife)
+			{
+				Wife->StopClip(0.0f);
+				Wife->UnlockPose();
+			}
 			Gavel();   // the cut lands on the shot: the picture is gone, the shot is heard (his note 11, Nov 13 night)
 			UACSoundBank::Play(this, TEXT("exhibit_shot"), 1.0f);
 			GoTo(EACBeat::Charge2);
@@ -1857,13 +2112,26 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::Pistol, EACHeld::None);
 				Pose(Player, EACPose::Aim);
 			}
-			Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother"));
+			AimExhibit(Brother);
+			if (Brother)
+			{
+				Brother->LockPose(EACPose::Edge, false);
+			}
 			Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(0.9f) && Pressed())
+		else if (StepIndex == 1 && StepTime < 0.3f)
 		{
+			AimAtExhibit();
+		}
+		else if (StepIndex == 1 && After(0.6f) && Pressed(TEXT("LMB  fire")))
+		{
+			Player->bForceAim = false;
 			UACSoundBank::Play(this, TEXT("exhibit_shot"), 1.0f);   // the court's shot, heavier than the fight's (his note 11)
+			if (Brother)
+			{
+				Brother->UnlockPose();
+			}
 			Gavel();   // the shot and the gavel are one sound
 			GoTo(EACBeat::Charge3);
 		}
@@ -1941,6 +2209,11 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelOne:
+		if (bAmbush)
+		{
+			TickAmbush(Step);
+			break;
+		}
 		// The whole lesson, in one line, until the first blow is met.
 		if (Wife && Wife->GetParriedCount() > 0)
 		{
@@ -1980,7 +2253,12 @@ void AACDirector::TickBeat(float Step)
 			Say(TEXT("AXON"), TEXT("Vee, get clear of him!"));
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(0.3f))
+		else if (StepIndex == 2 && After(0.2f))
+		{
+			Argue(TEXT("No. No, no, no. Not you too."));   // his note 24: Axon's entrance breaks him
+			NextStep();
+		}
+		else if (StepIndex == 3 && After(0.3f))
 		{
 			ClearText();
 			BlendBackSeconds = 0.8f;   // DuelTwo's CutToPlayer glides back
@@ -1990,8 +2268,8 @@ void AACDirector::TickBeat(float Step)
 
 	case EACBeat::DuelTwo:
 		Hint = After(24.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
-		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon ran for the stairs, up to the roof.")
-			: (After(12.0f) ? TEXT("") : TEXT("The knife stops a bullet too, raised as he fires. He will not fire through her."));
+		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon dragged himself out, up toward the roof.")
+			: (After(14.0f) ? TEXT("") : TEXT("He turns every shot away but one to the legs."));
 		if (Brother && !bVeePleaded && Brother->GetHealth01() < 0.999f && !Brother->HasFled())
 		{
 			// When his first bullet finds her brother, not before (the human, Nov 13).
@@ -2027,6 +2305,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			UACSoundBank::Play(this, TEXT("holster"), 0.75f);
 			Card(TEXT(""), TEXT("He raises it."));
+			Argue(TEXT("Forgive me."));   // his note 24
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(1.5f))
@@ -2041,7 +2320,7 @@ void AACDirector::TickBeat(float Step)
 
 	case EACBeat::DuelThree:
 		Hint = After(24.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
-		Tip = After(12.0f) ? TEXT("") : TEXT("She knocks a plain shot away. Knock her blade away first: the shot after that is steady.");
+		Tip = After(12.0f) ? TEXT("") : TEXT("Knock her blade away first: the shot after that is steady.");
 		if (Brother && Brother->HasFled() && !bBrotherGone)
 		{
 			bBrotherGone = true;
@@ -2076,6 +2355,7 @@ void AACDirector::TickBeat(float Step)
 			{
 				Place(Player, TEXT("Mark_Frag1_Accused"));
 				Player->UseTool(EACTool::Knife);
+				Player->Hold(EACHeld::Pistol, EACHeld::None);   // the knife put away: raised, both hands go to the pistol (it stuck up beside it)
 				Pose(Player, EACPose::Idle);   // the pistol down at his side
 			}
 			Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife"));
@@ -2147,7 +2427,7 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 2)
 		{
 			Hint = After(24.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
-			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires, or put something between you. The shot after that is steady.");
+			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires: the shot after that is steady.");
 			if (Brother && Brother->HasFled())
 			{
 				Hint.Reset();

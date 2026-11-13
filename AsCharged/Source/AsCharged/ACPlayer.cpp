@@ -380,7 +380,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 
 	const bool bFight = Agency == EACAgency::Fight;
 	const bool bGuardUp = Mode == EACPlayerMode::Guard;
-	const bool bCanMove = (Mode == EACPlayerMode::Free || bGuardUp) && !bInCut && !IsPoseLocked();
+	const bool bCanMove = (Mode == EACPlayerMode::Free || bGuardUp) && !bInCut && !IsPoseLocked() && !bForceAim;
 	const bool bFacesThreat = Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::GuardHit || Mode == EACPlayerMode::Deflect;
 	const bool bFeetOnly = bFacesThreat || Mode == EACPlayerMode::Attack || Mode == EACPlayerMode::Dodge;   // the body does not turn to where the feet go
 
@@ -394,8 +394,8 @@ void AACPlayer::Tick(float DeltaSeconds)
 	Move->MaxAcceleration = CVarACAccel.GetValueOnGameThread();
 	Move->BrakingDecelerationWalking = CVarACBrake.GetValueOnGameThread();
 	Move->RotationRate = FRotator(0, CVarACTurnRate.GetValueOnGameThread(), 0);
-	Move->bOrientRotationToMovement = !bAiming && !bFeetOnly;
-	Move->bUseControllerDesiredRotation = bAiming && !bFeetOnly;
+	Move->bOrientRotationToMovement = !(bAiming || bForceAim) && !bFeetOnly;
+	Move->bUseControllerDesiredRotation = (bAiming || bForceAim) && !bFeetOnly;
 
 	if (bFacesThreat && bFight)
 	{
@@ -432,7 +432,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 	MoveInput = FVector2D::ZeroVector;
 
 	// The camera comes in over the shoulder when the gun is up.
-	AimBlend = FMath::FInterpTo(AimBlend, bAiming ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), 9.0f);   // not slowed with a held frame
+	AimBlend = FMath::FInterpTo(AimBlend, (bAiming || bForceAim) ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), 9.0f);   // not slowed with a held frame
 	// A1: the arm, side, lift, lens and lag are his to set (ac.CamArm, ac.CamSide, ac.CamLift, ac.Lens, ac.CamLag).
 	Boom->TargetArmLength = FMath::Lerp(CVarACCamArm.GetValueOnGameThread(), BoomLengthAim, AimBlend);
 	Boom->SocketOffset.Y = FMath::Lerp(CVarACCamSide.GetValueOnGameThread(), ShoulderOffsetAim, AimBlend);
@@ -510,7 +510,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 	case EACPlayerMode::Attack: ShowPose(EACPose::Ready); break;
 	case EACPlayerMode::Dodge: ShowStride(EACPose::Walk0, 8, 27.0f, DeltaSeconds); break;
 	default:
-		if (bAiming)
+		if (bAiming || bForceAim)
 		{
 			if (Speed > 15.0f) { ShowStride(EACPose::Aim, 4, 12.0f, DeltaSeconds); }
 			else { ShowPose(EACPose::Aim); }
@@ -614,7 +614,7 @@ void AACPlayer::InputMove(const FVector2D& Value)
 
 void AACPlayer::InputLook(const FVector2D& Degrees)
 {
-	if (Agency == EACAgency::None)
+	if (Agency == EACAgency::None && !bForceAim)   // an exhibit: he may look, not walk
 	{
 		return;
 	}

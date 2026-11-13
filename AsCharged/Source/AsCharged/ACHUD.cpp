@@ -1,4 +1,4 @@
-#include "ACHUD.h"
+﻿#include "ACHUD.h"
 
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
@@ -1044,6 +1044,21 @@ void AACHUD::DrawHUD()
 					}
 				}
 			}
+		}
+	}
+
+	// An exhibit (his note 14): the pistol is up and the crosshair on the one in the dock's story.
+	if (Player && Player->bForceAim && Director && !Director->bMenu)
+	{
+		const float Cx = W * 0.5f, Cy = H * 0.5f, Gap = 6.0f * S, Len = 9.0f * S, Th = 2.0f * S;
+		const FLinearColor Ink(1.0f, 0.97f, 0.9f, 0.95f), Edge(0, 0, 0, 0.65f);
+		for (int32 Side = 0; Side < 4; ++Side)
+		{
+			const float X = Side == 0 ? Cx - Gap - Len : (Side == 1 ? Cx + Gap : Cx - Th * 0.5f);
+			const float Y = Side == 2 ? Cy - Gap - Len : (Side == 3 ? Cy + Gap : Cy - Th * 0.5f);
+			const float BW = Side < 2 ? Len : Th, BH = Side < 2 ? Th : Len;
+			DrawRect(Edge, X - S, Y - S, BW + 2.0f * S, BH + 2.0f * S);
+			DrawRect(Ink, X, Y, BW, BH);
 		}
 	}
 

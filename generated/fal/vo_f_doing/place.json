@@ -1,0 +1,7 @@
+{
+ "name": "vo_f_doing",
+ "place": "after 'Don't make me do this slowly.'",
+ "text": "[breaking] Why are you doing this?",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}
