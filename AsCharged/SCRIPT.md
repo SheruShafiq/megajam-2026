@@ -14,7 +14,7 @@ What changed in kind, not only in wording:
 - **People use contractions and talk past each other.** The family scene carries the threat without stating it.
 - **A new opening: the walk home.** He thinks; nobody explains.
 
-## Order of the film
+## Order of the film (superseded: the court comes first now, the street opens the night itself; see STORYBOARD.md)
 1. The street at dusk: the walk home (playable from the first second). At his door, the gavel cuts it off.
 2. Title. The court: four counts, each with seconds of the recording (the fragments).
 3. The plea is asked. He asks for the whole night. THE DIRECTOR'S CUT.
@@ -34,8 +34,16 @@ What changed in kind, not only in wording:
 
 The gavel. Black. **AS CHARGED**
 
-## 2. The court
-THE COURT: All rise.
+## 2. The court (the film opens here; the human's order, Nov 12 night)
+Black. The public gallery murmuring. The gavel lands: the picture rises on it, resting on its block in the judge's hand.
+The session is already running; we come in at the end of the court losing its patience.
+
+THE COURT: ...and if the gallery cannot be quiet, the gallery will be cleared. (exists, on screen)
+(the murmur drops away)
+THE COURT: Mr. Clerk. Where were we.
+CLERK (off): The indictment, my lord. The defendant has not yet heard it read.
+THE COURT: Then he will hear it now. The defendant will stand.
+(wide: the dock, the accused rising)
 THE COURT: The defendant will remain standing while the indictment is read.
 
 Card: COUNT ONE · MURDER
