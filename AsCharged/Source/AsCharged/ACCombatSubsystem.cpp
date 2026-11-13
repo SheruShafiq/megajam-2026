@@ -255,7 +255,7 @@ void UACCombatSubsystem::Tracer(const FVector& From, const FVector& To)
 
 void UACCombatSubsystem::Clash(const FVector& Where, bool bHeavy, const FVector& Toward)
 {
-	UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), 1.0f, 1.0f, 0.05f);
+	UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), 1.8f, 1.0f, 0.08f);   // Nov 13, twice "too quiet"
 	// NS_Sparks throws a fan along its forward (since Nov 13), so the way matters: thrown off the blade, not up.
 	Sparks(Where, Toward.IsNearlyZero() ? FVector::UpVector : Toward,bHeavy ? 30 : 16, bHeavy ? 620.0f : 460.0f);
 	if (ClashLight)

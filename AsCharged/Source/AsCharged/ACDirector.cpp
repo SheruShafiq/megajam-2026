@@ -721,7 +721,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		{
 			Place(Player, TEXT("Mark_HomeEnter"));
 			Player->ResetForTake(Player->GetActorTransform());
-			Player->Hold(EACHeld::None, EACHeld::SheathedSword);
+			Player->Hold(EACHeld::None, EACHeld::None);   // no sword (NOW decision 3; the human: "why's Clyde holding his katana in the kitchen")
 			Player->SetAgency(EACAgency::Walk);
 		}
 		if (Wife)
@@ -1966,7 +1966,7 @@ void AACDirector::TickBeat(float Step)
 			if (Player)
 			{
 				Place(Player, TEXT("Mark_Frag2_Accused"));
-				Player->Hold(EACHeld::Pistol, EACHeld::SheathedSword);
+				Player->Hold(EACHeld::Pistol, EACHeld::None);
 				Pose(Player, EACPose::Idle);
 			}
 			Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother"));

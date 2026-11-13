@@ -75,6 +75,8 @@ public:
 	double GetLineStamp() const { return LineStamp; }
 	/** The blow being wound up or just delivered. */
 	EACAttackKind GetAttackKind() const { return CurrentAttack() ? CurrentAttack()->Kind : EACAttackKind::Cut; }
+	/** A shot being aimed: 0 when none, rising to 1 as it fires (the HUD draws the line of fire from it). */
+	float ShotAim() const;
 
 	UPROPERTY(EditAnywhere, Category = "AC") TArray<FACAttackString> Strings;
 	UPROPERTY(EditAnywhere, Category = "AC") float WalkSpeed = 170.0f;

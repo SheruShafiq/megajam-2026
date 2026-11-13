@@ -374,7 +374,13 @@ void AACPlayer::Tick(float DeltaSeconds)
 	const bool bFacesThreat = Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::GuardHit || Mode == EACPlayerMode::Deflect;
 	const bool bFeetOnly = bFacesThreat || Mode == EACPlayerMode::Attack || Mode == EACPlayerMode::Dodge;   // the body does not turn to where the feet go
 
-	Move->MaxWalkSpeed = CVarACSpeed.GetValueOnGameThread() * (bGuardUp ? GuardSpeed : (bAiming ? AimSpeed : (bSprinting ? SprintSpeed : WalkSpeed)));
+	{
+		// Into a run over about half a second, out of it a little quicker; a guard or the gun up slows him at once
+		// (Nov 13, the human: "the transition from walk to run is very sudden").
+		const float Wanted = CVarACSpeed.GetValueOnGameThread() * (bGuardUp ? GuardSpeed : (bAiming ? AimSpeed : (bSprinting ? SprintSpeed : WalkSpeed)));
+		const float Rate = Wanted > Move->MaxWalkSpeed ? 420.0f : ((bGuardUp || bAiming) ? 4000.0f : 700.0f);
+		Move->MaxWalkSpeed = FMath::FInterpConstantTo(Move->MaxWalkSpeed, Wanted, DeltaSeconds, Rate);
+	}
 	Move->MaxAcceleration = CVarACAccel.GetValueOnGameThread();
 	Move->BrakingDecelerationWalking = CVarACBrake.GetValueOnGameThread();
 	Move->RotationRate = FRotator(0, CVarACTurnRate.GetValueOnGameThread(), 0);
@@ -517,7 +523,7 @@ void AACPlayer::OnStrideKey(int32 Step, int32 Count)
 	const bool bFootfall = Count == 8 ? Step % 4 == 0 : Step % 2 == 0;
 	if (bFootfall)
 	{
-		ACFoley::Step(this, bSprinting ? 0.5f : 0.34f, 1.0f, 0.07f);
+		ACFoley::Step(this, bSprinting ? 0.95f : 0.75f, 1.0f, 0.07f);   // Nov 13, the human: "walking and running remain muted"
 	}
 }
 

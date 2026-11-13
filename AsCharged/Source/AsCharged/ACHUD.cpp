@@ -319,6 +319,35 @@ void AACHUD::DrawBoot(const AACBootMode& Boot, float W, float H, float S)
 
 void AACHUD::DrawHUD()
 {
+	// The line of fire (NOW A2; Nov 13, the human: "no hints still that I am about to get shot"): from a gunman's
+	// muzzle to the accused, faint as the aim begins, solid and bright in the last moment before the shot.
+	if (Canvas && !FACMenu::Get().IsOpen())
+	{
+		const APawn* Him = GetOwningPawn();
+		for (TActorIterator<AACEnemy> It(GetWorld()); It && Him; ++It)
+		{
+			const float Aim = It->ShotAim();
+			if (Aim <= 0.0f || It->IsDormant())
+			{
+				continue;
+			}
+			const FVector From = Canvas->Project(It->RightItemPoint(4.9f, 17.0f));
+			const FVector To = Canvas->Project(Him->GetActorLocation() + FVector(0, 0, 40.0f));
+			if (From.Z <= 0.0f || To.Z <= 0.0f)
+			{
+				continue;
+			}
+			const bool bLast = Aim > 0.82f;
+			const float Alpha = bLast ? 0.95f : 0.18f + 0.45f * Aim;
+			const float Width = bLast ? 3.0f : 1.4f;
+			FCanvasLineItem Line(FVector2D(From.X, From.Y), FVector2D(To.X, To.Y));
+			Line.SetColor(FLinearColor(1.0f, 0.08f, 0.04f, Alpha));
+			Line.LineThickness = Width;
+			Line.BlendMode = SE_BLEND_Translucent;
+			Canvas->DrawItem(Line);
+		}
+	}
+
 	Super::DrawHUD();
 	if (!Canvas)
 	{

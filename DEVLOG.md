@@ -2470,3 +2470,19 @@ round was fixed, rebuilt and reopened for him.
 - **Practice room = combat sandbox** (his yes): the partner starts 3.5 m in front of him; keys 1 knife, 2 pistol,
   3 sword, T a new take (no take counted, no help earned).
 - Tested: builds; frames of a hit, of the practice room. His ears and hands decide the rest.
+
+### 2026-11-13 (day 2), 17:10-18:00 local: his third round (claude-main)
+- **The real cause of the vanishing bodies**, found by measuring bones mid-shot (head 29 cm above the hips' anchor:
+  the body folded flat). Two families of clips: 39 of his keep "stand up" in a root turned -90 (the library and
+  Y-up imports), 14 keep the root at rest (the upright imports). Each plays well alone; a pose of one blended with
+  one of the other folds the body at the hips: the hit (Hit_Heavy) and the pistol shot (upper body) for him and the
+  brother. Fixed once for every body and clip in `ACAnim.cpp` Sample(): the root's turn moves onto its children as
+  each clip is read. Measured after: head 150 cm up mid-shot; filmed walking and fighting upright.
+- **N** skips to the next part of the film. **The line of fire**: a red line from a gunman's muzzle to him, faint as
+  the aim begins and solid in its last fifth (NOW A2, first half). No sword in the kitchen or the brother's fragment
+  (decision 3). Footsteps about 7 dB up; walk to run eased over about half a second. Parry played at 1.8 with wider
+  pitch; the heavy parry (most parries are "heavy": last of a string or perfect) now has three takes too.
+- **Voices**, his question: every line is ElevenLabs speech v4 on a stock voice, with a stability per role (the
+  court 0.7: steady; the family 0.45; grunts 0.3) and an audio tag on a few lines only. High stability flattens
+  emotion. A test of Vee's "Don't be here when they come" at 0.25 and 0.15 with a direction tag:
+  `devlog/audio/voicetest/` (about $0.01). His ear decides before any line is remade.

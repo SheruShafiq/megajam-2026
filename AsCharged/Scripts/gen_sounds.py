@@ -34,6 +34,8 @@ SOUNDS = {
     # are kept in generated/fal/sfx_*_v_nov13_weak.
     # Second set the same day (the human: "very quiet and doesn't sound great"): the first was a thin click and ring;
     # kept in generated/fal/sfx_parry*_v_nov13b_thin (and a repeat of it, _v_nov13c_repeat).
+    "parry_heavy_2": ("sfx", "the heavy blow knocked away (take two)", 1.6, "A heavy steel blade slams into a knife held to block it: a huge punchy metallic clang with a low thump under it, a grinding scrape and a ringing tail that fades, close, cinematic, no voices"),
+    "parry_heavy_3": ("sfx", "the heavy blow knocked away (take three)", 1.6, "A heavy steel blade slams into a knife held to block it: a huge punchy metallic clang with a low thump under it, a grinding scrape and a ringing tail that fades, close, cinematic, no voices"),
     "parry_2": ("sfx", "her blow knocked away by his knife (take two)", 1.2, "Cinematic blade clash impact: a huge loud sharp steel clang with a heavy low punch under it, a bright metallic shing and a short ringing tail, powerful, close, no voices"),
     "parry_3": ("sfx", "her blow knocked away by his knife (take three)", 1.2, "Cinematic blade clash impact: a huge loud sharp steel clang with a heavy low punch under it, a bright metallic shing and a short ringing tail, powerful, close, no voices"),
     "swing_2": ("sfx", "a blade cutting the air as a blow starts (take two)", 0.7, "A short knife slashed fast through the air once: a quick sharp thin whoosh, close and dry, no impact, no voices"),

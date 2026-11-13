@@ -15,6 +15,27 @@ namespace
 	{
 		FAnimationPoseData Data(Into);
 		Clip->GetAnimationPose(Data, FAnimExtractContext(Time, false, FDeltaTimeRecord(), bLoop));
+		// Two families of clips (Nov 13, found by measuring his bones mid-shot): the library and Y-up imports keep
+		// "stand up" in the root (roll -90) and the hips; the upright imports keep the root at rest. Each plays well
+		// alone, but a pose of one blended with a pose of the other folds the body at the hips: he vanished on every
+		// hit, and a pistol shot laid his chest flat. Every clip is put in the upright form as it is read: the root's
+		// turn moves onto its children, the root stays at rest. The body looks the same; any two poses now blend.
+		FCompactPose& Pose = Into.Pose;
+		const FCompactPoseBoneIndex Root(0);
+		const FQuat Turn = Pose[Root].GetRotation();
+		if (!Turn.Equals(FQuat::Identity, 0.001))
+		{
+			const FTransform RootTurn(Turn);
+			const FBoneContainer& Bones = Pose.GetBoneContainer();
+			for (const FCompactPoseBoneIndex Bone : Pose.ForEachBoneIndex())
+			{
+				if (Bone.GetInt() != 0 && Bones.GetParentBoneIndex(Bone) == Root)
+				{
+					Pose[Bone] = Pose[Bone] * RootTurn;
+				}
+			}
+			Pose[Root].SetRotation(FQuat::Identity);
+		}
 	}
 
 	/**

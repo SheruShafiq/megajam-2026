@@ -341,6 +341,23 @@ void AACPlayerController::BindMenuKeys()
 			}
 		}
 	});
+	// N skips to the next part of the film (Nov 13, the human: "I need a skip button to get to the desired portion
+	// faster"). Kept in the game: a judge replaying it may want it too.
+	Bind(EKeys::N, IE_Pressed, [this]()
+	{
+		if (IsPaused() || FACMenu::Get().IsOpen())
+		{
+			return;
+		}
+		for (TActorIterator<AACDirector> It(GetWorld()); It; ++It)
+		{
+			const int32 Next = static_cast<int32>(It->GetBeat()) + 1;
+			if (Next < static_cast<int32>(EACBeat::Count))
+			{
+				It->GoTo(static_cast<EACBeat>(Next));
+			}
+		}
+	});
 	// S opens the settings from the held screen, and is "down" inside them.
 	Bind(EKeys::S, IE_Pressed, [this]()
 	{

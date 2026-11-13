@@ -281,6 +281,16 @@ const FACAttackString* AACEnemy::CurrentString() const
 	return Strings.IsValidIndex(StringIndex) ? &Strings[StringIndex] : nullptr;
 }
 
+float AACEnemy::ShotAim() const
+{
+	const FACAttack* Attack = CurrentAttack();
+	if (Mode != EACEnemyMode::Windup || !Attack || Attack->Kind != EACAttackKind::Shot || Attack->Windup <= 0.0f)
+	{
+		return 0.0f;
+	}
+	return FMath::Clamp(static_cast<float>(Now() - ModeStamp) / Attack->Windup, 0.0f, 1.0f);
+}
+
 const FACAttack* AACEnemy::CurrentAttack() const
 {
 	const FACAttackString* Run = CurrentString();

@@ -1,0 +1,7 @@
+{
+ "name": "parry_heavy_2",
+ "kind": "sfx",
+ "place": "the heavy blow knocked away (take two)",
+ "prompt": "A heavy steel blade slams into a knife held to block it: a huge punchy metallic clang with a low thump under it, a grinding scrape and a ringing tail that fades, close, cinematic, no voices",
+ "seconds": 1.6
+}
