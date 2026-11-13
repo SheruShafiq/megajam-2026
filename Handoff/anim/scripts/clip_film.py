@@ -64,8 +64,8 @@ def main():
         grips = json.load(open(os.path.join(REPO, "Handoff", "held", "grips.json"), encoding="utf-8"))
         items = []
         for h in a.held:
-            obj, bone, gb = h.split(":")
-            g = grips[gb]["r_fist" if bone.endswith("_r") else "l_fist"]
+            obj, bone, gb, *key = h.split(":")   # a fourth field names the grip (l_paper); else the fist
+            g = grips[gb][key[0] if key else ("r_fist" if bone.endswith("_r") else "l_fist")]
             items.append({"glb": os.path.join(REPO, "Handoff", "held", "meshes", obj + ".glb").replace("\\", "/"),
                           "name": obj, "bone": bone, "rot": g["rotation_xyzw"], "loc": g["location_cm"]})
         print(patient(c.python, os.path.join(REPO, "Handoff", "held", "scripts", "ue_held_shot.py"),

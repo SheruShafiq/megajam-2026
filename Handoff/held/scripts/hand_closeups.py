@@ -2,7 +2,8 @@
 perspective cameras round the hand (outside, palm side, from above-front) at a few moments. For judging a grip by eye.
 
   set UE_MCP_URL=http://127.0.0.1:<probe port>/mcp
-  python Handoff/held/scripts/hand_closeups.py --body JudgeV2 --clip GavelSeated_Held --held Gavel:hand_r:judgev2
+  python Handoff/held/scripts/hand_closeups.py --body JudgeV2 --clip GavelSeated_Hands --held Gavel:hand_r:judgev2
+         --held Paper:hand_l:judgev2:l_paper --hand l
          [--times 0,1.0,1.33,1.67] [--out D:/t/judgecheck/hand_sheet.png]
 
 Written during the jam (2026-11-13).
@@ -47,21 +48,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--body", required=True)
     ap.add_argument("--clip", required=True)
-    ap.add_argument("--held", required=True)
+    ap.add_argument("--held", action="append", required=True, help="Object:bone:gripbody[:gripkey], more than once for both hands")
+    ap.add_argument("--hand", default="r", help="the hand photographed (the other forearm is hidden)")
     ap.add_argument("--times", default="0,1.0,1.33,1.67")
     ap.add_argument("--dist", type=float, default=38.0)
     ap.add_argument("--out", default="D:/t/judgecheck/hand_sheet.png")
     a = ap.parse_args()
-    obj, bone, gb = a.held.split(":")
-    other = "lowerarm_l" if bone.endswith("_r") else "lowerarm_r"
+    bone = "hand_" + a.hand
+    other = "lowerarm_l" if a.hand == "r" else "lowerarm_r"
     c = uemcp.Client(timeout=300)
     mesh = "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s" % (a.body, a.body.lower(), a.body)
     anim = "/Game/Anim/%s/A_%s" % (a.body, a.clip)
-    g = json.load(open(os.path.join(REPO, "Handoff", "held", "grips.json"), encoding="utf-8"))[gb]["r_fist" if bone.endswith("_r") else "l_fist"]
-    item = {"glb": os.path.join(REPO, "Handoff", "held", "meshes", obj + ".glb").replace("\\", "/"), "name": obj, "bone": bone,
-            "rot": g["rotation_xyzw"], "loc": g["location_cm"]}
+    grips = json.load(open(os.path.join(REPO, "Handoff", "held", "grips.json"), encoding="utf-8"))
+    items = []
+    for h in a.held:
+        obj, hb, gb, *key = h.split(":")
+        g = grips[gb][key[0] if key else ("r_fist" if hb.endswith("_r") else "l_fist")]
+        items.append({"glb": os.path.join(REPO, "Handoff", "held", "meshes", obj + ".glb").replace("\\", "/"), "name": obj,
+                      "bone": hb, "rot": g["rotation_xyzw"], "loc": g["location_cm"]})
     patient(c.python, os.path.join(REPO, "Handoff", "anim", "scripts", "ue_stage.py"), {"mesh": mesh})
-    r = patient(c.python, os.path.join(HERE, "ue_held_shot.py"), {"mesh": mesh, "anim": anim, "items": [item], "lamp": 3.0})
+    r = patient(c.python, os.path.join(HERE, "ue_held_shot.py"), {"mesh": mesh, "anim": anim, "items": items, "lamp": 3.0, "light_bone": bone})
     comp = r["actor"] + ".SkeletalMeshComponent0"
     world = next(w["world"] for w in patient(c.tool, "SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {}) if w["worldType"] == "Editor")
     tmp = os.path.join(os.environ.get("TEMP", HERE), "hand_hide_%d.py" % os.getpid())

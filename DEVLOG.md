@@ -2142,3 +2142,25 @@ the first import made (their colour factors do not follow the file); the colour 
 **Open.** The parapets and the far city are still plain blocks (lit windows on black); the mast is bars. The doorway
 is a lit flat, not a stair. A person has not looked yet.
 
+
+**12:20, the human: the gavel grip is "good enough at a distance" (close-ups may still need more); the left hand's
+fingers were "absolutely crazy"; give it a paper he reads from; the coat does not matter, he is only ever seen from
+the chest up behind the desk.** So the coat cloth stops here.
+- **The page** is modelled by script (`Handoff/held/scripts/make_paper.py`, no generator): an A5 sheet 0.4 mm thick
+  with a slight bow, typed in Courier Prime (OFL, already shipped) with PIL. The words are the script's indictment,
+  count by count (SCRIPT.md, second draft); my first draft of the page invented charges and was replaced before use.
+- **The left hand** holds it in a light pinch from the same hinge curl (fingers 20/30/20 degrees, thumb 20/15/10):
+  the page passes between the thumb pad and the fingers. His forearm is rolled 70 degrees so the page turns up to him
+  instead of facing sideways, and the page is turned a quarter in its own plane so the text reads upright. Both were
+  chosen by photographing the page from his own head: one roll gave a page edge-on, the other two turns sideways or
+  upside text; this one reads "THE INDICTMENT" at the top.
+- Clip `A_GavelSeated_Hands` (FxProbe): the Kimodo strike, gavel fist on the right, page pinch on the left. Film:
+  `Handoff/anim/films/JudgeV2_GavelSeated_Hands.mp4` and `_50pct.mp4`.
+
+![Gavel and page through the strike, three-quarter and front](devlog/img/2026-11-13-judge-gavel-and-page.png)
+![The page from his own eyes](devlog/img/2026-11-13-judge-page-his-eyes.png)
+
+**Open.** The gavel thumb still stands a little off the handle from the palm side (close-ups). Nothing of this is in
+the game yet: the game's judge is the faceless body with the faceless grips, and the lead session owns that code; the
+pieces to take are `grips.json` → `judgev2` (r_fist, l_paper), `grip_curls.json` → `judgev2` (Gavel_R, Paper_L),
+`Handoff/held/meshes/Paper.glb` and the left forearm roll (70 degrees about the grip's long axis).

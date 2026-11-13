@@ -297,6 +297,20 @@
     7.35
    ],
    "note": "the left grip moved into the curl by the right hand's correction, mirrored across the hand's X (2026-11-12)"
+  },
+  "l_paper": {
+   "rotation_xyzw": [
+    0,
+    -0.7071067811865476,
+    0,
+    0.7071067811865476
+   ],
+   "location_cm": [
+    1.0,
+    -1.6,
+    10.0
+   ],
+   "note": "the new judge's left hand holding the indictment (Paper.glb, origin at its held corner): the page between the thumb (tip y +0.7) and the fingers (tips y -3.8) of the Paper_L pinch (hinge_curl.py), corner under the middle finger; turned -90 degrees about the palm normal so that, with the forearm rolled 70 degrees (compose_grip.py --side l --roll-axis z --roll-hand 70), it faces his eyes and reads upright (photographed from his head, Nov 13)"
   }
  }
 }
