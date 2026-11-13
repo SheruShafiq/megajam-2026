@@ -2586,3 +2586,6 @@ He: "lets get the full voicing suite in... I am very excited!"
 - **The fullscreen crash**: switching window modes from the command line (exclusive and borderless) does not crash;
   his crash's log ended on the HDR switch, which every settings apply made, in the same frame as a new window mode.
   HDR is now switched only when its setting changes. Not yet confirmed by the settings screen itself.
+- A shot whose aim point lies beside or behind the muzzle (someone at arm's length on the camera's line) now flies
+  along the crosshair's own direction from the muzzle, not off at an angle (his "doesn't fire in the direction of the
+  crosshair", seen twice). Built; not reproduced, so not proved.

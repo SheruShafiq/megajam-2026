@@ -932,10 +932,17 @@ bool AACPlayer::Fire()
 	const FVector Start = ViewLocation + Dir * FMath::Max(0.0f, static_cast<float>(FVector::DotProduct(GetActorLocation() - ViewLocation, Dir)));
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(ACShot), false, this);
 	FHitResult Aim;
-	const FVector AimPoint = GetWorld()->LineTraceSingleByChannel(Aim, Start, End, ECC_Visibility, Query) ? Aim.ImpactPoint : End;
+	FVector AimPoint = GetWorld()->LineTraceSingleByChannel(Aim, Start, End, ECC_Visibility, Query) ? Aim.ImpactPoint : End;
 	// The bullet itself leaves the muzzle for that point (A0): what stands between the gun and the point is hit.
 	const FVector Muzzle = RightItemPoint(4.9f, 17.0f);
-	const FVector Flight = (AimPoint - Muzzle).GetSafeNormal();
+	// An aim point beside or behind the muzzle (someone at arm's length on the camera's line) would send the bullet off
+	// at an angle (seen twice by the human, Nov 13): then it flies from the muzzle along the crosshair's own direction.
+	FVector Flight = (AimPoint - Muzzle).GetSafeNormal();
+	if (FVector::DotProduct(AimPoint - Muzzle, Dir) < 60.0f || FVector::DotProduct(Flight, Dir) < 0.85f)
+	{
+		Flight = Dir;
+		AimPoint = Muzzle + Dir * 12000.0f;
+	}
 	FHitResult Hit;
 	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Muzzle, AimPoint + Flight * 30.0f, ECC_Visibility, Query);
 	if (const AACEnemy* Spared = bHit ? Cast<AACEnemy>(Hit.GetActor()) : nullptr)
