@@ -2123,3 +2123,22 @@ the first import made (their colour factors do not follow the file); the colour 
 ![The door and the rug](devlog/look/bedroom_fix2.png)
 ![The kitchen and the duel with the new rugs](devlog/look/bedroom_fix2_shots.png)
 
+### 2026-11-13 (day 2), afternoon: the roof (environment session)
+
+**What the AI did.**
+- Three Tripo models for the roof, looked at from every side first. The chimney stack (one clay pot on a brick
+  column, made 11 degrees askew in plan: squared) is the chimney and, turned and scaled, the two stacks the pistol
+  duel hides behind. The riveted water tank on its legs. The stair hut, which was made with a door 1.2 m tall at the old
+  hut's size: it now stands 4.2 m so its door is 1.9 m, pressed to 3 by 2 m so it keeps out of the arena; a vent moved
+  out of its new footprint. Its own door is closed, so the doorway is drawn over it, lit by the bulb above, with the
+  door leaf standing open as before.
+- Modelled by script (`make_house_smalls.py`; Codex had none): the air unit, the biggest thing in the brother's shot
+  and a bare box till now (a galvanised cabinet on skids, louvred sides, two fans with grilles on top), and two cowled
+  vents.
+
+![The roof in the game's two shots](devlog/look/roof_tripo_shots.png)
+![The air unit and the hut](devlog/look/roof_tripo_2.png)
+
+**Open.** The parapets and the far city are still plain blocks (lit windows on black); the mast is bars. The doorway
+is a lit flat, not a stair. A person has not looked yet.
+

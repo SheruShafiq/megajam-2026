@@ -1,0 +1,50 @@
+{
+ "ChimneyStack": {
+  "file": "generated/tripo/SM_ChimneyStack.glb",
+  "set": "Roof",
+  "size_cm": [
+   100,
+   88,
+   250
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "ChimneyStack",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/chimney_stack.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "one clay pot on a brick stack; also the two stacks the pistol duel hides behind"
+ },
+ "WaterTank": {
+  "file": "generated/tripo/SM_WaterTank.glb",
+  "set": "Roof",
+  "size_cm": [
+   146,
+   146,
+   280
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "WaterTank",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/roof_water_tank.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "AccessHut": {
+  "file": "generated/tripo/SM_AccessHut.glb",
+  "set": "Roof",
+  "size_cm": [
+   300,
+   200,
+   420
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "AccessHut",
+  "front": "+Y (the door)",
+  "fit_yaw": 90,
+  "source": "Handoff/props_in/roof_access_hut.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "made with a 1.2 m door at the old hut's size: grown until the door is 2 m, pressed to 2 m deep"
+ }
+}

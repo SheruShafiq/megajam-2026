@@ -814,13 +814,16 @@ box("Roof_Slab", ROOF, (0, 0, -20), (1400, 1000, 40), roof_tar)
 box("Roof_Parapet_NX", ROOF, (-690, 0, 22), (20, 1000, 44), stone, True)   # lifted out when it stands between a camera and the fighters
 box("Roof_Parapet_PY", ROOF, (0, 490, 22), (1400, 20, 44), stone, True)   # lifted out when it stands between a camera and the fighters
 box("Roof_Parapet_NY", ROOF, (0, -490, 22), (1400, 20, 44), stone, True)   # lifted out when it stands between a camera and the fighters
-box("Roof_Chimney", ROOF, (-300, -300, 110), (110, 110, 220), dark)
-box("Roof_ChimneyCap", ROOF, (-300, -300, 226), (130, 130, 12), stone)
+# Tripo pieces (Codex, Nov 13) where they exist: a brick chimney stack with its pot, a riveted tank on legs, the stair hut
+if not prop("Roof_Chimney", ROOF, (-300, -300), 20, "ChimneyStack"):
+    box("Roof_Chimney", ROOF, (-300, -300, 110), (110, 110, 220), dark)
+    box("Roof_ChimneyCap", ROOF, (-300, -300, 226), (130, 130, 12), stone)
 box("Roof_Hatch", ROOF, (-540, -120, 60), (160, 130, 120), dark)   # everything tall stands on the far side: the near side is kept clear for the camera
-box("Roof_Tank", ROOF, (60, -360, 190), (150, 150, 150), dark, mesh=CYLINDER)
-for dx in (-1, 1):
-    for dy in (-1, 1):
-        box("Roof_TankLeg_%d%d" % (dx, dy), ROOF, (60 + dx * 50, -360 + dy * 50, 58), (8, 8, 116), black)
+if not prop("Roof_Tank", ROOF, (60, -360), 15, "WaterTank"):
+    box("Roof_Tank", ROOF, (60, -360, 190), (150, 150, 150), dark, mesh=CYLINDER)
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            box("Roof_TankLeg_%d%d" % (dx, dy), ROOF, (60 + dx * 50, -360 + dy * 50, 58), (8, 8, 116), black)
 box("Roof_Mast", ROOF, (-560, -420, 190), (5, 5, 380), black)
 box("Roof_MastBar_A", ROOF, (-560, -420, 330), (5, 120, 4), black)
 box("Roof_MastBar_B", ROOF, (-560, -420, 280), (5, 80, 4), black)
@@ -845,25 +848,39 @@ for i, x in enumerate(range(-600, 700, 200)):
 for i, (px, py, sx, sy) in enumerate([(-170, 150, 250, 150), (240, -110, 190, 120), (500, 190, 280, 170), (-480, 250, 180, 130), (40, 330, 160, 100)]):
     box("Roof_Puddle_%d" % i, ROOF, (px, py, 0.5), (sx, sy, 0.6), wet, mesh=CYLINDER, shadow=False)
 # the stair hut they came up by: a door left open, a warm bulb over it, the one warm thing up here
-box("Roof_Hut", ROOF, (390, -400, 118), (260, 150, 236), stone)
+# (the Tripo hut came with a 1.2 m door: it stands 4.2 m so its door is a man's height, 3 m by 2 m on the roof)
+hut = prop("Roof_Hut", ROOF, (390, -390), 0, "AccessHut")
+if not hut:
+    box("Roof_Hut", ROOF, (390, -400, 118), (260, 150, 236), stone)
 # Cover for the pistol duel (Nov 12, evening): a bullet stops at whatever stands between the two men, so the open
 # middle of the roof gets three things to stand behind. Tall pieces are hidden by themselves in the story's wide shot.
 # None of them stands on the line between the two marks: the duel opens with each man in the other's sights.
-box("Roof_Stack_A", ROOF, (-230, 190, 95), (120, 90, 190), stone)
-box("Roof_Stack_A_Cap", ROOF, (-230, 190, 196), (136, 106, 12), dark)
-box("Roof_Stack_B", ROOF, (190, -170, 95), (110, 110, 190), stone)
-box("Roof_Stack_B_Cap", ROOF, (190, -170, 196), (126, 126, 12), dark)
-box("Roof_AirUnit", ROOF, (30, 230, 75), (210, 84, 150), dark)
-box("Roof_AirUnit_Top", ROOF, (30, 230, 153), (220, 94, 6), stone)
-box("Roof_HutRoof", ROOF, (390, -396, 240), (286, 176, 10), dark)
-box("Roof_HutDoorway", ROOF, (390, -323, 104), (92, 5, 204), glow_soft, shadow=False)
-box("Roof_HutDoor", ROOF, (452, -290, 104), (6, 70, 204), wood_dark, rot=(0, 24, 0))
-box("Roof_HutBulb", ROOF, (390, -318, 222), (10, 10, 10), glow_warm, mesh=SPHERE, shadow=False)
-lamp("Roof_HutLight", ROOF, (390, -280, 200), 260.0, (1.0, 0.72, 0.42), 700.0)
+if not prop("Roof_Stack_A", ROOF, (-230, 190), -35, "ChimneyStack", scale=(1.15, 1.0, 0.86)):
+    box("Roof_Stack_A", ROOF, (-230, 190, 95), (120, 90, 190), stone)
+    box("Roof_Stack_A_Cap", ROOF, (-230, 190, 196), (136, 106, 12), dark)
+if not prop("Roof_Stack_B", ROOF, (190, -170), 70, "ChimneyStack", scale=(1.1, 1.2, 0.8)):
+    box("Roof_Stack_B", ROOF, (190, -170, 95), (110, 110, 190), stone)
+    box("Roof_Stack_B_Cap", ROOF, (190, -170, 196), (126, 126, 12), dark)
+if not prop("Roof_AirUnit", ROOF, (30, 230), 0, "RoofAirUnit"):   # louvred, fans on top (script-made)
+    box("Roof_AirUnit", ROOF, (30, 230, 75), (210, 84, 150), dark)
+    box("Roof_AirUnit_Top", ROOF, (30, 230, 153), (220, 94, 6), stone)
+if hut:
+    # the stairwell's light in the doorway, over the hut's own closed door, and the door leaf standing open
+    box("Roof_HutDoorway", ROOF, (390, -288.5, 119), (86, 1, 192), black, shadow=False)   # dark: an opening, lit from outside
+    box("Roof_HutDoor", ROOF, (425.5, -247.7, 119), (4, 86, 192), dark, rot=(0, 10, 0))
+    box("Roof_HutBulb", ROOF, (390, -284, 234), (10, 10, 10), glow_warm, mesh=SPHERE, shadow=False)
+    lamp("Roof_HutLight", ROOF, (390, -250, 190), 260.0, (1.0, 0.72, 0.42), 700.0)
+else:
+    box("Roof_HutRoof", ROOF, (390, -396, 240), (286, 176, 10), dark)
+    box("Roof_HutDoorway", ROOF, (390, -323, 104), (92, 5, 204), glow_soft, shadow=False)
+    box("Roof_HutDoor", ROOF, (452, -290, 104), (6, 70, 204), wood_dark, rot=(0, 24, 0))
+    box("Roof_HutBulb", ROOF, (390, -318, 222), (10, 10, 10), glow_warm, mesh=SPHERE, shadow=False)
+    lamp("Roof_HutLight", ROOF, (390, -280, 200), 260.0, (1.0, 0.72, 0.42), 700.0)
 # vents and a pipe run along the far wall; a red beacon on the mast
-for i, vx in enumerate((600, 520)):
-    box("Roof_Vent_%d" % i, ROOF, (vx, -420 + i * 70, 36), (56, 56, 72), dark)
-    box("Roof_VentCap_%d" % i, ROOF, (vx, -420 + i * 70, 78), (72, 72, 8), stone)
+for i, (vx, vy) in enumerate(((600, -420), (620, -330))):   # clear of the hut's 3 m width
+    if not prop("Roof_Vent_%d" % i, ROOF, (vx, vy), 0, "RoofVent"):
+        box("Roof_Vent_%d" % i, ROOF, (vx, vy, 36), (56, 56, 72), dark)
+        box("Roof_VentCap_%d" % i, ROOF, (vx, vy, 78), (72, 72, 8), stone)
 box("Roof_Pipe", ROOF, (-60, -468, 30), (10, 10, 1150), dark, rot=(90, 0, 0), mesh=CYLINDER)
 box("Roof_Pipe_Up", ROOF, (-630, -468, 62), (10, 10, 70), dark, mesh=CYLINDER)
 box("Roof_Beacon", ROOF, (-560, -420, 384), (9, 9, 9), glow_red, mesh=SPHERE, shadow=False)

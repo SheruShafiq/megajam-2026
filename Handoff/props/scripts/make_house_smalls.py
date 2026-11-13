@@ -13,6 +13,7 @@ Origins:
   DresserRunner: the middle of the dresser's top, at its height (a cloth laid on a 140 x 50 top).
   RugBedroom, RugKitchen: the middle of the rug on the floor (texture from make_rug_texture.py).
   BedroomDoor: the bottom middle of the opening, on the wall; faces -X (place with yaw 180 on a wall that faces +X).
+  RoofAirUnit, RoofVent: the middle of the footprint on the floor.
   BedroomCurtains: the middle of the rod's back on the wall, at rod height; hangs toward -X and down (place with
   yaw -90 on a wall that faces +Y).
 Written during the jam (2026-11-13).
@@ -65,6 +66,8 @@ SASH = material("SashPaint", (0.55, 0.52, 0.46), 0.55)   # old off-white paint o
 LINEN = material("Linen", (0.72, 0.68, 0.58), 0.9)
 DOORWOOD = material("DoorWood", (0.10, 0.055, 0.03), 0.45)   # dark stain: the door spill light paled a lighter one
 FRINGE = material("Fringe", (0.66, 0.60, 0.48), 0.95)
+GALV = material("Galvanised", (0.30, 0.31, 0.32), 0.45, 0.8)
+GALVDARK = material("GalvanisedDark", (0.06, 0.06, 0.065), 0.6, 0.5)
 RUG_TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "generated", "made", "tex", "rug.png")
 
 
@@ -378,6 +381,38 @@ for p in runner.data.polygons:
 runner.data.materials.append(LINEN)
 bpy.data.objects.remove(top, do_unlink=True)
 made.append(join("DresserRunner", [runner]))
+
+# ---- a rooftop air unit: a galvanised cabinet on skids, louvred long sides, a round fan shroud with a grille on top
+L, Wd, Ht = 210.0, 84.0, 140.0
+unit = []
+unit.append(box("Skid", (0, -Wd / 2 + 6, 4), (L + 10, 8, 8), GALVDARK))
+unit.append(box("Skid2", (0, Wd / 2 - 6, 4), (L + 10, 8, 8), GALVDARK))
+unit.append(box("Body", (0, 0, 8 + Ht / 2), (L - 6, Wd - 6, Ht), GALVDARK))          # the dark inside behind the louvres
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        unit.append(box("Post", (sx * (L / 2 - 3), sy * (Wd / 2 - 3), 8 + Ht / 2), (6, 6, Ht), GALV))
+for sy in (-1, 1):
+    unit.append(box("RailT", (0, sy * (Wd / 2 - 2), 8 + Ht - 3), (L, 4, 6), GALV))
+    unit.append(box("RailB", (0, sy * (Wd / 2 - 2), 11), (L, 4, 6), GALV))
+    for k in range(int((Ht - 14) / 6)):                                                 # louvres, tipped down
+        z = 17 + k * 6
+        unit.append(box("Louvre", (0, sy * (Wd / 2 - 2.5), z), (L - 12, 0.6, 5.2), GALV, rot_x=math.radians(sy * 35)))
+for sx in (-1, 1):
+    unit.append(box("EndPanel", (sx * (L / 2 - 2), 0, 8 + Ht / 2), (2, Wd - 6, Ht - 4), GALV))
+unit.append(box("Lid", (0, 0, 8 + Ht + 1), (L + 2, Wd + 2, 2), GALV))
+for fx in (-L / 4, L / 4):
+    shroud = lathe("Shroud", [(30, 0), (31, 0), (31, 9), (29.5, 10), (29, 1)], [GALV], segs=40, at=(fx, 0, 8 + Ht + 2))
+    unit.append(shroud)
+    unit.append(lathe("FanHub", [(0, 3), (5, 3), (4, 6), (0, 6.5)], [GALVDARK], segs=20, at=(fx, 0, 8 + Ht + 2)))
+    unit.append(lathe("FanWell", [(0, 1), (29, 1)], [GALVDARK], segs=40, at=(fx, 0, 8 + Ht + 2)))
+    for g in range(-5, 6):
+        unit.append(box("Grille", (fx + g * 5.2, 0, 8 + Ht + 12), (0.8, 58 * math.sqrt(max(0.0, 1 - (g / 5.6) ** 2)), 0.8), GALV))
+    unit.append(box("GrilleX", (fx, 0, 8 + Ht + 12.4), (58, 1.0, 0.8), GALV))
+made.append(join("RoofAirUnit", unit))
+
+# ---- a cowled roof vent: a pipe with a mushroom cap, 50 cm across, 80 tall
+vent = lathe("Vent", [(0, 0), (16, 0), (16, 3), (13, 4), (13, 58), (22, 62), (25, 66), (24, 70), (14, 78), (0, 80)], [GALV], segs=40)
+made.append(join("RoofVent", [vent]))
 
 # ---- rugs: a 1 cm pile with the drawn pattern on top and a cream fringe at both short ends
 def rug(name, length, width):

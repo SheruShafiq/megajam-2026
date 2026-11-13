@@ -94,5 +94,21 @@
   "slot": "BedroomDoor",
   "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "four-panel door in a painted architrave, brass knob; faces -X: yaw 180 on a wall facing +X"
+ },
+ "RoofAirUnit": {
+  "file": "generated/made/SM_RoofAirUnit.glb",
+  "set": "Roof",
+  "origin": "middle of the footprint on the floor",
+  "slot": "RoofAirUnit",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "galvanised cabinet on skids, louvred long sides, two fan shrouds with grilles; 220 x 84 x 160"
+ },
+ "RoofVent": {
+  "file": "generated/made/SM_RoofVent.glb",
+  "set": "Roof",
+  "origin": "middle of the footprint on the floor",
+  "slot": "RoofVent",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "cowled vent, a pipe with a mushroom cap, 50 x 80"
  }
 }

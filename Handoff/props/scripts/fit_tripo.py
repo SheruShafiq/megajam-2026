@@ -56,6 +56,13 @@ SETS = {
         "BookcaseT": dict(src="bookcase", size=(80, 38, 210), fit_yaw=90, front="+Y (books)", note="two side by side"),
         "ArmchairT": dict(src="red_armchair", size=(84, 92, 86), fit_yaw=0, front="+X (the seat)"),
     },
+    "roof": {
+        "ChimneyStack": dict(src="chimney_stack", size=(100, 88, 250), fit_yaw=0, square=True, front="any",
+                             note="one clay pot on a brick stack; also the two stacks the pistol duel hides behind"),
+        "WaterTank": dict(src="roof_water_tank", size=(146, 146, 280), fit_yaw=0, front="any"),
+        "AccessHut": dict(src="roof_access_hut", size=(300, 200, 420), fit_yaw=90, front="+Y (the door)",
+                          note="made with a 1.2 m door at the old hut's size: grown until the door is 2 m, pressed to 2 m deep"),
+    },
     "kitchen": {
         "KitchenTableT": dict(src="kitchen_table", size=(190, 95, 77), fit_yaw=90, front="any", note="made long along Y: turned"),
         "KitchenChairT": dict(src="kitchen_chair", size=(48, 44, 95), fit_yaw=0, front="+X (the seat's front)",
