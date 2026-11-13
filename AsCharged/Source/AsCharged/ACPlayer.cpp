@@ -368,7 +368,10 @@ void AACPlayer::Tick(float DeltaSeconds)
 	const bool bFacesThreat = Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::GuardHit || Mode == EACPlayerMode::Deflect;
 	const bool bFeetOnly = bFacesThreat || Mode == EACPlayerMode::Attack || Mode == EACPlayerMode::Dodge;   // the body does not turn to where the feet go
 
-	Move->MaxWalkSpeed = bGuardUp ? GuardSpeed : (bAiming ? AimSpeed : (bSprinting ? SprintSpeed : WalkSpeed));
+	Move->MaxWalkSpeed = CVarACSpeed.GetValueOnGameThread() * (bGuardUp ? GuardSpeed : (bAiming ? AimSpeed : (bSprinting ? SprintSpeed : WalkSpeed)));
+	Move->MaxAcceleration = CVarACAccel.GetValueOnGameThread();
+	Move->BrakingDecelerationWalking = CVarACBrake.GetValueOnGameThread();
+	Move->RotationRate = FRotator(0, CVarACTurnRate.GetValueOnGameThread(), 0);
 	Move->bOrientRotationToMovement = !bAiming && !bFeetOnly;
 	Move->bUseControllerDesiredRotation = bAiming && !bFeetOnly;
 
@@ -408,9 +411,25 @@ void AACPlayer::Tick(float DeltaSeconds)
 
 	// The camera comes in over the shoulder when the gun is up.
 	AimBlend = FMath::FInterpTo(AimBlend, bAiming ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), 9.0f);   // not slowed with a held frame
-	Boom->TargetArmLength = FMath::Lerp(BoomLength, BoomLengthAim, AimBlend);
-	Boom->SocketOffset.Y = FMath::Lerp(ShoulderOffset, ShoulderOffsetAim, AimBlend);
-	Camera->SetFieldOfView(FMath::Lerp(Lens, LensAim, AimBlend));
+	// A1: the arm, side, lift, lens and lag are his to set (ac.CamArm, ac.CamSide, ac.CamLift, ac.Lens, ac.CamLag).
+	Boom->TargetArmLength = FMath::Lerp(CVarACCamArm.GetValueOnGameThread(), BoomLengthAim, AimBlend);
+	Boom->SocketOffset.Y = FMath::Lerp(CVarACCamSide.GetValueOnGameThread(), ShoulderOffsetAim, AimBlend);
+	Boom->SocketOffset.Z = CVarACCamLift.GetValueOnGameThread();
+	Boom->CameraLagSpeed = CVarACCamLag.GetValueOnGameThread();
+	Boom->bEnableCameraLag = Boom->CameraLagSpeed > 0.0f;
+	Camera->SetFieldOfView(FMath::Lerp(CVarACLens.GetValueOnGameThread(), LensAim, AimBlend));
+
+	// The camera kick: a jolt that dies in about a fifth of a second (real time, so a held frame holds it too).
+	{
+		const float RealDelta = static_cast<float>(FApp::GetDeltaTime());
+		KickAmount = FMath::Max(0.0f, KickAmount - RealDelta * 6.0f);
+		const float K = KickAmount * KickAmount;
+		const double RealT = FPlatformTime::Seconds();
+		Camera->SetRelativeRotation(FRotator(
+			K * (KickDirection.X + 0.35f * FMath::Sin(RealT * 61.0)),
+			K * (KickDirection.Y + 0.35f * FMath::Sin(RealT * 47.0 + 1.3)),
+			K * 0.6f * FMath::Sin(RealT * 53.0 + 0.7)));
+	}
 
 	// With his back to a wall the arm has nowhere to go, and the back of his own head was half the picture
 	// (Nov 12, once walls began to stop the camera). Closer than a metre he is not drawn for his own camera.
@@ -577,6 +596,18 @@ void AACPlayer::InputLook(const FVector2D& Degrees)
 void AACPlayer::InputSprint(bool bDown)
 {
 	bSprinting = bDown;
+}
+
+void AACPlayer::Kick(float Strength)
+{
+	const float Scaled = Strength * CVarACKick.GetValueOnGameThread();
+	if (Scaled <= 0.0f)
+	{
+		return;
+	}
+	// Degrees at full strength: a short upward jolt with a little to one side, never the same twice.
+	KickAmount = FMath::Min(1.6f, KickAmount + Scaled * 0.8f);
+	KickDirection = FVector2D(1.1f, FMath::FRandRange(-0.8f, 0.8f));
 }
 
 void AACPlayer::RaiseGuard()
@@ -778,11 +809,13 @@ void AACPlayer::LandMove()
 			{
 				Combat->Hitstop(Blow.bCrush || bRiposte ? 0.09f : 0.05f);
 			}
+			Kick(Blow.bCrush || bRiposte ? 1.6f : 1.0f);
 		}
 		else if (Result == EACAttackResult::Blocked && Combat)
 		{
 			Combat->Clash(Enemy->RightItemPoint(52.0f), false, UACCombatSubsystem::ThrownOff(GetActorLocation(), Enemy->GetActorLocation()));
 			Combat->Hitstop(0.03f);
+			Kick(0.5f);
 		}
 	}
 }
@@ -911,6 +944,11 @@ bool AACPlayer::Fire()
 		if (AACEnemy* Enemy = Cast<AACEnemy>(Hit.GetActor()))
 		{
 			Enemy->TakeShot(bSteady ? GunDamage * 2.0f : GunDamage, Target, (Target - Muzzle).GetSafeNormal());
+			if (UACCombatSubsystem* Landed = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+			{
+				Landed->Hitstop(bSteady ? 0.08f : 0.045f);   // A1: his own bullet landing is felt too
+			}
+			Kick(bSteady ? 1.1f : 0.7f);
 		}
 		else
 		{
@@ -919,11 +957,12 @@ bool AACPlayer::Fire()
 		}
 	}
 	SteadyUntil = -100.0;   // one steady shot for one blow slipped
-	const float Kick = bSteady ? 0.8f : 2.4f;
+	const float KickPitch = bSteady ? 0.8f : 2.4f;
 	FRotator Rotation = Controller->GetControlRotation();
-	Rotation.Pitch += Kick;
+	Rotation.Pitch += KickPitch;
 	Controller->SetControlRotation(Rotation);
-	RecoilPitch += Kick;
+	RecoilPitch += KickPitch;
+	Kick(0.3f);
 	MuzzleLight->SetIntensity(90000.0f);
 	return true;
 }
@@ -1030,6 +1069,7 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		{
 			Combat->BeginExchange(this, From);
 			Combat->Hitstop(bShot ? 0.04f : (bLastOfString ? CVarACHitstopFinal.GetValueOnGameThread() : CVarACHitstop.GetValueOnGameThread()));
+			Kick(bLastOfString ? 1.2f : 0.8f);
 			if (bLastOfString)
 			{
 				Combat->EndExchange(CVarACCutTail.GetValueOnGameThread());
@@ -1070,6 +1110,7 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		if (Combat)
 		{
 			Combat->Hitstop(0.035f);
+			Kick(0.6f);
 		}
 		return EACAttackResult::Blocked;
 	}
@@ -1102,6 +1143,7 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		Combat->Hitstop(0.06f);
+		Kick(1.4f);
 		// A blow or a bullet that found him (one met or blocked never comes here).
 		const FVector Travel = From ? (GetActorLocation() - From->GetActorLocation()).GetSafeNormal2D() : -GetActorForwardVector();
 		Combat->Blood(UACCombatSubsystem::StruckAt(this, Travel), Travel, Attack.bHeavy ? 16 : 12, Attack.bHeavy ? 380.0f : 320.0f);
