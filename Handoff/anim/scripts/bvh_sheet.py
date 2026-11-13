@@ -40,7 +40,23 @@ ALIAS = {"Hips": "Pelvis", "Chest": "Spine3", "Neck1": "Neck", "HeadEnd": "Head"
          "RightLeg": "R_Hip", "RightShin": "R_Knee", "RightFoot": "R_Ankle", "RightToeEnd": "R_Foot"}
 
 
+# Mixamo (mixamorig:*, Nov 13): its "LeftLeg" is the shin, so its names are mapped first, not merely aliased
+MIXAMO = {"Hips": "Hips", "Spine1": "Spine", "Chest": "Spine2", "Neck1": "Neck", "Head": "Head", "HeadEnd": "HeadTop_End",
+          "LeftArm": "LeftArm", "LeftForeArm": "LeftForeArm", "LeftHand": "LeftHand", "LeftHandMiddleEnd": "LeftHandMiddle3",
+          "RightArm": "RightArm", "RightForeArm": "RightForeArm", "RightHand": "RightHand", "RightHandMiddleEnd": "RightHandMiddle3",
+          "LeftLeg": "LeftUpLeg", "LeftShin": "LeftLeg", "LeftFoot": "LeftFoot", "LeftToeEnd": "LeftToe_End",
+          "RightLeg": "RightUpLeg", "RightShin": "RightLeg", "RightFoot": "RightFoot", "RightToeEnd": "RightToe_End"}
+IS_MIXAMO = any(b.name.startswith("mixamorig") for b in arm.pose.bones)
+
+
 def find(*names):
+    if IS_MIXAMO:
+        names = [MIXAMO[n] for n in names if n in MIXAMO]
+        for n in names:
+            for b in arm.pose.bones:
+                if b.name.split(":")[-1].lower() == n.lower():
+                    return b.name
+        return None
     names = list(names) + [ALIAS[n] for n in names if n in ALIAS]
     for n in names:
         for b in arm.pose.bones:

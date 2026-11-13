@@ -30,6 +30,12 @@ if src.lower().endswith(".fbx"):   # Meshy text-to-motion "prime" gives FBX; its
     bpy.ops.object.select_all(action="DESELECT")
     a0.select_set(True)
     bpy.context.view_layer.objects.active = a0
+    # Mixamo's FBX (Nov 13) comes in at scale 1 with its bones in centimetres: a person 170 "metres" tall. A skeleton
+    # over 5 m tall is put at a hundredth first, so both kinds bake the same way below.
+    tall = max((a0.matrix_world @ b.head_local).z for b in a0.data.bones)
+    if tall > 5.0:
+        a0.scale = a0.scale * 0.01
+        bpy.context.view_layer.update()
     k = a0.scale.x
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if a0.animation_data and a0.animation_data.action and abs(k - 1.0) > 1e-6:

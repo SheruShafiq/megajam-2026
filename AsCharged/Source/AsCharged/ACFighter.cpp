@@ -370,6 +370,23 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 		{
 			Living = TEXT("Pistol_Aim");
 		}
+		// both hands on an aimed pistol, the eyes along it (the free hand closed round the front of the grip)
+		const bool bAimHold = (Pose == EACPose::Aim || Pose == EACPose::Fire) && HeldLeft == EACHeld::None
+			&& RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh;
+		Motion->SetAimHold(bAimHold, RightItem ? RightItem->GetRelativeTransform() : FTransform::Identity, LeftFistGrip);
+		// a body standing with a pistol (at rest or aimed) keeps its head up
+		Motion->SetHeadUp(RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh
+			&& (Pose == EACPose::Aim || Pose == EACPose::Fire || Pose == EACPose::Idle || Pose == EACPose::G_Ready));
+		if (bAimHold)
+		{
+			const TObjectPtr<UAnimSequence>* Closed = Clips.Find(TEXT("Grip_Pistol_L"));
+			const TObjectPtr<UAnimSequence>* Gun = Clips.Find(TEXT("Grip_Pistol_R"));
+			Motion->SetGrip(Gun ? Gun->Get() : nullptr, Closed ? Closed->Get() : nullptr);
+		}
+		else
+		{
+			RefreshGrip();
+		}
 		const TObjectPtr<UAnimSequence>* Clip = Living ? Clips.Find(Living) : nullptr;
 		if (Clip && *Clip)
 		{

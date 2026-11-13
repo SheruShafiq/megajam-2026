@@ -78,6 +78,15 @@ struct FACAnimFrame
 	float PinLeftWeight = 0.0f;
 	bool bPinRightTurn = false;   // the hand's turn is given too (a thing held level), not only its place
 	bool bPinLeftTurn = false;
+
+	// Two hands on a pistol (Nov 13, the human: Axon's "second hand so high", "head down when he's aiming"): the left hand
+	// holds a virtual handle set in the gun's frame, the head turned to look along the barrel.
+	float AimHold = 0.0f;
+	FTransform GunInHand = FTransform::Identity;      // the pistol in hand_r
+	FTransform LeftFist = FTransform::Identity;       // a held thing in hand_l (the body's own fist grip)
+	FTransform HandleInGun = FTransform::Identity;    // the support hand's virtual handle, in the gun's frame
+	float HeadLevel = 1.0f;
+	float HeadUp = 0.0f;
 };
 
 struct FACAnimProxy : public FAnimInstanceProxy
@@ -151,6 +160,14 @@ public:
 	bool IsActionPlaying() const { return Action != nullptr && !bActionEnding; }
 	/** Put a hand on a place in the world (Weight 0: let go). bTurn: the transform's rotation is the hand's too. */
 	void PinHand(bool bRight, const FTransform& World, float Weight, bool bTurn);
+	/** Both hands on the pistol, eyes along the barrel (while the body aims). GunInHand: the gun in hand_r;
+	 *  LeftFist: where a held thing sits in hand_l. */
+	void SetAimHold(bool bOn, const FTransform& InGunInHand, const FTransform& InLeftFist)
+	{
+		bAimHold = bOn; GunInHand = InGunInHand; LeftFist = InLeftFist;
+	}
+	/** Keep the head up, looking level ahead (along the barrel while aiming). */
+	void SetHeadUp(bool bOn) { bHeadUp = bOn; }
 
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
@@ -174,6 +191,13 @@ private:
 	float PinLeftWeight = 0.0f;
 	bool bPinRightTurn = false;
 	bool bPinLeftTurn = false;
+
+	bool bAimHold = false;
+	float AimHold = 0.0f;
+	bool bHeadUp = false;
+	float HeadUp = 0.0f;
+	FTransform GunInHand = FTransform::Identity;
+	FTransform LeftFist = FTransform::Identity;
 
 	float PoseClipTime = 0.0f;
 	float PoseTime = 0.0f;

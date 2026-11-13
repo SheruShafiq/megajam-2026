@@ -117,6 +117,7 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 | Asset | Source | License | Where used |
 |---|---|---|---|
 | Sword attack animations (cut, sweep, thrust, heavy, the recoil when a blow is parried) on the wife and on the faceless, and one cut on the accused (his riposte): 11 clips, `AsCharged/Content/Anim/<Body>/A_Atk_*` | Meshy animation library (actions 219, 97, 240, 102, 148), applied by Meshy to a Meshy rig of each of our own three models and retargeted to that model's skeleton; bought 2026-11-12 | Meshy Terms of Service 2.3 and 3.1 (Service Assets: royalty-free, distributable as part of a paid plan's output); read 2026-11-12, quoted in `Handoff/anim/NOTES.md`. The licence is tied to the output it came in, so each body has clips Meshy made for that body (the human chose this route when the second session asked him) | The wife's attacks in the three phases of the duel; the accused's riposte; the faceless have theirs ready |
+| Mixamo animations (Adobe): "knife idle", "assasin alt", "Stabbing", a pistol locomotion pack (20 clips) and a locomotion pack (12 clips), downloaded by the human on 2026-11-13 from his Mixamo account; three imported so far onto Vee as candidates (`A_Mx_KnifeIdleF`, `A_Mx_AssassinAltF`, `A_Mx_Stab2`), not in the game until he picks; the raw files are kept out of git (`Handoff/capture_in/mixamo/raw`, untracked) | mixamo.com, via the human's Adobe account | Adobe General Terms / Mixamo FAQ: free to use in games and other projects, commercial included; the raw files may not be redistributed on their own (they ship only inside the packaged game) | Candidates for Vee's guard and stab (Nov 13 evening) |
 | Mannequin animations (idle, walk, stroll, jog, pistol, hit reactions, deaths), retargeted to our four bodies (`AsCharged/Content/Anim`, 64 files) | Unreal Engine 5.9 template content (Epic Games), on disk with the engine (`Templates/TemplateResources/High/Characters/Content/Mannequins/Anims` and `High/Mannequin`); nothing downloaded | Unreal Engine EULA | Walking and jogging of every body, hit reactions; imported 2026-11-12 15:46 local |
 | Cinzel (Regular, Bold), by The Cinzel Project Authors | Downloaded 2026-11-12 from github.com/NDISCOVER/Cinzel (`fonts/ttf`), the family's own repository; licence file from github.com/google/fonts (`ofl/cinzel`) | SIL Open Font License 1.1, no reserved font name; the licence ships in the build as `Content/Fonts/OFL-Cinzel.txt` | The title, title cards, HELD, CUT, the small red labels, the settings headings, the start-up picture |
 | Courier Prime (Regular, Bold, Italic), by The Courier Prime Project Authors | Downloaded 2026-11-12 from github.com/google/fonts (`ofl/courierprime`) | SIL Open Font License 1.1, no reserved font name; ships as `Content/Fonts/OFL-CourierPrime.txt` | The charges as the court writes them, the count, TAKE n, keycaps, numbers, the end card's credit |
@@ -2851,3 +2852,24 @@ fingers, wrists, elbows measured, not eyeballed.
   heard.** Whether the hall is too wet (gavel wet 0.65, voices 0.55, gallery 0.25 are the knobs: `HALL` in
   `gen_sounds.py`), the thump too boomy or too weak, and whether any trimmed sound now clips its own start, only his
   ears can say. Not imported, not played.
+
+### 2026-11-13 (day 2), 20:20-20:50 by the PC clock: Axon's aim, and his Mixamo files (claude-anim)
+His words on the assassin set: "None of them really... look at them yourself"; on Axon: "why's his second hand so high
+up ... why's his head down when he's aiming a gun". He was right: looked at full size, Vee's generated arms fling and
+fold like a dance, the knife points wherever the wrist does; nothing of it goes in. He is recording himself for her
+moves (the capture intake) and sent Mixamo files as a base to cut and adapt.
+- **Axon's aim, found**: his two-handed aim is the engine's aim-down-sights clip, made for a gun at rifle height on
+  another body: the support hand floated 20 cm beside the gun, and the head tilted down to sights that are not there.
+  His head hung at rest too (his clips were made for the first-day brother, whose neck bones rest at other angles).
+- **Fixed in the animation code, body-independent** (it survives the new Axon the cast session is installing): the
+  support hand holds a virtual handle on the gun, placed every frame from the right hand (the frame an earlier session
+  solved offline, `support_hand.py`); 8 cm along the barrel measured best (left wrist 77 -> 69 degrees); a body holding a
+  pistol keeps its head up, looking level, and along the barrel when it aims (neck two fifths, head the rest, at most
+  50 degrees); letting go of the gun is quicker (a half-on moment bent the wrist past 110). In play: no joint past its
+  limit over 61 samples (the only flag is the two hands touching on the gun). `ac.TwoHands 1` (off until he says),
+  `ac.Support "x y z turn"`, `ac.AimHead`.
+- **Mixamo**: the GLB route put the hips 100 m away (the retargeter misread the source's height); imported straight
+  from FBX they are right (`Handoff/anim/scripts/ue_import_fbx_anim.py`). On Vee: the stab reads as a stab; the knife
+  idle stands with her arms hanging and the knife lost (Mixamo holds it reversed, ours sits blade-forward). Not in.
+- The coiled wind-up is also off by default now (`ac.WindupCoil 1` to try), until he has seen it.
+- Sent: `devlog/video/axon_aim_before_after.mp4`, `vee_mixamo_first_look.mp4`. Built, filmed, measured; not played.

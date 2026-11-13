@@ -192,8 +192,18 @@ void UACAnimInstance::SetStride(bool bNowWalking, bool bNowStance)
 	}
 }
 
+static TAutoConsoleVariable<FString> CVarACSupport(
+	TEXT("ac.Support"), TEXT("-1 3.5 8 0"),
+	TEXT("Where the support hand holds a pistol: x y z (cm) of a virtual handle in the gun's frame (+Z the barrel, +X the slide side, from the grip's middle) and its turn about the barrel (degrees). Live."));
+static TAutoConsoleVariable<float> CVarACAimHead(
+	TEXT("ac.AimHead"), 1.0f,
+	TEXT("How far an aiming body's head turns to look along the barrel (0 the clip's own head, 1 all the way). Live."));
+static TAutoConsoleVariable<int32> CVarACTwoHands(
+	TEXT("ac.TwoHands"), 0,
+	TEXT("1: an aiming pistol is held in both hands, eyes along the barrel (Nov 13); 0: the clip's own arms and head."));
+
 static TAutoConsoleVariable<int32> CVarACWindupCoil(
-	TEXT("ac.WindupCoil"), 1,
+	TEXT("ac.WindupCoil"), 0,
 	TEXT("1: a blow whose wind-up the game makes longer than its clip winds up at full speed and holds at the top; 0: the old slow-motion wind-up."));
 static TAutoConsoleVariable<float> CVarACRecoverRate(
 	TEXT("ac.RecoverRate"), 1.0f,
@@ -281,6 +291,13 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		}
 	}
 
+	{
+		// on in a fifth of a second; let go in a twelfth: half on, the hand is between the gun and where the clip has it,
+		// and the wrist between two turns bent past 110 degrees for a moment (measured Nov 13)
+		const float Want = bAimHold && CVarACTwoHands.GetValueOnGameThread() != 0 ? 1.0f : 0.0f;
+		AimHold = FMath::FInterpConstantTo(AimHold, Want, DeltaSeconds, Want > AimHold ? 5.0f : 12.0f);
+	}
+	HeadUp = FMath::FInterpConstantTo(HeadUp, bHeadUp && CVarACTwoHands.GetValueOnGameThread() != 0 ? 1.0f : 0.0f, DeltaSeconds, 3.0f);
 	ActionClock += DeltaSeconds;   // always: a body that never played a clip must not wait in a cross-fade for ever
 	if (Action)
 	{
@@ -375,6 +392,21 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	Frame.PinLeftWeight = Body->PinLeftWeight;
 	Frame.bPinRightTurn = Body->bPinRightTurn;
 	Frame.bPinLeftTurn = Body->bPinLeftTurn;
+	Frame.AimHold = Body->AimHold;
+	Frame.HeadUp = Body->HeadUp;
+	Frame.GunInHand = Body->GunInHand;
+	Frame.LeftFist = Body->LeftFist;
+	{
+		TArray<FString> Parts;
+		CVarACSupport.GetValueOnGameThread().ParseIntoArray(Parts, TEXT(" "));
+		float V[4] = { -1.0f, 3.5f, 8.0f, 0.0f };
+		for (int32 k = 0; k < 4 && k < Parts.Num(); ++k)
+		{
+			V[k] = FCString::Atof(*Parts[k]);
+		}
+		Frame.HandleInGun = FTransform(FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(V[3])), FVector(V[0], V[1], V[2]));
+	}
+	Frame.HeadLevel = FMath::Clamp(CVarACAimHead.GetValueOnGameThread(), 0.0f, 1.0f);
 }
 
 void FACAnimProxy::BuildMasks(const FBoneContainer& Bones)
@@ -624,7 +656,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 
 	// Hands put on things, last of all: the arm is solved from the shoulder to where the game says the hand is (the
 	// engine's own two-bone solver). The elbow keeps the side it was already on.
-	if (Frame.PinRightWeight > 0.001f || Frame.PinLeftWeight > 0.001f)
+	if (Frame.PinRightWeight > 0.001f || Frame.PinLeftWeight > 0.001f || Frame.AimHold > 0.001f || Frame.HeadUp > 0.001f)
 	{
 		const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
 		FCSPose<FCompactPose> Whole;
@@ -676,6 +708,65 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 		};
 		Pin(TEXT("hand_r"), Frame.PinRight, Frame.PinRightWeight, Frame.bPinRightTurn);
 		Pin(TEXT("hand_l"), Frame.PinLeft, Frame.PinLeftWeight, Frame.bPinLeftTurn);
+		if (Frame.AimHold > 0.001f)
+		{
+			const auto BoneOf = [&](const TCHAR* Name) -> FCompactPoseBoneIndex
+			{
+				const int32 Mesh = Bones.GetPoseBoneIndexForBoneName(Name);
+				return Mesh == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Mesh));
+			};
+			const FCompactPoseBoneIndex RightHand = BoneOf(TEXT("hand_r"));
+			if (RightHand.IsValid())
+			{
+				// the support hand: the gun from the right hand as it is now, the virtual handle on it, the left fist round it
+				const FTransform Gun = Frame.GunInHand * Whole.GetComponentSpaceTransform(RightHand);
+				const FTransform Handle = Frame.HandleInGun * Gun;
+				const FTransform LeftHandCS = Frame.LeftFist.Inverse() * Handle;
+				Pin(TEXT("hand_l"), LeftHandCS * ToWorld, Frame.AimHold, true);
+			}
+		}
+		// the head held up (Nov 13, the human: Axon's "head down when he's aiming"; it hung at rest too: his clips were
+		// made for the first-day brother, whose neck bones rest at other angles): the head's forward, as it is in the
+		// body's rest pose, turned toward level ahead, or along the barrel while aiming; neck two fifths, head the rest;
+		// at most 50 degrees
+		if (Frame.HeadUp > 0.001f && Frame.HeadLevel > 0.001f)
+		{
+			const auto BoneAt = [&](const TCHAR* Name) -> FCompactPoseBoneIndex
+			{
+				const int32 Mesh = Bones.GetPoseBoneIndexForBoneName(Name);
+				return Mesh == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Mesh));
+			};
+			const FCompactPoseBoneIndex Neck = BoneAt(TEXT("neck_01")), Head = BoneAt(TEXT("head")), RightHand = BoneAt(TEXT("hand_r"));
+			if (Neck.IsValid() && Head.IsValid())
+			{
+				FTransform HeadRef = FTransform::Identity;   // the head's rest transform in component space
+				for (FCompactPoseBoneIndex B = Head; B.IsValid(); B = Bones.GetParentBoneIndex(B))
+				{
+					HeadRef = HeadRef * Bones.GetRefPoseTransform(B);
+				}
+				const FVector ForwardLocal = HeadRef.GetRotation().UnrotateVector(FVector(0, 1, 0));   // the body faces +Y
+				const FTransform HeadNow = Whole.GetComponentSpaceTransform(Head);
+				const FVector Looking = HeadNow.GetRotation().RotateVector(ForwardLocal).GetSafeNormal();
+				FVector Wanted(Looking.X, Looking.Y, 0.0);   // level, the way the face already points
+				Wanted = Wanted.GetSafeNormal(UE_SMALL_NUMBER, FVector(0, 1, 0));
+				if (Frame.AimHold > 0.001f && RightHand.IsValid())
+				{
+					const FTransform Gun = Frame.GunInHand * Whole.GetComponentSpaceTransform(RightHand);
+					const FVector Barrel = Gun.GetRotation().RotateVector(FVector::ZAxisVector).GetSafeNormal();
+					Wanted = FMath::Lerp(Wanted, Barrel, Frame.AimHold).GetSafeNormal();
+				}
+				FQuat Turn = FQuat::FindBetweenNormals(Looking, Wanted);
+				const float Angle = FMath::Min(Turn.GetAngle(), FMath::DegreesToRadians(50.0f)) * Frame.HeadLevel * Frame.HeadUp;
+				Turn = FQuat(Turn.GetRotationAxis(), Angle);
+				const FQuat NeckPart = FQuat::Slerp(FQuat::Identity, Turn, 0.4f);
+				FTransform NeckNow = Whole.GetComponentSpaceTransform(Neck);
+				NeckNow.SetRotation((NeckPart * NeckNow.GetRotation()).GetNormalized());
+				Whole.SetComponentSpaceTransform(Neck, NeckNow);
+				FTransform HeadAfter = Whole.GetComponentSpaceTransform(Head);
+				HeadAfter.SetRotation((Turn * HeadNow.GetRotation()).GetNormalized());
+				Whole.SetComponentSpaceTransform(Head, HeadAfter);
+			}
+		}
 		FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(Whole), Output.Pose);
 	}
 	return true;
