@@ -70,6 +70,8 @@ public:
 	 *  title the cast is put in it; with a film held, only the camera goes. */
 	void StagePreview(const FString& Kind);
 	void EndPreview();
+	/** The judge strikes now (a test's way in: ac.Strike). */
+	void StrikeNow() { StrikeBegan = FPlatformTime::Seconds(); }
 	bool OwnsCamera() const { return bOwnsCamera; }
 
 	// --- what the HUD draws
@@ -132,6 +134,11 @@ private:
 	void Score();
 	void Hush();
 	void SetFire(bool bLit);
+	/** Every frame: the judge's gavel rests on its block and his other hand on the bench; a strike lifts the
+	 *  head and brings it down on the block. */
+	void TickBench();
+	double StrikeBegan = -100.0;      // real seconds; a strike takes StrikeLands to land
+	FVector BenchBlockTop = FVector::ZeroVector;
 	/** One frame of the launch's preparation: every set shown once behind the black, until no shader is still being
 	 *  made. True when it is over. */
 	bool WarmUpTick();

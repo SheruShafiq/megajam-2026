@@ -486,6 +486,78 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 	}
 }
 
+namespace
+{
+	/** The long axis of a held thing in its own space, pointing from the end the hand is nearer to the far end;
+	 *  the far end itself; and how thick the thing is there. */
+	bool HeldAxis(const UStaticMeshComponent* Item, const FVector& HandWorld, FVector& OutFarEnd, FVector& OutAxis, float& OutRadius)
+	{
+		if (!Item || !Item->GetStaticMesh())
+		{
+			return false;
+		}
+		const FBox Box = Item->GetStaticMesh()->GetBoundingBox();
+		const FVector Size = Box.GetSize();
+		const int32 Long = Size.X >= Size.Y && Size.X >= Size.Z ? 0 : (Size.Y >= Size.Z ? 1 : 2);
+		FVector Axis = FVector::ZeroVector;
+		Axis[Long] = 1.0;
+		const FVector Centre = Box.GetCenter();
+		const FVector Grip = Item->GetComponentTransform().InverseTransformPosition(HandWorld);
+		const FVector A = Centre + Axis * Size[Long] * 0.5, B = Centre - Axis * Size[Long] * 0.5;
+		const bool bAFar = FVector::DistSquared(A, Grip) > FVector::DistSquared(B, Grip);
+		OutFarEnd = bAFar ? A : B;
+		OutAxis = bAFar ? Axis : -Axis;
+		OutRadius = 0.5f * static_cast<float>(FMath::Max(Size[(Long + 1) % 3], Size[(Long + 2) % 3])) * static_cast<float>(Item->GetComponentScale().GetAbsMax());
+		return true;
+	}
+}
+
+float AACFighter::RightThingRadius() const
+{
+	FVector Far, Axis;
+	float Radius = 4.0f;
+	HeldAxis(RightItem, GetMesh()->GetBoneLocation(TEXT("hand_r")), Far, Axis, Radius);
+	return Radius;
+}
+
+void AACFighter::RestRightThing(const FVector& HeadAt, const FVector& TowardHand, float Tilt, float Weight)
+{
+	UACAnimInstance* Arms = Anim();
+	FVector Far, Axis;
+	float Radius = 0.0f;
+	const int32 Bone = GetMesh()->GetBoneIndex(TEXT("hand_r"));
+	if (!Arms || Bone == INDEX_NONE || Weight <= 0.0f || !HeldAxis(RightItem, GetMesh()->GetBoneLocation(TEXT("hand_r")), Far, Axis, Radius))
+	{
+		if (Arms)
+		{
+			Arms->PinHand(true, FTransform::Identity, 0.0f, false);
+		}
+		return;
+	}
+	const FTransform ItemNow = RightItem->GetComponentTransform();
+	const FTransform HandNow = GetMesh()->GetBoneTransform(Bone);
+	// The thing as it should lie: its far end on the point, its length back toward the hand, tipped up by Tilt.
+	FVector Back = TowardHand.GetSafeNormal2D();
+	Back = (Back * (1.0f - 0.85f * Tilt) - FVector::UpVector * Tilt).GetSafeNormal();   // the head rises: the handle points down from it
+	const FVector AxisNow = ItemNow.TransformVectorNoScale(-Axis).GetSafeNormal();        // from the far end back to the hand, now
+	const FQuat Turn = FQuat::FindBetweenNormals(AxisNow, Back) * ItemNow.GetRotation();
+	FTransform ItemWanted(Turn, FVector::ZeroVector, ItemNow.GetScale3D());
+	ItemWanted.SetLocation(HeadAt - ItemWanted.TransformVector(Far));
+	// The hand that puts it there: the thing sits in the hand the same way wherever the hand is.
+	const FTransform ItemInHand = ItemNow.GetRelativeTransform(HandNow);
+	FTransform HandWanted = ItemInHand.Inverse() * ItemWanted;
+	HandWanted.SetScale3D(FVector::OneVector);
+	Arms->PinHand(true, HandWanted, Weight, true);
+}
+
+void AACFighter::RestLeftHand(const FVector& At, float Weight)
+{
+	if (UACAnimInstance* Arms = Anim())
+	{
+		Arms->PinHand(false, FTransform(FQuat::Identity, At), Weight, false);
+	}
+}
+
 FVector AACFighter::RightItemPoint(float Along, float Forward) const
 {
 	return RightItem->GetComponentTransform().TransformPosition(FVector(Along, 0, Forward));

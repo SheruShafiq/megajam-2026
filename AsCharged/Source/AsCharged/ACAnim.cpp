@@ -4,6 +4,7 @@
 #include "Animation/AnimationPoseData.h"
 #include "Animation/Skeleton.h"
 #include "GameFramework/Pawn.h"
+#include "TwoBoneIK.h"
 
 namespace
 {
@@ -275,6 +276,12 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	Frame.ActionAlpha = FMath::Clamp(Body->ActionClock / FMath::Max(Body->ActionIn, 0.001f), 0.0f, 1.0f);
 	Frame.GripRight = Body->GripRight;
 	Frame.GripLeft = Body->GripLeft;
+	Frame.PinRight = Body->PinRight;
+	Frame.PinLeft = Body->PinLeft;
+	Frame.PinRightWeight = Body->PinRightWeight;
+	Frame.PinLeftWeight = Body->PinLeftWeight;
+	Frame.bPinRightTurn = Body->bPinRightTurn;
+	Frame.bPinLeftTurn = Body->bPinLeftTurn;
 }
 
 void FACAnimProxy::BuildMasks(const FBoneContainer& Bones)
@@ -517,5 +524,69 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 	LastFinal.CopyBonesFrom(Output.Pose);
 	bHaveFinal = true;
 	OwnProportions(Output.Pose);
+
+	// Hands put on things, last of all: the arm is solved from the shoulder to where the game says the hand is (the
+	// engine's own two-bone solver). The elbow keeps the side it was already on.
+	if (Frame.PinRightWeight > 0.001f || Frame.PinLeftWeight > 0.001f)
+	{
+		const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+		FCSPose<FCompactPose> Whole;
+		Whole.InitPose(Output.Pose);
+		const FTransform& ToWorld = GetComponentTransform();
+		const auto Pin = [&](const FName HandName, const FTransform& World, float Weight, bool bTurn)
+		{
+			const int32 HandBone = Bones.GetPoseBoneIndexForBoneName(HandName);
+			if (Weight <= 0.001f || HandBone == INDEX_NONE)
+			{
+				return;
+			}
+			const FCompactPoseBoneIndex Hand = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(HandBone));
+			if (!Hand.IsValid() || Hand.IsRootBone())
+			{
+				return;
+			}
+			const FCompactPoseBoneIndex Lower = Bones.GetParentBoneIndex(Hand);
+			if (!Lower.IsValid() || Lower.IsRootBone())
+			{
+				return;
+			}
+			const FCompactPoseBoneIndex Upper = Bones.GetParentBoneIndex(Lower);
+			if (!Upper.IsValid())
+			{
+				return;
+			}
+			FTransform Shoulder = Whole.GetComponentSpaceTransform(Upper);
+			FTransform Elbow = Whole.GetComponentSpaceTransform(Lower);
+			FTransform Wrist = Whole.GetComponentSpaceTransform(Hand);
+			const FTransform Wanted = World.GetRelativeTransform(ToWorld);
+			const FVector Reach = FMath::Lerp(Wrist.GetLocation(), Wanted.GetLocation(), Weight);
+			// the elbow bends the way it already bends: out from the line between shoulder and wrist
+			const FVector Middle = (Shoulder.GetLocation() + Wrist.GetLocation()) * 0.5;
+			FVector Out = Elbow.GetLocation() - Middle;
+			if (!Out.Normalize())
+			{
+				Out = FVector(0, 0, -1);
+			}
+			const FVector Bend = (Shoulder.GetLocation() + Reach) * 0.5 + Out * 40.0;
+			AnimationCore::SolveTwoBoneIK(Shoulder, Elbow, Wrist, Bend, Reach, false, 1.0, 1.0);
+			if (bTurn)
+			{
+				Wrist.SetRotation(FQuat::Slerp(Wrist.GetRotation(), Wanted.GetRotation(), Weight).GetNormalized());
+			}
+			Whole.SetComponentSpaceTransform(Upper, Shoulder);
+			Whole.SetComponentSpaceTransform(Lower, Elbow);
+			Whole.SetComponentSpaceTransform(Hand, Wrist);
+		};
+		Pin(TEXT("hand_r"), Frame.PinRight, Frame.PinRightWeight, Frame.bPinRightTurn);
+		Pin(TEXT("hand_l"), Frame.PinLeft, Frame.PinLeftWeight, Frame.bPinLeftTurn);
+		FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(Whole), Output.Pose);
+	}
 	return true;
+}
+
+void UACAnimInstance::PinHand(bool bRight, const FTransform& World, float Weight, bool bTurn)
+{
+	(bRight ? PinRight : PinLeft) = World;
+	(bRight ? PinRightWeight : PinLeftWeight) = FMath::Clamp(Weight, 0.0f, 1.0f);
+	(bRight ? bPinRightTurn : bPinLeftTurn) = bTurn;
 }

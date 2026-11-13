@@ -559,7 +559,7 @@ kicker("Court_Kicker_Judge", COURT, (640, 0, 480), 150.0, (0.86, 0.92, 1.0))
 mark("Mark_Dock", COURT, (-205, 0), 0)
 mark("Mark_Judge", COURT, (668, 0, 150), 180)
 shot("Shot_CourtWide", COURT, (-700, 70, 118), (640, 0, 300), 40.0)
-shot("Shot_CourtBench", COURT, (-100, -150, 170), (668, 0, 296), 17.0)    # from the dock, up at the bench: a long lens
+shot("Shot_CourtBench", COURT, (-100, -150, 170), (668, 0, 272), 17.0)    # from the dock, up at the bench: a long lens
 shot("Shot_CourtDock", COURT, (520, 130, 380), (-205, 0, 120), 24.0)
 # The game's menu is the top of the judge's bench, seen from above (a first sketch, Nov 12 night, after the human
 # called the plain title menu "godawful" and asked for a UI in the court's own terms): three papers, the sound

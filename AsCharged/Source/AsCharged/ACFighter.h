@@ -79,6 +79,14 @@ public:
 	/** A point along the thing in the right hand (cm from the fist): a blade's middle, a muzzle. */
 	FVector RightItemPoint(float Along, float Forward = 0.0f) const;
 
+	/** Rest the far end of the thing in the right hand (a gavel's head) on a point in the world, its handle lying
+	 *  back along TowardHand, tipped up by Tilt (0 level, 1 nearly upright). Weight 0 lets the arm go. */
+	void RestRightThing(const FVector& HeadAt, const FVector& TowardHand, float Tilt, float Weight);
+	/** The left hand on a point (a bench top). */
+	void RestLeftHand(const FVector& At, float Weight);
+	/** How far the far end of the right thing stands off its own axis (a gavel head's radius), in cm. */
+	float RightThingRadius() const;
+
 	/** A flash on the blade just before a blow lands. */
 	void SetGlint(bool bOn);
 

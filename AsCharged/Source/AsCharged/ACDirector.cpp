@@ -172,6 +172,95 @@ void AACDirector::EndPreview()
 	}
 }
 
+namespace
+{
+	const float StrikeLands = 0.62f;   // seconds from the judge beginning to raise the gavel to its head meeting the block
+}
+
+static FAutoConsoleCommandWithWorld GACStrikeCommand(
+	TEXT("ac.Strike"), TEXT("Testing: the judge brings the gavel down now."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		const AACGameMode* GameMode = World ? World->GetAuthGameMode<AACGameMode>() : nullptr;
+		if (AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr)
+		{
+			Director->StrikeNow();
+		}
+	}));
+
+void AACDirector::TickBench()
+{
+	if (!Judge || Judge->GetHeldRight() != EACHeld::Gavel)
+	{
+		if (Judge)
+		{
+			Judge->RestRightThing(FVector::ZeroVector, FVector::ForwardVector, 0.0f, 0.0f);
+			Judge->RestLeftHand(FVector::ZeroVector, 0.0f);
+		}
+		return;
+	}
+	// He sits. Measured Nov 13: this judge's arm is 40 cm from shoulder to wrist and the bench top was 46 cm below
+	// his shoulder as he stood, so no pose could put the gavel on it. His body is set a seat's height lower behind
+	// the bench (his legs are behind its front, and nothing sees them).
+	if (!Judge->Tags.Contains(TEXT("Seated")))
+	{
+		Judge->Tags.Add(TEXT("Seated"));
+		Judge->GetMesh()->AddRelativeLocation(FVector(0.0f, 0.0f, -28.0f));
+	}
+	// Where things are on his bench, from where he sits: the block a forearm ahead of his right hip.
+	const FVector At = Judge->GetActorLocation();
+	const FVector Ahead = Judge->GetActorForwardVector().GetSafeNormal2D();
+	const FVector Right = FVector::CrossProduct(FVector::UpVector, Ahead);
+	AActor* Block = Find(TEXT("SoundBlock"));
+	static float BenchTop = 0.0f;
+	if (Block && BenchTop == 0.0f)
+	{
+		BenchTop = Block->GetActorLocation().Z - 2.5f;   // as the level script stands it on the bench
+	}
+	const float BlockTall = 5.0f;
+	const FVector BlockAt = FVector(At.X, At.Y, 0.0f) + Ahead * 38.0f + Right * 20.0f + FVector(0, 0, BenchTop + BlockTall * 0.5f);
+	if (Block)
+	{
+		Block->SetActorScale3D(FVector(0.17f, 0.17f, BlockTall / 100.0f));
+		Block->SetActorLocation(BlockAt);
+	}
+	BenchBlockTop = BlockAt + FVector(0, 0, BlockTall * 0.5f);
+
+	// The gavel's head: resting on the block, or on its way up and down.
+	const float Since = static_cast<float>(FPlatformTime::Seconds() - StrikeBegan);
+	float Lift = 0.0f, Tilt = 0.0f;
+	if (Since >= 0.0f && Since < StrikeLands)
+	{
+		const float Up = 0.46f;   // the raise, eased; then a short hang; then the fall, which speeds up
+		if (Since < Up)
+		{
+			const float A = Since / Up;
+			Lift = 1.0f - FMath::Square(1.0f - A);
+		}
+		else if (Since < Up + 0.06f)
+		{
+			Lift = 1.0f;
+		}
+		else
+		{
+			const float A = (Since - Up - 0.06f) / (StrikeLands - Up - 0.06f);
+			Lift = 1.0f - A * A;
+		}
+		Tilt = 0.55f * Lift;
+	}
+	else if (Since >= StrikeLands && Since < StrikeLands + 0.22f)
+	{
+		// it lands, jumps a finger's width, and settles
+		const float A = (Since - StrikeLands) / 0.22f;
+		Lift = 0.05f * FMath::Sin(A * PI) * (1.0f - A);
+	}
+	const float Radius = Judge->RightThingRadius();
+	const FVector Head = BenchBlockTop + FVector(0, 0, Radius + 34.0f * Lift) - Ahead * 12.0f * Lift;
+	// the handle lies back toward his right side
+	Judge->RestRightThing(Head, -Ahead * 0.8f + Right * 0.6f, Tilt, 1.0f);
+	Judge->RestLeftHand(FVector(At.X, At.Y, 0.0f) + Ahead * 30.0f - Right * 22.0f + FVector(0, 0, BenchTop + 4.0f), 1.0f);
+}
+
 bool AACDirector::WarmUpTick()
 {
 	// Each view is a place the film goes. Shot empty: the player's own camera, standing on the mark.
@@ -421,6 +510,12 @@ float AACDirector::SwingGavel(AACFighter* Who, float From)
 {
 	// Until the evening of Nov 12 the judge only held it up and the film cut on the sound: the human never saw it
 	// land ("He never actually hits his gravel??"). The clip was generated for this body; its hand stops at 1.16 s.
+	if (Who && Who == Judge.Get() && Judge->GetHeldRight() == EACHeld::Gavel)
+	{
+		// The judge at his bench: his arm is solved to the block (TickBench), so the head meets it every time.
+		StrikeBegan = FPlatformTime::Seconds() - From * 0.5;
+		return StrikeLands - From * 0.5f;
+	}
 	const float Lands = 1.16f;
 	// "Held" is the same strike with the wrist bent so that the gavel's head meets the bench (as generated the wrist
 	// stayed straight and the gavel stood upright through the whole blow).
@@ -1177,6 +1272,7 @@ void AACDirector::Tick(float DeltaSeconds)
 			}
 		}
 	}
+	TickBench();
 	StepTime += Step;
 	BeatClock += Step;
 	TickBeat(Step);
@@ -1330,26 +1426,10 @@ void AACDirector::TickBeat(float Step)
 			{
 				UACSoundBank::Play(this, TEXT("gavel"), 1.0f);   // no white frame here: the picture rises out of the dark
 				UACSoundBank::Music(this, TEXT("music_court"), 0.45f, 2.5f);
-				// The picture opens on the gavel where it has just landed, held there.
+				// The picture opens on the gavel where it has just landed. It stays there: the arm rests it on the block.
 				APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
-				const UStaticMeshComponent* Thing = Judge ? Judge->RightThing() : nullptr;
-				if (PC && Thing && Judge)
+				if (PC && Judge)
 				{
-					const FVector Middle = Thing->Bounds.Origin;
-					const FVector Head = Middle + (Middle - Judge->GetActorLocation()).GetSafeNormal2D() * Thing->Bounds.SphereRadius * 0.5f;
-					if (AActor* Block = Find(TEXT("SoundBlock")))
-					{
-						// The block stands from the bench up to the gavel, so the head rests on it wherever this body's arm ends.
-						static float BenchTop = 0.0f;
-						if (BenchTop == 0.0f)
-						{
-							BenchTop = Block->GetActorLocation().Z - 2.5f;
-						}
-						const float Tall = FMath::Clamp(Thing->Bounds.GetBox().Min.Z - BenchTop + 0.6f, 4.0f, 26.0f);
-						Block->SetActorScale3D(FVector(0.19f, 0.19f, Tall / 100.0f));
-						Block->SetActorLocation(FVector(Head.X, Head.Y, BenchTop + Tall * 0.5f));
-					}
-					Judge->CustomTimeDilation = 0.0f;   // his arm stays down for the length of the shot
 					if (!PreviewCam)
 					{
 						FActorSpawnParameters Params;
@@ -1358,10 +1438,13 @@ void AACDirector::TickBeat(float Step)
 					}
 					if (PreviewCam)
 					{
-						PreviewCam->GetCameraComponent()->SetFieldOfView(30.0f);
+						const FVector Ahead = Judge->GetActorForwardVector().GetSafeNormal2D();
+						const FVector Right = FVector::CrossProduct(FVector::UpVector, Ahead);
+						PreviewCam->GetCameraComponent()->SetFieldOfView(32.0f);
 						PreviewCam->GetCameraComponent()->SetConstraintAspectRatio(false);
-						const FVector From = Head + FVector(-104.0f, 58.0f, 20.0f);
-						PreviewCam->SetActorLocationAndRotation(From, (Head + FVector(0, 0, -3.0f) - From).Rotation());
+						// from the public's side of the bench, low, a little to his left: the block, the head on it, his hand behind
+						const FVector From = BenchBlockTop + Ahead * 92.0f - Right * 46.0f + FVector(0, 0, 17.0f);
+						PreviewCam->SetActorLocationAndRotation(From, (BenchBlockTop + FVector(0, 0, 4.0f) - Ahead * 8.0f - From).Rotation());
 						bOwnsCamera = true;
 						bBars = true;
 						if (UACCombatSubsystem* Walls = GetWorld()->GetSubsystem<UACCombatSubsystem>())
@@ -1387,10 +1470,6 @@ void AACDirector::TickBeat(float Step)
 			}
 			if (After(3.4f))
 			{
-				if (Judge)
-				{
-					Judge->CustomTimeDilation = 1.0f;
-				}
 				ClearText();
 				Cut(TEXT("Shot_CourtWide"), TEXT("Mark_Dock"));
 				NextStep();

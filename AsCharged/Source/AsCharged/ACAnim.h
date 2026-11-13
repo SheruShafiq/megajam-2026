@@ -69,6 +69,15 @@ struct FACAnimFrame
 	// Hands that hold: one-frame clips of curled fingers, laid over the fingers of a hand with something in it.
 	const UAnimSequence* GripRight = nullptr;
 	const UAnimSequence* GripLeft = nullptr;
+
+	// Hands put on things: where a hand bone should be in the world (and how it is turned), and how much of that
+	// holds. A clip made by a generator does not know where the bench is; the arm is solved to it afterwards.
+	FTransform PinRight = FTransform::Identity;
+	FTransform PinLeft = FTransform::Identity;
+	float PinRightWeight = 0.0f;
+	float PinLeftWeight = 0.0f;
+	bool bPinRightTurn = false;   // the hand's turn is given too (a thing held level), not only its place
+	bool bPinLeftTurn = false;
 };
 
 struct FACAnimProxy : public FAnimInstanceProxy
@@ -140,6 +149,8 @@ public:
 	 *  Every clip drives the fingers open, so the curl is laid over all of them, last. */
 	void SetGrip(UAnimSequence* Right, UAnimSequence* Left) { GripRight = Right; GripLeft = Left; }
 	bool IsActionPlaying() const { return Action != nullptr && !bActionEnding; }
+	/** Put a hand on a place in the world (Weight 0: let go). bTurn: the transform's rotation is the hand's too. */
+	void PinHand(bool bRight, const FTransform& World, float Weight, bool bTurn);
 
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
@@ -156,6 +167,13 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> PoseClip;
 	UPROPERTY() TObjectPtr<UAnimSequence> GripRight;
 	UPROPERTY() TObjectPtr<UAnimSequence> GripLeft;
+
+	FTransform PinRight = FTransform::Identity;
+	FTransform PinLeft = FTransform::Identity;
+	float PinRightWeight = 0.0f;
+	float PinLeftWeight = 0.0f;
+	bool bPinRightTurn = false;
+	bool bPinLeftTurn = false;
 
 	float PoseClipTime = 0.0f;
 	float PoseTime = 0.0f;
