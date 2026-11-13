@@ -14,6 +14,8 @@ queue below says which idea goes with which step.
   starting a side job; the weekly limits were at 16% (all models) and 31% (Fable) at 14:46. Extra usage is off.
 
 ## How many sessions (the human's question, Nov 13; this is the rule now)
+**Nov 13, near midnight, overriding points 2 and 4 below (the human): "I'd rather not have multiple parallel sessions but just one session taking care of all things one by one. Parallel consumes usage too fast."** One working session does every job in order, Blender and generators included; no side sessions, no sub-agents, no background jobs beside editor work. His own sessions are his to run.
+
 1. **One session works in the game's editor at a time: the driver.** Nobody else builds, imports, saves or plays.
    With one driver there is nothing to lock; the lock on the board stays only as a sign of who it is.
 2. **At most one side session, and only on work that needs no editor** (Blender, words, lists). It starts only
@@ -61,10 +63,20 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
       on death, pushed along the blow), 3 (a trail on the knife and the gavel), 7 (heads turn to their target).
       Beside it, off the editor: 5 (he performs six moves on his phone, a video-to-motion service, the Kimodo
       intake path) and 6 (Kimodo in-betweens the poses we solved: one 90-minute try on his cut).
-      **5b (his yes, Nov 13, 22:00; claude-vidmo, side, no editor, 90 minutes):** the same intake fed by a
-      generated video instead of a phone: one clip of Vee's reverse-grip slash, video model then GEM-X then BVH,
-      judged on stick figures before the driver is asked for anything. If it reads as trained, the bedroom
-      fight's blows come this way (cap $8) and replace the Mixamo clips (sourced, unscored); if not, he films.
+      **5b (his yes, Nov 13, 22:00 and 22:25: "a resounding success ... let's get the complete Vee set going";
+      claude-vidmo, side):** the same intake fed by a generated video instead of a phone. Ten clips for Vee are
+      solved, cut and filmed on her body in the probe (cut, sweep, thrust, parried, two hits, stagger, guard, plea,
+      knees): `Handoff/anim/vidmo/` (`set_vee.json` lists each clip, its slot, its cut and its hand shapes).
+      **Built, measured, filmed; not in the game, not played.** Rule learnt the hard way: every generated video is
+      looked at frame by frame at full size before GEM-X (one came back with three arms and was redone).
+      **Next, for the driver:** bring the ten in behind switches (`kimodo_to_vee.sh <bvh> <Clip>`; the clip names
+      go into `ACFighter.cpp`'s list), the reverse-grip hold, land times measured at the knife's tip.
+      **Fingers (his ask, Nov 13, 23:00):** a solved body has no fingers, so the game's curl layer owns them.
+      Two things for the driver: (1) **Vee's own curls fold the wrong way**: by her bones (the thumb's side of the
+      hand) `Handoff/held/grip_curls.json` `veev3` Rest_L, Rest_R and Knife_R fold toward the back of the hand, and
+      he saw it on her left hand; claude-cast's `fitted/grip_curls_v2_fixed.json` `veev3` folds toward the palm.
+      Check with a lit close-up in the game (`hand_shots.py`) and re-write her grips. (2) Five hand shapes per body
+      (rest, grip, blade, splay, open) picked per clip and moment from `set_vee.json` `hands`, blended over 0.1 s.
 - [ ] B1. The rim and the outline on every body in the game, at the film's brightness, one colour per set. Source:
       `Handoff/art/scripts/ue_figure_materials.py`; the overlay is set in `AACFighter::SetBody` at play start.
       With it (`IDEAS.md`, first section): a tell is the line flaring; death is the line going out.
@@ -76,13 +88,13 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
       longer wins the first duel. A5. Open, then shoot; the roof: Axon takes three, not fourteen. A6. What ends
       each fight is shown; the steady shot is shown; swords off the screen (practice partner, the kitchen).
 - [ ] **Gate 2 (Nov 14, about 12:00): he plays the bedroom slice.**
-- [ ] Z. **Size, before the house goes in.** The zip is 884.7 MB against the 1 GB limit (about 115 MB of room if
+- [x] Z. (Built: 0e38411, zip 691.4 MB before the house; claude-drive, Nov 13 22:25.) **Size, before the house goes in.** The zip is 884.7 MB against the 1 GB limit (about 115 MB of room if
       the limit is counted in thousands), and the house's 38 pieces, depth maps and clutter are not in it. The
       weight is pictures: Characters 430 MB and Props 347 MB of source, 4K maps of 15 to 19 MB each, and some look
       imported twice (same size: `Image_0` and `Image_01`, `Image_2` and `Image_21`). Cap character maps at 2048
       and prop maps at 1024 by folder, by script; drop the doubles and the first day's bodies from the cook;
       package; read the size. Aim: under 700 MB with the house in.
-- [ ] H. The house goes in: the side job's pieces placed by `make_sets.py`, the Home beat ends at the bedroom
+- [x] H. (Built, not played: 64a4e6f, claude-drive, Nov 13 23:05. The walk up and the door he opens are in; light pass, exposure per set and ideas 26/10 not done.) The house goes in: the side job's pieces placed by `make_sets.py`, the Home beat ends at the bedroom
       door he opens himself (no "SPACE go up"), ceilings 3.4 m, a light pass, exposure and grade per set. Ideas 26
       (doorways that swallow the light, for the way to the roof) and 10 (dust in the shafts of light).
 - [ ] C4. The fragments' press becomes the trigger. Idea 24: the exhibit freezes, takes a typed timecode and the
