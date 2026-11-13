@@ -109,7 +109,10 @@ def main():
     ap.add_argument("--start", type=float, help="seconds into the clip to keep from")
     ap.add_argument("--end", type=float, help="seconds into the clip to keep to")
     ap.add_argument("--rest-frames", type=int, default=10, help="frames at the start that face the phone (the A-pose)")
-    ap.add_argument("--face-camera", action="store_true", help="forward is toward the camera, not where the hips point (a clip that opens in a bladed guard, no A-pose)")
+    ap.add_argument("--face-camera", action="store_true", help="the same as --face camera")
+    ap.add_argument("--face", choices=["hips", "camera", "right", "left"], default="hips",
+                    help="what the clip's forward is: where the hips point in the first frames (an A-pose), toward the "
+                         "camera (a front-on clip that opens in a bladed guard), or toward the picture's right or left edge (a side-on clip)")
     a = ap.parse_args()
 
     motion = torch.load(a.motion, weights_only=False, map_location="cpu")
@@ -162,18 +165,20 @@ def main():
     if abs(np.degrees(np.arctan2(across_t[2], across_t[0]) - np.arctan2(across_b[2], across_b[0]))) > 0.5:
         Ry = yaw(-turn)
         turn = -turn
-    if a.face_camera:
-        to_cam = -cam[:, 2]
+    face = "camera" if a.face_camera else a.face
+    if face != "hips":
+        fwd = {"camera": -cam[:, 2], "right": cam[:, 0], "left": -cam[:, 0]}[face]
         best = None
         for t in np.arange(-180.0, 180.0, 0.25):
-            v = yaw(t) @ to_cam
-            s = np.arctan2(v[0], v[2])
-            if best is None or abs(s) < best[0]:
-                best = (abs(s), t)
+            v = yaw(t) @ fwd
+            s_ = np.arctan2(v[0], v[2])
+            if best is None or abs(s_) < best[0]:
+                best = (abs(s_), t)
         hips_turn = turn
         turn = best[1]
         Ry = yaw(turn)
-        print("face-camera: turned %.1f deg (the hips alone would give %.1f: she stands %.1f deg off the camera line)" % (turn, hips_turn, hips_turn - turn))
+        off = (hips_turn - turn + 180.0) % 360.0 - 180.0
+        print("face %s: turned %.1f deg (her hips stand %.1f deg off that line in the first frames)" % (face, turn, off))
     Wn = Ry[None, None] @ Wn
     P = P @ Ry.T
     cam = Ry @ cam

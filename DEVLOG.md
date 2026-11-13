@@ -67,6 +67,10 @@ Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-13 23:55 local | Meshy rigging (claude-cast) | The woman in the business suit (the human's background cast, model 2, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `npc/suitw/base.glb`, height 1.68 m, task 01a1d71c-52db-73a6-9ec9-ea1457e20e87 | 5 credits | 239 | Joints used |
+| 2026-11-13 23:55 local | Meshy rigging (claude-cast) | The woman with the ponytail (the human's background cast, model 1, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `npc/ponytail/base.glb`, height 1.66 m, task 01a1d71c-52f6-74dd-bd81-411091550c78 | 5 credits | 234 | Joints used |
+| 2026-11-13 23:55 local | Meshy rigging (claude-cast) | The man in the three-piece suit (the human's background cast, model 9, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `npc/suitm/base.glb`, height 1.80 m, task 01a1d71c-52da-7327-820c-5d0c8ee8a476 | 5 credits | 229 | Joints used |
+| 2026-11-13 23:55 local | Meshy rigging (claude-cast) | The man in the casual shirt (the human's background cast, model 7, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `npc/casual/base.glb`, height 1.78 m, task 01a1d71c-52e7-7299-a9c5-1e25ca18c500 | 5 credits | 224 (read from the API; 20.4%, the last three wait for the human's yes) | Joints used |
 | 2026-11-13 19:30 local | Meshy rigging (claude-cast) | Clyde (the human's second Meshy cast, model 10 Male Trench Coat, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `clyde3_base.glb`, height 1.80 m, task 01a1d62c-f156-7102-aad9-50d1a0518714 | 5 credits | 254 | Joints used |
 | 2026-11-13 19:30 local | Meshy rigging (claude-cast) | The judge (the human's second Meshy cast, model 4 Male Long Trench Coat, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `judge3_base.glb`, height 1.80 m, task 01a1d62c-f179-7779-91f8-60427f2c568c | 5 credits | 249 | Joints used |
 | 2026-11-13 19:30 local | Meshy rigging (claude-cast) | Axon (the human's second Meshy cast, model 3 Male Cardigan, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `axon3_base.glb`, height 1.78 m, task 01a1d62c-f177-74be-bfc2-886492376a1a | 5 credits | 244 (read from the API after all three) | Joints used |
@@ -3022,3 +3026,47 @@ Shipping package from a clean stage with the second cast, the sound job, the siz
 (`Dev_AsCharged.zip`; 691.4 MB before the house, because seven textures capped earlier had not been saved and now
 are). `selfplay.ps1` from the zip: **reached the end card**, mean frame 9.75 ms over 29,623 frames (beats 11 to 23
 listed in the run's table). A run of the test hand, not a person: built, not played.
+
+### 2026-11-13 (day 2), 22:25-23:58 by the PC clock: the Vee set from generated video; a three-armed video; which way her fingers fold (claude-vidmo, a side session)
+**What the human said.** On the first slash: "that's a resounding success ... let's get the complete Vee set going", and
+"a small problem I do still notice though is fingers". Then, an hour in, two catches of his own: "In one of the video
+the woman has three arms... are u reviewing videos before u forward them to GEM-X?" and "you claim ... the finger fix
+works, but I still see all the fingers bent fully outwards on the left hand." He was right both times.
+
+**What the AI did** (Claude Fable 5.2; no game editor; films in the throwaway probe project).
+- **Nine more clips by the same road** (first frame, five seconds of video, GEM-X, BVH): guard, sweep, thrust, her blade
+  knocked aside, a hit on the shoulder, a hit in the body, a stagger, the plea, down on her knees. Prompts, slots, cuts
+  and request ids: `Handoff/anim/vidmo/set_vee.json`, `devlog/fal-generations.jsonl`. Side-on clips (thrust, stagger)
+  from a second generated first frame; the converter copy takes `--face camera|right|left` for where "forward" is.
+- **The review that was not one.** I passed all nine on contact sheets whose tiles showed her about 160 pixels tall:
+  enough to see "she strikes and comes back", not enough to count limbs. The first sweep had **three arms** (the knife
+  arm out, a hand at the jaw, a forearm across the chest) and went through GEM-X, which solved a plausible body from it
+  with good numbers. He saw it; I had not. Rule from now on (in `NOW.md` and the manifest): every generated video is
+  looked at frame by frame over its moving part, the body at least 300 px tall, before GEM-X. All ten were then
+  looked at that way: the other nine have two arms throughout (the knife flickers or changes grip in three of them,
+  which the solver ignores). The sweep was generated again with the arms spelt out (one informed retry, $0.38): clean.
+- **Fingers.** GEM-X solves no fingers, so every clip arrives with open flat hands; the game's curl layer owns them. To
+  show that in the probe I held Vee's stored curls on the clips (`ue_bake_fingers.py`, films only) and called it fixed
+  from a crop where her hand was 30 pixels. It was not: her left hand's fingers bent backwards. Three checks then
+  agreed with his eye and against the game: (1) by her own bones, the thumb sits on one side of the knuckle plane and
+  her stored curls (`Handoff/held/grip_curls.json`, `veev3`: Rest_L, Rest_R, Knife_R) move the fingertips to the other
+  side; (2) claude-cast's anatomical check on her mesh (`cast_hand_check.py`) reads those curls as flexion of -20 to
+  -100 degrees, every joint out of range; (3) its lit photographs show it. **So Vee's knife fist and resting hands in
+  the game very probably fold toward the back of her hand** (a ball round the handle either way, which is how it
+  passed), and `joint_limits.py`'s finger sign, calibrated on Axon's fist, reads her hands the wrong way round (it
+  calls the backward curls "ok" and flags the anatomical ones). claude-cast's `fitted/grip_curls_v2_fixed.json` `veev3`
+  folds toward the palm; the probe films now hold that set. Not yet proven by a lit close-up in the game.
+- **Measured on Vee (probe):** elbows, knees and wrists inside their limits on all ten (wrists 61 degrees at most). The
+  arms-clearance flag fires on the slash, the sweep, the parried and the stagger: her forearms pass 2 to 7 cm through
+  each other where the knife arm crosses under the guard hand.
+- Cost: $4.35 of fal this round (nine videos, one retry, one image), $4.85 for the whole road so far; about $23 left.
+  A loop in my own batch script ate three clip names (a command reading the list's input): thrust, stagger and plea
+  were silently skipped twice before I saw it.
+
+**Tested and not.** Films on her body in the probe's stage, which is backlit and has no materials: good for the body's
+motion, useless for hands (hence the Blender photographs). **Nothing is in the game; nothing is played.** No knife, no
+opponent, no look-at. The reel (`devlog/video/vidmo_vee_set_reel.mp4`) pairs each generated video with the motion on
+her; I sampled it every three seconds, I have not watched every frame of it at full size.
+
+![The rejected sweep: three arms](devlog/img/2026-11-13-vidmo-rejected-three-arms.jpg)
+![Vee's hands with the curls the game uses now: rest (left hand, thumb side and palm) and the knife fist](devlog/img/2026-11-13-vee-game-curls-fold-backwards.jpg)
