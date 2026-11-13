@@ -758,6 +758,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 
 	case EACBeat::DuelOne:
 		bBrotherGone = false;
+		bVeePleaded = false;
 		if (Player && Wife)
 		{
 			Place(Player, TEXT("Mark_BedroomEnter"));
@@ -776,6 +777,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 
 	case EACBeat::DuelTwo:
 		bBrotherGone = false;
+		bVeePleaded = false;
 		if (Player && Wife && Brother)
 		{
 			Place(Player, TEXT("Mark_Duel_Accused"));
@@ -873,6 +875,9 @@ void AACDirector::Say(const TCHAR* Who, const TCHAR* What)
 	{
 		UACSoundBank::Play(this, Voice, 1.0f);
 		VoiceEndsAt = FPlatformTime::Seconds() + UACSoundBank::Duration(this, Voice) + 0.35;
+		// In a fight a scene's line goes once it has been said (Nov 13: Axon's apology stayed up for the rest of the fight).
+		const AACPlayer* Him = Accused();
+		LineClearsAt = Him && Him->GetAgency() == EACAgency::Fight ? VoiceEndsAt + 1.2 : 0.0;
 	}
 }
 
@@ -1324,6 +1329,12 @@ void AACDirector::NextKill()
 void AACDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (LineClearsAt > 0.0 && FPlatformTime::Seconds() > LineClearsAt)
+	{
+		LineClearsAt = 0.0;
+		Speaker.Reset();
+		Line.Reset();
+	}
 
 	// The film's clock runs at the base game speed, never at hitstop speed.
 	const double Now = FPlatformTime::Seconds();
@@ -1644,7 +1655,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			Pose(Player, EACPose::Idle);
 			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));
-			UACSoundBank::Play(this, TEXT("ui_paper"), 0.18f, 0.9f, 0.04f);
+			// (No paper rustle on each count: it played with no page seen and read as random, Nov 13.)
 			if (Beat == EACBeat::Charge1)
 			{
 				Say(TEXT("COUNT ONE  /  MURDER"), TEXT("Count one. That on the night in question you murdered your wife, Venetia Halloran."));
@@ -1865,12 +1876,7 @@ void AACDirector::TickBeat(float Step)
 			Say(TEXT("AXON"), TEXT("Vee, get clear of him!"));
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(0.2f))
-		{
-			Say(TEXT("VEE"), TEXT("Clyde, no. He's my brother. He's our baby."));
-			NextStep();
-		}
-		else if (StepIndex == 3 && After(0.3f))
+		else if (StepIndex == 2 && After(0.3f))
 		{
 			ClearText();
 			BlendBackSeconds = 0.8f;   // DuelTwo's CutToPlayer glides back
@@ -1882,11 +1888,17 @@ void AACDirector::TickBeat(float Step)
 		Hint = After(24.0f) ? TEXT("") : TEXT("LMB fire   RMB knife   SPACE step   R reload");
 		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon ran for the stairs, up to the roof.")
 			: (After(12.0f) ? TEXT("") : TEXT("The knife stops a bullet too, raised as he fires. He will not fire through her."));
+		if (Brother && !bVeePleaded && Brother->GetHealth01() < 0.999f && !Brother->HasFled())
+		{
+			// When his first bullet finds her brother, not before (the human, Nov 13).
+			bVeePleaded = true;
+			Say(TEXT("VEE"), TEXT("Clyde, no. He's my brother. He's our baby."));
+		}
 		if (Brother && Brother->HasFled() && !bBrotherGone)
 		{
 			bBrotherGone = true;
 			UACSoundBank::Play(this, TEXT("flee"), 0.6f);
-			Say(TEXT("AXON"), TEXT("I'm sorry, Vee. I'm sorry!"));   // he leaves his sister to it (Nov 13: "I had no idea Axon ran upstairs")
+			Say(TEXT("AXON"), TEXT("I'm sorry, Clyde. I'm sorry!"));   // sorry to the man he came to kill; he leaves his sister to it (Nov 13: "I had no idea Axon ran upstairs")
 			FledShownUntil = FPlatformTime::Seconds() + 6.0;
 		}
 		if (Player && Player->GetMeter() >= 0.999f && !Player->IsDead() && !(Combat && Combat->IsInCut()))

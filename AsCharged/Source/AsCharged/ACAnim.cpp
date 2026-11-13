@@ -11,7 +11,8 @@ namespace
 	const FName FirstUpperBone(TEXT("spine_01"));
 	const FName FirstLeftArmBone(TEXT("clavicle_l"));
 
-	void Sample(const UAnimSequence* Clip, double Time, FPoseContext& Into, bool bLoop)
+	/** False when the clip gave only an empty pose (its data not ready): the caller leaves it out. */
+	bool Sample(const UAnimSequence* Clip, double Time, FPoseContext& Into, bool bLoop)
 	{
 		// Never at the very end of a clip that does not loop (Nov 13, measured: a pose asked for at exactly its length came
 		// back empty, scale zero, so every bone under it shrank to a point: heads and chests vanished 0.4 to 0.7 s into a
@@ -21,14 +22,39 @@ namespace
 		{
 			Time = FMath::Clamp(Time, 0.0, FMath::Max(0.0, Length - 1.0 / 240.0));
 		}
-		FAnimationPoseData Data(Into);
-		Clip->GetAnimationPose(Data, FAnimExtractContext(Time, false, FDeltaTimeRecord(), bLoop));
-		for (const FCompactPoseBoneIndex Bone : Into.Pose.ForEachBoneIndex())
+		// A pose that comes back empty is read again a little earlier, up to a third of a second back (the rest pose instead
+		// was a T-pose on every shot: the human, Nov 13). Each clip that does it is named once in the log.
+		const auto Empty = [&Into]()
 		{
-			if (Into.Pose[Bone].GetScale3D().GetAbsMin() < 0.01 || Into.Pose[Bone].ContainsNaN())
+			for (const FCompactPoseBoneIndex Bone : Into.Pose.ForEachBoneIndex())
 			{
-				Into.Pose[Bone] = Into.Pose.GetRefPose(Bone);   // a bone that came back empty stands at rest, never at nothing
+				if (Into.Pose[Bone].GetScale3D().GetAbsMin() < 0.01 || Into.Pose[Bone].ContainsNaN())
+				{
+					return true;
+				}
 			}
+			return false;
+		};
+		double Try = Time;
+		for (int32 Attempt = 0; Attempt < 11; ++Attempt)
+		{
+			FAnimationPoseData Data(Into);
+			Clip->GetAnimationPose(Data, FAnimExtractContext(Try, false, FDeltaTimeRecord(), bLoop));
+			if (!Empty())
+			{
+				break;
+			}
+			static TSet<FString> Named;
+			if (!Named.Contains(Clip->GetName()))
+			{
+				Named.Add(Clip->GetName());
+				UE_LOG(LogTemp, Warning, TEXT("ACANIM %s came back empty at %.3f of %.3f s"), *Clip->GetName(), Try, Length);
+			}
+			Try = FMath::Max(0.0, Try - 1.0 / 30.0);
+		}
+		if (Empty())
+		{
+			return false;
 		}
 		// Two families of clips (Nov 13, found by measuring his bones mid-shot): the library and Y-up imports keep
 		// "stand up" in the root (roll -90) and the hips; the upright imports keep the root at rest. Each plays well
@@ -51,6 +77,7 @@ namespace
 			}
 			Pose[Root].SetRotation(FQuat::Identity);
 		}
+		return true;
 	}
 
 	/**
@@ -483,7 +510,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 	if (Frame.Action && Frame.ActionWeight > 0.001f)
 	{
 		FPoseContext Act(Output);
-		Sample(Frame.Action, Frame.ActionTime, Act, false);
+		const bool bActReady = Sample(Frame.Action, Frame.ActionTime, Act, false);
 		// The game moves bodies, never a clip: the ground a clip covers with its root (a lunge, a step back) is left
 		// out, and the capsule covers it instead. Only the travel: the root keeps the clip's own turn and height.
 		// (The first version of this, on the evening of Nov 12, put the whole root back to the skeleton's rest: the
@@ -496,7 +523,11 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 			FTransform& Root = Act.Pose[FCompactPoseBoneIndex(0)];
 			Root.SetTranslation(FVector(Start.X, Start.Y, Root.GetTranslation().Z));
 		}
-		if (Frame.bActionUpperOnly)
+		if (!bActReady)
+		{
+			// its data not ready yet: the body stays as it was rather than take an empty pose
+		}
+		else if (Frame.bActionUpperOnly)
 		{
 			BlendToward(Output.Pose, Act.Pose, Frame.ActionWeight, &UpperWeights(Output.Pose.GetBoneContainer()), false);
 		}

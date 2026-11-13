@@ -736,7 +736,7 @@ void AACEnemy::Fall()
 	Health = 0.0f;
 	EndTurn();
 	SetGlint(false);
-	if (bSpentBreaks)
+	if (bSpentBreaks || Body == EACBody::Wife)   // Vee always kneels: her last words follow on her knees (Nov 13: she died, then knelt)
 	{
 		// She has nothing left: to her knees, and there she stays until the scene moves on.
 		bSpent = true;

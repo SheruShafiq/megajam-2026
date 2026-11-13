@@ -34,6 +34,9 @@ SOUNDS = {
     # are kept in generated/fal/sfx_*_v_nov13_weak.
     # Second set the same day (the human: "very quiet and doesn't sound great"): the first was a thin click and ring;
     # kept in generated/fal/sfx_parry*_v_nov13b_thin (and a repeat of it, _v_nov13c_repeat).
+    # Nov 13, the human: "we need varying gunshots sfx" (the sound bank picks a take at random).
+    "pistol_2": ("sfx", "the accused's pistol shot (take two)", 1.5, "A single loud pistol gunshot fired indoors in a large bare room, sharp crack with a short room tail, no voices"),
+    "pistol_3": ("sfx", "the accused's pistol shot (take three)", 1.5, "A single loud pistol gunshot fired indoors in a large bare room, sharp crack with a short room tail, no voices"),
     "parry_heavy_2": ("sfx", "the heavy blow knocked away (take two)", 1.6, "A heavy steel blade slams into a knife held to block it: a huge punchy metallic clang with a low thump under it, a grinding scrape and a ringing tail that fades, close, cinematic, no voices"),
     "parry_heavy_3": ("sfx", "the heavy blow knocked away (take three)", 1.6, "A heavy steel blade slams into a knife held to block it: a huge punchy metallic clang with a low thump under it, a grinding scrape and a ringing tail that fades, close, cinematic, no voices"),
     "parry_2": ("sfx", "her blow knocked away by his knife (take two)", 1.2, "Cinematic blade clash impact: a huge loud sharp steel clang with a heavy low punch under it, a bright metallic shing and a short ringing tail, powerful, close, no voices"),
@@ -167,7 +170,7 @@ VOICES = {"vo_ascharged": "Brian"}
 VOICE_LUFS = -19.0
 # Sounds that came back as one spike over a thin body are pushed into a limiter by this many dB,
 # which lifts the body and leaves the peak where it was. Measured before: ricochet -27.7 LUFS, fire -32.2.
-LIFT_DB = {"ricochet": 8.0, "pistol": 5.0, "hit": 3.0, "gavel": 3.0, "amb_fire": 10.0}
+LIFT_DB = {"ricochet": 8.0, "pistol": 5.0, "pistol_2": 5.0, "pistol_3": 8.0, "hit": 3.0, "gavel": 3.0, "amb_fire": 10.0}
 CEILING_DB = -1.0
 # Seconds cut from the front of a sound that answers a key: a press heard 140 ms late feels late (the guard's
 # click came at 0.14 s after a rustle). A 15 ms fade-in keeps the cut from clicking.

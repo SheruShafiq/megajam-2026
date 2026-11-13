@@ -2562,3 +2562,17 @@ He: "lets get the full voicing suite in... I am very excited!"
   practice room.
 - Tested: builds; bones measured; Axon's entrance, the HUD, the gun close-up filmed. Not tested: the death choice and
   the whole film with sound (only he can).
+
+### 2026-11-13 (day 2), 19:00-19:45 local: his sixth round (claude-main)
+- **T-poses on shots and hits** were the previous fix's fault (an empty bone was given its rest pose: a T-pose). The
+  log then named the cause under the cause: played from the project, a clip's compressed data is made in the
+  background on first use and reads as an empty pose until it is ready (A_Pistol_Fire, A_Hit_Light empty at their first
+  frame). Now every clip's data is made as its body loads, an empty read is retried earlier in the clip, and an action
+  still empty is left out (the body stays as it was). A packaged build cooks the data and should never meet this.
+  Filmed: no T-pose in the Axon fight.
+- "As charged": the take said it twice; cut after the first (the one he liked). Skipping with N stops the line being
+  spoken. Vee's "He's my brother. He's our baby." waits for Clyde's first bullet to find Axon. Axon's apology is to
+  Clyde now ("I'm sorry, Clyde. I'm sorry!", re-voiced). Vee always kneels on the last hit (as a gunman she used to die,
+  then kneel in the next scene). The title's stamp stays on the sheet for 2.5 s and play starts 0.6 s after it lands.
+  Gunshots have three takes (two new, about $0.005). The paper rustle on each count is gone (it read as random).
+  Fight lines from the scene clear 1.2 s after they are said, and a fighter's line moves above the scene's.

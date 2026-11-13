@@ -228,6 +228,7 @@ void AACGameMode::ChooseAfterFall(int32 Choice)
 		return;
 	}
 	const EACBeat Was = Director ? Director->GetBeat() : EACBeat::Title;
+	UACSoundBank::StopVoice(this);
 	Retake();
 	if (!Director)
 	{

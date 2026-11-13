@@ -605,7 +605,8 @@ void AACHUD::DrawHUD()
 			{
 				// What she says stands clear of the tip line when one is up (they shared a line on Nov 12).
 				const bool bTipUp = Director && !Director->Tip.IsEmpty() && bHints;
-				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bInCut ? 0.895f : (bTipUp ? 0.812f : 0.852f)), 44.0f * Sub, Paper, TEXT("Italic"));
+				const bool bSceneLineUp = Director && !Director->Line.IsEmpty();   // the scene's line has the lower place; a fighter's goes above it
+				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bSceneLineUp ? 0.70f : (bInCut ? 0.895f : (bTipUp ? 0.812f : 0.852f))), 44.0f * Sub, Paper, TEXT("Italic"));
 			}
 		}
 	}
@@ -663,14 +664,15 @@ void AACHUD::DrawHUD()
 			DrawRect(FLinearColor(0.72f, 0.12f, 0.1f, 1.0f), At.X - 9.0f * Cm, At.Y - 1.75f * Cm, 18.0f * Cm * Chosen01, FMath::Max(2.0f, 0.3f * Cm));
 
 			// The stamp: it comes down large and fast, lands, and holds.
-			if (PendingAct == Index)
+			// It stays on the sheet after the choice is taken (Nov 13: "the approved stamp goes away right after it's put down").
+			if (PendingAct == Index || (StampedAct == Index && RealNow - StampedAt < 2.5))
 			{
 				if (!Stamps[Index])
 				{
 					static const TCHAR* Paths[] = { TEXT("/Game/Look/UI/T_Stamp_Proceed.T_Stamp_Proceed"), TEXT("/Game/Look/UI/T_Stamp_Ordered.T_Stamp_Ordered"), TEXT("/Game/Look/UI/T_Stamp_Adjourned.T_Stamp_Adjourned") };
 					Stamps[Index] = LoadObject<UTexture2D>(nullptr, Paths[Index], nullptr, LOAD_NoWarn);
 				}
-				const float Since = static_cast<float>(RealNow - PendingStamp);
+				const float Since = static_cast<float>(RealNow - (PendingAct == Index ? PendingStamp : StampedAt));
 				const float Down = FMath::Clamp(Since / 0.11f, 0.0f, 1.0f);
 				const float Size = FMath::Lerp(2.6f, 1.0f, Down * Down);
 				if (Stamps[Index])
@@ -952,9 +954,11 @@ void AACHUD::DrawHUD()
 				if (PendingAct >= 0)
 				{
 					// A stamp is coming down on a sheet: nothing else is heard until it has landed and been seen.
-					if (!bTitleMenu || RealNow - PendingStamp > (PendingAct == 0 ? 0.30 : 0.55))
+					if (!bTitleMenu || RealNow - PendingStamp > (PendingAct == 0 ? 0.60 : 0.55))
 					{
 						const int32 Do = PendingAct;
+						StampedAct = PendingAct;
+						StampedAt = PendingStamp;
 						PendingAct = -1;
 						if (Mine && bTitleMenu)
 						{

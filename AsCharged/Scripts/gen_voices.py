@@ -76,7 +76,8 @@ LINES = {
     "vo_x_axon_wait": (AXON, DIRECTED, "exhibit 2: backed to the edge", "[backing away, breathless, wheedling, talking fast] Clyde. Clyde, wait. [nervous laugh] I'll tell them you ran. I'll tell them anything you want."),
     "vo_b_quietly": (AXON, DIRECTED, "the second fight", "[steadying the pistol, voice shaking, nineteen and scared] They told me you'd come quietly."),
     "vo_b_baby": (VEE, DIRECTED, "Axon at the door: she pleads for her brother", "[terrified, pleading, breaking] Clyde, no. He's my brother. [sob] He's our baby."),
-    "vo_b_sorry": (AXON, DIRECTED, "Axon flees up the stairs", "[panicked, running away, voice cracking] I'm sorry, Vee. I'm sorry!"),
+    "vo_b_sorry": (AXON, DIRECTED, "Axon flees up the stairs: sorry to the man he came to kill", "[panicked, running away, voice cracking, ashamed] I'm sorry, Clyde. I'm sorry!"),
+    # The take said it twice; he liked the first: AsCharged/SourceAudio/vo_ascharged2.wav is cut at 2.0 s by hand (Nov 13).
     "vo_ascharged2": (CLYDE, DIRECTED, "the plea: the last words", "[quiet, flat, hollow, empty, nothing left in him] As charged."),
     "vo_r_stay": (AXON, DIRECTED, "the roof", "[shouting over the wind, voice cracking] Stay there! I mean it. Stay there!"),
     "vo_r_done": (AXON, DIRECTED, "he is down", "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would."),

@@ -182,7 +182,17 @@ void AACFighter::SetBody(EACBody NewBody)
 	auto ClipIn = [](const TCHAR* Folder, const TCHAR* Name) -> UAnimSequence*
 	{
 		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), Folder, Name, Name);
-		return LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+#if WITH_EDITOR
+		// Played from the project (not a package) a clip's compressed data is made in the background the first time it is
+		// asked for, and until then it reads as an empty pose: a T-pose or a collapsed body on the first shot or blow
+		// (Nov 13, the log named Pistol_Fire and Hit_Light empty at their first frame). Made now, while the body loads.
+		if (Loaded && !Loaded->IsCompressedDataValid())
+		{
+			Loaded->CacheDerivedDataForCurrentPlatform();
+		}
+#endif
+		return Loaded;
 	};
 	auto Clip = [Own, Donor, &ClipIn](const TCHAR* Name) -> UAnimSequence*
 	{

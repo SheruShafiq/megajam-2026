@@ -89,7 +89,7 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("Vee, get clear of him!"), TEXT("vo_b_clear") },
 		{ TEXT("They told me you'd come quietly."), TEXT("vo_b_quietly") },
 		{ TEXT("Clyde, no. He's my brother. He's our baby."), TEXT("vo_b_baby") },
-		{ TEXT("I'm sorry, Vee. I'm sorry!"), TEXT("vo_b_sorry") },
+		{ TEXT("I'm sorry, Clyde. I'm sorry!"), TEXT("vo_b_sorry") },
 		{ TEXT("Nobody walks. You know nobody walks."), TEXT("vo_b_walks") },
 		{ TEXT("You were a posting. Eleven years of a posting."), TEXT("vo_b_posting") },
 		{ TEXT("There you are."), TEXT("vo_b_thereyou") },
@@ -109,6 +109,18 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 	};
 	const FName* Found = Lines.Find(Words);
 	return Found ? *Found : NAME_None;
+}
+
+void UACSoundBank::StopVoice(const UObject* WorldContext)
+{
+	if (UACSoundBank* Bank = Get(WorldContext))
+	{
+		if (UAudioComponent* Line = Bank->Speaking.Get())
+		{
+			Line->FadeOut(0.08f, 0.0f);
+		}
+		Bank->Speaking = nullptr;
+	}
 }
 
 bool UACSoundBank::Exists(const UObject* WorldContext, FName Name)
@@ -198,6 +210,15 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 		if (Fader > 0.001f)
 		{
 			// Not a UI sound unless it is one: UI sounds play through a pause (Nov 13: lines went on speaking with the game paused).
+			if (bVoice)
+			{
+				// A line is held, so skipping ahead can stop it (Nov 13: "when I skip forward all the voices play together").
+				if (UAudioComponent* Line = UGameplayStatics::SpawnSound2D(WorldContext, Sound, Volume * MasterGain * Fader, FinalPitch))
+				{
+					Bank->Speaking = Line;
+				}
+			}
+			else
 			UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain * Fader * (bVoice ? 1.0f : EffectsLift), FinalPitch, 0.0f, nullptr, nullptr, Name.ToString().StartsWith(TEXT("ui_")));
 		}
 		if (bVoice && Fader * Volume > 0.001f)

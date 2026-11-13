@@ -52,6 +52,8 @@ public:
 	/** A choice that has been taken and is being stamped: it is acted on when the stamp has landed. */
 	int32 PendingAct = -1;
 	double PendingStamp = 0.0;
+	int32 StampedAct = -1;
+	double StampedAt = -100.0;
 	bool bStampHeard = false;
 	int32 KeysTyped = 0;
 	UPROPERTY() TObjectPtr<class UTexture2D> Stamps[3];

@@ -67,6 +67,7 @@ public:
 
 	EACBeat GetBeat() const { return Beat; }
 	void PlacePartner();   // the practice partner, set three and a half metres in front of him
+	void ForgetVoice() { VoiceEndsAt = 0.0; }   // a skip: the scene no longer waits for the line it cut off
 	/** The settings ask for a scene that shows a line: court, bench, bedroom, orbit, spin, roof, fire. From the
 	 *  title the cast is put in it; with a film held, only the camera goes. */
 	void StagePreview(const FString& Kind);
@@ -117,6 +118,8 @@ private:
 	double VoiceEndsAt = 0.0;
 	float BlendBackSeconds = 0.0f;   // the next CutToPlayer glides back over this long
 	double FledShownUntil = 0.0;
+	bool bVeePleaded = false;
+	double LineClearsAt = 0.0;
 	/** Shows the prompt and reports a press. */
 	bool Pressed(const TCHAR* What = TEXT("SPACE"));
 	void Card(const TCHAR* Small, const TCHAR* Large) { CardSmall = Small; CardLarge = Large; }

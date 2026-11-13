@@ -7,6 +7,7 @@
 #include "ACPlayer.h"
 #include "ACHUD.h"
 #include "ACSettings.h"
+#include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -362,8 +363,10 @@ void AACPlayerController::BindMenuKeys()
 		{
 			return;
 		}
+		UACSoundBank::StopVoice(this);
 		for (TActorIterator<AACDirector> It(GetWorld()); It; ++It)
 		{
+			It->ForgetVoice();
 			const int32 Next = static_cast<int32>(It->GetBeat()) + 1;
 			if (Next < static_cast<int32>(EACBeat::Count))
 			{
