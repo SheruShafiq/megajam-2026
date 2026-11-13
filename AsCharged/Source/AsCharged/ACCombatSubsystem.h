@@ -92,6 +92,7 @@ private:
 	UPROPERTY() TObjectPtr<UNiagaraSystem> SparksFx;
 	UPROPERTY() TObjectPtr<UNiagaraSystem> ShotFx;
 	UPROPERTY() TObjectPtr<UNiagaraSystem> BloodFx;
+	UPROPERTY() TObjectPtr<class UMaterialInterface> StainMaterial;   // M_FXBloodStain, made by Scripts/make_fx_materials.py
 	TArray<TWeakObjectPtr<AActor>> LiftedWalls;
 	TArray<TWeakObjectPtr<AActor>> StageWalls;
 	/** What hangs on each stage wall or stands against it (a window, a door, a wardrobe): it goes out with the wall. */

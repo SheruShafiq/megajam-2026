@@ -596,6 +596,11 @@ FVector AACFighter::RightItemPoint(float Along, float Forward) const
 	return RightItem->GetComponentTransform().TransformPosition(FVector(Along, 0, Forward));
 }
 
+FVector AACFighter::LeftItemPoint(float Along, float Forward) const
+{
+	return LeftItem->GetComponentTransform().TransformPosition(FVector(Along, 0, Forward));
+}
+
 void AACFighter::SetGlint(bool bOn)
 {
 	Glint->SetIntensity(bOn ? 38.0f : 0.0f);

@@ -7,6 +7,9 @@
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/BoxComponent.h"
+#include "Components/DecalComponent.h"
+#include "Materials/MaterialInterface.h"
+#include "TimerManager.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/PointLight.h"
@@ -112,6 +115,7 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	SparksFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Sparks.NS_Sparks"));
 	ShotFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Shot.NS_Shot"));
 	BloodFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Blood.NS_Blood"));
+	StainMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/M_FXBloodStain.M_FXBloodStain"));
 	LastRealSeconds = FPlatformTime::Seconds();
 }
 
@@ -146,6 +150,37 @@ void UACCombatSubsystem::Blood(const FVector& At, const FVector& Toward, int32 C
 		Fx->SetVariableInt(TEXT("User.Count"), Count);
 		Fx->SetVariableFloat(TEXT("User.Speed"), Speed);
 		Fx->Activate(true);
+	}
+	// Where the drops come down: a few stains on the floor ahead of the blow, laid as the drops land and gone
+	// within about three seconds (Nov 13, the human: "would be nice if blood dropped on floor too"; rated for teens,
+	// so nothing stays).
+	if (!StainMaterial)
+	{
+		return;
+	}
+	const FVector Flat = Toward.GetSafeNormal2D();
+	const int32 Stains = Count >= 12 ? 3 : 2;
+	for (int32 Index = 0; Index < Stains; ++Index)
+	{
+		const FVector From = At + Flat * FMath::FRandRange(30.0f, 50.0f + Speed * 0.25f) + FVector(FMath::FRandRange(-18.0f, 18.0f), FMath::FRandRange(-18.0f, 18.0f), 0.0f);
+		FHitResult Floor;
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(ACStain), false);
+		if (!GetWorld()->LineTraceSingleByChannel(Floor, From, From - FVector(0, 0, 260.0f), ECC_Visibility, Query) || Cast<ACharacter>(Floor.GetActor()))
+		{
+			continue;
+		}
+		const FVector Spot = Floor.ImpactPoint;
+		const FRotator Facing = (-Floor.ImpactNormal).Rotation() + FRotator(0, 0, FMath::FRandRange(0.0f, 360.0f));
+		const float Radius = FMath::FRandRange(9.0f, 20.0f);
+		FTimerHandle Later;
+		GetWorld()->GetTimerManager().SetTimer(Later, FTimerDelegate::CreateWeakLambda(this, [this, Spot, Facing, Radius]()
+		{
+			if (UDecalComponent* Decal = UGameplayStatics::SpawnDecalAtLocation(GetWorld(), StainMaterial, FVector(6.0f, Radius, Radius), Spot, Facing, 3.2f))
+			{
+				Decal->SetFadeScreenSize(0.0f);
+				Decal->SetFadeOut(1.4f, 1.8f, false);
+			}
+		}), FMath::FRandRange(0.22f, 0.45f), false);
 	}
 }
 

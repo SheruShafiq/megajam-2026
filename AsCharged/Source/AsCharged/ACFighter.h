@@ -80,6 +80,7 @@ public:
 
 	/** A point along the thing in the right hand (cm from the fist): a blade's middle, a muzzle. */
 	FVector RightItemPoint(float Along, float Forward = 0.0f) const;
+	FVector LeftItemPoint(float Along, float Forward = 0.0f) const;   // the knife, in the accused's left hand
 
 	/** Rest the far end of the thing in the right hand (a gavel's head) on a point in the world, its handle lying
 	 *  back along TowardHand, tipped up by Tilt (0 level, 1 nearly upright). Weight 0 lets the arm go. */

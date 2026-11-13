@@ -217,6 +217,58 @@ def shaped(name, blend, code, texture, ribbon=False):
     return path
 
 
+def stain(name, picture):
+    """A few drops of blood on the floor where a blow landed (Nov 13, the human: "would be nice if blood dropped on
+    floor too"). A decal, not a particle: it lies on whatever floor is there. The game fades it out within three
+    seconds (rated for teens: brief, nothing stays). Its edge is the noise picture cut by a soft disc, so no two
+    look alike; each spawn turns it."""
+    path = FOLDER + "/" + name
+    mat = eal.load_asset(path) if eal.does_asset_exist(path) else tools.create_asset(name, FOLDER, unreal.Material, unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(mat)
+    mat.set_editor_property("material_domain", unreal.MaterialDomain.MD_DEFERRED_DECAL)
+    mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+    uv = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -1100, 0)
+    grain = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -850, 0)
+    grain.set_editor_property("texture", picture)
+    grain.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    mel.connect_material_expressions(uv, "", grain, "UVs")
+    middle = mel.create_material_expression(mat, unreal.MaterialExpressionConstant2Vector, -1100, 200)
+    middle.set_editor_property("r", 0.5)
+    middle.set_editor_property("g", 0.5)
+    disc = mel.create_material_expression(mat, unreal.MaterialExpressionSphereMask, -850, 220)
+    disc.set_editor_property("attenuation_radius", 0.5)
+    disc.set_editor_property("hardness_percent", 0.0)
+    mel.connect_material_expressions(uv, "", disc, "A")
+    mel.connect_material_expressions(middle, "", disc, "B")
+    both = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -600, 100)
+    mel.connect_material_expressions(grain, "R", both, "A")
+    mel.connect_material_expressions(disc, "", both, "B")
+    # Splashes, not a soft blot: only the strong parts of noise-times-disc are kept, with a firm edge.
+    cut = mel.create_material_expression(mat, unreal.MaterialExpressionSmoothStep, -400, 100)
+    lo = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 250)
+    lo.set_editor_property("r", 0.30)
+    hi = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 320)
+    hi.set_editor_property("r", 0.38)
+    mel.connect_material_expressions(lo, "", cut, "Min")
+    mel.connect_material_expressions(hi, "", cut, "Max")
+    mel.connect_material_expressions(both, "", cut, "Value")
+    life = mel.create_material_expression(mat, unreal.MaterialExpressionDecalLifetimeOpacity, -400, 300)
+    fade = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -200, 150)
+    mel.connect_material_expressions(cut, "", fade, "A")
+    mel.connect_material_expressions(life, "", fade, "B")
+    red = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -200, -100)
+    red.set_editor_property("constant", unreal.LinearColor(0.16, 0.004, 0.003, 1.0))
+    wet = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -200, 0)
+    wet.set_editor_property("r", 0.12)
+    mel.connect_material_property(red, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(wet, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.connect_material_property(fade, "", unreal.MaterialProperty.MP_OPACITY)
+    mel.recompile_material(mat)
+    eal.save_asset(path)
+    return path
+
+
 noise = noise_texture()
 made = [dab("M_FXAdd", unreal.BlendMode.BLEND_ADDITIVE, 1.6),
         # Laid over the picture with their light already weighed (alpha composite), not simply added to it:
@@ -226,5 +278,6 @@ made = [dab("M_FXAdd", unreal.BlendMode.BLEND_ADDITIVE, 1.6),
         shaped("M_FXBeam", unreal.BlendMode.BLEND_ADDITIVE, BEAM, noise, ribbon=True),
         book("M_FXFlameBook", "T_Flame_8x8"),
         # Blood must be able to darken what it passes over: added light can only brighten.
-        dab("M_FXDrop", unreal.BlendMode.BLEND_TRANSLUCENT, 0.35)]
+        dab("M_FXDrop", unreal.BlendMode.BLEND_TRANSLUCENT, 0.35),
+        stain("M_FXBloodStain", noise)]
 made

@@ -49,6 +49,9 @@ private:
 	bool bDucked = false;
 
 	UPROPERTY() TMap<FName, TObjectPtr<USoundBase>> Sounds;
+	TMap<FName, int32> LastTake;          // the take last played of a sound with several (name, name_2, name_3)
+	USoundBase* FindQuiet(FName Name);    // Find without the warning: for takes that may not exist
+	FName PickTake(FName Name);
 	UPROPERTY() TObjectPtr<UAudioComponent> MusicPlayer;
 	UPROPERTY() TObjectPtr<UAudioComponent> AmbiencePlayer;
 	FName MusicName;

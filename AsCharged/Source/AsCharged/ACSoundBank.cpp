@@ -40,6 +40,47 @@ USoundBase* UACSoundBank::Find(FName Name)
 	return Loaded;
 }
 
+USoundBase* UACSoundBank::FindQuiet(FName Name)
+{
+	if (TObjectPtr<USoundBase>* Known = Sounds.Find(Name))
+	{
+		return Known->Get();
+	}
+	const FString Path = FString::Printf(TEXT("/Game/Audio/S_%s.S_%s"), *Name.ToString(), *Name.ToString());
+	USoundBase* Loaded = LoadObject<USoundBase>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	Sounds.Add(Name, Loaded);
+	return Loaded;
+}
+
+FName UACSoundBank::PickTake(FName Name)
+{
+	// A sound heard many times in a fight has two or three takes (S_parry, S_parry_2, S_parry_3): one is picked at
+	// random, never the same twice running (Nov 13, the human: "the biggest gap in combat is lack of good sfx").
+	TArray<FName, TInlineAllocator<3>> Takes;
+	Takes.Add(Name);
+	for (int32 Index = 2; Index <= 3; ++Index)
+	{
+		const FName Take(*FString::Printf(TEXT("%s_%d"), *Name.ToString(), Index));
+		if (FindQuiet(Take))
+		{
+			Takes.Add(Take);
+		}
+	}
+	if (Takes.Num() == 1)
+	{
+		return Name;
+	}
+	int32& Last = LastTake.FindOrAdd(Name, -1);
+	int32 Pick = FMath::RandRange(0, Takes.Num() - 2);
+	if (Pick >= Last && Last >= 0)
+	{
+		++Pick;
+	}
+	Pick = FMath::Clamp(Pick, 0, Takes.Num() - 1);
+	Last = Pick;
+	return Takes[Pick];
+}
+
 void UACSoundBank::WarmAll(const UObject* WorldContext)
 {
 	UACSoundBank* Bank = Get(WorldContext);
@@ -79,6 +120,10 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 	if (!Bank)
 	{
 		return;
+	}
+	if (!Name.ToString().StartsWith(TEXT("vo_")))
+	{
+		Name = Bank->PickTake(Name);
 	}
 	if (USoundBase* Sound = Bank->Find(Name))
 	{

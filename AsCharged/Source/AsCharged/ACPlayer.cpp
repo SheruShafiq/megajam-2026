@@ -437,7 +437,9 @@ void AACPlayer::Tick(float DeltaSeconds)
 	{
 		const float Arm = FVector::Dist(Camera->GetComponentLocation(), Boom->GetComponentLocation());
 		const bool bUnseen = GetMesh()->bOwnerNoSee;
-		const bool bWanted = bUnseen ? Arm < 124.0f : Arm < 104.0f;
+		// Only when a wall has pushed the camera in (Nov 13, the human: "when I get hit I disappear for a second": a
+		// shove toward the lagging camera brought it under a metre with no wall there).
+		const bool bWanted = Boom->IsCollisionFixApplied() && (bUnseen ? Arm < 124.0f : Arm < 104.0f);
 		if (bWanted != bUnseen)
 		{
 			TArray<USceneComponent*> Parts;

@@ -688,7 +688,7 @@ void AACEnemy::Strike()
 	{
 		if (Combat && !bShot)
 		{
-			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy || bLast || Player->bLastParryPerfect,
+			Combat->Clash(FMath::Lerp(Player->LeftItemPoint(12.0f), RightItemPoint(52.0f), 0.2f), Attack.bHeavy || bLast || Player->bLastParryPerfect,
 				UACCombatSubsystem::ThrownOff(GetActorLocation(), Player->GetActorLocation()));
 		}
 		++ParriedCount;
@@ -700,7 +700,7 @@ void AACEnemy::Strike()
 		// Stopped on a guard that was simply up: the string goes on, and she has spent a little of herself on it.
 		if (Combat && !bShot)
 		{
-			Combat->Clash(RightItemPoint(52.0f), Attack.bHeavy, UACCombatSubsystem::ThrownOff(GetActorLocation(), Player->GetActorLocation()));
+			Combat->Clash(FMath::Lerp(Player->LeftItemPoint(12.0f), RightItemPoint(52.0f), 0.2f), Attack.bHeavy, UACCombatSubsystem::ThrownOff(GetActorLocation(), Player->GetActorLocation()));
 		}
 		Spend(0.5f, ACLookFor(Attack.Kind).Clash);
 	}
@@ -816,7 +816,7 @@ EACAttackResult AACEnemy::TakeBlow(AACPlayer* From, float Damage, float PostureD
 	}
 
 	Health -= Mode == EACEnemyMode::Broken ? Damage * 1.5f : Damage;
-	UACSoundBank::Play(this, TEXT("hit"), 0.9f, 1.05f, 0.05f);
+	UACSoundBank::Play(this, TEXT("cut"), 1.0f, 1.0f, 0.05f);
 	if (Combat)
 	{
 		Combat->Blood(UACCombatSubsystem::StruckAt(this, Away), Away, bCrush ? 16 : 12, bCrush ? 380.0f : 320.0f);   // a blow that lands, not one met
@@ -938,7 +938,7 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		return;
 	}
 	Health -= Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage;
-	UACSoundBank::Play(this, TEXT("hit"), 0.7f, 1.1f, 0.05f);
+	UACSoundBank::Play(this, TEXT("bullet_hit"), 1.0f, 1.0f, 0.05f);
 	if (Combat)
 	{
 		Combat->Blood(Where, Direction, 16, 420.0f);   // the way the bullet was going

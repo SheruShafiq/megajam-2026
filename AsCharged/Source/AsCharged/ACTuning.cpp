@@ -50,13 +50,13 @@ TAutoConsoleVariable<float> CVarACLateGrace(TEXT("ac.LateGrace"), 0.07f,
 	TEXT("Seconds a blow waits for a press that comes just after it should have landed."));
 
 // Feel (A1, Nov 13): his numbers to set by hand in play. Read every frame, so a change shows at once.
-TAutoConsoleVariable<float> CVarACSpeed(TEXT("ac.Speed"), 1.0f,
+TAutoConsoleVariable<float> CVarACSpeed(TEXT("ac.Speed"), 1.15f,
 	TEXT("Feel: a multiplier on every speed he moves at (walk, sprint, guard, aim)."));
-TAutoConsoleVariable<float> CVarACAccel(TEXT("ac.Accel"), 820.0f,
+TAutoConsoleVariable<float> CVarACAccel(TEXT("ac.Accel"), 1900.0f,
 	TEXT("Feel: how fast he gets up to speed, cm/s^2 (820: slow to start; 2000+: snappy)."));
-TAutoConsoleVariable<float> CVarACBrake(TEXT("ac.Brake"), 1250.0f,
+TAutoConsoleVariable<float> CVarACBrake(TEXT("ac.Brake"), 2400.0f,
 	TEXT("Feel: how fast he stops when the keys are let go, cm/s^2."));
-TAutoConsoleVariable<float> CVarACTurnRate(TEXT("ac.TurnRate"), 330.0f,
+TAutoConsoleVariable<float> CVarACTurnRate(TEXT("ac.TurnRate"), 600.0f,
 	TEXT("Feel: how fast his body turns to where he is going, degrees a second."));
 TAutoConsoleVariable<float> CVarACCamArm(TEXT("ac.CamArm"), 335.0f,
 	TEXT("Feel: the camera's distance behind him, cm (the review: 335 with side 105 is the main cause of 'cramped')."));

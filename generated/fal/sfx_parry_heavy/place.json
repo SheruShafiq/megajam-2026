@@ -2,6 +2,6 @@
  "name": "parry_heavy",
  "kind": "sfx",
  "place": "the last or the heavy blow of an exchange, knocked away",
- "prompt": "A knife blade stops a hard knife blow: one sharp heavy steel clack with a short scraping slide and a brief ring, close and dry, no reverb, no voices",
+ "prompt": "A heavy steel blade slams into a knife held to block it: a huge punchy metallic clang with a low thump under it, a grinding scrape and a ringing tail that fades, close, cinematic, no voices",
  "seconds": 1.6
 }

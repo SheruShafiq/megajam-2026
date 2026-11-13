@@ -1,6 +1,7 @@
 {
  "name": "hit",
- "place": "a blow landing on the accused",
- "prompt": "A single dull heavy thud of a hard strike against a thick cloth jacket, short and blunt, close and dry, no voices, no blood",
+ "kind": "sfx",
+ "place": "a blow landing on the accused (one of two takes)",
+ "prompt": "Foley impact: a heavy fist thumping a thick padded wool coat, one deep punchy low thud with a slap of cloth, close and dry, cinematic, no voices",
  "seconds": 0.7
 }

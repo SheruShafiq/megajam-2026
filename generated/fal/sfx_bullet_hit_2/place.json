@@ -1,0 +1,7 @@
+{
+ "name": "bullet_hit_2",
+ "kind": "sfx",
+ "place": "his bullet landing on a body (take two)",
+ "prompt": "A bullet striking a man's body through a heavy coat: one hard punchy thwack with a dull deep thud, close and dry, cinematic, no gunshot, no voices, no gore",
+ "seconds": 0.7
+}

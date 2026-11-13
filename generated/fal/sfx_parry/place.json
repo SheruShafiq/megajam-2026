@@ -1,7 +1,7 @@
 {
  "name": "parry",
  "kind": "sfx",
- "place": "her knife knocked away by his: every blow met on time",
- "prompt": "Two knife blades meet once: a short bright steel click and scrape with a very short ring, close and dry, no reverb, no voices",
- "seconds": 1.2
+ "place": "her blow knocked away by his knife (one of three takes, picked at random)",
+ "prompt": "Two steel knife blades clash hard once: a loud punchy metallic clang with a bright sharp attack, a quick scrape, and a short shimmering ring that fades fast, close, cinematic, no reverb, no voices",
+ "seconds": 1.0
 }

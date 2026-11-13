@@ -28,18 +28,32 @@ JUDGE = "Bill"   # the voice of the court: one older, level voice for every line
 
 # name: (kind, place in the game, seconds (sfx, loop) or 0, prompt or spoken text)
 SOUNDS = {
+    # Nov 13, 15:50, the human playing the practice room: "the biggest gap in combat is lack of good sfx". One
+    # thud served every hit, a sword whoosh served a knife, the parry was a small click. Now each landing has its
+    # own sound and two or three takes (UACSoundBank::Play picks name, name_2, name_3 at random). The weak takes
+    # are kept in generated/fal/sfx_*_v_nov13_weak.
+    "parry_2": ("sfx", "her blow knocked away by his knife (take two)", 1.0, "Two steel knife blades clash hard once: a loud punchy metallic clang with a bright sharp attack, a quick scrape, and a short shimmering ring that fades fast, close, cinematic, no reverb, no voices"),
+    "parry_3": ("sfx", "her blow knocked away by his knife (take three)", 1.0, "Two steel knife blades clash hard once: a loud punchy metallic clang with a bright sharp attack, a quick scrape, and a short shimmering ring that fades fast, close, cinematic, no reverb, no voices"),
+    "swing_2": ("sfx", "a blade cutting the air as a blow starts (take two)", 0.7, "A short knife slashed fast through the air once: a quick sharp thin whoosh, close and dry, no impact, no voices"),
+    # The first wording (a punch on a man's chest) was refused by the content checker twice; reworded as foley.
+    "hit_2": ("sfx", "a blow landing on the accused (take two)", 0.7, "Foley impact: a heavy fist thumping a thick padded wool coat, one deep punchy low thud with a slap of cloth, close and dry, cinematic, no voices"),
+    "cut": ("sfx", "his knife or her blade landing on an enemy body", 0.8, "A knife slash landing on a man in a heavy wool coat: a fast sharp cloth rip with a punchy meaty thump under it, close and dry, cinematic, no voices, no gore"),
+    "cut_2": ("sfx", "his knife or her blade landing on an enemy body (take two)", 0.8, "A knife slash landing on a man in a heavy wool coat: a fast sharp cloth rip with a punchy meaty thump under it, close and dry, cinematic, no voices, no gore"),
+    "cut_3": ("sfx", "his knife or her blade landing on an enemy body (take three)", 0.8, "A knife slash landing on a man in a heavy wool coat: a fast sharp cloth rip with a punchy meaty thump under it, close and dry, cinematic, no voices, no gore"),
+    "bullet_hit": ("sfx", "his bullet landing on a body", 0.7, "A bullet striking a man's body through a heavy coat: one hard punchy thwack with a dull deep thud, close and dry, cinematic, no gunshot, no voices, no gore"),
+    "bullet_hit_2": ("sfx", "his bullet landing on a body (take two)", 0.7, "A bullet striking a man's body through a heavy coat: one hard punchy thwack with a dull deep thud, close and dry, cinematic, no gunshot, no voices, no gore"),
     # Knives since the evening of Nov 12 (the first two were a sword on a wooden scabbard: generated/fal/sfx_parry_v1_scabbard).
-    "parry": ("sfx", "her knife knocked away by his: every blow met on time", 1.2,
-              "Two knife blades meet once: a short bright steel click and scrape with a very short ring, close and dry, no reverb, no voices"),
+    "parry": ("sfx", "her blow knocked away by his knife (one of three takes, picked at random)", 1.0,
+              "Two steel knife blades clash hard once: a loud punchy metallic clang with a bright sharp attack, a quick scrape, and a short shimmering ring that fades fast, close, cinematic, no reverb, no voices"),
     "parry_heavy": ("sfx", "the last or the heavy blow of an exchange, knocked away", 1.6,
-                    "A knife blade stops a hard knife blow: one sharp heavy steel clack with a short scraping slide and a brief ring, close and dry, no reverb, no voices"),
+              "A heavy steel blade slams into a knife held to block it: a huge punchy metallic clang with a low thump under it, a grinding scrape and a ringing tail that fades, close, cinematic, no voices"),
     # First attempt (0.6 s) came back silent (peak -58 dBFS); kept in generated/fal/sfx_swing_silent. Asked again, longer.
-    "swing": ("sfx", "her blade cutting the air as a blow starts", 1.0,
-              "A sword swung hard through the air once: one loud sharp whoosh, close and dry, no impact, no voices"),
+    "swing": ("sfx", "a blade cutting the air as a blow starts (one of two takes)", 0.7,
+              "A short knife slashed fast through the air once: a quick sharp thin whoosh, close and dry, no impact, no voices"),
     "tell": ("sfx", "the glint: the instant before her blow lands", 0.5,
              "A very short high metallic shing, a blade edge ringing as it turns, quick and bright, close and dry, no voices"),
-    "hit": ("sfx", "a blow landing on the accused", 0.7,
-            "A single dull heavy thud of a hard strike against a thick cloth jacket, short and blunt, close and dry, no voices, no blood"),
+    "hit": ("sfx", "a blow landing on the accused (one of two takes)", 0.7,
+              "Foley impact: a heavy fist thumping a thick padded wool coat, one deep punchy low thud with a slap of cloth, close and dry, cinematic, no voices"),
     "pistol": ("sfx", "the accused's pistol shot", 1.5,
                "A single loud pistol gunshot fired indoors in a large bare room, sharp crack with a short room tail, no voices"),
     "step": ("sfx", "the accused's footstep on a wooden floor", 0.5,
