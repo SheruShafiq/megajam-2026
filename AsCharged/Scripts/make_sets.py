@@ -722,7 +722,10 @@ if not (prop("Bedroom_Nightstand", BED, (BHX - 30, -BHY + 230), 0, "NightstandLa
     box("Bedroom_Nightstand", BED, (BHX - 40, -BHY + 230, 30), (48, 48, 60), wood_dark)
     box("Bedroom_Shade", BED, (BHX - 40, -BHY + 230, 86), (26, 26, 26), glow_warm, mesh=CYLINDER, shadow=False)
 box("Bedroom_Rug", BED, (0, 20, 1), (430, 290, 2), rug)
-window("Bedroom_Window", BED, (-40, -BHY + 11, 172), 150, 150, "y", glow_night, wood_dark)
+if prop("Bedroom_Window", BED, (-40, -BHY, 172), -90, "BedroomWindow", solid=False):   # a painted sash window, six over six
+    box("Bedroom_Window_Pane", BED, (-40, -BHY + 1, 172), (150, 2, 150), glow_night, shadow=False)   # the night behind its panes
+else:
+    window("Bedroom_Window", BED, (-40, -BHY + 11, 172), 150, 150, "y", glow_night, wood_dark)
 box("Bedroom_Door", BED, (-BHX + 3, -150, 108), (6, 96, 216), black)
 box("Bedroom_DoorFrame_L", BED, (-BHX + 5, -202, 112), (10, 8, 224), wood_dark)
 box("Bedroom_DoorFrame_R", BED, (-BHX + 5, -98, 112), (10, 8, 224), wood_dark)
@@ -743,8 +746,9 @@ if not (prop("Bedroom_Curtains", BED, (-40, -BHY + 6, 262), -90, "BedroomCurtain
 if not (prop("Bedroom_Dresser", BED, (140, BHY - 25), 0, "DresserT") or prop("Bedroom_Dresser", BED, (140, BHY - 26), 0, "Dresser")):
     box("Bedroom_Dresser", BED, (140, BHY - 24, 44), (150, 46, 88), wood_dark)
     box("Bedroom_DresserTop", BED, (140, BHY - 25, 90), (156, 52, 4), wood)
-box("Bedroom_DresserBox", BED, (100, BHY - 24, 98), (24, 16, 12), brass)
-if not prop("Bedroom_DresserJar", BED, (182, BHY - 24, 92), 30, "KitchenCrock", solid=False, scale=(0.75, 0.75, 0.75)):
+runner = prop("Bedroom_DresserRunner", BED, (140, BHY - 25, 92), 0, "DresserRunner", solid=False)   # over the grey panel in its top
+box("Bedroom_DresserBox", BED, (100, BHY - 24, 98 + (1 if runner else 0)), (24, 16, 12), brass)
+if not prop("Bedroom_DresserJar", BED, (182, BHY - 24, 93), 30, "KitchenCrock", solid=False, scale=(0.75, 0.75, 0.75)):
     box("Bedroom_DresserJar", BED, (182, BHY - 24, 102), (10, 10, 20), linen, mesh=CYLINDER)
 picture("Bedroom_Mirror", BED, (140, BHY, 168), 92, 112, "y", wood, mirror)
 picture("Bedroom_Picture_A", BED, (-170, BHY, 165), 62, 82, "y", wood_dark, linen, rug)

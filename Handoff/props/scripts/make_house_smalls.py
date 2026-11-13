@@ -9,6 +9,8 @@ Origins:
   Plate, Pot, Crock, Tin: middle of the footprint on the floor.
   Clock: the middle of its back, on the wall; it faces -X.
   HookRail: the middle of the rail's back on the wall, at the rail's height; everything hangs toward -X and down.
+  BedroomWindow: the middle of the opening, on the wall; faces -X (place with yaw -90 on a wall that faces +Y).
+  DresserRunner: the middle of the dresser's top, at its height (a cloth laid on a 140 x 50 top).
   BedroomCurtains: the middle of the rod's back on the wall, at rod height; hangs toward -X and down (place with
   yaw -90 on a wall that faces +Y).
 Written during the jam (2026-11-13).
@@ -57,6 +59,8 @@ WOOL = material("Wool", (0.055, 0.055, 0.065), 0.95)
 SCARF = material("ScarfRed", (0.42, 0.06, 0.05), 0.9)
 DRAPE = material("Drape", (0.16, 0.12, 0.10), 0.95)   # dark cloth: under the moon lamp a pale one burnt out (Nov 12)
 ROD = material("Rod", (0.10, 0.06, 0.035), 0.5)
+SASH = material("SashPaint", (0.55, 0.52, 0.46), 0.55)   # old off-white paint on the window's wood
+LINEN = material("Linen", (0.72, 0.68, 0.58), 0.9)
 
 
 def obj_from(name, verts, faces, mats, face_mats):
@@ -300,6 +304,60 @@ for side in (-1, 1):
     rod_parts.append(knob)
     rod_parts.append(box("Bracket%d" % side, (-4.0, side * 108, 4.0), (8, 2, 3), ROD))
 made.append(join("BedroomCurtains", rod_parts + panels))
+
+# ---- a sash window for the bedroom: painted frame, a deep sill, two sashes of six panes each, no glass
+# (the set's night-glow pane stands on the wall behind it). Opening 150 x 150; built facing -X from the wall (x 0).
+W, H, D = 150.0, 150.0, 10.0
+parts = []
+parts.append(box("Head", (-D / 2, 0, H / 2 + 6), (D, W + 24, 12), SASH))
+parts.append(box("JambL", (-D / 2, -(W / 2 + 6), 0), (D, 12, H), SASH))
+parts.append(box("JambR", (-D / 2, W / 2 + 6, 0), (D, 12, H), SASH))
+parts.append(box("Sill", (-8.0, 0, -H / 2 - 3), (16, W + 34, 6), SASH))
+parts.append(box("Apron", (-1.5, 0, -H / 2 - 12), (3, W + 10, 12), SASH))
+for k, (dx, z0) in enumerate(((-3.5, 0.0), (-7.0, -H / 2))):     # upper sash behind, lower sash in front
+    zc = z0 + H / 4
+    parts.append(box("Top%d" % k, (dx, 0, z0 + H / 2 - 3), (3.5, W, 6), SASH))
+    parts.append(box("Bot%d" % k, (dx, 0, z0 + 3.5), (3.5, W, 7 if k == 1 else 5), SASH))
+    parts.append(box("SideL%d" % k, (dx, -W / 2 + 3, zc), (3.5, 6, H / 2), SASH))
+    parts.append(box("SideR%d" % k, (dx, W / 2 - 3, zc), (3.5, 6, H / 2), SASH))
+    for gy in (-W / 6, W / 6):
+        parts.append(box("BarV%d_%d" % (k, gy), (dx, gy, zc), (2.5, 2.2, H / 2 - 8), SASH))
+    parts.append(box("BarH%d" % k, (dx, 0, zc), (2.5, W - 10, 2.2), SASH))
+parts.append(box("Latch", (-9.2, 0, 1.0), (1.2, 8, 2), BRASS))
+made.append(join("BedroomWindow", parts))
+
+# ---- a linen runner laid on the chest of drawers (its top came with a mirror let into it, grey in the game's light)
+top = box("DresserBody", (0, 0, -46), (140, 50, 92), WOOD)
+top.modifiers.new("Collision", "COLLISION")
+top.collision.thickness_outer = 0.004
+bpy.ops.mesh.primitive_grid_add(x_subdivisions=64, y_subdivisions=30, size=1, location=(0, 0, 3 * CM))
+runner = bpy.context.active_object
+runner.name = "Runner"
+runner.scale = (128 * CM, 58 * CM, 1)
+bpy.ops.object.transform_apply(location=True, scale=True)
+for v in runner.data.vertices:
+    v.co.z += 0.004 * math.sin(v.co.x * 37.0) * math.sin(v.co.y * 29.0)
+cl = runner.modifiers.new("Cloth", "CLOTH")
+cl.settings.quality = 8
+cl.settings.mass = 0.15
+cl.settings.bending_stiffness = 0.5
+cl.settings.air_damping = 3.0
+cl.collision_settings.distance_min = 0.003
+for f in range(1, 81):
+    scene.frame_set(f)
+bpy.context.view_layer.objects.active = runner
+bpy.ops.object.select_all(action="DESELECT")
+runner.select_set(True)
+bpy.ops.object.modifier_apply(modifier="Cloth")
+sol = runner.modifiers.new("Thick", "SOLIDIFY")
+sol.thickness = 0.5 * CM
+sol.offset = 1.0
+bpy.ops.object.modifier_apply(modifier="Thick")
+for p in runner.data.polygons:
+    p.use_smooth = True
+runner.data.materials.append(LINEN)
+bpy.data.objects.remove(top, do_unlink=True)
+made.append(join("DresserRunner", [runner]))
 
 for ob in made:
     export(ob)

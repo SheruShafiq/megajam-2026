@@ -2103,3 +2103,12 @@ as a fist round the handle; from the palm the thumb may still stand off at the s
 fingertips are in the model itself. The coat film above was shot with the earlier curl.
 
 ![The judge's right hand on the gavel, hinge curl: back, palm, fingertips at 1.33 and 1.67 s](devlog/img/2026-11-13-judge-gavel-hinge.png)
+
+**Bedroom, second pass ("Fix bedroom first").** The two weak things left are remade by script in Blender
+(`make_house_smalls.py`, no generator): a painted sash window, six panes over six, with sill and apron and no glass,
+standing on the wall over the set's night-glow pane, so the night shows through its panes; and a linen runner laid
+by cloth simulation on the chest of drawers, over the grey mirror-panel its top came with.
+
+![The window and the dresser](devlog/look/bedroom_fix.png)
+![The fragment shot with the sash window](devlog/look/bedroom_fix_frag.png)
+

@@ -54,5 +54,21 @@
   "slot": "BedroomCurtains",
   "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "two dark panels on a wooden rod, hung by cloth simulation; faces -X as made: yaw -90 on a wall facing +Y"
+ },
+ "BedroomWindow": {
+  "file": "generated/made/SM_BedroomWindow.glb",
+  "set": "Bedroom",
+  "origin": " the middle of the opening, on the wall",
+  "slot": "BedroomWindow",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "painted sash window, six over six, sill and apron, no glass (the set's glow pane is behind); faces -X: yaw -90 on a wall facing +Y"
+ },
+ "DresserRunner": {
+  "file": "generated/made/SM_DresserRunner.glb",
+  "set": "Bedroom",
+  "origin": " the middle of the dresser's top, at its height",
+  "slot": "DresserRunner",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "linen runner laid by cloth simulation on a 140 x 50 top; hides the grey panel the chest of drawers came with"
  }
 }
