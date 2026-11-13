@@ -171,11 +171,24 @@ Stars are the ones to get first. Two good takes of each.
 ## 6. After
 
 - Copy the videos to `Handoff/capture_in/video/`. That folder is kept out of git, so they stay on this PC.
-- **Converting.** Rokoko Vision's free account converts 30 seconds a month, which is six short moves. Its Basic
-  plan is listed at about $12 for a month and converts 600 seconds, which covers this whole sheet if each clip is
-  trimmed to a second either side of the move. That is a purchase and yours to decide; read its terms for using
-  the output first. Export FBX. Converted files go in `Handoff/capture_in/`, named by the slate.
-- If you would rather not pay: say so, and the driver builds the rougher free route on this PC instead.
+- **Converting: shoot first, test two clips free, pay after.** The footage works with every converter, so nothing
+  here waits on the choice. No fair side-by-side test of these tools on fast moves has been published; the only
+  honest test is our own clip. So: trim `vee cut` (a side-on lunge) and `clyde cut high` (a fast arm across the
+  body) to about four seconds each, put both through Rokoko's free 30 seconds, and drop the two FBX files in
+  `Handoff/capture_in/test/`. The review session lays them beside the video's frames and says in ten minutes
+  whether the arms and feet hold. Good: buy the month and convert the rest. Bad: the same two clips through
+  Move One's free credits before anything is paid.
+- **What was found on Nov 13 (web search; prices disagree between sources, so read each page before paying):**
+  | Tool | For our 500 or so seconds | Use in the entry |
+  |---|---|---|
+  | Rokoko Vision, Basic | about $12 for a month, 600 seconds, FBX and BVH, quick | its pricing page says exports may be used commercially, in a passage about its motion library: read the terms |
+  | Move One | best reputation for one camera; its own page gives $35 a month on a yearly bill for the plan with commercial use; slow (15 to 30 times the clip's length) | cheaper tier reported as non-commercial |
+  | DeepMotion | commercial licence from about $9 to $15 a month, but far fewer seconds; exports GLB directly | free plan non-commercial |
+  | Autodesk Flow Studio, Lite | about $10 a month, credits; seconds not confirmed | not confirmed |
+  | Cascadeur | cleans motion with physics, but it is a desktop tool an agent cannot drive | free tier limits export |
+  So Rokoko is the best deal we can plainly use, not a proven best tracker. Converted files go in
+  `Handoff/capture_in/`, named by the slate.
+- If you would rather not pay at all: say so, and the driver builds the rougher free route on this PC instead.
 
 ## Intake notes (for the driver's sub-agent)
 - Name files from the spoken slate (`AsCharged/Scripts/hear_voices.py` has the local speech recogniser); a take
