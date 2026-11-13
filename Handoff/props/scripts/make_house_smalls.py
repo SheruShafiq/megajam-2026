@@ -1,6 +1,6 @@
-"""Blender 5.1, headless: the kitchen's small things, modelled by script (no generator made them).
+"""Blender 5.1, headless: the house's small things, modelled by script (no generator made them).
 
-    blender -b --factory-startup --python Handoff/props/scripts/make_kitchen_smalls.py -- <out_dir> [--render <png>]
+    blender -b --factory-startup --python Handoff/props/scripts/make_house_smalls.py -- <out_dir> [--render <png>]
 
 Writes one GLB per piece to <out_dir> (SM_<Name>.glb), sizes in real centimetres (Blender metres become Unreal
 centimetres; Blender (x, y, z) is Unreal (x, -y, z)). Turned things (plate, pot, jars) are lathed from a profile;
@@ -9,6 +9,8 @@ Origins:
   Plate, Pot, Crock, Tin: middle of the footprint on the floor.
   Clock: the middle of its back, on the wall; it faces -X.
   HookRail: the middle of the rail's back on the wall, at the rail's height; everything hangs toward -X and down.
+  BedroomCurtains: the middle of the rod's back on the wall, at rod height; hangs toward -X and down (place with
+  yaw -90 on a wall that faces +Y).
 Written during the jam (2026-11-13).
 """
 import math
@@ -53,6 +55,8 @@ FACE = material("ClockFace", (0.82, 0.78, 0.68), 0.5)
 INK = material("ClockInk", (0.03, 0.03, 0.03), 0.5)
 WOOL = material("Wool", (0.055, 0.055, 0.065), 0.95)
 SCARF = material("ScarfRed", (0.42, 0.06, 0.05), 0.9)
+DRAPE = material("Drape", (0.16, 0.12, 0.10), 0.95)   # dark cloth: under the moon lamp a pale one burnt out (Nov 12)
+ROD = material("Rod", (0.10, 0.06, 0.035), 0.5)
 
 
 def obj_from(name, verts, faces, mats, face_mats):
@@ -258,6 +262,44 @@ for ob in (coat, scarf):
         p.use_smooth = True
 bpy.data.objects.remove(wall, do_unlink=True)
 made.append(join("KitchenHookRail", hook_parts + [coat, scarf]))
+
+# ---- bedroom curtains: two dark panels gathered on a wooden rod, open on the window, hung by cloth simulation
+wall = box("Wall", (0.5, 0, -125), (1, 320, 280), WOOD)
+wall.modifiers.new("Collision", "COLLISION")
+panels = []
+for side in (-1, 1):
+    panel = hang("Curtain%d" % side, 82, 244, 42.0, side * 86.0, DRAPE, 41, 90, offset_x=-10.0)
+    for v in panel.data.vertices:              # pleats: the gathered heading, held by the pinned top, falls in folds
+        # uneven, as a hand gathers them: the period wanders and a longer swell runs under it
+        v.co.x += 0.026 * math.sin(v.co.y * 2 * math.pi / 0.14 + 0.9 * math.sin(v.co.y * 11.0 + side))             + 0.012 * math.sin(v.co.y * 2 * math.pi / 0.37 + 1.3 * side)
+    panels.append(panel)
+for f in range(1, 121):
+    scene.frame_set(f)
+for ob in panels:
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.ops.object.modifier_apply(modifier="Cloth")
+    sol = ob.modifiers.new("Thick", "SOLIDIFY")
+    sol.thickness = 0.8 * CM
+    bpy.ops.object.modifier_apply(modifier="Thick")
+    for p in ob.data.polygons:
+        p.use_smooth = True
+bpy.data.objects.remove(wall, do_unlink=True)
+bpy.ops.mesh.primitive_cylinder_add(radius=1.6 * CM, depth=236 * CM, vertices=16, location=(-7.5 * CM, 0, 4.0 * CM),
+                                    rotation=(math.radians(90), 0, 0))
+rod = bpy.context.active_object
+rod.data.materials.append(ROD)
+bpy.ops.object.transform_apply(location=True, rotation=True)
+rod_parts = [rod]
+for side in (-1, 1):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=3.0 * CM, segments=16, ring_count=8, location=(-7.5 * CM, side * 120 * CM, 4.0 * CM))
+    knob = bpy.context.active_object
+    knob.data.materials.append(ROD)
+    bpy.ops.object.transform_apply(location=True)
+    rod_parts.append(knob)
+    rod_parts.append(box("Bracket%d" % side, (-4.0, side * 108, 4.0), (8, 2, 3), ROD))
+made.append(join("BedroomCurtains", rod_parts + panels))
 
 for ob in made:
     export(ob)

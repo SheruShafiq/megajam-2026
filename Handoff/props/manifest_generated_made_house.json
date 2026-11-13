@@ -4,7 +4,7 @@
   "set": "Kitchen",
   "origin": " under its foot",
   "slot": "KitchenPlate",
-  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "26 cm dinner plate, cream glaze with a blue band; origin under its foot"
  },
  "KitchenPot": {
@@ -12,7 +12,7 @@
   "set": "Kitchen",
   "origin": "middle of the footprint on the floor",
   "slot": "KitchenPot",
-  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "cast-iron pot with lid, brass knob, loop handles; 22 cm across"
  },
  "KitchenCrock": {
@@ -20,7 +20,7 @@
   "set": "Kitchen",
   "origin": "middle of the footprint on the floor",
   "slot": "KitchenCrock",
-  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "stoneware storage crock with cork stopper, 28 cm; scaled in height per jar"
  },
  "KitchenTin": {
@@ -28,7 +28,7 @@
   "set": "Kitchen",
   "origin": "middle of the footprint on the floor",
   "slot": "KitchenTin",
-  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "painted tin canister with brass lid, 28 cm; scaled in height per jar"
  },
  "KitchenClock": {
@@ -36,7 +36,7 @@
   "set": "Kitchen",
   "origin": " at the middle of its back on the wall; faces -X",
   "slot": "KitchenClock",
-  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "wall clock 34 cm; origin at the middle of its back on the wall; faces -X"
  },
  "KitchenHookRail": {
@@ -44,7 +44,15 @@
   "set": "Kitchen",
   "origin": " at the rail's back middle on the wall, at rail height; hangs toward -X",
   "slot": "KitchenHookRail",
-  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "110 cm rail with three brass pegs, a wool coat and a red scarf hung by cloth simulation; origin at the rail's back middle on the wall, at rail height; hangs toward -X"
+ },
+ "BedroomCurtains": {
+  "file": "generated/made/SM_BedroomCurtains.glb",
+  "set": "Bedroom",
+  "origin": " the middle of the rod's back on the wall, at rod height",
+  "slot": "BedroomCurtains",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "two dark panels on a wooden rod, hung by cloth simulation; faces -X as made: yaw -90 on a wall facing +Y"
  }
 }
