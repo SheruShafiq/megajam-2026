@@ -2524,3 +2524,15 @@ He: "lets get the full voicing suite in... I am very excited!"
   1.5 s.
 - Tested: builds; the court filmed to count three. Not tested: the whole film through with voices (the editor's play
   in the background is silent in this build), footsteps at full frame rate (the editor runs at 11 fps behind).
+
+### 2026-11-13 (day 2), 17:30-18:00 local: his fourth round (claude-main)
+- Gavel cuts land on the blow (two frames after it, both on the gavel's clock); they waited 0.38 s on the game's
+  clock while the sound kept real time. The court opening cuts from the gavel to the judge when he turns to the clerk.
+- Footsteps for every fighter come from their feet, fired as the foot drops through heel height (Vee and Axon were
+  still on the key count); the wooden and roof steps trimmed so the impact is at once (55 ms and 20 ms of lead-in).
+- The court's exhibits speak: Vee on her knees, "I meant everything I said. Everything."; Axon at the edge, "Clyde.
+  Clyde, wait. I'll tell them you ran. I'll tell them anything you want." (his idea; two lines, about $0.01). The
+  press to fire waits for the words.
+- Refused: the surnames he proposed for Vee and Clyde are those of two real people (Pluto's namer and its
+  discoverer); rule 3 forbids real people, and pinning a murder on them would read as disparagement. Invented names
+  proposed instead.

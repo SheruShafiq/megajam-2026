@@ -345,31 +345,8 @@ void AACPlayer::Tick(float DeltaSeconds)
 		Rounds = MaxRounds;
 	}
 
-	// A footstep when the ball of a foot comes down (Nov 13, the human: "walk and run sfx don't match the footsteps":
-	// they were paced by a count of keys, not by the clip). Measured: planted about 4 cm, standing 7, lifted 11 to 14.
-	if (Move->IsMovingOnGround() && GetVelocity().Size2D() > 30.0f && Mode != EACPlayerMode::Dead)
-	{
-		const float Ground = GetMesh()->GetComponentLocation().Z;
-		static const FName Balls[2] = { FName(TEXT("ball_l")), FName(TEXT("ball_r")) };
-		for (int32 Foot = 0; Foot < 2; ++Foot)
-		{
-			const float Height = GetMesh()->GetSocketLocation(Balls[Foot]).Z - Ground;
-			if (!bBallUp[Foot] && Height > 9.0f)
-			{
-				bBallUp[Foot] = true;
-			}
-			else if (bBallUp[Foot] && Height < 6.0f)
-			{
-				bBallUp[Foot] = false;
-				const float Pace = FMath::Clamp(GetVelocity().Size2D() / 400.0f, 0.0f, 1.0f);
-				ACFoley::Step(this, 0.4f + 0.3f * Pace, 1.0f, 0.07f);
-			}
-		}
-	}
-	else
-	{
-		bBallUp[0] = bBallUp[1] = false;
-	}
+	// Footsteps come from his feet (AACFighter::Footfalls).
+	Footfalls(Mode != EACPlayerMode::Dead, 0.4f + 0.3f * FMath::Clamp(GetVelocity().Size2D() / 400.0f, 0.0f, 1.0f), 1.0f);
 
 	// A pistol press made while he could not fire is obeyed as soon as he can, if it is still fresh.
 	if (FirePressStamp > 0.0)

@@ -102,6 +102,8 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("They all wore the same face."), TEXT("vo_rec_face") },
 		{ TEXT("The defendant will answer now. How do you plead?"), TEXT("vo_c_plead2") },
 		{ TEXT("As charged."), TEXT("vo_ascharged") },
+		{ TEXT("I meant everything I said. Everything."), TEXT("vo_x_vee_meant") },
+		{ TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."), TEXT("vo_x_axon_wait") },
 	};
 	const FName* Found = Lines.Find(Words);
 	return Found ? *Found : NAME_None;

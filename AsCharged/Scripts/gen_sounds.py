@@ -171,7 +171,7 @@ LIFT_DB = {"ricochet": 8.0, "pistol": 5.0, "hit": 3.0, "gavel": 3.0, "amb_fire":
 CEILING_DB = -1.0
 # Seconds cut from the front of a sound that answers a key: a press heard 140 ms late feels late (the guard's
 # click came at 0.14 s after a rustle). A 15 ms fade-in keeps the cut from clicking.
-TRIM_START = {"guard": 0.10}
+TRIM_START = {"guard": 0.10, "step": 0.055, "step_roof": 0.020}   # step and roof step: impact at once (Nov 13)
 
 
 def run(command):

@@ -1582,6 +1582,8 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 3 && After(0.5f))
 		{
+			ClearText();
+			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));   // off the gavel: with the longer opening it held too long (the human, Nov 13)
 			Say(TEXT("THE COURT"), TEXT("Mr. Clerk. Where were we."));
 			NextStep();
 		}
@@ -1653,14 +1655,16 @@ void AACDirector::TickBeat(float Step)
 			GavelLands = SwingGavel(Judge);   // he raises it: the cut is coming
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(GavelLands))
+		else if (StepIndex == 2 && (After(GavelLands)
+			|| (Judge && Judge->GetHeldRight() == EACHeld::Gavel && FPlatformTime::Seconds() - StrikeBegan >= StrikeLands)))
 		{
 			Gavel();
 			NextStep();
 		}
-		else if (StepIndex == 3 && After(0.38f))
+		else if (StepIndex == 3 && StepTime >= 0.06f)
 		{
-			// It is seen to land; then the cut.
+			// The cut lands on the blow, two frames after it (Nov 13, the human: the cut came "half a second too soon or too
+			// late" against the sound: it waited 0.38 s, timed by the game's clock while the sound kept real time).
 			switch (Beat)
 			{
 			case EACBeat::Charge1: GoTo(EACBeat::Fragment1); break;
@@ -1689,6 +1693,7 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Aim);
 			}
 			Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife"));
+			Say(TEXT("VEE"), TEXT("I meant everything I said. Everything."));   // the press waits for her words
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(0.9f) && Pressed())
@@ -1721,6 +1726,7 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Aim);
 			}
 			Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother"));
+			Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(0.9f) && Pressed())

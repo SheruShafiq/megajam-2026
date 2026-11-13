@@ -1,5 +1,6 @@
 ﻿#include "ACFighter.h"
 #include "ACSoundBank.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 #include "ACAnim.h"
 #include "Animation/AnimSequence.h"
@@ -637,6 +638,38 @@ void AACFighter::Grunt(const TCHAR* What, float Volume, float Chance)
 	if (Takes.Num() > 0)
 	{
 		UACSoundBank::Play(this, Takes[FMath::RandRange(0, Takes.Num() - 1)], Volume, 1.0f, 0.04f);
+	}
+}
+
+void AACFighter::Footfalls(bool bAllowed, float Volume, float Pitch)
+{
+	// Nov 13, the human: "walk and run sfx don't match the footsteps" (twice). They were paced by a count of keys, not by
+	// the clip; then by the ball of the foot, which lands after the heel. Now the step sounds as the foot drops through
+	// heel height (the ball measured: 4 cm planted, 7 standing, up to 17 lifted).
+	const UCharacterMovementComponent* Move = GetCharacterMovement();
+	if (!bAllowed || !Move || !Move->IsMovingOnGround() || GetVelocity().Size2D() < 30.0f)
+	{
+		bBallUp[0] = bBallUp[1] = false;
+		return;
+	}
+	const float Ground = GetMesh()->GetComponentLocation().Z;
+	static const FName Balls[2] = { FName(TEXT("ball_l")), FName(TEXT("ball_r")) };
+	for (int32 Foot = 0; Foot < 2; ++Foot)
+	{
+		if (GetMesh()->GetBoneIndex(Balls[Foot]) == INDEX_NONE)
+		{
+			return;
+		}
+		const float Height = GetMesh()->GetSocketLocation(Balls[Foot]).Z - Ground;
+		if (!bBallUp[Foot] && Height > 11.0f)
+		{
+			bBallUp[Foot] = true;
+		}
+		else if (bBallUp[Foot] && Height < 8.5f)
+		{
+			bBallUp[Foot] = false;
+			ACFoley::Step(this, Volume, Pitch, 0.07f);
+		}
 	}
 }
 

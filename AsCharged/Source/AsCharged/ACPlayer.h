@@ -173,7 +173,6 @@ private:
 	void LandMove();
 	void RaiseGuard();
 	bool Fire();   // false: he was busy and the press is worth keeping
-	bool bBallUp[2] = { false, false };   // each foot's ball off the floor (footsteps come from the feet)
 public:
 	// A jolt of the camera (A1): Strength about 1 for a landed cut, 0.6 a shot, 1.6 a heavy blow. Scaled by ac.Kick.
 	void Kick(float Strength);

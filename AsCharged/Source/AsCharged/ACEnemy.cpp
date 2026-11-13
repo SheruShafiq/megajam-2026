@@ -381,6 +381,7 @@ void AACEnemy::BeginAttack()
 void AACEnemy::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	Footfalls(!IsDormant() && !IsDown(), 0.28f, 1.25f);   // lighter shoes, further away
 
 	AACPlayer* Player = FindPlayer();
 	if (!Player || Mode == EACEnemyMode::Down || IsPoseLocked() || bIsDormant)
@@ -586,10 +587,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 
 void AACEnemy::OnStrideKey(int32 Step, int32 Count)
 {
-	if (Step % 2 == 0)
-	{
-		ACFoley::Step(this, 0.16f, 1.3f, 0.08f);   // lighter shoes, further away
-	}
+	// (Her steps come from her feet now: Footfalls, in Tick.)
 }
 
 void AACEnemy::Strike()

@@ -70,6 +70,10 @@ LINES = {
     "vo_rec_side": (CLERK, 0.5, "the fire: the record", "[reading into the record, quiet, without feeling] He laid them side by side. He left the door open."),
     "vo_rec_run": (CLERK, 0.5, "the fire: the record", "[reading into the record, a short pause before it] He did not run."),
     "vo_rec_face": (CLERK, 0.5, "the last charge: the record", "[reading into the record, low, almost to himself] They all wore the same face."),
+    # The court's exhibits: what each says in the cut the court is shown (Nov 13, the human: "you should hear their final
+    # words... Vee saying she meant it... Axon trying to weasel his way out").
+    "vo_x_vee_meant": (VEE, DIRECTED, "exhibit 1: on her knees", "[on her knees, crying, desperate for him to believe her] I meant everything I said. [sob] Everything."),
+    "vo_x_axon_wait": (AXON, DIRECTED, "exhibit 2: backed to the edge", "[backing away, breathless, wheedling, talking fast] Clyde. Clyde, wait. [nervous laugh] I'll tell them you ran. I'll tell them anything you want."),
     "vo_r_stay": (AXON, DIRECTED, "the roof", "[shouting over the wind, voice cracking] Stay there! I mean it. Stay there!"),
     "vo_r_done": (AXON, DIRECTED, "he is down", "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would."),
     "vo_r_leave": (AXON, DIRECTED, "he is down: his last words", "[dying, weakly, begging] So don't leave me... [breath] for them to send again."),

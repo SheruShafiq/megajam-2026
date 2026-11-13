@@ -764,7 +764,7 @@ void AACHUD::DrawHUD()
 			else
 			{
 				Type(Words.Left(Break), W * 0.5f, H * 0.803f, 46.0f * Sub, Paper, TEXT("Italic"));
-				Type(Words.Mid(Break + 1), W * 0.5f, H * 0.846f, 46.0f * Sub, Paper, TEXT("Italic"));
+				Type(Words.Mid(Break + 1), W * 0.5f, H * 0.838f, 46.0f * Sub, Paper, TEXT("Italic"));
 			}
 		}
 		if (!Director->Prompt.IsEmpty())
