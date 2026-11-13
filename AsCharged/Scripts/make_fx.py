@@ -196,23 +196,41 @@ def burst(system, name, count, life, size, speed, cone, gravity, drag, rgb, alph
 
 
 def sparks():
-    """Steel on steel, or a bullet off a blade: a spray of hot streaks along the system's forward that fall and
-    die in a third of a second, and one soft flash where the blow landed. The game sets how many and how fast."""
+    """Steel on steel, or a bullet knocked off a blade. Along the system's forward (X, the way the blow is thrown
+    off): a white-hot flash for a few hundredths of a second, a fan of long streaks that
+    arc down as they cool from white through gold to red, a few heavier bits that glow longer and fall, and a
+    breath of grey. The game sets how many and how fast (User.Count, User.Speed).
+    Nov 12's version threw equal streaks round the whole sphere at once: frozen, it read as a drawn sun."""
     system = new_system("NS_Sparks")
     user(system, Count=16, Speed=460.0)
-    # Sizes were first set as the real thing is (a millimetre of hot steel): at the duel's distance that was a
-    # few grey pixels. These are drawn as a film draws sparks: long, bright, more of them than the blow made.
-    burst(system, "Streaks", count="User.Count * 2", life=(0.2, 0.55), size=((1.4, 9.0), (2.4, 20.0)),
-          speed=("User.Speed * 0.4", "User.Speed * 1.3"), cone=140, gravity=-980, drag=2.2,
-          rgb="lerp(float3(64.0, 38.0, 14.0), float3(30.0, 7.0, 1.0), saturate(%s * 1.3))" % AGE,
-          alpha="saturate((1.0 - %s) * 3.0)" % AGE, material=ADD, stretch=True)
-    # A few heavier bits that fly less far and glow longer: the eye reads them as metal, not as light.
-    burst(system, "Bits", count="max(User.Count / 4, 3)", life=(0.4, 0.9), size=((1.8, 1.8), (3.0, 3.0)),
-          speed=("User.Speed * 0.15", "User.Speed * 0.5"), cone=160, gravity=-980, drag=1.0,
-          rgb="lerp(float3(50.0, 28.0, 10.0), float3(20.0, 4.0, 0.5), %s)" % AGE,
+    # The fan: thrown off along the blow, not round it; speeds spread wide so the streaks differ in length
+    # (the template draws a sprite longer the faster it flies).
+    burst(system, "Streaks", count="User.Count * 2.5", life=(0.2, 0.65), size=((1.4, 12.0), (2.2, 26.0)),
+          speed=("User.Speed * 0.7", "User.Speed * 2.6"), cone=55, gravity=-1200, drag=1.1,
+          rgb="lerp(lerp(float3(90.0, 80.0, 60.0), float3(70.0, 36.0, 10.0), saturate(%s * 3.0)), float3(30.0, 6.0, 1.0), saturate(%s * 1.6 - 0.4))" % (AGE, AGE),
+          alpha="saturate((1.0 - %s) * 2.5)" % AGE, material=ADD, stretch=True)
+    # A second, smaller spray a moment later: steel keeps shedding after the hit, and a spark-burst that is all
+    # one instant reads as a drawing.
+    burst(system, "Late", count="max(User.Count / 2, 4)", life=(0.15, 0.45), size=((1.4, 5.0), (2.2, 9.0)),
+          speed=("User.Speed * 0.3", "User.Speed * 1.1"), cone=80, gravity=-1400, drag=2.0,
+          rgb="lerp(float3(70.0, 40.0, 12.0), float3(26.0, 5.0, 0.8), %s)" % AGE,
+          alpha="saturate((1.0 - %s) * 2.5)" % AGE, material=ADD, stretch=True)
+    put_late = lambda key, data: set_input(system, "Late", "EmitterUpdateScript", "SpawnBurst_Instantaneous", key, data)  # noqa: E731
+    put_late("Spawn Time", f(0.035))
+    # Heavier bits: fly less far, glow longer, fall: the eye reads them as metal, not as light.
+    burst(system, "Bits", count="max(User.Count / 3, 4)", life=(0.5, 1.0), size=((2.2, 2.2), (3.6, 3.6)),
+          speed=("User.Speed * 0.2", "User.Speed * 0.6"), cone=70, gravity=-980, drag=0.8,
+          rgb="lerp(float3(60.0, 32.0, 10.0), float3(18.0, 3.0, 0.4), %s)" % AGE,
           alpha="saturate((1.0 - %s) * 2.0)" % AGE, material=ADD)
-    burst(system, "Flash", count=1, life=(0.08, 0.10), size=((62, 62), (80, 80)), speed=(0, 0), cone=1, gravity=0, drag=0,
-          rgb="float3(30.0, 22.0, 12.0)", alpha="pow(saturate(1.0 - %s), 2.0)" % AGE, material=ADD)
+    # The flash: small and white at its heart, gone in a few hundredths of a second. (The light it throws on the
+    # fighters is the game's own clash lamp, UACCombatSubsystem::ClashLight; a particle light as well doubled it.)
+    burst(system, "Flash", count=1, life=(0.06, 0.07), size=((44, 44), (54, 54)), speed=(0, 0), cone=1, gravity=0, drag=0,
+          rgb="float3(60.0, 50.0, 36.0)", alpha="pow(saturate(1.0 - %s), 2.0)" % AGE, material=ADD)
+    burst(system, "Glint", count=1, life=(0.09, 0.11), size=((150, 4), (190, 5)), speed=(0, 0), cone=1, gravity=0, drag=0,
+          rgb="float3(40.0, 34.0, 24.0)", alpha="pow(saturate(1.0 - %s), 1.5)" % AGE, material=ADD)
+    burst(system, "Smoke", count=3, life=(0.5, 0.9), size=((14, 14), (26, 26)), speed=(20, 90), cone=60, gravity=20, drag=3.0,
+          rgb="float3(1.3, 1.25, 1.2)", alpha="0.3 * saturate(%s * 10.0) * saturate(1.0 - %s)" % (AGE, AGE),
+          material=SMOKE, sorted_=True)
     return system
 
 
@@ -281,7 +299,30 @@ def fire():
     return system
 
 
-EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot}   # shot borrows a setting from sparks: keep the order
+DROP = "/Game/FX/M_FXDrop.M_FXDrop"
+
+
+def blood():
+    """A blow or a bullet that lands on a body: along the system's forward (X, the way the blow travels), a short
+    spray of red drops that fall (the material is unlit: its red is stated in the picture's terms, mid grey 5;
+    a "dark" 0.9 vanished in a night room), and a thin red mist that hangs for half a second. Kept small and brief (rated
+    for teens: no pools, no stains, nothing that stays). The game sets how many (User.Count) and how hard (Speed)."""
+    system = new_system("NS_Blood")
+    user(system, Count=12, Speed=320.0)
+    # Sized for the camera (three to four metres off), not for the real thing: true-sized drops were specks.
+    burst(system, "Drops", count="User.Count * 1.5", life=(0.35, 0.7), size=((3.0, 7.0), (5.5, 14.0)),
+          speed=("User.Speed * 0.5", "User.Speed * 1.5"), cone=30, gravity=-980, drag=1.0,
+          rgb="float3(5.0, 0.22, 0.16)", alpha="saturate((1.0 - %s) * 3.0)" % AGE, material=DROP, stretch=True, sorted_=True)
+    burst(system, "Beads", count="max(User.Count / 2, 3)", life=(0.4, 0.8), size=((2.6, 2.6), (4.5, 4.5)),
+          speed=("User.Speed * 0.2", "User.Speed * 0.6"), cone=50, gravity=-980, drag=1.0,
+          rgb="float3(4.0, 0.16, 0.12)", alpha="saturate((1.0 - %s) * 3.0)" % AGE, material=DROP, sorted_=True)
+    burst(system, "Mist", count=5, life=(0.3, 0.55), size=((30, 30), (60, 60)), speed=("User.Speed * 0.15", "User.Speed * 0.45"),
+          cone=35, gravity=-60, drag=4.0, rgb="float3(3.5, 0.18, 0.14)",
+          alpha="0.6 * saturate(%s * 12.0) * saturate(1.0 - %s)" % (AGE, AGE), material=SMOKE, sorted_=True)
+    return system
+
+
+EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood}   # shot borrows a setting from sparks: keep the order
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

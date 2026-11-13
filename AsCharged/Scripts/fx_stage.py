@@ -9,12 +9,18 @@ with the game's own two lamps (AACFire: one for the figures, one for the place).
 """
 import unreal
 
+# ARGS {"mode": "fire"} (default: the fire's lamp on) or {"mode": "duel"} (a moonlit room, as the bedroom fights)
+MODE = (globals().get("ARGS") or {}).get("mode", "fire")
+
 eal = unreal.EditorAssetLibrary
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
 MAP = "/Game/L_FxStage"
-if eal.does_asset_exist(MAP):
+world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+if world and world.get_path_name().startswith(MAP):
+    pass   # already open (it may have unsaved changes: it is rebuilt below anyway)
+elif eal.does_asset_exist(MAP):
     levels.load_level(MAP)
 else:
     levels.new_level(MAP)
@@ -63,7 +69,7 @@ box("Scale", CYL, (-120, 170, 90), (45, 45, 180), cloth)
 moon = actors.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 800), unreal.Rotator(0, -35, 120))
 moon.set_actor_label("Fx_Moon")
 mc = moon.light_component
-mc.set_editor_property("intensity", 0.08)
+mc.set_editor_property("intensity", 0.08 if MODE == "fire" else 4.0)
 mc.set_light_color(unreal.LinearColor(0.55, 0.65, 1.0, 1.0))
 
 sky = actors.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 500), unreal.Rotator(0, 0, 0))
@@ -86,7 +92,11 @@ def lamp(label, at, candela, radius):
     return l
 
 
-lamp("FireLamp", (-60, 0, 110), 1900.0, 1200.0)   # the place, from two metres off the wall (AACFire)
+if MODE == "fire":
+    lamp("FireLamp", (-60, 0, 110), 1900.0, 1200.0)
+else:
+    fill = lamp("Fill", (-450, -300, 260), 220.0, 2500.0)   # a cool lamp off to one side: the room is just visible
+    fill.point_light_component.set_light_color(unreal.LinearColor(0.45, 0.55, 1.0, 1.0))   # the place, from two metres off the wall (AACFire)
 
 ppv = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
 ppv.set_actor_label("Fx_Look")

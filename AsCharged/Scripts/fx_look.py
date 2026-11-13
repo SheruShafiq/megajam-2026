@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--slomo", type=float, default=1.0)
     ap.add_argument("--console", action="append", default=[])
     ap.add_argument("--crop")
+    ap.add_argument("--burst", help='JSON for fx_burst.py, fired once after the lead: {"system": ..., "at": [x,y,z], "yaw": 90}')
     ap.add_argument("--cols", type=int, default=3)
     ap.add_argument("--cell", type=int, default=640)
     a = ap.parse_args()
@@ -45,6 +46,8 @@ def main():
         for command in a.console:
             c.tool("ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": command})
         time.sleep(a.lead)
+        if a.burst:
+            c.python(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fx_burst.py"), json.loads(a.burst))
         frames, times = [], []
         for i in range(a.shots):
             if i:

@@ -8,6 +8,7 @@ The sprite materials of the particle effects. Each takes its strength and tint f
                       deep red, orange, gold by how thick and low the flame is; the particle gives the strength
   /Game/FX/M_FXSmoke  a billow that lies over the picture: a dab broken up by slow noise
   /Game/FX/M_FXBeam   the bullet's line (a ribbon): a hard bright core in a faint sleeve
+  /Game/FX/M_FXDrop   a small round drop that covers what is behind it (blood): a firm dab, alpha blended
   /Game/FX/M_FXFlameBook  a flame played from a flipbook (T_Flame_8x8, simulated by fx_sim.py): the engine's
                       sub-image node blends one frame into the next; the particle gives strength (RGB) and cover (A)
 The noise is read in world space, so neighbouring sprites share one moving pattern and read as one fire.
@@ -223,5 +224,7 @@ made = [dab("M_FXAdd", unreal.BlendMode.BLEND_ADDITIVE, 1.6),
         shaped("M_FXFlame", unreal.BlendMode.BLEND_ALPHA_COMPOSITE, FLAME, noise),
         shaped("M_FXSmoke", unreal.BlendMode.BLEND_ALPHA_COMPOSITE, SMOKE, noise),
         shaped("M_FXBeam", unreal.BlendMode.BLEND_ADDITIVE, BEAM, noise, ribbon=True),
-        book("M_FXFlameBook", "T_Flame_8x8")]
+        book("M_FXFlameBook", "T_Flame_8x8"),
+        # Blood must be able to darken what it passes over: added light can only brighten.
+        dab("M_FXDrop", unreal.BlendMode.BLEND_TRANSLUCENT, 0.35)]
 made
