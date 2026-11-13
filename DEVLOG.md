@@ -2762,3 +2762,27 @@ the arms down. Not in the engine, not played. The coat skirts stretch between th
 step). Grip points on the new hands still need measuring in the editor. **Waiting for the human's yes on the sheets.**
 
 ![Clyde v3: the stride and his hands, open, relaxed, fist, pistol](devlog/img/2026-11-13-cast-v3-clyde-proof.jpg)
+
+### 2026-11-13 (day 2), 19:56-20:12 by the PC clock: the cast, fixed before install; the game's grips bend backwards (claude-cast)
+**What the human asked.** "If we can fix some things before implementation it might save us some ass later, let's
+address as many things as possible."
+
+**What the AI did** (Blender only, no editor, no credits).
+- **Stress test** (`cast_stress.py`): each new body in a kneel, a deep crouch, the gavel overhead, the aim, elbows
+  fully bent, the trunk and head turned. All hold. Lining and waistcoat poked through the coats in slivers at a bent
+  knee and under a raised arm: each layer had its own weights. **Fixed** (`cast_weights.py`): weights averaged over
+  2.5 cm in space so stacked layers move as one (hands left alone), and the coat skirts, now a section of their own
+  ready for cloth, follow the legs half way. Facets at the far ends of a bend remain, exactly as on Clyde v2 today.
+- **Grip points measured** from the posed skeletons, and a sign found: the grip rule pushes the handle toward
+  hand-space -Y, which on these hands is the back of the hand. Numbers and the corrected rule in the install note.
+- **The grips in the game today bend the fingers backwards.** Every curl in `Handoff/held/grip_curls.json` folds
+  toward -Y; on Clyde v2, Vee v3 and Judge v2 (palms down at rest, checked by picture) that is the back of the hand,
+  17 to 90 degrees per joint. Earlier tonight this session wrote that the accused's palms face up: wrong, they face
+  down. Only Brother v2's grips (made today by the driver) are right. **Fixed grips for the three bodies now in the
+  game** are in `fitted/grip_curls_v2_fixed.json`, rebuilt by anatomy and measured in range, so the build can have
+  them tonight without waiting for the new cast.
+
+**Tested and not.** Measured and photographed in Blender. Nothing in the engine, nothing played; the driver has
+been told on the board. Still waiting for the human's yes on the new bodies.
+
+![The current bodies' grips, rebuilt: Clyde's pistol, Vee's sword, the judge's gavel and paper](devlog/img/2026-11-13-grips-fixed-v2.png)

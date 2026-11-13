@@ -219,9 +219,21 @@ for pname, specs in POSES:
     for s in ("l", "r"):
         if any(b.endswith("_" + s) for b in over) or pname == "bind":
             report[pname][s] = measure(P, s)
+            # the fist's centre in the hand bone's own space, engine cm (ue_fist_centre.py's definition), and the grip
+            # point by the rule used for every body so far: x+0.2, y-1.9, z*0.685
+            Hi = np.linalg.inv(P["hand_" + s])
+            loc = lambda b: (Hi @ P[b][:, 3])[:3]
+            cs = [0.35 * (loc("%s_01_%s" % (f, s)) + loc("%s_03_%s" % (f, s))) + 0.3 * loc("%s_02_%s" % (f, s)) for f in FING]
+            c = np.mean(cs, 0) * 100
+            c = [c[0], c[2], c[1]]
+            report[pname][s + "_fist_centre_cm"] = [round(float(v), 2) for v in c]
+            report[pname][s + "_grip_location_cm"] = [round(float(c[0] + 0.2), 2), round(float(c[1] - 1.9), 2), round(float(c[2] * 0.685), 2)]
 json.dump(report, open(os.path.join(OUT, "hand_angles.json"), "w"), indent=1)
 for pname, sides in report.items():
     for s, rows in sides.items():
+        if s not in ("l", "r"):
+            print("GRIP %-10s %s %s" % (pname, s, rows))
+            continue
         bad = [r for r in rows if r["bad"]]
         worst = max(rows, key=lambda r: max(abs(r["side"]), abs(r["twist"])))
         print("CHECK %-10s %s  out of range: %d  %s  | max sideways/twist at %s: %s/%s" % (
@@ -256,7 +268,7 @@ if EMIT:
     res = {}
     for pose, sides in D.items():
         for s, rows in sides.items():
-            if pose == "bind":
+            if pose == "bind" or s not in ("l", "r"):
                 continue
             F = frames(s)
             Fpost = {}
@@ -326,7 +338,7 @@ for pname, P in ({} if NOSHOT else POSED).items():
         pb = arm.pose.bones[b]
         pb.matrix = Matrix((np.linalg.inv(AW) @ (C @ P[b] @ Ci) @ K[b]).tolist())
         bpy.context.view_layer.update()
-    for s in report[pname]:
+    for s in [k for k in report[pname] if k in ("l", "r")]:
         h = Vector((C @ P["hand_" + s] @ np.array([0, 0, 0, 1.0]))[:3])
         m = Vector((C @ P["middle_02_" + s] @ np.array([0, 0, 0, 1.0]))[:3])
         c = h.lerp(m, 0.6)

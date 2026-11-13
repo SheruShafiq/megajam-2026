@@ -38,22 +38,51 @@ anatomy relation is the same.
    -25..95, middle -5..115, end -10..90, sideways 25/12/12, twist 15/12/12). **All in range on all three.** Only
    Clyde's "open" hand (the accused's own rest finger keys, as walk clips carry them) splays the little finger 14-17
    deg sideways at its tip: a clip value, not the body; his `Rest` grip covers it.
-3. **Existing grips that bend fingers backwards today** (found on the way, sent to claude-anim on the board):
-   - the accused's curls played rot-only on Clyde v2: 40-90 deg backwards at every finger joint (the accused's palms
-     face up at rest, Clyde's down);
-   - every `judgev2` curl (Gavel_R, Paper_L, Rest_L/R): `hinge_curl.py` folds toward hand-space -Y, which on the
-     judge points up (z +0.98) while his palms face down. Flip the sign there, or take `judgev3`'s.
-   The v3 grips above do not have this problem; do not give the v3 bodies the v2 or accused curls.
-4. **Grip points** (the held object's place in `hand_r` space) still need measuring on each new body with
-   `ue_fist_centre.py` and the usual rule, as for the v2 bodies. Not done here (needs the editor).
+3. **The grips in the game today bend fingers backwards: fixed grips for the current bodies are here too.**
+   Every curl in `Handoff/held/grip_curls.json` folds toward hand-space -Y. On Clyde v2, Vee v3 and Judge v2 (and the
+   old accused) -Y is the back of the hand (checked by picture: their palms face down at rest, -Y points up), so their
+   fist, pistol, sword, knife, gavel, paper and rest grips all curl the fingers over the back of the hand, 17 to 90
+   degrees per joint. Only `brotherv2`'s (palm at -Y) are the right way round. Likely behind "sword grip", "the
+   judge's paper hand bends wrongly" and part of "most attacks look poor".
+   **`grip_curls_v2_fixed.json`**: bodies `clydev2`, `veev3`, `judgev2` (the game's judge, `D:/t/gen/judge/judgev2_ue.glb`),
+   every object plus `Rest_L/R`, rebuilt by the same anatomy and measured in range; pictures:
+   `sheets/v2_grips_fixed.png` (Clyde's pistol, Vee's sword, the judge's gavel and paper). Write them over the
+   current clips with `ue_write_grips.py` and they help the build tonight, before the v3 bodies go in. Do not give the
+   v3 bodies any curl from `grip_curls.json`.
+4. **Grip points: measured here, the rule's sign flipped for these hands.** The rule for every body so far (fist
+   centre in `hand_r` space, then x+0.2, y-1.9, z*0.685) pushes the handle toward -Y, the palm on the bodies it was
+   made for. On the v3 bodies (and Clyde v2, Vee v3, Judge v2) the palm is +Y, so it becomes **x-0.2, y+1.9,
+   z*0.685** (right hand; the left as the code mirrors it). Fist centres from the posed skeletons
+   (`*v3_grip_points.json`, `r_fist_centre_cm` and `l_fist_centre_cm`; engine cm, hand space), right hand:
+
+   | Body | Gavel fist centre | grip location | Pistol fist centre | grip location |
+   |---|---|---|---|---|
+   | clydev3 | (-0.67, 1.94, 10.41) | (-0.87, 3.84, 7.13) | (-0.73, 1.47, 11.10) | (-0.93, 3.37, 7.60) |
+   | judgev3 | (-0.75, 1.89, 9.96) | (-0.95, 3.79, 6.82) | (-0.80, 1.41, 10.65) | (-1.00, 3.31, 7.29) |
+   | axonv3 | (-0.78, 1.89, 10.13) | (-0.98, 3.79, 6.94) | (-1.33, 1.93, 9.90) | (-1.53, 3.83, 6.78) |
+
+   The rotation of a held thing cannot be checked outside the editor (it depends on the held meshes' own axes): the
+   hand frames are the accused's turned 180 degrees about the fingers' axis in anatomy, so start from the donor's
+   `r_fist` rotation turned 180 about hand Z and look at it in a close-up.
+
+## Weights for layered clothes (done before hand-over)
+`scripts/cast_weights.py`: stacked layers (coat over waistcoat over shirt, a lining inside the coat) were weighted
+each on its own by bone heat, so at a bent knee or a raised arm the lining poked through the coat in jagged slivers.
+Weights are now averaged over 2.5 cm in space (hands left alone), and the coat skirt (its own material slot
+`CoatSkirt`, from `split_skirt.py`, ready for cloth) follows the legs half way, the rest on the pelvis. Stress-tested
+in Blender (kneel, crouch, gavel overhead, aim, elbows fully bent, trunk and head turned): `sheets/cast_v3_stress.jpg`.
+The cloth's pinned band and lower skirt as plain meshes: `cloth/<body>_band.glb`, `cloth/<body>_band_lower.glb`.
 
 ## Known, not fixed
-- **Coat skirts** (Clyde, the judge) are weighted to the thighs: in a stride the back panel stretches between the
-  legs (visible on the proof sheets). The cloth recipe (`split_skirt.py` + `ue_cloth_setup.py`) applies as for the v2.
-- The judge's coat shows a few jagged dark slivers on the back in the stride (the generator's inward faces; the
-  figure material is two-sided, so check under the game's light before cutting anything).
+- Under extreme bends (an arm straight overhead, a deep knee) the 60,000-triangle surface folds in visible facets,
+  exactly as Clyde v2 does today (same picture, same poses): long triangles from the reduction across the joint.
+  Not chased: it shows only at the far ends and in close-up.
+- In a stride the coat's back vent opens and shows the trouser leg: that is the coat, not a fault.
 - Axon rests with his fingers curled (that is how the human's model came); the grips set the fingers absolutely, so
   it shows only where no grip clip plays.
+- `AsCharged/Scripts/install_bodies.py` points the judge at `Handoff/anim/bodies/game/judgev2_ue.glb`, which is not
+  the judge in the game (head 96 deg, two fingers 80-90 deg off). If anyone reinstalls Judge v2 from it, his clips
+  will turn his head wrongly.
 
 ## How it was made (so it can be redone)
 ```
@@ -62,6 +91,8 @@ meshy rigging create --model-url <base.glb> --height-meters 1.80 -o <dir>       
 blender -b -P Handoff/anim/scripts/rig_joints_dump.py -- <dir>/rigged_character.glb <meshy_joints.json>
 python  Handoff/characters_in/meshy_20261113/scripts/cast_landmarks.py <clyde|judge|axon> <meshy_joints.json> <landmarks.json>
 blender -b -P Handoff/anim/scripts/rig_fit.py -- <base.glb> <v2 reference GLB> <landmarks.json> <out.glb> --hair-chains 0
+blender -b -P Handoff/anim/scripts/split_skirt.py -- <out.glb> <skirt.glb> <band.glb> --cut 0.95        (the coats)
+blender -b -P Handoff/characters_in/meshy_20261113/scripts/cast_weights.py -- <skirt.glb or out.glb> <final.glb>
 blender -b -P Handoff/characters_in/meshy_20261113/scripts/cast_hand_check.py -- <out.glb> <landmarks.json> <dir> --emit <curls.json> <name> <donor hand_angles.json> bind=none
 blender -b -P Handoff/characters_in/meshy_20261113/scripts/cast_hand_check.py -- <out.glb> <landmarks.json> <dir> fist=file:<curls.json>:<name>:Gavel_R ...
 ```
