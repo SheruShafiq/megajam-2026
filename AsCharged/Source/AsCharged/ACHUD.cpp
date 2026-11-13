@@ -585,7 +585,7 @@ void AACHUD::DrawHUD()
 					DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f), W * 0.5f - BarWidth * 0.5f, Top + 10.0f * S, BarWidth * Left01, 4.0f * S);
 				}
 			}
-			if (RealNow - Nearest->GetLineStamp() < 3.4 && !Nearest->GetCurrentLine().IsEmpty())
+			if (RealNow - Nearest->GetLineStamp() < Nearest->GetLineSeconds() && !Nearest->GetCurrentLine().IsEmpty())
 			{
 				// What she says stands clear of the tip line when one is up (they shared a line on Nov 12).
 				const bool bTipUp = Director && !Director->Tip.IsEmpty() && bHints;
@@ -739,7 +739,33 @@ void AACHUD::DrawHUD()
 		if (!Director->Line.IsEmpty())
 		{
 			Type(Director->Speaker.ToUpper(), W * 0.5f, H * 0.766f, 20.0f, Label, TEXT("CarvedBold"), 380);
-			Type(Director->Line, W * 0.5f, H * 0.803f, 46.0f * Sub, Paper, TEXT("Italic"));
+			// A long line goes on two, broken at the space nearest its middle (Nov 13: the second draft's counts ran off
+			// the screen's edges).
+			const FString& Words = Director->Line;
+			int32 Break = INDEX_NONE;
+			if (Words.Len() > 64)
+			{
+				for (int32 Offset = 0; Offset < Words.Len() / 2 && Break == INDEX_NONE; ++Offset)
+				{
+					for (const int32 At : { Words.Len() / 2 + Offset, Words.Len() / 2 - Offset })
+					{
+						if (Words.IsValidIndex(At) && Words[At] == TEXT(' '))
+						{
+							Break = At;
+							break;
+						}
+					}
+				}
+			}
+			if (Break == INDEX_NONE)
+			{
+				Type(Words, W * 0.5f, H * 0.803f, 46.0f * Sub, Paper, TEXT("Italic"));
+			}
+			else
+			{
+				Type(Words.Left(Break), W * 0.5f, H * 0.803f, 46.0f * Sub, Paper, TEXT("Italic"));
+				Type(Words.Mid(Break + 1), W * 0.5f, H * 0.846f, 46.0f * Sub, Paper, TEXT("Italic"));
+			}
 		}
 		if (!Director->Prompt.IsEmpty())
 		{

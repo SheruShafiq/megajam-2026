@@ -1,0 +1,7 @@
+{
+ "name": "vo_rec_run",
+ "place": "the fire: the record",
+ "text": "[reading into the record, a short pause before it] He did not run.",
+ "voice": "George",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

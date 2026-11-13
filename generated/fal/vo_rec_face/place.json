@@ -1,0 +1,7 @@
+{
+ "name": "vo_rec_face",
+ "place": "the last charge: the record",
+ "text": "[reading into the record, low, almost to himself] They all wore the same face.",
+ "voice": "George",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

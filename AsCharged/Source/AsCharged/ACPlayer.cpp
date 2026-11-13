@@ -345,6 +345,32 @@ void AACPlayer::Tick(float DeltaSeconds)
 		Rounds = MaxRounds;
 	}
 
+	// A footstep when the ball of a foot comes down (Nov 13, the human: "walk and run sfx don't match the footsteps":
+	// they were paced by a count of keys, not by the clip). Measured: planted about 4 cm, standing 7, lifted 11 to 14.
+	if (Move->IsMovingOnGround() && GetVelocity().Size2D() > 30.0f && Mode != EACPlayerMode::Dead)
+	{
+		const float Ground = GetMesh()->GetComponentLocation().Z;
+		static const FName Balls[2] = { FName(TEXT("ball_l")), FName(TEXT("ball_r")) };
+		for (int32 Foot = 0; Foot < 2; ++Foot)
+		{
+			const float Height = GetMesh()->GetSocketLocation(Balls[Foot]).Z - Ground;
+			if (!bBallUp[Foot] && Height > 9.0f)
+			{
+				bBallUp[Foot] = true;
+			}
+			else if (bBallUp[Foot] && Height < 6.0f)
+			{
+				bBallUp[Foot] = false;
+				const float Pace = FMath::Clamp(GetVelocity().Size2D() / 400.0f, 0.0f, 1.0f);
+				ACFoley::Step(this, 0.4f + 0.3f * Pace, 1.0f, 0.07f);
+			}
+		}
+	}
+	else
+	{
+		bBallUp[0] = bBallUp[1] = false;
+	}
+
 	// A pistol press made while he could not fire is obeyed as soon as he can, if it is still fresh.
 	if (FirePressStamp > 0.0)
 	{
@@ -523,7 +549,7 @@ void AACPlayer::OnStrideKey(int32 Step, int32 Count)
 	const bool bFootfall = Count == 8 ? Step % 4 == 0 : Step % 2 == 0;
 	if (bFootfall)
 	{
-		ACFoley::Step(this, bSprinting ? 0.6f : 0.45f, 1.0f, 0.07f);   // Nov 13, the human: "walking and running remain muted"
+		// (Footsteps now come from his feet, in Tick: these keys did not match the clip being played.)
 	}
 }
 
@@ -788,7 +814,7 @@ void AACPlayer::BeginMove(int32 Index)
 	{
 		PlayBlow(TEXT("Atk_Riposte"), 0.52f, MoveToLand);
 	}
-	Grunt(TEXT("effort"), 0.6f, Blow.bCrush ? 1.0f : 0.4f);
+	Grunt(TEXT("effort"), 0.55f, Blow.bCrush ? 0.7f : 0.2f);
 	PrimaryStamp = -100.0;   // this press is spent; the next one chains
 	SetMode(EACPlayerMode::Attack);
 	MoveIndex = FMath::Clamp(Index, 0, ChainCount - 1);   // SetMode clears it for every mode but this one; keep it plain
@@ -873,7 +899,7 @@ void AACPlayer::InputDodge()
 	}
 	ACFoley::Step(this, 0.6f, 0.86f, 0.05f);
 	UACSoundBank::Play(this, TEXT("cloth"), 0.6f, 1.0f, 0.06f);
-	Grunt(TEXT("dodge"), 0.6f, 0.5f);
+	Grunt(TEXT("dodge"), 0.55f, 0.3f);
 }
 
 bool AACPlayer::Fire()
@@ -1161,7 +1187,7 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 	InvulnerableUntil = T + MercyTime;
 	SetMode(EACPlayerMode::Stagger);
 	UACSoundBank::Play(this, TEXT("hit"), 1.0f, 1.0f, 0.05f);
-	Grunt(TEXT("hurt"), 0.85f);
+	Grunt(TEXT("hurt"), 0.8f, 0.7f);
 	if (From)
 	{
 		Shove(GetActorLocation() - From->GetActorLocation(), Attack.bHeavy ? 760.0f : 520.0f);

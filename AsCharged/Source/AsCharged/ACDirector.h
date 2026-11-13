@@ -112,11 +112,14 @@ private:
 	void ClearStage();
 	void TickBeat(float Step);
 	void NextStep() { ++StepIndex; StepTime = 0.0f; bPressed = false; }
-	bool After(float Seconds) const { return StepTime >= Seconds; }
+	/** This long into the step, and no recorded line still being spoken (a scene never talks over itself). */
+	bool After(float Seconds) const { return StepTime >= Seconds && FPlatformTime::Seconds() >= VoiceEndsAt; }
+	double VoiceEndsAt = 0.0;
 	/** Shows the prompt and reports a press. */
 	bool Pressed(const TCHAR* What = TEXT("SPACE"));
 	void Card(const TCHAR* Small, const TCHAR* Large) { CardSmall = Small; CardLarge = Large; }
-	void Say(const TCHAR* Who, const TCHAR* What) { Speaker = Who; Line = What; }
+	/** Shows a line; a line with a recording (UACSoundBank::VoiceFor) is spoken too, once, and the scene waits for it. */
+	void Say(const TCHAR* Who, const TCHAR* What);
 	/** A line that is also spoken aloud (the court's voice, and the accused's two words). */
 	void Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName);
 	void ClearText() { CardSmall.Reset(); CardLarge.Reset(); Speaker.Reset(); Line.Reset(); Prompt.Reset(); }

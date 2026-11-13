@@ -77,6 +77,7 @@ public:
 	EACAttackKind GetAttackKind() const { return CurrentAttack() ? CurrentAttack()->Kind : EACAttackKind::Cut; }
 	/** A shot being aimed: 0 when none, rising to 1 as it fires (the HUD draws the line of fire from it). */
 	float ShotAim() const;
+	float GetLineSeconds() const { return LineSeconds; }
 
 	UPROPERTY(EditAnywhere, Category = "AC") TArray<FACAttackString> Strings;
 	UPROPERTY(EditAnywhere, Category = "AC") float WalkSpeed = 170.0f;
@@ -148,4 +149,5 @@ private:
 	FTransform StartTransform;
 	FString CurrentLine;
 	double LineStamp = -100.0;
+	float LineSeconds = 3.4f;
 };

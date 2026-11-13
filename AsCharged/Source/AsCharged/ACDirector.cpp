@@ -844,12 +844,30 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	}
 }
 
+void AACDirector::Say(const TCHAR* Who, const TCHAR* What)
+{
+	const bool bNew = Line != What || Speaker != Who;
+	Speaker = Who;
+	Line = What;
+	if (!bNew || CVarACVoice.GetValueOnGameThread() == 0)
+	{
+		return;
+	}
+	const FName Voice = UACSoundBank::VoiceFor(Line);
+	if (!Voice.IsNone() && UACSoundBank::Exists(this, Voice))
+	{
+		UACSoundBank::Play(this, Voice, 1.0f);
+		VoiceEndsAt = FPlatformTime::Seconds() + UACSoundBank::Duration(this, Voice) + 0.35;
+	}
+}
+
 void AACDirector::Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName)
 {
-	Say(Who, What);
-	if (CVarACVoice.GetValueOnGameThread() != 0)
+	Say(Who, What);   // a line in the table speaks itself; an older one keeps its own recording
+	if (UACSoundBank::VoiceFor(What).IsNone() && CVarACVoice.GetValueOnGameThread() != 0)
 	{
 		UACSoundBank::Play(this, VoiceName, 1.0f);
+		VoiceEndsAt = FPlatformTime::Seconds() + UACSoundBank::Duration(this, VoiceName) + 0.35;
 	}
 }
 
@@ -1497,7 +1515,7 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
-			UACSoundBank::Play(this, TEXT("gallery"), 0.5f);
+			UACSoundBank::Ambience(this, TEXT("gallery"), 0.55f, 0.0f);   // a bed, so it can drop away under the judge
 			GavelLands = SwingGavel(Judge);   // in the dark: only its landing is heard
 			NextStep();
 		}
@@ -1546,29 +1564,49 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 2)
 		{
 			Black = FMath::Clamp(1.0f - StepTime / 0.5f, 0.0f, 1.0f);   // the dark lifts after the blow, over half a second
-			if (After(0.5f))
+			if (StepTime >= 0.5f)
 			{
 				Say(TEXT("THE COURT"), TEXT("...and if the gallery cannot be quiet, the gallery will be cleared."));
 			}
-			if (Crossed(0.5f) && CVarACVoice.GetValueOnGameThread() != 0)
+			if (Crossed(1.2f))
 			{
-				UACSoundBank::Play(this, TEXT("vo_c_cleared"));
+				// The murmur drops away under his words, over three seconds (the human, Nov 13: it "doesn't quite down
+				// naturally when the judge asks"): a stir, then the room's own hush.
+				UACSoundBank::Play(this, TEXT("gallery_stir"), 0.35f);
+				UACSoundBank::Ambience(this, TEXT("amb_court"), 0.5f, 3.0f);
 			}
-			const float OpeningHold = CVarACVoice.GetValueOnGameThread() != 0
-				? FMath::Max(3.4f, 0.8f + UACSoundBank::Duration(this, TEXT("vo_c_cleared"))) : 3.4f;
-			if (After(OpeningHold))
+			if (After(0.8f))
 			{
-				ClearText();
-				Cut(TEXT("Shot_CourtWide"), TEXT("Mark_Dock"));
 				NextStep();
 			}
 		}
-		else if (StepIndex == 3 && After(1.4f))
+		else if (StepIndex == 3 && After(0.5f))
 		{
-			Speak(TEXT("THE COURT"), TEXT("The accused will stand and hear the charges."), TEXT("vo_stand"));
+			Say(TEXT("THE COURT"), TEXT("Mr. Clerk. Where were we."));
 			NextStep();
 		}
-		else if (StepIndex == 4 && After(3.9f))
+		else if (StepIndex == 4 && After(0.4f))
+		{
+			Say(TEXT("THE CLERK"), TEXT("The indictment, my lord. The defendant has not yet heard it read."));
+			NextStep();
+		}
+		else if (StepIndex == 5 && After(0.4f))
+		{
+			Say(TEXT("THE COURT"), TEXT("Then he will hear it now. The defendant will stand."));
+			NextStep();
+		}
+		else if (StepIndex == 6 && After(0.3f))
+		{
+			ClearText();
+			Cut(TEXT("Shot_CourtWide"), TEXT("Mark_Dock"));   // wide: the dock, the accused rising
+			NextStep();
+		}
+		else if (StepIndex == 7 && After(1.0f))
+		{
+			Say(TEXT("THE COURT"), TEXT("The defendant will remain standing while the indictment is read."));
+			NextStep();
+		}
+		else if (StepIndex == 8 && After(0.6f))
 		{
 			GoTo(EACBeat::Charge1);
 		}
@@ -1588,19 +1626,25 @@ void AACDirector::TickBeat(float Step)
 			Pose(Player, EACPose::Idle);
 			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));
 			UACSoundBank::Play(this, TEXT("ui_paper"), 0.18f, 0.9f, 0.04f);
-			if (Beat == EACBeat::Charge1) { Card(TEXT("COUNT ONE"), TEXT("The murder of his wife.")); }
-			if (Beat == EACBeat::Charge2) { Card(TEXT("COUNT TWO"), TEXT("The murder of his brother.")); }
-			if (Beat == EACBeat::Charge3) { Card(TEXT("COUNT THREE"), TEXT("The burning of the house they shared.")); }
-			if (Beat == EACBeat::Charge4) { Card(TEXT("COUNT FOUR"), TEXT("The murder of one hundred and fourteen others.")); }
-			if (CVarACVoice.GetValueOnGameThread() != 0)
+			if (Beat == EACBeat::Charge1)
 			{
-				static const TCHAR* Counts[] = { TEXT("vo_count1"), TEXT("vo_count2"), TEXT("vo_count3"), TEXT("vo_count4") };
-				const int32 Which = Beat == EACBeat::Charge1 ? 0 : (Beat == EACBeat::Charge2 ? 1 : (Beat == EACBeat::Charge3 ? 2 : 3));
-				UACSoundBank::Play(this, Counts[Which], 1.0f);
+				Say(TEXT("COUNT ONE  /  MURDER"), TEXT("Count one. That on the night in question you murdered your wife, Vee."));
+			}
+			if (Beat == EACBeat::Charge2)
+			{
+				Say(TEXT("COUNT TWO  /  MURDER"), TEXT("Count two. That on the same night you murdered your brother, Axon."));
+			}
+			if (Beat == EACBeat::Charge3)
+			{
+				Say(TEXT("COUNT THREE  /  ARSON"), TEXT("Count three. That you set fire to the house you shared with them, the said Vee and Axon lying within."));
+			}
+			if (Beat == EACBeat::Charge4)
+			{
+				Say(TEXT("COUNT FOUR  /  MURDER"), TEXT("Count four. The murder of one hundred and fourteen others."));
 			}
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(Beat == EACBeat::Charge4 ? 4.4f : 3.0f))
+		else if (StepIndex == 1 && After(Beat == EACBeat::Charge4 ? 1.2f : 0.6f))
 		{
 			if (Beat == EACBeat::Charge4)
 			{
@@ -1722,10 +1766,21 @@ void AACDirector::TickBeat(float Step)
 			}
 			Pose(Player, EACPose::Idle);
 			Cut(TEXT("Shot_CourtDock"), TEXT("Mark_Dock"));
-			Speak(TEXT("THE COURT"), TEXT("The court has seen what it needs to see."), TEXT("vo_seen"));
+			Say(TEXT("THE COURT"), TEXT("You have heard the indictment and seen the exhibits. How do you plead?"));
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(3.2f))
+		else if (StepIndex == 1 && After(0.6f))
+		{
+			Say(TEXT("THE ACCUSED"), TEXT("Play the whole night first. Nothing cut."));
+			NextStep();
+		}
+		else if (StepIndex == 2 && After(0.5f))
+		{
+			UACSoundBank::Play(this, TEXT("gallery_react"), 0.2f);
+			Say(TEXT("THE COURT"), TEXT("Let the record show that the recording is played in full."));
+			NextStep();
+		}
+		else if (StepIndex == 3 && After(0.3f))
 		{
 			Gavel();
 			ClearText();
@@ -1734,7 +1789,7 @@ void AACDirector::TickBeat(float Step)
 			Card(TEXT("That is the cut the court was shown."), TEXT(""));
 			NextStep();
 		}
-		else if (StepIndex == 2)
+		else if (StepIndex == 4)
 		{
 			Black = 1.0f;
 			if (After(2.6f))
@@ -1778,7 +1833,7 @@ void AACDirector::TickBeat(float Step)
 				Pose(Brother, EACPose::Aim);
 			}
 			Cut(TEXT("Shot_BedroomDoor"), TEXT("Mark_BedroomDoor"));
-			Say(TEXT("HIS BROTHER"), TEXT("Step away from her."));
+			Say(TEXT("AXON"), TEXT("Vee, get clear of him!"));
 			UACSoundBank::Play(this, TEXT("door"), 0.9f);
 			UACSoundBank::Play(this, TEXT("tell"), 0.5f, 0.7f);
 			NextStep();
@@ -1871,14 +1926,14 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Idle);   // the pistol down at his side
 			}
 			Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife"));
-			Say(TEXT("HIS WIFE"), TEXT("They will send others for you. Finish it, and go."));
+			Say(TEXT("VEE"), TEXT("They'll send others. Don't be here when they come."));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(2.8f) && Pressed())
 		{
 			Pose(Player, EACPose::Aim);   // he raises it
 			UACSoundBank::Play(this, TEXT("cock"), 0.7f);
-			Say(TEXT("HIS WIFE"), TEXT("I am not asking you to forgive it."));
+			Say(TEXT("VEE"), TEXT("It wasn't all the posting. Some of it was only me."));
 			NextStep();
 		}
 		else if (StepIndex == 2 && After(1.6f) && Pressed())
@@ -1917,7 +1972,7 @@ void AACDirector::TickBeat(float Step)
 			Pose(Brother, EACPose::Aim);
 			Pose(Player, EACPose::Ready);
 			Cut(TEXT("Shot_RoofWide"), TEXT("Mark_Roof_Brother"));
-			Speak(TEXT("HIS BROTHER"), TEXT("Stay there. I mean it. Stay there."), TEXT("vo_r_stay"));
+			Say(TEXT("AXON"), TEXT("Stay there. I mean it. Stay there."));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(CVarACVoice.GetValueOnGameThread() != 0
@@ -1970,14 +2025,14 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Idle);
 			}
 			Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother"));
-			Say(TEXT("HIS BROTHER"), TEXT("I would have done it. You know I would have."));
+			Say(TEXT("AXON"), TEXT("I'd have done it. You know I would."));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(2.8f) && Pressed())
 		{
 			Pose(Player, EACPose::Aim);
 			UACSoundBank::Play(this, TEXT("cock"), 0.7f);
-			Say(TEXT("HIS BROTHER"), TEXT("Then you know why you cannot leave me here."));
+			Say(TEXT("AXON"), TEXT("So don't leave me for them to send again."));
 			NextStep();
 		}
 		else if (StepIndex == 2 && After(1.6f) && Pressed())
@@ -2038,34 +2093,49 @@ void AACDirector::TickBeat(float Step)
 		const AActor* Stairs = Find(TEXT("Mark_HomeStairs"));
 		const float ToTable = Player && Table ? FVector::Dist2D(Player->GetActorLocation(), Table->GetActorLocation()) : 0.0f;
 		const float ToStairs = Player && Stairs ? FVector::Dist2D(Player->GetActorLocation(), Stairs->GetActorLocation()) : 0.0f;
-		Hint = StepIndex < 2 ? TEXT("W A S D walk   MOUSE look   SHIFT hurry") : TEXT("");
+		Hint = StepIndex < 3 ? TEXT("W A S D walk   MOUSE look   SHIFT hurry") : TEXT("");
 		if (StepIndex == 0 && After(1.0f))
 		{
-			Say(TEXT("HIS WIFE"), TEXT("You are late. Sit, it is still warm."));
+			Say(TEXT("VEE"), TEXT("There you are. I'd nearly given your plate to Axon."));
 			Pose(Wife, EACPose::Greet);
 			NextStep();
 		}
-		else if (StepIndex == 1 && (ToTable < 260.0f || After(9.0f)))
+		else if (StepIndex == 1 && After(0.3f))
 		{
-			Say(TEXT("HIS BROTHER"), TEXT("Did you take it?"));
+			Say(TEXT("AXON"), TEXT("She did. I gave it back. Mostly."));
+			NextStep();
+		}
+		else if (StepIndex == 2 && (ToTable < 260.0f || After(7.0f)))
+		{
+			Say(TEXT("AXON"), TEXT("The handler rang the house. Twice. What did you say to him?"));
 			Pose(Brother, EACPose::Lean);
 			UACSoundBank::Play(this, TEXT("chair"), 0.35f, 1.0f, 0.06f);
 			Pose(Wife, EACPose::Watch);
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(2.4f))
+		else if (StepIndex == 3 && After(0.4f))
 		{
-			Say(TEXT("THE ACCUSED"), TEXT("No. I told them I am done."));
+			Say(TEXT("CLYDE"), TEXT("I said no."));
 			Pose(Wife, EACPose::Still);      // she already knows what this costs
+			NextStep();
+		}
+		else if (StepIndex == 4 && After(0.3f))
+		{
+			Say(TEXT("AXON"), TEXT("Nobody says no to that office."));
 			Pose(Brother, EACPose::Idle);
 			NextStep();
 		}
-		else if (StepIndex == 3 && After(2.8f))
+		else if (StepIndex == 5 && After(0.3f))
 		{
-			Say(TEXT("HIS WIFE"), TEXT("Then go and wash. I will bring it up to you."));
+			Say(TEXT("CLYDE"), TEXT("Then I'm the first. I'm done, Axon."));
 			NextStep();
 		}
-		else if (StepIndex == 4 && After(1.6f))
+		else if (StepIndex == 6 && After(0.9f))
+		{
+			Say(TEXT("VEE"), TEXT("...Go up and wash. I'll bring your plate."));
+			NextStep();
+		}
+		else if (StepIndex == 7 && After(1.2f))
 		{
 			if (ToStairs < 170.0f)
 			{
@@ -2076,7 +2146,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			else if (After(6.0f))
 			{
-				Say(TEXT(""), TEXT("The stairs are at the far door."));
+				Say(TEXT(""), TEXT("Upstairs is the far door."));
 			}
 		}
 		break;
@@ -2162,12 +2232,12 @@ void AACDirector::TickBeat(float Step)
 			}
 			Pose(Player, EACPose::Idle);
 			Cut(TEXT("Shot_CourtDock"), TEXT("Mark_Dock"));
-			Speak(TEXT("THE COURT"), TEXT("How does the accused plead?"), TEXT("vo_plead"));
+			Say(TEXT("THE COURT"), TEXT("The defendant will answer now. How do you plead?"));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(2.4f) && Pressed())
 		{
-			Speak(TEXT("THE ACCUSED"), TEXT("As charged."), TEXT("vo_ascharged"));
+			Say(TEXT("THE ACCUSED"), TEXT("As charged."));
 			NextStep();
 		}
 		else if (StepIndex == 2 && After(2.6f))

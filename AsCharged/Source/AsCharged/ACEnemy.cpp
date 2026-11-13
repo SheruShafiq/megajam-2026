@@ -118,13 +118,13 @@ void AACEnemy::BeginPhaseOne()
 	Strings = {
 		// The first blows are eased (an earlier tell, a longer guard) and the ease runs out by the end:
 		// the first parry a player ever makes should land, and the last of this phase should be earned.
-		String({ FACAttack(K::Cut, 0.95f, 0.50f).Eased(4) }, 1.5f, TEXT("They said you would refuse.")),
+		String({ FACAttack(K::Cut, 0.95f, 0.50f).Eased(4) }, 1.5f, TEXT("They rang before you were home.")),
 		String({ FACAttack(K::Sweep, 0.90f, 0.50f).Eased(4) }, 1.4f),
-		String({ FACAttack(K::Cut, 0.78f, 0.32f).Eased(3), FACAttack(K::Sweep, 0.50f, 0.50f).Eased(3) }, 1.5f, TEXT("I asked them for one more year.")),
+		String({ FACAttack(K::Cut, 0.78f, 0.32f).Eased(3), FACAttack(K::Sweep, 0.50f, 0.50f).Eased(3) }, 1.5f, TEXT("")),
 		String({ FACAttack(K::Thrust, 0.90f, 0.55f).Eased(2) }, 1.4f),
-		String({ FACAttack(K::Heavy, 1.25f, 0.65f).Eased(2) }, 1.5f, TEXT("Draw it. Please.")),
+		String({ FACAttack(K::Heavy, 1.25f, 0.65f).Eased(2) }, 1.5f, TEXT("Use it. Please. Use it.")),
 		String({ FACAttack(K::Sweep, 0.74f, 0.30f).Eased(1), FACAttack(K::Cut, 0.46f, 0.30f).Eased(1), FACAttack(K::Thrust, 0.62f, 0.55f).Eased(1) }, 1.6f),
-		String({ FACAttack(K::Cut, 0.68f, 0.28f), FACAttack(K::Cut, 0.42f, 0.32f), FACAttack(K::Heavy, 1.05f, 0.65f) }, 1.6f, TEXT("Do not make me be slow.")),
+		String({ FACAttack(K::Cut, 0.68f, 0.28f), FACAttack(K::Cut, 0.42f, 0.32f), FACAttack(K::Heavy, 1.05f, 0.65f) }, 1.6f, TEXT("Don't make me do this slowly.")),
 	};
 	bRanged = false;
 	bStringsInOrder = true;
@@ -146,9 +146,9 @@ void AACEnemy::BeginPhaseTwo()
 {
 	Strings = {
 		// Her first string of this phase is eased a step: the player is also learning the gun at the door.
-		String({ FACAttack(K::Cut, 0.70f, 0.30f).Eased(1), FACAttack(K::Thrust, 0.50f, 0.50f).Eased(1) }, 2.4f, TEXT("It was a posting. Eleven years of a posting.")),
+		String({ FACAttack(K::Cut, 0.70f, 0.30f).Eased(1), FACAttack(K::Thrust, 0.50f, 0.50f).Eased(1) }, 2.4f, TEXT("You were a posting. Eleven years of a posting.")),
 		String({ FACAttack(K::Sweep, 0.66f, 0.28f), FACAttack(K::Sweep, 0.44f, 0.50f) }, 2.6f),
-		String({ FACAttack(K::Heavy, 1.05f, 0.60f) }, 2.4f, TEXT("I stayed longer than they asked. That part was mine.")),
+		String({ FACAttack(K::Heavy, 1.05f, 0.60f) }, 2.4f, TEXT("")),
 		String({ FACAttack(K::Thrust, 0.66f, 0.28f), FACAttack(K::Cut, 0.42f, 0.28f), FACAttack(K::Sweep, 0.50f, 0.55f) }, 2.6f),
 	};
 	bRanged = false;
@@ -171,7 +171,7 @@ void AACEnemy::BeginPhaseThree()
 	Strings = {
 		String({ FACAttack(K::Cut, 0.66f, 0.28f), FACAttack(K::Sweep, 0.44f, 0.50f) }, 1.8f, TEXT("There you are.")),
 		String({ FACAttack(K::Thrust, 0.62f, 0.50f) }, 1.7f),
-		String({ FACAttack(K::Sweep, 0.62f, 0.26f), FACAttack(K::Cut, 0.40f, 0.26f), FACAttack(K::Heavy, 0.95f, 0.60f) }, 1.9f, TEXT("They will send others. Better ones.")),
+		String({ FACAttack(K::Sweep, 0.62f, 0.26f), FACAttack(K::Cut, 0.40f, 0.26f), FACAttack(K::Heavy, 0.95f, 0.60f) }, 1.9f, TEXT("They'll send others. Better than us.")),
 		String({ FACAttack(K::Cut, 0.60f, 0.26f), FACAttack(K::Thrust, 0.44f, 0.50f) }, 1.8f),
 	};
 	bRanged = false;
@@ -195,9 +195,9 @@ void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 {
 	Strings = {
 		// Stopping a bullet is new: the first is eased two steps and the next one, so it can be learned on the first try.
-		String({ FACAttack(K::Shot, 1.15f, 0.60f).Eased(2) }, 2.6f, TEXT("Step away from her.")),
+		String({ FACAttack(K::Shot, 1.15f, 0.60f).Eased(2) }, 2.6f, TEXT("")),
 		String({ FACAttack(K::Shot, 0.95f, 0.40f).Eased(1), FACAttack(K::Shot, 0.60f, 0.60f) }, 2.8f),
-		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("You taught me to do this.")),
+		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("You taught me this. Breathe out, you said.")),
 		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("Nobody walks. You know nobody walks.")),
 	};
 	bRanged = true;
@@ -241,17 +241,12 @@ void AACEnemy::Say(const FString& Words)
 {
 	CurrentLine = Words;
 	LineStamp = FPlatformTime::Seconds();
-	// Only recordings whose words already match the live script. The revised script remains a separate handoff.
-	if (CVarACVoice.GetValueOnGameThread() != 0)
+	LineSeconds = 3.4f;
+	const FName Voice = UACSoundBank::VoiceFor(Words);
+	if (CVarACVoice.GetValueOnGameThread() != 0 && !Voice.IsNone() && UACSoundBank::Exists(this, Voice))
 	{
-		if (Words == TEXT("Nobody walks. You know nobody walks."))
-		{
-			UACSoundBank::Play(this, TEXT("vo_b_walks"));
-		}
-		else if (Words == TEXT("There you are."))
-		{
-			UACSoundBank::Play(this, TEXT("vo_b_thereyou"));
-		}
+		UACSoundBank::Play(this, Voice);
+		LineSeconds = FMath::Max(LineSeconds, UACSoundBank::Duration(this, Voice) + 0.5f);   // the words stay up while spoken
 	}
 }
 
@@ -496,7 +491,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 			{
 				bSwingHeard = true;
 				UACSoundBank::Play(this, TEXT("swing"), 0.7f, Attack->bHeavy ? 0.8f : 1.0f, 0.06f);
-				Grunt(TEXT("effort"), 0.75f, Attack->bHeavy ? 1.0f : 0.6f);
+				Grunt(TEXT("effort"), 0.7f, Attack->bHeavy ? 0.8f : 0.3f);
 			}
 			const FACAttackLook& Look = ACLookFor(Attack->Kind);
 			Pose = bTellShown ? Look.Tell : Look.Windup;
@@ -829,7 +824,7 @@ EACAttackResult AACEnemy::TakeBlow(AACPlayer* From, float Damage, float PostureD
 
 	Health -= Mode == EACEnemyMode::Broken ? Damage * 1.5f : Damage;
 	UACSoundBank::Play(this, TEXT("cut"), 1.0f, 1.0f, 0.05f);
-	Grunt(TEXT("hurt"), 0.85f);
+	Grunt(TEXT("hurt"), 0.8f, 0.6f);
 	if (Combat)
 	{
 		Combat->Blood(UACCombatSubsystem::StruckAt(this, Away), Away, bCrush ? 16 : 12, bCrush ? 380.0f : 320.0f);   // a blow that lands, not one met
@@ -955,7 +950,7 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 	}
 	Health -= Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage;
 	UACSoundBank::Play(this, TEXT("bullet_hit"), 1.0f, 1.0f, 0.05f);
-	Grunt(TEXT("hurt"), 0.85f);
+	Grunt(TEXT("hurt"), 0.8f, 0.6f);
 	if (Combat)
 	{
 		Combat->Blood(Where, Direction, 16, 420.0f);   // the way the bullet was going

@@ -606,10 +606,13 @@ void AACFighter::Grunt(const TCHAR* What, float Volume, float Chance)
 {
 	// Nov 13: 23 grunts were generated in each fighter's voice and none was ever played ("the combat sounds and feels
 	// very empty"). The faceless have three, for anything.
-	if (FMath::FRand() > Chance)
+	// Not every time, and never two within a second and a half (the human: "the grunts are great but sometimes a bit much").
+	const double GruntNow = FPlatformTime::Seconds();
+	if (FMath::FRand() > Chance || GruntNow - LastGrunt < 1.5)
 	{
 		return;
 	}
+	LastGrunt = GruntNow;
 	const TCHAR* Who = Body == EACBody::Accused ? TEXT("clyde") : Body == EACBody::Wife ? TEXT("vee") : Body == EACBody::Brother ? TEXT("axon")
 		: Body == EACBody::Faceless ? TEXT("faceless") : nullptr;
 	if (!Who)

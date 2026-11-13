@@ -2507,3 +2507,20 @@ He: "I am positive something is horribly wrong in how you are doing audio". He w
   guard back; others caught at a different point of the deflect).
 - `tools/play.cmd` starts fullscreen: switching to fullscreen inside the game crashed it (a stack of window
   messages in Core; logged for the fix list: a judge could press it too).
+
+### 2026-11-13 (day 2), 16:50-17:30 local: the second draft goes in, voiced (claude-main; NOW C3, first half)
+He: "lets get the full voicing suite in... I am very excited!"
+- Every line the film speaks is now SCRIPT.md draft two, and every one has its recording: one table in
+  `UACSoundBank::VoiceFor` pairs words with clips, so whoever shows a line (the director, Vee or Axon mid-fight) it
+  speaks itself, once. A scene waits for a line to finish before its next step (`After` holds while a voice plays);
+  fight lines stay on screen as long as they are spoken. The court opens on the full draft (cleared, where were we,
+  the clerk, stand, remain standing), the counts are read in full under a "COUNT ONE / MURDER" label, the plea is
+  deferred in his own words ("Play the whole night first. Nothing cut.") and entered in the record; the kitchen has
+  its seven lines; the bedroom, Vee's last words and the roof are draft two. The record's three lines (the fire, the
+  nine days) are read into the court by the clerk: three new lines, about $0.01.
+- Long subtitles break onto two lines. The gallery murmur is a bed that drops away under the judge's first words.
+- Footsteps come from his feet (the ball of a foot coming down, thresholds from measured heights: 4 cm planted,
+  up to 17 lifted) instead of a key count that did not match the clip. Grunts: lower chances and never two within
+  1.5 s.
+- Tested: builds; the court filmed to count three. Not tested: the whole film through with voices (the editor's play
+  in the background is silent in this build), footsteps at full frame rate (the editor runs at 11 fps behind).

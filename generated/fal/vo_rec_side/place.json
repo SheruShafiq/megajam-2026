@@ -1,0 +1,7 @@
+{
+ "name": "vo_rec_side",
+ "place": "the fire: the record",
+ "text": "[reading into the record, quiet, without feeling] He laid them side by side. He left the door open.",
+ "voice": "George",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -66,6 +66,10 @@ LINES = {
     "vo_v_dontbe": (VEE, DIRECTED, "she is down", "[dying, whispering through tears] They'll send others. [gasps] Don't... be here when they come."),
     "vo_v_onlyme": (VEE, DIRECTED, "she is down: her last words", "[dying, barely a whisper, tender] It wasn't all the posting. [weak breath] Some of it was only me."),
     # The roof.
+    # The record, read into the court by the clerk (Nov 13: it was white type only; the human wants every line voiced).
+    "vo_rec_side": (CLERK, 0.5, "the fire: the record", "[reading into the record, quiet, without feeling] He laid them side by side. He left the door open."),
+    "vo_rec_run": (CLERK, 0.5, "the fire: the record", "[reading into the record, a short pause before it] He did not run."),
+    "vo_rec_face": (CLERK, 0.5, "the last charge: the record", "[reading into the record, low, almost to himself] They all wore the same face."),
     "vo_r_stay": (AXON, DIRECTED, "the roof", "[shouting over the wind, voice cracking] Stay there! I mean it. Stay there!"),
     "vo_r_done": (AXON, DIRECTED, "he is down", "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would."),
     "vo_r_leave": (AXON, DIRECTED, "he is down: his last words", "[dying, weakly, begging] So don't leave me... [breath] for them to send again."),

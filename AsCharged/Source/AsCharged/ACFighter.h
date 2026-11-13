@@ -97,6 +97,7 @@ public:
 	void SetGlint(bool bOn);
 	/** A breath, a grunt, a cry in this fighter's own voice (gr_<who>_<what>_<n>, made by gen_voices.py). Chance 0..1. */
 	void Grunt(const TCHAR* What, float Volume = 0.8f, float Chance = 1.0f);
+	double LastGrunt = -100.0;
 
 	UPROPERTY(EditAnywhere, Category = "AC|Body") EACBody Body = EACBody::Accused;
 	UPROPERTY(EditAnywhere, Category = "AC|Body") TObjectPtr<UAnimSequence> PoseLibrary;

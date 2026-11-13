@@ -59,6 +59,54 @@ USoundBase* UACSoundBank::FindQuiet(FName Name)
 	return Loaded;
 }
 
+FName UACSoundBank::VoiceFor(const FString& Words)
+{
+	// Every spoken line of the film, by its words (Nov 13: the second draft goes in, voiced; the human: "lets get the
+	// full voicing suite in"). Any line shown with these words plays its recording, whoever shows it.
+	static const TMap<FString, FName> Lines = {
+		{ TEXT("...and if the gallery cannot be quiet, the gallery will be cleared."), TEXT("vo_c_cleared") },
+		{ TEXT("Mr. Clerk. Where were we."), TEXT("vo_c_where") },
+		{ TEXT("The indictment, my lord. The defendant has not yet heard it read."), TEXT("vo_clerk_read") },
+		{ TEXT("Then he will hear it now. The defendant will stand."), TEXT("vo_c_stand") },
+		{ TEXT("The defendant will remain standing while the indictment is read."), TEXT("vo_c_remain") },
+		{ TEXT("Count one. That on the night in question you murdered your wife, Vee."), TEXT("vo_c_count1") },
+		{ TEXT("Count two. That on the same night you murdered your brother, Axon."), TEXT("vo_c_count2") },
+		{ TEXT("Count three. That you set fire to the house you shared with them, the said Vee and Axon lying within."), TEXT("vo_c_count3") },
+		{ TEXT("Count four. The murder of one hundred and fourteen others."), TEXT("vo_count4") },
+		{ TEXT("You have heard the indictment and seen the exhibits. How do you plead?"), TEXT("vo_c_plead1") },
+		{ TEXT("Play the whole night first. Nothing cut."), TEXT("vo_clyde_whole") },
+		{ TEXT("Let the record show that the recording is played in full."), TEXT("vo_c_record") },
+		{ TEXT("There you are. I'd nearly given your plate to Axon."), TEXT("vo_k_there") },
+		{ TEXT("She did. I gave it back. Mostly."), TEXT("vo_k_mostly") },
+		{ TEXT("The handler rang the house. Twice. What did you say to him?"), TEXT("vo_k_rang") },
+		{ TEXT("I said no."), TEXT("vo_k_no") },
+		{ TEXT("Nobody says no to that office."), TEXT("vo_k_nobody") },
+		{ TEXT("Then I'm the first. I'm done, Axon."), TEXT("vo_k_first") },
+		{ TEXT("...Go up and wash. I'll bring your plate."), TEXT("vo_k_wash") },
+		{ TEXT("They rang before you were home."), TEXT("vo_b_rang") },
+		{ TEXT("Use it. Please. Use it."), TEXT("vo_b_useit") },
+		{ TEXT("Don't make me do this slowly."), TEXT("vo_b_slowly") },
+		{ TEXT("Vee, get clear of him!"), TEXT("vo_b_clear") },
+		{ TEXT("You taught me this. Breathe out, you said."), TEXT("vo_b_breathe") },
+		{ TEXT("Nobody walks. You know nobody walks."), TEXT("vo_b_walks") },
+		{ TEXT("You were a posting. Eleven years of a posting."), TEXT("vo_b_posting") },
+		{ TEXT("There you are."), TEXT("vo_b_thereyou") },
+		{ TEXT("They'll send others. Better than us."), TEXT("vo_b_better") },
+		{ TEXT("They'll send others. Don't be here when they come."), TEXT("vo_v_dontbe") },
+		{ TEXT("It wasn't all the posting. Some of it was only me."), TEXT("vo_v_onlyme") },
+		{ TEXT("Stay there. I mean it. Stay there."), TEXT("vo_r_stay") },
+		{ TEXT("I'd have done it. You know I would."), TEXT("vo_r_done") },
+		{ TEXT("So don't leave me for them to send again."), TEXT("vo_r_leave") },
+		{ TEXT("He laid them side by side. He left the door open."), TEXT("vo_rec_side") },
+		{ TEXT("He did not run."), TEXT("vo_rec_run") },
+		{ TEXT("They all wore the same face."), TEXT("vo_rec_face") },
+		{ TEXT("The defendant will answer now. How do you plead?"), TEXT("vo_c_plead2") },
+		{ TEXT("As charged."), TEXT("vo_ascharged") },
+	};
+	const FName* Found = Lines.Find(Words);
+	return Found ? *Found : NAME_None;
+}
+
 bool UACSoundBank::Exists(const UObject* WorldContext, FName Name)
 {
 	UACSoundBank* Bank = Get(WorldContext);

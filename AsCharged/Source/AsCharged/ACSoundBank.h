@@ -25,6 +25,8 @@ public:
 	static void Play(const UObject* WorldContext, FName Name, float Volume = 1.0f, float Pitch = 1.0f, float PitchSpread = 0.0f);
 	/** Whether a sound by this name was made (no warning when it was not). */
 	static bool Exists(const UObject* WorldContext, FName Name);
+	/** The recording of a spoken line, by its exact words (SCRIPT.md draft two), or NAME_None. */
+	static FName VoiceFor(const FString& Words);
 	/** Length of an imported cue, or zero when absent; used to keep a spoken line inside its shot. */
 	static float Duration(const UObject* WorldContext, FName Name);
 
