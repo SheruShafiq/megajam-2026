@@ -22,7 +22,7 @@ import gen_sounds as gs  # noqa: E402
 # Cast. The court keeps the voice the human praised on Nov 12; Clyde keeps the voice of "As charged".
 COURT, CLERK, CLYDE, VEE, AXON, FACELESS = "Bill", "George", "Brian", "Sarah", "Liam", "Callum"
 STEADY, LIVE, RAW = 0.7, 0.45, 0.3   # stability: the court steady, the family alive, the grunts loose
-# Nov 13, 17:55: the human heard three takes of "Don't be here when they come" (0.45 with a short tag, 0.25, 0.15 with a
+# Nov 13, about 16:30: the human heard three takes of "Don't be here when they come" (0.45 with a short tag, 0.25, 0.15 with a
 # fuller direction and a gasp) and chose the last: "3 is great". The family's lines are remade that way; the first
 # takes are kept in generated/fal/<line>_v1_flat.
 DIRECTED = 0.15

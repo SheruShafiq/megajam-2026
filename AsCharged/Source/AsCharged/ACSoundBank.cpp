@@ -19,7 +19,7 @@ namespace
 	const float DuckLevel = 0.32f;   // the music under a spoken line: about 10 dB down
 	// The whole mix, recorded from the engine and measured (Scripts/listen.py), came out at -24.6 LUFS with
 	// its highest peak at -5.0 dBFS: quiet, with room to spare. Everything is lifted by 3.5 dB.
-	// Nov 13, 18:40, measured from the speakers (WASAPI loopback of the running game): the whole game peaked at -13 dBFS
+	// Nov 13, about 16:45, measured from the speakers (WASAPI loopback of the running game): the whole game peaked at -13 dBFS
 	// with the old 1.5, about 10 dB under what the arithmetic promised and with 12 dB of headroom unused. Raised by 8 dB.
 	const float MasterGain = 3.8f;
 	// Nov 13, the human: effects "too quiet", the parry "the subtlest". Effects are short bursts and the beds steady

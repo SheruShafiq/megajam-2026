@@ -2451,7 +2451,7 @@ and ran about an hour ahead; they are corrected to the clock.)
 - **Tested:** builds; a 4 s look at the first duel (`tools/strip.py`, ac.AutoPlay) runs with parries and sparks.
   **Not played by a person.** Gate 1 is his. Cost: Claude usage only, no paid calls.
 
-### 2026-11-13 (day 2), 15:45-17:10 local: the human plays, the driver tweaks (claude-main)
+### 2026-11-13 (day 2), 15:45-16:10 local: the human plays, the driver tweaks (claude-main)
 The human played the current build in its own window (`tools/play.cmd`, new: no editor for him) and talked; each
 round was fixed, rebuilt and reopened for him.
 - **Vanishing on a hit** (twice reported). Not the camera: a log of his body during a hit showed it in place and
@@ -2471,7 +2471,7 @@ round was fixed, rebuilt and reopened for him.
   3 sword, T a new take (no take counted, no help earned).
 - Tested: builds; frames of a hit, of the practice room. His ears and hands decide the rest.
 
-### 2026-11-13 (day 2), 17:10-18:00 local: his third round (claude-main)
+### 2026-11-13 (day 2), 16:10-16:30 local: his third round (claude-main)
 - **The real cause of the vanishing bodies**, found by measuring bones mid-shot (head 29 cm above the hips' anchor:
   the body folded flat). Two families of clips: 39 of his keep "stand up" in a root turned -90 (the library and
   Y-up imports), 14 keep the root at rest (the upright imports). Each plays well alone; a pose of one blended with
@@ -2486,13 +2486,13 @@ round was fixed, rebuilt and reopened for him.
   court 0.7: steady; the family 0.45; grunts 0.3) and an audio tag on a few lines only. High stability flattens
   emotion. A test of Vee's "Don't be here when they come" at 0.25 and 0.15 with a direction tag:
   `devlog/audio/voicetest/` (about $0.01). His ear decides before any line is remade.
-- 18:05: he chose take 3 ("3 is great, I like it alot"; then "this is incredible"). The family's 22 spoken lines
+- About 16:30: he chose take 3 ("3 is great, I like it alot"; then "this is incredible"). The family's 22 spoken lines
   (kitchen, bedroom fights, Vee and Axon down, the roof, Clyde's "Play the whole night first") remade at stability
   0.15, each with a direction written from its moment in the story; the first takes kept as `<line>_v1_flat`. The
   court and the clerk keep their steady voice; the street's nine thoughts wait with the street. Cost about $0.11
   (ElevenLabs speech v4 via fal, $0.08 per 1000 characters).
 
-### 2026-11-13 (day 2), 18:10-19:10 local: the sound was broken, not badly mixed (claude-main)
+### 2026-11-13 (day 2), 16:30-16:50 local: the sound was broken, not badly mixed (claude-main)
 He: "I am positive something is horribly wrong in how you are doing audio". He was right.
 - **Measured from the speakers** (WASAPI loopback of the running game: the editor's own recorder gives silence in
   this build). Two faults. (1) The settings' sound fader "Blades and blows" had the id `effects`, the same as the
