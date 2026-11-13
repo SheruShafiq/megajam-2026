@@ -35,6 +35,7 @@ enum class EACHeld : uint8
 	Gavel,
 	Knife,          // held reversed, the blade out of the bottom of the fist: the accused's guard, in his left hand
 	KnifeForward,   // held point first: what the wife attacks with
+	Paper,          // a page held by its corner between thumb and fingers: the judge reads the indictment (Nov 13)
 };
 
 /**
@@ -68,6 +69,7 @@ public:
 	void SetBody(EACBody NewBody);
 	EACPose GetShownPose() const { return ShownPose; }
 	EACHeld GetHeldRight() const { return HeldRight; }
+	EACHeld GetHeldLeft() const { return HeldLeft; }
 	/** The thing in the right hand, as it is drawn (for a camera that wants to look at it). */
 	UStaticMeshComponent* RightThing() const { return RightItem; }
 
@@ -84,6 +86,9 @@ public:
 	void RestRightThing(const FVector& HeadAt, const FVector& TowardHand, float Tilt, float Weight);
 	/** The left hand on a point (a bench top). */
 	void RestLeftHand(const FVector& At, float Weight);
+	/** The left hand that puts the thing it holds (a page) where Wanted says, solved from the grip: the page is placed
+	 *  and the hand follows, turned to fit. */
+	void RestLeftThing(const FTransform& Wanted, float Weight);
 	/** How far the far end of the right thing stands off its own axis (a gavel head's radius), in cm. */
 	float RightThingRadius() const;
 
@@ -116,6 +121,10 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> GavelMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> KnifeMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> KnifeForwardMesh;
+	UPROPERTY() TObjectPtr<UStaticMesh> PaperMesh;
+	/** Where a held thing sits in the left hand: the closed fist (this body's), and a page held by its corner. */
+	FTransform LeftFistGrip = FTransform::Identity;
+	FTransform LeftPaperGrip = FTransform::Identity;
 
 	UACAnimInstance* Anim() const;
 	/** bLiving: where this body has the stance as a clip (a fighting stance, a held guard), show the clip. A pose

@@ -142,8 +142,11 @@ void AACFighter::SetBody(EACBody NewBody)
 	// The cast's grips: measured on each new body's own closed fist (Handoff/held/scripts/ue_fist_centre.py, then the
 	// rule the old ones came from: x+0.2, y-1.9, z*0.685 of the fist's centre), with its curl donor's rotation; the
 	// left hand mirrors the right across the hand's x.
+	// The judge's is his own (Nov 13, Handoff/held/grips.json judgev2.r_fist): the inside of the loop his fingers make on
+	// his own hinge curl (A_Grip_Gavel_R in /Game/Anim/Judge, hinge_curl.py). The rule above put the handle at his
+	// fingertips, on top of his fingers in close-up.
 	static const FVector CastRight[] = { FVector(-0.27, -3.32, 7.84), FVector(-0.42, -3.87, 7.92), FVector(-0.63, -4.51, 8.11),
-		FVector::ZeroVector, FVector(-0.39, -3.13, 7.48), FVector(-0.39, -3.13, 7.48), FVector(-0.42, -3.87, 7.92) };
+		FVector::ZeroVector, FVector(-1.3, -2.8, 9.4), FVector(-0.39, -3.13, 7.48), FVector(-0.42, -3.87, 7.92) };
 	// whose hand frame each was fitted to (the body whose clips it plays): Clyde the accused's, Vee and the old woman the
 	// wife's, the brother the old brother's, the judge and the old man the faceless'
 	static const int32 CastRotationFrom[] = { 0, 1, 2, 3, 3, 3, 1 };
@@ -152,13 +155,17 @@ void AACFighter::SetBody(EACBody NewBody)
 		const int32 From = CastRotationFrom[Index];
 		const FVector R = CastRight[Index];
 		RightItem->SetRelativeTransform(FTransform(RightGrips[From].GetRotation(), R));
-		LeftItem->SetRelativeTransform(FTransform(LeftGrips[From].GetRotation(), FVector(-R.X, R.Y, R.Z)));
+		LeftFistGrip = FTransform(LeftGrips[From].GetRotation(), FVector(-R.X, R.Y, R.Z));
 	}
 	else
 	{
 		RightItem->SetRelativeTransform(RightGrips[Donor]);
-		LeftItem->SetRelativeTransform(LeftGrips[Donor]);
+		LeftFistGrip = LeftGrips[Donor];
 	}
+	// A page by its corner (Paper.glb's origin), between the thumb and the fingers of the judge's pinch (A_Grip_Paper_L,
+	// hinge_curl.py), turned a quarter about the palm's normal so its text runs up from the hand (grips.json l_paper).
+	LeftPaperGrip = FTransform(FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-90.0f)), FVector(1.0, -1.6, 10.0));
+	LeftItem->SetRelativeTransform(HeldLeft == EACHeld::Paper ? LeftPaperGrip : LeftFistGrip);
 	USkeletalMeshComponent* BodyMesh = GetMesh();
 	BodyMesh->SetSkeletalMeshAsset(NewMesh);
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
@@ -210,7 +217,7 @@ void AACFighter::SetBody(EACBody NewBody)
 		TEXT("Hit_Front"), TEXT("Hit_Hard"), TEXT("Gavel_Strike"), TEXT("Gavel_Strike_Held"), TEXT("Reload"), TEXT("Pistol_Rest"),
 		// Fingers closed on a thing, one frame each: A_Grip_<Thing>_<R|L>.
 		TEXT("Grip_Pistol_R"), TEXT("Grip_Pistol_L"), TEXT("Grip_Gavel_R"), TEXT("Grip_Sword_R"), TEXT("Grip_Sheath_L"),
-		TEXT("Grip_Knife_L"), TEXT("Grip_Knife_R"), TEXT("Guard_Knife"), TEXT("Deflect_Knife"),
+		TEXT("Grip_Knife_L"), TEXT("Grip_Knife_R"), TEXT("Guard_Knife"), TEXT("Deflect_Knife"), TEXT("Grip_Paper_L"),
 		// The judge's own (Nov 13): presiding with his hands on the bench, alive.
 		TEXT("Preside") })
 	{
@@ -361,6 +368,8 @@ void AACFighter::BeginPlay()
 	}
 	KnifeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Held/Knife_Reverse/StaticMeshes/SM_HeldKnife.SM_HeldKnife"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	KnifeForwardMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Held/Knife_Forward/StaticMeshes/SM_HeldKnifeFwd.SM_HeldKnifeFwd"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	// the indictment the judge reads from (Handoff/held/scripts/make_paper.py, modelled by script)
+	PaperMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Held/Paper/StaticMeshes/SM_HeldPaper.SM_HeldPaper"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	ShownPose = EACPose::Count;
 	SetBody(Body);
 }
@@ -443,13 +452,14 @@ UStaticMesh* AACFighter::MeshFor(EACHeld Held) const
 	case EACHeld::Gavel: return GavelMesh;
 	case EACHeld::Knife: return KnifeMesh ? KnifeMesh : SheathedSwordMesh;   // a project without the knife yet: the sheathed sword stands in
 	case EACHeld::KnifeForward: return KnifeForwardMesh ? KnifeForwardMesh : SwordMesh;
+	case EACHeld::Paper: return PaperMesh;
 	default: return nullptr;
 	}
 }
 
 void AACFighter::RefreshGrip()
 {
-	static const TCHAR* Things[] = { TEXT(""), TEXT("Sword"), TEXT("Sheath"), TEXT("Pistol"), TEXT("Gavel"), TEXT("Knife"), TEXT("Knife") };   // by EACHeld
+	static const TCHAR* Things[] = { TEXT(""), TEXT("Sword"), TEXT("Sheath"), TEXT("Pistol"), TEXT("Gavel"), TEXT("Knife"), TEXT("Knife"), TEXT("Paper") };   // by EACHeld
 	const auto Curl = [this](EACHeld Held, const TCHAR* Hand) -> UAnimSequence*
 	{
 		if (Held == EACHeld::None)
@@ -478,6 +488,7 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 	HeldLeft = Left;
 	RightItem->SetStaticMesh(MeshFor(Right));
 	LeftItem->SetStaticMesh(MeshFor(Left));
+	LeftItem->SetRelativeTransform(Left == EACHeld::Paper ? LeftPaperGrip : LeftFistGrip);
 	RefreshGrip();
 	// What is in the hands decides which stance clip a pose means: show the current pose again.
 	if (!bPoseLocked && ShownPose != EACPose::Count)
@@ -556,6 +567,19 @@ void AACFighter::RestLeftHand(const FVector& At, float Weight)
 	{
 		Arms->PinHand(false, FTransform(FQuat::Identity, At), Weight, false);
 	}
+}
+
+void AACFighter::RestLeftThing(const FTransform& Wanted, float Weight)
+{
+	UACAnimInstance* Arms = Anim();
+	if (!Arms)
+	{
+		return;
+	}
+	// The thing sits in the hand the same way wherever the hand is: the hand is the thing's place less the grip.
+	FTransform HandWanted = LeftItem->GetRelativeTransform().Inverse() * Wanted;
+	HandWanted.SetScale3D(FVector::OneVector);
+	Arms->PinHand(false, HandWanted, Weight, true);
 }
 
 FVector AACFighter::RightItemPoint(float Along, float Forward) const

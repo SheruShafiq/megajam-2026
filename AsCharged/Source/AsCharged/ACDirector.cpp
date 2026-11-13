@@ -258,7 +258,17 @@ void AACDirector::TickBench()
 	const FVector Head = BenchBlockTop + FVector(0, 0, Radius + 34.0f * Lift) - Ahead * 12.0f * Lift;
 	// the handle lies back toward his right side
 	Judge->RestRightThing(Head, -Ahead * 0.8f + Right * 0.6f, Tilt, 1.0f);
-	Judge->RestLeftHand(FVector(At.X, At.Y, 0.0f) + Ahead * 30.0f - Right * 22.0f + FVector(0, 0, BenchTop + 4.0f), 1.0f);
+	// His other hand holds the indictment he reads from (the human, Nov 13: the empty hand's fingers were the worst thing
+	// in a close-up). The page is placed and the hand follows: its foot a hand's width above the bench, left of his
+	// middle, leaning back from him so its face is turned up to his eyes and its text runs away from him.
+	if (Judge->GetHeldLeft() != EACHeld::Paper)
+	{
+		Judge->Hold(Judge->GetHeldRight(), EACHeld::Paper);
+	}
+	const FVector PageUp = (FVector::UpVector * 0.77f + Ahead * 0.64f).GetSafeNormal();
+	const FVector PageCorner = FVector(At.X, At.Y, 0.0f) + Ahead * 28.0f - Right * 20.0f + FVector(0, 0, BenchTop + 6.0f);
+	// the page runs from the held corner toward his middle (its -X), up along its Z
+	Judge->RestLeftThing(FTransform(FRotationMatrix::MakeFromXZ(-Right, PageUp).ToQuat(), PageCorner), 1.0f);
 }
 
 bool AACDirector::WarmUpTick()

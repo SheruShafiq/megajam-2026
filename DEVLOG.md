@@ -2164,3 +2164,24 @@ the chest up behind the desk.** So the coat cloth stops here.
 the game yet: the game's judge is the faceless body with the faceless grips, and the lead session owns that code; the
 pieces to take are `grips.json` → `judgev2` (r_fist, l_paper), `grip_curls.json` → `judgev2` (Gavel_R, Paper_L),
 `Handoff/held/meshes/Paper.glb` and the left forearm roll (70 degrees about the grip's long axis).
+
+**13:00, the judge's hands into the game (the human: "You do it").** In the game the judge is the human's model on the
+faceless skeleton; his gavel arm is solved every frame so the head meets the block (`TickBench`), not played from a
+clip, so only the hand itself changed:
+- `ACFighter::SetBody`: his right grip is his own, (-1.3, -2.8, 9.4) cm. His curls are one-frame clips in
+  `/Game/Anim/Judge` (found before the faceless donor's): `A_Grip_Gavel_R` (the hinge fist) and `A_Grip_Paper_L`
+  (the pinch), written by `Handoff/held/scripts/install_judge_hands.py`, which also imports the page as
+  `/Game/Props/Held/Paper/.../SM_HeldPaper` (now in `import_assets.py`'s held list).
+- A new held thing, `EACHeld::Paper`, with its own left grip (the page's corner between thumb and fingers). The
+  director hands the court judge the page in `TickBench` (the level script, which has another session's edits in
+  progress, is untouched), and places the page itself: its foot a hand's width over the bench, left of his middle,
+  leaning back so its face turns up to him. `AACFighter::RestLeftThing` solves the hand from it (the grip inverted,
+  the arm by the two-bone solver, the wrist turned).
+- `AsCharged/Scripts/judge_hands.py` plays the court and photographs both hands from outside, over his shoulder and in
+  front, at rest and during `ac.Strike`. Over his shoulder the indictment reads level; the fist stays on the handle
+  through the raise. Offscreen stills: shape and placement, not the look.
+
+![The judge's hands in play: right and left, outside, over his shoulder, in front; at rest and 0.3 s into a strike](devlog/img/2026-11-13-judge-hands-in-game.png)
+![Over his shoulder: the indictment, and the gavel raised](devlog/img/2026-11-13-judge-hands-over-shoulder.png)
+
+**Open.** Not packaged yet. The human has not seen it in play. The dream judge (another set) still holds only the gavel.

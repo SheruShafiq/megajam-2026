@@ -24,7 +24,7 @@ BODIES = {
 PROPS = ["Sword", "SheathedSword", "Pistol", "Gavel"]
 # Generated with Rodin and fitted by the second session (Handoff/held): the same handle point and lengths as the
 # box-built props above, which stay as the fallback. Import with --only held.
-HELD = [("Pistol", "SM_HeldPistol"), ("Gavel", "SM_HeldGavel"), ("Knife_Reverse", "SM_HeldKnife"), ("Knife_Forward", "SM_HeldKnifeFwd")]
+HELD = [("Pistol", "SM_HeldPistol"), ("Gavel", "SM_HeldGavel"), ("Knife_Reverse", "SM_HeldKnife"), ("Knife_Forward", "SM_HeldKnifeFwd"), ("Paper", "SM_HeldPaper")]   # Paper: the judge's indictment, modelled by script (make_paper.py)
 
 SAVE = """
 import unreal
