@@ -11,7 +11,8 @@ local), 61 to the hard deadline (Nov 16, 02:59 local).
 1. The idea is strong and the theme fit is the best thing we have. The judge, his voice, the bench menu, the kitchen
    and the composed frames are at or near the bar. Nothing else is.
 2. The fights, which decide Fun and Gameplay (Fun breaks ties), are where they were 20 hours ago: a proposal. They
-   are slow by their own numbers and the climax is one button pressed 114 times.
+   are slow by their own numbers, a tapped parry fails where a held one works, and the climax is one button
+   pressed 37 times.
 3. The cast's look, the bright rim and outline that makes the dark figures a style, **never reached the game**. It
    exists only in the test films. This is the cheapest large win in the project.
 4. The words the human called awful on Nov 12 **are still the words in the game**. The rewrite is written and partly
@@ -68,7 +69,14 @@ dev log, a plan from Nov 11 and three half-superseded design files.
 | He is slow and heavy by design | `ACPlayer.h:147-150`, `ACPlayer.cpp:84-88`: walk 170 cm/s, knife up 120, aiming 95, acceleration 820 ("slow to start"), turn 330 degrees a second | "Laggy controls". A step (430 cm/s for 0.4 s) is the only quick thing he owns |
 | Guns tickle | `ACPlayer.h:151-152`, `ACDirector.cpp:800`: one shot every 0.55 s for 1 damage; the brother on the roof has 16 | His own question: "do we shoot the enemy? ... that's an immediate kill". In the game it is the opposite |
 | The camera is far, high and off to the side | `ACPlayer.cpp:27-32`: arm 335 cm, 105 cm to the right, lens 72 degrees, in rooms 2.9 to 3.0 m high | The real cause of "the house is so cramped" and of fight frames that show floor |
-| The last charge is one button, 114 times, with a sword | `ACDirector.cpp:2036-2068` (`Kills >= 114`, `Pressed()`), `:782` `DrawSword()` | The climax breaks the project's own rule ("press on time is not gameplay") and still holds the weapon he threw out |
+| A tapped parry fails | `ACPlayer.cpp` about `:248, :952`: a released tap keeps the knife up 0.12 s and a parry needs it up at impact, so a tap 130 to 220 ms early is a hit while the same press held is a parry. The test hand's tap lasts 0.30 s (`:41`) | "Parry sucks". Every measured pass of the fights was made by a hand that cannot make this mistake |
+| Clicks are dropped in silence | `ACPlayer.cpp` about `:674, :813, :822`: left mouse does nothing inside 0.55 s, with the knife up (the guard the game teaches), mid-step or staggered; only the guard press is remembered | "Laggy controls" |
+| Shots miss up close by geometry | The bullet runs along the camera's line, 105 cm to the right of his body; the crosshair is a 5 px dot at 40% (`ACHUD.cpp` about `:476`) | "Hits don't land" |
+| What ends a fight is hidden | DuelTwo ends only when an unlabelled 5 px meter fills, about ten parries; driving the brother off advances nothing. The first duel can be won by backing away nine times, because any miss of hers costs her posture (`ACEnemy.cpp` about `:717`). The roof needs no parry: fourteen plain shots win | "Where is the difficulty", "no identity" |
+| The game says one thing and does another | The tip says "He will not fire through her"; his bullets ignore a body in the line once a string has begun (`ACEnemy.cpp` about `:634, :530`). Her knife lands from 230 cm. Slow motion slows the player too (`ACCombatSubsystem.cpp` about `:327`). The steady shot, the one link between knife and gun, is never shown | Rules a player cannot learn |
+| No weight | No camera shake exists anywhere in the source; no hit-stop when his own bullet lands | Hits that do not feel like hits |
+| Swords still on screen | The practice partner, a sheathed sword in his hand in the kitchen (`ACDirector.cpp:690`), the last charge | "No katanas anywhere" |
+| The last charge is one button, 37 presses, with a sword | `ACDirector.cpp:1206-1263`: each press teleports him and a prop into poses and cuts; the count runs ahead of the hand by ones, threes and fives to 114. `:782` `DrawSword()` | No agency and no way to fail in the climax, against the project's own rule ("press on time is not gameplay"), holding the weapon he threw out |
 | The cast has no rim, no outline | No `/Game/Look/Figure`, no overlay or material code in `ACFighter.cpp`, `install_bodies.py` sets no materials; `Handoff/anim/INSTALL_NEW_BODIES.md:32`: "The game has its own look; check them under it." Nobody did | Dark glossy figures in dark rooms: faces and limbs vanish (`devlog/look/bedroom_tripo_shots.png`, `street_tripo.png`). In `Handoff/art/figures_v3_in_action.mp4` the same bodies are striking |
 | First-draft words | `ACDirector.cpp:1686, 1694` still show "That is the cut the court was shown." and "This is the night, uncut."; `:1995-2016` the old kitchen lines; speakers are "HIS WIFE", "HIS BROTHER" | The human's sharpest note on writing, 20 hours old. `SCRIPT.md` draft two answers it and is not in the game |
 | The bedroom is a hall | `make_sets.py:764-765, 791-848`: 13 x 9 m under a 3 m lid, lit by four small lamps (170 to 520 cd) and a row of kickers | Enlarging the room answered "cramped" with emptiness (`devlog/look/bedroom_fix2_shots.png`) |
@@ -88,31 +96,41 @@ animations" are not within reach at quality in two days: say so and route around
 shot and a fall, which exist. So make guns the meat and the blade the exception:
 
 Build, in this order, each played by him before the next:
-1. **Feel (2 h).** In a fight he jogs at about 400 cm/s with acceleration near 2,400 and turns at 720 degrees a
-   second; the slow walk stays for the kitchen and the street. Camera: arm about 220, 55 to the side, lens 78-80.
-   Hit-stop, a camera kick and a shove on everything that lands. Numbers are a start: he tunes them by hand in one
-   sitting with the console.
+1. **Hands first, then feel (3 h).** Three faults before any tuning: a tapped right mouse parries for its whole
+   window; left mouse is never silently dead (one press is remembered, and he can fire with the knife up); the
+   bullet leaves the muzzle for the point the camera aims at, with a crosshair he can see. Then the numbers: in a
+   fight he jogs at about 400 cm/s with acceleration near 2,400 and turns at 720 degrees a second; the slow walk
+   stays for the kitchen and the street. Camera: arm about 220, 55 to the side, lens 78-80. Hit-stop, a camera
+   kick and a shove on everything that lands, his own bullets included. These are starting values as console
+   variables (most are `const` today): he sets them by hand in one sitting.
 2. **The aim line and the cut (3 h).** A thin red line from each gunman to its target, tightening for 0.7 s, then
-   the flash. Right mouse on the flash cuts the bullet away (exists: `ReceiveAttack`). In the last 0.15 s it goes
-   back down its own line. One bullet kills a faceless gunman; Axon takes three and flees or falls.
+   the flash. The aim locks when the line appears, so walking out of it works (today only the step's 0.28 s
+   avoids a bullet), and the line is checked again for every shot of a string (today a bullet passes through
+   Vee). Right mouse on the flash cuts the bullet away (exists). In the last 0.15 s it goes back down its own line
+   (the code for that exists, gated on the old sword). One bullet kills a faceless gunman; Axon takes three.
 3. **Tells by light (1-2 h, after D1 below).** The attacker's outline flares before a blow or a shot and pulses
    while they are open. A tell that does not depend on animation quality, visible from behind his shoulder.
 4. **Pressure (2 h).** Blade enemies stop backing off between strings (`RestDistance`, the retreat at
    `ACEnemy.cpp:412-415`); rests shorten. The turn token stays: it is what makes a crowd fair.
-5. **Open, then shoot (1 h).** A blade knocked aside leaves the attacker open for 1.2 s; left mouse at an open
-   enemy is a point-blank shot with the heaviest hit-stop we have. No takedown clips. Vee in phase one stays as she
-   is in rules (he will not fire; three clean cuts break her), only faster.
+5. **Open, then shoot (1 h).** A blade knocked aside leaves the attacker open for 1.2 s (today she recovers in
+   0.26 to 0.65 s and goes on); left mouse at an open enemy is a point-blank shot with the heaviest hit-stop we
+   have. No takedown clips. Vee in phase one stays as she is in rules (he will not fire; three clean cuts break
+   her), only faster, and backing away no longer wins it.
+6. **Say what ends each fight (1 h).** Her guard breaking, his line on Axon, the count: shown, or the hidden meter
+   goes. The steady shot after a cut is shown too; it is the one link between the knife and the gun.
 
 Cut from COMBAT.md: disarms, paired takedowns, feints, circling, the slow-time chain.
 Total: about a day of one session, with two sittings of the human. The fallback tag stays as it is.
 
-### C2. The last charge: a real fight if step 2 above is good in his hands by Nov 14 midday, else twelve presses
-- **If yes (4-6 h):** the dream hall as an arena on the same rules. Three waves of faceless: knife rushers and one
-  or two gunmen with lines. One bullet or one returned bullet each. The count runs with every kill and jumps on a
-  gavel cut between waves, so 114 is reached in about 90 seconds. Ends at the judge with the gavel, as now.
-  Everything it needs exists: `BeginGunman`, the blade strings on the faceless body, the turn token.
-- **If no:** keep the montage, twelve presses instead of 114, the count jumping nine or ten at a time, the pistol
-  in his hand, about 20 seconds.
+### C2. The last charge: a real fight if step 2 above is good in his hands by Nov 14 midday, else the montage stays
+- **If yes (6-8 h, the largest single job on the list):** the dream hall as an arena on the same rules. Three
+  waves of faceless: gunmen with lines first, knife rushers if time allows. One bullet or one returned bullet
+  each. The count runs with every kill and jumps on a gavel cut between waves, so 114 is reached in about 90
+  seconds. Ends at the judge with the gavel, as now. What exists: the gunman's logic, the faceless body and its
+  blade clips, the turn token. What does not: a faceless enemy (the crowd today are props, `AACExtra`), a spawner,
+  and room for more than one attacker (the token and the player's parry both assume one).
+- **If no:** the montage stays as it is in structure (37 presses, the count running ahead of the hand, about half
+  a minute), with the pistol and the knife in his hands and in the poses.
 Either way the sword goes.
 
 ### C3. The house: build its spine, not the house
@@ -217,3 +235,8 @@ lines cited, the level script's bedroom and look sections, and about twenty of t
 Not done: I did not play it or drive the editor, and I heard nothing. Four of six parallel audits (the film's
 flow, animation, sets and light, menus and launch) were cut off by the usage limit and replaced by my own narrower
 reading; the menus, settings and launch code are the part I looked at least.
+
+The fight audit (every line of the player, enemy, combat and controller code, read by a sub-agent; nothing run)
+finished after the first version of this file and is folded in above; its line numbers are the working tree at
+14:32, while Codex was editing the same files, so they are marked "about". **A correction:** the first version said
+the last charge was 114 presses. It is 37; I had read the kill count as the press count.

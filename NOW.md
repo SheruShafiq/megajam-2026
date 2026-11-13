@@ -22,7 +22,7 @@ without them.
 |---|---|---|
 | 1 | The fights | COMBAT.md's identity with its cheap half only: feel, aim line and the cut, tells by light, pressure, open-then-shoot. No takedown, disarm or feint clips. |
 | 2 | The house | Its spine only: kitchen, hall and stair, landing, bedroom as one shell, six hours, the teleport as fallback. Not the five-room house. |
-| 3 | The last charge | A real arena on the fight rules if the bullet cut is good in his hands by Nov 14 midday; otherwise twelve presses, not 114. The sword goes either way. |
+| 3 | The last charge | A real arena on the fight rules (6-8 h: no faceless enemy exists yet) if the bullet cut is good in his hands by Nov 14 midday; otherwise today's montage of 37 presses stays, with pistol and knife. The sword goes either way. |
 | 4 | The street walk | Parked until the Nov 14 evening build is green. |
 | 5 | Packaged runs | A package every night, played unseen (`-RenderOffScreen`) or while he is away. |
 | 6 | The second-draft script | Goes into the game now; he reads it by playing the court. |
@@ -30,14 +30,23 @@ without them.
 ## The queue, in order (three lanes; one session each)
 **Lane A: fights** (the strongest model). Owns `ACPlayer.*`, `ACEnemy.*`, `ACCombatSubsystem.*`, `ACTuning.*` and
 the fight beats of `ACDirector.cpp` (DuelOne to RoofDuel, Rampage, their cases in `EnterBeat`).
+- [ ] A0. Hands first (faults, not tuning): a tapped right mouse parries for its whole window (today the knife
+      drops after 0.12 s, so a tap fails where a hold works); left mouse is never silently dead (remember one
+      press; let him fire with the knife up); the bullet leaves the muzzle for the point the camera aims at; a
+      crosshair he can see. The test hand taps for 0.30 s and never moves: it cannot find these, a person can.
 - [ ] A1. Feel pass: fight speed, acceleration, turn rate, camera arm, side offset and lens as `ac.*` console
-      variables, so the human sets them by hand in one sitting. Hit-stop, camera kick and shove on every landed thing.
-- [ ] A2. The aim line on every gunman; the cut; a bullet cut in its last 0.15 s goes back down its line; one
-      bullet kills a faceless gunman.
+      variables (most are `const` today), so the human sets them by hand in one sitting. Hit-stop, a camera kick
+      (none exists) and a shove on every landed thing, his own bullets included. Vertical sync is on by default
+      (`ACSettings.cpp` about `:240`): let him try the fights with it off.
+- [ ] A2. The aim line on every gunman, the aim locked when it appears, the line checked for every shot of a
+      string (bullets pass through Vee today); the cut; a bullet cut in its last 0.15 s goes back down its line
+      (the code exists, gated on the old sword); one bullet kills a faceless gunman.
 - [ ] A3. Tells by light on the outline (needs B1).
-- [ ] A4. Blades press: no backing off between strings, shorter rests.
+- [ ] A4. Blades press: no backing off between strings, shorter rests; backing away no longer wins the first duel.
 - [ ] A5. Open, then shoot. Vee's phase one faster. The roof: Axon takes three, not fourteen.
-- [ ] A6. The last charge, by decision 3.
+- [ ] A6. What ends each fight is shown (the hidden meter of the second duel gets a name or goes); the steady
+      shot after a cut is shown. Swords off the screen: the practice partner, the sheathed one in the kitchen.
+- [ ] A7. The last charge, by decision 3.
 
 **Lane B: look and house.** Owns `AsCharged/Scripts/make_sets.py`, the look scripts, materials and lights.
 - [ ] B1. The rim and the outline on every body in the game, at the film's brightness, one colour per set
