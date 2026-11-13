@@ -193,7 +193,7 @@ void UACAnimInstance::SetStride(bool bNowWalking, bool bNowStance)
 }
 
 static TAutoConsoleVariable<FString> CVarACKnifeWrist(
-	TEXT("ac.KnifeWrist"), TEXT("0 0 0"),
+	TEXT("ac.KnifeWrist"), TEXT("-30 0 0"),
 	TEXT("A knife in the right hand: its wrist turned by these degrees (about the hand bone's own X, Y, Z) over whatever the clip does (the human, Nov 13: her hand curls up to hold the knife, not down). Live."));
 static TAutoConsoleVariable<FString> CVarACSupport(
 	TEXT("ac.Support"), TEXT("-1 3.5 8 0"),

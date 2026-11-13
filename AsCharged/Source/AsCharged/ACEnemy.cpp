@@ -349,9 +349,9 @@ void AACEnemy::BeginString()
 	BeginAttack();
 }
 
-static TAutoConsoleVariable<FString> CVarVeeCut(TEXT("ac.VeeCut"), TEXT(""), TEXT("A candidate knife cut for Vee by clip name (Cand_Cut5); empty: the one in the game. Next blow."));
-static TAutoConsoleVariable<FString> CVarVeeSweep(TEXT("ac.VeeSweep"), TEXT(""), TEXT("A candidate knife sweep for Vee by clip name (Cand_Sweep1). Next blow."));
-static TAutoConsoleVariable<FString> CVarVeeThrust(TEXT("ac.VeeThrust"), TEXT(""), TEXT("A candidate knife thrust for Vee by clip name (Cand_Thrust0). Next blow."));
+static TAutoConsoleVariable<FString> CVarVeeCut(TEXT("ac.VeeCut"), TEXT("Mx_StabB"), TEXT("A candidate knife cut for Vee by clip name (Cand_Cut5); empty: the one in the game. Next blow."));
+static TAutoConsoleVariable<FString> CVarVeeSweep(TEXT("ac.VeeSweep"), TEXT("Mx_AltB"), TEXT("A candidate knife sweep for Vee by clip name (Cand_Sweep1). Next blow."));
+static TAutoConsoleVariable<FString> CVarVeeThrust(TEXT("ac.VeeThrust"), TEXT("Mx_StabB"), TEXT("A candidate knife thrust for Vee by clip name (Cand_Thrust0). Next blow."));
 
 void AACEnemy::BeginAttack()
 {
@@ -388,7 +388,7 @@ void AACEnemy::BeginAttack()
 			const bool bPick = !Pick.IsEmpty() && EnsureClip(Pick);
 			const FString Name = bPick ? Pick : FString(Entry.Clip);
 			const bool bFirstRound = Pick == TEXT("Cand_Cut1") || Pick == TEXT("Cand_Cut2") || Pick == TEXT("Cand_Cut3");
-			const float Land = !bPick ? Entry.Land : (bFirstRound ? 0.63f : (Pick == TEXT("Cand_Thrust4") ? 0.52f : 0.75f));
+			const float Land = !bPick ? Entry.Land : (bFirstRound || Pick == TEXT("Mx_AltB") ? 0.63f : (Pick == TEXT("Cand_Thrust4") ? 0.52f : 0.75f));
 			if (Entry.Kind == Blow->Kind && GetHeldRight() == EACHeld::KnifeForward && HasClip(*Name))
 			{
 				bPlayed = PlayBlow(*Name, Land, Blow->Windup);

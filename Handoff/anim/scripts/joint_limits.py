@@ -166,7 +166,13 @@ def main():
     samples, first = [], None
     try:
         for _ in range(2000):
-            r = c.python(tmp, {"tag": a.tag, "bones": BONES})
+            try:
+                r = c.python(tmp, {"tag": a.tag, "bones": BONES})
+            except RuntimeError as e:   # the editor preparing clips after a restart blocks its tools for a while
+                if "slow task" not in str(e):
+                    raise
+                time.sleep(2)
+                continue
             s = r if isinstance(r, dict) else json.loads(r)
             if "_t" not in s:
                 continue

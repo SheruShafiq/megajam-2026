@@ -2902,3 +2902,8 @@ rigged / all of our characters ... maybe the AI generated animations are better 
   the handle from every side; the wrist bends 23 degrees typically, 64 at most (his option 6, -120, bent it to 154).
   `ac.CandKnife 1` until he picks. `Handoff/anim/scripts/hand_shots.py`: close-ups from the hand bone itself.
 - Sent: `devlog/img/2026-11-13-vee-knife-grip.jpg`, `devlog/video/vee_own_bones_before_after.mp4`. Not played.
+- **21:25, his yes** ("it's beginning to look pretty darn nice, I like everything more about the new fixed Vee"): the
+  fixed Vee is the default now: her donor clips on her own bones, her own knife curl with the handle in it and the wrist
+  at -30, his Mixamo knife idle as her guard and his Stabbing as her cut and thrust (the blade passes at 0.75 s,
+  measured), "assasin alt" as the backhand (0.63 s), the quicker generated walks at 165 cm/s, the resting left hand.
+  In play, 10 s of the bedroom fight: **0 flags** over 195 samples (arms never closer than 28 cm, wrists at most 61).

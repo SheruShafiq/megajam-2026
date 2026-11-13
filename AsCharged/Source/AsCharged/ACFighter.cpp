@@ -17,23 +17,23 @@ static TAutoConsoleVariable<int32> CVarOldBodies(
 	TEXT("ac.OldBodies"), 0,
 	TEXT("1: the first day's bodies instead of the human's cast (for comparison). Takes effect when a body is set (play start)."));
 static TAutoConsoleVariable<int32> CVarOwnClips(
-	TEXT("ac.OwnClips"), 0,
+	TEXT("ac.OwnClips"), 1,
 	TEXT("1: the cast play their donors' clips re-transferred onto their own bones (Anim/VeeV3, BrotherV2, ClydeV2, JudgeV2); 0: the donors' clips as they are. Play start."));
 static TAutoConsoleVariable<int32> CVarCandKnife(
-	TEXT("ac.CandKnife"), 0,
+	TEXT("ac.CandKnife"), 1,
 	TEXT("1: Vee's candidate knife curl (solved on her own bones) with the handle at ac.KnifeGrip, for the human to pick. When the knife is taken."));
 static TAutoConsoleVariable<FString> CVarKnifeGrip(
 	TEXT("ac.KnifeGrip"), TEXT("-0.4 -2.5 9.0"),
 	TEXT("Where the knife's handle sits in the hand with ac.CandKnife 1 (hand space, cm: x across the knuckles, y toward the palm side, z along the fingers)."));
 static TAutoConsoleVariable<int32> CVarCandRest(
-	TEXT("ac.CandRest"), 0,
+	TEXT("ac.CandRest"), 1,
 	TEXT("1: show the candidate rest curl for an empty hand (Cand_Grip_Rest_*), for the human to pick."));
-static TAutoConsoleVariable<FString> CVarVeeGuard(TEXT("ac.VeeGuard"), TEXT(""), TEXT("A candidate guard for Vee by clip name (Cand_Guard4); empty: the one in the game. Play start."));
-static TAutoConsoleVariable<FString> CVarVeeWalkF(TEXT("ac.VeeWalkF"), TEXT(""), TEXT("A candidate walk forward for Vee by clip name; empty: the one in the game. Play start."));
-static TAutoConsoleVariable<FString> CVarVeeWalkB(TEXT("ac.VeeWalkB"), TEXT(""), TEXT("A candidate walk back for Vee by clip name. Play start."));
-static TAutoConsoleVariable<FString> CVarVeeWalkL(TEXT("ac.VeeWalkL"), TEXT(""), TEXT("A candidate step left for Vee by clip name. Play start."));
-static TAutoConsoleVariable<FString> CVarVeeWalkR(TEXT("ac.VeeWalkR"), TEXT(""), TEXT("A candidate step right for Vee by clip name. Play start."));
-static TAutoConsoleVariable<float> CVarVeeWalkSpeed(TEXT("ac.VeeWalkSpeed"), 130.0f, TEXT("The ground speed (cm/s) Vee's knife walk clips are paced for: lower plays them faster. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeGuard(TEXT("ac.VeeGuard"), TEXT("Mx_KnifeIdleB"), TEXT("A candidate guard for Vee by clip name (Cand_Guard4); empty: the one in the game. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeWalkF(TEXT("ac.VeeWalkF"), TEXT("Cand_WalkF0"), TEXT("A candidate walk forward for Vee by clip name; empty: the one in the game. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeWalkB(TEXT("ac.VeeWalkB"), TEXT("Cand_WalkB0"), TEXT("A candidate walk back for Vee by clip name. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeWalkL(TEXT("ac.VeeWalkL"), TEXT("Cand_WalkL0"), TEXT("A candidate step left for Vee by clip name. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeWalkR(TEXT("ac.VeeWalkR"), TEXT("Cand_WalkR0"), TEXT("A candidate step right for Vee by clip name. Play start."));
+static TAutoConsoleVariable<float> CVarVeeWalkSpeed(TEXT("ac.VeeWalkSpeed"), 165.0f, TEXT("The ground speed (cm/s) Vee's knife walk clips are paced for: lower plays them faster. Play start."));
 static TAutoConsoleVariable<int32> CVarVeeKimodo(
 	TEXT("ac.VeeKimodo"), 1,
 	TEXT("0: Vee's library sword blows and the plain walk instead of her generated knife motion (Nov 13), to compare old and new. Takes effect at play start."));
