@@ -189,6 +189,12 @@ for n in order:
         nd = T[MAIN[n]] - T[n]
         q = arc(rd, nd)
         L = nd.length
+    elif n == "head" and "neck_01" in T:
+        # the head turns as the line from the neck to it turned. (Turned onto the head top instead, it went by the
+        # reference bone's own axis, which points nowhere anatomical on these imports: 150 degrees off on every body
+        # fitted to the accused, harmless through the retargeter, but the game plays clips straight: heads in chests.)
+        q = arc(REF["head"]["head"] - REF["neck_01"]["head"], T["head"] - T["neck_01"])
+        L = (LM["head_top"] - T[n]).length if "head_top" in LM else REF[n]["len"] * k
     elif n in TIPS and TIPS[n] in LM:
         rd = REF[n]["y"]
         nd = LM[TIPS[n]] - T[n]

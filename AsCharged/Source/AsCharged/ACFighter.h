@@ -20,6 +20,9 @@ enum class EACBody : uint8
 	Wife,
 	Brother,
 	Faceless,
+	Judge,        // the human's cast from Nov 13: bodies with no first-day body of their own play a donor's clips
+	ElderMan,     // (ACFighter::SetBody: the faceless for the judge and the old man, the wife for the old woman)
+	ElderWoman,
 };
 
 UENUM()

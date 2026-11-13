@@ -1,4 +1,4 @@
-#include "ACFighter.h"
+﻿#include "ACFighter.h"
 
 #include "ACAnim.h"
 #include "Animation/AnimSequence.h"
@@ -86,9 +86,16 @@ void AACFighter::SetBody(EACBody NewBody)
 		TEXT("/Game/Characters/Accused/clydev2_ue/SkeletalMeshes/SK_ClydeV2.SK_ClydeV2"),
 		TEXT("/Game/Characters/Wife/veev3_ue/SkeletalMeshes/SK_VeeV3.SK_VeeV3"),
 		TEXT("/Game/Characters/Brother/brotherv2_ue/SkeletalMeshes/SK_BrotherV2.SK_BrotherV2"),
-		nullptr,   // the faceless stay (the judge gets a body of his own)
+		nullptr,   // the faceless stay: they are also the crowd
+		TEXT("/Game/Characters/Faceless/judgev2_ue/SkeletalMeshes/SK_JudgeV2.SK_JudgeV2"),
+		TEXT("/Game/Characters/Faceless/elderman_ue/SkeletalMeshes/SK_ElderMan.SK_ElderMan"),
+		TEXT("/Game/Characters/Wife/elderwoman_ue/SkeletalMeshes/SK_ElderWoman.SK_ElderWoman"),
 	};
+	// A body with no first-day body of its own wears a donor's skeleton and plays the donor's clips, pose library and
+	// curls (the judge and the old man: the faceless; the old woman: the wife). Without the cast, the donor stands in.
+	static const int32 Donors[] = { 0, 1, 2, 3, 3, 3, 1 };
 	int32 Index = static_cast<int32>(NewBody);
+	int32 Donor = Donors[Index];
 	USkeletalMesh* NewMesh = nullptr;
 	bool bCast = false;
 	if (CVarOldBodies.GetValueOnGameThread() == 0 && CastMeshes[Index])
@@ -98,12 +105,13 @@ void AACFighter::SetBody(EACBody NewBody)
 	}
 	if (!NewMesh)
 	{
-		NewMesh = LoadObject<USkeletalMesh>(nullptr, Meshes[Index], nullptr, LOAD_NoWarn);
+		NewMesh = LoadObject<USkeletalMesh>(nullptr, Meshes[Donor], nullptr, LOAD_NoWarn);
 	}
-	UAnimSequence* Library = LoadObject<UAnimSequence>(nullptr, Libraries[Index], nullptr, LOAD_NoWarn);
+	UAnimSequence* Library = LoadObject<UAnimSequence>(nullptr, Libraries[Donor], nullptr, LOAD_NoWarn);
 	if (!NewMesh || !Library)
 	{
 		Index = 0;   // not cast yet: the accused stands in
+		Donor = 0;
 		bCast = false;
 		NewMesh = LoadObject<USkeletalMesh>(nullptr, Meshes[0]);
 		Library = LoadObject<UAnimSequence>(nullptr, Libraries[0]);
@@ -134,8 +142,10 @@ void AACFighter::SetBody(EACBody NewBody)
 	// The cast's grips: measured on each new body's own closed fist (Handoff/held/scripts/ue_fist_centre.py, then the
 	// rule the old ones came from: x+0.2, y-1.9, z*0.685 of the fist's centre), with its curl donor's rotation; the
 	// left hand mirrors the right across the hand's x.
-	static const FVector CastRight[] = { FVector(-0.27, -3.32, 7.84), FVector(-0.42, -3.87, 7.92), FVector(-0.63, -4.51, 8.11), FVector::ZeroVector };
-	static const int32 CastRotationFrom[] = { 0, 1, 0, 3 };   // Clyde and the brother: the accused's hand; Vee: the wife's
+	static const FVector CastRight[] = { FVector(-0.27, -3.32, 7.84), FVector(-0.42, -3.87, 7.92), FVector(-0.63, -4.51, 8.11),
+		FVector::ZeroVector, FVector(-0.39, -3.13, 7.48), FVector(-0.39, -3.13, 7.48), FVector(-0.42, -3.87, 7.92) };
+	// whose hand frame each was fitted to: Clyde, the brother, the judge and the old man the accused's; Vee and the old woman the wife's
+	static const int32 CastRotationFrom[] = { 0, 1, 0, 3, 0, 0, 1 };
 	if (bCast)
 	{
 		const int32 From = CastRotationFrom[Index];
@@ -145,8 +155,8 @@ void AACFighter::SetBody(EACBody NewBody)
 	}
 	else
 	{
-		RightItem->SetRelativeTransform(RightGrips[Index]);
-		LeftItem->SetRelativeTransform(LeftGrips[Index]);
+		RightItem->SetRelativeTransform(RightGrips[Donor]);
+		LeftItem->SetRelativeTransform(LeftGrips[Donor]);
 	}
 	USkeletalMeshComponent* BodyMesh = GetMesh();
 	BodyMesh->SetSkeletalMeshAsset(NewMesh);
@@ -156,9 +166,9 @@ void AACFighter::SetBody(EACBody NewBody)
 	// Each body has its own copies of the clips (its own skeleton, its own proportions): /Game/Anim/<Body>/A_<Clip>.
 	// A body without them still stands and blends between its poses; it only cannot walk properly.
 	static const TCHAR* Folders[] = { TEXT("Accused"), TEXT("Wife"), TEXT("Brother"), TEXT("Faceless") };
-	auto Clip = [Index](const TCHAR* Name) -> UAnimSequence*
+	auto Clip = [Donor](const TCHAR* Name) -> UAnimSequence*
 	{
-		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), Folders[Index], Name, Name);
+		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), Folders[Donor], Name, Name);
 		return LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
 	};
 	FACGait Gait;

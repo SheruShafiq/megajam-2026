@@ -24,6 +24,10 @@ NEW = {
     "accused": ("Handoff/anim/bodies/game/clydev2_ue.glb", "Accused", "SK_ClydeV2"),
     "wife": ("Handoff/anim/bodies/game/veev3_ue.glb", "Wife", "SK_VeeV3"),
     "brother": ("Handoff/anim/bodies/game/brotherv2_ue.glb", "Brother", "SK_BrotherV2"),
+    # bodies with no first-day body of their own: beside their donor, in its skeleton (ACFighter::SetBody Donors)
+    "judge": ("Handoff/anim/bodies/game/judgev2_ue.glb", "Faceless", "SK_JudgeV2"),
+    "elderman": ("Handoff/anim/bodies/game/elderman_ue.glb", "Faceless", "SK_ElderMan"),
+    "elderwoman": ("Handoff/anim/bodies/game/elderwoman_ue.glb", "Wife", "SK_ElderWoman"),
 }
 SHARE = r'''
 import unreal

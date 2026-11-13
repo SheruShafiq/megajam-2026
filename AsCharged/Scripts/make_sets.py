@@ -1,4 +1,4 @@
-# Builds every set of the film in one map, L_Main: the practice room, the court, the kitchen,
+﻿# Builds every set of the film in one map, L_Main: the practice room, the court, the kitchen,
 # the bedroom, the roof, the front of the house and the hall of the last charge. Run in the editor:
 #   python tools/uemcp.py py AsCharged/Scripts/make_sets.py
 # Safe to run again: it rebuilds the level from nothing.
@@ -574,15 +574,17 @@ block.set_editor_property("tags", [unreal.Name("SoundBlock")])
 block.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
 menu_light = spot("Court_MenuLamp", COURT, (560, 10, 330), (600, 0, 240), 55.0, (1.0, 0.84, 0.62), 34.0, 400.0)
 shot("Shot_Menu", COURT, (522, 0, 366), (612, 0, 240), 70.0)
-judge = fighter("Judge", "/Script/AsCharged.ACExtra", COURT, (668, 0), 180, unreal.ACBody.FACELESS, "Judge")
+judge = fighter("Judge", "/Script/AsCharged.ACExtra", COURT, (668, 0), 180, unreal.ACBody.JUDGE, "Judge")
 judge.set_actor_location(V(COURT, 668, 0, 150 + 92), False, True)
 judge.set_editor_property("StartPose", "Preside")
 judge.set_editor_property("RightHeld", unreal.ACHeld.GAVEL)
 for row in range(3):
     for side in (-1, 1):
         for seat in range(4):
+            # the front row: the human's two elders, alternating (Nov 13); the rows behind stay faceless
+            who = (unreal.ACBody.ELDER_MAN if (seat + (side > 0)) % 2 else unreal.ACBody.ELDER_WOMAN) if row == 0 else unreal.ACBody.FACELESS
             watcher = fighter("Gallery_%d_%s_%d" % (row, "L" if side > 0 else "R", seat), "/Script/AsCharged.ACExtra", COURT,
-                              (-520 - row * 110 + 45, side * (290 + seat * 95)), -90 * side, unreal.ACBody.FACELESS)
+                              (-520 - row * 110 + 45, side * (290 + seat * 95)), -90 * side, who)
             watcher.set_editor_property("StartPose", "Watch")
 
 # ------------------------------------------------------------------------------------------------ the kitchen: amber, one lamp over the table
@@ -905,7 +907,7 @@ mark("Mark_DreamStart", DREAM, (-2500, 0), 0)
 mark("Mark_DreamEnd", DREAM, (2330, 0), 0)
 shot("Shot_DreamWide", DREAM, (-2790, 60, 250), (-1200, 0, 120), 62.0)
 shot("Shot_DreamJudge", DREAM, (2400, 900, 150), (2440, 0, 170), 32.0)
-dream_judge = fighter("DreamJudge", "/Script/AsCharged.ACExtra", DREAM, (2560, 0), 180, unreal.ACBody.FACELESS, "DreamJudge")
+dream_judge = fighter("DreamJudge", "/Script/AsCharged.ACExtra", DREAM, (2560, 0), 180, unreal.ACBody.JUDGE, "DreamJudge")
 dream_judge.set_actor_location(V(DREAM, 2560, 0, 150 + 92), False, True)
 dream_judge.set_editor_property("StartPose", "Preside")
 dream_judge.set_editor_property("RightHeld", unreal.ACHeld.GAVEL)
