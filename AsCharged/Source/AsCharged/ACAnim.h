@@ -87,6 +87,8 @@ struct FACAnimFrame
 	FTransform HandleInGun = FTransform::Identity;    // the support hand's virtual handle, in the gun's frame
 	float HeadLevel = 1.0f;
 	float HeadUp = 0.0f;
+	bool bKnifeWrist = false;
+	FQuat KnifeWrist = FQuat::Identity;
 };
 
 struct FACAnimProxy : public FAnimInstanceProxy
@@ -168,6 +170,8 @@ public:
 	}
 	/** Keep the head up, looking level ahead (along the barrel while aiming). */
 	void SetHeadUp(bool bOn) { bHeadUp = bOn; }
+	/** A knife in the right hand: its wrist turned by ac.KnifeWrist (the knuckles forward, not cocked up; Nov 13). */
+	void SetKnifeWrist(bool bOn) { bKnifeWrist = bOn; }
 
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
@@ -196,6 +200,7 @@ private:
 	float AimHold = 0.0f;
 	bool bHeadUp = false;
 	float HeadUp = 0.0f;
+	bool bKnifeWrist = false;
 	FTransform GunInHand = FTransform::Identity;
 	FTransform LeftFist = FTransform::Identity;
 

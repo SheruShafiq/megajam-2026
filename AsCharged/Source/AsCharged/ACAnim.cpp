@@ -192,6 +192,9 @@ void UACAnimInstance::SetStride(bool bNowWalking, bool bNowStance)
 	}
 }
 
+static TAutoConsoleVariable<FString> CVarACKnifeWrist(
+	TEXT("ac.KnifeWrist"), TEXT("0 0 0"),
+	TEXT("A knife in the right hand: its wrist turned by these degrees (about the hand bone's own X, Y, Z) over whatever the clip does (the human, Nov 13: her hand curls up to hold the knife, not down). Live."));
 static TAutoConsoleVariable<FString> CVarACSupport(
 	TEXT("ac.Support"), TEXT("-1 3.5 8 0"),
 	TEXT("Where the support hand holds a pistol: x y z (cm) of a virtual handle in the gun's frame (+Z the barrel, +X the slide side, from the grip's middle) and its turn about the barrel (degrees). Live."));
@@ -394,6 +397,18 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	Frame.bPinLeftTurn = Body->bPinLeftTurn;
 	Frame.AimHold = Body->AimHold;
 	Frame.HeadUp = Body->HeadUp;
+	Frame.bKnifeWrist = Body->bKnifeWrist;
+	{
+		TArray<FString> Parts;
+		CVarACKnifeWrist.GetValueOnGameThread().ParseIntoArray(Parts, TEXT(" "));
+		FQuat Q = FQuat::Identity;
+		for (int32 k = 0; k < 3 && k < Parts.Num(); ++k)
+		{
+			const FVector Axis = k == 0 ? FVector::XAxisVector : (k == 1 ? FVector::YAxisVector : FVector::ZAxisVector);
+			Q = Q * FQuat(Axis, FMath::DegreesToRadians(FCString::Atof(*Parts[k])));
+		}
+		Frame.KnifeWrist = Q;
+	}
 	Frame.GunInHand = Body->GunInHand;
 	Frame.LeftFist = Body->LeftFist;
 	{
@@ -645,6 +660,18 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 			}
 		};
 		Close(Frame.GripRight, FingersRight);
+		if (Frame.bKnifeWrist && !Frame.KnifeWrist.Equals(FQuat::Identity))
+		{
+			const int32 Mesh = Output.Pose.GetBoneContainer().GetPoseBoneIndexForBoneName(TEXT("hand_r"));
+			if (Mesh != INDEX_NONE)
+			{
+				const FCompactPoseBoneIndex Hand = Output.Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(Mesh));
+				if (Hand.IsValid())
+				{
+					Output.Pose[Hand].SetRotation((Output.Pose[Hand].GetRotation() * Frame.KnifeWrist).GetNormalized());
+				}
+			}
+		}
 		Close(Frame.GripLeft, FingersLeft);
 	}
 

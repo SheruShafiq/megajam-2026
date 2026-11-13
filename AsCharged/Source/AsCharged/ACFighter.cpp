@@ -613,6 +613,7 @@ void AACFighter::RefreshGrip()
 	};
 	if (UACAnimInstance* Motion = Anim())
 	{
+		Motion->SetKnifeWrist(HeldRight == EACHeld::KnifeForward);
 		Motion->SetGrip(Curl(HeldRight, TEXT("R")), Curl(HeldLeft, TEXT("L")));
 	}
 }
