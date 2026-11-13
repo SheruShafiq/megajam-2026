@@ -67,6 +67,9 @@ Meshy, Rodin and any other tool are logged here by hand.
 
 | Date (ET) | Tool | What for (place in the game) | Prompt or input | Cost | Budget left | Kept? |
 |---|---|---|---|---|---|---|
+| 2026-11-13 19:30 local | Meshy rigging (claude-cast) | Clyde (the human's second Meshy cast, model 10 Male Trench Coat, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `clyde3_base.glb`, height 1.80 m, task 01a1d62c-f156-7102-aad9-50d1a0518714 | 5 credits | 254 | Joints used |
+| 2026-11-13 19:30 local | Meshy rigging (claude-cast) | The judge (the human's second Meshy cast, model 4 Male Long Trench Coat, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `judge3_base.glb`, height 1.80 m, task 01a1d62c-f179-7779-91f8-60427f2c568c | 5 credits | 249 | Joints used |
+| 2026-11-13 19:30 local | Meshy rigging (claude-cast) | Axon (the human's second Meshy cast, model 3 Male Cardigan, reduced by us to 60,000 triangles): body joints for fitting the game skeleton, used only as points | `axon3_base.glb`, height 1.78 m, task 01a1d62c-f177-74be-bfc2-886492376a1a | 5 credits | 244 (read from the API after all three) | Joints used |
 | 2026-11-13 02:21 | Meshy text-to-motion, prime, 6 s (character session) | the judge presiding, second attempt (the swift one put his hands behind his back, against the prompt) | "An old judge stands behind a waist-high bench, leaning forward with both palms resting flat on the bench top in front of him. He stays like this, breathing slowly, turning his head to look around the room, shifting his weight a little. His hands never leave the bench top. His feet do not move." task 01a1d27e-217a-7530-8665-1e45d2de8a56 | 10 credits | 559 | (looked at next) |
 | 2026-11-13 01:59 | Meshy text-to-motion, prime, 3 s (character session) | the judge's gavel strike, second attempt (the swift one stopped at chest height, in the air) | "An old judge stands behind a waist-high bench, leaning forward, both hands on the bench top. He raises his right hand with a gavel high beside his head, then swings it down hard onto the bench top at waist height in front of him, arm almost straight on impact, and leaves his hand on the bench. His left hand stays on the bench. His feet do not move." task 01a1d26a-9969-750e-b080-3fec04cc8ccd | 10 credits | 648 | (looked at next) |
 | 2026-11-13 01:58 | Meshy text-to-motion, swift, 3 s (character session) | the judge's strike in the court opening (his keyed stance was a statue with hands in the air; the faceless strike lifted the gavel across his face) | "A judge standing behind a bench, his right hand holding a gavel resting on the bench and his left hand flat on the bench. He lifts the gavel up beside his right shoulder, holds it there for a moment, then brings it down hard once onto the bench in front of him to his right and leaves his hand resting there. His left hand stays on the bench. He does not step." task 01a1d269-3b83-7708-9ebc-a65857f03b61 | 3 credits | 668 | (looked at next) |
@@ -2733,3 +2736,29 @@ judge's paper hand bends impossibly and the gavel strikes sideways.
   claude-cast will need its own curls (the same recipe).
 
 ![Vee's new walk and cut, side and near](devlog/img/2026-11-13-vee-knife-kimodo.jpg)
+
+### 2026-11-13 (day 2), 19:29-19:55 by the PC clock: the human's second cast fitted to the game's skeletons (claude-cast)
+**What the human did.** Made a second, better cast in Meshy (faceless masks, glowing eyes) and said who is who:
+model 10 is Clyde, model 4 the judge, model 3 Axon. Asked for special care with the hands.
+
+**What the AI did** (Claude Opus 5.5, a side session: Blender and the Meshy rig only, no editor).
+- **The fits.** Each body reduced to 60,000 triangles (`body_base.py`), joints from a Meshy auto-rig (5 credits each,
+  15 in all, ledger above; Meshy 244 left), the hands read from cross-sections every 4 mm (the gloves' fingers touch,
+  so the automatic finder put Clyde's knuckles 4 cm too far out; read by hand instead, `cast_landmarks.py`), then
+  `rig_fit.py` against the v2 body each one replaces. The judge's reference had to be the file the game's judge
+  really came from: the copy in `bodies/game` differs from the game's judge by 96 degrees at the head.
+- **The hands, measured.** A new check (`cast_hand_check.py`) poses a body with the game's own finger rotations, as
+  the engine plays them on a shared skeleton, and measures every finger, thumb and wrist joint as flexion, sideways
+  bend and twist against a living hand's limits. It found that **existing grips bend fingers backwards**: the
+  accused's curls on Clyde v2 (40 to 90 degrees at every joint), and every judge v2 curl (`hinge_curl.py` folds toward
+  hand-space -Y, which points up on the judge while his palms face down; the likely cause of "the paper hand bends
+  wrongly"). Sent to the driver on the board with the cheap fix. The new bodies get their own grips, rebuilt by
+  anatomy (`grip_curls_cast.json`): every finger folds toward the palm, the thumb wraps. All in range on all three.
+- **Hand-over.** `Handoff/characters_in/meshy_20261113/fitted/`: three GLBs (maps cut to 2048, 4 to 5 MB each),
+  the grips, landmarks, the measured angles, proof sheets and `INSTALL.md` for the driver.
+
+**Tested and not.** Measured and photographed in Blender only: open hand, rest, fist, pistol, paper; a stride with
+the arms down. Not in the engine, not played. The coat skirts stretch between the legs in a stride (for the cloth
+step). Grip points on the new hands still need measuring in the editor. **Waiting for the human's yes on the sheets.**
+
+![Clyde v3: the stride and his hands, open, relaxed, fist, pistol](devlog/img/2026-11-13-cast-v3-clyde-proof.jpg)
