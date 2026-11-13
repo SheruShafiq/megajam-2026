@@ -44,12 +44,18 @@ enum class EACHeld : uint8
  * there (see ACAnim.h): no pose snaps, and walking is real walking clips under whatever stance the body keeps.
  * One-shot clips (a hit, a shot, a fall) play over everything.
  */
+class UMaterialInstanceDynamic;
+
 UCLASS(Abstract)
 class ASCHARGED_API AACFighter : public ACharacter
 {
 	GENERATED_BODY()
 
 public:
+	/** A shot: the right arm kicks (ACAnim's recoil). */
+	void KickRecoil(float Amount = 1.0f);
+	/** The figure look (his note 19): the glow round the eyes follows the head. Called by the body's animation each frame. */
+	void UpdateEyes();
 	AACFighter();
 	virtual void BeginPlay() override;
 
@@ -148,6 +154,13 @@ private:
 	UPROPERTY() FACGait KnifeGait;
 	void ApplyGait();
 
+	/** The figure look (his note 19, Nov 13 night): every slot matte (M_FigureMatte with the slot's own textures), the
+	 *  ink outline as the overlay (M_FigureOutline), the eyes' faint glow placed from the head. */
+	void ApplyFigureLook();
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> FigureSlots;
+	FVector EyeInHeadL = FVector::ZeroVector, EyeInHeadR = FVector::ZeroVector;
+	bool bEyesPlaced = false;
+	float EyesSettle = 0.0f;
 	UACAnimInstance* Anim() const;
 	/** bLiving: where this body has the stance as a clip (a fighting stance, a held guard), show the clip. A pose
 	 *  the film has locked is always the key itself. */

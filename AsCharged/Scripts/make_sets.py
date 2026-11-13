@@ -729,13 +729,15 @@ def house_piece(name, at=(0.0, 0.0, 0.0), yaw=0.0, label=None, solid=True):
         tone = HOUSE_GLOWS.get(str(slot))
         if tone:
             comp.set_material(i, tone)
-    if name.endswith(("_S", "_N", "_E", "_W", "_Lid")):
+    if name.endswith(("_S", "_N", "_E", "_W", "_Lid", "_Fireplace")):   # the chimney breast stops the camera like a wall (his note 25)
         cut_away(actor)
-    elif not name.endswith("_Floor"):
-        no_column(actor)   # trim, stair, glass, curtains, landing: the camera passes, no column (ACCombatSubsystem)
+    elif not name.endswith("_Floor") and name != "Landing":   # the landing is a floor: the camera must not drop through it
+        no_column(actor, *(["Trim"] if name.endswith("_Trim") else []))   # a story shot lifts the trim with its wall   # trim, stair, glass, curtains, landing: the camera passes, no column (ACCombatSubsystem)
     # the shoulder camera passes through every piece of the house (the hall is 1.6 m wide by the stair: its trim, the
-    # landing and the door leaves pulled the camera into his head, Nov 13 night)
-    comp.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
+    # landing and the door leaves pulled the camera into his head, Nov 13 night); the walls, lids, floors, landing and
+    # chimney breast stop it (his notes 21 and 25: it clipped through them)
+    if not name.endswith(("_S", "_N", "_E", "_W", "_Lid", "_Fireplace", "_Floor", "Landing")):
+        comp.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
     return actor
 
 
@@ -790,8 +792,12 @@ if HOUSE_IN:
     mark("Mark_HomeStairTop", HOUSE, tuple(_w["stair_top"]), -90)
     mark("Mark_HomeBedroomDoor", HOUSE, tuple(_w["bedroom_door_landing_side"]), 0)
     # the hall's own light: a warm lantern over the stair foot, a cold spill at the landing window
-    lamp("House_HallLantern", HOUSE, (160, 820, 300), 260.0, (1.0, 0.74, 0.44), 700.0)
-    lamp("House_LandingSpill", HOUSE, (160, 120, 640), 140.0, (0.55, 0.66, 1.0), 600.0, shadows=False)
+    # his note 20 (Nov 13 night: "the house is too dark"): the hall, the landing and both rooms roughly doubled, and a warm
+    # light on the landing so the way to the bedroom door reads
+    lamp("House_HallLantern", HOUSE, (160, 820, 300), 620.0, (1.0, 0.74, 0.44), 950.0)
+    lamp("House_HallFill", HOUSE, (160, 400, 300), 260.0, (1.0, 0.80, 0.58), 800.0, shadows=False)
+    lamp("House_LandingLamp", HOUSE, (160, 260, 640), 420.0, (1.0, 0.76, 0.50), 760.0)
+    lamp("House_LandingSpill", HOUSE, (160, 120, 640), 200.0, (0.55, 0.66, 1.0), 600.0, shadows=False)
     # the hotel's sign through the windows (the light as framed in Blender) and the sky round it all
     for _i, _l in enumerate(HOUSE_PLAN["lights_as_framed_in_blender"]):
         if "cone_deg" in _l:
@@ -845,7 +851,8 @@ if prop("Kitchen_Shade", KIT, (40, 0, 197), 0, "KitchenPendant", solid=False) or
 else:
     box("Kitchen_Shade", KIT, (40, 0, 212), (46, 46, 30), glow_warm, mesh=SPHERE, shadow=False)
     box("Kitchen_Cord", KIT, (40, 0, 258), (1.5, 1.5, 64), black, shadow=False)
-lamp("Kitchen_Lamp", KIT, (40, 0, 186), 780.0, (1.0, 0.78, 0.48), 950.0)
+lamp("Kitchen_Lamp", KIT, (40, 0, 186), 1350.0, (1.0, 0.78, 0.48), 1100.0)   # was 780 (his note 20)
+lamp("Kitchen_Fill", KIT, (-200, 0, 280), 300.0, (1.0, 0.82, 0.62), 900.0, shadows=False)
 lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0, shadows=False)
 lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
 # A home is in its small things: this is the minute the film asks the player to lose.
@@ -918,7 +925,7 @@ if not bedroom_door:
     box("Bedroom_DoorFrame_R", BED, (-BHX + 5, -98, 112), (10, 8, 224), wood_dark)
     box("Bedroom_DoorFrame_T", BED, (-BHX + 5, -150, 222), (10, 112, 8), wood_dark)
 # (Bedroom_Rack, a bare plank on the wall by the window, read as nothing and is gone, Nov 13)
-lamp("Bedroom_Lamp", BED, (BHX - 50, -BHY + 230, 100), 520.0, (1.0, 0.76, 0.46), 900.0)
+lamp("Bedroom_Lamp", BED, (BHX - 50, -BHY + 230, 100), 900.0, (1.0, 0.76, 0.46), 1000.0)   # was 520 (his note 20)
 lamp("Bedroom_Moon", BED, (-40, -BHY + 70, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
 # The soft top light used to be a bare point just under the lid and burnt a white patch into it.
 # Now it is a ceiling light that can be seen, shining down: no patch, and a rim on heads and shoulders.
@@ -973,7 +980,8 @@ if not prop("Bedroom_Trunk", BED, (BHX - 320, -BHY + 110), 90, "Trunk"):
 if not prop("Bedroom_StandingLamp", BED, (-340, 380), 0, "StandingLamp", solid=False):
     box("Bedroom_StandingLamp_Pole", BED, (-340, 380, 80), (4, 4, 160), brass, mesh=CYLINDER)
     box("Bedroom_StandingLamp_Shade", BED, (-340, 380, 168), (34, 34, 30), glow_warm, mesh=CYLINDER, shadow=False)
-lamp("Bedroom_CornerLamp", BED, (-320, 360, 150), 360.0, (1.0, 0.74, 0.44), 800.0)
+lamp("Bedroom_CornerLamp", BED, (-320, 360, 150), 650.0, (1.0, 0.74, 0.44), 950.0)
+lamp("Bedroom_Fill", BED, (0, 0, 300), 280.0, (0.96, 0.84, 0.72), 1000.0, shadows=False)
 
 lamp("Bedroom_DoorSpill", BED, (-BHX + 90, -150, 210), 170.0, (0.62, 0.72, 1.0), 520.0, shadows=False)
 for i, kx in enumerate((-570, -380, -190, 0, 190, 380, 570)):
@@ -984,7 +992,9 @@ mark("Mark_BedroomEnter", BED, (-250, 60), 0)
 mark("Mark_WifeStart", BED, (240, 20), 180)
 mark("Mark_Frag1_Accused", BED, (-30, 40), 0)
 mark("Mark_Frag1_Wife", BED, (105, 40), 180)
-shot("Shot_Frag1", BED, (40, 1260, 138), (40, 40, 128), 34.0)
+# inside the room (his note 28, Nov 13 night): from 8 m outside, through the lifted north wall, the back of the house's
+# picture over the dresser hung in the frame as a black panel
+shot("Shot_Frag1", BED, (40, 405, 150), (40, 40, 118), 60.0)
 mark("Mark_Duel_Accused", BED, (-60, 30), 0)
 mark("Mark_Duel_Wife", BED, (240, 20), 180)
 mark("Mark_BedroomDoor", BED, (-BHX + 60, -150), 20)
@@ -1173,7 +1183,7 @@ else:
     box("Front_LampHead", FRONT, (-420, -62, 288), (16, 16, 12), glow_cold, mesh=SPHERE, shadow=False)
     lamp("Front_LampLight", FRONT, (-420, -62, 276), 240.0, (0.66, 0.78, 1.0), 800.0)
     box("Front_Chimney", FRONT, (400, -420, 720), (70, 90, 160), house_wall)
-lamp("Front_Night", FRONT, (-700, -500, 700), 2200.0, (0.50, 0.62, 1.0), 2800.0)
+lamp("Front_Night", FRONT, (-700, -500, 700), 2200.0, (0.50, 0.62, 1.0), 2800.0).set_editor_property("tags", [unreal.Name("Front_Night")])
 lamp("Front_Porchlight", FRONT, (250, 0, 236), 130.0, (1.0, 0.78, 0.5), 520.0)
 # The flames start half a metre under each fire's place: at the doorstep, and at the sills of two windows.
 if house:   # in the new house's doorway (step top at 50) and at the sills of its lower-left and upper-right windows,
@@ -1186,7 +1196,11 @@ else:
     fire("Front_Fire_Door", FRONT, (300, 0, 75), 1900.0, 180)
     fire("Front_Fire_Left", FRONT, (310, -360, 160), 1100.0, 180)
     fire("Front_Fire_Up", FRONT, (310, 360, 430), 1400.0, 180)
-kicker("Front_Kicker", FRONT, (-90, 0, 330), 140.0, (0.70, 0.80, 1.0), 520.0)
+# Tagged so the fire can take them over (his note 12, Nov 13 night: lit blue from the front with the flames behind him;
+# ACDirector::SetFire warms the kicker, moves it to the fire's side and takes the cold night down).
+_fk = kicker("Front_Kicker", FRONT, (-90, 0, 330), 140.0, (0.70, 0.80, 1.0), 520.0)
+_fk.set_editor_property("tags", [unreal.Name("Front_Kicker")])
+_fk.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
 mark("Mark_Frag3_Accused", FRONT, (-60, 0), 180)
 shot("Shot_Frag3", FRONT, (-820, 110, 118), (-60, 0, 125), 36.0)
 

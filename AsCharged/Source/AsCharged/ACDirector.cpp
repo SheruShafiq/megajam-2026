@@ -3,6 +3,7 @@
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/LocalLightComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/CameraActor.h"
 #include "AudioDevice.h"
@@ -701,6 +702,8 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	BeatClock = 0.0f;
 	ShotsThisBeat = 0;
 	AutoHold = 0.0f;
+	GoalLabel.Reset();
+	bBedroomDoorOpened = false;
 	bPressed = false;
 	bWaitingForButton = false;
 	Black = 0.0f;
@@ -879,6 +882,15 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	default:
 		break;
 	}
+}
+
+const AActor* AACDirector::SpeakerActor() const
+{
+	if (Speaker == TEXT("THE COURT")) { return Judge.Get(); }
+	if (Speaker == TEXT("VEE")) { return Wife.Get(); }
+	if (Speaker == TEXT("AXON")) { return Brother.Get(); }
+	if (Speaker == TEXT("CLYDE") || Speaker == TEXT("THE ACCUSED")) { return Accused(); }
+	return nullptr;
 }
 
 void AACDirector::Say(const TCHAR* Who, const TCHAR* What)
@@ -1236,6 +1248,41 @@ void AACDirector::SetFire(bool bLit)
 	{
 		It->SetLit(bLit);
 	}
+	// His note 12 (Nov 13 night): at the fire Clyde was lit blue from the front with the flames behind him. Lit, the
+	// figure light turns to the fire's colour and moves to the fire's side of him, and the cold night is taken down.
+	static FLinearColor KickColour = FLinearColor::White, NightColour = FLinearColor::White;
+	static float KickBright = -1.0f, NightBright = -1.0f;
+	static FVector KickAt = FVector::ZeroVector;
+	if (AActor* Kick = Find(TEXT("Front_Kicker")))
+	{
+		if (ULocalLightComponent* Light = Kick->FindComponentByClass<ULocalLightComponent>())
+		{
+			if (KickBright < 0.0f)
+			{
+				KickBright = Light->Intensity;
+				KickColour = Light->GetLightColor();
+				KickAt = Kick->GetActorLocation();
+			}
+			const AActor* Mark = Find(TEXT("Mark_Frag3_Accused"));
+			const FVector Him = Mark ? Mark->GetActorLocation() : KickAt;
+			Kick->SetActorLocation(bLit ? Him + FVector(260.0f, 60.0f, 210.0f) : KickAt);   // toward the house and the fire
+			Light->SetLightColor(bLit ? FLinearColor(1.0f, 0.52f, 0.22f) : KickColour);
+			Light->SetIntensity(bLit ? KickBright * 2.2f : KickBright);
+			Light->SetAttenuationRadius(bLit ? 700.0f : 520.0f);
+		}
+	}
+	if (AActor* Night = Find(TEXT("Front_Night")))
+	{
+		if (ULocalLightComponent* Light = Night->FindComponentByClass<ULocalLightComponent>())
+		{
+			if (NightBright < 0.0f)
+			{
+				NightBright = Light->Intensity;
+				NightColour = Light->GetLightColor();
+			}
+			Light->SetIntensity(bLit ? NightBright * 0.3f : NightBright);
+		}
+	}
 }
 
 void AACDirector::Hush()
@@ -1546,12 +1593,14 @@ void AACDirector::TickBeat(float Step)
 			if (MenuHeard != MenuChosen)
 			{
 				static double PaperHeardAt = 0.0;
-				if (MenuHeard >= 0 && FPlatformTime::Seconds() - PaperHeardAt > 0.3)
+				// Only a key turns a sheet with a sound; the pointer drifting over them is silent (his note 7, Nov 13 night).
+				if (MenuHeard >= 0 && bMenuChoiceKeyed && FPlatformTime::Seconds() - PaperHeardAt > 0.3)
 				{
 					PaperHeardAt = FPlatformTime::Seconds();
 					UACSoundBank::Play(this, TEXT("ui_paper"), 0.45f, 1.0f, 0.08f);
 				}
 				MenuHeard = MenuChosen;
+				bMenuChoiceKeyed = false;
 			}
 			for (int32 Index = 0; Index < 3; ++Index)
 			{
@@ -1632,18 +1681,32 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 2)
 		{
 			Black = FMath::Clamp(1.0f - StepTime / 0.5f, 0.0f, 1.0f);   // the dark lifts after the blow, over half a second
-			if (StepTime >= 0.5f)
+			// Three strikes to silence the gallery (his note 1, Nov 13 night): the one in the dark, then two more on the
+			// block in the picture, the murmur thinning after each; then his words into the hush.
+			if (Crossed(0.35f))
+			{
+				SwingGavel(Judge);   // lands about 1.0 s in (TickBench plays it as the head meets the block)
+			}
+			if (Crossed(1.05f))
+			{
+				UACSoundBank::Ambience(this, TEXT("gallery"), 0.32f, 0.4f);
+			}
+			if (Crossed(1.25f))
+			{
+				SwingGavel(Judge);   // the third lands about 1.9 s in
+			}
+			if (Crossed(1.95f))
+			{
+				// The murmur drops away (the human, Nov 13: it "doesn't quite down naturally when the judge asks"):
+				// a stir, then the room's own hush.
+				UACSoundBank::Play(this, TEXT("gallery_stir"), 0.35f);
+				UACSoundBank::Ambience(this, TEXT("amb_court"), 0.5f, 2.0f);
+			}
+			if (StepTime >= 2.3f)
 			{
 				Say(TEXT("THE COURT"), TEXT("...and if the gallery cannot be quiet, the gallery will be cleared."));
 			}
-			if (Crossed(1.2f))
-			{
-				// The murmur drops away under his words, over three seconds (the human, Nov 13: it "doesn't quite down
-				// naturally when the judge asks"): a stir, then the room's own hush.
-				UACSoundBank::Play(this, TEXT("gallery_stir"), 0.35f);
-				UACSoundBank::Ambience(this, TEXT("amb_court"), 0.5f, 3.0f);
-			}
-			if (After(0.8f))
+			if (After(2.6f))
 			{
 				NextStep();
 			}
@@ -1771,7 +1834,8 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2 && After(0.16f))
 		{
-			Gavel();   // the cut lands before the shot
+			Gavel();   // the cut lands on the shot: the picture is gone, the shot is heard (his note 11, Nov 13 night)
+			UACSoundBank::Play(this, TEXT("exhibit_shot"), 1.0f);
 			GoTo(EACBeat::Charge2);
 		}
 		break;
@@ -1799,7 +1863,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 1 && After(0.9f) && Pressed())
 		{
-			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
+			UACSoundBank::Play(this, TEXT("exhibit_shot"), 1.0f);   // the court's shot, heavier than the fight's (his note 11)
 			Gavel();   // the shot and the gavel are one sound
 			GoTo(EACBeat::Charge3);
 		}
@@ -1882,7 +1946,7 @@ void AACDirector::TickBeat(float Step)
 		{
 			bTaughtParry = true;
 		}
-		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("RMB knife   SPACE step");
+		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("SPACE knife   RMB aim   LMB fire");
 		Tip = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("Raise the knife as her blow lands.");
 		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
@@ -1925,7 +1989,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(24.0f) ? TEXT("") : TEXT("LMB fire   RMB knife   SPACE step   R reload");
+		Hint = After(24.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
 		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon ran for the stairs, up to the roof.")
 			: (After(12.0f) ? TEXT("") : TEXT("The knife stops a bullet too, raised as he fires. He will not fire through her."));
 		if (Brother && !bVeePleaded && Brother->GetHealth01() < 0.999f && !Brother->HasFled())
@@ -1976,7 +2040,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
-		Hint = After(24.0f) ? TEXT("") : TEXT("LMB fire   RMB knife   SPACE step   R reload");
+		Hint = After(24.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
 		Tip = After(12.0f) ? TEXT("") : TEXT("She knocks a plain shot away. Knock her blade away first: the shot after that is steady.");
 		if (Brother && Brother->HasFled() && !bBrotherGone)
 		{
@@ -2082,7 +2146,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Hint = After(24.0f) ? TEXT("") : TEXT("LMB fire   RMB knife   SPACE step   R reload");
+			Hint = After(24.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
 			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires, or put something between you. The shot after that is steady.");
 			if (Brother && Brother->HasFled())
 			{
@@ -2248,21 +2312,31 @@ void AACDirector::TickBeat(float Step)
 						Leaf = *It;
 						ClosedYaw = It->GetActorRotation().Yaw;
 					}
+					// His note 22 (Nov 13 night): the door starts shut, a small mark shows where it is, and he opens it.
 					const bool bNear = bUpstairs && FVector::Dist(Here, Door) < 230.0f;
+					if (bNear && !bBedroomDoorOpened && Pressed(TEXT("SPACE  open the door")))
+					{
+						bBedroomDoorOpened = true;
+						UACSoundBank::Play(this, TEXT("door"), 0.8f);
+					}
+					else if (!bNear && !bBedroomDoorOpened && Prompt == TEXT("SPACE  open the door"))
+					{
+						Prompt.Reset();
+						bWaitingForButton = false;
+					}
+					GoalMarker = Door + FVector(0, 0, 150.0f);
+					GoalLabel = bBedroomDoorOpened ? FString() : FString(TEXT("Bedroom"));
 					const float Now = It->GetActorRotation().Yaw;
-					const float Want = ClosedYaw - (bNear || Here.X > Door.X + 60.0f ? 95.0f : 0.0f);
+					const float Want = ClosedYaw - (bBedroomDoorOpened ? 95.0f : 0.0f);
 					if (!FMath::IsNearlyEqual(Now, Want, 0.5f))
 					{
-						if (bNear && FMath::IsNearlyEqual(Now, ClosedYaw, 0.5f))
-						{
-							UACSoundBank::Play(this, TEXT("door"), 0.8f);
-						}
 						It->SetActorRotation(FRotator(0.0f, FMath::FixedTurn(Now, Want, 160.0f * Step), 0.0f));
 					}
 					break;
 				}
-				if (bUpstairs && Here.X > Door.X + 150.0f)
+				if (bUpstairs && bBedroomDoorOpened && Here.X > Door.X + 150.0f)
 				{
+					GoalLabel.Reset();
 					GWalkedIntoDuelOne = true;
 					GoTo(EACBeat::DuelOne);
 				}

@@ -651,6 +651,7 @@ void AACEnemy::Strike()
 	if (bShot)
 	{
 		UACSoundBank::Play(this, TEXT("pistol"), 0.85f, 1.06f, 0.03f);
+		KickRecoil(1.0f);
 		PlayClip(TEXT("Pistol_Fire"), 0.03f, 0.2f, false, true);   // the kick, over the aiming stance
 	}
 

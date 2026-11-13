@@ -67,7 +67,10 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		}
 		const FBox Bounds = It->GetComponentsBoundingBox();
 		const FVector Size = Bounds.GetSize();
-		const bool bRoom = It->ActorHasTag(TEXT("Cutaway")) || (Size.X > 400.0f && Size.Y > 400.0f) || Size.GetMax() > 2500.0f;
+		// A floor slab of any size is a room surface too (the house's hall floor and landing: the camera dropped through
+		// them when he looked up, his notes 21 and 25, Nov 13 night).
+		const bool bSlab = Size.Z < 45.0f && Size.X > 200.0f && Size.Y > 200.0f;
+		const bool bRoom = It->ActorHasTag(TEXT("Cutaway")) || bSlab || (Size.X > 400.0f && Size.Y > 400.0f) || Size.GetMax() > 2500.0f;
 		if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(It->GetRootComponent()))
 		{
 			Shape->SetCollisionResponseToChannel(ECC_Camera, bRoom && bWallsStop ? ECR_Block : ECR_Ignore);
@@ -407,13 +410,17 @@ void UACCombatSubsystem::LiftWallsBetween(const FVector& From, const FVector& To
 			}
 			const FBox Box = It->GetComponentsBoundingBox();
 			const FVector Size = Box.GetSize();
-			if ((Size.X > 400.0f && Size.Y > 400.0f) || Size.GetMax() > 2500.0f)
+			// A house room's trim is one piece round all four walls (its bounds are the room's): it goes with any of its
+			// walls, or the near wall's picture rail is a black bar across a story shot (his note 28, Nov 13 night).
+			const bool bTrim = It->ActorHasTag(TEXT("Trim"));
+			if (!bTrim && ((Size.X > 400.0f && Size.Y > 400.0f) || Size.GetMax() > 2500.0f))
 			{
 				continue;   // floors, lids, grounds and skies stay
 			}
 			for (int32 Index = 0; Index < StageWalls.Num(); ++Index)
 			{
-				if (StageWalls[Index].IsValid() && StageWalls[Index]->GetComponentsBoundingBox().ExpandBy(12.0f).Intersect(Box))
+				// 30 cm: the old rooms' pictures hang a hand's width off the house's walls (the black panel in the same shot)
+				if (StageWalls[Index].IsValid() && StageWalls[Index]->GetComponentsBoundingBox().ExpandBy(bTrim ? 4.0f : 30.0f).Intersect(Box))
 				{
 					StageDressing[Index].Add(*It);
 					if (UPrimitiveComponent* Shape = Cast<UPrimitiveComponent>(It->GetRootComponent()))

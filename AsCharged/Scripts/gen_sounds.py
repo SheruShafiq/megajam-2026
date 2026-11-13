@@ -38,6 +38,9 @@ SOUNDS = {
     # Second set the same day (the human: "very quiet and doesn't sound great"): the first was a thin click and ring;
     # kept in generated/fal/sfx_parry*_v_nov13b_thin (and a repeat of it, _v_nov13c_repeat).
     # Nov 13, the human: "we need varying gunshots sfx" (the sound bank picks a take at random).
+    # Nov 13 night, his note 11: the court's exhibits want a heavier, dramatic shot than the fight's pistol (Axon's
+    # exhibit fires it; Vee's exhibit ends on it as the cut lands, implied).
+    "exhibit_shot": ("sfx", "the court's exhibits: the one shot, heavy and dramatic", 2.0, "One single heavy cinematic revolver gunshot in a large empty room at night: a deep powerful boom with a hard crack on top, a low rumbling tail that rolls away, dramatic film trailer impact, no voices, no music"),
     "pistol_2": ("sfx", "the accused's pistol shot (take two)", 1.5, "A single loud pistol gunshot fired indoors in a large bare room, sharp crack with a short room tail, no voices"),
     "pistol_3": ("sfx", "the accused's pistol shot (take three)", 1.5, "A single loud pistol gunshot fired indoors in a large bare room, sharp crack with a short room tail, no voices"),
     "parry_heavy_2": ("sfx", "the heavy blow knocked away (take two)", 1.6, "A heavy steel blade slams into a knife held to block it: a huge punchy metallic clang with a low thump under it, a grinding scrape and a ringing tail that fades, close, cinematic, no voices"),

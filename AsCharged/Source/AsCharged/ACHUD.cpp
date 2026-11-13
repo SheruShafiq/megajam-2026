@@ -20,6 +20,8 @@
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
+#include "GameFramework/Character.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "EngineUtils.h"
 #include "Fonts/CompositeFont.h"
 #include "Fonts/FontCache.h"
@@ -80,6 +82,8 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	const FString Cut(Face);
 	const float Points = FMath::Max(6.0f, Px * Scale * 0.75f);
 	FSlateFontInfo Info(Font, Points, FName(Face));
+	if (Cut == TEXT("Sub")) { Info = FSlateFontInfo(Font, Points, FName(TEXT("Regular"))); }
+	else if (Cut == TEXT("SubName")) { Info = FSlateFontInfo(Font, Points, FName(TEXT("Bold"))); }
 	if (Cut.StartsWith(TEXT("Carved")))
 	{
 		Info = Carved ? FSlateFontInfo(Carved, Points, FName(Cut == TEXT("CarvedBold") ? TEXT("Bold") : TEXT("Regular"))) : FSlateFontInfo(Font, Points, FName(Cut == TEXT("CarvedBold") ? TEXT("Bold") : TEXT("Light")));
@@ -102,6 +106,22 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	const float Left = Align < 0 ? X : (Align > 0 ? X - Width : X - Width * 0.5f);
 	// Whole pixels: type set between two pixels is soft. And dark ink has no shadow: a black shadow under black
 	// letters on paper is a smear (the human, of the bench's papers: "text on the options is a bit blurry").
+	if (Cut.StartsWith(TEXT("Sub")))
+	{
+		// The subtitle's soft shadow: a faint dark ring, then a dark copy dropped a little, under the white.
+		const float R = 2.0f * FMath::Max(Scale, 0.5f);
+		for (int32 Around = 0; Around < 8; ++Around)
+		{
+			const float A = Around * PI / 4.0f;
+			FCanvasShapedTextItem Halo(FVector2D(FMath::RoundToFloat(Left + R * FMath::Cos(A)), FMath::RoundToFloat(Y + R * FMath::Sin(A))), Shaped, FLinearColor(0, 0, 0, 0.16f * Color.A));
+			Canvas->DrawItem(Halo);
+		}
+		FCanvasShapedTextItem Drop(FVector2D(FMath::RoundToFloat(Left), FMath::RoundToFloat(Y + 2.0f * R)), Shaped, FLinearColor(0, 0, 0, 0.45f * Color.A));
+		Canvas->DrawItem(Drop);
+		FCanvasShapedTextItem Face(FVector2D(FMath::RoundToFloat(Left), FMath::RoundToFloat(Y)), Shaped, Color);
+		Canvas->DrawItem(Face);
+		return Width;
+	}
 	FCanvasShapedTextItem Item(FVector2D(FMath::RoundToFloat(Left), FMath::RoundToFloat(Y)), Shaped, Color);
 	if (Color.R + Color.G + Color.B > 0.9f)
 	{
@@ -109,6 +129,62 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	}
 	Canvas->DrawItem(Item);
 	return Width;
+}
+
+bool AACHUD::IsOnScreen(const AActor* Body) const
+{
+	if (!Body || !Canvas || !Body->WasRecentlyRendered(0.25f))
+	{
+		return false;
+	}
+	const ACharacter* Person = Cast<ACharacter>(Body);
+	const FVector Head = Person && Person->GetMesh() ? Person->GetMesh()->Bounds.Origin + FVector(0, 0, Person->GetMesh()->Bounds.BoxExtent.Z * 0.6f) : Body->GetActorLocation();
+	const FVector At = Canvas->Project(Head);
+	return At.Z > 0.0f && At.X > Canvas->ClipX * 0.03f && At.X < Canvas->ClipX * 0.97f && At.Y > Canvas->ClipY * 0.02f && At.Y < Canvas->ClipY * 0.98f;
+}
+
+void AACHUD::Subtitle(const FString& Who, const FString& Words, const AActor* Body, float W, float H, float Px, float Bottom)
+{
+	if (Words.IsEmpty())
+	{
+		return;
+	}
+	const FLinearColor White(0.97f, 0.97f, 0.95f, 1.0f);
+	// Broken into lines no wider than two thirds of the picture, at spaces.
+	TArray<FString> Parts;
+	Words.ParseIntoArray(Parts, TEXT(" "), true);
+	TArray<FString> Lines;
+	FString Line;
+	for (const FString& Part : Parts)
+	{
+		const FString Longer = Line.IsEmpty() ? Part : Line + TEXT(" ") + Part;
+		if (!Line.IsEmpty() && TypeAt(Longer, 0, 0, Px, White, TEXT("Sub"), 0, -1, false) > W * 0.66f)
+		{
+			Lines.Add(Line);
+			Line = Part;
+		}
+		else
+		{
+			Line = Longer;
+		}
+	}
+	Lines.Add(Line);
+	const float Leading = Px * 1.25f * (Canvas->ClipY / 1080.0f);
+	float Y = Bottom - Leading * (Lines.Num() - 1);
+	// The name, in sentence case, only when the one speaking is not in the picture (or is nobody's body).
+	const bool bName = !Who.IsEmpty() && !IsOnScreen(Body);
+	if (bName)
+	{
+		FString Name = Who.ToLower();
+		Name.ReplaceInline(TEXT("  /  "), TEXT(" / "));
+		if (Name.Len() > 0) { Name[0] = FChar::ToUpper(Name[0]); }
+		Type(Name, W * 0.5f, Y - Px * 0.95f * (Canvas->ClipY / 1080.0f), Px * 0.62f, FLinearColor(0.85f, 0.85f, 0.82f, 0.9f), TEXT("SubName"), 60);
+	}
+	for (const FString& Each : Lines)
+	{
+		Type(Each, W * 0.5f, Y, Px, White, TEXT("Sub"));
+		Y += Leading;
+	}
 }
 
 float AACHUD::Paragraph(const FString& Text, float X, float Y, float Width, float Px, float Leading, const FLinearColor& Color, const TCHAR* Face, int32 MaxLines)
@@ -378,7 +454,13 @@ void AACHUD::DrawHUD()
 		const bool bPoint = Input.Point(Point);
 		if (bPoint && Input.TakeMoved())
 		{
+			// The pointer moving over rows is silent (Nov 13 night, his note 7: paper and keys at random as the mouse drifts).
+			const int32 RowBefore = FACMenu::Get().Row;
 			FACMenu::Get().Mouse(Point, false);
+			if (FACMenu::Get().Row != RowBefore)
+			{
+				HoverQuiet = true;
+			}
 		}
 		while (Input.TakeClick())
 		{
@@ -398,10 +480,11 @@ void AACHUD::DrawHUD()
 		{
 			UACSoundBank::Play(this, TEXT("ui_paper"), 0.45f, 1.0f, 0.08f);
 		}
-		else if (FACMenu::Get().Row != HeardRow)
+		else if (FACMenu::Get().Row != HeardRow && !HoverQuiet)
 		{
-			UACSoundBank::Play(this, TEXT("ui_key"), 0.26f, 1.0f, 0.1f);
+			UACSoundBank::Play(this, TEXT("ui_key"), 0.18f, 1.0f, 0.1f);
 		}
+		HoverQuiet = false;
 		HeardRow = FACMenu::Get().Row;
 		HeardPage = FACMenu::Get().Page;
 		if (FACMenu::Get().IsOpen())
@@ -606,7 +689,8 @@ void AACHUD::DrawHUD()
 				// What she says stands clear of the tip line when one is up (they shared a line on Nov 12).
 				const bool bTipUp = Director && !Director->Tip.IsEmpty() && bHints;
 				const bool bSceneLineUp = Director && !Director->Line.IsEmpty();   // the scene's line has the lower place; a fighter's goes above it
-				Type(Nearest->GetCurrentLine(), W * 0.5f, H * (bSceneLineUp ? 0.70f : (bInCut ? 0.895f : (bTipUp ? 0.812f : 0.852f))), 44.0f * Sub, Paper, TEXT("Italic"));
+				const FString Who = Nearest->Body == EACBody::Wife ? TEXT("VEE") : (Nearest->Body == EACBody::Brother ? TEXT("AXON") : TEXT(""));
+				Subtitle(Who, Nearest->GetCurrentLine(), Nearest, W, H, 40.0f * Sub, H * (bSceneLineUp ? 0.72f : (bTipUp ? 0.80f : 0.855f)));
 			}
 		}
 	}
@@ -639,6 +723,7 @@ void AACHUD::DrawHUD()
 			PaperHalf[Index] = FVector2D(13.0f * Cm, 15.0f * Cm);
 			bPapersDrawn = true;
 			Director->MenuChosen = MenuChoice;
+			Director->bMenuChoiceKeyed = bMenuKeyed;
 			const float Chosen01 = Director->MenuLift[Index];
 			const FLinearColor Ink(0.05f, 0.04f, 0.04f, FMath::Lerp(0.42f, 1.0f, Chosen01));
 
@@ -695,7 +780,7 @@ void AACHUD::DrawHUD()
 		// One key's click for each letter as it lands.
 		if (Typed > KeysTyped)
 		{
-			UACSoundBank::Play(this, TEXT("ui_key"), 0.26f, 1.0f, 0.12f);
+			UACSoundBank::Play(this, TEXT("ui_key"), 0.15f, 1.0f, 0.12f);   // his note 4: a little too loud at 0.26
 		}
 		KeysTyped = Typed;
 	}
@@ -756,34 +841,7 @@ void AACHUD::DrawHUD()
 		}
 		if (!Director->Line.IsEmpty())
 		{
-			Type(Director->Speaker.ToUpper(), W * 0.5f, H * 0.766f, 20.0f, Label, TEXT("CarvedBold"), 380);
-			// A long line goes on two, broken at the space nearest its middle (Nov 13: the second draft's counts ran off
-			// the screen's edges).
-			const FString& Words = Director->Line;
-			int32 Break = INDEX_NONE;
-			if (Words.Len() > 64)
-			{
-				for (int32 Offset = 0; Offset < Words.Len() / 2 && Break == INDEX_NONE; ++Offset)
-				{
-					for (const int32 At : { Words.Len() / 2 + Offset, Words.Len() / 2 - Offset })
-					{
-						if (Words.IsValidIndex(At) && Words[At] == TEXT(' '))
-						{
-							Break = At;
-							break;
-						}
-					}
-				}
-			}
-			if (Break == INDEX_NONE)
-			{
-				Type(Words, W * 0.5f, H * 0.803f, 46.0f * Sub, Paper, TEXT("Italic"));
-			}
-			else
-			{
-				Type(Words.Left(Break), W * 0.5f, H * 0.803f, 46.0f * Sub, Paper, TEXT("Italic"));
-				Type(Words.Mid(Break + 1), W * 0.5f, H * 0.838f, 46.0f * Sub, Paper, TEXT("Italic"));
-			}
+			Subtitle(Director->Speaker, Director->Line, Director->SpeakerActor(), W, H, 40.0f * Sub, H * (!Director->Prompt.IsEmpty() || (!Director->Tip.IsEmpty() && bHints) ? 0.83f : (bBars ? 0.905f : 0.86f)));   // in the lower bar when there is one
 		}
 		if (!Director->Prompt.IsEmpty())
 		{
@@ -932,7 +990,11 @@ void AACHUD::DrawHUD()
 				if (bPoint && bMoved)
 				{
 					const int32 Over = HeldLineAt(Point, Top, Count);
-					MenuChoice = Over >= 0 ? Over : MenuChoice;
+					if (Over >= 0 && Over != MenuChoice)
+					{
+						MenuChoice = Over;
+						bMenuKeyed = false;   // chosen by the pointer: silent
+					}
 				}
 				while (Input.TakeClick())
 				{
@@ -945,8 +1007,8 @@ void AACHUD::DrawHUD()
 				}
 				while (Input.TakeKey(Key))
 				{
-					if (Key == EACMenuKey::Up || Key == EACMenuKey::Left) { MenuChoice = (MenuChoice + Count - 1) % Count; }
-					else if (Key == EACMenuKey::Down || Key == EACMenuKey::Right) { MenuChoice = (MenuChoice + 1) % Count; }
+					if (Key == EACMenuKey::Up || Key == EACMenuKey::Left) { MenuChoice = (MenuChoice + Count - 1) % Count; bMenuKeyed = true; }
+					else if (Key == EACMenuKey::Down || Key == EACMenuKey::Right) { MenuChoice = (MenuChoice + 1) % Count; bMenuKeyed = true; }
 					else if (Key == EACMenuKey::Accept) { Act = MenuChoice; }
 					else if (Key == EACMenuKey::Back && bHeld) { Act = 0; }   // Escape lets go of a held film
 				}
@@ -983,6 +1045,27 @@ void AACHUD::DrawHUD()
 				}
 			}
 		}
+	}
+
+	// Where to go (his note 22, Nov 13 night: the bedroom door, shut, with a small hint): a small mark over it and its
+	// word, held inside the picture's edge when it is off to one side, gone once it is reached.
+	if (Director && !Director->GoalLabel.IsEmpty() && !Director->bMenu)
+	{
+		FVector At = Canvas->Project(Director->GoalMarker);
+		const bool bBehind = At.Z <= 0.0f;
+		const float Margin = 60.0f * S;
+		if (bBehind)
+		{
+			At.X = W - At.X;
+			At.Y = H * 0.5f;
+		}
+		const float X = FMath::Clamp(static_cast<float>(At.X), Margin, W - Margin);
+		const float Y = FMath::Clamp(static_cast<float>(At.Y), Margin, H * 0.72f);
+		const float Pulse = 0.65f + 0.35f * FMath::Sin(static_cast<float>(FPlatformTime::Seconds()) * 2.4f);
+		const float Size = 7.0f * S;
+		DrawRect(FLinearColor(0, 0, 0, 0.35f), X - Size - 1.5f * S, Y - Size - 1.5f * S, 2.0f * Size + 3.0f * S, 2.0f * Size + 3.0f * S);
+		DrawRect(FLinearColor(0.97f, 0.95f, 0.9f, 0.85f * Pulse), X - Size * 0.5f, Y - Size * 0.5f, Size, Size);
+		Type(Director->GoalLabel, X, Y + 12.0f * S, 22.0f, FLinearColor(0.97f, 0.97f, 0.95f, 0.85f), TEXT("Sub"));
 	}
 
 	// The person playing pressed M: say that the moment was kept (a second, in the corner, and gone).

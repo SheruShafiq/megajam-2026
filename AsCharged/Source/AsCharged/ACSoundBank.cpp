@@ -213,8 +213,12 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 			if (bVoice)
 			{
 				// A line is held, so skipping ahead can stop it (Nov 13: "when I skip forward all the voices play together").
-				if (UAudioComponent* Line = UGameplayStatics::SpawnSound2D(WorldContext, Sound, Volume * MasterGain * Fader, FinalPitch))
+				// Created, marked as a game sound, then started: SpawnSound2D marks every sound it makes as a UI sound, and
+				// UI sounds play through a pause (Nov 13 night, his note 3: the line went on speaking in the pause).
+				if (UAudioComponent* Line = UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain * Fader, FinalPitch, 0.0f, nullptr, false, true))
 				{
+					Line->bIsUISound = false;
+					Line->Play();
 					Bank->Speaking = Line;
 				}
 			}
@@ -276,6 +280,7 @@ void UACSoundBank::SetBed(TObjectPtr<UAudioComponent>& Player, FName& Current, c
 		Player = UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain * BedTrim, 1.0f, 0.0f, nullptr, false, true);
 		if (Player)
 		{
+			Player->bIsUISound = false;   // music and ambience hold in a pause too (CreateSound2D marks its sounds as UI)
 			Player->FadeIn(FMath::Max(FadeSeconds, 0.02f), 1.0f);   // to the whole of its own level (the level itself is Volume)
 		}
 	}

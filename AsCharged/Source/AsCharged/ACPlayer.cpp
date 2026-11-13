@@ -438,6 +438,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 	Boom->SocketOffset.Y = FMath::Lerp(CVarACCamSide.GetValueOnGameThread(), ShoulderOffsetAim, AimBlend);
 	Boom->SocketOffset.Z = CVarACCamLift.GetValueOnGameThread();
 	Boom->CameraLagSpeed = CVarACCamLag.GetValueOnGameThread();
+	Boom->ProbeSize = CVarACCamProbe.GetValueOnGameThread();
 	Boom->bEnableCameraLag = Boom->CameraLagSpeed > 0.0f;
 	Camera->SetFieldOfView(FMath::Lerp(CVarACLens.GetValueOnGameThread(), LensAim, AimBlend));
 
@@ -722,6 +723,30 @@ void AACPlayer::InputParry()
 	bGuardHeld = false;
 }
 
+void AACPlayer::InputAimHold(bool bDown)
+{
+	if (Agency != EACAgency::Fight || bSwordOut)
+	{
+		bAiming = false;
+		return;
+	}
+	bAiming = bDown && Mode != EACPlayerMode::Dead && ReloadStamp < 0.0;
+}
+
+void AACPlayer::InputGuard(bool bDown)
+{
+	if (GetTool() == EACTool::Pistol)
+	{
+		// the pistol-only tool (ac.Tool p) has no knife: Space steps aside as before
+		if (bDown)
+		{
+			InputDodge();
+		}
+		return;
+	}
+	InputSecondary(bDown);
+}
+
 void AACPlayer::InputAim(bool bDown)
 {
 	bAiming = bDown && Mode != EACPlayerMode::Dead && Agency == EACAgency::Fight && GetTool() == EACTool::Pistol && ReloadStamp < 0.0;
@@ -958,6 +983,7 @@ bool AACPlayer::Fire()
 	ShotStamp = FPlatformTime::Seconds();
 	UACSoundBank::Play(this, TEXT("pistol"), 0.9f, 1.0f, 0.03f);
 	PlayClip(TEXT("Pistol_Fire"), 0.04f, 0.2f, false, true);
+	KickRecoil(1.0f);   // the shot is seen in his arm (his note 26)
 	{
 		// The spent shell finds the floor a moment later.
 		FTimerHandle Shell;

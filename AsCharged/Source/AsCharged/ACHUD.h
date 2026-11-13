@@ -25,6 +25,10 @@ private:
 	/** As Type, but set from the left (Align -1), centred (0) or to the right (+1) of X. Returns the line's width in pixels. */
 	float TypeAt(const FString& Text, float X, float Y, float Px, const FLinearColor& Color, const TCHAR* Face, int32 Tracking, int32 Align, bool bDraw = true);
 	/** Sets a paragraph from the left, broken to fit Width. Returns the height used. */
+	// A spoken line in the one subtitle style (his note 8, Nov 13 night): a plain sans, sentence case, white with a soft
+	// shadow, low in the frame; the speaker's name only when they are off screen. Bottom is the last line's top.
+	void Subtitle(const FString& Who, const FString& Words, const AActor* Body, float W, float H, float Px, float Bottom);
+	bool IsOnScreen(const AActor* Body) const;
 	float Paragraph(const FString& Text, float X, float Y, float Width, float Px, float Leading, const FLinearColor& Color, const TCHAR* Face, int32 MaxLines);
 	/** The settings screen, drawn from the table in ACSettings. */
 	void DrawSettings(float W, float H, float S);
@@ -49,6 +53,8 @@ public:
 	bool bPapersDrawn = false;
 	/** Which of a three-line menu's lines is chosen (the title's papers, the held screen's lines). */
 	int32 MenuChoice = 0;
+	bool bMenuKeyed = false;   // the last change of MenuChoice came from a key (sounds); the pointer is silent
+	bool HoverQuiet = false;   // the settings row moved under the pointer this frame: no key sound
 	/** A choice that has been taken and is being stamped: it is acted on when the stamp has landed. */
 	int32 PendingAct = -1;
 	double PendingStamp = 0.0;

@@ -58,13 +58,15 @@ TAutoConsoleVariable<float> CVarACBrake(TEXT("ac.Brake"), 2400.0f,
 	TEXT("Feel: how fast he stops when the keys are let go, cm/s^2."));
 TAutoConsoleVariable<float> CVarACTurnRate(TEXT("ac.TurnRate"), 600.0f,
 	TEXT("Feel: how fast his body turns to where he is going, degrees a second."));
-TAutoConsoleVariable<float> CVarACCamArm(TEXT("ac.CamArm"), 335.0f,
-	TEXT("Feel: the camera's distance behind him, cm (the review: 335 with side 105 is the main cause of 'cramped')."));
-TAutoConsoleVariable<float> CVarACCamSide(TEXT("ac.CamSide"), 105.0f,
+TAutoConsoleVariable<float> CVarACCamArm(TEXT("ac.CamArm"), 180.0f,
+	TEXT("Feel: the camera's distance behind him, cm. Nov 13 night (his note 15): close over the shoulder, 180 with side 62, lift 20, lens 68 (was 335/105/34/72)."));
+TAutoConsoleVariable<float> CVarACCamProbe(TEXT("ac.CamProbe"), 18.0f,
+	TEXT("The camera arm's collision probe radius, cm (was 10: the near plane cut into walls at a slant, his notes 21 and 25)."));
+TAutoConsoleVariable<float> CVarACCamSide(TEXT("ac.CamSide"), 62.0f,
 	TEXT("Feel: the camera's offset to his right, cm (0: straight behind)."));
-TAutoConsoleVariable<float> CVarACCamLift(TEXT("ac.CamLift"), 34.0f,
+TAutoConsoleVariable<float> CVarACCamLift(TEXT("ac.CamLift"), 20.0f,
 	TEXT("Feel: the camera's height above the arm's pivot, cm."));
-TAutoConsoleVariable<float> CVarACLens(TEXT("ac.Lens"), 72.0f,
+TAutoConsoleVariable<float> CVarACLens(TEXT("ac.Lens"), 68.0f,
 	TEXT("Feel: the camera's horizontal field of view, degrees, with the pistol down."));
 TAutoConsoleVariable<float> CVarACCamLag(TEXT("ac.CamLag"), 9.0f,
 	TEXT("Feel: how closely the camera follows him (higher: tighter; 0: no lag)."));

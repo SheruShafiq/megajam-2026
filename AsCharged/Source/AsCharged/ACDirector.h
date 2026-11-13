@@ -82,6 +82,10 @@ public:
 	FString Speaker;
 	FString Line;
 	FString Prompt;
+	FVector GoalMarker = FVector::ZeroVector;   // a small mark over where he should go (the bedroom door), with its word
+	FString GoalLabel;      // empty: no mark
+	bool bBedroomDoorOpened = false;
+	const AActor* SpeakerActor() const;   // the body whose line is up (by the speaker's name), or nothing (the clerk, a card)
 	FString Hint;           // the keys, as a row of caps: "LMB fire   RMB knife"
 	FString Tip;            // one plain sentence above them, the first seconds of a new kind of fight
 	FString Credit;         // on the end card
@@ -101,6 +105,7 @@ public:
 	FVector MenuHome[3] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector };
 	float MenuLift[3] = { 0.0f, 0.0f, 0.0f };
 	int32 MenuHeard = -1;
+	mutable bool bMenuChoiceKeyed = false;   // set by the HUD: the chosen paper changed by a key (paper sound), not the pointer
 	float MenuAge = 0.0f;            // seconds the menu has been up
 	mutable float MenuKick = 0.0f;   // 1 when a stamp lands: the camera takes the blow and settles
 	FRotator MenuView = FRotator::ZeroRotator;

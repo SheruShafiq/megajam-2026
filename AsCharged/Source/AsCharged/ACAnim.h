@@ -91,6 +91,7 @@ struct FACAnimFrame
 	FQuat KnifeWrist = FQuat::Identity;
 	float Look = 0.0f;
 	FVector LookAt = FVector::ZeroVector;   // world
+	float Recoil = 0.0f;   // a shot's kick in the right arm, 1 at the shot, gone in about a seventh of a second
 };
 
 struct FACAnimProxy : public FAnimInstanceProxy
@@ -172,6 +173,9 @@ public:
 	}
 	/** Keep the head up, looking level ahead (along the barrel while aiming). */
 	void SetHeadUp(bool bOn) { bHeadUp = bOn; }
+	/** A shot: the right forearm and hand kick up and come back (his note 26, Nov 13 night: "Clyde shows no shooting
+	 *  animation"; the fire clip was there, too small to read under the aim). Applied with the hand solver, last. */
+	void KickRecoil(float Amount = 1.0f) { Recoil = FMath::Max(Recoil, Amount); }
 	/** Turn the head toward a place in the world (the opponent's head), or let go. */
 	void SetLookAt(bool bOn, const FVector& World = FVector::ZeroVector) { bLook = bOn; LookAt = World; }
 	/** A knife in the right hand: its wrist turned by ac.KnifeWrist (the knuckles forward, not cocked up; Nov 13). */
@@ -200,6 +204,7 @@ private:
 	bool bPinRightTurn = false;
 	bool bPinLeftTurn = false;
 
+	float Recoil = 0.0f;
 	bool bAimHold = false;
 	float AimHold = 0.0f;
 	bool bHeadUp = false;

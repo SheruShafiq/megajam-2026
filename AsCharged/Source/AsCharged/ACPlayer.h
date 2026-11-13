@@ -87,6 +87,9 @@ public:
 
 	void SetAgency(EACAgency NewAgency);
 	void UseTool(EACTool NewTool);
+	/** His keys (Nov 13 night): the right mouse raises the pistol whatever is in the other hand; Space is the knife's guard. */
+	void InputAimHold(bool bDown);
+	void InputGuard(bool bDown);
 	EACTool GetTool() const { return bSwordOut ? EACTool::Sword : (bPistolUp ? EACTool::Pistol : EACTool::Knife); }
 	void DrawSword() { UseTool(EACTool::Sword); }
 	void SheatheSword() { UseTool(EACTool::Knife); }

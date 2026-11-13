@@ -1,4 +1,5 @@
 #include "ACPlayerController.h"
+#include "Engine/GameViewportClient.h"
 #include "ACUpscale.h"
 
 #include "ACDirector.h"
@@ -104,6 +105,14 @@ void AACPlayerController::BeginPlay()
 	}
 	SetInputMode(FInputModeGameOnly());
 	bShowMouseCursor = false;
+	// His note 27 (Nov 13 night): the mouse sometimes stopped at the screen's edge (he plays over a streamed display):
+	// it is captured and held inside the game's window, always.
+	if (UGameViewportClient* Viewport = GetWorld() ? GetWorld()->GetGameViewport() : nullptr)
+	{
+		Viewport->SetMouseLockMode(EMouseLockMode::LockAlways);
+		Viewport->SetMouseCaptureMode(EMouseCaptureMode::CapturePermanently_IncludingInitialMouseDown);
+		Viewport->SetHideCursorDuringCapture(true);
+	}
 
 	// A self-play test (-ACAutoPlay) takes no keys or mouse from the machine it runs on. The test window comes
 	// up in front of whatever a person at that machine is doing, and their typing went into it: P and Escape
@@ -140,6 +149,7 @@ void AACPlayerController::SetupInputComponent()
 	Input->BindAction(SprintAction, ETriggerEvent::Completed, this, &AACPlayerController::OnSprintEnd);
 	Input->BindAction(FireAction, ETriggerEvent::Started, this, &AACPlayerController::OnFire);
 	Input->BindAction(ParryAction, ETriggerEvent::Started, this, &AACPlayerController::OnParry);
+	Input->BindAction(ParryAction, ETriggerEvent::Completed, this, &AACPlayerController::OnParryEnd);
 
 	// Pause and quit are plain keys that also work while paused.
 	for (const FKey& Key : { EKeys::Escape, EKeys::P, EKeys::Gamepad_Special_Right })
@@ -188,11 +198,11 @@ void AACPlayerController::OnAimStart(const FInputActionValue& Value)
 {
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		// The left hand: the guard, held. With the pistol up it is the aim instead: hold, or (settings) press once to
-		// raise it and again to lower it.
-		const bool bLatch = Body->GetTool() == EACTool::Pistol && FACSettings::Get().Choice(TEXT("aimmode")) > 0;
+		// His note 26 (Nov 13 night): the right mouse aims, always; the knife's parry is Space. Hold, or (settings) press
+		// once to raise the pistol and again to lower it.
+		const bool bLatch = FACSettings::Get().Choice(TEXT("aimmode")) > 0;
 		bAimLatched = bLatch ? !bAimLatched : false;
-		Body->InputSecondary(bLatch ? bAimLatched : true);
+		Body->InputAimHold(bLatch ? bAimLatched : true);
 	}
 }
 
@@ -200,9 +210,9 @@ void AACPlayerController::OnAimEnd(const FInputActionValue& Value)
 {
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		if (!(Body->GetTool() == EACTool::Pistol && FACSettings::Get().Choice(TEXT("aimmode")) > 0))
+		if (FACSettings::Get().Choice(TEXT("aimmode")) == 0)
 		{
-			Body->InputSecondary(false);
+			Body->InputAimHold(false);
 		}
 	}
 }
@@ -534,6 +544,14 @@ void AACPlayerController::OnParry(const FInputActionValue& Value)
 	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
-		Body->InputDodge();
+		Body->InputGuard(true);   // Space: the knife's parry, a tap holds it for its window (his note 26)
+	}
+}
+
+void AACPlayerController::OnParryEnd(const FInputActionValue& Value)
+{
+	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
+	{
+		Body->InputGuard(false);
 	}
 }

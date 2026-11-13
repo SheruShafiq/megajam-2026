@@ -1,5 +1,6 @@
 ﻿#include "ACAnim.h"
 #include "HAL/IConsoleManager.h"
+#include "ACFighter.h"
 
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationPoseData.h"
@@ -264,6 +265,10 @@ void UACAnimInstance::StopAction(float BlendOut)
 void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {
 	Super::NativeUpdateAnimation(DeltaSeconds);
+	if (AACFighter* Wearer = Cast<AACFighter>(TryGetPawnOwner()))
+	{
+		Wearer->UpdateEyes();   // the eyes' glow follows the head (his note 19)
+	}
 	PoseClock += DeltaSeconds;
 	IdleTime += DeltaSeconds;
 	PoseClipTime += DeltaSeconds;
@@ -306,6 +311,7 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		const float Want = bAimHold && CVarACTwoHands.GetValueOnGameThread() != 0 ? 1.0f : 0.0f;
 		AimHold = FMath::FInterpConstantTo(AimHold, Want, DeltaSeconds, Want > AimHold ? 5.0f : 12.0f);
 	}
+	Recoil = FMath::Max(0.0f, Recoil - DeltaSeconds * 7.0f);
 	HeadUp = FMath::FInterpConstantTo(HeadUp, bHeadUp && CVarACTwoHands.GetValueOnGameThread() != 0 ? 1.0f : 0.0f, DeltaSeconds, 3.0f);
 	Look = FMath::FInterpConstantTo(Look, bLook && CVarACLookAt.GetValueOnGameThread() > 0.0f ? FMath::Min(CVarACLookAt.GetValueOnGameThread(), 1.0f) : 0.0f, DeltaSeconds, 3.0f);
 	ActionClock += DeltaSeconds;   // always: a body that never played a clip must not wait in a cross-fade for ever
@@ -403,6 +409,7 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	Frame.bPinRightTurn = Body->bPinRightTurn;
 	Frame.bPinLeftTurn = Body->bPinLeftTurn;
 	Frame.AimHold = Body->AimHold;
+	Frame.Recoil = Body->Recoil;
 	Frame.HeadUp = Body->HeadUp;
 	Frame.Look = Body->Look;
 	Frame.LookAt = Body->LookAt;
@@ -751,7 +758,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 
 	// Hands put on things, last of all: the arm is solved from the shoulder to where the game says the hand is (the
 	// engine's own two-bone solver). The elbow keeps the side it was already on.
-	if (Frame.PinRightWeight > 0.001f || Frame.PinLeftWeight > 0.001f || Frame.AimHold > 0.001f || Frame.HeadUp > 0.001f || Frame.Look > 0.001f)
+	if (Frame.PinRightWeight > 0.001f || Frame.PinLeftWeight > 0.001f || Frame.AimHold > 0.001f || Frame.HeadUp > 0.001f || Frame.Look > 0.001f || Frame.Recoil > 0.001f)
 	{
 		const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
 		FCSPose<FCompactPose> Whole;
@@ -803,6 +810,30 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 		};
 		Pin(TEXT("hand_r"), Frame.PinRight, Frame.PinRightWeight, Frame.bPinRightTurn);
 		Pin(TEXT("hand_l"), Frame.PinLeft, Frame.PinLeftWeight, Frame.bPinLeftTurn);
+		if (Frame.Recoil > 0.001f)
+		{
+			// The shot's kick: the forearm turns up about the elbow and the hand about the wrist, across the barrel; a
+			// support hand pinned to the gun below follows it. Eased in fast, out slower (Recoil falls 1 -> 0).
+			const int32 HandMesh = Bones.GetPoseBoneIndexForBoneName(TEXT("hand_r"));
+			const FCompactPoseBoneIndex Hand = HandMesh == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(HandMesh));
+			const FCompactPoseBoneIndex Lower = Hand.IsValid() && !Hand.IsRootBone() ? Bones.GetParentBoneIndex(Hand) : FCompactPoseBoneIndex(INDEX_NONE);
+			if (Hand.IsValid() && Lower.IsValid())
+			{
+				const FTransform Gun = Frame.GunInHand * Whole.GetComponentSpaceTransform(Hand);
+				const FVector Barrel = Gun.GetRotation().RotateVector(FVector::ZAxisVector).GetSafeNormal();
+				FVector Across = FVector::CrossProduct(Barrel, FVector::ZAxisVector);
+				if (Across.Normalize())
+				{
+					const float K = FMath::Sin(Frame.Recoil * HALF_PI);   // fast up, slower down
+					FTransform Fore = Whole.GetComponentSpaceTransform(Lower);
+					Fore.SetRotation((FQuat(Across, FMath::DegreesToRadians(13.0f * K)) * Fore.GetRotation()).GetNormalized());
+					Whole.SetComponentSpaceTransform(Lower, Fore);
+					FTransform Wrist = Whole.GetComponentSpaceTransform(Hand);
+					Wrist.SetRotation((FQuat(Across, FMath::DegreesToRadians(9.0f * K)) * Wrist.GetRotation()).GetNormalized());
+					Whole.SetComponentSpaceTransform(Hand, Wrist);
+				}
+			}
+		}
 		if (Frame.AimHold > 0.001f)
 		{
 			const auto BoneOf = [&](const TCHAR* Name) -> FCompactPoseBoneIndex

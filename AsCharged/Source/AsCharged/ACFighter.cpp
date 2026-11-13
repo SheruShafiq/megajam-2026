@@ -11,6 +11,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Engine/Texture.h"
 #include "UObject/ConstructorHelpers.h"
 
 static TAutoConsoleVariable<int32> CVarOldBodies(
@@ -19,6 +22,9 @@ static TAutoConsoleVariable<int32> CVarOldBodies(
 static TAutoConsoleVariable<int32> CVarCastV3(
 	TEXT("ac.CastV3"), 1,
 	TEXT("1: the human's second cast (Clyde, the judge and Axon v3, Nov 13 evening); 0: the v2 bodies. Play start."));
+static TAutoConsoleVariable<int32> CVarJudgeV3(
+	TEXT("ac.JudgeV3"), 0,
+	TEXT("1: the judge on his v3 body; 0 (default, his note 5, Nov 13 night): his previous body. Play start."));
 static TAutoConsoleVariable<int32> CVarOwnClips(
 	TEXT("ac.OwnClips"), 1,
 	TEXT("1: the cast play their donors' clips re-transferred onto their own bones (Anim/VeeV3, BrotherV2, ClydeV2, JudgeV2); 0: the donors' clips as they are. Play start."));
@@ -132,7 +138,7 @@ void AACFighter::SetBody(EACBody NewBody)
 		nullptr,
 		TEXT("/Game/Characters/Brother/axonv3_ue/SkeletalMeshes/SK_AxonV3.SK_AxonV3"),
 		nullptr,
-		TEXT("/Game/Characters/Faceless/judgev3_ue/SkeletalMeshes/SK_JudgeV3.SK_JudgeV3"),
+		nullptr,   // the judge stays on his previous body (his note 5, Nov 13 night: he likes it far more); ac.JudgeV3 1 for the new one
 		nullptr, nullptr };
 	static const TCHAR* CastV3Folders[] = { TEXT("ClydeV3"), nullptr, TEXT("AxonV3"), nullptr, TEXT("JudgeV3"), nullptr, nullptr };
 	// Right-hand grip points measured on each v3 body's own closed fist (*v3_grip_points.json, the rule with the palm at +Y):
@@ -140,9 +146,14 @@ void AACFighter::SetBody(EACBody NewBody)
 	static const FVector CastV3Right[] = { FVector(-0.93, 3.37, 7.60), FVector::ZeroVector, FVector(-1.53, 3.83, 6.78),
 		FVector::ZeroVector, FVector(-0.95, 3.79, 6.82), FVector::ZeroVector, FVector::ZeroVector };
 	bool bV3 = false;
-	if (CVarOldBodies.GetValueOnGameThread() == 0 && CVarCastV3.GetValueOnGameThread() != 0 && CastV3Meshes[Index])
+	const TCHAR* V3Mesh = CastV3Meshes[Index];
+	if (Index == 4 && CVarJudgeV3.GetValueOnGameThread() != 0)
 	{
-		NewMesh = LoadObject<USkeletalMesh>(nullptr, CastV3Meshes[Index], nullptr, LOAD_NoWarn | LOAD_Quiet);
+		V3Mesh = TEXT("/Game/Characters/Faceless/judgev3_ue/SkeletalMeshes/SK_JudgeV3.SK_JudgeV3");
+	}
+	if (CVarOldBodies.GetValueOnGameThread() == 0 && CVarCastV3.GetValueOnGameThread() != 0 && V3Mesh)
+	{
+		NewMesh = LoadObject<USkeletalMesh>(nullptr, V3Mesh, nullptr, LOAD_NoWarn | LOAD_Quiet);
 		bV3 = bCast = NewMesh != nullptr;
 	}
 	if (!NewMesh && CVarOldBodies.GetValueOnGameThread() == 0 && CastMeshes[Index])
@@ -228,6 +239,7 @@ void AACFighter::SetBody(EACBody NewBody)
 	BodyMesh->SetSkeletalMeshAsset(NewMesh);
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	BodyMesh->SetAnimInstanceClass(UACAnimInstance::StaticClass());
+	ApplyFigureLook();
 
 	// Each body has its own copies of the clips (its own skeleton, its own proportions): /Game/Anim/<Body>/A_<Clip>.
 	// A body without them still stands and blends between its poses; it only cannot walk properly.
@@ -504,6 +516,130 @@ bool AACFighter::PlayClip(const TCHAR* Name, float BlendIn, float BlendOut, bool
 	}
 	Motion->PlayAction(*Found, BlendIn, BlendOut, bHold, bUpperOnly, StartTime);
 	return true;
+}
+
+static TAutoConsoleVariable<int32> CVarFigureLook(
+	TEXT("ac.FigureLook"), 1,
+	TEXT("1 (his note 19, Nov 13 night): every body matte, the ink outline, the eyes glowing faintly; 0: the bodies' own imported materials. Play start."));
+static TAutoConsoleVariable<float> CVarOutlineCm(
+	TEXT("ac.OutlineCm"), 0.45f,
+	TEXT("The figures' ink outline, cm thick (0: none). Play start."));
+static TAutoConsoleVariable<float> CVarEyeGlow(
+	TEXT("ac.EyeGlow"), 0.6f,
+	TEXT("How brightly the eyes glow (base colour x this, in a 1.4 cm sphere round each eye; 0: not at all)."));
+static TAutoConsoleVariable<float> CVarEyeUp(TEXT("ac.EyeUp"), 7.5f, TEXT("The eyes, cm above the head bone (the body standing)."));
+static TAutoConsoleVariable<float> CVarEyeFwd(TEXT("ac.EyeFwd"), 9.0f, TEXT("The eyes, cm in front of the head bone."));
+static TAutoConsoleVariable<float> CVarEyeSide(TEXT("ac.EyeSide"), 3.2f, TEXT("Each eye, cm to the side of the middle."));
+
+void AACFighter::ApplyFigureLook()
+{
+	USkeletalMeshComponent* BodyMesh = GetMesh();
+	FigureSlots.Reset();
+	bEyesPlaced = false;
+	EyesSettle = 0.0f;
+	if (!BodyMesh || CVarFigureLook.GetValueOnGameThread() == 0)
+	{
+		return;
+	}
+	static UMaterialInterface* Matte = nullptr;
+	static UMaterialInterface* Ink = nullptr;
+	if (!Matte)
+	{
+		Matte = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureMatte.M_FigureMatte"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		Ink = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureOutline.M_FigureOutline"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
+	if (!Matte)
+	{
+		return;
+	}
+	// Each slot keeps its own pictures (the importer's glTF instance: BaseColorTexture, NormalTexture); its metal,
+	// gloss and any light it gave are dropped.
+	BodyMesh->EmptyOverrideMaterials();
+	for (int32 Slot = 0; Slot < BodyMesh->GetNumMaterials(); ++Slot)
+	{
+		UMaterialInterface* Own = BodyMesh->GetMaterial(Slot);
+		UTexture* Base = nullptr;
+		UTexture* Normal = nullptr;
+		if (Own)
+		{
+			Own->GetTextureParameterValue(FHashedMaterialParameterInfo(TEXT("BaseColorTexture")), Base);
+			Own->GetTextureParameterValue(FHashedMaterialParameterInfo(TEXT("NormalTexture")), Normal);
+		}
+		if (!Base)
+		{
+			continue;   // a slot with no picture of its own (a held thing's, a plain colour) keeps its material
+		}
+		UMaterialInstanceDynamic* Made = UMaterialInstanceDynamic::Create(Matte, this);
+		Made->SetTextureParameterValue(TEXT("BaseTex"), Base);
+		if (Normal)
+		{
+			Made->SetTextureParameterValue(TEXT("NormalTex"), Normal);
+		}
+		Made->SetScalarParameterValue(TEXT("EyeGlow"), CVarEyeGlow.GetValueOnGameThread());
+		BodyMesh->SetMaterial(Slot, Made);
+		FigureSlots.Add(Made);
+	}
+	if (Ink && CVarOutlineCm.GetValueOnGameThread() > 0.0f)
+	{
+		UMaterialInstanceDynamic* Line = UMaterialInstanceDynamic::Create(Ink, this);
+		Line->SetScalarParameterValue(TEXT("OutlineCm"), CVarOutlineCm.GetValueOnGameThread());
+		BodyMesh->SetOverlayMaterial(Line);
+	}
+	else
+	{
+		BodyMesh->SetOverlayMaterial(nullptr);
+	}
+}
+
+void AACFighter::UpdateEyes()
+{
+	if (FigureSlots.Num() == 0)
+	{
+		return;
+	}
+	USkeletalMeshComponent* BodyMesh = GetMesh();
+	const int32 Head = BodyMesh ? BodyMesh->GetBoneIndex(TEXT("head")) : INDEX_NONE;
+	if (Head == INDEX_NONE)
+	{
+		return;
+	}
+	const FTransform HeadNow = BodyMesh->GetBoneTransform(Head);
+	if (!bEyesPlaced)
+	{
+		// Placed once, a moment after the body is set (standing in its first pose): from the head, in the body's own
+		// facing (up, forward and to each side), then kept in the head's frame so they turn with it.
+		EyesSettle += GetWorld() ? GetWorld()->GetDeltaSeconds() : 0.0f;
+		if (EyesSettle < 0.3f)
+		{
+			return;
+		}
+		const FVector Ahead = GetActorForwardVector();
+		const FVector Side = GetActorRightVector();
+		const FVector Middle = HeadNow.GetLocation() + FVector(0, 0, CVarEyeUp.GetValueOnGameThread()) + Ahead * CVarEyeFwd.GetValueOnGameThread();
+		EyeInHeadL = HeadNow.InverseTransformPosition(Middle - Side * CVarEyeSide.GetValueOnGameThread());
+		EyeInHeadR = HeadNow.InverseTransformPosition(Middle + Side * CVarEyeSide.GetValueOnGameThread());
+		bEyesPlaced = true;
+	}
+	const FVector L = HeadNow.TransformPosition(EyeInHeadL);
+	const FVector R = HeadNow.TransformPosition(EyeInHeadR);
+	const float Glow = CVarEyeGlow.GetValueOnGameThread();
+	for (UMaterialInstanceDynamic* Slot : FigureSlots)
+	{
+		if (Slot)
+		{
+			Slot->SetVectorParameterValue(TEXT("EyeL"), FLinearColor(L.X, L.Y, L.Z, 1.0f));
+			Slot->SetVectorParameterValue(TEXT("EyeR"), FLinearColor(R.X, R.Y, R.Z, 1.0f));
+			Slot->SetScalarParameterValue(TEXT("EyeGlow"), Glow);
+		}
+	}
+}
+
+void AACFighter::KickRecoil(float Amount)
+{
+	if (UACAnimInstance* Motion = Anim())
+	{
+		Motion->KickRecoil(Amount);
+	}
 }
 
 void AACFighter::StopClip(float BlendOut)

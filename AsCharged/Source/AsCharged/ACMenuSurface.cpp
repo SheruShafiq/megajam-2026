@@ -137,6 +137,12 @@ void FACMenuInput::Show(UWorld* World, bool bShow)
 		{
 			Hands->bShowMouseCursor = false;
 			Hands->SetInputMode(FInputModeGameOnly());
+			// his note 27 (Nov 13 night, a streamed display): the mouse is held inside the game's window at all times
+			if (Viewport)
+			{
+				Viewport->SetMouseLockMode(EMouseLockMode::LockAlways);
+				Viewport->SetMouseCaptureMode(EMouseCaptureMode::CapturePermanently_IncludingInitialMouseDown);
+			}
 		}
 		Shown.Reset();
 		return;
