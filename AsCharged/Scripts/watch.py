@@ -61,6 +61,7 @@ def main():
     parser.add_argument("--shots", type=int, default=12)
     parser.add_argument("--slomo", type=float, default=0.2)
     parser.add_argument("--console", action="append", default=[])
+    parser.add_argument("--pre", action="append", default=[], help="console command run before play starts (repeatable)")
     parser.add_argument("--inputs")
     parser.add_argument("--lead", type=float, default=1.0)
     parser.add_argument("--settle", type=float, default=0.0, help="real seconds to wait after the console commands, at full speed")
@@ -77,6 +78,8 @@ def main():
     client = uemcp.Client()
     started_here = not client.tool("EditorToolset.EditorAppToolset.IsPIERunning", {})
     if started_here:
+        for command in opts.pre:   # switches read when play starts (ac.VeeKimodo, ac.OldBodies)
+            client.tool("ConsoleToolset.ConsoleToolset.RunConsoleCommand", {"command": command})
         client.tool("EditorToolset.EditorAppToolset.StartPIE", {})
         time.sleep(1.5)
     world = next(w["world"] for w in client.tool("SceneCaptureToolset.SceneCaptureToolset.ListWorlds", {}) if w["worldType"] == "PIE")

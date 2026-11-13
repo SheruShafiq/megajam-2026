@@ -74,6 +74,13 @@ try:
     report["align"] = "ok"
 except Exception as e:
     report["align"] = "failed: " + str(e)
+# ARGS "target_pose_offsets": {"upperarm_l": [roll, pitch, yaw], ...} turns bones of the target's retarget pose (Nov 13:
+# Vee's fuller chest brought her arms through each other on Kimodo clips; her upper arms set wider in the pose spread
+# every retargeted clip's arms by the same amount)
+for bone, rpy in ARGS.get("target_pose_offsets", {}).items():
+    have = rc.get_rotation_offset_for_retarget_pose_bone(bone, unreal.RetargetSourceOrTarget.TARGET)   # the auto-alignment's
+    rc.set_rotation_offset_for_retarget_pose_bone(bone, unreal.Rotator(*rpy).quaternion() * have, unreal.RetargetSourceOrTarget.TARGET)
+report["pose_offsets"] = ARGS.get("target_pose_offsets", {})
 # ARGS "disable_ops": op names to switch off, e.g. ["Run IK Rig"] to copy rotations only (Nov 13, Kimodo clips)
 for i in range(rc.get_num_retarget_ops()):
     if str(rc.get_op_name(i)) in ARGS.get("disable_ops", []):

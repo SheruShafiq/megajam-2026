@@ -1,4 +1,5 @@
 #include "ACAnim.h"
+#include "HAL/IConsoleManager.h"
 
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationPoseData.h"
@@ -191,6 +192,13 @@ void UACAnimInstance::SetStride(bool bNowWalking, bool bNowStance)
 	}
 }
 
+static TAutoConsoleVariable<int32> CVarACWindupCoil(
+	TEXT("ac.WindupCoil"), 1,
+	TEXT("1: a blow whose wind-up the game makes longer than its clip winds up at full speed and holds at the top; 0: the old slow-motion wind-up."));
+static TAutoConsoleVariable<float> CVarACRecoverRate(
+	TEXT("ac.RecoverRate"), 1.0f,
+	TEXT("How fast a blow's clip plays after it lands (its recovery back to guard): 1 its own speed, 1.5 half again faster. Yours to set."));
+
 void UACAnimInstance::PlayAction(UAnimSequence* Clip, float BlendIn, float BlendOut, bool bHold, bool bUpperOnly,
 	float StartTime, float LandTime, float SecondsToLand)
 {
@@ -207,6 +215,19 @@ void UACAnimInstance::PlayAction(UAnimSequence* Clip, float BlendIn, float Blend
 	ActionOut = FMath::Max(BlendOut, 0.001f);
 	ActionLand = LandTime;
 	ActionPreRate = LandTime > StartTime && SecondsToLand > 0.01f ? FMath::Clamp((LandTime - StartTime) / SecondsToLand, 0.3f, 3.0f) : 1.0f;
+	// A wind-up longer than the clip's own (the game gives a readable tell) used to be the whole clip in slow motion, down to
+	// a third of its speed (the human, Nov 13: "painfully slow"). Now the body winds up at the clip's own speed, holds
+	// coiled at the top (creeping on a little), and strikes at full speed: the blow lands at the same moment.
+	ActionCoilAt = -1.0f;
+	ActionCoilLeft = 0.0f;
+	if (CVarACWindupCoil.GetValueOnGameThread() != 0 && ActionPreRate < 1.0f && LandTime > StartTime)
+	{
+		const float Strike = FMath::Min(0.22f, LandTime - StartTime);          // the fall of the blow, at full speed
+		const float Creep = 0.08f;
+		ActionCoilAt = LandTime - Strike;
+		ActionCoilLeft = (SecondsToLand - (LandTime - StartTime)) / (1.0f - Creep);
+		ActionPreRate = 1.0f;
+	}
 	bActionHold = bHold;
 	bActionEnding = false;
 	bActionUpperOnly = bUpperOnly;
@@ -264,7 +285,16 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	if (Action)
 	{
 		const float Length = Action->GetPlayLength();
-		ActionTime += DeltaSeconds * (ActionLand >= 0.0f && ActionTime < ActionLand ? ActionPreRate : 1.0f);
+		if (ActionCoilLeft > 0.0f && ActionTime >= ActionCoilAt)
+		{
+			ActionCoilLeft -= DeltaSeconds;
+			ActionTime += DeltaSeconds * 0.08f;   // coiled: alive, not frozen
+		}
+		else
+		{
+			const bool bBefore = ActionLand >= 0.0f && ActionTime < ActionLand;
+			ActionTime += DeltaSeconds * (bBefore ? ActionPreRate : (ActionLand >= 0.0f ? FMath::Max(CVarACRecoverRate.GetValueOnGameThread(), 0.2f) : 1.0f));   // only a blow's recovery
+		}
 		if (!bActionEnding)
 		{
 			if (bActionHold)

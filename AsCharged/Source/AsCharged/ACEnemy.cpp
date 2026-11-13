@@ -349,6 +349,10 @@ void AACEnemy::BeginString()
 	BeginAttack();
 }
 
+static TAutoConsoleVariable<FString> CVarVeeCut(TEXT("ac.VeeCut"), TEXT(""), TEXT("A candidate knife cut for Vee by clip name (Cand_Cut5); empty: the one in the game. Next blow."));
+static TAutoConsoleVariable<FString> CVarVeeSweep(TEXT("ac.VeeSweep"), TEXT(""), TEXT("A candidate knife sweep for Vee by clip name (Cand_Sweep1). Next blow."));
+static TAutoConsoleVariable<FString> CVarVeeThrust(TEXT("ac.VeeThrust"), TEXT(""), TEXT("A candidate knife thrust for Vee by clip name (Cand_Thrust0). Next blow."));
+
 void AACEnemy::BeginAttack()
 {
 	bTellShown = false;
@@ -375,12 +379,19 @@ void AACEnemy::BeginAttack()
 		// D:/t/gen/kimodo/vee). The heavy keeps the library's spin.
 		static const struct { K Kind; const TCHAR* Clip; float Land; } Knife[] = {
 			{ K::Cut, TEXT("Atk_Cut_K"), 0.63f }, { K::Sweep, TEXT("Atk_Sweep_K"), 0.60f }, { K::Thrust, TEXT("Atk_Thrust_K"), 0.80f } };
+		// Candidates for the human to pick from (Nov 13 evening), by clip name: the first ones land 0.63 s in, the
+		// assassin takes (Cand_*0-9 made after his "none of it feels trained") 0.75 s in, as they were cut.
 		bool bPlayed = false;
 		for (const auto& Entry : Knife)
 		{
-			if (Entry.Kind == Blow->Kind && GetHeldRight() == EACHeld::KnifeForward && HasClip(Entry.Clip))
+			const FString Pick = (Entry.Kind == K::Cut ? CVarVeeCut : Entry.Kind == K::Sweep ? CVarVeeSweep : CVarVeeThrust).GetValueOnGameThread();
+			const bool bPick = !Pick.IsEmpty() && EnsureClip(Pick);
+			const FString Name = bPick ? Pick : FString(Entry.Clip);
+			const bool bFirstRound = Pick == TEXT("Cand_Cut1") || Pick == TEXT("Cand_Cut2") || Pick == TEXT("Cand_Cut3");
+			const float Land = !bPick ? Entry.Land : (bFirstRound ? 0.63f : (Pick == TEXT("Cand_Thrust4") ? 0.52f : 0.75f));
+			if (Entry.Kind == Blow->Kind && GetHeldRight() == EACHeld::KnifeForward && HasClip(*Name))
 			{
-				bPlayed = PlayBlow(Entry.Clip, Entry.Land, Blow->Windup);
+				bPlayed = PlayBlow(*Name, Land, Blow->Windup);
 			}
 		}
 		for (const auto& Entry : Blows)

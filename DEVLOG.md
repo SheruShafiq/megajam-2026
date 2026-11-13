@@ -2789,3 +2789,36 @@ been told on the board. Still waiting for the human's yes on the new bodies.
 
 - 20:12 by the PC clock: **the human approved all three new bodies** on the proof sheets ("Yes, all three"). They go to the
   driver for install (`Handoff/characters_in/meshy_20261113/fitted/INSTALL.md`). Not yet in the engine or played.
+
+### 2026-11-13 (day 2), 19:40-20:20 by the PC clock: Vee's assassin takes, and every joint measured (claude-anim)
+His play of round 1: "Her locomotion is much better albeit still stiff and slow, same for her combat, her arms cross
+through each other, are painfully slow sometimes. None of it feels trained agent/assassin." And his review rule
+(relayed): every new motion goes to him as a video first, old against new or 2-3 candidates; only his picks go in;
+fingers, wrists, elbows measured, not eyeballed.
+- **Measured, not eyeballed** (`Handoff/anim/scripts/joint_limits.py` in play, `joint_limits_clip.py` per clip): a
+  finger bent backwards past straight, a wrist past 80 degrees, an elbow or knee bending backwards, a thumb behind the
+  back of the hand, and the arms' closest approach (under 7 cm the sleeves meet). The palm side is calibrated on
+  Axon's closed fist. Found at once: Vee's empty left hand had two fingertips bent 31 degrees backwards and the thumb
+  5 cm behind her hand (all the time); round 1's cut stretched her elbow 23 degrees past straight; **every old library
+  blow** over-straightens an elbow and the spin bends her left wrist to 88 degrees; round 1's guard and walk put her
+  arms 2-4 cm *through* each other. Axon and the judge: 0 flags.
+- **Why her arms crossed**: on Kimodo's own figure they never come closer than 10 cm; Vee's fuller chest brought them
+  together when the angles were copied over. Her upper arms are now set 8 degrees wider in the retarget pose
+  (`retarget.py target_pose_offsets`), which spread every clip's arms (her guard: -4 cm to +15 cm, elbows unchanged).
+- **Why the blows felt slow**: a wind-up the game makes longer than the clip's own (its readable tell) played the whole
+  clip in slow motion, down to a third of its speed. Now the body winds up at full speed, holds coiled at the top and
+  strikes at full speed, landing on the same beat (`ac.WindupCoil`, on; 0 brings back the old way; it applies to every
+  fighter). `ac.RecoverRate` sets how fast a blow returns to guard: his number to set.
+- **Assassin takes** (Kimodo, prompts asking for a trained assassin, light on the balls of her feet, the free hand up
+  by her face; 46 variations): screened before import (`kimodo_screen.py`: arms' clearance, hand speed, footwork);
+  the best by measurement looked at as stick figures; 20 imported as candidates (`A_Cand_*`); 13 pass every joint check
+  (cut 5, sweep 1, thrust 0, guards 4 and 2, walks F0/F4, B0/B2, L0/L3, R0/R2). Forward walks needed a second wording
+  (the first made her strike on the spot). The faster takes advance at 1.5-1.85 m/s against round 1's 1.25.
+- In play, both candidate sets: **0 flags** over 238 and 244 samples; arms never closer than 7 cm; wrists at most 74.
+- **Sent to him** (`devlog/video/vee_assassin_player_view.mp4`, `vee_assassin_hands_halfspeed.mp4`): old library,
+  round 1, assassin A, assassin B, the same fight side by side, from his camera and from her hands. Not in the game
+  by default: every candidate is behind a switch (`ac.VeeGuard`, `ac.VeeWalkF/B/L/R`, `ac.VeeCut/Sweep/Thrust`,
+  `ac.CandRest`, `ac.VeeWalkSpeed`) until he picks.
+- Built, filmed, measured; not played.
+
+![Axon's hands before and after](devlog/img/2026-11-13-axon-hands-before-after.jpg)

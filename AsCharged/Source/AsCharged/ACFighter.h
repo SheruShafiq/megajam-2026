@@ -64,6 +64,9 @@ public:
 	/** The same pacing for any clip (a reload, a lean out of a bullet's way), over the whole body or the upper half. */
 	bool PlayPaced(const TCHAR* Name, float LandTime, float SecondsToLand, bool bUpperOnly, float BlendIn = 0.12f, float BlendOut = 0.25f);
 	bool HasClip(const TCHAR* Name) const { return Clips.Contains(Name); }
+	/** A clip of this body's own folder by name, loaded on first use (candidates the human picks from, Nov 13). */
+	bool EnsureClip(const FString& Name);
+	FString ClipFolder;
 	void StopClip(float BlendOut = 0.2f);
 	void Hold(EACHeld Right, EACHeld Left);
 	/** Change who this is. A body that is not made yet falls back to the accused's. */

@@ -16,6 +16,18 @@
 static TAutoConsoleVariable<int32> CVarOldBodies(
 	TEXT("ac.OldBodies"), 0,
 	TEXT("1: the first day's bodies instead of the human's cast (for comparison). Takes effect when a body is set (play start)."));
+static TAutoConsoleVariable<int32> CVarCandRest(
+	TEXT("ac.CandRest"), 0,
+	TEXT("1: show the candidate rest curl for an empty hand (Cand_Grip_Rest_*), for the human to pick."));
+static TAutoConsoleVariable<FString> CVarVeeGuard(TEXT("ac.VeeGuard"), TEXT(""), TEXT("A candidate guard for Vee by clip name (Cand_Guard4); empty: the one in the game. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeWalkF(TEXT("ac.VeeWalkF"), TEXT(""), TEXT("A candidate walk forward for Vee by clip name; empty: the one in the game. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeWalkB(TEXT("ac.VeeWalkB"), TEXT(""), TEXT("A candidate walk back for Vee by clip name. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeWalkL(TEXT("ac.VeeWalkL"), TEXT(""), TEXT("A candidate step left for Vee by clip name. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeWalkR(TEXT("ac.VeeWalkR"), TEXT(""), TEXT("A candidate step right for Vee by clip name. Play start."));
+static TAutoConsoleVariable<float> CVarVeeWalkSpeed(TEXT("ac.VeeWalkSpeed"), 130.0f, TEXT("The ground speed (cm/s) Vee's knife walk clips are paced for: lower plays them faster. Play start."));
+static TAutoConsoleVariable<int32> CVarVeeKimodo(
+	TEXT("ac.VeeKimodo"), 1,
+	TEXT("0: Vee's library sword blows and the plain walk instead of her generated knife motion (Nov 13), to compare old and new. Takes effect at play start."));
 
 AACFighter::AACFighter()
 {
@@ -179,6 +191,7 @@ void AACFighter::SetBody(EACBody NewBody)
 	// A body of the cast looks in a folder of its own first (the judge's presiding and strike were made for him, Nov 13),
 	// then in its donor's.
 	const int32 Own = bCast ? Index : Donor;
+	ClipFolder = Folders[Own];
 	auto ClipIn = [](const TCHAR* Folder, const TCHAR* Name) -> UAnimSequence*
 	{
 		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), Folder, Name, Name);
@@ -224,6 +237,7 @@ void AACFighter::SetBody(EACBody NewBody)
 	for (const TCHAR* Name : { TEXT("Hit_Light"), TEXT("Hit_Heavy"), TEXT("Pistol_Fire"), TEXT("Pistol_Aim"), TEXT("Death_A"), TEXT("Death_B"),
 		TEXT("Atk_Cut"), TEXT("Atk_Sweep"), TEXT("Atk_Thrust"), TEXT("Atk_Heavy"), TEXT("Atk_Parried"), TEXT("Atk_Riposte"),
 		TEXT("Atk_Cut_K"), TEXT("Atk_Sweep_K"), TEXT("Atk_Thrust_K"), TEXT("Idle_K"),   // Vee's knife blows and guard (Kimodo, Nov 13)
+		TEXT("Cand_Cut1"), TEXT("Cand_Cut2"), TEXT("Cand_Cut3"), TEXT("Cand_Grip_Rest_L"), TEXT("Cand_Grip_Rest_R"),   // candidates for the human to pick from (ac.VeeCut, ac.CandRest)
 		TEXT("Plead"), TEXT("Stagger"), TEXT("Fall_Knees"), TEXT("Fall_Back"),
 		// The move-set (Nov 12): a living stance, held guards, a guard struck, steps aside and back, blows taken.
 		TEXT("Stance"), TEXT("Guard"), TEXT("Guard_Two"), TEXT("Guard_Hit"), TEXT("Dodge_L"), TEXT("Dodge_R"), TEXT("Dodge_B"), TEXT("Dodge_F"),
@@ -247,16 +261,40 @@ void AACFighter::SetBody(EACBody NewBody)
 		FACGait Knife = Gait;
 		Knife.Idle = Clip(TEXT("Idle_K"));
 		Knife.Stroll = nullptr;
-		Knife.WalkSpeed = 130.0f;   // the stalk's own ground speed, measured on the hips
 		bool bAll = Knife.Idle != nullptr;
 		for (int32 Way = 0; Way < 4; ++Way)
 		{
 			Knife.Walk[Way] = Clip(*FString::Printf(TEXT("Walk_%s_K"), Ways[Way]));
 			bAll = bAll && Knife.Walk[Way];
 		}
+		// candidates by name (ac.VeeGuard, ac.VeeWalkF/B/L/R; the human picks, Nov 13), read at play start
+		const FString GuardPick = CVarVeeGuard.GetValueOnGameThread();
+		if (!GuardPick.IsEmpty() && EnsureClip(GuardPick))
+		{
+			Knife.Idle = Clips.FindRef(FName(*GuardPick));
+			Clips.Add(TEXT("Idle_K"), Knife.Idle);
+		}
+		IConsoleVariable* WalkPicks[] = { CVarVeeWalkF.AsVariable(), CVarVeeWalkB.AsVariable(), CVarVeeWalkL.AsVariable(), CVarVeeWalkR.AsVariable() };
+		for (int32 Way = 0; Way < 4; ++Way)
+		{
+			const FString Pick = WalkPicks[Way]->GetString();
+			if (!Pick.IsEmpty() && EnsureClip(Pick))
+			{
+				Knife.Walk[Way] = Clips.FindRef(FName(*Pick));
+			}
+		}
+		Knife.WalkSpeed = CVarVeeWalkSpeed.GetValueOnGameThread();
 		if (bAll)
 		{
 			KnifeGait = Knife;
+		}
+	}
+	if (CVarVeeKimodo.GetValueOnGameThread() == 0)
+	{
+		KnifeGait = FACGait();
+		for (const TCHAR* Name : { TEXT("Atk_Cut_K"), TEXT("Atk_Sweep_K"), TEXT("Atk_Thrust_K"), TEXT("Idle_K") })
+		{
+			Clips.Remove(Name);
 		}
 	}
 	ApplyGait();
@@ -267,6 +305,27 @@ void AACFighter::SetBody(EACBody NewBody)
 	{
 		PutPose(Shown, 0.0f);
 	}
+}
+
+bool AACFighter::EnsureClip(const FString& Name)
+{
+	if (Clips.Contains(FName(*Name)))
+	{
+		return Clips.FindRef(FName(*Name)) != nullptr;
+	}
+	const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), *ClipFolder, *Name, *Name);
+	UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+#if WITH_EDITOR
+	if (Loaded && !Loaded->IsCompressedDataValid())
+	{
+		Loaded->CacheDerivedDataForCurrentPlatform();
+	}
+#endif
+	if (Loaded)
+	{
+		Clips.Add(FName(*Name), Loaded);
+	}
+	return Loaded != nullptr;
 }
 
 UACAnimInstance* AACFighter::Anim() const
@@ -509,6 +568,15 @@ void AACFighter::RefreshGrip()
 			// So does any body given a rest curl of its own (Axon, Nov 13: his free hand's fingers were the old brother's
 			// clip fingers on his new bones, hooked and splayed on his entrance).
 			{
+				// a candidate rest curl (Vee's, Nov 13 evening: her empty left hand bent two fingertips backwards), shown only
+				// with ac.CandRest 1 until the human has picked it
+				if (CVarCandRest.GetValueOnGameThread() != 0)
+				{
+					if (const TObjectPtr<UAnimSequence>* Cand = Clips.Find(FName(*FString::Printf(TEXT("Cand_Grip_Rest_%s"), Hand))))
+					{
+						return *Cand;
+					}
+				}
 				if (const TObjectPtr<UAnimSequence>* Rest = Clips.Find(FName(*FString::Printf(TEXT("Grip_Rest_%s"), Hand))))
 				{
 					return *Rest;

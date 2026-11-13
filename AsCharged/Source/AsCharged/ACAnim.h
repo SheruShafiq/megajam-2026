@@ -198,6 +198,9 @@ private:
 	float ActionOut = 0.2f;
 	float ActionLand = -1.0f;
 	float ActionPreRate = 1.0f;
+	/** A long wind-up is held coiled at the top instead of played slow (Nov 13): where, and for how much longer. */
+	float ActionCoilAt = -1.0f;
+	float ActionCoilLeft = 0.0f;
 	float ActionClock = 1000.0f;   // seconds since the last clip began; large: no cross-fade is running
 	int32 ActionSerial = 0;
 	bool bActionHold = false;
