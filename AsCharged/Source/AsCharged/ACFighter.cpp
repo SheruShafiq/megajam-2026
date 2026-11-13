@@ -11,6 +11,10 @@
 #include "Engine/StaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
 
+static TAutoConsoleVariable<int32> CVarOldBodies(
+	TEXT("ac.OldBodies"), 0,
+	TEXT("1: the first day's bodies instead of the human's cast (for comparison). Takes effect when a body is set (play start)."));
+
 AACFighter::AACFighter()
 {
 	static ConstructorHelpers::FObjectFinder<USkeletalMesh> DefaultBody(TEXT("/Game/Characters/Accused/accused_ue/SkeletalMeshes/SK_Accused.SK_Accused"));
@@ -75,12 +79,32 @@ void AACFighter::SetBody(EACBody NewBody)
 		TEXT("/Game/Characters/Brother/Anims/A_Brother_Poses.A_Brother_Poses"),
 		TEXT("/Game/Characters/Faceless/Anims/A_Faceless_Poses.A_Faceless_Poses"),
 	};
+	// The human's own cast (Meshy models, rigged in Handoff/anim, installed by Scripts/install_bodies.py on Nov 13): each
+	// wears its old body's skeleton, so the old body's clips, pose library and curls serve it (ACAnim.cpp keeps its own
+	// bone lengths). Not installed, or ac.OldBodies 1: the old body.
+	static const TCHAR* CastMeshes[] = {
+		TEXT("/Game/Characters/Accused/clydev2_ue/SkeletalMeshes/SK_ClydeV2.SK_ClydeV2"),
+		TEXT("/Game/Characters/Wife/veev3_ue/SkeletalMeshes/SK_VeeV3.SK_VeeV3"),
+		TEXT("/Game/Characters/Brother/brotherv2_ue/SkeletalMeshes/SK_BrotherV2.SK_BrotherV2"),
+		nullptr,   // the faceless stay (the judge gets a body of his own)
+	};
 	int32 Index = static_cast<int32>(NewBody);
-	USkeletalMesh* NewMesh = LoadObject<USkeletalMesh>(nullptr, Meshes[Index], nullptr, LOAD_NoWarn);
+	USkeletalMesh* NewMesh = nullptr;
+	bool bCast = false;
+	if (CVarOldBodies.GetValueOnGameThread() == 0 && CastMeshes[Index])
+	{
+		NewMesh = LoadObject<USkeletalMesh>(nullptr, CastMeshes[Index], nullptr, LOAD_NoWarn | LOAD_Quiet);
+		bCast = NewMesh != nullptr;
+	}
+	if (!NewMesh)
+	{
+		NewMesh = LoadObject<USkeletalMesh>(nullptr, Meshes[Index], nullptr, LOAD_NoWarn);
+	}
 	UAnimSequence* Library = LoadObject<UAnimSequence>(nullptr, Libraries[Index], nullptr, LOAD_NoWarn);
 	if (!NewMesh || !Library)
 	{
 		Index = 0;   // not cast yet: the accused stands in
+		bCast = false;
 		NewMesh = LoadObject<USkeletalMesh>(nullptr, Meshes[0]);
 		Library = LoadObject<UAnimSequence>(nullptr, Libraries[0]);
 	}
@@ -107,8 +131,23 @@ void AACFighter::SetBody(EACBody NewBody)
 		FTransform(FQuat(-0.024125, -0.013433, 0.999433, 0.019261), FVector(1.74, -4.45, 10.79)),     // brother
 		FTransform(FQuat(0.013495, 0.025366, -0.993256, 0.112323), FVector(0.51, -3.32, 7.35)),       // faceless
 	};
-	RightItem->SetRelativeTransform(RightGrips[Index]);
-	LeftItem->SetRelativeTransform(LeftGrips[Index]);
+	// The cast's grips: measured on each new body's own closed fist (Handoff/held/scripts/ue_fist_centre.py, then the
+	// rule the old ones came from: x+0.2, y-1.9, z*0.685 of the fist's centre), with its curl donor's rotation; the
+	// left hand mirrors the right across the hand's x.
+	static const FVector CastRight[] = { FVector(-0.27, -3.32, 7.84), FVector(-0.42, -3.87, 7.92), FVector(-0.63, -4.51, 8.11), FVector::ZeroVector };
+	static const int32 CastRotationFrom[] = { 0, 1, 0, 3 };   // Clyde and the brother: the accused's hand; Vee: the wife's
+	if (bCast)
+	{
+		const int32 From = CastRotationFrom[Index];
+		const FVector R = CastRight[Index];
+		RightItem->SetRelativeTransform(FTransform(RightGrips[From].GetRotation(), R));
+		LeftItem->SetRelativeTransform(FTransform(LeftGrips[From].GetRotation(), FVector(-R.X, R.Y, R.Z)));
+	}
+	else
+	{
+		RightItem->SetRelativeTransform(RightGrips[Index]);
+		LeftItem->SetRelativeTransform(LeftGrips[Index]);
+	}
 	USkeletalMeshComponent* BodyMesh = GetMesh();
 	BodyMesh->SetSkeletalMeshAsset(NewMesh);
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);

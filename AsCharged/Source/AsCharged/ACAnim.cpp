@@ -2,6 +2,7 @@
 
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationPoseData.h"
+#include "Animation/Skeleton.h"
 #include "GameFramework/Pawn.h"
 
 namespace
@@ -13,6 +14,52 @@ namespace
 	{
 		FAnimationPoseData Data(Into);
 		Clip->GetAnimationPose(Data, FAnimExtractContext(Time, false, FDeltaTimeRecord(), bLoop));
+	}
+
+	/**
+	 * A body of other proportions playing clips made for another (Nov 13: the human's Meshy cast wears the old bodies'
+	 * skeletons, so every clip, pose library and curl binds unchanged). Clips store each bone's full local transform,
+	 * the old body's bone lengths included: played as they are, the new body takes the old one's shape. The rigs keep
+	 * every bone's axes, so a clip's rotations mean the same on both; only the lengths come from the body itself (its
+	 * mesh's rest pose), and the pelvis height is scaled by the ratio of the two pelvises. The old bodies (mesh rest =
+	 * skeleton rest) are left exactly as they were.
+	 */
+	void OwnProportions(FCompactPose& Pose)
+	{
+		const FBoneContainer& Bones = Pose.GetBoneContainer();
+		const USkeleton* Skeleton = Bones.GetSkeletonAsset();
+		const int32 PelvisMesh = Bones.GetPoseBoneIndexForBoneName(FName(TEXT("pelvis")));
+		if (!Skeleton || PelvisMesh == INDEX_NONE)
+		{
+			return;
+		}
+		const FCompactPoseBoneIndex Pelvis = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(PelvisMesh));
+		const int32 PelvisSkeleton = Bones.GetSkeletonIndex(Pelvis);
+		const TArray<FTransform>& SkeletonRest = Skeleton->GetReferenceSkeleton().GetRefBonePose();
+		if (Pelvis.GetInt() == INDEX_NONE || !SkeletonRest.IsValidIndex(PelvisSkeleton))
+		{
+			return;
+		}
+		const FVector Mine = Pose.GetRefPose(Pelvis).GetTranslation();
+		const FVector Theirs = SkeletonRest[PelvisSkeleton].GetTranslation();
+		if (FVector::Dist(Mine, Theirs) < 0.5)
+		{
+			return;   // the body the clips were made for
+		}
+		const double Scale = Theirs.Size() > 1.0 ? Mine.Size() / Theirs.Size() : 1.0;
+		for (const FCompactPoseBoneIndex Bone : Pose.ForEachBoneIndex())
+		{
+			if (Bone.GetInt() == 0)
+			{
+				continue;   // the root: the game's and the clip's travel
+			}
+			if (Bone == Pelvis)
+			{
+				Pose[Bone].SetTranslation(Pose[Bone].GetTranslation() * Scale);
+				continue;
+			}
+			Pose[Bone].SetTranslation(Pose.GetRefPose(Bone).GetTranslation());
+		}
 	}
 
 	/** Into = Into moved toward Other by Alpha (per bone, or all bones alike). */
@@ -464,6 +511,8 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 		Close(Frame.GripRight, FingersRight);
 		Close(Frame.GripLeft, FingersLeft);
 	}
+
+	OwnProportions(Output.Pose);
 
 	LastFinal.CopyBonesFrom(Output.Pose);
 	bHaveFinal = true;
