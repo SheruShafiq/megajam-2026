@@ -8,6 +8,12 @@ Sources: jam page https://itch.io/jam/2026-epic-ai-megajam and Official Rules PD
 (last updated 2026-11-05) https://epicgames.box.com/s/a7xcgl07fqoieeb99sjtd3juhj4agc4z
 Re-check both if anything seems to have changed (they post rule updates in a change log).
 
+## Several agents share this checkout: use the board
+Claude sessions and Codex (OpenAI's agent, which reads `AGENTS.md`) work here at once. Before driving the game's
+editor take its lock, and before editing files claim them: `python tools/board.py status | inbox --me claude-<job> |
+claim | release | say | editor take/free | who` (usage in the script and in `AGENTS.md`). Sign as `claude-main` (the
+lead) or `claude-<job>`. Never commit, revert or stash another agent's uncommitted changes.
+
 ## Hard deadlines
 - Contest period: **2026-11-12 00:00 ET → 2026-11-15 20:59 ET** (17:59 PT). Late = disqualified.
 - Internal targets (enforce these, remind the user unprompted):

@@ -83,3 +83,8 @@ Handoff/anim/Content/
 # Tripo CLI working copies (the kept models are the named GLBs beside this folder) and its local state.
 Handoff/props_in/tripo/
 .tripo/
+
+# ---- The agents' board: claims, the editor lock and read marks are live state, not history ----
+Handoff/board/claims/
+Handoff/board/read/
+Handoff/board/editor.lock.json
