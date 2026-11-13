@@ -249,6 +249,16 @@ def prop(label, origin, at, yaw, name, solid=True, scale=None):
     return actor
 
 
+def cut_away(actor):
+    """What box(..., cutaway=True) does, for a prop: the game lifts it out when it stands in a camera's way."""
+    comp = actor.static_mesh_component
+    actor.set_editor_property("tags", [unreal.Name("Cutaway")])
+    comp.set_editor_property("cast_hidden_shadow", True)
+    comp.set_editor_property("affect_indirect_lighting_while_hidden", True)
+    comp.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
+    return actor
+
+
 def room(name, origin, size_x, size_y, height, wall, floor, ceiling=None):
     """Floor, four walls that can be lifted out, and a lid. Inside size; origin is the middle of the floor."""
     hx, hy, t = size_x / 2.0, size_y / 2.0, 30.0
@@ -811,9 +821,16 @@ brother.set_editor_property("bRanged", True)
 # ------------------------------------------------------------------------------------------------ the roof: moonlight from behind, a city far below
 ROOF = (9000.0, 9000.0, 0.0)
 box("Roof_Slab", ROOF, (0, 0, -20), (1400, 1000, 40), roof_tar)
-box("Roof_Parapet_NX", ROOF, (-690, 0, 22), (20, 1000, 44), stone, True)   # lifted out when it stands between a camera and the fighters
-box("Roof_Parapet_PY", ROOF, (0, 490, 22), (1400, 20, 44), stone, True)   # lifted out when it stands between a camera and the fighters
-box("Roof_Parapet_NY", ROOF, (0, -490, 22), (1400, 20, 44), stone, True)   # lifted out when it stands between a camera and the fighters
+# brick parapets under a stone coping (script-made, bricks at true size); lifted out when one stands between a
+# camera and the fighters, like the walls
+for label, at, yaw, name, size in (("Roof_Parapet_NX", (-690, 0), 90, "ParapetShort", (20, 1000, 44)),
+                                   ("Roof_Parapet_PY", (0, 490), 0, "ParapetLong", (1400, 20, 44)),
+                                   ("Roof_Parapet_NY", (0, -490), 0, "ParapetLong", (1400, 20, 44))):
+    wall = prop(label, ROOF, at, yaw, name)
+    if wall:
+        cut_away(wall)
+    else:
+        box(label, ROOF, (at[0], at[1], 22), size, stone, True)
 # Tripo pieces (Codex, Nov 13) where they exist: a brick chimney stack with its pot, a riveted tank on legs, the stair hut
 if not prop("Roof_Chimney", ROOF, (-300, -300), 20, "ChimneyStack"):
     box("Roof_Chimney", ROOF, (-300, -300, 110), (110, 110, 220), dark)
@@ -824,9 +841,10 @@ if not prop("Roof_Tank", ROOF, (60, -360), 15, "WaterTank"):
     for dx in (-1, 1):
         for dy in (-1, 1):
             box("Roof_TankLeg_%d%d" % (dx, dy), ROOF, (60 + dx * 50, -360 + dy * 50, 58), (8, 8, 116), black)
-box("Roof_Mast", ROOF, (-560, -420, 190), (5, 5, 380), black)
-box("Roof_MastBar_A", ROOF, (-560, -420, 330), (5, 120, 4), black)
-box("Roof_MastBar_B", ROOF, (-560, -420, 280), (5, 80, 4), black)
+if not prop("Roof_Mast", ROOF, (-560, -420), 0, "RoofMast", solid=False):   # a lattice mast (script-made)
+    box("Roof_Mast", ROOF, (-560, -420, 190), (5, 5, 380), black)
+    box("Roof_MastBar_A", ROOF, (-560, -420, 330), (5, 120, 4), black)
+    box("Roof_MastBar_B", ROOF, (-560, -420, 280), (5, 80, 4), black)
 # The moon and the stars are drawn by the sky (see sky(), at the end of the outdoor sets).
 for i in range(22):
     # a ring of dark towers below and around, each with a few lit windows on the side that faces the roof
@@ -865,9 +883,7 @@ if not prop("Roof_AirUnit", ROOF, (30, 230), 0, "RoofAirUnit"):   # louvred, fan
     box("Roof_AirUnit", ROOF, (30, 230, 75), (210, 84, 150), dark)
     box("Roof_AirUnit_Top", ROOF, (30, 230, 153), (220, 94, 6), stone)
 if hut:
-    # the stairwell's light in the doorway, over the hut's own closed door, and the door leaf standing open
-    box("Roof_HutDoorway", ROOF, (390, -288.5, 119), (86, 1, 192), black, shadow=False)   # dark: an opening, lit from outside
-    box("Roof_HutDoor", ROOF, (425.5, -247.7, 119), (4, 86, 192), dark, rot=(0, 10, 0))
+    # the hut's own metal door, shut behind them, under its bulb (a doorway drawn over it read as a flat panel)
     box("Roof_HutBulb", ROOF, (390, -284, 234), (10, 10, 10), glow_warm, mesh=SPHERE, shadow=False)
     lamp("Roof_HutLight", ROOF, (390, -250, 190), 260.0, (1.0, 0.72, 0.42), 700.0)
 else:

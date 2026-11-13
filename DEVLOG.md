@@ -2185,3 +2185,14 @@ clip, so only the hand itself changed:
 ![Over his shoulder: the indictment, and the gavel raised](devlog/img/2026-11-13-judge-hands-over-shoulder.png)
 
 **Open.** Not packaged yet. The human has not seen it in play. The dream judge (another set) still holds only the gavel.
+
+**Roof, second pass ("Fix roof first").** Made by script, no generator: brick parapets under a stone coping (the
+brick drawn by `Handoff/props/scripts/make_brick_texture.py`, laid at true size: 21 x 6.5 cm bricks, the texture
+tiling every 88 x 60 cm), tagged like the walls so the game still lifts one out of a camera's way (`cut_away()` in
+`make_sets.py`); and a lattice mast (three tapering legs, zigzag bracing, two arms) under the red beacon. The stair
+hut keeps its own metal door, shut, under its bulb: the doorway drawn over it read as a flat lit panel.
+Problem: the first rebuild was refused while the editor ran a slow task (another session's import); run again after.
+
+![The roof's two shots](devlog/look/roof_fix_shots.png)
+![Parapet and mast](devlog/look/roof_fix.png)
+

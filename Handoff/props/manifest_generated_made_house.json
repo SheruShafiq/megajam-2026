@@ -110,5 +110,29 @@
   "slot": "RoofVent",
   "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
   "note": "cowled vent, a pipe with a mushroom cap, 50 x 80"
+ },
+ "ParapetLong": {
+  "file": "generated/made/SM_ParapetLong.glb",
+  "set": "Roof",
+  "origin": "middle of the footprint on the floor",
+  "slot": "ParapetLong",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "1400 cm brick parapet (texture by make_brick_texture.py, true size) under a stone coping; 46 cm tall; runs along X"
+ },
+ "ParapetShort": {
+  "file": "generated/made/SM_ParapetShort.glb",
+  "set": "Roof",
+  "origin": "middle of the footprint on the floor",
+  "slot": "ParapetShort",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "the same, 1000 cm"
+ },
+ "RoofMast": {
+  "file": "generated/made/SM_RoofMast.glb",
+  "set": "Roof",
+  "origin": "middle of the footprint on the floor",
+  "slot": "RoofMast",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_house_smalls.py); no generator",
+  "note": "lattice mast, three tapering legs, zigzag bracing, two arms; 380 cm; the beacon stays scripted"
  }
 }

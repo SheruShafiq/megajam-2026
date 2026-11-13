@@ -13,7 +13,8 @@ Origins:
   DresserRunner: the middle of the dresser's top, at its height (a cloth laid on a 140 x 50 top).
   RugBedroom, RugKitchen: the middle of the rug on the floor (texture from make_rug_texture.py).
   BedroomDoor: the bottom middle of the opening, on the wall; faces -X (place with yaw 180 on a wall that faces +X).
-  RoofAirUnit, RoofVent: the middle of the footprint on the floor.
+  RoofAirUnit, RoofVent, RoofMast: the middle of the footprint on the floor.
+  ParapetLong (1400 cm), ParapetShort (1000 cm): the middle of the footprint on the roof; the wall runs along X.
   BedroomCurtains: the middle of the rod's back on the wall, at rod height; hangs toward -X and down (place with
   yaw -90 on a wall that faces +Y).
 Written during the jam (2026-11-13).
@@ -84,6 +85,8 @@ def textured(name, path, rough=0.95):
 
 
 RUG = textured("RugWool", RUG_TEX)
+BRICK = textured("ParapetBrick", os.path.join(os.path.dirname(RUG_TEX), "brick.png"), rough=0.85)
+COPING = material("Coping", (0.36, 0.35, 0.33), 0.8)
 
 
 def obj_from(name, verts, faces, mats, face_mats):
@@ -413,6 +416,63 @@ made.append(join("RoofAirUnit", unit))
 # ---- a cowled roof vent: a pipe with a mushroom cap, 50 cm across, 80 tall
 vent = lathe("Vent", [(0, 0), (16, 0), (16, 3), (13, 4), (13, 58), (22, 62), (25, 66), (24, 70), (14, 78), (0, 80)], [GALV], segs=40)
 made.append(join("RoofVent", [vent]))
+
+# ---- roof parapets: brick at true size (the texture tiles every 88 x 60 cm) under a stone coping, 46 cm in all
+def parapet(name, length):
+    wall = box("Brick", (0, 0, 20), (length, 20, 40), BRICK)
+    me = wall.data
+    uv = me.uv_layers.active or me.uv_layers.new()
+    for poly in me.polygons:
+        n = poly.normal
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co / CM
+            if abs(n.y) > 0.5:
+                uv.data[li].uv = (co.x / 88.0, co.z / 60.0)
+            elif abs(n.x) > 0.5:
+                uv.data[li].uv = (co.y / 88.0, co.z / 60.0)
+            else:
+                uv.data[li].uv = (co.x / 88.0, co.y / 60.0)
+    parts = [wall, box("Coping", (0, 0, 43), (length + 6, 28, 6), COPING)]
+    for k in range(int(length // 100)):                          # joints between coping stones
+        parts.append(box("Joint", (-length / 2 + 50 + k * 100, 0, 46.05), (0.8, 28.2, 0.2), material("CopingJoint", (0.2, 0.2, 0.19), 0.9)))
+    return join(name, parts)
+
+
+made.append(parapet("ParapetLong", 1400))
+made.append(parapet("ParapetShort", 1000))
+
+
+# ---- a lattice mast: three legs tapering from 34 to 18 cm apart, zigzag bracing, two arms; 380 cm (the beacon stays scripted)
+def strut(a, b, r, mat):
+    a, b = Vector(a) * CM, Vector(b) * CM
+    d = b - a
+    bpy.ops.mesh.primitive_cylinder_add(radius=r * CM, depth=d.length, vertices=8, location=(a + b) / 2)
+    ob = bpy.context.active_object
+    ob.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+    ob.data.materials.append(mat)
+    bpy.ops.object.transform_apply(location=True, rotation=True)
+    return ob
+
+
+def leg_at(i, z):
+    half = 17.0 - 8.0 * z / 380.0
+    a = 2 * math.pi * i / 3 + math.pi / 2
+    return (half * math.cos(a), half * math.sin(a), z)
+
+
+mast = []
+for i in range(3):
+    mast.append(strut(leg_at(i, 0), leg_at(i, 380), 1.4, GALVDARK))
+    for k in range(9):
+        z0, z1 = k * 42.0, (k + 1) * 42.0
+        mast.append(strut(leg_at(i, z0), leg_at((i + 1) % 3, z1), 0.6, GALVDARK))
+        mast.append(strut(leg_at(i, z1), leg_at((i + 1) % 3, z1), 0.6, GALVDARK))
+for z, half in ((330, 60), (280, 40)):
+    mast.append(strut((0, -half, z), (0, half, z), 1.0, GALVDARK))
+    for sy in (-1, 1):
+        mast.append(strut((0, sy * half, z), (0, sy * half, z - 14), 0.5, GALVDARK))   # a short whip at each end
+mast.append(box("Foot", (0, 0, 2), (46, 46, 4), GALVDARK))
+made.append(join("RoofMast", mast))
 
 # ---- rugs: a 1 cm pile with the drawn pattern on top and a cream fringe at both short ends
 def rug(name, length, width):
