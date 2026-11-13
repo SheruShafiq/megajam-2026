@@ -342,7 +342,9 @@ void FACSettings::Build()
 		{ TEXT("music"), TEXT("Music"), TEXT("The score. It already steps back when the court speaks.") },
 		{ TEXT("voice"), TEXT("Voice"), TEXT("The court's voice and the accused's two words.") },
 		{ TEXT("ambience"), TEXT("Rooms"), TEXT("The air of each place: the court's hush, wind on the roof, the fire.") },
-		{ TEXT("effects"), TEXT("Blades and blows"), TEXT("Steel, shots, footsteps, the gavel.") },
+		// "sfx", not "effects": until Nov 13 this fader shared its id with the picture's effects quality (0 to 3), the
+		// lookup found that one first, and every blow, step and shot played at 3 in 100 (found by measuring the mix).
+		{ TEXT("sfx"), TEXT("Blades and blows"), TEXT("Steel, shots, footsteps, the gavel.") },
 	};
 	for (const auto& Fader : Faders)
 	{
@@ -785,7 +787,7 @@ void FACSettings::ApplySound()
 	const float Master = Value(TEXT("master"), 100.0f) / 100.0f;
 	UACSoundBank::SetLevels(World(), Master,
 		Mix[0] * Value(TEXT("music"), 100.0f) / 100.0f, Mix[1] * Value(TEXT("voice"), 100.0f) / 100.0f,
-		Mix[2] * Value(TEXT("ambience"), 100.0f) / 100.0f, Mix[3] * Value(TEXT("effects"), 100.0f) / 100.0f);
+		Mix[2] * Value(TEXT("ambience"), 100.0f) / 100.0f, Mix[3] * Value(TEXT("sfx"), 100.0f) / 100.0f);
 }
 
 // ---------------------------------------------------------------------------------------------- the screen's state

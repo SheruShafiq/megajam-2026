@@ -255,9 +255,15 @@ void UACCombatSubsystem::Tracer(const FVector& From, const FVector& To)
 
 void UACCombatSubsystem::Clash(const FVector& Where, bool bHeavy, const FVector& Toward)
 {
-	UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), 1.8f, 1.0f, 0.08f);   // Nov 13, twice "too quiet"
+	UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), 1.0f, 1.0f, 0.08f);
 	// NS_Sparks throws a fan along its forward (since Nov 13), so the way matters: thrown off the blade, not up.
-	Sparks(Where, Toward.IsNearlyZero() ? FVector::UpVector : Toward,bHeavy ? 30 : 16, bHeavy ? 620.0f : 460.0f);
+	// No two alike (Nov 13, the human: "varying sparks too"): the fan turned up to 35 degrees off the blow, its size
+	// and speed spread by a third either way.
+	FVector Way = Toward.IsNearlyZero() ? FVector::UpVector : Toward.GetSafeNormal();
+	Way = Way.RotateAngleAxis(FMath::FRandRange(-35.0f, 35.0f), FVector::UpVector);
+	Way = (Way + FVector(0, 0, FMath::FRandRange(-0.25f, 0.45f))).GetSafeNormal();
+	const float Spread = FMath::FRandRange(0.7f, 1.35f);
+	Sparks(Where, Way, FMath::RoundToInt((bHeavy ? 30 : 16) * Spread), (bHeavy ? 620.0f : 460.0f) * FMath::FRandRange(0.75f, 1.3f));
 	if (ClashLight)
 	{
 		ClashLight->SetActorLocation(Where);

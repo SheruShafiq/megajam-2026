@@ -320,6 +320,7 @@ void AACEnemy::Spend(float Amount, EACPose Clash)
 	EndTurn();
 	SetGlint(false);
 	UACSoundBank::Play(this, TEXT("kneel"), 0.9f);
+	Grunt(TEXT("break"), 0.9f);
 	SetMode(EACEnemyMode::Broken);
 	ModeTime = BrokenTime;
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
@@ -495,6 +496,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 			{
 				bSwingHeard = true;
 				UACSoundBank::Play(this, TEXT("swing"), 0.7f, Attack->bHeavy ? 0.8f : 1.0f, 0.06f);
+				Grunt(TEXT("effort"), 0.75f, Attack->bHeavy ? 1.0f : 0.6f);
 			}
 			const FACAttackLook& Look = ACLookFor(Attack->Kind);
 			Pose = bTellShown ? Look.Tell : Look.Windup;
@@ -827,6 +829,7 @@ EACAttackResult AACEnemy::TakeBlow(AACPlayer* From, float Damage, float PostureD
 
 	Health -= Mode == EACEnemyMode::Broken ? Damage * 1.5f : Damage;
 	UACSoundBank::Play(this, TEXT("cut"), 1.0f, 1.0f, 0.05f);
+	Grunt(TEXT("hurt"), 0.85f);
 	if (Combat)
 	{
 		Combat->Blood(UACCombatSubsystem::StruckAt(this, Away), Away, bCrush ? 16 : 12, bCrush ? 380.0f : 320.0f);   // a blow that lands, not one met
@@ -952,6 +955,7 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 	}
 	Health -= Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage;
 	UACSoundBank::Play(this, TEXT("bullet_hit"), 1.0f, 1.0f, 0.05f);
+	Grunt(TEXT("hurt"), 0.85f);
 	if (Combat)
 	{
 		Combat->Blood(Where, Direction, 16, 420.0f);   // the way the bullet was going

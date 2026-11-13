@@ -19,11 +19,14 @@ namespace
 	const float DuckLevel = 0.32f;   // the music under a spoken line: about 10 dB down
 	// The whole mix, recorded from the engine and measured (Scripts/listen.py), came out at -24.6 LUFS with
 	// its highest peak at -5.0 dBFS: quiet, with room to spare. Everything is lifted by 3.5 dB.
-	const float MasterGain = 1.5f;
+	// Nov 13, 18:40, measured from the speakers (WASAPI loopback of the running game): the whole game peaked at -13 dBFS
+	// with the old 1.5, about 10 dB under what the arithmetic promised and with 12 dB of headroom unused. Raised by 8 dB.
+	const float MasterGain = 3.8f;
 	// Nov 13, the human: effects "too quiet", the parry "the subtlest". Effects are short bursts and the beds steady
 	// loops near full level, so the beds hid them: effects up about 5 dB, music and room tone down about 4 dB.
-	const float EffectsLift = 1.75f;
-	const float BedTrim = 0.62f;
+	// (The 3-in-100 fader bug, found later the same day, was the real cause: these are back near level.)
+	const float EffectsLift = 1.4f;
+	const float BedTrim = 0.85f;
 	// The player's faders.
 	float FaderMaster = 1.0f, FaderMusic = 1.0f, FaderVoice = 1.0f, FaderAmbience = 1.0f, FaderEffects = 1.0f;
 }
@@ -54,6 +57,12 @@ USoundBase* UACSoundBank::FindQuiet(FName Name)
 	USoundBase* Loaded = LoadObject<USoundBase>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
 	Sounds.Add(Name, Loaded);
 	return Loaded;
+}
+
+bool UACSoundBank::Exists(const UObject* WorldContext, FName Name)
+{
+	UACSoundBank* Bank = Get(WorldContext);
+	return Bank && Bank->FindQuiet(Name) != nullptr;
 }
 
 FName UACSoundBank::PickTake(FName Name)

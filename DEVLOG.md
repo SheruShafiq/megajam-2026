@@ -2491,3 +2491,19 @@ round was fixed, rebuilt and reopened for him.
   0.15, each with a direction written from its moment in the story; the first takes kept as `<line>_v1_flat`. The
   court and the clerk keep their steady voice; the street's nine thoughts wait with the street. Cost about $0.11
   (ElevenLabs speech v4 via fal, $0.08 per 1000 characters).
+
+### 2026-11-13 (day 2), 18:10-19:10 local: the sound was broken, not badly mixed (claude-main)
+He: "I am positive something is horribly wrong in how you are doing audio". He was right.
+- **Measured from the speakers** (WASAPI loopback of the running game: the editor's own recorder gives silence in
+  this build). Two faults. (1) The settings' sound fader "Blades and blows" had the id `effects`, the same as the
+  picture's effects quality (0 to 3); the lookup found the picture's first, so from the title menu on every blow,
+  step, shot, stamp and gavel played at 3 in 100 (-30 dB). Renamed `sfx`. Test runs that skipped the title never
+  applied the settings, which is why earlier checks missed it. (2) The whole game peaked at -13 dBFS, about 10 dB
+  under the arithmetic, with 12 dB of headroom unused: master gain raised 8 dB (measured after: peak -4.5 dBFS, no
+  clipped sample). The day's earlier effect boosts were taken back to near level.
+- **23 grunts generated earlier and never played** are now wired: efforts on attacks, hurts on hits, the guard
+  breaking, his dodge and his fall (`AACFighter::Grunt`).
+- Sparks vary on every clash (direction, size, speed); his parry answer varies (a heavy or last blow drives the
+  guard back; others caught at a different point of the deflect).
+- `tools/play.cmd` starts fullscreen: switching to fullscreen inside the game crashed it (a stack of window
+  messages in Core; logged for the fix list: a judge could press it too).

@@ -1,4 +1,5 @@
 ﻿#include "ACFighter.h"
+#include "ACSoundBank.h"
 
 #include "ACAnim.h"
 #include "Animation/AnimSequence.h"
@@ -599,6 +600,41 @@ FVector AACFighter::RightItemPoint(float Along, float Forward) const
 FVector AACFighter::LeftItemPoint(float Along, float Forward) const
 {
 	return LeftItem->GetComponentTransform().TransformPosition(FVector(Along, 0, Forward));
+}
+
+void AACFighter::Grunt(const TCHAR* What, float Volume, float Chance)
+{
+	// Nov 13: 23 grunts were generated in each fighter's voice and none was ever played ("the combat sounds and feels
+	// very empty"). The faceless have three, for anything.
+	if (FMath::FRand() > Chance)
+	{
+		return;
+	}
+	const TCHAR* Who = Body == EACBody::Accused ? TEXT("clyde") : Body == EACBody::Wife ? TEXT("vee") : Body == EACBody::Brother ? TEXT("axon")
+		: Body == EACBody::Faceless ? TEXT("faceless") : nullptr;
+	if (!Who)
+	{
+		return;
+	}
+	TArray<FName, TInlineAllocator<4>> Takes;
+	const bool bFaceless = Body == EACBody::Faceless;
+	const FName Plain(*FString::Printf(TEXT("gr_%s_%s"), Who, What));
+	if (!bFaceless && UACSoundBank::Exists(this, Plain))
+	{
+		Takes.Add(Plain);
+	}
+	for (int32 Index = 1; Index <= 3; ++Index)
+	{
+		const FName Take(bFaceless ? *FString::Printf(TEXT("gr_faceless_%d"), Index) : *FString::Printf(TEXT("gr_%s_%s_%d"), Who, What, Index));
+		if (UACSoundBank::Exists(this, Take))
+		{
+			Takes.Add(Take);
+		}
+	}
+	if (Takes.Num() > 0)
+	{
+		UACSoundBank::Play(this, Takes[FMath::RandRange(0, Takes.Num() - 1)], Volume, 1.0f, 0.04f);
+	}
 }
 
 void AACFighter::SetGlint(bool bOn)

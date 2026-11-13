@@ -65,6 +65,7 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
 - [ ] A7. The last charge, by decision 3.
 - [ ] **End of every day: package (`tools/package.ps1`), one unattended run, the result in the dev log.**
 - [ ] **Gate 3 (Nov 14, about 19:00): the whole film from a package on his laptop, twice.** After it: fixes only.
+- [ ] Fix list so far: switching to fullscreen inside the game crashes it (Nov 13, his play); the brother's fingers on his entry pose; Vee's walk and most attacks look poor (only the spin is good).
 - [ ] Nov 15: the fix list; gate 4 at about 14:00; freeze 18:00; final package, video, the short dev log, upload.
 
 ## The side job (one session, Blender only, when the usage card shows room)

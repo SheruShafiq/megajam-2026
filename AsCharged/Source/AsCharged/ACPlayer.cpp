@@ -523,7 +523,7 @@ void AACPlayer::OnStrideKey(int32 Step, int32 Count)
 	const bool bFootfall = Count == 8 ? Step % 4 == 0 : Step % 2 == 0;
 	if (bFootfall)
 	{
-		ACFoley::Step(this, bSprinting ? 0.95f : 0.75f, 1.0f, 0.07f);   // Nov 13, the human: "walking and running remain muted"
+		ACFoley::Step(this, bSprinting ? 0.6f : 0.45f, 1.0f, 0.07f);   // Nov 13, the human: "walking and running remain muted"
 	}
 }
 
@@ -788,6 +788,7 @@ void AACPlayer::BeginMove(int32 Index)
 	{
 		PlayBlow(TEXT("Atk_Riposte"), 0.52f, MoveToLand);
 	}
+	Grunt(TEXT("effort"), 0.6f, Blow.bCrush ? 1.0f : 0.4f);
 	PrimaryStamp = -100.0;   // this press is spent; the next one chains
 	SetMode(EACPlayerMode::Attack);
 	MoveIndex = FMath::Clamp(Index, 0, ChainCount - 1);   // SetMode clears it for every mode but this one; keep it plain
@@ -872,6 +873,7 @@ void AACPlayer::InputDodge()
 	}
 	ACFoley::Step(this, 0.6f, 0.86f, 0.05f);
 	UACSoundBank::Play(this, TEXT("cloth"), 0.6f, 1.0f, 0.06f);
+	Grunt(TEXT("dodge"), 0.6f, 0.5f);
 }
 
 bool AACPlayer::Fire()
@@ -1078,7 +1080,12 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		// holds as well.
 		SteadyUntil = T + (bShot ? 0.50 : 0.75);
 		LastFireStamp = -100.0;
-		PlayClip(TEXT("Deflect_Knife"), 0.03f, 0.2f, false, true);
+		// Not the same answer every time (Nov 13, the human: "need varying parrying animations"): a heavy or last blow
+		// drives the guard back; others are thrown off with the knife, caught at a different point of the move.
+		if (!((Attack.bHeavy || bLastOfString) && PlayClip(TEXT("Guard_Hit"), 0.03f, 0.2f, false, true)))
+		{
+			PlayClip(TEXT("Deflect_Knife"), 0.03f, 0.2f, false, true, FMath::FRandRange(0.0f, 0.08f));
+		}
 		if (bShot && Combat)
 		{
 			Combat->SlowBeat(0.5f, 0.3f);
@@ -1154,6 +1161,7 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 	InvulnerableUntil = T + MercyTime;
 	SetMode(EACPlayerMode::Stagger);
 	UACSoundBank::Play(this, TEXT("hit"), 1.0f, 1.0f, 0.05f);
+	Grunt(TEXT("hurt"), 0.85f);
 	if (From)
 	{
 		Shove(GetActorLocation() - From->GetActorLocation(), Attack.bHeavy ? 760.0f : 520.0f);
@@ -1175,6 +1183,7 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 void AACPlayer::Die()
 {
 	Health = 0;
+	Grunt(TEXT("down"), 0.9f);
 	bAiming = false;
 	bGuardHeld = false;
 	SetMode(EACPlayerMode::Dead);
