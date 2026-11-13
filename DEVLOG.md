@@ -2229,3 +2229,42 @@ starts by asking him what felt worst). (3) and (6) are done here:
 
 A second editor of the game (opened 12:52 from a script; no session and not the human claimed it) held the code
 library and blocked the rebuild; it was asked to close normally (so it could prompt to save) and closed at once.
+
+
+### 2026-11-13 (day 2), 12:35-13:10 local: blood, sparks thrown off the blade, fight fixes (effects-code session)
+
+Picked up the top open item, the effects install, while another session held the game's editor, so everything here
+is source and scripts compiled for the Shipping target file by file (`Build.bat ... -SingleFile=`), with no editor
+run. None of it has been seen or played yet.
+
+- **Blood** (`UACCombatSubsystem::Blood`, `StruckAt`): where a blade lands on her, a bullet finds anyone, or a blow
+  finds him; from the chest bone (`spine_03`) on the side the blow came from, thrown the way it travelled. Never on
+  a parried or blocked blow. Brief by design (rated for teens): nothing stays on a body or the floor.
+- **Sparks** now leave a parry from the attacker toward the defender, tilted up 30 degrees (`ThrownOff`); the new
+  `NS_Sparks` is a fan along its forward, and the old call threw every fan straight up.
+- **Three silent moments got a sound** (two fal sound effects, $0.0044, one attempt each, both kept): `fall` when a
+  body meets the floor (every death, his and theirs; the enemy's 0.55 s into the death clip, an estimate to check by
+  eye), `guard` when the knife comes up (its lead-in trimmed by 0.10 s in `gen_sounds.py`'s `TRIM_START`, so the
+  click is heard 40 ms after the press, not 140), and the existing wood thud when a bullet misses into the room.
+  Checked by measurement only (spectrograms, noise floor -44 and -50 dB); not heard by a person.
+- **A code review of the fight** (a subagent read `ACPlayer`, `ACEnemy`, `ACCombatSubsystem`; six findings, each
+  checked against the code before acting). Fixed:
+  1. A blow could land while the film held him ("He raises it."): her string or his shot kept running into the draw,
+     a death there led to a retake that left her dormant, and the third phase could never end. No blow lands now
+     unless he is in a fight (`ReceiveAttack` checks his agency).
+  2. Shots at her while she knelt (spent) felled her again, kneel sound and all.
+  3. The bullet's line began at the camera, 3 m behind him, and could find the low furniture behind his back; it now
+     begins where the view's line passes him.
+  4. An empty pistol clicked with the knife up started a reload he had not asked for.
+  Left for the combat session, with reasons: a press up to 70 ms late counts as a perfect parry (generous, not
+  punishing); a blocked string leaves her marked as attacking until her next string (a feel change, wants a play).
+  Left for whoever holds `ACDirector.cpp`: DuelThree, entered with the stage kept, never wakes a dormant wife
+  (harmless now that no death can happen in the draw); `Sparks` is handed points instead of directions at two places.
+- **Prepared, not run:** `nanite_props.py` (Nanite on the dense generated props, report mode by default).
+- **Tools used** brought up to date: Meshy as the human's own tool for the cast, NVIDIA Kimodo, Chaos Cloth, and
+  Blender's widened job.
+- The jam page was read again at 13:00 local: no rule changes since the 12th.
+
+**For the next session in the game's editor:** `make_fx.py`, `import_audio.py`, `save_all.py`, then
+`tools/editor.ps1 -Project AsCharged\AsCharged.uproject -Action restart` (a header changed), then `ac.Fx blood`,
+`ac.Fx sparks` (beat 0) and a landed blow in the bedroom, at game speed.
