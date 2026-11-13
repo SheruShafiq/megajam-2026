@@ -102,13 +102,21 @@ The steps above already carry ideas 1 to 7, 9, 10, 18, 21, 23, 24, 26 and 28. Ro
 needs no further yes: each can be undone in under two hours, so take one when a slot opens and show it at a gate.
 **The order for free slots:**
 1. 49: a way past a fight, offered after three takes. Judge-proofing: do it first.
-2. 31: the cut is narrow, the night is the whole frame (his eyes at the gate).
+2. **Approved to try by the human (Nov 13, 19:55), each behind a switch so he can flip between old and new at a
+   gate:**
+   - 31, `ac.Frame 0/1`: the exhibits boxed to 4:3 with their label and a time of night, each shot re-framed
+     closer so both figures stay in; the court under its wide bars; at the Director's Cut card the bars slide
+     away in about a second and a half and the picture fills the screen for the first time.
+   - 40, `ac.Wireless 0/1` (does not wait for the house): in the kitchen the home tune comes from a point at
+     the wireless, small and boxy; in the first duel there is no score, only that tune low and muffled from
+     below the floor; the duel piece enters when Axon comes through the door; the rest of the music as it is.
+     If the tune reads as comic under the fight, it is off: only his ears settle that.
 3. 13 and 43: the gavel moves the room, the gallery answers. The first two minutes.
 4. 25: a death rewinds the film, with a slate. 41: the judge's voice for pause and quit only, never inside the
    night (his story call: the court never sees it).
 5. 36 and 37, once B1 is in: voices light their speakers; listeners look at the speaker.
-6. With step H: 40 (the wireless plays on: his ears), 44 (stray bullets put the lights out), 45 (light that
-   moves), 46 (the door at his own speed), 47 (the walk out).
+6. With step H: 44 (stray bullets put the lights out), 45 (light that moves), 46 (the door at his own speed),
+   47 (the walk out, with the wireless still playing if 40 is kept).
 7. One sound job off the editor: 16, 20, 42 (trim to the transient, the court's tail, weight under the gavel);
    the driver finishes 17 (foley from the bones).
 8. The twenty-minute ones: 34 (the stamp as the last image), 33 (cue marks), 52, 51, 30.
