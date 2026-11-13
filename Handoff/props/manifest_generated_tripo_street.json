@@ -1,0 +1,146 @@
+{
+ "HouseTerraced": {
+  "file": "generated/tripo/SM_HouseTerraced.glb",
+  "set": "Street",
+  "size_cm": [
+   605,
+   725,
+   725
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "HouseTerraced",
+  "front": "-X (door and windows)",
+  "fit_yaw": 180,
+  "source": "Handoff/props_in/terraced_house_front.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "a whole house, L-shaped behind; sized from its render so its door is 104 x 216, the set's doorway"
+ },
+ "HouseBay": {
+  "file": "generated/tripo/SM_HouseBay.glb",
+  "set": "Street",
+  "size_cm": [
+   760,
+   860,
+   900
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "HouseBay",
+  "front": "-X (the bay)",
+  "fit_yaw": 180,
+  "source": "Handoff/props_in/bay_window_house_front.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "the neighbour"
+ },
+ "StreetLampT": {
+  "file": "generated/tripo/SM_StreetLampT.glb",
+  "set": "Street",
+  "size_cm": [
+   60,
+   60,
+   400
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "StreetLampT",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/street_lamp.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "WinterTree": {
+  "file": "generated/tripo/SM_WinterTree.glb",
+  "set": "Street",
+  "size_cm": [
+   420,
+   560,
+   650
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "WinterTree",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/winter_tree.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "PrivetHedge": {
+  "file": "generated/tripo/SM_PrivetHedge.glb",
+  "set": "Street",
+  "size_cm": [
+   65,
+   220,
+   130
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "PrivetHedge",
+  "front": "either side",
+  "fit_yaw": 90,
+  "source": "Handoff/props_in/privet_hedge.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "made long along X: turned"
+ },
+ "PrivetBush": {
+  "file": "generated/tripo/SM_PrivetBush.glb",
+  "set": "Street",
+  "size_cm": [
+   70,
+   120,
+   80
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "PrivetBush",
+  "front": "either side",
+  "fit_yaw": 90,
+  "source": "Handoff/props_in/privet_hedge.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "under the windows"
+ },
+ "GardenGate": {
+  "file": "generated/tripo/SM_GardenGate.glb",
+  "set": "Street",
+  "size_cm": [
+   40,
+   260,
+   130
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "GardenGate",
+  "front": "either side",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/garden_wall_gate.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "Dustbin": {
+  "file": "generated/tripo/SM_Dustbin.glb",
+  "set": "Street",
+  "size_cm": [
+   55,
+   55,
+   85
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "Dustbin",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/dustbin.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ },
+ "BicycleT": {
+  "file": "generated/tripo/SM_BicycleT.glb",
+  "set": "Street",
+  "size_cm": [
+   175,
+   56,
+   105
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "BicycleT",
+  "front": "along X",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/bicycle.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": ""
+ }
+}

@@ -931,52 +931,84 @@ shot("Shot_Frag2", ROOF, (490, 1300, 136), (490, 0, 122), 34.0)
 FRONT = (-9000.0, 9000.0, 0.0)
 box("Front_Ground", FRONT, (0, 0, -20), (3400, 2800, 40), ground)
 box("Front_Path", FRONT, (-260, 0, 1), (1100, 130, 2), path_wet)
-box("Front_Facade", FRONT, (380, 0, 300), (60, 1300, 600), house_wall)
-box("Front_Gable", FRONT, (380, 0, 640), (70, 1380, 80), wood_dark)
-box("Front_Eave", FRONT, (330, 0, 600), (160, 1380, 14), wood_dark)
-box("Front_Door", FRONT, (347, 0, 108), (8, 104, 216), black)   # the doorway: the dark inside
-# "He left the door open": the leaf stands out into the porch, hinged on the right jamb, 70 degrees from shut.
-# It clears the step (top at 16) it swings over.
-box("Front_DoorLeaf", FRONT, (296, 34, 120), (5, 104, 204), wood, rot=(0, -70, 0))
-box("Front_DoorKnob", FRONT, (257, 20, 112), (7, 7, 7), brass, rot=(0, -70, 0))
-box("Front_DoorFrame_L", FRONT, (345, -56, 112), (12, 9, 224), wood_dark)
-box("Front_DoorFrame_R", FRONT, (345, 56, 112), (12, 9, 224), wood_dark)
-box("Front_DoorFrame_T", FRONT, (345, 0, 222), (12, 122, 9), wood_dark)
-box("Front_Step", FRONT, (300, 0, 8), (90, 180, 16), stone)
-box("Front_Porch", FRONT, (290, 0, 250), (130, 240, 10), wood_dark)
-box("Front_Post_L", FRONT, (236, -110, 125), (9, 9, 250), wood_dark)
-box("Front_Post_R", FRONT, (236, 110, 125), (9, 9, 250), wood_dark)
-for i, (wy, wz) in enumerate([(-360, 170), (360, 170), (-360, 440), (0, 440), (360, 440)]):
-    window("Front_Window_%d" % i, FRONT, (348, wy, wz), 110, 130, "x", black, wood_dark)
-for i in range(9):
-    box("Front_Fence_L_%d" % i, FRONT, (-780 + i * 110, -420, 45), (7, 7, 90), wood_dark)
-    box("Front_Fence_R_%d" % i, FRONT, (-780 + i * 110, 420, 45), (7, 7, 90), wood_dark)
-box("Front_FenceRail_L", FRONT, (-340, -420, 70), (900, 4, 6), wood_dark)
-box("Front_FenceRail_R", FRONT, (-340, 420, 70), (900, 4, 6), wood_dark)
-box("Front_Tree_Trunk", FRONT, (-420, 640, 190), (26, 26, 380), black, rot=(4, 0, -6))
-box("Front_Tree_Branch_A", FRONT, (-400, 600, 420), (14, 14, 240), black, rot=(0, 0, 38))
-box("Front_Tree_Branch_B", FRONT, (-450, 700, 400), (12, 12, 200), black, rot=(20, 0, -40))
-# the yard: a gate, bushes under the windows, a second tree, a lamp post by the path
-box("Front_GatePost_L", FRONT, (-800, -70, 60), (12, 12, 120), wood_dark)
-box("Front_GatePost_R", FRONT, (-800, 70, 60), (12, 12, 120), wood_dark)
-box("Front_Gate", FRONT, (-830, 96, 50), (5, 90, 84), wood_dark, rot=(0, 62, 0))
-for i, (by, bw) in enumerate([(-360, 190), (-170, 120), (190, 130), (370, 200)]):
-    box("Front_Bush_%d" % i, FRONT, (300, by, 34), (70, bw, 68), ground)
-    box("Front_BushTop_%d" % i, FRONT, (296, by + 14, 74), (54, bw * 0.6, 26), ground)
-box("Front_Tree2_Trunk", FRONT, (-560, -620, 170), (22, 22, 340), black, rot=(-5, 0, 5))
-box("Front_Tree2_Branch_A", FRONT, (-585, -590, 380), (12, 12, 210), black, rot=(0, 0, -36))
-box("Front_Tree2_Branch_B", FRONT, (-540, -660, 360), (10, 10, 180), black, rot=(-24, 0, 34))
-box("Front_LampPost", FRONT, (-420, -110, 150), (7, 7, 300), black)
-box("Front_LampArm", FRONT, (-420, -85, 296), (5, 50, 5), black)
-box("Front_LampHead", FRONT, (-420, -62, 288), (16, 16, 12), glow_cold, mesh=SPHERE, shadow=False)
-lamp("Front_LampLight", FRONT, (-420, -62, 276), 240.0, (0.66, 0.78, 1.0), 800.0)
-box("Front_Chimney", FRONT, (400, -420, 720), (70, 90, 160), house_wall)
+# The house (Tripo, Codex, Nov 13): a two-storey brick terrace house sized from its render so its door is 104 x 216.
+# Its wall stands at x 350 where the drawn facade stood; the door is 17 cm in (x 367), the step reaches x 252;
+# windows at y -207 and 207 below (sills at z 115), and y -207, 0, 207 above (sills at z 374). The neighbours are the
+# same terrace to the left and the bay-window house to the right. The car Codex made is left out (a look-alike).
+house = prop("Front_House", FRONT, (554, 0), 0, "HouseTerraced")
+if house:
+    prop("Front_House_Left", FRONT, (554, -725), 0, "HouseTerraced")
+    prop("Front_House_Right", FRONT, (730, 792), 0, "HouseBay")
+    box("Front_Door", FRONT, (365, 0, 158), (2, 104, 216), black)   # the doorway: the dark inside, over the model's shut door
+    # "He left the door open": the leaf stands out, hinged on the right jamb, 70 degrees from shut.
+    box("Front_DoorLeaf", FRONT, (318, 34, 152), (5, 104, 204), wood, rot=(0, -70, 0))
+    box("Front_DoorKnob", FRONT, (279, 20, 146), (7, 7, 7), brass, rot=(0, -70, 0))
+    # the yard: privet along both sides, a bush under each front window, two bare trees, a lamp by the path, a bin and
+    # a bicycle against the house; the brick gate stands behind the fragment's camera (where the old one stood it
+    # would fill the lens)
+    for side, tag in ((-1, "L"), (1, "R")):
+        for k, hx in enumerate((-670, -450, -230, -10)):
+            prop("Front_Hedge_%s_%d" % (tag, k), FRONT, (hx, side * 420), 0, "PrivetHedge")
+        prop("Front_Bush_%s" % tag, FRONT, (300, side * 207), 0, "PrivetBush", solid=False)
+    prop("Front_Tree", FRONT, (-420, 640), 30, "WinterTree", solid=False)
+    prop("Front_Tree2", FRONT, (-560, -620), -70, "WinterTree", solid=False, scale=(0.9, 0.9, 0.88))
+    prop("Front_Gate", FRONT, (-950, 0), 0, "GardenGate")
+    prop("Front_LampPost", FRONT, (-420, -110), 0, "StreetLampT")
+    lamp("Front_LampLight", FRONT, (-420, -110, 355), 240.0, (0.66, 0.78, 1.0), 800.0)
+    prop("Front_Dustbin", FRONT, (296, -330), 25, "Dustbin")
+    prop("Front_Bicycle", FRONT, (305, 300), 92, "BicycleT", solid=False)
+else:
+    box("Front_Facade", FRONT, (380, 0, 300), (60, 1300, 600), house_wall)
+    box("Front_Gable", FRONT, (380, 0, 640), (70, 1380, 80), wood_dark)
+    box("Front_Eave", FRONT, (330, 0, 600), (160, 1380, 14), wood_dark)
+    box("Front_Door", FRONT, (347, 0, 108), (8, 104, 216), black)   # the doorway: the dark inside
+    # "He left the door open": the leaf stands out into the porch, hinged on the right jamb, 70 degrees from shut.
+    # It clears the step (top at 16) it swings over.
+    box("Front_DoorLeaf", FRONT, (296, 34, 120), (5, 104, 204), wood, rot=(0, -70, 0))
+    box("Front_DoorKnob", FRONT, (257, 20, 112), (7, 7, 7), brass, rot=(0, -70, 0))
+    box("Front_DoorFrame_L", FRONT, (345, -56, 112), (12, 9, 224), wood_dark)
+    box("Front_DoorFrame_R", FRONT, (345, 56, 112), (12, 9, 224), wood_dark)
+    box("Front_DoorFrame_T", FRONT, (345, 0, 222), (12, 122, 9), wood_dark)
+    box("Front_Step", FRONT, (300, 0, 8), (90, 180, 16), stone)
+    box("Front_Porch", FRONT, (290, 0, 250), (130, 240, 10), wood_dark)
+    box("Front_Post_L", FRONT, (236, -110, 125), (9, 9, 250), wood_dark)
+    box("Front_Post_R", FRONT, (236, 110, 125), (9, 9, 250), wood_dark)
+    for i, (wy, wz) in enumerate([(-360, 170), (360, 170), (-360, 440), (0, 440), (360, 440)]):
+        window("Front_Window_%d" % i, FRONT, (348, wy, wz), 110, 130, "x", black, wood_dark)
+    for i in range(9):
+        box("Front_Fence_L_%d" % i, FRONT, (-780 + i * 110, -420, 45), (7, 7, 90), wood_dark)
+        box("Front_Fence_R_%d" % i, FRONT, (-780 + i * 110, 420, 45), (7, 7, 90), wood_dark)
+    box("Front_FenceRail_L", FRONT, (-340, -420, 70), (900, 4, 6), wood_dark)
+    box("Front_FenceRail_R", FRONT, (-340, 420, 70), (900, 4, 6), wood_dark)
+    box("Front_Tree_Trunk", FRONT, (-420, 640, 190), (26, 26, 380), black, rot=(4, 0, -6))
+    box("Front_Tree_Branch_A", FRONT, (-400, 600, 420), (14, 14, 240), black, rot=(0, 0, 38))
+    box("Front_Tree_Branch_B", FRONT, (-450, 700, 400), (12, 12, 200), black, rot=(20, 0, -40))
+    # the yard: a gate, bushes under the windows, a second tree, a lamp post by the path
+    box("Front_GatePost_L", FRONT, (-800, -70, 60), (12, 12, 120), wood_dark)
+    box("Front_GatePost_R", FRONT, (-800, 70, 60), (12, 12, 120), wood_dark)
+    box("Front_Gate", FRONT, (-830, 96, 50), (5, 90, 84), wood_dark, rot=(0, 62, 0))
+    for i, (by, bw) in enumerate([(-360, 190), (-170, 120), (190, 130), (370, 200)]):
+        box("Front_Bush_%d" % i, FRONT, (300, by, 34), (70, bw, 68), ground)
+        box("Front_BushTop_%d" % i, FRONT, (296, by + 14, 74), (54, bw * 0.6, 26), ground)
+    box("Front_Tree2_Trunk", FRONT, (-560, -620, 170), (22, 22, 340), black, rot=(-5, 0, 5))
+    box("Front_Tree2_Branch_A", FRONT, (-585, -590, 380), (12, 12, 210), black, rot=(0, 0, -36))
+    box("Front_Tree2_Branch_B", FRONT, (-540, -660, 360), (10, 10, 180), black, rot=(-24, 0, 34))
+    box("Front_LampPost", FRONT, (-420, -110, 150), (7, 7, 300), black)
+    box("Front_LampArm", FRONT, (-420, -85, 296), (5, 50, 5), black)
+    box("Front_LampHead", FRONT, (-420, -62, 288), (16, 16, 12), glow_cold, mesh=SPHERE, shadow=False)
+    lamp("Front_LampLight", FRONT, (-420, -62, 276), 240.0, (0.66, 0.78, 1.0), 800.0)
+    box("Front_Chimney", FRONT, (400, -420, 720), (70, 90, 160), house_wall)
 lamp("Front_Night", FRONT, (-700, -500, 700), 2200.0, (0.50, 0.62, 1.0), 2800.0)
 lamp("Front_Porchlight", FRONT, (250, 0, 236), 130.0, (1.0, 0.78, 0.5), 520.0)
 # The flames start half a metre under each fire's place: at the doorstep, and at the sills of two windows.
-fire("Front_Fire_Door", FRONT, (300, 0, 75), 1900.0, 180)
-fire("Front_Fire_Left", FRONT, (310, -360, 160), 1100.0, 180)
-fire("Front_Fire_Up", FRONT, (310, 360, 430), 1400.0, 180)
+if house:   # at the new house's doorstep (step top at 50) and the sills of its lower-left and upper-right windows
+    fire("Front_Fire_Door", FRONT, (310, 0, 100), 1900.0, 180)
+    fire("Front_Fire_Left", FRONT, (310, -207, 170), 1100.0, 180)
+    fire("Front_Fire_Up", FRONT, (310, 207, 430), 1400.0, 180)
+else:
+    fire("Front_Fire_Door", FRONT, (300, 0, 75), 1900.0, 180)
+    fire("Front_Fire_Left", FRONT, (310, -360, 160), 1100.0, 180)
+    fire("Front_Fire_Up", FRONT, (310, 360, 430), 1400.0, 180)
 kicker("Front_Kicker", FRONT, (-90, 0, 330), 140.0, (0.70, 0.80, 1.0), 520.0)
 mark("Mark_Frag3_Accused", FRONT, (-60, 0), 180)
 shot("Shot_Frag3", FRONT, (-820, 110, 118), (-60, 0, 125), 36.0)

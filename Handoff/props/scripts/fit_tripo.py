@@ -63,6 +63,20 @@ SETS = {
         "AccessHut": dict(src="roof_access_hut", size=(300, 200, 420), fit_yaw=90, front="+Y (the door)",
                           note="made with a 1.2 m door at the old hut's size: grown until the door is 2 m, pressed to 2 m deep"),
     },
+    "street": {
+        # the car (saloon_car) is left out: close in shape to a well-known real small car (jam rule on look-alikes)
+        "HouseTerraced": dict(src="terraced_house_front", size=(605, 725, 725), fit_yaw=180, front="-X (door and windows)",
+                              note="a whole house, L-shaped behind; sized from its render so its door is 104 x 216, the set's doorway"),
+        "HouseBay": dict(src="bay_window_house_front", size=(760, 860, 900), fit_yaw=180, front="-X (the bay)",
+                         note="the neighbour"),
+        "StreetLampT": dict(src="street_lamp", size=(60, 60, 400), fit_yaw=0, front="any"),
+        "WinterTree": dict(src="winter_tree", size=(420, 560, 650), fit_yaw=0, front="any"),
+        "PrivetHedge": dict(src="privet_hedge", size=(65, 220, 130), fit_yaw=90, front="either side", note="made long along X: turned"),
+        "PrivetBush": dict(src="privet_hedge", size=(70, 120, 80), fit_yaw=90, front="either side", note="under the windows"),
+        "GardenGate": dict(src="garden_wall_gate", size=(40, 260, 130), fit_yaw=0, front="either side"),
+        "Dustbin": dict(src="dustbin", size=(55, 55, 85), fit_yaw=0, front="any"),
+        "BicycleT": dict(src="bicycle", size=(175, 56, 105), fit_yaw=0, front="along X"),
+    },
     "kitchen": {
         "KitchenTableT": dict(src="kitchen_table", size=(190, 95, 77), fit_yaw=90, front="any", note="made long along Y: turned"),
         "KitchenChairT": dict(src="kitchen_chair", size=(48, 44, 95), fit_yaw=0, front="+X (the seat's front)",
