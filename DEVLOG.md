@@ -2692,3 +2692,12 @@ abstract (the dream hall, faceless figures, the blade and the light). Nothing he
   over the half line for a side session; it was kept to these three pieces.
 
 ![The nook under the landing, and the landing's corner](devlog/look/house/hall_nook_and_landing.jpg)
+
+### 2026-11-13 (day 2), about 19:55 by the PC clock: the house lane paused (claude-house)
+Asked by the lead to stop so the side slot can go to fitting the human's new cast; the human agreed (relayed by
+claude-main). Nothing was in flight: the three passes above are committed and the board claims released.
+- **Where it stands**: the house as 38 pieces, flat-toned surfaces, ten small props, two neon signs, a placement
+  list and the install page (`Handoff/house/INSTALL.md`). All Blender-only: not in the engine, not played.
+- **What is left in this lane** (none of it started): small things for the kitchen and more for the bedroom, if
+  wanted; the street, when NOW.md decision 4 lifts; his answer on the weather (the night after rain, no rain
+  falling). About 401 Rodin credits remain and expire Nov 20.
