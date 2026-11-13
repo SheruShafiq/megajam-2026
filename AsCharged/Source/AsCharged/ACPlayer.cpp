@@ -339,6 +339,19 @@ void AACPlayer::Tick(float DeltaSeconds)
 		Rounds = MaxRounds;
 	}
 
+	// A pistol press made while he could not fire is obeyed as soon as he can, if it is still fresh.
+	if (FirePressStamp > 0.0)
+	{
+		if (T - FirePressStamp > FireKept || Mode == EACPlayerMode::Dead || Agency != EACAgency::Fight || bSwordOut)
+		{
+			FirePressStamp = -100.0;
+		}
+		else if (Fire())
+		{
+			FirePressStamp = -100.0;
+		}
+	}
+
 	// The moments a press bought have run out and met nothing.
 	if (bParryOpen && T - ParryPressStamp > ParryWindow() + 0.02)
 	{
@@ -616,6 +629,9 @@ void AACPlayer::InputSecondary(bool bDown)
 	}
 	GuardPressStamp = Now();
 	bFreshPress = true;
+	// A tap is as good as a hold: the knife stays up for the whole of the moments the press bought. Before Nov 13
+	// it dropped 0.12 s after release, so a tap failed where a hold parried (the fight audit, A0).
+	GuardTapUntil = FMath::Max(GuardTapUntil, GuardPressStamp + ParryWindow() + 0.02);
 	if (Mode == EACPlayerMode::Free || Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::Deflect || (Mode == EACPlayerMode::Attack && bMoveLanded))
 	{
 		RaiseGuard();
@@ -654,9 +670,13 @@ void AACPlayer::InputAim(bool bDown)
 
 void AACPlayer::InputFire()
 {
-	if (Agency == EACAgency::Fight && Mode != EACPlayerMode::Dead && Mode != EACPlayerMode::Stagger)
+	if (Agency == EACAgency::Fight && Mode != EACPlayerMode::Dead)
 	{
-		Fire();
+		FirePressStamp = Now();
+		if (Fire())
+		{
+			FirePressStamp = -100.0;
+		}
 	}
 }
 
@@ -670,10 +690,12 @@ void AACPlayer::InputPrimary()
 	if (!bSwordOut)
 	{
 		// The right hand has the pistol. Where the scene lets him use it, it fires where the player looks;
-		// where it does not (his wife, phase one), he will not.
-		if (Mode != EACPlayerMode::Stagger)
+		// where it does not (his wife, phase one), he will not. A press made while he cannot (staggered, mid-step,
+		// between shots) is kept a moment and obeyed when he can: the button is never silently dead.
+		FirePressStamp = PrimaryStamp;
+		if (Fire())
 		{
-			Fire();
+			FirePressStamp = -100.0;
 		}
 		return;
 	}
@@ -801,34 +823,40 @@ void AACPlayer::InputDodge()
 	UACSoundBank::Play(this, TEXT("cloth"), 0.6f, 1.0f, 0.06f);
 }
 
-void AACPlayer::Fire()
+bool AACPlayer::Fire()
 {
+	// Returns false only when he is busy (mid-step, struck, between shots): the press is then kept and retried.
 	if (!bGunAllowed)
 	{
 		RefuseStamp = FPlatformTime::Seconds();
-		return;
+		return true;
 	}
 	const UACCombatSubsystem* Cut = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const double T = Now();
-	if ((T - LastFireStamp < FireInterval && T >= SteadyUntil) || !Controller || (Cut && Cut->IsInCut()) || ReloadStamp >= 0.0)
+	if (!Controller || (Cut && Cut->IsInCut()))
 	{
-		return;
+		return true;
+	}
+	if ((T - LastFireStamp < FireInterval && T >= SteadyUntil) || ReloadStamp >= 0.0)
+	{
+		return false;
 	}
 	const bool bSteady = T < SteadyUntil;
 	if (Mode == EACPlayerMode::Dodge && bSteady)
 	{
 		SetMode(EACPlayerMode::Free);   // the blow has passed: he answers out of the step itself
 	}
-	if (Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::GuardHit || Mode == EACPlayerMode::Dodge || Mode == EACPlayerMode::Attack)
+	// The knife up does not stop the pistol (A0): he fires with the guard held. Struck, mid-step or mid-blow he waits.
+	if (Mode == EACPlayerMode::GuardHit || Mode == EACPlayerMode::Dodge || Mode == EACPlayerMode::Attack || Mode == EACPlayerMode::Stagger)
 	{
-		return;   // one thing at a time: the guard hand and the gun hand share a body
+		return false;
 	}
 	if (Rounds <= 0)
 	{
 		// After the busy check: a click with the knife up used to start a reload he had not asked for.
 		UACSoundBank::Play(this, TEXT("dry"), 0.7f, 1.0f, 0.03f);
 		BeginReload();
-		return;
+		return true;
 	}
 	FVector ViewLocation;
 	FRotator ViewRotation;
@@ -836,18 +864,23 @@ void AACPlayer::Fire()
 	const FVector Dir = ViewRotation.Vector();
 	const FVector End = ViewLocation + Dir * 12000.0f;
 	// The camera stands 3 m behind him and low furniture does not stop it: a trace from the camera could find the
-	// bed behind his back and send the bullet backwards. The aim is still the camera's: the same line, begun
+	// bed behind his back and send the bullet backwards. The aim point is the camera's: the same line, begun
 	// where it passes him.
 	const FVector Start = ViewLocation + Dir * FMath::Max(0.0f, static_cast<float>(FVector::DotProduct(GetActorLocation() - ViewLocation, Dir)));
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(ACShot), false, this);
+	FHitResult Aim;
+	const FVector AimPoint = GetWorld()->LineTraceSingleByChannel(Aim, Start, End, ECC_Visibility, Query) ? Aim.ImpactPoint : End;
+	// The bullet itself leaves the muzzle for that point (A0): what stands between the gun and the point is hit.
+	const FVector Muzzle = RightItemPoint(4.9f, 17.0f);
+	const FVector Flight = (AimPoint - Muzzle).GetSafeNormal();
 	FHitResult Hit;
-	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Query);
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Muzzle, AimPoint + Flight * 30.0f, ECC_Visibility, Query);
 	if (const AACEnemy* Spared = bHit ? Cast<AACEnemy>(Hit.GetActor()) : nullptr)
 	{
 		if (Spared->bImmuneToShots)
 		{
 			RefuseStamp = FPlatformTime::Seconds();   // the pistol is on someone he will not shoot: he does not
-			return;
+			return true;
 		}
 	}
 	LastFireStamp = T;
@@ -868,8 +901,7 @@ void AACPlayer::Fire()
 		}), 0.42f, false);
 	}
 
-	const FVector Target = bHit ? Hit.ImpactPoint : End;
-	const FVector Muzzle = RightItemPoint(4.9f, 17.0f);
+	const FVector Target = bHit ? Hit.ImpactPoint : AimPoint;
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		Combat->Tracer(Muzzle, Target);
@@ -893,6 +925,7 @@ void AACPlayer::Fire()
 	Controller->SetControlRotation(Rotation);
 	RecoilPitch += Kick;
 	MuzzleLight->SetIntensity(90000.0f);
+	return true;
 }
 
 EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack, bool bLastOfString)
@@ -1105,6 +1138,7 @@ void AACPlayer::ResetForTake(const FTransform& Start)
 	ParryPressStamp = -100.0;
 	GuardPressStamp = -100.0;
 	GuardTapUntil = -100.0;
+	FirePressStamp = -100.0;
 	ParryLockUntil = 0.0;
 	bFreshPress = false;
 	bParryOpen = false;

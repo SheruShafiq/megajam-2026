@@ -172,7 +172,7 @@ private:
 	void BeginMove(int32 Index);
 	void LandMove();
 	void RaiseGuard();
-	void Fire();
+	bool Fire();   // false: he was busy and the press is worth keeping
 
 	EACPlayerMode Mode = EACPlayerMode::Free;
 	EACAgency Agency = EACAgency::Fight;
@@ -185,6 +185,8 @@ private:
 	double GuardTapUntil = -100.0;     // a tap from a test hand: the guard comes down by itself then
 	double LastHitStamp = -100.0;
 	double LastFireStamp = -100.0;
+	double FirePressStamp = -100.0;    // a pistol press not yet obeyed (he was busy); kept for FireKept seconds
+	static constexpr double FireKept = 0.6;
 	double InvulnerableUntil = 0.0;
 	int32 Health = 5;
 	float Meter = 0.0f;

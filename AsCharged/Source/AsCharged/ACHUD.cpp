@@ -473,8 +473,21 @@ void AACHUD::DrawHUD()
 			if (Player->IsAiming() || (Player->bGunAllowed && Player->GetTool() != EACTool::Sword))
 			{
 				// Where a shot will go: bright with the pistol raised, faint when it would be fired from the hip.
-				const float Dot = 5.0f * S;
-				DrawRect(FLinearColor(1, 1, 1, Player->IsAiming() ? 0.9f : 0.4f), W * 0.5f - Dot * 0.5f, H * 0.5f - Dot * 0.5f, Dot, Dot);
+				// A dot and four ticks, each on a dark edge so it reads on a lit wall and in the dark (A0: a crosshair
+				// he can see; the old 5 px dot at 40% was lost on every set).
+				const float Alpha = Player->IsAiming() ? 0.95f : 0.7f;
+				const float Cx = W * 0.5f, Cy = H * 0.5f;
+				const float Dot = 4.0f * S, XGap = (Player->IsAiming() ? 6.0f : 10.0f) * S, Len = 9.0f * S, Th = 2.0f * S, Edge = 1.0f * S;
+				const auto XBar = [&](float X, float Y, float BW, float BH)
+				{
+					DrawRect(FLinearColor(0, 0, 0, Alpha * 0.7f), X - Edge, Y - Edge, BW + 2 * Edge, BH + 2 * Edge);
+					DrawRect(FLinearColor(1, 0.97f, 0.9f, Alpha), X, Y, BW, BH);
+				};
+				XBar(Cx - Dot * 0.5f, Cy - Dot * 0.5f, Dot, Dot);
+				XBar(Cx - XGap - Len, Cy - Th * 0.5f, Len, Th);
+				XBar(Cx + XGap, Cy - Th * 0.5f, Len, Th);
+				XBar(Cx - Th * 0.5f, Cy - XGap - Len, Th, Len);
+				XBar(Cx - Th * 0.5f, Cy + XGap, Th, Len);
 			}
 		}
 
