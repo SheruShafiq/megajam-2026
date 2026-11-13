@@ -1,0 +1,34 @@
+{
+ "CourtBenchTopWide": {
+  "file": "generated/court/SM_CourtBenchTopWide.glb",
+  "set": "Court",
+  "size_cm": [
+   100.0,
+   240.0,
+   4.0
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtBenchTopWide",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props/scripts/make_bench_top.py (built in Blender, textures drawn with numpy; no generation)",
+  "texture": "drawn: oak and leather colour, roughness, normal",
+  "note": "the middle: polished dark oak with the leather desk pad (132 x 50 cm, 2.5 mm) under the menu's papers"
+ },
+ "CourtBenchTop": {
+  "file": "generated/court/SM_CourtBenchTop.glb",
+  "set": "Court",
+  "size_cm": [
+   100.0,
+   115.0,
+   4.0
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "CourtBenchTop",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props/scripts/make_bench_top.py (built in Blender, textures drawn with numpy; no generation)",
+  "texture": "drawn: oak and leather colour, roughness, normal",
+  "note": "the two ends: polished dark oak"
+ }
+}

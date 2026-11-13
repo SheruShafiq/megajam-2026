@@ -1989,3 +1989,25 @@ did the kitchen. The two share the editor through a lock file, `Handoff/editor.l
 scarf on the hooks, the clock. No model was made for them. Size: the seven new meshes are 25 MB in the editor's
 files (the court's were 48 MB); the zip's figure comes with the next package. A person has not looked yet.
 
+
+### 2026-11-13 (day 2), 11:45 local: the judge's bench top in oak and leather (court-bench-top session)
+
+**What the human asked.** "not a fan of the green no. A woody texture makes more sense?? or a mat? Whatever's
+supposed to be there in real life." From the menu camera the green slab's round studs also read as a billiard
+table's pockets.
+
+**What the AI did.** Replaced the two green-leather slabs (`SM_CourtBenchTop`, `SM_CourtBenchTopWide`) with what a
+judge's bench top really is: polished dark oak boards (16-21 cm, grain along the bench, hairline joints, a few ray
+flecks, roughness about 0.3), and on the middle slab a leather desk pad: oxblood leather in a 3 cm dark-brown leather
+frame with a stitch line, 132 x 50 cm, 2.5 mm proud of the oak. The pad is wider than the 60 x 45 asked for so it
+lies under all three papers (they span 118 cm). No generation and no credits: the textures (colour, roughness,
+normal) are drawn with numpy and the meshes built in Blender 5.1 headless by
+`Handoff/props/scripts/make_bench_top.py`. Its manifest `manifest_generated_tripo_court_benchtop.json` sorts after
+the Tripo court manifest, so a full `import_assets.py --only furniture` still ends with the oak slabs.
+`make_sets.py` and `fit_tripo.py` are unchanged: same asset names and origin, the oak surface still at 240.3, the
+papers (underside 240.65) lie on the pad. First texture try looked like a contour map (rings too close, arches too
+tight, moiré at the ends); second try widened the rings and flattened the arches.
+
+![The menu on oak and leather; the court's wide shot](devlog/look/court_benchtop.png)
+
+**Open.** A person has not looked yet. The near edge's grain is fairly strong at the menu's distance.
