@@ -813,12 +813,6 @@ void AACPlayer::Fire()
 	{
 		return;
 	}
-	if (Rounds <= 0)
-	{
-		UACSoundBank::Play(this, TEXT("dry"), 0.7f, 1.0f, 0.03f);
-		BeginReload();
-		return;
-	}
 	const bool bSteady = T < SteadyUntil;
 	if (Mode == EACPlayerMode::Dodge && bSteady)
 	{
@@ -828,13 +822,25 @@ void AACPlayer::Fire()
 	{
 		return;   // one thing at a time: the guard hand and the gun hand share a body
 	}
+	if (Rounds <= 0)
+	{
+		// After the busy check: a click with the knife up used to start a reload he had not asked for.
+		UACSoundBank::Play(this, TEXT("dry"), 0.7f, 1.0f, 0.03f);
+		BeginReload();
+		return;
+	}
 	FVector ViewLocation;
 	FRotator ViewRotation;
 	Controller->GetPlayerViewPoint(ViewLocation, ViewRotation);
-	const FVector End = ViewLocation + ViewRotation.Vector() * 12000.0f;
+	const FVector Dir = ViewRotation.Vector();
+	const FVector End = ViewLocation + Dir * 12000.0f;
+	// The camera stands 3 m behind him and low furniture does not stop it: a trace from the camera could find the
+	// bed behind his back and send the bullet backwards. The aim is still the camera's: the same line, begun
+	// where it passes him.
+	const FVector Start = ViewLocation + Dir * FMath::Max(0.0f, static_cast<float>(FVector::DotProduct(GetActorLocation() - ViewLocation, Dir)));
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(ACShot), false, this);
 	FHitResult Hit;
-	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, Query);
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Query);
 	if (const AACEnemy* Spared = bHit ? Cast<AACEnemy>(Hit.GetActor()) : nullptr)
 	{
 		if (Spared->bImmuneToShots)
@@ -886,7 +892,10 @@ void AACPlayer::Fire()
 
 EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack, bool bLastOfString)
 {
-	if (Mode == EACPlayerMode::Dead)
+	// Only in a fight does a blow land: while the film holds him (the draw, a card) he has no way to answer it.
+	// Before Nov 13 a string still running into "He raises it." could kill him there, and the retake that followed
+	// left her dormant, so the third phase never ended (found by a review of the code, not yet seen in play).
+	if (Mode == EACPlayerMode::Dead || Agency != EACAgency::Fight)
 	{
 		return EACAttackResult::Missed;
 	}

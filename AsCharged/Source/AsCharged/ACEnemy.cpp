@@ -882,9 +882,9 @@ void AACEnemy::TakeRiposte(float PostureDamage)
 
 void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direction)
 {
-	if (bImmuneToShots || Mode == EACEnemyMode::Down || bIsDormant)
+	if (bImmuneToShots || Mode == EACEnemyMode::Down || bIsDormant || bSpent)
 	{
-		return;
+		return;   // spent (on her knees) as TakeBlow has it: a shot then fell her again, kneel and all
 	}
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	bAwake = true;
