@@ -1,4 +1,4 @@
-﻿# Editor Python, run in the probe project (python tools/uemcp.py py ... with UE_MCP_URL on the probe's port).
+# Editor Python, run in the probe project (python tools/uemcp.py py ... with UE_MCP_URL on the probe's port).
 # ARGS: {"body": "Accused", "clips": {"Idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle", ...}}
 # Builds (or rebuilds) an IK Rig for the template mannequin and for the body, a retargeter between them,
 # and retargets each clip into /Game/Anim/<Body>/A_<Name>. Written during the jam (2026-11-12).
@@ -74,7 +74,11 @@ try:
     report["align"] = "ok"
 except Exception as e:
     report["align"] = "failed: " + str(e)
-report["ops"] = [str(rc.get_op_name(i)) for i in range(rc.get_num_retarget_ops())]
+# ARGS "disable_ops": op names to switch off, e.g. ["Run IK Rig"] to copy rotations only (Nov 13, Kimodo clips)
+for i in range(rc.get_num_retarget_ops()):
+    if str(rc.get_op_name(i)) in ARGS.get("disable_ops", []):
+        rc.set_retarget_op_enabled(i, False)
+report["ops"] = [str(rc.get_op_name(i)) + ("" if rc.get_retarget_op_enabled(i) else " (off)") for i in range(rc.get_num_retarget_ops())]
 report["chain_map"] = [str(m) for m in rc.get_chain_map()] if hasattr(rc, "get_chain_map") else None
 eal.save_loaded_asset(rtg)
 

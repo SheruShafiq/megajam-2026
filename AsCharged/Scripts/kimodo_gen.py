@@ -10,7 +10,7 @@ Run it with the Python environment the editor made for the plugin's requirements
 
 Needs a Hugging Face login with access to meta-llama/Meta-Llama-3-8B-Instruct (Kimodo's text encoder is built on it;
 the human accepts that licence and logs in with `hf auth login`; the token never passes through here). First run
-downloads the weights (about 16 GB) into the Hugging Face cache. Output: <out>.bvh (metres, Y up, the SOMA skeleton
+downloads the weights (about 16 GB) into the Hugging Face cache. Output: <out>.bvh (centimetres, Y up, the SOMA skeleton
 with the pelvis as root) and <out>.npz (the raw arrays), one pair per variation (_v0, _v1, ...).
 """
 import argparse
@@ -38,6 +38,53 @@ def quat_to_zxy_degrees(q):
     az = np.arctan2(-r01, r11)
     ay = np.arctan2(-r20, r22)
     return np.degrees(np.stack([az, ax, ay], 1))
+
+
+def qmat(q):
+    x, y, z, w = q[..., 0], q[..., 1], q[..., 2], q[..., 3]
+    return np.stack([np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], -1),
+                     np.stack([2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], -1),
+                     np.stack([2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], -1)], -2)
+
+
+def mat_to_quat(m):
+    """(..., 3, 3) rotation matrices to xyzw quaternions."""
+    m = np.asarray(m, dtype=np.float64)
+    t = m[..., 0, 0] + m[..., 1, 1] + m[..., 2, 2]
+    q = np.empty(m.shape[:-2] + (4,))
+    w = np.sqrt(np.maximum(0.0, 1 + t)) / 2
+    x = np.sqrt(np.maximum(0.0, 1 + m[..., 0, 0] - m[..., 1, 1] - m[..., 2, 2])) / 2
+    y = np.sqrt(np.maximum(0.0, 1 - m[..., 0, 0] + m[..., 1, 1] - m[..., 2, 2])) / 2
+    z = np.sqrt(np.maximum(0.0, 1 - m[..., 0, 0] - m[..., 1, 1] + m[..., 2, 2])) / 2
+    q[..., 0] = np.copysign(x, m[..., 2, 1] - m[..., 1, 2])
+    q[..., 1] = np.copysign(y, m[..., 0, 2] - m[..., 2, 0])
+    q[..., 2] = np.copysign(z, m[..., 1, 0] - m[..., 0, 1])
+    q[..., 3] = w
+    return q / np.linalg.norm(q, axis=-1, keepdims=True)
+
+
+def rest_on_first_frame(parents, offsets, rots):
+    """Kimodo's rest (identity rotations) is not a standing figure: its bone offsets point every which way and
+    only the rotations make a person. A retargeter lines the target body up against the source's rest, so with
+    that rest the judge's legs were twisted (Nov 13). Re-express the clip with the first frame as the rest:
+    new offsets are the first frame's bone vectors in world space, new rest rotations are identity, and each
+    frame's rotations become W'(f) = W(f) W(0)^-1, made local again. The motion itself is unchanged."""
+    J, F = rots.shape[0], rots.shape[1]
+    L = qmat(rots)                                   # (J, F, 3, 3) local
+    W = np.zeros_like(L)
+    order = []
+    seen = set()
+    while len(order) < J:                            # parents before children
+        for j in range(J):
+            if j not in seen and (parents[j] < 0 or parents[j] in seen):
+                order.append(j)
+                seen.add(j)
+    for j in order:
+        W[j] = L[j] if parents[j] < 0 else W[parents[j]] @ L[j]
+    new_off = np.array([offsets[j] if parents[j] < 0 else W[parents[j], 0] @ offsets[j] for j in range(J)])
+    Wn = W @ np.linalg.inv(W[:, :1])                 # world rotation relative to the first frame
+    Ln = np.array([Wn[j] if parents[j] < 0 else np.swapaxes(Wn[parents[j]], -1, -2) @ Wn[j] for j in range(J)])
+    return new_off, mat_to_quat(Ln)
 
 
 def write_bvh(path, names, parents, offsets, root_pos, rots, fps):
@@ -94,6 +141,7 @@ def main():
     # The plugin's foot-contact clean-up is done by the editor's C++ (a file service the worker talks to): it is
     # not there outside the editor, so it is off here. Fine for motion with planted feet; watch for foot slide.
     ap.add_argument("--post", action="store_true")
+    ap.add_argument("--cfg-text", type=float, default=2.0, help="how hard the motion follows the words (plugin 0-5)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
@@ -103,7 +151,7 @@ def main():
     t0 = time.time()
     res = kg.infer_only({"description": a.text, "num_frames": frames, "frame_rate": a.fps, "random_seed": a.seed,
                          "num_variations": a.variations, "use_trajectory": False, "diffusion_steps": a.steps,
-                         "post_processing": a.post},
+                         "post_processing": a.post, "cfg_text_weight": a.cfg_text},
                         progress_cb=None, status_detail_cb=lambda s: s and print("[status]", s, flush=True))
     if res.get("result_code") != 0:
         sys.exit("Kimodo failed (%s): %s" % (res.get("result_code"), res.get("error_message")))
@@ -124,9 +172,14 @@ def main():
         offsets = pos[v, 1:, 0, :].copy()
         root_pos = pos[v, 0].copy()
         root_pos[:, 1] = pos[v, pelvis, :, 1]
-        offsets[pelvis - 1] = 0.0
+        # The root's rest offset carries the standing pelvis height (frame 0), as Meshy's BVH does: with the hips
+        # resting on the floor the retargeter scaled root motion by target/source pelvis height (about 100 to 0)
+        # and threw the judge 100 m into the air (Nov 13).
+        offsets[pelvis - 1] = [0.0, float(pos[v, pelvis, 0, 1]), 0.0]
         stem = "%s_v%d" % (a.out, v)
-        write_bvh(stem + ".bvh", jn, parents, offsets, root_pos, rot[v, 1:], int(res["frame_rate"]))
+        offsets, rots_v = rest_on_first_frame(parents, offsets, rot[v, 1:])
+        # centimetres: the BVH path into the game (bvh_to_glb.py, bvh_sheet.py) reads BVH as centimetres, as Meshy writes it
+        write_bvh(stem + ".bvh", jn, parents, offsets * 100.0, root_pos * 100.0, rots_v, int(res["frame_rate"]))
         np.savez(stem + ".npz", names=np.array(names), positions=pos[v], rotations=rot[v],
                  parents=np.array(sk_parents), fps=res["frame_rate"], text=a.text)
         print("wrote", stem + ".bvh")
