@@ -1,0 +1,114 @@
+{
+ "KitchenTableT": {
+  "file": "generated/tripo/SM_KitchenTableT.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   190,
+   95,
+   77
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenTableT",
+  "front": "any",
+  "fit_yaw": 90,
+  "source": "Handoff/props_in/kitchen_table.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "made long along Y: turned"
+ },
+ "KitchenChairT": {
+  "file": "generated/tripo/SM_KitchenChairT.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   48,
+   44,
+   95
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenChairT",
+  "front": "+X (the seat's front)",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/kitchen_chair.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "each chair turned by its own yaw in make_sets.py"
+ },
+ "KitchenRange": {
+  "file": "generated/tripo/SM_KitchenRange.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   90,
+   66,
+   98
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenRange",
+  "front": "-Y (into the room from the +Y wall)",
+  "fit_yaw": -90,
+  "source": "Handoff/props_in/kitchen_range.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "oven door was +X as made"
+ },
+ "KitchenCupboardsSink": {
+  "file": "generated/tripo/SM_KitchenCupboardsSink.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   250,
+   64,
+   128
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenCupboardsSink",
+  "front": "-Y (into the room)",
+  "fit_yaw": -90,
+  "source": "Handoff/props_in/kitchen_cupboards.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "the sink comes to the -X end; 128 is to the tap's top, the worktop is at 92"
+ },
+ "KitchenCupboardsPlain": {
+  "file": "generated/tripo/SM_KitchenCupboardsPlain.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   175,
+   56,
+   92
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenCupboardsPlain",
+  "front": "-Y (into the room)",
+  "fit_yaw": -90,
+  "source": "Handoff/props_in/kitchen_cupboards.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "the same run with its sink end cut off; its cut end meets the sink run's closed end; same scale as the sink run (worktop 92)"
+ },
+ "KitchenPendant": {
+  "file": "generated/tripo/SM_KitchenPendant.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   55,
+   55,
+   93
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenPendant",
+  "front": "any",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/kitchen_pendant.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "origin at the shade's rim; the cord reaches the 290 cm ceiling from z 197"
+ },
+ "KitchenDresser": {
+  "file": "generated/tripo/SM_KitchenDresser.glb",
+  "set": "Kitchen",
+  "size_cm": [
+   45,
+   160,
+   185
+  ],
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenDresser",
+  "front": "+X (plates on show)",
+  "fit_yaw": 0,
+  "source": "Handoff/props_in/kitchen_dresser.glb (Tripo, made by Codex; receipt in devlog/tripo-generations.jsonl)",
+  "texture": "generated (kept), one material slot",
+  "note": "against the -X wall, made 102 cm deep: pressed to 45"
+ }
+}

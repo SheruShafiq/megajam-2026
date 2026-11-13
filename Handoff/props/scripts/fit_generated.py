@@ -2,11 +2,13 @@
 
   blender --background --python Handoff/props/scripts/fit_generated.py -- <in.glb> <out.glb> --name Bed
           --size 224 164 144 [--yaw 90] [--tall-end +x] [--tris 3000] [--slot Bed] [--render sheet.png]
-          [--square] [--keep-above 0.88]
+          [--square] [--keep-above 0.88] [--keep-span y 0.0 0.72]
 
 Steps, in order:
   1. join the model into one object, apply its transforms;
   1b. --keep-above f: keep only what lies above f of its height (the top slab of a desk, say), cut flat;
+  1b'. --keep-span axis lo hi: keep only the part between fractions lo and hi of the model's extent along a
+      Blender axis (as delivered, before any turn), cut flat: a run of cupboards without its sink end;
   1c. --square: turn it about the vertical so its footprint is the smallest rectangle (a model that came out
       standing a few degrees askew in plan is straightened before anything else);
   2. turn it about the vertical by --yaw degrees (Unreal yaw, counter-clockwise seen from above) so that its
@@ -47,6 +49,7 @@ slot = arg("--slot", default=name)
 render_path = arg("--render")
 square = "--square" in argv
 keep_above = arg("--keep-above", default=None, cast=float)
+keep_span = arg("--keep-span", 3)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -89,6 +92,22 @@ if keep_above is not None:
     bm.to_mesh(obj.data)
     bm.free()
     print("FIT kept above z %.3f (%.0f %% of the height)" % (cut, keep_above * 100))
+if keep_span is not None:
+    import bmesh
+    axis = "xyz".index(keep_span[0])
+    lo, hi = bounds()
+    cuts = [lo[axis] + (hi[axis] - lo[axis]) * float(f) for f in keep_span[1:]]
+    normal = [0, 0, 0]
+    normal[axis] = 1
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=[cuts[0] if i == axis else 0 for i in range(3)],
+                           plane_no=normal, clear_inner=True)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=[cuts[1] if i == axis else 0 for i in range(3)],
+                           plane_no=normal, clear_outer=True)
+    bm.to_mesh(obj.data)
+    bm.free()
+    print("FIT kept %s from %.3f to %.3f" % (keep_span[0], cuts[0], cuts[1]))
 if square:
     pts = [(v.co.x, v.co.y) for v in obj.data.vertices]
     best = None

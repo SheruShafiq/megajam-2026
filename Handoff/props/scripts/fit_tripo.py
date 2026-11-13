@@ -45,6 +45,22 @@ SETS = {
         "Inkwell": dict(src="inkwell_tray", size=(16, 13, 11), fit_yaw=0, front="any"),
         "Stamp": dict(src="rubber_stamp", size=(8, 8, 13), fit_yaw=0, front="any"),
     },
+    "kitchen": {
+        "KitchenTableT": dict(src="kitchen_table", size=(190, 95, 77), fit_yaw=90, front="any", note="made long along Y: turned"),
+        "KitchenChairT": dict(src="kitchen_chair", size=(48, 44, 95), fit_yaw=0, front="+X (the seat's front)",
+                              note="each chair turned by its own yaw in make_sets.py"),
+        "KitchenRange": dict(src="kitchen_range", size=(90, 66, 98), fit_yaw=-90, front="-Y (into the room from the +Y wall)",
+                             note="oven door was +X as made"),
+        "KitchenCupboardsSink": dict(src="kitchen_cupboards", size=(250, 64, 128), fit_yaw=-90,
+                                     front="-Y (into the room)", note="the sink comes to the -X end; 128 is to the tap's top, the worktop is at 92"),
+        "KitchenCupboardsPlain": dict(src="kitchen_cupboards", size=(175, 56, 92), fit_yaw=-90, keep_span=("y", 0.0, 0.72),
+                                      front="-Y (into the room)",
+                                      note="the same run with its sink end cut off; its cut end meets the sink run's closed end; same scale as the sink run (worktop 92)"),
+        "KitchenPendant": dict(src="kitchen_pendant", size=(55, 55, 93), fit_yaw=0, front="any",
+                               note="origin at the shade's rim; the cord reaches the 290 cm ceiling from z 197"),
+        "KitchenDresser": dict(src="kitchen_dresser", size=(45, 160, 185), fit_yaw=0, front="+X (plates on show)",
+                               note="against the -X wall, made 102 cm deep: pressed to 45"),
+    },
 }
 
 
@@ -63,6 +79,8 @@ def main():
                "--size", *[str(v) for v in p["size"]], "--yaw", str(p["fit_yaw"]), "--tris", "40000", "--slot", name]
         if p.get("square"):
             cmd.append("--square")
+        if "keep_span" in p:
+            cmd += ["--keep-span", *[str(v) for v in p["keep_span"]]]
         if "keep_above" in p:
             cmd += ["--keep-above", str(p["keep_above"])]
         run = subprocess.run(cmd, capture_output=True, text=True)

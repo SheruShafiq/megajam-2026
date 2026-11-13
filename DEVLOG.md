@@ -1962,3 +1962,30 @@ court first, one set finished and shown before the next.
 camera. The clerks' desks stand in the dark (no light reaches them; no shot shows them). Size: the 13 new meshes are
 48 MB in the editor's files; the zip's real figure comes with the next package. A person has not looked yet.
 
+### 2026-11-13 (day 2), afternoon: the kitchen in Tripo models (environment session)
+
+**What the human said** after the court's pictures: "fix the kitchen and start a parallel session for the court, not a
+fan of the green". The bench top went to its own session (wood and a leather pad, what a real bench has); this one
+did the kitchen. The two share the editor through a lock file, `Handoff/editor.lock` (who holds it, since when).
+
+**What the AI did.**
+- Rendered the six kitchen models from every side before fitting. The table was made long along Y (turned 90), the
+  range and cupboards face +X as made (turned to face out from the +Y wall), the dresser faces +X (stands against
+  the -X wall as it is).
+- **The cupboard run.** At its true height the model is 2.1 m long; the wall wants 4.2 m. Stretching it doubles every
+  door, two copies give two sinks. So the fitter learned `--keep-span` (keep a span of the model along one axis), and
+  the run is the model twice: once whole (sink at the -X end, 2.5 m) and once with the sink cut off (1.75 m), at one
+  scale so both worktops stand at 92 cm.
+- Placed with fallbacks to the Rodin pieces of Nov 12 and then to boxes: table, three spindle chairs, the cream and
+  black range, the cupboard run, the dark enamel pendant over the table, and a dresser with plates on show in place
+  of the low sideboard (its vase, bowl and the picture above it go when the dresser stands).
+- **Found by looking:** the old glow pane over the oven window read on the new range as a flat white card. Removed; the
+  range keeps its dark glass and the stove's warm light.
+
+![The kitchen from five places](devlog/look/kitchen_tripo_1.png)
+![The kitchen as the player first sees it](devlog/look/kitchen_tripo_home.png)
+
+**Open.** Still primitives in the kitchen: the plates and the pot on the table, the jars on the shelf, the coat and
+scarf on the hooks, the clock. No model was made for them. Size: the seven new meshes are 25 MB in the editor's
+files (the court's were 48 MB); the zip's figure comes with the next package. A person has not looked yet.
+
