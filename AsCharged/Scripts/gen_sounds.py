@@ -18,6 +18,9 @@ import os
 import re
 import subprocess
 import sys
+import wave
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -177,6 +180,147 @@ CEILING_DB = -1.0
 TRIM_START = {"guard": 0.10, "step": 0.055, "step_roof": 0.020}   # step and roof step: impact at once (Nov 13)
 
 
+# ---- Nov 13 evening (claude-sound): ideas 16, 20, 42 in IDEAS.md. All three work on the converted WAV, from the files
+# already paid for (python gen_sounds.py --remaster --only ...): no generator call, no cost. Judged by measurement only.
+# 16. Every one-shot starts on its transient: the first sample within ONSET_DB of the file's own peak, less 5 ms.
+ONSET_DB = 40.0
+ONSET_DB_IMPACT = {"casing": 30.0, "chair": 24.0, "cloth": 30.0, "cut": 30.0, "cut_2": 30.0, "cut_3": 30.0, "fall": 30.0}
+# Left alone: loops, music, speech lines, and sounds that are meant to build or run on (the crowd, a fire taking, a run).
+NO_ONSET_TRIM = {"gallery", "gallery_gasp", "gallery_react", "gallery_stir", "flee", "slow", "ignite", "knife_draw", "reload"}
+ONSET_LEAD = 0.005      # kept before the transient
+ONSET_MIN_CUT = 0.010   # a lead-in shorter than this is left as it is
+ONSET_FADE = 0.002      # fade-in over the cut, against a click
+
+# 20. A stone hall baked into the court's voice, the gavel and the gallery: wet level (linear, against the dry sound)
+# and the longest tail kept. The court's scenes wait for a line's file length (ACDirector::After), so a voice's tail
+# is kept short; the gavel is not waited for. Written to SourceAudio/hall_tails.json: seconds each file grew.
+HALL_RT60 = {"low": 2.6, "mid": 2.1, "high": 0.9}     # seconds, below 400 Hz / to 3 kHz / above
+HALL = {  # name: (wet, longest tail in seconds)
+    "gavel": (0.65, 2.4),
+    "gallery_gasp": (0.25, 1.2), "gallery_react": (0.25, 1.2), "gallery_stir": (0.25, 1.2),
+}
+for _line in ("vo_stand", "vo_count1", "vo_count2", "vo_count3", "vo_count4", "vo_seen", "vo_plead",
+              "vo_c_cleared", "vo_c_where", "vo_c_stand", "vo_c_remain", "vo_c_count1", "vo_c_count2", "vo_c_count3",
+              "vo_c_plead1", "vo_c_plead2", "vo_c_record", "vo_clerk_read", "vo_rec_side", "vo_rec_run", "vo_rec_face"):
+    HALL[_line] = (0.55, 1.4)
+
+# 42. Weight under the gavel: a low thump laid under its blow, felt more than heard. A pitched-down sine with a second
+# harmonic (a laptop's speakers cannot play 50 Hz; the harmonic is what they play), level against the gavel's peak.
+THUMP = {"gavel": dict(f0=95.0, f1=52.0, sweep=0.045, decay=0.075, length=0.32, level_db=-5.0, harmonic_db=-6.0)}
+
+
+def read_wav(path):
+    with wave.open(path, "rb") as w:
+        sr, ch = w.getframerate(), w.getnchannels()
+        data = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
+    return (data.reshape(-1, ch) if ch > 1 else data), sr
+
+
+def write_wav(path, data, sr):
+    pcm = np.clip(np.round(data * 32767.0), -32768, 32767).astype("<i2")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(pcm.shape[1] if pcm.ndim > 1 else 1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(pcm.tobytes())
+
+
+def trim_to_transient(name, wav):
+    """Idea 16: cut the lead-in before the first sample within ONSET_DB of the peak, less 5 ms. Returns seconds cut."""
+    if name in NO_ONSET_TRIM or name.startswith(("amb_", "music_", "vo_")):
+        return 0.0
+    data, sr = read_wav(wav)
+    if data.ndim > 1 or len(data) == 0:
+        return 0.0
+    peak = np.abs(data).max()
+    first = int(np.argmax(np.abs(data) >= peak * 10 ** (-ONSET_DB_IMPACT.get(name, ONSET_DB) / 20.0)))
+    start = first - int(ONSET_LEAD * sr)
+    if start < int(ONSET_MIN_CUT * sr):
+        return 0.0
+    data = data[start:].copy()
+    fade = max(1, int(ONSET_FADE * sr))
+    data[:fade] *= np.linspace(0.0, 1.0, fade)
+    write_wav(wav, data, sr)
+    return start / sr
+
+
+def hall_ir(sr, tail):
+    """A synthetic stone hall: a few early reflections and a dense tail that dies faster in the highs. Deterministic."""
+    rng = np.random.default_rng(1113)
+    n = int((tail + 0.05) * sr)
+    t = np.arange(n) / sr
+    spec = np.fft.rfft(rng.standard_normal(n))
+    freqs = np.fft.rfftfreq(n, 1.0 / sr)
+    bands = {"low": freqs < 400.0, "mid": (freqs >= 400.0) & (freqs < 3000.0), "high": freqs >= 3000.0}
+    ir = np.zeros(n)
+    for band, mask in bands.items():
+        part = np.fft.irfft(np.where(mask, spec, 0.0), n)
+        ir += part * np.exp(-6.9078 * t / HALL_RT60[band])
+    ir[: int(0.020 * sr)] = 0.0                                   # a 20 ms gap before the hall answers
+    for when, gain in ((0.034, 0.6), (0.058, 0.5), (0.091, 0.4), (0.127, 0.3)):   # slap off the walls
+        ir[int(when * sr)] += gain * np.abs(ir).max() * 4.0
+    # nothing under 180 Hz in the wet path, so the hall does not turn the thump or a low voice to mud
+    ir = np.fft.irfft(np.fft.rfft(ir) * np.clip((freqs - 120.0) / 120.0, 0.0, 1.0), n)
+    ir *= np.clip((tail - t) / 0.3, 0.0, 1.0)                    # the last 0.3 s fades out
+    return ir / np.sqrt(np.sum(ir ** 2))
+
+
+def add_hall(name, wav):
+    """Idea 20: dry sound plus the hall's answer; the file grows by the tail. Returns seconds added (0 if not a hall sound)."""
+    if name not in HALL:
+        return 0.0
+    wet, tail = HALL[name]
+    data, sr = read_wav(wav)
+    if data.ndim > 1:
+        return 0.0
+    ir = hall_ir(sr, tail)
+    n = len(data) + len(ir)
+    wet_sig = np.fft.irfft(np.fft.rfft(data, n) * np.fft.rfft(ir, n), n) * wet
+    out = np.zeros(n)
+    out[: len(data)] = data
+    out += wet_sig
+    keep = np.nonzero(np.abs(out) > np.abs(out).max() * 10 ** (-55.0 / 20.0))[0]
+    out = out[: keep[-1] + 1]
+    fade = min(len(out), int(0.05 * sr))
+    out[-fade:] *= np.linspace(1.0, 0.0, fade)
+    out = out[: len(data) + int(tail * sr)]
+    write_wav(wav, out, sr)
+    grew = (len(out) - len(data)) / sr
+    notes = os.path.join(os.path.dirname(wav), "hall_tails.json")   # seconds each file grew: the driver reads it
+    try:
+        with open(notes, encoding="utf-8") as handle:
+            table = json.load(handle)
+    except (OSError, ValueError):
+        table = {}
+    table[name] = round(grew, 3)
+    with open(notes, "w", encoding="utf-8") as handle:
+        json.dump(dict(sorted(table.items())), handle, indent=1)
+    return grew
+
+
+def add_thump(name, wav):
+    """Idea 42: a short low thump under the blow (the sound starts on its transient, so the thump starts at 0)."""
+    if name not in THUMP:
+        return False
+    cfg = THUMP[name]
+    data, sr = read_wav(wav)
+    peak = np.abs(data).max()
+    n = int(cfg["length"] * sr)
+    t = np.arange(n) / sr
+    freq = cfg["f1"] + (cfg["f0"] - cfg["f1"]) * np.exp(-t / cfg["sweep"])
+    phase = 2 * np.pi * np.cumsum(freq) / sr
+    body = np.sin(phase) + 10 ** (cfg["harmonic_db"] / 20.0) * np.sin(2 * phase)
+    body *= np.exp(-t / cfg["decay"]) * np.clip(t / 0.003, 0.0, 1.0)
+    body *= peak * 10 ** (cfg["level_db"] / 20.0) / np.abs(body).max()
+    out = np.concatenate([data, np.zeros(max(0, n - len(data)))])
+    out[:n] += body
+    write_wav(wav, out, sr)
+    return True
+
+
+TRIMMED, HALL_TAILS = {}, {}   # what this run changed, for the report
+
+
 def run(command):
     return subprocess.run(command, capture_output=True, text=True)
 
@@ -195,7 +339,7 @@ def loudness_of(path):
     return value if value is not None and value > -69.0 else None
 
 
-def master(name, kind, wav):
+def master_levels(name, kind, wav):
     """Second pass over the converted file: the peak after the mono fold-down, loudness for speech, lift for thin sounds."""
     if name in TRIM_START:
         cut = wav + ".cut.wav"
@@ -203,6 +347,12 @@ def master(name, kind, wav):
                         f"atrim=start={TRIM_START[name]},asetpts=PTS-STARTPTS,afade=t=in:d=0.015", "-c:a", "pcm_s16le", cut],
                        check=True)
         os.replace(cut, wav)
+    if kind in ("sfx", "voice"):
+        trimmed = trim_to_transient(name, wav)
+        if trimmed:
+            TRIMMED[name] = trimmed
+        if add_thump(name, wav):
+            TRIMMED[name + "+thump"] = 0.0
     peak = peak_of(wav)
     target_peak = CEILING_DB if kind in ("sfx", "voice") else -3.0
     gain = target_peak - peak
@@ -224,6 +374,21 @@ def master(name, kind, wav):
     temp = wav + ".tmp.wav"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", chain, "-c:a", "pcm_s16le", temp], check=True)
     os.replace(temp, wav)
+    return gain
+
+
+def master(name, kind, wav):
+    """master_levels, then the hall on last, so the dry sound keeps the level it was given; the peak stays under -1 dB."""
+    gain = master_levels(name, kind, wav)
+    if kind in ("sfx", "voice"):
+        grew = add_hall(name, wav)
+        if grew:
+            HALL_TAILS[name] = round(grew, 3)
+            over = peak_of(wav) - CEILING_DB
+            if over > 0.0:
+                temp = wav + ".tmp.wav"
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", f"volume={-over:.2f}dB", "-c:a", "pcm_s16le", temp], check=True)
+                os.replace(temp, wav)
     return gain
 
 

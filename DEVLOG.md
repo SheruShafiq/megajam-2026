@@ -2822,3 +2822,32 @@ fingers, wrists, elbows measured, not eyeballed.
 - Built, filmed, measured; not played.
 
 ![Axon's hands before and after](devlog/img/2026-11-13-axon-hands-before-after.jpg)
+
+## Nov 13, evening: sound job off the editor, ideas 16, 20, 42 (claude-sound, a side session)
+- **What**: the converted WAVs in `AsCharged/SourceAudio/` re-mastered from the files already paid for
+  (`gen_sounds.py --remaster` and `gen_voices.py --remaster`; no generator call, **cost 0**). Three stages added to
+  `gen_sounds.py`'s `master()`, so a later remaster keeps them: **16** every one-shot cut to its transient (first
+  sample within 40 dB of the file's own peak, 24 or 30 dB for the knock/impact sounds, less 5 ms, 2 ms fade-in);
+  **20** a synthetic stone hall (numpy impulse response: 20 ms gap, four wall slaps, tail dying faster in the highs,
+  nothing under 120 Hz in the wet path) baked into the court's and the clerk's lines, the gavel and three gallery
+  one-shots, added *after* the loudness step so the dry voice keeps its level; **42** a pitched-down sine thump
+  (95 to 52 Hz in 45 ms, 75 ms decay, plus a second harmonic at 100 to 190 Hz that a laptop's speakers can play)
+  laid under the gavel at 5 dB under its peak. The thump is synthesised, not generated: no ledger entry.
+- **Measured before and after** (`tools/audio_check.py`, a numpy onset probe; every file keeps peak at or under -1 dB):
+  cut 0.139 to 0.020 s to its peak (lead-in cut 0.12 s), fall 0.125 to 0.017, cloth 0.100 to 0.009, casing 0.260 to
+  0.026, chair knock 0.336 to 0.007, cut_2 0.101 to 0.048, cut_3 0.059 to 0.025; gavel 0.81 to 1.75 s, 20-120 Hz
+  energy in its first 200 ms up 5.7 dB; each court line 0.8 to 1.1 s longer (-18 LUFS now, was -19: the tail adds
+  about 1 dB of loudness); gallery stir +0.9 s, react +0.5 s. Seconds each hall file grew: `SourceAudio/hall_tails.json`.
+- **Driver, three things to know**: (1) re-import exactly these 37 WAVs: casing chair cloth cut cut_2 cut_3 draw fall gallery_gasp gallery_react gallery_stir gavel gr_axon_effort_1 gr_axon_hurt_2 gr_clyde_hurt_2 parry_heavy_3 vo_c_cleared vo_c_count1 vo_c_count2 vo_c_count3 vo_c_plead1 vo_c_plead2 vo_c_record vo_c_remain vo_c_stand vo_c_where vo_clerk_read vo_count1 vo_count2 vo_count3 vo_count4 vo_plead vo_rec_face vo_rec_run vo_rec_side vo_seen vo_stand (nothing
+  else moved; `step.wav` was remastered once, then put back, because the old 15 ms fade-in softened its transient).
+  (2) **The court's scenes wait for a line's file length** (`ACDirector::After` = `VoiceEndsAt` = `Duration() + 0.35`,
+  and `Duck` holds the music down for `Duration() + 0.3`), so every court line now holds the next beat and the duck
+  about 1 s longer. If that is too slow: subtract `hall_tails.json[name]` in `UACSoundBank::Duration` (one line).
+  (3) Trimming moves a sound earlier by the amount cut: anything the game delays to land on a sound's own hit
+  (cut at `ACEnemy.cpp:850`, fall at `ACEnemy.cpp:780`) now lands 0.1 s sooner than it did.
+- **Not done**: `ui_*` are not in the generator table (hand-made), left alone; loops, music, speech lines, the
+  crowd, `ignite`, `flee`, `slow`, `knife_draw`, `reload` left as they were (they build or run on).
+- **Tested**: lengths, peaks, onsets, loudness, waveform and spectrogram of the gavel and one court line. **Not
+  heard.** Whether the hall is too wet (gavel wet 0.65, voices 0.55, gallery 0.25 are the knobs: `HALL` in
+  `gen_sounds.py`), the thump too boomy or too weak, and whether any trimmed sound now clips its own start, only his
+  ears can say. Not imported, not played.

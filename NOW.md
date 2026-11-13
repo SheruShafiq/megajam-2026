@@ -117,7 +117,9 @@ needs no further yes: each can be undone in under two hours, so take one when a 
 5. 36 and 37, once B1 is in: voices light their speakers; listeners look at the speaker.
 6. With step H: 44 (stray bullets put the lights out), 45 (light that moves), 46 (the door at his own speed),
    47 (the walk out, with the wireless still playing if 40 is kept).
-7. One sound job off the editor: 16, 20, 42 (trim to the transient, the court's tail, weight under the gavel);
+7. One sound job off the editor: 16, 20, 42 (trim to the transient, the court's tail, weight under the gavel)
+   (built, not heard: 37 WAVs in `AsCharged/SourceAudio/` changed Nov 13 evening by claude-sound, driver to re-import; the
+   court's lines are about 1 s longer and the scenes wait for them, see the DEVLOG entry);
    the driver finishes 17 (foley from the bones).
 8. The twenty-minute ones: 34 (the stamp as the last image), 33 (cue marks), 52, 51, 30.
 9. 32, 50, 38, 39. Then 19, 8, 11, 27, 22, 29 with 35, 12, 14, 15.
