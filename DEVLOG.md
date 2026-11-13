@@ -1747,3 +1747,34 @@ the steps that morning.
   **Tested and not.** Menus, settings and previews were judged on editor frames; the mouse, the lean and the stamp
   only by the human's own hands. The last build (sounds preloaded, the fade) was compiled and packaged, not run.
   The human, at 01:40: "no more self-plays today, too many happened already". Meshy: 716 of 1,100 credits left.
+
+### 2026-11-13 (day 2), 00:00-02:00 local: the human's cast, from Meshy, into the game (character session)
+
+**What the human did.** Made every character himself in Meshy (Clyde, Vee, the brother, the judge, an old man and an
+old woman), after the Tripo bodies with separately generated clothes "didn't exactly look stylish, just a curse of
+colours". He compared Meshy and Tripo versions of Clyde and let the session choose (Meshy: the waistcoat, tie, watch
+chain and a face with character); regenerated the judge when his hands were fused into his coat pockets; and, with
+the lead out of usage, said "go for it yourself" for the install.
+
+**What the AI did.**
+- **Rigging.** Each body reduced to 60,000 triangles, joints from a Meshy auto-rig (5 credits each), hands found
+  automatically by cross-sections (a new tool, checked against hand-read joints), fitted to the game skeleton, posed
+  and photographed close (fists, a stride).
+- **Cloth.** Clyde's and the judge's coat skirts became real-time cloth (Chaos Cloth built by script from the
+  engine's template). Shown in the probe; not in the game yet.
+- **The install.** The new bodies sit beside the old ones and wear the old skeletons, so the game's existing clips
+  and poses serve them. The anim instance gives each body its own bone lengths. `ac.OldBodies 1` brings the first
+  day's bodies back.
+- **Two problems found by looking, not by the logs.**
+  - Clyde stood in the dock with no head. Every body fitted to the accused had its head bone turned 150 degrees, by
+    the reference bone's meaningless axis. Fixed in the fitter, and all four refitted.
+  - A patch of the judge's coat faced inward and showed the white outline through it. The figure material is now
+    two-sided.
+
+**Still open.**
+- The judge's fingers close loosely on the gavel.
+- The elder woman's skirt is fused to her legs, so it cannot be cut free for cloth the same way.
+- Clyde's coat cloth is not in the game yet.
+- The human has not played it yet. A person plays before anything is called good.
+
+![Clyde in the dock](devlog/img/2026-11-13-clyde-dock.png)
