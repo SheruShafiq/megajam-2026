@@ -44,6 +44,33 @@ kills and he is the one man who can cut a bullet out of the air.**
 | 7 | The night and the neon (Nov 13, 18:15, to the side session: "You are the boss") | Decided by the side session: **the night after rain** (cold, wet, moon between clouds, low fog, a light wind; no falling rain), a hotel's pink sign across the yard seen through the bedroom, landing and kitchen windows, a picture house's amber sign on the roofs. Why and what each part costs: `Handoff/house/INSTALL.md`. He has not answered on the weather. On style he has (19:15: "I wanna remain stylised"; 19:45: "Yes, keep the shapes"): the house keeps its shapes and is matched to the film by the game's paint material and hard light at step H (`INSTALL.md`, "Style"). |
 Order of work is by score (his word: "I'll leave the scoring to you"): the fights and the first two minutes first.
 
+## The ship list (review two, Nov 14, 00:50; `REVIEW.md` "Review two" says why)
+**18 hours to gate three (Nov 14, about 19:00), 41 to the freeze, one session.** The work has followed his notes
+from playing, so what he can see gets fixed and what is missing never becomes a note. These are the missing
+things. In this order; his notes fit between them, not before them.
+
+**Must be in before gate three:**
+1. His note 19 finished, and one more number on the outline: how much it glows (ink in the court, a line of light
+   in the night; a tell flares it, a death puts it out). Idea 56.
+2. A2 below: the aim line, the aim locked, a bullet cut in its last moment sent back with the knife (the code is
+   gated on `bSwordOut`), one bullet kills a gunman who is not Axon.
+3. Idea 49: a way past a fight after three takes.
+4. A7 as idea 61: the last charge without the sword, as the montage it already is.
+5. Exposure per set, the kitchen's lamp at head height, the camera in the hall and on the landing (idea 58 is one
+   answer, behind a switch).
+6. The day's package and unattended run.
+
+**Should be in, in this order, as far as the hours go:**
+7. The held shots he flagged (notes 9, 10, 13, 29 to 31, 34), with idea 59 for their motion and idea 64 for a
+   sheet of their hands.
+8. C4 below with idea 31: the trigger, the frozen frame with its time and stamp, the picture opening at his card.
+9. Idea 55: the fight as an argument (`Handoff/words/FIGHT_LINES.md`); no bar on Vee while he will not hurt her.
+10. The ten Vee clips into the game behind switches. Idea 57: five angles for the court.
+
+**Stops now:** new bodies or refits beyond Axon's reimport and the four background figures begun; new clip sets
+for the fights; the street. After gate three: fixes only. Nov 15: the video (idea 65: captured from the gate
+three build), the page, the short dev log (idea 66: the review session writes it), the final package by 18:00.
+
 ## The driver's queue, in this order
 - [x] 0. (Done 15:20 by claude-main: builds clean, five commits of the stopped sessions' work, the test kept, Codex's lock broken. Not pushed: waits for his word.) Before anything: build. Codex stopped at 14:23 in the middle of an integration pass: four headers changed
       (`ACPlayer.h`, `ACEnemy.h`, `ACDirector.h`, `ACSoundBank.h`) and a new `Source/AsCharged/Tests` file exists;

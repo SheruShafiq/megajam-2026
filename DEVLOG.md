@@ -3073,3 +3073,34 @@ her; I sampled it every three seconds, I have not watched every frame of it at f
 
 - 2026-11-14 ~00:10, claude-cast stopped at the lead's request. **Axon's belly and shoes: done and pushed (622b97d)**, refitted against the old brother and posture bones matched (`scripts/cast_match_rest.py`); waiting for the driver to reimport `fitted/axonv3_ue.glb` over SK_AxonV3 and rewrite his `A_Grip_*` from `grip_curls_cast.json` (INSTALL.md, top section); not in the engine, not played.
 - **The seven NPCs: stopped half way.** All seven reduced to 60,000 triangles; four rigged on Meshy (20 credits, 224 left: the last three would cross the 20% line, question sent to the lead); ponytail, three-piece suit and casual shirt fitted (`D:/t/gen/cast1113/npc/<name>/<name>_ue.glb`, women on the wife's skeleton, men on the faceless'), business suit stopped mid-fit; none hand-checked, none shown to the human. To continue: `bash Handoff/characters_in/meshy_20261113/scripts/run_npc.sh <name> Handoff/anim/bodies/<wife|faceless>_ue.glb`, then `cast_hand_check.py` (rest grips by `--emit`), `cast_stress.py`, proof sheets.
+
+
+### 2026-11-14 (day 3), 00:15-01:00 local: the second review, and twelve more ideas (review session)
+
+**What the human asked.** "I have gotten quite a bit of work done until your usage reset, you wanna do another major
+review + ideas pass?"
+
+**What the AI did.** Read the 25 commits since the first review, `NOW.md`, his night notes, his draft of the bedroom
+fight as an argument, the house in the engine and the whole-run sheet of the evening's package, and checked in the
+code the six things the first review had put at the top. It played nothing and drove nothing. Full text: `REVIEW.md`,
+"Review two"; ideas 55 to 66 in `IDEAS.md`.
+
+**What it found.**
+- Moved, and well: the words and voices, the sound (every effect had been playing at 3%), the hands on the controls,
+  the cast, Vee's motion from generated video, the house as one place, the zip from 884.7 to 613.4 MB, a package and
+  an unattended run twice in a day.
+- Not moved: the fights still have no rule of their own (no aim line; the bullet sent back is still gated on the old
+  sword), the last charge is still 37 presses with a sword, nothing yet shows the theme in play, a judge who cannot
+  parry still cannot pass a fight. The look is in progress as his note 19.
+- Why: the work follows his numbered notes from playing, so what he can see is fixed within the hour and what is
+  missing never becomes a note. Twelve of the last 25 commits are cast and animation; none is a fight rule.
+- New: the camera sits in his hair in the hall; the court is one angle for most of its ninety seconds; the kitchen
+  burns out in the house frames; Vee carries a health bar in the fight where he will not hurt her.
+
+**What it changed.** `NOW.md` has a ship list above the queue: six things that must be in before gate three, four
+that should, and what stops. Ideas: he parries to be heard (his own idea, made the fight's rule), ink in the court
+and light in the night on one outline, five angles for the court, the walk up filmed from three fixed frames,
+generated-video motion for the held shots first, the last charge as the montage it already is with the knife.
+
+**Where it pushed back on the human.** The hunt for wrong wrists has a floor; freeze the cast; hold gate three's
+time even if the list is not finished; one card, not two, at the Director's Cut.

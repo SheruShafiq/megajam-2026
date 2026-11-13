@@ -243,3 +243,51 @@ Files go into `Handoff/capture_in/` (FBX named by the move: `cut_high`, `raise`,
 `surprise_1`), videos into `Handoff/capture_in/video/`. Intake: FBX into Blender, out as GLB (Blender's FBX
 skeletons arrive at scale 100 in the engine), then the retarget the Kimodo clips use. The service goes into the
 dev log's tools list with its licence line.
+
+---
+
+# Round three (Nov 14, 00:45 local): twelve, for the hours that are left
+
+Written with review two (`REVIEW.md`). The game has changed since round two: a house he walks through, a second
+cast, motion from generated video through GEM-X, his own look (note 19: matte bodies, an ink outline, eyes that
+glow), and his idea of the bedroom fight as an argument. These build on those. The shoot sheet's table of moves
+(`Handoff/capture_in/SHOOT.md`) is now also the list of prompts for generated videos.
+
+55. **He parries to be heard (D, 1.5 h and a few cents of voice).** His idea, "the fight is supposed to be a
+    constant disbelief argument", made the fight's rule. Each blade he turns aside makes him ask again; she says
+    nothing twice and answers the third time; the fight ends when the argument does. No bar over her in that
+    phase: the words are the progress. The lines are drafted in `Handoff/words/FIGHT_LINES.md`.
+56. **Ink in the court, light in the night (D, 1 h on top of note 19).** One more number on his outline: how much
+    it glows. In the court's bright room it is ink; in the dark of the night it is a line of light. The same
+    number flares for a tell and goes to nothing for a death (round one's first section). The court is paper, the
+    night is film, on the bodies themselves.
+57. **Five angles for the court (D, 1-1.5 h).** The run sheet shows the same medium shot of the judge three frames
+    running. Cut on every line between: the judge, over his shoulder to the dock, the gallery (their heads can
+    turn now), the clerk's hands on the keys, a low wide with the windows. The first two minutes are a film;
+    shoot them like one.
+58. **The walk up is filmed, not followed (D, 1.5 h, behind `ac.HouseCams`). His eyes.** Three fixed frames, the
+    hall from the front door, the stair from below, the landing from above, cutting as he walks. It ends the
+    camera sitting in his hair in a hall 2.6 m wide, and shows the house where it looks best. He still walks every
+    step; only the frame is composed. The one place I would bend his camera rule, which is why it has a switch.
+59. **Generated-video motion goes to the held shots first (S to make, D to bring in; about $5).** Clyde's aim over
+    Vee with his eyes on her, Vee looking up, Axon at the roof's edge, Clyde before the fire, Clyde in the dock,
+    and the judge presiding, reading and leaning (his note 6: every judge clip but the strike). A judge stares at
+    each of these for seconds, and they are where his notes found the worst hands. The fights keep what is made.
+60. **The crowd by the same road (S, about $2.50).** Three surprised turns and two ways of standing idle. The last
+    charge's figures stop being statues.
+61. **The last charge as the montage it already is (D, 2 h).** Keep its 37 presses and its cuts; give him the
+    knife and his reverse-grip cut (the clip exists), the figures their surprise, each a line that goes out, the
+    murmur thinning, the cut landing on the music's beat. "We more or less blender through them" is a montage.
+62. **The stair cools (D, 30-45 min with the per-set exposure).** The picture's warmth falls with his height on
+    the stair: amber at the foot, the sign's pink and the night's blue at the top. He walks the film's turn from
+    warm to cold with his own feet.
+63. **The parry is a frame, not a floodlight (D, 20 min).** The white burst that fills half the picture becomes
+    two frames of hard contrast, or simply a smaller, shorter lamp.
+64. **One sheet of hands, signed once (D, 1 h).** Every held shot's hands, lit and at least 300 pixels tall, on one
+    picture; he signs it or marks it. The three-arms lesson applied to the thing he notices most.
+65. **The video is cut tonight's build, not Sunday's (plan in idea 53).** Capture the fifty seconds from the gate
+    three package on the evening of Nov 14. It is the first thing a judge or a voter sees; Sunday is for a second
+    cut only if the picture has changed.
+66. **The short dev log is the review session's job (Nov 15 morning).** Two pages and twelve pictures in front of
+    the three thousand lines: what he did, what the agents did, what was thrown away and why, with the mistakes
+    kept in. It costs the driver nothing.

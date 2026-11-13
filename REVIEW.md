@@ -240,3 +240,101 @@ The fight audit (every line of the player, enemy, combat and controller code, re
 finished after the first version of this file and is folded in above; its line numbers are the working tree at
 14:32, while Codex was editing the same files, so they are marked "about". **A correction:** the first version said
 the last charge was 114 presses. It is 37; I had read the kill count as the press count.
+
+---
+
+# Review two — Nov 14, 00:15-01:00 local
+
+Asked for by the human after a long evening of work. Read: the 25 commits since review one, `NOW.md` as it stands,
+his night notes (`Handoff/anim/HIS_NOTES_NOV13_NIGHT.md`), the fight-as-an-argument draft, his play rounds in the
+dev log, the house in the engine (`devlog/look/house_ue/house_sheet.png`), the whole-run sheet of the 18:34
+package, and the code for six things review one asked for. Not done: I did not play it, hear it or drive the
+editor; the newest look (his note 19) is uncommitted work in progress and I have not seen a frame of it.
+
+Clock: **41 hours to the freeze; 18 to gate three** (the whole film from a package, twice, Nov 14 at about 19:00).
+
+## The verdict in five lines
+1. A great deal moved, and in the right places for what a player first meets: the words and voices, the sound, the
+   hands on the controls, the cast, Vee's motion, the house, the size of the build, a package every night.
+2. The three things review one put at the top of the score are where they were: **the fights have no rule of their
+   own** (no aim line, no bullet sent back, no opening to shoot), **the climax is still 37 presses with a sword**,
+   and **nothing shows the theme in play** (the trigger, the exhibit's frozen frame, the opening picture).
+3. The cause is how the work is chosen now. It follows his numbered notes from playing, so a fault he can see is
+   fixed within the hour and a thing that is missing never becomes a note. Twelve of the last twenty-five commits
+   are cast and animation; none is a fight rule.
+4. There are about eighteen working hours of one session before gate three, and what is still wanted is about
+   seventeen. So it fits only if nothing else is added and the order below is kept. Something on the list will
+   fall off; the list says what must not.
+5. The new road for motion (a generated video, then GEM-X) is the find of the day. Point it at the frames a judge
+   stares at, not at more fight clips.
+
+## What moved (so it is not undone)
+| Area | What is true now |
+|---|---|
+| Words | Draft two in, every line voiced; his story calls (Axon is Vee's brother, the court never sees the night); the exhibits speak |
+| Sound | Every effect had been playing at 3% (a shared id with a picture setting): found and fixed; the whole game 8 dB up; one-shots trimmed to their transient; a stone-hall tail on the court; three gavel strikes |
+| Controls | A tapped parry works, clicks are remembered, the bullet leaves the muzzle for the crosshair's point, a crosshair he can see, feel numbers as switches, a death menu, ammo in figures |
+| Cast | His second cast for Clyde and Axon, the judge back on his earlier body; every rig measured against its skeleton (15 to 145 degrees off) and refitted; Vee looks at her opponent |
+| Motion | Ten clips for Vee from generated video through GEM-X, measured and filmed on her (not yet in the game); Kimodo takes; his Mixamo guard and stab on her own bones |
+| House | Kitchen, hall, stair, landing and bedroom as one; he walks up and the door opens; no "SPACE go up" |
+| Build | The zip from 884.7 MB to 613.4 MB; a package and an unattended run to the end card twice in the day; history pushed |
+
+## What did not move
+| Review one asked for | State now (checked in the code) |
+|---|---|
+| The aim line, the aim locked, the line re-checked per shot | Nothing: no line anywhere in the source |
+| A cut bullet goes back down its line | Still gated on the old sword (`ACPlayer.cpp`, `bSwordOut && From && bShot`) |
+| Open, then shoot; blades that press; what ends a fight shown | Not built (opponents now show a name and a bar, which is half of the last) |
+| The last charge without the sword | `DrawSword()` and sword poses still there (`ACDirector.cpp:1058, 1582`) |
+| The rim and the outline | In progress tonight as his note 19 (matte bodies, an ink outline, eyes that glow): `ACFighter.cpp` `ApplyFigureLook`, uncommitted, unseen |
+| A way past a fight for a judge who cannot parry | No: a death offers this take again, the fight from its start, or the title |
+| The trigger in the exhibits, the frozen frame and its time, the picture opening, the wireless | None |
+| Light and exposure per set | No: the kitchen burns out and its lamp hangs at head height in the house frames |
+| Ragdoll, trails, blows retimed on a curve | None |
+
+## New findings
+- **The camera in the house's narrow parts.** In the hall it sits in his hair and on the landing it looks at a wall
+  (`house_sheet.png`, frames two and five). The rooms are fine; the passages are 2.6 m wide.
+- **The court is one angle.** In the run sheet three frames in a row are the same medium shot of the judge. Ninety
+  seconds of the first two minutes are that picture.
+- **The parry's flash floods the frame** (run sheet, fourth row): a white burst over half the picture.
+- **Vee has a health bar in the fight where he will not hurt her.** It says the opposite of the scene.
+- **"That is the cut the court was shown."** is still a card, before his new one ("This is the night, uncut. No one
+  in that court will ever see it."). His new card does the work alone; the old one is the line he called on the
+  nose on Nov 12. His call.
+- **Budgets:** Meshy 224 credits, at its 20% line; fal about $22; Rodin 401; Tripo 200, at its line.
+- **Uncommitted:** 355 files under `Handoff/anim` (the motion work's own files) and eight source files (the driver,
+  mid-work). No one's finished work is at risk; say so on the board when a session stops.
+
+## The ship list: what the last hours are for
+One session, in this order. Hours are estimates and have run long before.
+
+**Must be in before gate three (about 9 h):**
+1. Finish his note 19 and give the outline one more number, how much it glows, so it is ink in the court's light
+   and a line of light in the dark, and so a tell can flare and a death can go out (1 h).
+2. The aim line, the aim locked, a bullet cut in its last moment sent back with the knife, one bullet kills a
+   gunman who is not Axon (3 h). This is the sentence the game is built on and it is not in the game.
+3. A way past a fight after three takes (30 min).
+4. The last charge without the sword, as the montage it already is: his cut, figures that stand surprised, the
+   line going out on each, the count (2 h). A new way of moving through the hall does not fit the time.
+5. Exposure per set, the kitchen's lamp, the hall's camera (2 h).
+6. The day's package and unattended run (30 min).
+
+**Should be in, in this order, as far as the hours go (about 8 h):**
+7. The held shots he flagged (his notes 9, 10, 13, 29 to 31, 34): Clyde's aim over Vee, Axon's exhibit, the fire,
+   the pose that changes on a cut. A judge looks at each for seconds (3 h).
+8. The trigger in the exhibits, the frozen frame with its time and stamp, the picture opening at his card (2.5 h).
+9. The fight as an argument (1.5 h, idea 55).
+10. The ten Vee clips into the game behind switches (1.5 h).
+
+**Stops now:** new bodies or refits beyond Axon's reimport and the four background figures already begun; new
+clip sets for the fights; the street; anything from the ideas not named above. After gate three: fixes only.
+Nov 15: the video, the page, the short dev log, the final package by 18:00.
+
+## Where I would push back on him now
+1. **The hunt for wrong wrists has a floor.** In the held shots and on the judge it matters, and those are on the
+   list. In a fight seen from three metres it does not decide a score; the missing aim line does.
+2. **Freeze the cast.** A second set of bodies at ten at night cost the evening in refits. No body changes again.
+3. **Gate one never closed.** Playing and noting in a loop with the driver is fast and it suits him, but then no one
+   says "enough". Gate three has a time. Hold it, even if the list is not finished.
+4. **One card, not two,** at the Director's Cut, and no bar on Vee while he will not hurt her.
