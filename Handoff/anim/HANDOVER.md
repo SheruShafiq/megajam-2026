@@ -47,6 +47,14 @@ when the window opens, not at the blade's contact (in the film AutoParry 1 was o
 is spawned (ACPlayer / ACEnemy, the Parried path) and tie it to the land moment. Fix this before the capture set goes
 in by default. The same check applies to every blow clip (Mixamo, Kimodo).
 
+**Grip: the capture was performed with a reverse grip** (blade down out of the pinky side of the fist), on purpose:
+his words, "since Vee's a professional she wouldn't hold the knife like a housewife". Vee's knife is set up for a
+forward grip (blade out of the thumb side: the KnifeForward mesh, Grip_Knife_R_V3, ac.KnifeGrip, ac.KnifeWrist -30),
+so with the Cap_ clips the blade points the wrong way for the motion. Next: a reverse-grip hold for Vee when the Cap_
+clips play: the knife turned 180 degrees in her hand (a reverse version of the KnifeForward grip transform, with the
+handle still in her finger loop), checked in close-ups (hand_shots.py) from three sides, wrist within 80 degrees.
+Decide with him whether the reverse grip becomes Vee's grip everywhere (her guard, all three blows).
+
 ## His words to act on
 "we need a lot more logical correction systems like these so that all moments feel put together". Candidates, by
 what he has complained about: the knife's blade aimed at the opponent in guard and along the swing; the blow's hand
