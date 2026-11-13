@@ -75,6 +75,11 @@ SOUNDS = {
                 "A crowded old courtroom public gallery murmuring: many low voices talking over each other, indistinct, no clear words, a cough, shuffling feet, benches creaking, reverberant stone room, no music"),
     "kneel": ("sfx", "a body going down on its knees: her guard breaking, each figure of the last charge", 1.0,
               "A body dropping to its knees on a wooden floor: two dull thumps and a rustle of cloth, close and dry, no voice"),
+    # Nov 13 afternoon, after the human's "a lot of things happen with zero sfx": deaths and the guard were silent.
+    "fall": ("sfx", "a body falling full length to the floor: every death in a fight, his and theirs", 1.2,
+             "A grown man collapsing full length onto a wooden floor: one heavy dull body thud, a softer second knock, a rustle of clothes settling, close and dry, no voice, no music"),
+    "guard": ("sfx", "his knife snapped up into a guard (right mouse), every time it goes up", 1.0,
+              "A small knife flicked up quickly in a hand: a sharp short rustle of a coat sleeve and a tiny light steel whisper, very close and dry, no impact, no ring, no voices"),
 
     "amb_court": ("loop", "the court's room tone, under every court scene", 15.0,
                   "Room tone of a large quiet stone courtroom: a faint air hum, a distant cough, one chair creak, a page turned, hushed and still, no speech"),
@@ -123,6 +128,9 @@ VOICE_LUFS = -19.0
 # which lifts the body and leaves the peak where it was. Measured before: ricochet -27.7 LUFS, fire -32.2.
 LIFT_DB = {"ricochet": 8.0, "pistol": 5.0, "hit": 3.0, "gavel": 3.0, "amb_fire": 10.0}
 CEILING_DB = -1.0
+# Seconds cut from the front of a sound that answers a key: a press heard 140 ms late feels late (the guard's
+# click came at 0.14 s after a rustle). A 15 ms fade-in keeps the cut from clicking.
+TRIM_START = {"guard": 0.10}
 
 
 def run(command):
@@ -145,6 +153,12 @@ def loudness_of(path):
 
 def master(name, kind, wav):
     """Second pass over the converted file: the peak after the mono fold-down, loudness for speech, lift for thin sounds."""
+    if name in TRIM_START:
+        cut = wav + ".cut.wav"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af",
+                        f"atrim=start={TRIM_START[name]},asetpts=PTS-STARTPTS,afade=t=in:d=0.015", "-c:a", "pcm_s16le", cut],
+                       check=True)
+        os.replace(cut, wav)
     peak = peak_of(wav)
     target_peak = CEILING_DB if kind in ("sfx", "voice") else -3.0
     gain = target_peak - peak

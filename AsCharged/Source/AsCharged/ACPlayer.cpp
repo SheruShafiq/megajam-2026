@@ -587,6 +587,10 @@ void AACPlayer::RaiseGuard()
 			ParryKind = Attacker->GetAttackKind();   // the guard he raises is the one that answers what is coming
 		}
 	}
+	if (Mode != EACPlayerMode::Guard)
+	{
+		UACSoundBank::Play(this, TEXT("guard"), 0.45f, 1.0f, 0.06f);   // the knife comes up (the press is heard, not only seen)
+	}
 	SetMode(EACPlayerMode::Guard);
 }
 
@@ -865,6 +869,11 @@ void AACPlayer::Fire()
 		{
 			Enemy->TakeShot(bSteady ? GunDamage * 2.0f : GunDamage, Target, (Target - Muzzle).GetSafeNormal());
 		}
+		else
+		{
+			// A miss finds the room: a wall, a wardrobe, a chimney. Heard, so a miss is not mistaken for nothing.
+			UACSoundBank::Play(this, TEXT("thud_wood"), 0.5f, 1.1f, 0.1f);
+		}
 	}
 	SteadyUntil = -100.0;   // one steady shot for one blow slipped
 	const float Kick = bSteady ? 0.8f : 2.4f;
@@ -1062,6 +1071,7 @@ void AACPlayer::Die()
 	bAiming = false;
 	bGuardHeld = false;
 	SetMode(EACPlayerMode::Dead);
+	UACSoundBank::Play(this, TEXT("fall"), 0.9f, 0.95f, 0.03f);
 	if (AACGameMode* GameMode = GetWorld()->GetAuthGameMode<AACGameMode>())
 	{
 		GameMode->PlayerDied();

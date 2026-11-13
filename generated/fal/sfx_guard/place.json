@@ -1,0 +1,7 @@
+{
+ "name": "guard",
+ "kind": "sfx",
+ "place": "his knife snapped up into a guard (right mouse), every time it goes up",
+ "prompt": "A small knife flicked up quickly in a hand: a sharp short rustle of a coat sleeve and a tiny light steel whisper, very close and dry, no impact, no ring, no voices",
+ "seconds": 1.0
+}

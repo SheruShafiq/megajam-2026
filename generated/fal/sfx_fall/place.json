@@ -1,0 +1,7 @@
+{
+ "name": "fall",
+ "kind": "sfx",
+ "place": "a body falling full length to the floor: every death in a fight, his and theirs",
+ "prompt": "A grown man collapsing full length onto a wooden floor: one heavy dull body thud, a softer second knock, a rustle of clothes settling, close and dry, no voice, no music",
+ "seconds": 1.2
+}

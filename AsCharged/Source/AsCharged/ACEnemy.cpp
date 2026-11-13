@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 #include <initializer_list>
 
@@ -728,6 +729,12 @@ void AACEnemy::Fall()
 	else
 	{
 		SetMode(EACEnemyMode::Down);
+		// Heard when the body meets the floor, not when the clip starts.
+		FTimerHandle Thud;
+		GetWorldTimerManager().SetTimer(Thud, FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			UACSoundBank::Play(this, TEXT("fall"), 0.8f, 1.0f, 0.06f);
+		}), 0.55f, false);
 		if (!PlayClip(TEXT("Death_A"), 0.08f, 0.3f, true))
 		{
 			ShowPose(EACPose::Down);
