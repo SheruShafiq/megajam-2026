@@ -1,0 +1,294 @@
+"""Blender 5.1, headless: the kitchen's small things, modelled by script (no generator made them).
+
+    blender -b --factory-startup --python Handoff/props/scripts/make_kitchen_smalls.py -- <out_dir> [--render <png>]
+
+Writes one GLB per piece to <out_dir> (SM_<Name>.glb), sizes in real centimetres (Blender metres become Unreal
+centimetres; Blender (x, y, z) is Unreal (x, -y, z)). Turned things (plate, pot, jars) are lathed from a profile;
+the coat and scarf are cloth, simulated hanging from their hooks against the wall, then frozen.
+Origins:
+  Plate, Pot, Crock, Tin: middle of the footprint on the floor.
+  Clock: the middle of its back, on the wall; it faces -X.
+  HookRail: the middle of the rail's back on the wall, at the rail's height; everything hangs toward -X and down.
+Written during the jam (2026-11-13).
+"""
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+args = sys.argv[sys.argv.index("--") + 1:]
+OUT = args[0]
+RENDER = args[args.index("--render") + 1] if "--render" in args else None
+os.makedirs(OUT, exist_ok=True)
+CM = 0.01
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+
+def material(name, rgb, rough=0.6, metal=0.0):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    p = m.node_tree.nodes["Principled BSDF"]
+    p.inputs["Base Color"].default_value = (*rgb, 1.0)
+    p.inputs["Roughness"].default_value = rough
+    p.inputs["Metallic"].default_value = metal
+    m.diffuse_color = (*rgb, 1.0)          # the colour the check render shows
+    return m
+
+
+GLAZE = material("Glaze", (0.80, 0.76, 0.66), 0.25)
+BAND = material("GlazeBand", (0.12, 0.20, 0.38), 0.25)
+IRON = material("CastIron", (0.035, 0.034, 0.033), 0.55, 0.6)
+BRASS = material("Brass", (0.62, 0.43, 0.16), 0.35, 1.0)
+CROCK = material("Stoneware", (0.70, 0.62, 0.48), 0.45)
+CROCKTOP = material("StonewareBrown", (0.26, 0.14, 0.07), 0.3)
+CORK = material("Cork", (0.42, 0.29, 0.17), 0.85)
+TIN = material("TinPaint", (0.20, 0.27, 0.22), 0.4, 0.3)
+WOOD = material("WoodDark", (0.14, 0.08, 0.045), 0.55)
+FACE = material("ClockFace", (0.82, 0.78, 0.68), 0.5)
+INK = material("ClockInk", (0.03, 0.03, 0.03), 0.5)
+WOOL = material("Wool", (0.055, 0.055, 0.065), 0.95)
+SCARF = material("ScarfRed", (0.42, 0.06, 0.05), 0.9)
+
+
+def obj_from(name, verts, faces, mats, face_mats):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    for m in mats:
+        me.materials.append(m)
+    for f, i in zip(me.polygons, face_mats):
+        f.material_index = i
+    ob = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(ob)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.to_mesh(me)
+    bm.free()
+    for f in me.polygons:
+        f.use_smooth = True
+    return ob
+
+
+def lathe(name, profile, mats, seg_mats=None, segs=48, at=(0, 0, 0)):
+    """profile: [(radius cm, z cm), ...] traced as one line; seg_mats: material per profile segment."""
+    verts, faces, fm = [], [], []
+    n = len(profile)
+    for j in range(segs):
+        a = 2 * math.pi * j / segs
+        for r, z in profile:
+            verts.append(((at[0] + r * math.cos(a)) * CM, (at[1] + r * math.sin(a)) * CM, (at[2] + z) * CM))
+    for j in range(segs):
+        k = (j + 1) % segs
+        for i in range(n - 1):
+            faces.append((j * n + i, k * n + i, k * n + i + 1, j * n + i + 1))
+            fm.append(seg_mats[i] if seg_mats else 0)
+    return obj_from(name, verts, faces, mats, fm)
+
+
+def box(name, centre, size, mat, rot_x=0.0, rot_y=0.0):
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    ob = bpy.context.active_object
+    ob.name = name
+    ob.scale = (size[0] * CM, size[1] * CM, size[2] * CM)
+    ob.rotation_euler = (rot_x, rot_y, 0)
+    ob.location = (centre[0] * CM, centre[1] * CM, centre[2] * CM)
+    ob.data.materials.append(mat)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    return ob
+
+
+def join(name, parts):
+    bpy.ops.object.select_all(action="DESELECT")
+    for p in parts:
+        p.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    if len(parts) > 1:
+        bpy.ops.object.join()
+    ob = bpy.context.active_object
+    ob.name = ob.data.name = "SM_" + name
+    return ob
+
+
+def export(ob):
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    path = os.path.join(OUT, ob.name + ".glb")
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
+                              export_materials="EXPORT", export_apply=True)
+    lo = Vector([min(v.co[i] for v in ob.data.vertices) for i in range(3)])
+    hi = Vector([max(v.co[i] for v in ob.data.vertices) for i in range(3)])
+    print("MADE %s: %.1f x %.1f x %.1f cm, %d triangles -> %s" % (ob.name, *((hi - lo) / CM),
+          sum(len(p.vertices) - 2 for p in ob.data.polygons), path))
+
+
+made = []
+
+# ---- a dinner plate, 26 cm, cream glaze with a blue band near the rim
+plate = lathe("Plate", [(0, 0.95), (8.5, 0.95), (10.4, 1.3), (11.6, 1.75), (12.1, 1.95), (12.9, 2.25), (13, 2.1),
+                        (12.4, 1.75), (10.2, 0.85), (8.6, 0.35), (8.4, 0.0), (7.6, 0.0), (7.5, 0.25), (0, 0.25)],
+              [GLAZE, BAND], seg_mats=[0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+made.append(join("KitchenPlate", [plate]))
+
+# ---- a cast-iron pot with its lid, brass knob, two loop handles: 22 cm across, 17 tall
+body = lathe("PotBody", [(0, 0.6), (8.0, 0.6), (9.6, 0.0), (10.6, 0.7), (11.0, 2.2), (11.0, 10.6), (11.35, 11.0),
+                         (11.35, 11.5), (10.4, 11.5)], [IRON])
+lid = lathe("PotLid", [(0, 11.4), (11.25, 11.4), (11.25, 11.9), (10.6, 12.4), (8.0, 13.6), (4.0, 14.3), (0, 14.4)], [IRON])
+knob = lathe("PotKnob", [(0, 14.3), (1.4, 14.3), (1.1, 15.2), (2.3, 16.2), (2.2, 16.9), (1.2, 17.2), (0, 17.25)], [BRASS], segs=24)
+handles = []
+for side in (-1, 1):
+    bpy.ops.mesh.primitive_torus_add(major_radius=2.3 * CM, minor_radius=0.65 * CM, major_segments=24, minor_segments=10,
+                                     location=(side * 11.4 * CM, 0, 9.4 * CM))
+    t = bpy.context.active_object
+    t.scale = (1.0, 1.25, 1.0)
+    t.data.materials.append(IRON)
+    bpy.ops.object.transform_apply(scale=True)
+    handles.append(t)
+made.append(join("KitchenPot", [body, lid, knob] + handles))
+
+# ---- storage on the shelf: a stoneware crock with a cork stopper, and a painted tin canister; 14 cm across, 28 tall
+crock = lathe("Crock", [(0, 0), (5.8, 0), (6.6, 0.6), (7.0, 3.0), (7.0, 21.0), (6.6, 23.6), (5.0, 24.6), (4.6, 25.2)],
+              [CROCK, CROCKTOP], seg_mats=[0, 0, 0, 0, 1, 1, 1])
+stopper = lathe("Stopper", [(4.75, 24.6), (4.9, 27.6), (4.2, 28.0), (0, 28.0)], [CORK], segs=32)
+made.append(join("KitchenCrock", [crock, stopper]))
+tin = lathe("Tin", [(0, 0), (6.6, 0), (6.9, 0.5), (6.9, 24.4)], [TIN])
+tin_lid = lathe("TinLid", [(7.15, 23.6), (7.15, 26.6), (6.8, 27.4), (2.0, 27.6), (1.6, 28.0), (0, 28.0)], [BRASS])
+made.append(join("KitchenTin", [tin, tin_lid]))
+
+# ---- a wall clock: wooden rim 34 cm, cream face, twelve marks, two hands; faces -X, back on the wall (x 0)
+rim = lathe("Rim", [(0, 0), (17, 0), (17, 4.2), (16.2, 5.0), (14.6, 5.0), (14.4, 4.4), (14.2, 3.4)], [WOOD], segs=64)
+face = lathe("Face", [(14.3, 3.4), (0, 3.4)], [FACE], segs=64)
+parts = [rim, face]
+for h in range(12):
+    a = 2 * math.pi * h / 12
+    long_mark = h % 3 == 0
+    r = 12.4 if long_mark else 12.9
+    mark = box("Mark%d" % h, (0, 0, 0), (1.0 if long_mark else 0.6, 2.6 if long_mark else 1.6, 0.2), INK)
+    mark.data.transform(Matrix.Translation((r * math.sin(a) * CM, r * math.cos(a) * CM, 3.5 * CM)) @ Matrix.Rotation(-a, 4, "Z"))
+    parts.append(mark)
+for name, length, width, angle in (("Hour", 7.5, 1.0, math.radians(300)), ("Minute", 11.0, 0.6, math.radians(60))):
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    hand = bpy.context.active_object
+    hand.scale = (width * CM, length * CM, 0.2 * CM)
+    hand.location = (0, length / 2 * CM - 1.0 * CM, 3.75 * CM)
+    hand.data.materials.append(INK)
+    bpy.ops.object.transform_apply(location=True, scale=True)
+    hand.data.transform(Matrix.Rotation(-angle, 4, "Z"))
+    parts.append(hand)
+parts.append(lathe("Pin", [(0, 3.95), (0.7, 3.95), (0.7, 3.4)], [BRASS], segs=16))
+clock = join("KitchenClock", parts)
+# turn so the face looks along -X (it was built looking up +Z): rotate -90 about Y
+clock.data.transform(Matrix.Rotation(math.radians(-90), 4, "Y"))
+clock.data.transform(Matrix.Rotation(math.radians(90), 4, "X"))   # twelve o'clock up
+made.append(clock)
+
+# ---- the hook rail, a coat and a scarf: cloth hung from the hooks against the wall, simulated, then frozen
+rail = box("Rail", (-1.5, 0, 0), (3, 110, 7), WOOD)
+hook_parts = [rail]
+HOOKS = (-28.0, 4.0, 40.0)       # cm along the rail (Blender y)
+for hy in HOOKS:
+    hook_parts.append(lathe("Peg%d" % hy, [(0.0, 0.0), (0.7, 0.0), (0.6, 5.0), (1.1, 5.4), (0.9, 6.2), (0, 6.3)], [BRASS], segs=16,
+                            at=(0, 0, 0)))
+    peg = hook_parts[-1]
+    peg.data.transform(Matrix.Rotation(math.radians(-90), 4, "Y"))           # point the peg out of the wall, along -X
+    peg.data.transform(Matrix.Rotation(math.radians(12), 4, "Y"))            # tipped up a little
+    peg.data.transform(Matrix.Translation(((-3.0) * CM, hy * CM, 0)))
+
+
+def hang(name, width, length, pin_half, hook_y, mat, cuts_w, cuts_l, offset_x=-6.5):
+    """A cloth rectangle hung from one hook: its top edge pinned over pin_half cm each side of the hook."""
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=cuts_w, y_subdivisions=cuts_l, size=1)
+    ob = bpy.context.active_object
+    ob.name = name
+    ob.scale = (width * CM, length * CM, 1)
+    bpy.ops.object.transform_apply(scale=True)
+    ob.rotation_euler = (math.radians(90), 0, math.radians(90))               # hang it in the wall's plane (Y-Z)
+    ob.location = (offset_x * CM, hook_y * CM, (2.0 - length / 2) * CM)
+    bpy.ops.object.transform_apply(location=True, rotation=True)
+    group = ob.vertex_groups.new(name="pin")
+    top = max(v.co.z for v in ob.data.vertices)
+    # a flat sheet hanging in its own plane never buckles (its in-plane stiffness holds the corners up): give it
+    # small ripples out of the plane, as cloth has, so gravity can fold it
+    for v in ob.data.vertices:
+        v.co.x += 0.012 * math.sin(v.co.y * 61.0) * math.sin(v.co.z * 23.0 + 0.7)
+    pins = [v.index for v in ob.data.vertices if v.co.z > top - 1e-4 and abs(v.co.y - hook_y * CM) <= pin_half * CM]
+    group.add(pins, 1.0, "REPLACE")
+    print("CLOTH %s: %d of %d vertices pinned, top z %.3f, y %.3f..%.3f" % (name, len(pins), len(ob.data.vertices), top,
+          min(v.co.y for v in ob.data.vertices), max(v.co.y for v in ob.data.vertices)))
+    cloth = ob.modifiers.new("Cloth", "CLOTH")
+    cloth.settings.vertex_group_mass = "pin"
+    cloth.settings.quality = 8
+    cloth.settings.mass = 0.4
+    cloth.settings.tension_stiffness = 15
+    cloth.settings.shear_stiffness = 0.5
+    cloth.settings.bending_stiffness = 2.0
+    cloth.settings.air_damping = 4.0
+    cloth.collision_settings.distance_min = 0.006
+    ob.data.materials.append(mat)
+    return ob
+
+
+wall = box("Wall", (0.5, 0, -60), (1, 300, 200), WOOD)
+wall.modifiers.new("Collision", "COLLISION")
+# the scarf goes over its hook: a long strip laid level with only its middle on the peg; both ends fall
+scarf = hang("Scarf", 110, 17, 3.0, HOOKS[2], SCARF, 66, 8, offset_x=-5.0)
+coat = hang("Coat", 52, 98, 5.0, HOOKS[0], WOOL, 26, 48)
+scene.frame_start, scene.frame_end = 1, 160
+for f in range(1, 161):
+    scene.frame_set(f)
+    if f in (2, 40, 160):
+        for ob in (coat, scarf):
+            ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            print("CLOTH frame %d %s lowest z %.3f, widest y %.3f" % (f, ob.name, min(v.co.z for v in ev.data.vertices),
+                  max(v.co.y for v in ev.data.vertices) - min(v.co.y for v in ev.data.vertices)))
+for ob in (coat, scarf):
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.ops.object.modifier_apply(modifier="Cloth")
+    sol = ob.modifiers.new("Thick", "SOLIDIFY")
+    sol.thickness = 1.2 * CM
+    sol.offset = 1.0
+    bpy.ops.object.modifier_apply(modifier="Thick")
+    for p in ob.data.polygons:
+        p.use_smooth = True
+bpy.data.objects.remove(wall, do_unlink=True)
+made.append(join("KitchenHookRail", hook_parts + [coat, scarf]))
+
+for ob in made:
+    export(ob)
+
+if RENDER:
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.color_type = "MATERIAL"
+    scene.render.resolution_x, scene.render.resolution_y = 1400, 360
+    x = 0.0
+    for ob in made:
+        lo = min(v.co.y for v in ob.data.vertices)
+        hi = max(v.co.y for v in ob.data.vertices)
+        ob.location.y = x - lo
+        x += (hi - lo) + 0.15
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = x + 0.1
+    scene.collection.objects.link(cam)
+    cam.location = (-3.0, x / 2, 0.1)
+    cam.rotation_euler = (math.radians(90), 0, math.radians(-90))
+    scene.camera = cam
+    scene.render.filepath = RENDER
+    bpy.ops.render.render(write_still=True)
+    hooks = made[-1]                       # and the hook rail from the side, to see the cloth's depth
+    for ob in made[:-1]:
+        ob.hide_render = True
+    hooks.location.y = 0
+    cam.data.ortho_scale = 1.3
+    cam.location = (-0.3, -3.0, -0.4)
+    cam.rotation_euler = (math.radians(90), 0, 0)
+    scene.render.resolution_x, scene.render.resolution_y = 500, 600
+    scene.render.filepath = RENDER.replace(".png", "_side.png")
+    bpy.ops.render.render(write_still=True)

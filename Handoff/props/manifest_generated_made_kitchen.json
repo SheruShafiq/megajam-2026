@@ -1,0 +1,50 @@
+{
+ "KitchenPlate": {
+  "file": "generated/made/SM_KitchenPlate.glb",
+  "set": "Kitchen",
+  "origin": " under its foot",
+  "slot": "KitchenPlate",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "note": "26 cm dinner plate, cream glaze with a blue band; origin under its foot"
+ },
+ "KitchenPot": {
+  "file": "generated/made/SM_KitchenPot.glb",
+  "set": "Kitchen",
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenPot",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "note": "cast-iron pot with lid, brass knob, loop handles; 22 cm across"
+ },
+ "KitchenCrock": {
+  "file": "generated/made/SM_KitchenCrock.glb",
+  "set": "Kitchen",
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenCrock",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "note": "stoneware storage crock with cork stopper, 28 cm; scaled in height per jar"
+ },
+ "KitchenTin": {
+  "file": "generated/made/SM_KitchenTin.glb",
+  "set": "Kitchen",
+  "origin": "middle of the footprint on the floor",
+  "slot": "KitchenTin",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "note": "painted tin canister with brass lid, 28 cm; scaled in height per jar"
+ },
+ "KitchenClock": {
+  "file": "generated/made/SM_KitchenClock.glb",
+  "set": "Kitchen",
+  "origin": " at the middle of its back on the wall; faces -X",
+  "slot": "KitchenClock",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "note": "wall clock 34 cm; origin at the middle of its back on the wall; faces -X"
+ },
+ "KitchenHookRail": {
+  "file": "generated/made/SM_KitchenHookRail.glb",
+  "set": "Kitchen",
+  "origin": " at the rail's back middle on the wall, at rail height; hangs toward -X",
+  "slot": "KitchenHookRail",
+  "source": "modelled by script in Blender (Handoff/props/scripts/make_kitchen_smalls.py); no generator",
+  "note": "110 cm rail with three brass pegs, a wool coat and a red scarf hung by cloth simulation; origin at the rail's back middle on the wall, at rail height; hangs toward -X"
+ }
+}

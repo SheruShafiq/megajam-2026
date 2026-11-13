@@ -2011,3 +2011,25 @@ tight, moiré at the ends); second try widened the rings and flattened the arche
 ![The menu on oak and leather; the court's wide shot](devlog/look/court_benchtop.png)
 
 **Open.** A person has not looked yet. The near edge's grain is fairly strong at the menu's distance.
+
+### 2026-11-13 (day 2), afternoon: the kitchen's small things, modelled by script (environment session)
+
+**What the human said** to the kitchen pictures: "Fix kitchen first": the things still drawn as boxes and cylinders.
+Codex made no models for them, so they are modelled by script in Blender 5.1
+(`Handoff/props/scripts/make_kitchen_smalls.py`; no generator, no credits):
+- turned from profiles: three dinner plates (cream glaze, blue band), a cast-iron pot with lid, brass knob and loop
+  handles ("Sit, it is still warm"), a stoneware crock with a cork stopper and a painted tin with a brass lid, which
+  stand on the shelf at three heights (`prop(..., scale=)` is new in `make_sets.py`);
+- a wall clock: wooden rim, cream face, twelve marks, two hands;
+- a hook rail with three brass pegs, his coat and her red scarf **hung by cloth simulation** against the wall and
+  frozen. Problem and fix: the coat first hung as a flat board. A perfectly flat sheet hanging in its own plane never
+  buckles; its in-plane stiffness holds the corners up. Small ripples out of the plane (as real cloth has) and a softer
+  shear let gravity fold it.
+
+![The table, the shelf, the wide view](devlog/look/kitchen_smalls.png)
+![As the player first sees it](devlog/look/kitchen_smalls_home.png)
+
+The court's bench top went to its own session meanwhile (oak and a leather desk pad, commit 2ed1545). The two
+sessions took turns at the editor through `Handoff/editor.lock`.
+**Open.** A person has not looked yet.
+

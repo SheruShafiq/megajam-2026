@@ -227,7 +227,7 @@ def box(label, origin, centre, size_cm, material, cutaway=False, rot=(0, 0, 0), 
     return actor
 
 
-def prop(label, origin, at, yaw, name, solid=True):
+def prop(label, origin, at, yaw, name, solid=True, scale=None):
     """A generated piece of furniture (Hyper3D Rodin; fitted by the second session, Handoff/props). Its origin is
     the middle of its footprint on the floor. Returns None where the piece has not been imported
     (`import_assets.py --only furniture`), so a set can fall back to its boxes."""
@@ -243,6 +243,8 @@ def prop(label, origin, at, yaw, name, solid=True):
     actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, V(origin, at[0], at[1], at[2] if len(at) > 2 else 0.0), unreal.Rotator(0, 0, 0))
     actor.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), False)
     actor.set_actor_label(label)
+    if scale:
+        actor.set_actor_scale3d(unreal.Vector(*scale))
     actor.static_mesh_component.set_static_mesh(mesh)
     return actor
 
@@ -623,9 +625,13 @@ if not (prop("Kitchen_Table", KIT, (40, 0), 0, "KitchenTableT") or prop("Kitchen
 for tag, at, yaw in (("A", (40, 80), -90), ("B", (40, -80), 90), ("C", (-80, 0), 0)):
     if not (prop("Kitchen_Chair_" + tag, KIT, at, yaw, "KitchenChairT") or prop("Kitchen_Chair_" + tag, KIT, at, yaw, "KitchenChair")):
         chair("Kitchen_Chair_" + tag, KIT, at, yaw, wood_dark)
+TABLE_TOP = 77.0
 for i, (px, py) in enumerate([(0, 22), (80, -20), (-20, -24)]):
-    box("Kitchen_Plate_%d" % i, KIT, (40 + px, py, 77.5), (22, 22, 2), linen, mesh=CYLINDER)
-box("Kitchen_Pot", KIT, (60, 4, 84), (26, 26, 14), dark, mesh=CYLINDER)
+    # the small things are modelled by script in Blender (make_kitchen_smalls.py): no generator made them
+    if not prop("Kitchen_Plate_%d" % i, KIT, (40 + px, py, TABLE_TOP), 0, "KitchenPlate", solid=False):
+        box("Kitchen_Plate_%d" % i, KIT, (40 + px, py, 77.5), (22, 22, 2), linen, mesh=CYLINDER)
+if not prop("Kitchen_Pot", KIT, (60, 4, TABLE_TOP), 20, "KitchenPot", solid=False):   # "Sit, it is still warm"
+    box("Kitchen_Pot", KIT, (60, 4, 84), (26, 26, 14), dark, mesh=CYLINDER)
 # one run of cupboards along the +Y wall: the sink run (sink at its -X end) and the same run with its sink cut off
 sink = prop("Kitchen_Sink", KIT, (-205, 278), 0, "KitchenCupboardsSink")
 counter = sink and prop("Kitchen_Counter", KIT, (7.5, 282), 0, "KitchenCupboardsPlain")
@@ -642,6 +648,10 @@ if not prop("Kitchen_Stove", KIT, (230, 277), 0, "KitchenRange"):   # cream and 
     box("Kitchen_StoveGlow", KIT, (230, 252, 50), (50, 3, 22), glow_warm, shadow=False)
 box("Kitchen_Shelf", KIT, (-120, 298, 180), (360, 22, 5), wood_dark)
 for i in range(7):
+    # stoneware crocks and painted tins on the shelf, three heights
+    if prop("Kitchen_Jar_%d" % i, KIT, (-270 + i * 50, 296, 182.5), 15 * i, "KitchenCrock" if i % 2 else "KitchenTin", solid=False,
+            scale=(1, 1, (22 + (i % 3) * 6) / 28.0)):
+        continue
     box("Kitchen_Jar_%d" % i, KIT, (-270 + i * 50, 296, 194 + (i % 3) * 3), (14, 14, 22 + (i % 3) * 6), linen if i % 2 else brass, mesh=CYLINDER)
 window("Kitchen_Window", KIT, (-150, -309, 165), 150, 110, "y", glow_night, wood_dark)
 kitchen_door = prop("Kitchen_StairDoor", KIT, (427, -150), 0, "KitchenDoor", solid=False)
@@ -663,14 +673,16 @@ skirting("Kitchen", KIT, 860, 620, wood_dark)
 box("Kitchen_Rug", KIT, (40, 0, 1), (330, 230, 2), rug)
 if not kitchen_door:
     door_detail("Kitchen_StairDoor", KIT, (428, -150, 108), wood_dark, brass)
-box("Kitchen_Hooks", KIT, (427, 20, 172), (5, 110, 7), wood_dark, shadow=False)
-box("Kitchen_Coat", KIT, (421, -8, 122), (12, 46, 96), dark)
-box("Kitchen_Scarf", KIT, (423, 50, 140), (8, 14, 62), rug)
+if not prop("Kitchen_Hooks", KIT, (430, 20, 172), 0, "KitchenHookRail", solid=False):   # his coat and her scarf, hung by cloth simulation
+    box("Kitchen_Hooks", KIT, (427, 20, 172), (5, 110, 7), wood_dark, shadow=False)
+    box("Kitchen_Coat", KIT, (421, -8, 122), (12, 46, 96), dark)
+    box("Kitchen_Scarf", KIT, (423, 50, 140), (8, 14, 62), rug)
 picture("Kitchen_Picture_A", KIT, (430, 190, 165), 72, 54, "x", wood_dark, linen, brass)
-box("Kitchen_Clock", KIT, (427, -150, 256), (30, 30, 4), linen, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
-box("Kitchen_ClockRim", KIT, (428.5, -150, 256), (34, 34, 2), wood_dark, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
-box("Kitchen_ClockHand_A", KIT, (424.5, -150, 261), (1.5, 1.5, 11), black, shadow=False)
-box("Kitchen_ClockHand_B", KIT, (424.5, -146, 256), (1.5, 9, 1.5), black, shadow=False)
+if not prop("Kitchen_Clock", KIT, (430, -150, 256), 0, "KitchenClock", solid=False):
+    box("Kitchen_Clock", KIT, (427, -150, 256), (30, 30, 4), linen, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
+    box("Kitchen_ClockRim", KIT, (428.5, -150, 256), (34, 34, 2), wood_dark, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
+    box("Kitchen_ClockHand_A", KIT, (424.5, -150, 261), (1.5, 1.5, 11), black, shadow=False)
+    box("Kitchen_ClockHand_B", KIT, (424.5, -146, 256), (1.5, 9, 1.5), black, shadow=False)
 if not prop("Kitchen_Dresser", KIT, (-407, 150), 0, "KitchenDresser"):   # a dresser with the plates on show, else the low sideboard
     box("Kitchen_Sideboard", KIT, (-408, 150, 42), (40, 150, 84), wood)
     box("Kitchen_SideboardTop", KIT, (-407, 150, 86), (46, 156, 4), wood_dark)
