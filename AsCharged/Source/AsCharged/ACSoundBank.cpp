@@ -20,6 +20,10 @@ namespace
 	// The whole mix, recorded from the engine and measured (Scripts/listen.py), came out at -24.6 LUFS with
 	// its highest peak at -5.0 dBFS: quiet, with room to spare. Everything is lifted by 3.5 dB.
 	const float MasterGain = 1.5f;
+	// Nov 13, the human: effects "too quiet", the parry "the subtlest". Effects are short bursts and the beds steady
+	// loops near full level, so the beds hid them: effects up about 5 dB, music and room tone down about 4 dB.
+	const float EffectsLift = 1.75f;
+	const float BedTrim = 0.62f;
 	// The player's faders.
 	float FaderMaster = 1.0f, FaderMusic = 1.0f, FaderVoice = 1.0f, FaderAmbience = 1.0f, FaderEffects = 1.0f;
 }
@@ -132,7 +136,7 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 		const float Fader = FaderMaster * (bVoice ? FaderVoice : FaderEffects);
 		if (Fader > 0.001f)
 		{
-			UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain * Fader, FinalPitch);
+			UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain * Fader * (bVoice ? 1.0f : EffectsLift), FinalPitch);
 		}
 		if (bVoice && Fader * Volume > 0.001f)
 		{
@@ -169,7 +173,7 @@ void UACSoundBank::SetBed(TObjectPtr<UAudioComponent>& Player, FName& Current, c
 {
 	if (Name == Current && Player && Player->IsPlaying())
 	{
-		Player->SetVolumeMultiplier(Volume * MasterGain);   // the same bed goes on: only its level may change
+		Player->SetVolumeMultiplier(Volume * MasterGain * BedTrim);   // the same bed goes on: only its level may change
 		return;
 	}
 	if (Player)
@@ -186,7 +190,7 @@ void UACSoundBank::SetBed(TObjectPtr<UAudioComponent>& Player, FName& Current, c
 	}
 	if (USoundBase* Sound = Find(Name))
 	{
-		Player = UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain, 1.0f, 0.0f, nullptr, false, true);
+		Player = UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain * BedTrim, 1.0f, 0.0f, nullptr, false, true);
 		if (Player)
 		{
 			Player->FadeIn(FMath::Max(FadeSeconds, 0.02f), 1.0f);   // to the whole of its own level (the level itself is Volume)
@@ -281,11 +285,11 @@ void UACSoundBank::SetLevels(const UObject* WorldContext, float Master, float Mu
 	{
 		if (Bank->MusicPlayer && Bank->MusicPlayer->IsPlaying())
 		{
-			Bank->MusicPlayer->SetVolumeMultiplier(FMath::Max(Bank->MusicBase * FaderMaster * FaderMusic * MasterGain, 0.0001f));
+			Bank->MusicPlayer->SetVolumeMultiplier(FMath::Max(Bank->MusicBase * FaderMaster * FaderMusic * MasterGain * BedTrim, 0.0001f));
 		}
 		if (Bank->AmbiencePlayer && Bank->AmbiencePlayer->IsPlaying())
 		{
-			Bank->AmbiencePlayer->SetVolumeMultiplier(FMath::Max(Bank->AmbienceBase * FaderMaster * FaderAmbience * MasterGain, 0.0001f));
+			Bank->AmbiencePlayer->SetVolumeMultiplier(FMath::Max(Bank->AmbienceBase * FaderMaster * FaderAmbience * MasterGain * BedTrim, 0.0001f));
 		}
 	}
 }

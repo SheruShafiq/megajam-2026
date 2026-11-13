@@ -2450,3 +2450,23 @@ and ran about an hour ahead; they are corrected to the clock.)
   shots, parries and hits taken; hit-stop when his own bullet lands. Vertical sync: `r.VSync 0`.
 - **Tested:** builds; a 4 s look at the first duel (`tools/strip.py`, ac.AutoPlay) runs with parries and sparks.
   **Not played by a person.** Gate 1 is his. Cost: Claude usage only, no paid calls.
+
+### 2026-11-13 (day 2), 15:45-17:10 local: the human plays, the driver tweaks (claude-main)
+The human played the current build in its own window (`tools/play.cmd`, new: no editor for him) and talked; each
+round was fixed, rebuilt and reopened for him.
+- **Vanishing on a hit** (twice reported). Not the camera: a log of his body during a hit showed it in place and
+  drawn. The cause was the `Hit_Heavy` clip, whose root is turned -90 like the Y-up library clips; blended over his
+  other clips it laid him out of sight for half a second. Player and enemies now take `Hit_Front` (filmed: he stays
+  in frame through the blow). The camera-hiding rule was tightened on the way (never while reeling; under 60 cm only).
+- **Feel**: defaults now `ac.Speed 1.15`, `ac.Accel 1900`, `ac.Brake 2400`, `ac.TurnRate 600` (he: "slow and sluggish").
+- **Sound**: 16 combat sounds generated (fal, ElevenLabs SFX, about $0.03): three parry takes (asked twice: the first
+  set was a thin click; the second prompt edit failed silently once and repeated the old wording, about $0.006
+  wasted), heavy parry, knife swing x2, cut x3, bullet hit x2, hit taken x2 (first wording refused by the content
+  checker). The sound bank picks among takes at random. Mix: effects +5 dB, music and room tone -4 dB; the start
+  stamp at full level; the fire scene now has the fire's sound (it had the roof's wind); the kitchen's hissing room
+  tone replaced by the clean made one.
+- **Sparks** at his knife, where the blades meet. **Blood stains** on the floor (`M_FXBloodStain`, a decal that fades
+  within 3 s: teen rating). He: "Blood on ground is great."
+- **Practice room = combat sandbox** (his yes): the partner starts 3.5 m in front of him; keys 1 knife, 2 pistol,
+  3 sword, T a new take (no take counted, no help earned).
+- Tested: builds; frames of a hit, of the practice room. His ears and hands decide the rest.

@@ -20,6 +20,7 @@
 #include "InputModifiers.h"
 #include "UObject/ConstructorHelpers.h"
 #include "EngineUtils.h"
+#include "EngineUtils.h"
 #include "HAL/FileManager.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
@@ -304,6 +305,42 @@ void AACPlayerController::BindMenuKeys()
 			}
 		});
 	}
+	// The practice room is the combat sandbox (Nov 13, the human): 1 knife, 2 pistol, 3 sword, T a new take (both
+	// fighters set again, full health). Only there: in the film the scene decides what he holds.
+	const auto InPractice = [this]()
+	{
+		for (TActorIterator<AACDirector> It(GetWorld()); It; ++It)
+		{
+			return It->GetBeat() == EACBeat::Rehearsal && !IsPaused() && !FACMenu::Get().IsOpen();
+		}
+		return false;
+	};
+	const TPair<FKey, EACTool> Tools[] = { { EKeys::One, EACTool::Knife }, { EKeys::Two, EACTool::Pistol }, { EKeys::Three, EACTool::Sword } };
+	for (const TPair<FKey, EACTool>& Each : Tools)
+	{
+		const EACTool Tool = Each.Value;
+		Bind(Each.Key, IE_Pressed, [this, InPractice, Tool]()
+		{
+			if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()); Body && InPractice())
+			{
+				Body->UseTool(Tool);
+			}
+		});
+	}
+	Bind(EKeys::T, IE_Pressed, [this, InPractice]()
+	{
+		if (InPractice())
+		{
+			if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>())
+			{
+				Mode->PracticeReset();
+			}
+			for (TActorIterator<AACDirector> It(GetWorld()); It; ++It)
+			{
+				It->PlacePartner();
+			}
+		}
+	});
 	// S opens the settings from the held screen, and is "down" inside them.
 	Bind(EKeys::S, IE_Pressed, [this]()
 	{

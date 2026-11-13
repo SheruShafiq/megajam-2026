@@ -537,6 +537,29 @@ void AACDirector::Gavel()
 	FlashStamp = FPlatformTime::Seconds();
 }
 
+void AACDirector::PlacePartner()
+{
+	// The practice partner stands three and a half metres in front of him, facing him: the sandbox starts with a
+	// fight, not a walk across the room (Nov 13).
+	const AACPlayer* Him = Accused();
+	if (!Him)
+	{
+		return;
+	}
+	for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+	{
+		AACEnemy* Partner = *It;
+		if (Partner == Wife.Get() || Partner == Brother.Get() || Partner->IsDormant())
+		{
+			continue;
+		}
+		const FVector Ahead = Him->GetActorForwardVector().GetSafeNormal2D();
+		const FVector At = Him->GetActorLocation() + Ahead * 350.0f;
+		Partner->SetActorLocationAndRotation(FVector(At.X, At.Y, Partner->GetActorLocation().Z), (-Ahead).Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+		break;
+	}
+}
+
 float AACDirector::SwingGavel(AACFighter* Who, float From)
 {
 	// Until the evening of Nov 12 the judge only held it up and the film cut on the sound: the human never saw it
@@ -685,6 +708,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Player->bMeterEnabled = true;
 			Player->UseTool(EACTool::Knife);   // the practice room is where the move-set is tried (ac.Tool changes hands)
 		}
+		PlacePartner();
 		break;
 
 	case EACBeat::Home:
@@ -1173,9 +1197,9 @@ void AACDirector::Score()
 	case EACBeat::Fragment3:
 		Room = TEXT("amb_fire"); RoomLevel = 0.9f; break;
 	case EACBeat::Fire:
-		Music = TEXT("music_home"); MusicLevel = 0.45f; Room = TEXT("amb_roof"); RoomLevel = 0.17f; break;
+		Music = TEXT("music_home"); MusicLevel = 0.45f; Room = TEXT("amb_fire"); RoomLevel = 0.75f; break;   // Nov 13, the human: the fire "needs sfx" (it had the roof's wind)
 	case EACBeat::Home:
-		Music = TEXT("music_home"); MusicLevel = 0.5f; Room = TEXT("amb_home"); break;
+		Music = TEXT("music_home"); MusicLevel = 0.5f; Room = TEXT("amb_room"); break;   // Nov 13, the human: "a constant hiss in kitchen" (amb_home); the made room tone is clean
 	case EACBeat::DuelOne:
 		Music = TEXT("music_duel"); MusicLevel = 0.30f; Room = TEXT("amb_room"); break;
 	case EACBeat::DuelTwo:

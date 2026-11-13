@@ -140,7 +140,13 @@ void AACPlayer::SetMode(EACPlayerMode NewMode)
 {
 	if (NewMode == EACPlayerMode::Stagger && Mode != EACPlayerMode::Stagger)
 	{
-		PlayClip(TEXT("Hit_Heavy"), 0.05f, 0.25f);   // a blow that got through: the body takes it, it does not jump to a pose
+		// A blow that got through: the body takes it, it does not jump to a pose. Hit_Front, not Hit_Heavy (Nov 13: with
+		// Hit_Heavy he vanished for half a second on every hit, in the human's play and on frames; its root is turned
+		// -90 like the Y-up library clips, the upright-family clips do not vanish).
+		if (!PlayClip(TEXT("Hit_Front"), 0.05f, 0.25f))
+		{
+			PlayClip(TEXT("Hit_Heavy"), 0.05f, 0.25f);
+		}
 	}
 	else if (NewMode == EACPlayerMode::GuardHit)
 	{
@@ -439,7 +445,11 @@ void AACPlayer::Tick(float DeltaSeconds)
 		const bool bUnseen = GetMesh()->bOwnerNoSee;
 		// Only when a wall has pushed the camera in (Nov 13, the human: "when I get hit I disappear for a second": a
 		// shove toward the lagging camera brought it under a metre with no wall there).
-		const bool bWanted = Boom->IsCollisionFixApplied() && (bUnseen ? Arm < 124.0f : Arm < 104.0f);
+		// Second try, same day, from frames of a hit in the bedroom: the camera sits pinned on the wall there, so the
+		// wall test was always true and the shove still crossed the line. Now: never while he reels from a blow, and
+		// otherwise only with the camera truly inside his head.
+		const bool bReeling = Mode == EACPlayerMode::Stagger || Mode == EACPlayerMode::GuardHit || Now() - LastHitStamp < 1.2;
+		const bool bWanted = !bReeling && Boom->IsCollisionFixApplied() && (bUnseen ? Arm < 75.0f : Arm < 60.0f);
 		if (bWanted != bUnseen)
 		{
 			TArray<USceneComponent*> Parts;

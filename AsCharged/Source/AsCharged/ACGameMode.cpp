@@ -220,6 +220,25 @@ void AACGameMode::StagePoses(int32 PoseA, int32 PoseB)
 	}
 }
 
+void AACGameMode::PracticeReset()
+{
+	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Combat->CancelExchange();
+	}
+	for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+	{
+		It->ResetForTake();
+	}
+	if (AACPlayer* Player = Cast<AACPlayer>(UGameplayStatics::GetPlayerPawn(this, 0)))
+	{
+		Player->ResetForTake(Player->GetActorTransform());
+		Player->SetAgency(EACAgency::Fight);
+	}
+	DiedStamp = -1.0;
+	UACSoundBank::Play(this, TEXT("slate"), 0.9f);
+}
+
 void AACGameMode::Retake()
 {
 	DiedStamp = -1.0;

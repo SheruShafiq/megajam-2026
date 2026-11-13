@@ -855,7 +855,10 @@ EACAttackResult AACEnemy::TakeBlow(AACPlayer* From, float Damage, float PostureD
 	{
 		if (!PlayClip(TEXT("Hit_Hard"), 0.05f, 0.25f))
 		{
-			PlayClip(TEXT("Hit_Heavy"), 0.05f, 0.25f);
+			if (!PlayClip(TEXT("Hit_Front"), 0.05f, 0.25f))   // as the accused (Nov 13): Hit_Heavy made bodies vanish
+			{
+				PlayClip(TEXT("Hit_Heavy"), 0.05f, 0.25f);
+			}
 		}
 	}
 	return EACAttackResult::Hit;

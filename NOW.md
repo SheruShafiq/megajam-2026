@@ -48,7 +48,7 @@ Order of work is by score (his word: "I'll leave the scoring to you"): the fight
 - [x] A1. (Built, not played: 331f75e. Vertical sync: he types `r.VSync 0`.) Feel: fight speed, acceleration, turn rate, camera arm, side offset and lens as `ac.*` console variables
       (most are `const` today). Hit-stop, a camera kick (none exists) and a shove on every landed thing, his own
       bullets included. Vertical sync is on by default: let him try the fights with it off.
-- [ ] **Gate 1: he plays the practice room and the bedroom and sets the numbers himself.**
+- [ ] **Gate 1: he plays the practice room and the bedroom and sets the numbers himself.** (Under way since 15:45: he plays `tools/play.cmd`, describes, the driver tweaks. Practice room is the combat sandbox: 1/2/3 tools, T new take.)
 - [ ] B1. The rim and the outline on every body in the game, at the film's brightness, one colour per set. Source:
       `Handoff/art/scripts/ue_figure_materials.py`; the overlay is set in `AACFighter::SetBody` at play start.
 - [ ] A2. The aim line on every gunman, the aim locked when it appears, the line checked for every shot of a

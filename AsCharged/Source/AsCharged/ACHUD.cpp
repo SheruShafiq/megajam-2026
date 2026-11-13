@@ -640,7 +640,7 @@ void AACHUD::DrawHUD()
 				if (Down >= 1.0f && !bStampHeard)
 				{
 					bStampHeard = true;
-					UACSoundBank::Play(this, TEXT("ui_stamp"), 0.5f);
+					UACSoundBank::Play(this, TEXT("ui_stamp"), 1.0f);   // Nov 13, the human: the approved stamp "needs a sound" (it was there, too quiet)
 					Director->MenuKick = 1.0f;   // the desk takes the blow
 				}
 			}
@@ -893,7 +893,7 @@ void AACHUD::DrawHUD()
 					}
 					else
 					{
-						UACSoundBank::Play(this, TEXT("ui_stamp"), 0.45f);
+						UACSoundBank::Play(this, TEXT("ui_stamp"), 0.9f);
 						Mine->MenuAct(bTitleMenu, Act);
 						MenuChoice = 0;
 					}

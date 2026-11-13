@@ -2,6 +2,6 @@
  "name": "parry_2",
  "kind": "sfx",
  "place": "her blow knocked away by his knife (take two)",
- "prompt": "Two steel knife blades clash hard once: a loud punchy metallic clang with a bright sharp attack, a quick scrape, and a short shimmering ring that fades fast, close, cinematic, no reverb, no voices",
- "seconds": 1.0
+ "prompt": "Cinematic blade clash impact: a huge loud sharp steel clang with a heavy low punch under it, a bright metallic shing and a short ringing tail, powerful, close, no voices",
+ "seconds": 1.2
 }

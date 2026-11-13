@@ -24,6 +24,8 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	void PlayerDied();
+	/** The practice room's new take (T): both fighters set again, with no take counted and no help earned. */
+	void PracticeReset();
 	void SetCheckpoint(const FTransform& Start) { Checkpoint = Start; bHasCheckpoint = true; }
 
 	int32 GetTake() const { return Take; }

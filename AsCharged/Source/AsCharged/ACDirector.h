@@ -66,6 +66,7 @@ public:
 	bool OnButton();
 
 	EACBeat GetBeat() const { return Beat; }
+	void PlacePartner();   // the practice partner, set three and a half metres in front of him
 	/** The settings ask for a scene that shows a line: court, bench, bedroom, orbit, spin, roof, fire. From the
 	 *  title the cast is put in it; with a film held, only the camera goes. */
 	void StagePreview(const FString& Kind);

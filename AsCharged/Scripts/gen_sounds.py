@@ -32,8 +32,10 @@ SOUNDS = {
     # thud served every hit, a sword whoosh served a knife, the parry was a small click. Now each landing has its
     # own sound and two or three takes (UACSoundBank::Play picks name, name_2, name_3 at random). The weak takes
     # are kept in generated/fal/sfx_*_v_nov13_weak.
-    "parry_2": ("sfx", "her blow knocked away by his knife (take two)", 1.0, "Two steel knife blades clash hard once: a loud punchy metallic clang with a bright sharp attack, a quick scrape, and a short shimmering ring that fades fast, close, cinematic, no reverb, no voices"),
-    "parry_3": ("sfx", "her blow knocked away by his knife (take three)", 1.0, "Two steel knife blades clash hard once: a loud punchy metallic clang with a bright sharp attack, a quick scrape, and a short shimmering ring that fades fast, close, cinematic, no reverb, no voices"),
+    # Second set the same day (the human: "very quiet and doesn't sound great"): the first was a thin click and ring;
+    # kept in generated/fal/sfx_parry*_v_nov13b_thin (and a repeat of it, _v_nov13c_repeat).
+    "parry_2": ("sfx", "her blow knocked away by his knife (take two)", 1.2, "Cinematic blade clash impact: a huge loud sharp steel clang with a heavy low punch under it, a bright metallic shing and a short ringing tail, powerful, close, no voices"),
+    "parry_3": ("sfx", "her blow knocked away by his knife (take three)", 1.2, "Cinematic blade clash impact: a huge loud sharp steel clang with a heavy low punch under it, a bright metallic shing and a short ringing tail, powerful, close, no voices"),
     "swing_2": ("sfx", "a blade cutting the air as a blow starts (take two)", 0.7, "A short knife slashed fast through the air once: a quick sharp thin whoosh, close and dry, no impact, no voices"),
     # The first wording (a punch on a man's chest) was refused by the content checker twice; reworded as foley.
     "hit_2": ("sfx", "a blow landing on the accused (take two)", 0.7, "Foley impact: a heavy fist thumping a thick padded wool coat, one deep punchy low thud with a slap of cloth, close and dry, cinematic, no voices"),
@@ -43,8 +45,8 @@ SOUNDS = {
     "bullet_hit": ("sfx", "his bullet landing on a body", 0.7, "A bullet striking a man's body through a heavy coat: one hard punchy thwack with a dull deep thud, close and dry, cinematic, no gunshot, no voices, no gore"),
     "bullet_hit_2": ("sfx", "his bullet landing on a body (take two)", 0.7, "A bullet striking a man's body through a heavy coat: one hard punchy thwack with a dull deep thud, close and dry, cinematic, no gunshot, no voices, no gore"),
     # Knives since the evening of Nov 12 (the first two were a sword on a wooden scabbard: generated/fal/sfx_parry_v1_scabbard).
-    "parry": ("sfx", "her blow knocked away by his knife (one of three takes, picked at random)", 1.0,
-              "Two steel knife blades clash hard once: a loud punchy metallic clang with a bright sharp attack, a quick scrape, and a short shimmering ring that fades fast, close, cinematic, no reverb, no voices"),
+    "parry": ("sfx", "her blow knocked away by his knife (one of three takes, picked at random)", 1.2,
+              "Cinematic blade clash impact: a huge loud sharp steel clang with a heavy low punch under it, a bright metallic shing and a short ringing tail, powerful, close, no voices"),
     "parry_heavy": ("sfx", "the last or the heavy blow of an exchange, knocked away", 1.6,
               "A heavy steel blade slams into a knife held to block it: a huge punchy metallic clang with a low thump under it, a grinding scrape and a ringing tail that fades, close, cinematic, no voices"),
     # First attempt (0.6 s) came back silent (peak -58 dBFS); kept in generated/fal/sfx_swing_silent. Asked again, longer.
