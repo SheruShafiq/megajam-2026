@@ -1,7 +1,7 @@
 {
  "name": "vo_k_mostly",
  "place": "kitchen",
- "text": "She did. I gave it back. Mostly.",
+ "text": "[mouth half full, grinning] She did. [chuckles] I gave it back. Mostly.",
  "voice": "Liam",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

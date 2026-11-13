@@ -1,7 +1,7 @@
 {
  "name": "vo_b_rang",
  "place": "bedroom: she comes up with a knife",
- "text": "[quietly] They rang before you were home.",
+ "text": "[quietly, voice shaking, holding back tears] They rang before you were home.",
  "voice": "Sarah",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

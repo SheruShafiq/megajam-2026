@@ -2486,3 +2486,8 @@ round was fixed, rebuilt and reopened for him.
   court 0.7: steady; the family 0.45; grunts 0.3) and an audio tag on a few lines only. High stability flattens
   emotion. A test of Vee's "Don't be here when they come" at 0.25 and 0.15 with a direction tag:
   `devlog/audio/voicetest/` (about $0.01). His ear decides before any line is remade.
+- 18:05: he chose take 3 ("3 is great, I like it alot"; then "this is incredible"). The family's 22 spoken lines
+  (kitchen, bedroom fights, Vee and Axon down, the roof, Clyde's "Play the whole night first") remade at stability
+  0.15, each with a direction written from its moment in the story; the first takes kept as `<line>_v1_flat`. The
+  court and the clerk keep their steady voice; the street's nine thoughts wait with the street. Cost about $0.11
+  (ElevenLabs speech v4 via fal, $0.08 per 1000 characters).

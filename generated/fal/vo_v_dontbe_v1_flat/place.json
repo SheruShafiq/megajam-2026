@@ -1,0 +1,7 @@
+{
+ "name": "vo_v_dontbe",
+ "place": "she is down",
+ "text": "[weak, breathless] They'll send others. Don't be here when they come.",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,7 +1,7 @@
 {
  "name": "vo_r_stay",
  "place": "the roof",
- "text": "[shouting] Stay there. I mean it. Stay there.",
+ "text": "[shouting over the wind, voice cracking] Stay there! I mean it. Stay there!",
  "voice": "Liam",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

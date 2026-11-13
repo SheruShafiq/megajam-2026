@@ -1,7 +1,7 @@
 {
  "name": "vo_b_posting",
  "place": "the second fight",
- "text": "You were a posting. Eleven years of a posting.",
+ "text": "[bitter, heartbroken, almost laughing] You were a posting. Eleven years of a posting.",
  "voice": "Sarah",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

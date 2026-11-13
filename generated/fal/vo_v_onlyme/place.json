@@ -1,7 +1,7 @@
 {
  "name": "vo_v_onlyme",
  "place": "she is down: her last words",
- "text": "[barely a whisper] It wasn't all the posting. Some of it was only me.",
+ "text": "[dying, barely a whisper, tender] It wasn't all the posting. [weak breath] Some of it was only me.",
  "voice": "Sarah",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

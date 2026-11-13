@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_clear",
+ "place": "Axon at the door, pistol up",
+ "text": "[shouting] Vee, get clear of him!",
+ "voice": "Liam",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

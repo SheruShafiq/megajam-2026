@@ -1,0 +1,7 @@
+{
+ "name": "vo_k_wash",
+ "place": "kitchen: she sends him up",
+ "text": "[a pause] ...Go up and wash. I'll bring your plate.",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,7 +1,7 @@
 {
  "name": "vo_k_first",
  "place": "kitchen",
- "text": "Then I'm the first. I'm done, Axon.",
+ "text": "[gently, but with no doubt in it] Then I'm the first. [sighs] I'm done, Axon.",
  "voice": "Brian",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

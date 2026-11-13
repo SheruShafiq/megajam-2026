@@ -1,7 +1,7 @@
 {
  "name": "vo_b_breathe",
  "place": "the second fight",
- "text": "You taught me this. Breathe out, you said.",
+ "text": "[steadying himself, voice trembling, bitter] You taught me this. [exhales] Breathe out, you said.",
  "voice": "Liam",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

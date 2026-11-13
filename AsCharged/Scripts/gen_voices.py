@@ -22,6 +22,10 @@ import gen_sounds as gs  # noqa: E402
 # Cast. The court keeps the voice the human praised on Nov 12; Clyde keeps the voice of "As charged".
 COURT, CLERK, CLYDE, VEE, AXON, FACELESS = "Bill", "George", "Brian", "Sarah", "Liam", "Callum"
 STEADY, LIVE, RAW = 0.7, 0.45, 0.3   # stability: the court steady, the family alive, the grunts loose
+# Nov 13, 17:55: the human heard three takes of "Don't be here when they come" (0.45 with a short tag, 0.25, 0.15 with a
+# fuller direction and a gasp) and chose the last: "3 is great". The family's lines are remade that way; the first
+# takes are kept in generated/fal/<line>_v1_flat.
+DIRECTED = 0.15
 
 # name: (voice, stability, where in the game, text)
 LINES = {
@@ -39,32 +43,32 @@ LINES = {
     # "Count four. The murder of one hundred and fourteen others."
     # 3. The plea, deferred.
     "vo_c_plead1": (COURT, STEADY, "the plea asked", "You have heard the indictment and seen the exhibits. How do you plead?"),
-    "vo_clyde_whole": (CLYDE, LIVE, "his request: the Director's Cut", "Play the whole night first. Nothing cut."),
+    "vo_clyde_whole": (CLYDE, DIRECTED, "his request: the Director's Cut", "[quiet, certain, a man who has decided] Play the whole night first. [beat] Nothing cut."),
     "vo_c_record": (COURT, STEADY, "the recording played in full", "Let the record show that the recording is played in full."),
     # 4. The kitchen.
-    "vo_k_there": (VEE, LIVE, "kitchen: he comes in", "There you are. I'd nearly given your plate to Axon."),
-    "vo_k_mostly": (AXON, LIVE, "kitchen", "She did. I gave it back. Mostly."),
-    "vo_k_rang": (AXON, LIVE, "kitchen: at the table", "The handler rang the house. Twice. What did you say to him?"),
-    "vo_k_no": (CLYDE, LIVE, "kitchen", "I said no."),
-    "vo_k_nobody": (AXON, LIVE, "kitchen", "Nobody says no to that office."),
-    "vo_k_first": (CLYDE, LIVE, "kitchen", "Then I'm the first. I'm done, Axon."),
-    "vo_k_wash": (VEE, LIVE, "kitchen: she sends him up", "[a pause] ...Go up and wash. I'll bring your plate."),
+    "vo_k_there": (VEE, DIRECTED, "kitchen: he comes in", "[warm, teasing, relieved he is home] There you are. I'd nearly given your plate to Axon."),
+    "vo_k_mostly": (AXON, DIRECTED, "kitchen", "[mouth half full, grinning] She did. [chuckles] I gave it back. Mostly."),
+    "vo_k_rang": (AXON, DIRECTED, "kitchen: at the table", "[the grin gone, low, careful] The handler rang the house. [beat] Twice. What did you say to him?"),
+    "vo_k_no": (CLYDE, DIRECTED, "kitchen", "[flat, tired, final] I said no."),
+    "vo_k_nobody": (AXON, DIRECTED, "kitchen", "[quiet, frightened for him] Nobody says no to that office."),
+    "vo_k_first": (CLYDE, DIRECTED, "kitchen", "[gently, but with no doubt in it] Then I'm the first. [sighs] I'm done, Axon."),
+    "vo_k_wash": (VEE, DIRECTED, "kitchen: she sends him up", "[a long pause, her voice too bright, hiding something] ...Go up and wash. I'll bring your plate."),
     # The bedroom.
-    "vo_b_rang": (VEE, LIVE, "bedroom: she comes up with a knife", "[quietly] They rang before you were home."),
-    "vo_b_useit": (VEE, LIVE, "the first fight, as she presses", "[pleading, breaking] Use it. Please. Use it."),
-    "vo_b_slowly": (VEE, LIVE, "the first fight, later", "[through tears] Don't make me do this slowly."),
-    "vo_b_clear": (AXON, LIVE, "Axon at the door, pistol up", "[shouting] Vee, get clear of him!"),
-    "vo_b_breathe": (AXON, LIVE, "the second fight", "You taught me this. Breathe out, you said."),
-    "vo_b_walks": (AXON, LIVE, "the second fight", "Nobody walks. You know nobody walks."),
-    "vo_b_posting": (VEE, LIVE, "the second fight", "You were a posting. Eleven years of a posting."),
-    "vo_b_thereyou": (VEE, LIVE, "he raises it", "[softly] There you are."),
-    "vo_b_better": (VEE, LIVE, "the third fight", "They'll send others. Better than us."),
-    "vo_v_dontbe": (VEE, LIVE, "she is down", "[weak, breathless] They'll send others. Don't be here when they come."),
-    "vo_v_onlyme": (VEE, LIVE, "she is down: her last words", "[barely a whisper] It wasn't all the posting. Some of it was only me."),
+    "vo_b_rang": (VEE, DIRECTED, "bedroom: she comes up with a knife", "[quietly, voice shaking, holding back tears] They rang before you were home."),
+    "vo_b_useit": (VEE, DIRECTED, "the first fight, as she presses", "[pleading, breaking, crying] Use it. [sob] Please. Use it."),
+    "vo_b_slowly": (VEE, DIRECTED, "the first fight, later", "[through tears, desperate] Don't make me do this slowly."),
+    "vo_b_clear": (AXON, DIRECTED, "Axon at the door, pistol up", "[shouting, panicked] Vee, get clear of him!"),
+    "vo_b_breathe": (AXON, DIRECTED, "the second fight", "[steadying himself, voice trembling, bitter] You taught me this. [exhales] Breathe out, you said."),
+    "vo_b_walks": (AXON, DIRECTED, "the second fight", "[angry, close to tears] Nobody walks. You know nobody walks."),
+    "vo_b_posting": (VEE, DIRECTED, "the second fight", "[bitter, heartbroken, almost laughing] You were a posting. Eleven years of a posting."),
+    "vo_b_thereyou": (VEE, DIRECTED, "he raises it", "[softly, sadly, as if she recognises him at last] There you are."),
+    "vo_b_better": (VEE, DIRECTED, "the third fight", "[breathless, warning him, afraid for him] They'll send others. Better than us."),
+    "vo_v_dontbe": (VEE, DIRECTED, "she is down", "[dying, whispering through tears] They'll send others. [gasps] Don't... be here when they come."),
+    "vo_v_onlyme": (VEE, DIRECTED, "she is down: her last words", "[dying, barely a whisper, tender] It wasn't all the posting. [weak breath] Some of it was only me."),
     # The roof.
-    "vo_r_stay": (AXON, LIVE, "the roof", "[shouting] Stay there. I mean it. Stay there."),
-    "vo_r_done": (AXON, LIVE, "he is down", "[in pain, breathless] I'd have done it. You know I would."),
-    "vo_r_leave": (AXON, LIVE, "he is down: his last words", "[weakly] So don't leave me for them to send again."),
+    "vo_r_stay": (AXON, DIRECTED, "the roof", "[shouting over the wind, voice cracking] Stay there! I mean it. Stay there!"),
+    "vo_r_done": (AXON, DIRECTED, "he is down", "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would."),
+    "vo_r_leave": (AXON, DIRECTED, "he is down: his last words", "[dying, weakly, begging] So don't leave me... [breath] for them to send again."),
     # 5. The plea.
     "vo_c_plead2": (COURT, STEADY, "the plea, at last", "The defendant will answer now. How do you plead?"),
     # 1. The street: his thoughts on the walk home (the storyboard voices them; the street is not built yet).

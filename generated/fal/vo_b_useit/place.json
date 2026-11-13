@@ -1,7 +1,7 @@
 {
  "name": "vo_b_useit",
  "place": "the first fight, as she presses",
- "text": "[pleading, breaking] Use it. Please. Use it.",
+ "text": "[pleading, breaking, crying] Use it. [sob] Please. Use it.",
  "voice": "Sarah",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }

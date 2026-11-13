@@ -1,0 +1,7 @@
+{
+ "name": "vo_k_no",
+ "place": "kitchen",
+ "text": "I said no.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

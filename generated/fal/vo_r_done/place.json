@@ -1,7 +1,7 @@
 {
  "name": "vo_r_done",
  "place": "he is down",
- "text": "[in pain, breathless] I'd have done it. You know I would.",
+ "text": "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would.",
  "voice": "Liam",
  "endpoint": "elevenlabs/tts/eleven-v4"
 }
