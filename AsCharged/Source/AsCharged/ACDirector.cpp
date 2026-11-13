@@ -255,6 +255,8 @@ void AACDirector::StartDuelOne()
 		return;
 	}
 	bAmbush = false;
+	StepIndex = 0;      // the ambush used the steps; the fight counts its own from the start (it never ended without this)
+	StepTime = 0.0f;
 	Player->SetAgency(EACAgency::Fight);
 	Player->bGunAllowed = false;      // he will not raise it at her
 	Player->bMeterEnabled = false;
