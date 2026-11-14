@@ -206,6 +206,8 @@ SOUNDS = {
                      "A thrown sword slamming point first into a thick wooden pillar: a huge hard thunk, the blade quivering with a ringing metallic twang that fades, big hall, no voices"),
     "charge_clonk": ("sfx", "the 114: an empty shotgun thrown into a man", 0.8,
                      "A heavy empty shotgun thrown hard into a man: a solid wooden and metal clonk on a body, a grunt-free dull thud, then the gun clattering on a stone floor, close, no voices"),
+    "charge_sheath": ("sfx", "the 114: the line his dash cut falls, and his blade goes home", 1.0,
+                      "A sword blade sliding fast into a wooden scabbard and locking home with one sharp hard click, close and dry, no music, no voices"),
     "charge_return": ("sfx", "the 114: a bullet cut out of the air and sent back down its line", 1.2,
                       "A bullet struck by a steel blade: a sharp bright metallic ping and a fast whip crack zipping away, then a dull distant thud, close, cinematic, no voices"),
 

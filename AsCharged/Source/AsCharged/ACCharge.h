@@ -107,6 +107,8 @@ private:
 		int32 Health = 1;         // a heavy takes two        // far from him: animated at a low rate, feet still (the crowd's cost, measured)
 		FVector Shove = FVector::ZeroVector;   // a living body knocked back by a kill beside it    // on a thrown sword, then dropped where it stuck
 		float Eyes = 1.0f;
+		double CutAt = -1.0;      // cut by his dash as he passed: it stands, held, until then, and falls with the rest of the line
+		FVector CutDir = FVector::ForwardVector;
 	};
 
 	void Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Start, const AActor* End);
@@ -173,6 +175,9 @@ private:
 	/** A cut, drawn over the picture for a tenth of a second: the ink look's way of saying "cut" (no blood). */
 	struct FSlash { FVector At = FVector::ZeroVector; FVector Dir = FVector::ForwardVector; double When = 0.0; bool bSword = false; };
 	TArray<FSlash> Slashes;
+	bool bDashCut = false;     // this dash passes through a line of them
+	int32 DashCuts = 0;
+	double AutoDashCutAt = 0.0;   // the test hand
 	double CountPulseAt = -100.0;          // real seconds of the last kill: the count flashes
 	TArray<double> RecentKills;            // real seconds, for the tally of a many-at-once
 	int32 TallyShown = 0;
@@ -216,6 +221,7 @@ private:
 	double RageAt = -100.0;
 	UPROPERTY() TObjectPtr<class UPointLightComponent> KillLight;   // a flash where a body is cut
 	double KillLightAt = -100.0;
+	UPROPERTY() TObjectPtr<class UPointLightComponent> HisLight;   // rides with him on the lens side: figures only, so he is never a silhouette in a press
 	double FlareAt = -100.0;               // the hall's lamps flare (the flourish) or pulse (every tenth of a chain)
 	float FlareStrength = 0.0f;
 	void React(const FVector& At, float Radius, float Push, bool bHeavy);
