@@ -65,6 +65,11 @@ hand in his side; Axon's exhibit hides Clyde; the kitchen's loops jump, nobody l
 footsteps and splashes too loud, a tap and running water; Axon limps too fast and vanishes in the doorway; Clyde
 faces the house to light it; grief, not "hiyaa", in the fight; the take slate less jolly.
 
+## The blind-play build, Nov 14 ~21:15 (his ask, 20:40: "a full game test run including the 114 scene and all your work so far, my wife will be doing a blind play through")
+`lane/charge` merged into main (conflicts: the eye glow, both kept; the fal log). Level rebuilt. Shipping zip
+`Packaged/AsCharged/Dev_AsCharged.zip` (660.5 MB): from a clean folder, unattended, to the end card through the 114
+(114 / 114), no crash, 16.6 ms mean with the editor closed. Unzip anywhere on the other PC and run `AsCharged.exe`.
+
 ## While he was away, Nov 14 18:00-20:00 (claude-main; built and framed, not played)
 His third notes all built (`DEVLOG.md`, 17:00-19:30). Then, his "test it rigorously ... come up with new ideas":
 flaws found by looking (the stove's steam had never run, the pot hung 12 cm up, Vee stirred the air, the clock on the
