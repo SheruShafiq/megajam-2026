@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_m2_3",
+ "place": "the 114: the firm",
+ "text": "[shouting] Get the doors!",
+ "voice": "Eric",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

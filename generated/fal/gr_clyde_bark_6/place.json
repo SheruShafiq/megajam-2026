@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_bark_6",
+ "place": "the 114: in the fight",
+ "text": "[screaming] She was my wife!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

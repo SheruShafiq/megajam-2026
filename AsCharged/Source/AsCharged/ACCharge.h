@@ -48,6 +48,8 @@ public:
 	static bool Throw(const UObject* WorldContext);
 	/** Shift pressed: a dash. */
 	static void Dash(const UObject* WorldContext);
+	/** His scream on walking in: the whole hall turns on him at once. */
+	static void Roar(const UObject* WorldContext);
 	/** The line of fire, the hit and the chain: drawn over the picture by the HUD. */
 	static void DrawOverlay(UCanvas* Canvas, const APawn* Him);
 
@@ -108,6 +110,9 @@ private:
 		FVector Shove = FVector::ZeroVector;   // a living body knocked back by a kill beside it    // on a thrown sword, then dropped where it stuck
 		float Eyes = 1.0f;
 		double NudgedAt = -10.0;  // real seconds: a body on the floor is shoved once a moment, never stacked
+		bool bSpoke = false;      // one shout each, at most
+		bool bStriding = false;   // walking now (the legs on the walking clips, the pose held above the hips)
+		uint8 StrideFrom = 0;     // the pose (EACPose) kept above the hips while it walks, and shown again when it stops
 		double CutAt = -1.0;      // cut by his dash as he passed: it stands, held, until then, and falls with the rest of the line
 		FVector CutDir = FVector::ForwardVector;
 	};
@@ -228,6 +233,17 @@ private:
 	float FlareStrength = 0.0f;
 	void React(const FVector& At, float Radius, float Push, bool bHeavy);
 	bool Spaced(const TCHAR* Kind, double Gap);
+	/** Blood where a blade or a bullet lands (his play: "a lot more blood"; brief, nothing stays). */
+	void Bleed(const FVector& At, const FVector& Dir, int32 Drops, float Speed);
+	/** One of his screamed lines in the fight ("I loved her!"), never two near each other. */
+	bool Bark();
+	double BarkAt = -100.0;
+	TArray<int32> BarkBag;
+	/** A shout from one of the firm, in a voice for its body. */
+	void FirmShout(int32 Index);
+	double RoarAt = -100.0;
+	/** The firm walks when it moves (the walking clips under the pose it holds). */
+	void TickStrides(float DeltaSeconds);
 	/** The dead on the floor are moved by what he does among them: shoved along Dir, stronger nearer At. */
 	void NudgeDead(const FVector& At, float Radius, const FVector& Dir, float Speed);
 	TMap<FString, double> SoundAt;

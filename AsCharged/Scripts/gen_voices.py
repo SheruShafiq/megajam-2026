@@ -51,10 +51,44 @@ LINES = {
     "vo_k_there": (VEE, DIRECTED, "kitchen: he comes in", "[warm, teasing, relieved he is home] There you are. I'd nearly given your plate to Axon."),
     "vo_k_mostly": (AXON, DIRECTED, "kitchen", "[mouth half full, grinning] She did. [chuckles] I gave it back. Mostly."),
     "vo_k_rang": (AXON, DIRECTED, "kitchen: at the table", "[the grin gone, low, careful] Your office rang. Twice. What did you tell them?"),
-    # The 114 (lane/charge, his family's play, Nov 14 night: "we need some Clyde dialogue, like he's here to take revenge"):
-    # he walks into the firm's hall; quiet, not shouted (his screams come with the killing).
-    "vo_hall_house": (CLYDE, DIRECTED, "the 114: he walks into the hall", "[very quiet, cold, every word deliberate, barely contained rage] You put her in my house."),
-    "vo_hall_handler": (CLYDE, DIRECTED, "the 114: to all of them, before the first", "[low, slow, dangerous calm] Which one of you is the handler?"),
+    # The 114 (lane/charge): his family's first take of his entrance was two quiet lines (vo_hall_house said itself twice,
+    # vo_hall_handler he did not want); both retired at 23:30, superseded by vo_hall_scream below.
+    # His play (Nov 14, 23:20): "he should scream it when he does so everyone is immediately hostile"; the first take of
+    # "You put her in my house" said it twice and quietly. And in the fight: "I loved her!", "You animals!", "What
+    # haven't I done for you!!", "Why me" ... his examples, and their kin from the script (Vee's eleven years, Axon).
+    "vo_hall_scream": (CLYDE, DIRECTED, "the 114: he walks in and the whole hall turns", "[screaming with rage, voice tearing, said once] YOU PUT HER IN MY HOUSE!"),
+    "gr_clyde_bark_1": (CLYDE, DIRECTED, "the 114: in the fight", "[screaming, voice breaking] I loved her!"),
+    "gr_clyde_bark_2": (CLYDE, DIRECTED, "the 114: in the fight", "[roaring in fury] You animals!"),
+    "gr_clyde_bark_3": (CLYDE, DIRECTED, "the 114: in the fight", "[screaming, betrayed, out of breath] What haven't I done for you?!"),
+    "gr_clyde_bark_4": (CLYDE, DIRECTED, "the 114: in the fight", "[howling, anguished] Why me?!"),
+    "gr_clyde_bark_5": (CLYDE, DIRECTED, "the 114: in the fight", "[raging, spitting the words] Eleven years!"),
+    "gr_clyde_bark_6": (CLYDE, DIRECTED, "the 114: in the fight", "[screaming] She was my wife!"),
+    "gr_clyde_bark_7": (CLYDE, DIRECTED, "the 114: in the fight", "[roaring] Look at me!"),
+    "gr_clyde_bark_8": (CLYDE, DIRECTED, "the 114: in the fight", "[snarling, breathing hard] Who's next?!"),
+    "gr_clyde_bark_9": (CLYDE, DIRECTED, "the 114: in the fight", "[screaming, voice cracking] You took everything!"),
+    "gr_clyde_bark_10": (CLYDE, DIRECTED, "the 114: in the fight", "[sobbing with rage] He was my brother!"),
+    # The firm, as he comes through them (his ask: "call security, who is this, not me not me not me"): alarm, orders and
+    # panic, in five stock voices that are no one else's in the film (men and women, by the body).
+    "gr_firm_m1_1": ("Callum", RAW, "the 114: the firm", "[shouting, alarmed] Call security!"),
+    "gr_firm_m1_2": ("Callum", RAW, "the 114: the firm", "[confused and alarmed] Who is this?!"),
+    "gr_firm_m1_3": ("Callum", RAW, "the 114: the firm", "[angry, commanding] Take him down!"),
+    "gr_firm_m1_4": ("Callum", RAW, "the 114: the firm", "[panicked, backing away] Not me, not me, not me!"),
+    "gr_firm_m2_1": ("Eric", RAW, "the 114: the firm", "[panicked shouting] Stop him! Somebody stop him!"),
+    "gr_firm_m2_2": ("Eric", RAW, "the 114: the firm", "[shouting] Somebody grab him!"),
+    "gr_firm_m2_3": ("Eric", RAW, "the 114: the firm", "[shouting] Get the doors!"),
+    "gr_firm_m2_4": ("Eric", RAW, "the 114: the firm", "[panicked] Not me! Not me!"),
+    "gr_firm_m3_1": ("Daniel", RAW, "the 114: the firm", "[screaming] He's got a blade!"),
+    "gr_firm_m3_2": ("Daniel", RAW, "the 114: the firm", "[panicked] Where's security?!"),
+    "gr_firm_m3_3": ("Daniel", RAW, "the 114: the firm", "[terrified] Run!"),
+    "gr_firm_m3_4": ("Daniel", RAW, "the 114: the firm", "[shouting, outraged] Who let him in?!"),
+    "gr_firm_f1_1": ("Jessica", RAW, "the 114: the firm", "[shouting, alarmed] Call security!"),
+    "gr_firm_f1_2": ("Jessica", RAW, "the 114: the firm", "[frightened] Who is he?!"),
+    "gr_firm_f1_3": ("Jessica", RAW, "the 114: the firm", "[panicked] Not me, not me, not me!"),
+    "gr_firm_f1_4": ("Jessica", RAW, "the 114: the firm", "[shouting] Somebody stop him!"),
+    "gr_firm_f2_1": ("Alice", RAW, "the 114: the firm", "[terrified] Run!"),
+    "gr_firm_f2_2": ("Alice", RAW, "the 114: the firm", "[screaming] He's got a blade!"),
+    "gr_firm_f2_3": ("Alice", RAW, "the 114: the firm", "[shouting] Get away from him!"),
+    "gr_firm_f2_4": ("Alice", RAW, "the 114: the firm", "[panicked] Security! Help!"),
     "vo_k_no": (CLYDE, DIRECTED, "kitchen", "[flat, tired, final] I said no."),
     "vo_k_nobody": (AXON, DIRECTED, "kitchen", "[quiet, worried for him] They won't like that."),
     "vo_k_first": (CLYDE, DIRECTED, "kitchen", "[gentle, tired, final] Let them not like it. I'm done, Axon."),

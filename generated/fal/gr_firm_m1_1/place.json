@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_m1_1",
+ "place": "the 114: the firm",
+ "text": "[shouting, alarmed] Call security!",
+ "voice": "Callum",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

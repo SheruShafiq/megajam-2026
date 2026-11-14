@@ -183,7 +183,6 @@ void AACDirector::EndPreview()
 	}
 }
 
-static bool bHandlerAsked = false;   // the 114 (lane/charge): his second line, asked once
 
 namespace
 {
@@ -3347,15 +3346,15 @@ void AACDirector::TickBeat(float Step)
 				Cut(TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart"));
 				CountShown = 0;
 				AACCharge::Begin(this, Accused(), Find(TEXT("Mark_DreamStart")), Find(TEXT("Mark_DreamEnd")));
-				// His family's play: "we need some Clyde dialogue, like he's here to take revenge". Quiet, over the hall: the
-				// question first (it fits the opening picture), the reason as he begins.
-				Say(TEXT("CLYDE"), TEXT("Which one of you is the handler?"));
-				bHandlerAsked = false;
+				// His family's play: "we need some Clyde dialogue, like he's here to take revenge"; his own play: screamed,
+				// once, and everyone is hostile at once (he does not ask for the handler: he does not want to know).
+				Say(TEXT("CLYDE"), TEXT("You put her in my house!"));
+				UACSoundBank::Ambience(this, TEXT("charge_firm"), 0.0f, 0.25f);   // the talk stops dead
 				NextStep();
 			}
 			else if (StepIndex == 1 && StepTime >= 2.4f)
 			{
-				UACSoundBank::Ambience(this, TEXT("charge_firm"), 0.1f, 0.8f);   // the firm goes quiet
+				AACCharge::Roar(this);   // the whole hall turns on him
 				CountShown = AACCharge::Get(this) ? AACCharge::Get(this)->GetCount() : CountShown;
 				CutToPlayer();
 				NextStep();
@@ -3363,12 +3362,6 @@ void AACDirector::TickBeat(float Step)
 			else if (StepIndex == 2)
 			{
 				const AACCharge* Charge = AACCharge::Get(this);
-				// His second line once the first is said (as he begins, even if he has already begun).
-				if (!bHandlerAsked && Charge && FPlatformTime::Seconds() > VoiceEndsAt + 0.3)
-				{
-					bHandlerAsked = true;
-					Say(TEXT("CLYDE"), TEXT("You put her in my house."));
-				}
 				CountShown = Charge ? Charge->GetCount() : CountFour;
 				if (!Charge || Charge->IsDone())
 				{
@@ -3426,10 +3419,22 @@ void AACDirector::TickBeat(float Step)
 					Place(Player, TEXT("Mark_DreamEnd"));
 					Player->AddActorWorldOffset(Player->GetActorForwardVector().GetSafeNormal2D() * 60.0f);   // under the bench
 					Player->Hold(Player->GetHeldRight() == EACHeld::Sword ? EACHeld::Sword : EACHeld::KnifeForward, EACHeld::None);
-					Pose(Player, EACPose::E_HeavyWindup);
+					Pose(Player, EACPose::Ready);
+				}
+				// He sits (his play: "the judge is standing for some reason...? He's supposed to be sat"): set a seat's height
+				// lower behind the bench, as the court's judge is; the bench's front hides his legs from this side.
+				if (DreamJudge && DreamJudge->GetMesh() && !DreamJudge->Tags.Contains(TEXT("Seated")))
+				{
+					DreamJudge->Tags.Add(TEXT("Seated"));
+					DreamJudge->GetMesh()->AddRelativeLocation(FVector(0.0f, 0.0f, -30.0f));   // shoulders and gavel over the bench
 				}
 				Cut(TEXT("Shot_DreamJudge"), TEXT("Mark_DreamEnd"));
 				GavelLands = SwingGavel(DreamJudge, 0.0f);   // the whole swing, from rest: 1.16 s to the block
+				if (Player)
+				{
+					// His own cut, paced across the shot: the blade rises over his shoulder and would land a beat after the gavel.
+					Player->PlayBlow(TEXT("Atk_Cut"), 0.52f, GavelLands + 0.14f);
+				}
 				NextStep();
 				break;
 			}
@@ -3444,12 +3449,8 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 4 && AACCharge::IsVent())
 		{
-			if (After(FMath::Max(0.0f, GavelLands - 0.22f)))
-			{
-				Pose(Player, EACPose::E_HeavyTell);   // his blade starts down; the gavel is already coming
-				GavelLands = FMath::Max(0.0f, GavelLands - StepTime);
-				NextStep();
-			}
+			GavelLands = FMath::Max(0.0f, GavelLands - StepTime);   // the cut is already on its way (step 3)
+			NextStep();
 		}
 		else if (StepIndex == 4 && (After(1.4f) && Pressed()))
 		{

@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_bark_3",
+ "place": "the 114: in the fight",
+ "text": "[screaming, betrayed, out of breath] What haven't I done for you?!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_bark_5",
+ "place": "the 114: in the fight",
+ "text": "[raging, spitting the words] Eleven years!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_bark_7",
+ "place": "the 114: in the fight",
+ "text": "[roaring] Look at me!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

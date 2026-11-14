@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_f1_2",
+ "place": "the 114: the firm",
+ "text": "[frightened] Who is he?!",
+ "voice": "Jessica",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

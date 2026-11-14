@@ -3,6 +3,7 @@
 #include "ACCombatSubsystem.h"
 #include "ACCrowd.h"
 #include "ACDirector.h"
+#include "ACPoses.h"
 #include "Kismet/GameplayStatics.h"
 #include "Camera/PlayerCameraManager.h"
 #include "ACExtra.h"
@@ -82,6 +83,10 @@ static TAutoConsoleVariable<float> CVarChargeTellLines(TEXT("ac.ChargeTellLines"
 	TEXT("The 114: 1 draws the old line of light from each drawn gun to him; 0 (his family's note) only a glint at the muzzle as it is about to fire."));
 static TAutoConsoleVariable<float> CVarChargeKillBeat(TEXT("ac.ChargeKillBeat"), 0.3f,
 	TEXT("The 114: seconds after a kill before the next cut can start (a press in it waits for it); 0: the kill gives the cut back at once."));
+static TAutoConsoleVariable<float> CVarChargePress(TEXT("ac.ChargePress"), 0.25f,
+	TEXT("The 114: how far the camera rides back and up in a press of them (1: the old 170 cm back and 110 up; his play: the camera went so high he could not see what Clyde was doing)."));
+static TAutoConsoleVariable<float> CVarChargeBleed(TEXT("ac.ChargeBleed"), 1.0f,
+	TEXT("The 114: how much blood a kill throws (1: his 'a lot more'; 0.35: the old amount). Brief, and nothing stays."));
 static TAutoConsoleVariable<float> CVarChargeHisLight(TEXT("ac.ChargeHisLight"), 700.0f,
 	TEXT("The 114: the small light that rides with him on the lens side, figures only, candelas (0: none)."));
 static TAutoConsoleVariable<int32> CVarChargeDashCut(TEXT("ac.ChargeDashCut"), 1,
@@ -659,7 +664,7 @@ void AACCharge::Dash(const UObject* WorldContext)
 		Mind.Eyes = 0.0f;
 		if (UACCombatSubsystem* Clang = Charge->GetWorld()->GetSubsystem<UACCombatSubsystem>())
 		{
-			Clang->Sparks(Body->GetActorLocation() + FVector(0, 0, 45.0f), Dir, 10, 520.0f);
+			Charge->Bleed(Body->GetActorLocation() + FVector(0, 0, 45.0f), Dir + FVector(0, 0, 0.2f), 16, 520.0f);
 		}
 	}
 	if (Charge->bDashCut)
@@ -1013,8 +1018,27 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 		// He is past being hurt: whatever comes at him he knocks aside without looking. It costs him a beat (the
 		// guard comes up and his hands are busy), never the chain.
 		const FVector Toward = (From - Him->GetActorLocation()).GetSafeNormal2D();
-		const FVector Knife = Him->LeftItemPoint(10.0f, 0.0f);
-		Him->PlayClip(TEXT("Deflect_Knife"), 0.03f, 0.18f, false, true);
+		FVector Knife = Him->LeftItemPoint(10.0f, 0.0f);
+		if (Arm == EArm::Sword)
+		{
+			// With the katana (his play: "he has a sword now, he can do far cooler parries"): a cut straight through what
+			// came at him, one fast stroke, sparks off the length of the blade, the steel ringing.
+			static int32 SwordParry = 0;
+			SwordParry = (SwordParry + 1) % 2;
+			Him->PlayClip(SwordParry ? TEXT("Atk_Cut") : TEXT("Atk_Sweep"), 0.02f, 0.2f, false, false, SwordParry ? 0.34f : 0.5f);
+			Knife = Him->GetActorLocation() + Toward * 70.0f + FVector(0, 0, 55.0f);
+			UACSoundBank::Play(this, TEXT("charge_swing"), 0.9f, 1.15f, 0.05f);
+			UACSoundBank::Play(this, TEXT("charge_return"), 0.7f, 1.0f, 0.05f);
+			if (UACCombatSubsystem* Ring = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+			{
+				Ring->Sparks(Knife, Toward + FVector(0, 0, 0.5f), 26, 700.0f);
+				Ring->Sparks(Knife, FVector::CrossProduct(Toward, FVector::UpVector), 14, 520.0f);
+			}
+		}
+		else
+		{
+			Him->PlayClip(TEXT("Deflect_Knife"), 0.03f, 0.18f, false, true);
+		}
 		ReAimAt = Arm == EArm::SawnOff ? Now() + 0.3 : ReAimAt;   // the sawn-off comes back up after
 		Him->SetActorRotation(FRotator(0, Toward.Rotation().Yaw, 0));
 		Him->Kick(bHeavy ? 1.0f : 0.6f);
@@ -1064,6 +1088,14 @@ void AACCharge::TickMove(float DeltaSeconds)
 	AACPlayer* Him = Player.Get();
 	if (!Him || Move == EMove::None)
 	{
+		return;
+	}
+	if (bDone)
+	{
+		// The scene is over and the film has him at the bench: a step still running (slowed by the last beat) put him
+		// back out in the hall, out of the judge's shot.
+		Move = EMove::None;
+		MoveVictims.Reset();
 		return;
 	}
 	const float A = static_cast<float>((Now() - MoveAt) / FMath::Max(MoveTime, 0.01f));
@@ -1291,6 +1323,10 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		{
 			Combat->Hitstop(CVarChargeHitstop.GetValueOnGameThread() * 0.4f);
 		}
+		if (CVarChargeBlood.GetValueOnGameThread() != 0)
+		{
+			Bleed(Chest, Along.GetSafeNormal2D() + FVector(0, 0, 0.15f), Kind == EKill::Blast ? 24 : 14, Kind == EKill::Blast ? 620.0f : 420.0f);
+		}
 	}
 	else
 	{
@@ -1304,9 +1340,11 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		{
 			const float Stop = CVarChargeHitstop.GetValueOnGameThread() * (Kind == EKill::Rank ? 0.55f : 1.0f) * (1.0f + 0.012f * FMath::Min(Chain, 25));
 			Combat->Hitstop(Stop);
-			if (CVarChargeBlood.GetValueOnGameThread() != 0 && Spaced(TEXT("blood"), 0.08))
+			if (CVarChargeBlood.GetValueOnGameThread() != 0)
 			{
-				Combat->Blood(Chest, Along.GetSafeNormal2D() + FVector(0, 0, 0.25f), Arm == EArm::Sword ? 10 : 7, 300.0f);
+				// Along the blow, and a second burst up and out of the cut (his play: "a lot more blood ... most sparks are white").
+				Bleed(Chest, Along.GetSafeNormal2D() + FVector(0, 0, 0.25f), Arm == EArm::Sword ? 26 : 20, 480.0f);
+				Bleed(Chest + FVector(0, 0, 12.0f), FVector(0, 0, 1.0f) + Along.GetSafeNormal2D() * 0.4f, 10, 300.0f);
 			}
 			else
 			{
@@ -1562,6 +1600,16 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			if (Mind.State != EMind::Idle && Mind.State != EMind::Turning && Feet->IsComponentTickEnabled() != bFeet)
 			{
 				Feet->SetComponentTickEnabled(bFeet);
+			}
+		}
+		// A shout now and then from those who have seen him (more in the first seconds after his scream); never over his.
+		if (!Mind.bSpoke && Mind.State != EMind::Idle && Mind.State != EMind::Dead && Dist < 1600.0f
+			&& FPlatformTime::Seconds() - BarkAt > 1.0)
+		{
+			const bool bJustNow = FPlatformTime::Seconds() - RoarAt < 3.0;
+			if (FMath::FRand() < DeltaSeconds * (bJustNow ? 1.2f : 0.25f) && Spaced(TEXT("firm"), bJustNow ? 0.35 : 1.1))
+			{
+				FirmShout(Index);
 			}
 		}
 		const auto Face = [Body, DeltaSeconds](const FVector& Dir, float Rate)
@@ -2023,6 +2071,108 @@ void AACCharge::NudgeDead(const FVector& At, float Radius, const FVector& Dir, f
 	}
 }
 
+void AACCharge::Bleed(const FVector& At, const FVector& Dir, int32 Drops, float Speed)
+{
+	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Combat->Blood(At, Dir, FMath::Max(2, FMath::RoundToInt(Drops * CVarChargeBleed.GetValueOnGameThread())), Speed);
+	}
+}
+
+bool AACCharge::Bark()
+{
+	// His screamed lines (his play: "I loved her!", "You animals!", "What haven't I done for you!!", "Why me" ...),
+	// each once before any comes round again, never over another of his.
+	AACPlayer* Him = Player.Get();
+	if (!Him)
+	{
+		return false;
+	}
+	if (BarkBag.Num() == 0)
+	{
+		for (int32 N = 1; N <= 10; ++N)
+		{
+			BarkBag.Insert(N, FMath::RandRange(0, BarkBag.Num()));
+		}
+	}
+	const FName Line(*FString::Printf(TEXT("gr_clyde_bark_%d"), BarkBag.Pop()));
+	if (!UACSoundBank::Exists(this, Line))
+	{
+		return false;
+	}
+	const double Real = FPlatformTime::Seconds();
+	BarkAt = Real;
+	RageAt = Real + UACSoundBank::Duration(this, Line);   // no grunt over it
+	UACSoundBank::Play(this, Line, 1.0f, 1.0f, 0.0f, Him->GetRootComponent());
+	return true;
+}
+
+void AACCharge::FirmShout(int32 Index)
+{
+	// The firm as he comes through them (his ask: "call security, who is this, not me not me not me"): one shout each at
+	// most, a man's voice or a woman's by the body, from where it stands.
+	FMind& Mind = Minds[Index];
+	AACCrowd* Body = Mind.Body.Get();
+	if (!Body || Mind.bSpoke)
+	{
+		return;
+	}
+	Mind.bSpoke = true;
+	const USkeletalMesh* Asset = Body->GetMesh() ? Body->GetMesh()->GetSkeletalMeshAsset() : nullptr;
+	const FString Mesh = Asset ? Asset->GetName() : FString();
+	const bool bWoman = Mesh.Contains(TEXT("SuitW")) || Mesh.Contains(TEXT("Ponytail")) || Mesh.Contains(TEXT("Women"));
+	const FString Voice = bWoman ? FString::Printf(TEXT("f%d"), 1 + Index % 2) : FString::Printf(TEXT("m%d"), 1 + Index % 3);
+	const FName Line(*FString::Printf(TEXT("gr_firm_%s_%d"), *Voice, FMath::RandRange(1, 4)));
+	UACSoundBank::Play(this, Line, 0.95f, FMath::FRandRange(0.97f, 1.03f), 0.0f, Body->GetRootComponent());
+}
+
+void AACCharge::TickStrides(float DeltaSeconds)
+{
+	// His play: "the NPCs walking towards me have no walking animation". Whoever moves walks: the walking clips under
+	// the pose it holds above the hips (a gun up stays up); when it stops, the pose is shown whole again.
+	for (FMind& Mind : Minds)
+	{
+		AACCrowd* Body = Mind.Body.Get();
+		if (!Body || Mind.bReserve || Mind.bPutAway || Mind.State == EMind::Dead || Mind.CutAt >= 0.0)
+		{
+			continue;
+		}
+		const float Speed = Body->GetVelocity().Size2D();
+		if (Speed > 25.0f)
+		{
+			if (!Mind.bStriding)
+			{
+				Mind.bStriding = true;
+				const EACPose Held = Body->GetShownPose();
+				Mind.StrideFrom = static_cast<uint8>(Held >= EACPose::Walk0 && Held <= EACPose::Walk7 ? EACPose::Walk0 : Held);
+			}
+			const EACPose Above = static_cast<EACPose>(Mind.StrideFrom);
+			Body->ShowStride(Above, Above == EACPose::Walk0 ? 8 : 4, Speed > 260.0f ? 27.0f : 18.0f, DeltaSeconds);
+		}
+		else if (Mind.bStriding)
+		{
+			Mind.bStriding = false;
+			Body->ShowPose(static_cast<EACPose>(Mind.StrideFrom));
+		}
+	}
+}
+
+void AACCharge::Roar(const UObject* WorldContext)
+{
+	// His play: "he should scream it when he does so everyone is immediately hostile". The whole hall turns on him
+	// at once (a ripple from him outward), the talk stops, and the nearest of them shout.
+	AACCharge* Charge = Get(WorldContext);
+	AACPlayer* Him = Charge ? Charge->Player.Get() : nullptr;
+	if (!Him)
+	{
+		return;
+	}
+	Charge->RoarAt = FPlatformTime::Seconds();
+	Charge->Alert(Him->GetActorLocation(), 100000.0f, 0.05f);
+	UACSoundBank::Ambience(Charge, TEXT("amb_dream"), 0.32f, 0.4f);
+	UACSoundBank::Play(Charge, TEXT("gallery_gasp"), 0.8f);
+}
+
 bool AACCharge::Spaced(const TCHAR* Kind, double Gap)
 {
 	// One sound of a kind at a time, at least this far apart (real seconds).
@@ -2072,6 +2222,10 @@ void AACCharge::Rage(float Chance, bool bCry)
 		return;
 	}
 	RageAt = Real + (bCry ? 1.0 : 0.0);
+	if (!bCry && Real - BarkAt > 4.5 && FMath::FRand() < 0.55f && Bark())
+	{
+		return;
+	}
 	const FName Take = bCry ? FName(*FString::Printf(TEXT("gr_clyde_cry_%d"), FMath::RandRange(1, 2)))
 		: FName(*FString::Printf(TEXT("gr_clyde_rage_%d"), FMath::RandRange(1, 6)));
 	UACSoundBank::Play(this, Take, 1.0f, FMath::FRandRange(0.96f, 1.04f), 0.0f, Him->GetRootComponent());
@@ -2122,7 +2276,9 @@ void AACCharge::TickCamera()
 		const APlayerCameraManager* Viewer = UGameplayStatics::GetPlayerCameraManager(this, 0);
 		const FVector Lens = Viewer ? Viewer->GetCameraLocation() : Him->Camera->GetComponentLocation();
 		const FVector Toward = (Lens - Him->GetActorLocation()).GetSafeNormal2D();
-		HisLight->SetWorldLocation(Him->GetActorLocation() + Toward * 90.0f + FVector(0, 0, 120.0f));   // close: its short reach lands on him, not on the press round him
+		const bool bFilmShot = DoneAt >= 0.0 && bDone;   // the judge's shot: in front of him, short, so the bench behind him stays dark
+		HisLight->SetWorldLocation(Him->GetActorLocation() + Toward * (bFilmShot ? 100.0f : 90.0f) + FVector(0, 0, 120.0f));   // close: its short reach lands on him, not on the press round him
+		HisLight->SetAttenuationRadius(bFilmShot ? 160.0f : 300.0f);
 		const bool bJudgeShot = DoneAt >= 0.0 && FPlatformTime::Seconds() - DoneAt < 3.4;   // on through the gavel, off for the court
 		SetLit(HisLight, (!bDone || bJudgeShot) ? CVarF(TEXT("ac.ChargeHisLight"), 700.0f) : 0.0f);
 	}
@@ -2174,7 +2330,7 @@ void AACCharge::TickCamera()
 	const AACDirector* EndFilm = Cast<AACDirector>(Director.Get());
 	if (DoneAt >= 0.0 && !(EndFilm && EndFilm->OwnsCamera()) && CVarF(TEXT("ac.ChargeEndShot"), 1.0f) > 0.0f)   // held until the film cuts (his camera flashed back for a frame)
 	{
-		if (!EndLens.IsZero() && FVector::Dist2D(EndLens, Him->GetActorLocation()) < 150.0f)
+		if (!EndLens.IsZero() && FVector::Dist2D(EndLens, Him->GetActorLocation()) < 200.0f)
 		{
 			EndLens = FVector::ZeroVector;   // his last step carried him onto the lens (and closer than a metre he is not drawn): placed again
 		}
@@ -2184,7 +2340,7 @@ void AACCharge::TickCamera()
 			const FVector Side(-Facing.Y, Facing.X, 0.0f);
 			const FVector Lens = Him->Camera->GetComponentLocation();
 			const float Which = FVector::DotProduct(Lens - Him->GetActorLocation(), Side) >= 0.0f ? 1.0f : -1.0f;   // the side the player was already on
-			EndLens = Him->GetActorLocation() + Side * Which * 210.0f + Facing * 120.0f + FVector(0, 0, -45.0f);
+			EndLens = Him->GetActorLocation() + Side * Which * 260.0f + Facing * 150.0f + FVector(0, 0, -40.0f);
 		}
 		const FVector Chest = Him->GetActorLocation() + FVector(0, 0, 55.0f);
 		const float Since = static_cast<float>(FPlatformTime::Seconds() - DoneAt);
@@ -2220,9 +2376,10 @@ void AACCharge::TickCamera()
 	const bool bFast = Move == EMove::Dash || Move == EMove::Step || Move == EMove::Rank;
 	TightEased = FMath::FInterpTo(TightEased, bFast ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), bFast ? 30.0f : 4.0f);
 	Him->Boom->CameraLagSpeed = FMath::Lerp(Him->Boom->CameraLagSpeed, 40.0f, TightEased);
-	Him->Boom->TargetArmLength = CVarChargeArm.GetValueOnGameThread() + 170.0f * PressEased;
+	const float PressScale = CVarChargePress.GetValueOnGameThread();
+	Him->Boom->TargetArmLength = CVarChargeArm.GetValueOnGameThread() + 170.0f * PressEased * PressScale;
 	Him->Boom->SocketOffset.Y = CVarChargeSide.GetValueOnGameThread();
-	Him->Boom->SocketOffset.Z += 110.0f * PressEased;
+	Him->Boom->SocketOffset.Z += 110.0f * PressEased * PressScale;
 }
 
 void AACCharge::TickAuto(float DeltaSeconds)
@@ -2421,6 +2578,7 @@ void AACCharge::Tick(float DeltaSeconds)
 	}
 	TickMove(DeltaSeconds);
 	TickCrowd(DeltaSeconds);
+	TickStrides(DeltaSeconds);
 	TickArms(DeltaSeconds);
 	Reinforce();
 	TickHall(DeltaSeconds);
