@@ -56,6 +56,8 @@ public:
 	void KickRecoil(float Amount = 1.0f);
 	/** The figure look (his note 19): the glow round the eyes follows the head. Called by the body's animation each frame. */
 	void UpdateEyes();
+	/** The eyes' glow as a share of ac.EyeGlow: 0 the eyes are out (a figure killed in the last charge, lane/charge). */
+	float EyesLit = 1.0f;
 	AACFighter();
 	virtual void BeginPlay() override;
 

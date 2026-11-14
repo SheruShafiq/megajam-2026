@@ -1,4 +1,5 @@
 #include "ACPlayerController.h"
+#include "ACCharge.h"
 #include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
 #include "UnrealClient.h"
@@ -254,6 +255,10 @@ void AACPlayerController::OnFire(const FInputActionValue& Value)
 	{
 		Mode->ChooseAfterFall(0);   // a click after a fall: this take again
 		return;
+	}
+	if (AACCharge::Primary(this))
+	{
+		return;   // the last charge has its own hands (lane/charge)
 	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
@@ -552,6 +557,10 @@ void AACPlayerController::OnParry(const FInputActionValue& Value)
 	if (FilmTakesButton())
 	{
 		return;
+	}
+	if (AACCharge::Guard(this))
+	{
+		return;   // the last charge: the knife's guard and his sidestep (lane/charge)
 	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{

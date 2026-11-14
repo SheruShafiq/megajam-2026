@@ -1,4 +1,5 @@
 ﻿#include "ACHUD.h"
+#include "ACCharge.h"
 #include "TimerManager.h"
 
 #include "ACLaunch.h"
@@ -517,6 +518,7 @@ void AACHUD::DrawHUD()
 		}
 	}
 
+	AACCharge::DrawOverlay(Canvas, GetOwningPawn());   // the last charge's lines of fire, hit and chain (lane/charge)
 	Super::DrawHUD();
 	if (!Canvas)
 	{

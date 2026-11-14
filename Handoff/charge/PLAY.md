@@ -1,0 +1,38 @@
+# Play the 114 (lane/charge) — built, not played
+
+One command, from a terminal on this PC (it opens its own window; the main checkout is not touched):
+
+```
+"C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "D:\code\UGJ-lane-114\AsCharged\AsCharged.uproject" -game -ACBeat=21
+```
+
+(`tools\play.cmd 21` plays from the title: the game resets `ac.Beat` at start. `-ACBeat=21` is the switch that works.)
+
+## The keys (as in every fight; what is new is that he strikes)
+- **Left mouse, someone close:** the step through them. A kill gives the step back at once: chain them.
+- **Left mouse, nobody close:** the pistol, at whoever is nearest the middle of the picture. One bullet, one figure.
+  A knife kill puts a round back (the marks under the count).
+- **Hold left mouse, then let go:** the long step, through a whole rank.
+- **Right mouse held:** the pistol raised; left mouse then always shoots.
+- **Space:** the knife's guard. A shot that meets it (when the line of light turns white) goes back down its line
+  and kills the shooter; a blade that meets it is answered. Without a threat it is his sidestep.
+- A hit costs the chain (the red rule under the count) and a stagger. Nothing kills him.
+
+## The numbers he can turn (open the console with the key under Esc, type, Enter)
+| Variable | Default | What |
+|---|---|---|
+| `ac.ChargeVent` | 1 | 0 = the old montage instead (the fallback) |
+| `ac.ChargeStep` | 720 | how far the step reaches, cm |
+| `ac.ChargeStepTime` | 0.13 | seconds the step takes |
+| `ac.ChargeStepPast` | 110 | how far past the body he lands, cm |
+| `ac.ChargeCooldown` | 0.5 | seconds before a step that killed nothing comes back |
+| `ac.ChargeHitstop` | 0.085 | the freeze on a knife kill, seconds |
+| `ac.ChargeChainWindow` | 3.0 | seconds between kills before the chain lapses |
+| `ac.ChargeRank` | 1400 | the long step's length, cm |
+| `ac.ChargeHold` | 0.38 | seconds held for the long step |
+| `ac.ChargeArm` | 260 | the camera's arm in the hall, cm |
+| `ac.ChargeSide` | 55 | the camera's offset to his side, cm |
+| `ac.ChargeTell` | 0.8 | seconds a gun shows its line of light before it fires |
+| `ac.ChargeParry` | 0.3 | seconds Space stays live |
+| `ac.ChargeAlive` | 40 | most of the firm standing at once |
+| `ac.ChargeRounds` | 6 | rounds in the pistol |

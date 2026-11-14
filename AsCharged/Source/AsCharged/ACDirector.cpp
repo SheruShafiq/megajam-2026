@@ -1,4 +1,5 @@
 ﻿#include "ACDirector.h"
+#include "ACCharge.h"
 
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
@@ -2832,6 +2833,33 @@ void AACDirector::TickBeat(float Step)
 	}
 
 	case EACBeat::Rampage:
+		// The vent (lane/charge, ACCharge.h): he moves and kills freely, his camera, no way to fail; the count is the
+		// figures. The scene opens on the hall, gives him the camera, and ends on the gavel below. ac.ChargeVent 0: the montage.
+		if (AACCharge::IsVent() && StepIndex <= 2)
+		{
+			if (StepIndex == 0)
+			{
+				Cut(TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart"));
+				CountShown = 0;
+				AACCharge::Begin(this, Accused(), Find(TEXT("Mark_DreamStart")), Find(TEXT("Mark_DreamEnd")));
+				NextStep();
+			}
+			else if (StepIndex == 1 && StepTime >= 1.8f)
+			{
+				CutToPlayer();
+				NextStep();
+			}
+			else if (StepIndex == 2)
+			{
+				const AACCharge* Charge = AACCharge::Get(this);
+				CountShown = Charge ? Charge->GetCount() : 114;
+				if (!Charge || Charge->IsDone())
+				{
+					NextStep();
+				}
+			}
+			break;
+		}
 		// The last charge. He is the one who cuts now: every press is a kill, and every kill is a cut.
 		if (StepIndex == 0)
 		{
@@ -2879,7 +2907,7 @@ void AACDirector::TickBeat(float Step)
 			Cut(TEXT("Shot_DreamJudge"), TEXT("Mark_DreamEnd"));
 			NextStep();
 		}
-		else if (StepIndex == 4 && After(1.4f) && Pressed())
+		else if (StepIndex == 4 && (AACCharge::IsVent() ? After(1.1f) : (After(1.4f) && Pressed())))   // the vent: no press, the gavel falls
 		{
 			Pose(Player, EACPose::E_HeavyTell);
 			GavelLands = SwingGavel(DreamJudge, 0.86f);   // from the top of the swing: it is already raised

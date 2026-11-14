@@ -782,7 +782,7 @@ void AACFighter::UpdateEyes()
 	}
 	const FVector L = HeadNow.TransformPosition(EyeInHeadL);
 	const FVector R = HeadNow.TransformPosition(EyeInHeadR);
-	const float Glow = CVarEyeGlow.GetValueOnGameThread();
+	const float Glow = CVarEyeGlow.GetValueOnGameThread() * EyesLit;
 	for (UMaterialInstanceDynamic* Slot : FigureSlots)
 	{
 		if (Slot)
