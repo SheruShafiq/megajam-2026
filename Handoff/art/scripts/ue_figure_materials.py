@@ -64,7 +64,8 @@ tinted = expr(m, unreal.MaterialExpressionMultiply, -600, -150)
 MEL.connect_material_expressions(crush, "", tinted, "A")
 MEL.connect_material_expressions(tint, "", tinted, "B")
 # Nov 14, his notes 3 and 8: only the skin is ink. The skin is painted near black on these bodies (texture luminance
-# 0.002-0.006, measured), the coats a dark grey above 0.008: below InkHi the colour goes to true black, so the skin
+# 0.002-0.006, measured), the coats a dark grey above 0.006 (Nov 14 evening: a cut at 0.0055-0.008 ran through
+# Clyde's coat and left it a patchwork of lit and black): below InkHi the colour goes to true black, so the skin
 # takes no light; everything above keeps its own colour (the crush above now defaults to 1: no change).
 lum = expr(m, unreal.MaterialExpressionDotProduct, -750, -360)
 MEL.connect_material_expressions(base, "RGB", lum, "A")
@@ -72,8 +73,8 @@ weights = expr(m, unreal.MaterialExpressionConstant3Vector, -950, -420)
 weights.set_editor_property("constant", unreal.LinearColor(0.2126, 0.7152, 0.0722, 1.0))
 MEL.connect_material_expressions(weights, "", lum, "B")
 keep = expr(m, unreal.MaterialExpressionSmoothStep, -560, -360)
-MEL.connect_material_expressions(scalar(m, "InkLo", 0.0055, -760, -300), "", keep, "Min")
-MEL.connect_material_expressions(scalar(m, "InkHi", 0.0080, -760, -240), "", keep, "Max")
+MEL.connect_material_expressions(scalar(m, "InkLo", 0.0040, -760, -300), "", keep, "Min")
+MEL.connect_material_expressions(scalar(m, "InkHi", 0.0056, -760, -240), "", keep, "Max")
 MEL.connect_material_expressions(lum, "", keep, "Value")
 inked = expr(m, unreal.MaterialExpressionMultiply, -420, -200)
 MEL.connect_material_expressions(tinted, "", inked, "A")

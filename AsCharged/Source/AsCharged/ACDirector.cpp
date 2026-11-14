@@ -1735,7 +1735,7 @@ void AACDirector::SetFire(bool bLit)
 			const FVector Him = Mark ? Mark->GetActorLocation() : KickAt;
 			Kick->SetActorLocation(bLit ? Him + FVector(260.0f, 60.0f, 210.0f) : KickAt);   // toward the house and the fire
 			Light->SetLightColor(bLit ? FLinearColor(1.0f, 0.52f, 0.22f) : KickColour);
-			Light->SetIntensity(bLit ? KickBright * 2.2f : KickBright);
+			Light->SetIntensity(bLit ? KickBright * 2.2f : KickBright * 2.0f);   // (unlit x2: before the match he was a black shape on black, review three and the self-play)
 			Light->SetAttenuationRadius(bLit ? 700.0f : 520.0f);
 		}
 	}
@@ -1748,7 +1748,7 @@ void AACDirector::SetFire(bool bLit)
 				NightBright = Light->Intensity;
 				NightColour = Light->GetLightColor();
 			}
-			Light->SetIntensity(bLit ? NightBright * 0.3f : NightBright);
+			Light->SetIntensity(bLit ? NightBright * 0.3f : NightBright * 2.2f);
 		}
 	}
 }
@@ -3028,13 +3028,13 @@ void AACDirector::TickBeat(float Step)
 					bKitchenDoorOpened = false;
 				}
 				const float ToLeaf = FVector::Dist2D(Player->GetActorLocation(), It->GetActorLocation());
-				if (!bKitchenDoorOpened && ToLeaf < 230.0f && Pressed(TEXT("F  open the door")))
+				if (!bKitchenDoorOpened && ToLeaf < 230.0f && Pressed(TEXT("F  into the hall")))   // its own words: the bedroom door's code clears "open the door" when he is far from it
 				{
 					bKitchenDoorOpened = true;
 					It->SetActorEnableCollision(false);
 					UACSoundBank::Play(this, TEXT("door"), 0.8f);
 				}
-				else if (!bKitchenDoorOpened && ToLeaf >= 230.0f && Prompt == TEXT("F  open the door"))
+				else if (!bKitchenDoorOpened && ToLeaf >= 230.0f && Prompt == TEXT("F  into the hall"))
 				{
 					Prompt.Reset();
 					bWaitingForButton = false;
