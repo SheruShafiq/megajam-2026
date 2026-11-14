@@ -6,7 +6,7 @@
 
 class AACCrowd;
 class AACPlayer;
-class APointLight;
+class ALight;
 class UCanvas;
 class USpotLightComponent;
 
@@ -178,7 +178,7 @@ private:
 	int32 TallyShown = 0;
 	double TallyAt = -100.0;       // the montage's crowd, put away while the vent plays
 
-	struct FLamp { TWeakObjectPtr<APointLight> Light; float Base = 0.0f; float Along = 0.0f; double DieAt = -1.0; bool bHeard = false; bool bShadows = true; };
+	struct FLamp { TWeakObjectPtr<ALight> Light; float Base = 0.0f; float Along = 0.0f; double DieAt = -1.0; bool bHeard = false; bool bShadows = true; };
 	TArray<FLamp> Lamps;
 
 	FVector Origin = FVector::ZeroVector;   // the hall's start mark

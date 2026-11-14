@@ -159,6 +159,10 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
   0.7 s) and the spot stays on him until the cut to the judge.
 - The mix, by numbers (no ears here): his rage takes measured about 3 dB under the charge music at its old top level
   (0.94). The music now climbs only to 0.74 with the chain, and the rage takes play at full volume. Not heard.
+- Tried and taken out (20:20): the hall's lamps as cones straight down, for a pool of light round each group (7 m up,
+  the point lamps light the ceiling about twelve times more than the floor). Framed: the red walls and ceiling went
+  black and the pools were faint; the hall lost its look. Reverted in `make_sets.py`; the charge still accepts either
+  kind of lamp (a point light, or a cone pointing straight down).
 
 ## Ledger (paid calls)
 | When | Tool | What | Cost |

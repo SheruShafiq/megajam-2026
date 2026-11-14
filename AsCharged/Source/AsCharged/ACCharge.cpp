@@ -15,6 +15,8 @@
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/PointLight.h"
+#include "Engine/SpotLight.h"
+#include "Components/LocalLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "PhysicsEngine/PhysicsAsset.h"
@@ -194,15 +196,20 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 	}
 
 	// The hall's lamps (hung high, 560 cm and up), in order down the hall: they die behind him.
-	for (TActorIterator<APointLight> It(GetWorld()); It; ++It)
+	for (TActorIterator<ALight> It(GetWorld()); It; ++It)
 	{
+		// A point light, or a cone pointing straight down (the bench's key is a cone at an angle and stays out).
+		if (!It->IsA<APointLight>() && !(It->IsA<ASpotLight>() && It->GetActorForwardVector().Z < -0.95f))
+		{
+			continue;
+		}
 		const FVector At = It->GetActorLocation();
 		const FVector Local = At - Origin;
 		const float Along = FVector::DotProduct(Local, Forward);
 		const float Across = FVector::DotProduct(Local, Right);
 		if (At.Z - FloorZ >= 560.0f && Along > -600.0f && Along < Length + 800.0f && FMath::Abs(Across) < 2200.0f)
 		{
-			if (UPointLightComponent* Light = Cast<UPointLightComponent>(It->GetLightComponent()))
+			if (ULocalLightComponent* Light = Cast<ULocalLightComponent>(It->GetLightComponent()))
 			{
 				FLamp Lamp;
 				Lamp.Light = *It;
@@ -410,7 +417,7 @@ void AACCharge::SpawnTableau()
 	TArray<FVector2D> Pools;
 	for (const FLamp& Lamp : Lamps)
 	{
-		if (const APointLight* Light = Lamp.Light.Get(); Light && Lamp.Along > 500.0f && Lamp.Along < Length - 300.0f)
+		if (const ALight* Light = Lamp.Light.Get(); Light && Lamp.Along > 500.0f && Lamp.Along < Length - 300.0f)
 		{
 			const float Across = FVector::DotProduct(Light->GetActorLocation() - Origin, Right);
 			Pools.Add(FVector2D(Lamp.Along, FMath::Clamp(Across, -HalfWidth + 150.0f, HalfWidth - 150.0f)));
@@ -1703,7 +1710,7 @@ void AACCharge::TickHall(float DeltaSeconds)
 	const double T = Now();
 	for (FLamp& Lamp : Lamps)
 	{
-		APointLight* Light = Lamp.Light.Get();
+		ALight* Light = Lamp.Light.Get();
 		if (!Light)
 		{
 			continue;
@@ -2198,7 +2205,7 @@ void AACCharge::EndPlay(const EEndPlayReason::Type Reason)
 	}
 	for (const FLamp& Lamp : Lamps)
 	{
-		if (APointLight* Light = Lamp.Light.Get())
+		if (ALight* Light = Lamp.Light.Get())
 		{
 			Light->GetLightComponent()->SetIntensity(Lamp.Base);
 			Light->GetLightComponent()->SetCastShadows(Lamp.bShadows);
