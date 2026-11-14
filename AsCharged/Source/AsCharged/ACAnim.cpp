@@ -244,7 +244,7 @@ void UACAnimInstance::PlayAction(UAnimSequence* Clip, float BlendIn, float Blend
 	ActionWeight = 1.0f;   // at once: the cross-fade from the picture as it was does the easing in
 	ActionClock = 0.0f;
 	++ActionSerial;
-	ActionIn = FMath::Max(BlendIn, FMath::Max(CVarACBlendFloor.GetValueOnGameThread(), 0.001f));
+	ActionIn = BlendIn <= 0.001f ? 0.001f : FMath::Max(BlendIn, CVarACBlendFloor.GetValueOnGameThread());   // 0 is a cut: instant (his second play: Vee seen standing, then kneeling)
 	ActionOut = FMath::Max(BlendOut, 0.001f);
 	ActionLand = LandTime;
 	ActionPreRate = LandTime > StartTime && SecondsToLand > 0.01f ? FMath::Clamp((LandTime - StartTime) / SecondsToLand, 0.3f, 3.0f) : 1.0f;
@@ -593,7 +593,25 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 	Output.ResetToRefPose();
 
 	// The pose layer: the key the game asked for, reached from wherever this layer was when it asked.
-	if (Frame.PoseClip && Frame.PoseClip->GetPlayLength() > 0.05f)
+	if (Frame.PoseClip && Frame.PoseClip->GetPlayLength() > 2.5f)
+	{
+		// A long clip held as a pose loops with its tail blended into its head (his second play: the kitchen's clips "very
+		// obviously started looping to the beginning"): the loop is the clip less X; for the first X of each pass the
+		// pose comes from the end of the last pass, easing into the start.
+		const float X = 0.6f;
+		const float Len = Frame.PoseClip->GetPlayLength();
+		const float T = FMath::Fmod(Frame.PoseClipTime, Len - X);
+		Sample(Frame.PoseClip, T, Output, false);
+		if (T < X && Frame.PoseClipTime >= Len - X)
+		{
+			FPoseContext Tail(Output);
+			if (Sample(Frame.PoseClip, T + Len - X, Tail, false))
+			{
+				BlendToward(Output.Pose, Tail.Pose, 1.0f - FMath::SmoothStep(0.0f, 1.0f, T / X));
+			}
+		}
+	}
+	else if (Frame.PoseClip && Frame.PoseClip->GetPlayLength() > 0.05f)
 	{
 		Sample(Frame.PoseClip, FMath::Fmod(Frame.PoseClipTime, Frame.PoseClip->GetPlayLength()), Output, true);
 	}

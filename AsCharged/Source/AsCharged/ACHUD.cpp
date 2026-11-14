@@ -163,11 +163,11 @@ void AACHUD::DrawSlate(float W, float H, float S, float Age, const AACDirector* 
 	}
 	const float Clap = AACDirector::SlateClap;
 	// up from below fast, a beat, the clap (the board takes it: a small jolt), a beat, then down and away
-	const float In = FMath::Clamp(Age / 0.24f, 0.0f, 1.0f);
+	const float In = FMath::Clamp(Age / 0.4f, 0.0f, 1.0f);   // (his second play: "a little goofy" for the tone: slower, no jolt, no red)
 	const float Out = FMath::Clamp((Age - 1.05f) / 0.4f, 0.0f, 1.0f);
 	const float Rise = 1.0f - FMath::Pow(1.0f - In, 3.0f);
 	const float Drop = Out * Out * Out;
-	const float Jolt = (Age >= Clap && Age < Clap + 0.14f) ? FMath::Sin((Age - Clap) / 0.14f * PI) * 7.0f * S : 0.0f;
+	const float Jolt = 0.0f;
 	const float BoardW = 560.0f * S;
 	const float BoardH = 290.0f * S;
 	const float StickH = 30.0f * S;
@@ -217,7 +217,7 @@ void AACHUD::DrawSlate(float W, float H, float S, float Age, const AACDirector* 
 	TypeAt(TEXT("SCENE"), Left + 26.0f * S, BoardTop + 96.0f * S, 14.0f, Faint, TEXT("Typed"), 220, -1);
 	TypeAt(TEXT("TAKE"), Left + BoardW * 0.5f + 22.0f * S, BoardTop + 96.0f * S, 14.0f, Faint, TEXT("Typed"), 220, -1);
 	TypeAt(FString::FromInt(Director->SlateScene), Left + 26.0f * S, BoardTop + 118.0f * S, 60.0f, Chalk, TEXT("TypedBold"), 0, -1);
-	TypeAt(FString::FromInt(Director->SlateTake), Left + BoardW * 0.5f + 22.0f * S, BoardTop + 118.0f * S, 60.0f, Director->SlateTake > 1 ? Red : Chalk, TEXT("TypedBold"), 0, -1);
+	TypeAt(FString::FromInt(Director->SlateTake), Left + BoardW * 0.5f + 22.0f * S, BoardTop + 118.0f * S, 60.0f, Chalk, TEXT("TypedBold"), 0, -1);
 	TypeAt(Director->SlateName, Left + 26.0f * S, BoardTop + 210.0f * S, 26.0f, Chalk, TEXT("Typed"), 140, -1);
 	TypeAt(TEXT("the night in question"), Left + 26.0f * S, BoardTop + 248.0f * S, 17.0f, Faint, TEXT("TypedItalic"), 40, -1);
 }
@@ -501,7 +501,15 @@ void AACHUD::DrawBoot(const AACBootMode& Boot, float W, float H, float S)
 	const FLinearColor Paper(0.93f, 0.91f, 0.86f, Alpha);
 	Type(Card.Small, W * 0.5f, H * 0.405f, 30.0f, FLinearColor(Paper.R, Paper.G, Paper.B, 0.8f * Alpha), TEXT("TypedItalic"));
 	Rule(W * 0.5f, H * 0.468f, 64.0f * S, FLinearColor(0.85f, 0.2f, 0.16f, Alpha));
-	Type(Card.Large, W * 0.5f, H * 0.497f, 60.0f, Paper, TEXT("Carved"), 280);
+	// set to fit the picture's width (his second play: "a room full of machines" ran off both sides)
+	{
+		float Px = 60.0f;
+		while (Px > 18.0f && TypeAt(Card.Large, 0, 0, Px, Paper, TEXT("Carved"), 280, 0, false) > W * 0.86f)
+		{
+			Px -= 2.0f;
+		}
+		Type(Card.Large, W * 0.5f, H * 0.497f, Px, Paper, TEXT("Carved"), 280);
+	}
 }
 
 void AACHUD::DrawHUD()
@@ -1025,7 +1033,12 @@ void AACHUD::DrawHUD()
 		}
 		if (!Director->Credit.IsEmpty())
 		{
-			Type(Director->Credit, W * 0.5f, H * 0.60f, 22.0f, Faded(Paper, 0.8f), TEXT("Typed"), 0);
+			float Px = 22.0f;
+			while (Px > 12.0f && TypeAt(Director->Credit, 0, 0, Px, Paper, TEXT("Typed"), 0, 0, false) > W * 0.86f)
+			{
+				Px -= 1.0f;
+			}
+			Type(Director->Credit, W * 0.5f, H * 0.60f, Px, Faded(Paper, 0.8f), TEXT("Typed"), 0);
 		}
 		if (!Director->Hint.IsEmpty() && bHints)
 		{

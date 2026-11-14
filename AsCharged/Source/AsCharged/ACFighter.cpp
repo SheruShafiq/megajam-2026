@@ -51,7 +51,7 @@ static TAutoConsoleVariable<FString> CVarClipSwap(TEXT("ac.ClipSwap"), TEXT(""),
 	TEXT("Any clip in any slot, for testing: 'Body:Slot=Clip;...' (Body: Clyde, Vee, Axon, Faceless, Judge), e.g. 'Judge:Preside=Vid_JudgeRead'. Play start."));
 static TAutoConsoleVariable<int32> CVarJudgeVid(TEXT("ac.JudgeVid"), 1,
 	TEXT("The judge from video: 1 the generated judge (three raps, the verdict strike, presiding); 0 the older clips. Play start."));
-static TAutoConsoleVariable<FString> CVarJudgeVidLift(TEXT("ac.JudgeVidLift"), TEXT("11 24"),
+static TAutoConsoleVariable<FString> CVarJudgeVidLift(TEXT("ac.JudgeVidLift"), TEXT("2 24"),   // forward 11 put him into his desk (his second play)
 	TEXT("With ac.JudgeVid 1: the judge raised to his bench, 'forward up' in cm (his head sat 24 cm low). Play start."));
 static TAutoConsoleVariable<int32> CVarCastVid(TEXT("ac.CastVid"), 1,
 	TEXT("Clyde's shot and Axon's aim, shot, hit and drag on the floor from generated video; 0 today's. Play start."));
@@ -692,7 +692,7 @@ static TAutoConsoleVariable<int32> CVarFigureLook(
 	TEXT("ac.FigureLook"), 1,
 	TEXT("1 (his note 19, Nov 13 night): every body matte, the ink outline, the eyes glowing faintly; 0: the bodies' own imported materials. Play start."));
 static TAutoConsoleVariable<float> CVarOutlineCm(
-	TEXT("ac.OutlineCm"), 0.6f,
+	TEXT("ac.OutlineCm"), 0.3f,   // 0.6 drew a thick rope round the hair (his second play)
 	TEXT("The figures' ink outline, cm thick (0: none). Play start."));
 static TAutoConsoleVariable<float> CVarEyeGlow(
 	TEXT("ac.EyeGlow"), 60.0f,   // his note 5, Nov 14: at 4 the film's exposure (mid grey at 5) swallowed it
@@ -713,13 +713,9 @@ void AACFighter::ApplyFigureLook()
 	{
 		return;
 	}
-	static UMaterialInterface* Matte = nullptr;
-	static UMaterialInterface* Ink = nullptr;
-	if (!Matte)
-	{
-		Matte = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureMatte.M_FigureMatte"), nullptr, LOAD_NoWarn | LOAD_Quiet);
-		Ink = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureOutline.M_FigureOutline"), nullptr, LOAD_NoWarn | LOAD_Quiet);
-	}
+	// found each time, never kept: a script that rebuilds these materials left a kept pointer dangling (a crash, Nov 14)
+	UMaterialInterface* Matte = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureMatte.M_FigureMatte"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UMaterialInterface* Ink = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureOutline.M_FigureOutline"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (!Matte)
 	{
 		return;
@@ -1185,31 +1181,14 @@ void AACFighter::RestRightThing(const FVector& HeadAt, const FVector& TowardHand
 		}
 		return;
 	}
-	const FTransform ItemNow = RightItem->GetComponentTransform();
 	const FTransform HandNow = GetMesh()->GetBoneTransform(Bone);
+	// the thing as the grip holds it (not as it was last rolled below: that fed back)
+	const FTransform ItemNow = (HeldRight == EACHeld::Gavel && !RightItemGrip.Equals(FTransform::Identity)) ? RightItemGrip * HandNow : RightItem->GetComponentTransform();
 	// The thing as it should lie: its far end on the point, its length back toward the hand, tipped up by Tilt.
 	FVector Back = TowardHand.GetSafeNormal2D();
 	Back = (Back * (1.0f - 0.85f * Tilt) - FVector::UpVector * Tilt).GetSafeNormal();   // the head rises: the handle points down from it
 	const FVector AxisNow = ItemNow.TransformVectorNoScale(-Axis).GetSafeNormal();        // from the far end back to the hand, now
 	FQuat Turn = FQuat::FindBetweenNormals(AxisNow, Back) * ItemNow.GetRotation();
-	// (Nov 14, his reply: the roll below turned the judge's whole arm over. The head is no longer rolled by the hand.)
-	if (HeldRight == EACHeld::Gavel && false)
-	{
-		// The head's own axis is the model's Z (Handoff/held/scripts/gavel_head_upright.py): rolled about the handle until
-		// it stands as near upright as the handle's tilt allows, so a face of the head meets the block, not its side
-		// (the human, Nov 13: "the gavel strikes sideways").
-		const FVector HeadAxis = Turn.RotateVector(FVector::UpVector);
-		FVector WantAxis = (FVector::UpVector - Back * FVector::DotProduct(FVector::UpVector, Back)).GetSafeNormal();
-		if (FVector::DotProduct(HeadAxis, WantAxis) < 0.0f)
-		{
-			WantAxis = -WantAxis;   // either face strikes: the smaller roll
-		}
-		const FVector HeadFlat = (HeadAxis - Back * FVector::DotProduct(HeadAxis, Back)).GetSafeNormal();
-		if (!HeadFlat.IsNearlyZero() && !WantAxis.IsNearlyZero())
-		{
-			Turn = FQuat::FindBetweenNormals(HeadFlat, WantAxis) * Turn;
-		}
-	}
 	FTransform ItemWanted(Turn, FVector::ZeroVector, ItemNow.GetScale3D());
 	ItemWanted.SetLocation(HeadAt - ItemWanted.TransformVector(Far));
 	// The hand that puts it there: the thing sits in the hand the same way wherever the hand is.
@@ -1217,6 +1196,27 @@ void AACFighter::RestRightThing(const FVector& HeadAt, const FVector& TowardHand
 	FTransform HandWanted = ItemInHand.Inverse() * ItemWanted;
 	HandWanted.SetScale3D(FVector::OneVector);
 	Arms->PinHand(true, HandWanted, Weight, true);
+	if (HeldRight == EACHeld::Gavel)
+	{
+		// His second play (Nov 14): "the gavel is still being struck from its side". The head is rolled about the handle
+		// until a face meets the block; the roll is the gavel's own, turning in the fist, never the hand's (rolling the
+		// hand turned his whole arm over).
+		const FVector HeadAxis = Turn.RotateVector(FVector::UpVector);   // the head's own axis is the model's Z
+		FVector WantAxis = (FVector::UpVector - Back * FVector::DotProduct(FVector::UpVector, Back)).GetSafeNormal();
+		if (FVector::DotProduct(HeadAxis, WantAxis) < 0.0f)
+		{
+			WantAxis = -WantAxis;   // either face strikes: the smaller roll
+		}
+		const FVector HeadFlat = (HeadAxis - Back * FVector::DotProduct(HeadAxis, Back)).GetSafeNormal();
+		FTransform Rolled = ItemWanted;
+		if (!HeadFlat.IsNearlyZero() && !WantAxis.IsNearlyZero())
+		{
+			const FQuat Roll = FQuat::FindBetweenNormals(HeadFlat, WantAxis);
+			Rolled.SetRotation(Roll * ItemWanted.GetRotation());
+			Rolled.SetLocation(HeadAt + Roll.RotateVector(ItemWanted.GetLocation() - HeadAt));
+		}
+		RightItem->SetRelativeTransform(Rolled.GetRelativeTransform(HandWanted));
+	}
 }
 
 void AACFighter::RestLeftHand(const FVector& At, float Weight)

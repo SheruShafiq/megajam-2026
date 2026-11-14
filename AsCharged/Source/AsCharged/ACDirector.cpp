@@ -22,6 +22,7 @@
 #include "ACTuning.h"
 #include "Camera/PlayerCameraManager.h"
 #include "EngineUtils.h"
+#include "Engine/StaticMeshActor.h"
 #include "GameFramework/Character.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -269,6 +270,23 @@ void AACDirector::FrameTwoShot(const AActor* Him, const AActor* Her)
 			{
 				At = Hit.bStartPenetrating ? Look : Hit.Location;
 			}
+			// and anything standing between them and the camera that a trace does not see (the roof's stairhead stops no
+			// trace: his second play, Axon's exhibit was a shot of its door)
+			for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+			{
+				const FBox Box = It->GetComponentsBoundingBox();
+				const FVector Size = Box.GetSize();
+				if (Size.GetMax() > 1500.0f || Box.Max.Z < Look.Z - 40.0f || Box.IsInside(Look) || !It->GetRootComponent() || !It->GetRootComponent()->IsVisible())
+				{
+					continue;   // the sky, floors and grounds, low things, what they stand in
+				}
+				FVector HitAt, HitNormal;
+				float Time = 0.0f;
+				if (FMath::LineExtentBoxIntersection(Box, Look, At, FVector(15.0f), HitAt, HitNormal, Time))
+				{
+					At = Look + (At - Look) * FMath::Max(Time - 0.05f, 0.0f);
+				}
+			}
 			// his gun side and the angle past her a little preferred; otherwise the most room
 			const float Room = FVector::Dist(At, Look) + (Side > 0.0f ? 30.0f : 0.0f) + (Past == 70.0f ? 20.0f : 0.0f);
 			if (Room > BestRoom)
@@ -279,7 +297,9 @@ void AACDirector::FrameTwoShot(const AActor* Him, const AActor* Her)
 		}
 	}
 	const float Distance = FMath::Max(FVector::Dist(Best, Look), 120.0f);
-	PreviewCam->GetCameraComponent()->SetFieldOfView(FMath::Clamp(2.0f * FMath::RadiansToDegrees(FMath::Atan(150.0f / Distance)), 40.0f, 80.0f));
+	// wide enough for the two of them and a margin (Axon stands 3.2 m off on the roof: both fell outside a 3 m frame)
+	const float HalfWide = FMath::Max(150.0f, FVector::Dist2D(Him->GetActorLocation(), Her->GetActorLocation()) * 0.5f + 150.0f);
+	PreviewCam->GetCameraComponent()->SetFieldOfView(FMath::Clamp(2.0f * FMath::RadiansToDegrees(FMath::Atan(HalfWide / Distance)), 40.0f, 85.0f));
 	PreviewCam->GetCameraComponent()->SetConstraintAspectRatio(false);
 	PreviewCam->SetActorLocationAndRotation(Best, (Look - Best).Rotation());
 	bOwnsCamera = true;
@@ -391,7 +411,7 @@ void AACDirector::TickAmbush(float Step)
 	// the water, as his hands reach his face (the wash clip: about 1.4 s and 2.4 s in)
 	if (StepIndex == 1 && ((StepTime >= 1.4f && StepTime - Step < 1.4f) || (StepTime >= 2.4f && StepTime - Step < 2.4f)))
 	{
-		UACSoundBank::Play(this, TEXT("splash"), 0.7f, 1.0f, 0.06f);
+		UACSoundBank::Play(this, TEXT("splash"), 0.32f, 1.0f, 0.06f);   // 0.7 was too loud (his second play)
 	}
 	if (StepIndex == 0)
 	{
@@ -405,6 +425,7 @@ void AACDirector::TickAmbush(float Step)
 			Player->SetAgency(EACAgency::None);
 			Player->SetActorRotation(Wash->GetActorRotation());
 			UACSoundBank::Play(this, TEXT("cloth"), 0.5f);
+			UACSoundBank::Play(this, TEXT("tap_run"), 0.45f);   // the tap turned on: water into the basin (his second play)
 			// he washes his face (his note 22; generated video): bends to the basin, splashes twice, stays leaning; with
 			// empty hands (his second play: the knife was in his fist at the basin), the knife back at his push
 			WashHeldLeft = static_cast<uint8>(Player->GetHeldLeft());
@@ -553,6 +574,23 @@ void AACDirector::TickBench()
 	{
 		Judge->Tags.Add(TEXT("Seated"));
 		Judge->GetMesh()->AddRelativeLocation(FVector(0.0f, 0.0f, -28.0f));
+	}
+	// His second play (Nov 14): his head "just aimlessly kinda stares around", and "it'd be cool if he looks in the
+	// direction of my cursor". On the menu he follows the pointer over his bench; in court he looks at the accused.
+	{
+		FVector LookAt = FVector::ZeroVector;
+		APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+		float MX = 0.0f, MY = 0.0f;
+		FVector From, Dir;
+		if (Beat == EACBeat::Title && bMenu && PC && PC->GetMousePosition(MX, MY) && PC->DeprojectScreenPositionToWorld(MX, MY, From, Dir))
+		{
+			LookAt = From + Dir * 260.0f;
+		}
+		else if (const AACPlayer* InDock = Accused(); InDock && ((Beat >= EACBeat::CourtOpen && Beat <= EACBeat::CourtTurn) || Beat == EACBeat::Verdict))
+		{
+			LookAt = InDock->GetMesh()->GetBoneLocation(TEXT("head"));
+		}
+		Judge->LookToward(!LookAt.IsZero(), LookAt);
 	}
 	// Where things are on his bench, from where he sits: the block a forearm ahead of his right hip.
 	const FVector At = Judge->GetActorLocation();
@@ -1076,7 +1114,8 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	}
 	bPressed = false;
 	bWaitingForButton = false;
-	Black = 0.0f;
+	// (his second play: after Begin the menu showed again for a moment; the court opens in the dark from its first frame)
+	Black = Beat == EACBeat::CourtOpen ? 1.0f : 0.0f;
 	ClearText();
 	Hint.Reset();
 	Tip.Reset();
@@ -1829,7 +1868,8 @@ void AACDirector::NextKill()
 
 bool AACDirector::After(float Seconds) const
 {
-	return StepTime >= Seconds && FPlatformTime::Seconds() >= VoiceEndsAt && !UACSoundBank::IsSpeaking(this);
+	// (the menu's court voice never holds the film)
+	return StepTime >= Seconds && FPlatformTime::Seconds() >= VoiceEndsAt && (Beat == EACBeat::Title || !UACSoundBank::IsSpeaking(this));
 }
 
 void AACDirector::ShowSlate(bool bRetake)
@@ -1870,7 +1910,7 @@ void AACDirector::Tick(float DeltaSeconds)
 	if (!bSlateClapped && FPlatformTime::Seconds() - SlateAt >= SlateClap)
 	{
 		bSlateClapped = true;
-		UACSoundBank::Play(this, TEXT("slate"), 0.9f);   // the clapper meets the board
+		UACSoundBank::Play(this, TEXT("slate"), 0.5f, 0.92f);   // the clapper meets the board, quietly
 	}
 	if (LineClearsAt > 0.0 && FPlatformTime::Seconds() > LineClearsAt)
 	{
@@ -2304,9 +2344,14 @@ void AACDirector::TickBeat(float Step)
 			Say(TEXT("VEE"), TEXT("I meant everything I said. Everything."));   // the press waits for her words
 			NextStep();
 		}
-		else if (StepIndex == 1 && StepTime < 0.3f)
+		else if (StepIndex == 1 && !bPressed)
 		{
-			AimAtExhibit();   // held on her while the shot settles (the camera's own reset came after the first aim)
+			AimAtExhibit();   // held on her every frame: the mouse no longer turns him (his second play)
+			if (After(0.6f))
+			{
+				Prompt = TEXT("LMB  fire");
+				bWaitingForButton = true;
+			}   // held on her while the shot settles (the camera's own reset came after the first aim)
 		}
 		else if (StepIndex == 1 && After(0.6f) && Pressed(TEXT("LMB  fire")))
 		{
@@ -2345,13 +2390,22 @@ void AACDirector::TickBeat(float Step)
 			if (Brother)
 			{
 				Brother->LockPose(EACPose::Edge, false);
+				if (Player)
+				{
+					FrameTwoShot(Player, Brother);   // his second play: Clyde was out of his own exhibit
+				}
 			}
 			Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
 			NextStep();
 		}
-		else if (StepIndex == 1 && StepTime < 0.3f)
+		else if (StepIndex == 1 && !bPressed)
 		{
-			AimAtExhibit();
+			AimAtExhibit();   // held on her every frame: the mouse no longer turns him (his second play)
+			if (After(0.6f))
+			{
+				Prompt = TEXT("LMB  fire");
+				bWaitingForButton = true;
+			}
 		}
 		else if (StepIndex == 1 && After(0.6f) && Pressed(TEXT("LMB  fire")))
 		{
@@ -2771,6 +2825,11 @@ void AACDirector::TickBeat(float Step)
 		{
 			// His notes 13, 35 and 43 (Nov 14): no more snap to a walking key. He kneels and strikes a match (the
 			// generated-video clip, claude-vidmo's batch two); the flame catches as the match falls.
+			if (Player)
+			{
+				// he faces the house he is lighting (his second play); the house and its fire lie this way from his mark
+				Player->SetActorRotation(FRotator(0.0f, FVector(260.0f, 60.0f, 0.0f).Rotation().Yaw, 0.0f));
+			}
 			if (Player && Player->EnsureClip(TEXT("Vid_ClydeMatch")))
 			{
 				Player->PlayClip(TEXT("Vid_ClydeMatch"), 0.25f, 0.4f, true);
@@ -2805,6 +2864,18 @@ void AACDirector::TickBeat(float Step)
 		const float ToTable = Player && Table ? FVector::Dist2D(Player->GetActorLocation(), Table->GetActorLocation()) : 0.0f;
 		const float ToStairs = Player && Stairs ? FVector::Dist2D(Player->GetActorLocation(), Stairs->GetActorLocation()) : 0.0f;
 		Hint = StepIndex < 3 ? TEXT("W A S D walk   MOUSE look   SHIFT hurry") : TEXT("");
+		// they talk to him, so they look at him (his second play: Axon looked at Vee, Vee at nothing)
+		if (Player)
+		{
+			const FVector HisHead = Player->GetMesh()->GetBoneLocation(TEXT("head"));
+			for (AACEnemy* Them : { Wife.Get(), Brother.Get() })
+			{
+				if (Them && !Them->IsDormant())
+				{
+					Them->LookToward(true, HisHead);
+				}
+			}
+		}
 		if (StepIndex == 0 && After(1.0f))
 		{
 			Say(TEXT("VEE"), TEXT("There you are. I'd nearly given your plate to Axon."));

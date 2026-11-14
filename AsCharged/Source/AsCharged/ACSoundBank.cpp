@@ -405,7 +405,8 @@ ACFoley::EFloor ACFoley::FloorUnder(const AActor* Who)
 void ACFoley::Step(const AActor* Who, float Volume, float Pitch, float Spread)
 {
 	static uint32 Alternate = 0;
-	const float Level = Volume * FMath::FRandRange(0.85f, 1.0f);   // no two steps alike
+	// x0.55: at up to 3.7 times their level the steps clipped (his second play: "peaking, the audio quality breaks")
+	const float Level = 0.55f * Volume * FMath::FRandRange(0.85f, 1.0f);   // no two steps alike
 	switch (FloorUnder(Who))
 	{
 	case EFloor::Stone:

@@ -460,14 +460,22 @@ void AACEnemy::Tick(float DeltaSeconds)
 		// Down on a shot leg, he drags himself to the door and out (his note 24). After a moment on his knees.
 		const float Down = static_cast<float>(Now() - CrawlStamp);
 		const FVector Toward = (CrawlTo - GetActorLocation()) * FVector(1, 1, 0);
-		GetCharacterMovement()->MaxWalkSpeed = 95.0f;   // a limp, not a crawl (his note 32)
-		if (Down > 1.4f && Toward.Size() > 40.0f)
+		GetCharacterMovement()->MaxWalkSpeed = 58.0f;   // as fast as the limp's own steps (his second play: he slid at 95)
+		if (Down > 1.4f)
 		{
 			ShowPose(EACPose::Plead);
-			SetActorRotation(FMath::RInterpTo(GetActorRotation(), Toward.Rotation(), GetWorld()->GetDeltaSeconds(), 3.0f));
-			AddMovementInput(Toward.GetSafeNormal());
+			// on to the door, then on through it the same way; he is gone only once nobody can see him go
+			// (his second play: he vanished in the doorway, in plain sight)
+			const FVector Way = Toward.Size() > 40.0f ? Toward.GetSafeNormal() : CrawlLastWay;
+			if (!Way.IsNearlyZero())
+			{
+				CrawlLastWay = Way;
+				SetActorRotation(FMath::RInterpTo(GetActorRotation(), Way.Rotation(), GetWorld()->GetDeltaSeconds(), 3.0f));
+				AddMovementInput(Way);
+			}
 		}
-		if (Down > 1.4f && (Toward.Size() <= 40.0f || Down > 9.0f))
+		const bool bThrough = Toward.Size() <= 40.0f || (Down > 1.4f && FVector::DotProduct(CrawlTo - GetActorLocation(), CrawlLastWay) < 0.0f);
+		if (Down > 1.4f && ((bThrough && !WasRecentlyRendered(0.25f)) || (bThrough && Down > 16.0f) || Down > 22.0f))
 		{
 			bCrawling = false;
 			bFled = true;   // gone through the door; the film finds him again on the roof

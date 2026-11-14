@@ -10,6 +10,8 @@
 #include "Components/PointLightComponent.h"
 #include "Components/LocalLightComponent.h"
 #include "Components/DecalComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "GameFramework/Character.h"
 #include "Materials/MaterialInterface.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
@@ -499,7 +501,9 @@ void AACPlayer::Tick(float DeltaSeconds)
 		// wall test was always true and the shove still crossed the line. Now: never while he reels from a blow, and
 		// otherwise only with the camera truly inside his head.
 		const bool bReeling = Mode == EACPlayerMode::Stagger || Mode == EACPlayerMode::GuardHit || Now() - LastHitStamp < 1.2;
-		const bool bWanted = !bReeling && Boom->IsCollisionFixApplied() && (bUnseen ? Arm < 75.0f : Arm < 60.0f);
+		const APlayerController* Viewer = Cast<APlayerController>(Controller);
+		const bool bOwnView = Viewer && Viewer->GetViewTarget() == this;   // never hidden from a film camera's shot
+		const bool bWanted = bOwnView && !bReeling && Boom->IsCollisionFixApplied() && (bUnseen ? Arm < 75.0f : Arm < 60.0f);
 		if (bWanted != bUnseen)
 		{
 			TArray<USceneComponent*> Parts;
@@ -1296,6 +1300,8 @@ namespace
 {
 	// lamps shot out this take, and how bright they were (a retake lights them again)
 	TArray<TPair<TWeakObjectPtr<ULocalLightComponent>, float>> GShotLamps;
+	// things knocked off by a shot, and where they stood (a retake puts them back)
+	TArray<TPair<TWeakObjectPtr<UStaticMeshComponent>, FTransform>> GShotThings;
 }
 
 void AACPlayer::RoomTakesShot(const FHitResult& Hit)
@@ -1305,12 +1311,30 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	if (Combat)
 	{
-		Combat->Sparks(Hit.ImpactPoint, Hit.ImpactNormal, 7, 260.0f);
+		Combat->Sparks(Hit.ImpactPoint, Hit.ImpactNormal, 18, 340.0f);   // chips and sparks (his second play: "doesn't feel reactive at all")
+	}
+	// A small thing that is hit is knocked off its place: a frame, a clock, a bottle, a book, a lamp. (A wall, a floor,
+	// a wardrobe stay.) It falls for real and stays where it falls for this take.
+	if (UStaticMeshComponent* Thing = Cast<UStaticMeshComponent>(Hit.GetComponent()))
+	{
+		const FVector Size = Thing->Bounds.BoxExtent * 2.0f;
+		if (Size.GetMax() < 75.0f && Size.GetMax() > 4.0f && Thing->GetOwner() && !Cast<ACharacter>(Thing->GetOwner()) && Thing->GetBodySetup())
+		{
+			if (!Thing->IsSimulatingPhysics())
+			{
+				GShotThings.Add(TPair<TWeakObjectPtr<UStaticMeshComponent>, FTransform>(Thing, Thing->GetComponentTransform()));
+			}
+			Thing->SetMobility(EComponentMobility::Movable);
+			Thing->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+			Thing->SetSimulatePhysics(true);
+			Thing->AddImpulseAtLocation((Hit.ImpactPoint - Hit.TraceStart).GetSafeNormal() * 900.0f * FMath::Max(Thing->GetMass(), 0.5f), Hit.ImpactPoint);
+			UACSoundBank::Play(this, TEXT("thud_wood"), 0.6f, 1.3f, 0.1f);
+		}
 	}
 	static UMaterialInterface* Hole = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/M_FXBulletHole.M_FXBulletHole"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (Hole && Hit.GetComponent())
 	{
-		const float Size = FMath::FRandRange(2.2f, 3.0f);
+		const float Size = FMath::FRandRange(4.5f, 6.5f);
 		if (UDecalComponent* Mark = UGameplayStatics::SpawnDecalAttached(Hole, FVector(4.0f, Size, Size), Hit.GetComponent(), NAME_None,
 			Hit.ImpactPoint, (-Hit.ImpactNormal).Rotation() + FRotator(0, 0, FMath::FRandRange(0.0f, 360.0f)), EAttachLocation::KeepWorldPosition, 60.0f))
 		{
@@ -1359,6 +1383,15 @@ void AACPlayer::ResetForTake(const FTransform& Start)
 		}
 	}
 	GShotLamps.Reset();
+	for (const TPair<TWeakObjectPtr<UStaticMeshComponent>, FTransform>& Thing : GShotThings)
+	{
+		if (Thing.Key.IsValid())
+		{
+			Thing.Key->SetSimulatePhysics(false);
+			Thing.Key->SetWorldTransform(Thing.Value, false, nullptr, ETeleportType::ResetPhysics);
+		}
+	}
+	GShotThings.Reset();
 	++CasingGeneration;
 	Health = MaxHealth;
 	Meter = 0.0f;
