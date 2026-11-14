@@ -309,7 +309,7 @@ const FACAttackString* AACEnemy::CurrentString() const
 float AACEnemy::ShotAim() const
 {
 	const FACAttack* Attack = CurrentAttack();
-	if (Mode != EACEnemyMode::Windup || !Attack || Attack->Kind != EACAttackKind::Shot || Attack->Windup <= 0.0f)
+	if (bCrawling || Mode != EACEnemyMode::Windup || !Attack || Attack->Kind != EACAttackKind::Shot || Attack->Windup <= 0.0f)   // going: no aim (a red line through the wall)
 	{
 		return 0.0f;
 	}
@@ -466,7 +466,10 @@ void AACEnemy::Tick(float DeltaSeconds)
 			ShowPose(EACPose::Plead);
 			// on to the door, then on through it the same way; he is gone only once nobody can see him go
 			// (his second play: he vanished in the doorway, in plain sight)
-			const FVector Way = Toward.Size() > 40.0f ? Toward.GetSafeNormal() : CrawlLastWay;
+			// Once the door is level with him or behind him he goes straight on (his second watch: he missed the door mark by
+			// more than 40 cm and turned back for it, round and round, never leaving the room).
+			const bool bPastDoor = !CrawlLastWay.IsNearlyZero() && FVector::DotProduct(Toward, CrawlLastWay) < 30.0f;
+			const FVector Way = (Toward.Size() > 40.0f && !bPastDoor) ? Toward.GetSafeNormal() : CrawlLastWay;
 			if (!Way.IsNearlyZero())
 			{
 				CrawlLastWay = Way;
@@ -475,7 +478,8 @@ void AACEnemy::Tick(float DeltaSeconds)
 			}
 		}
 		const bool bThrough = Toward.Size() <= 40.0f || (Down > 1.4f && FVector::DotProduct(CrawlTo - GetActorLocation(), CrawlLastWay) < 0.0f);
-		if (Down > 1.4f && ((bThrough && !WasRecentlyRendered(0.25f)) || (bThrough && Down > 16.0f) || Down > 22.0f))
+		const bool bWellPast = bThrough && FVector::DotProduct(GetActorLocation() - CrawlTo, CrawlLastWay) > 250.0f;
+		if (Down > 1.4f && ((bThrough && !WasRecentlyRendered(0.25f)) || bWellPast || (bThrough && Down > 16.0f) || Down > 22.0f))
 		{
 			bCrawling = false;
 			bFled = true;   // gone through the door; the film finds him again on the roof

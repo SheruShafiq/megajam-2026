@@ -425,7 +425,7 @@ void AACDirector::TickAmbush(float Step)
 			Player->SetAgency(EACAgency::None);
 			Player->SetActorRotation(Wash->GetActorRotation());
 			UACSoundBank::Play(this, TEXT("cloth"), 0.5f);
-			UACSoundBank::Play(this, TEXT("tap_run"), 0.45f);   // the tap turned on: water into the basin (his second play)
+			UACSoundBank::Play(this, TEXT("jug_pour"), 0.45f);   // water poured from the jug: a washstand has no tap
 			// he washes his face (his note 22; generated video): bends to the basin, splashes twice, stays leaning; with
 			// empty hands (his second play: the knife was in his fist at the basin), the knife back at his push
 			WashHeldLeft = static_cast<uint8>(Player->GetHeldLeft());
@@ -2569,6 +2569,22 @@ void AACDirector::TickBeat(float Step)
 			// When his first bullet finds her brother, not before (the human, Nov 13).
 			bVeePleaded = true;
 			Say(TEXT("VEE"), TEXT("Clyde, no. He's my brother. He's only a boy."));
+		}
+		if (Brother && Brother->IsCrawling() && !bBedroomDoorOpened && Brother->CrawlTo.IsZero() == false
+			&& FVector::Dist2D(Brother->GetActorLocation(), Brother->CrawlTo) < 120.0f)
+		{
+			// a shut door: he opens it to go (his watch of the package: he stood against it)
+			for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+			{
+				if (It->ActorHasTag(TEXT("BedroomDoorLeaf")))
+				{
+					It->SetActorRotation(It->GetActorRotation() + FRotator(0.0f, -95.0f, 0.0f));
+					It->SetActorEnableCollision(false);
+					bBedroomDoorOpened = true;
+					UACSoundBank::Play(this, TEXT("door"), 0.8f);
+					break;
+				}
+			}
 		}
 		if (Brother && (Brother->IsCrawling() || Brother->HasFled()) && !bSorrySaid)
 		{
