@@ -3306,3 +3306,22 @@ default, then off-editor ideas by score.
   A morning list for him is in `NOW.md` ("For his morning, Nov 14").
 
 ![The roof's stairhead, a candidate](devlog/look/review_nov14/roof_stairhead.png)
+
+### 2026-11-14 (day 3), 02:37-03:05 by the PC clock: ideas off the editor, a script read, the submission drafts (claude-side)
+**The lead's word:** the open ideas that need no editor, a critical read of the words, then the submission
+material, drafted.
+- **Idea 36, measured:** every voiced line's loudness at 30 values a second (`voice_envelopes.py` ->
+  `SourceAudio/voice_envelopes.json`, 130 lines), for the speaker's outline to brighten with the voice. Free.
+- **Idea 19:** one felt piano note (measured C5, 14 cents flat; cut at 0.95 s, before a second note the generator
+  added) and a phrase in the duel piece's key, measured from its chroma as A major / F# minor
+  (`Handoff/sound/cut_phrase.json`). **Idea 18:** the generated tone came back flat (a steady 4 kHz that only grew
+  louder) and was withdrawn: a MetaSound oscillator ramped over the aim time is the right tool. **Idea 21** needs no
+  new sound (the gallery murmur, lowered and filtered by the share of figures standing). $0.010.
+- **Script read** (`SCRIPT.md` and every line in `gen_voices.py` against his notes and the code): the night's
+  "fragment, whole" beats never repeat the exhibits' words, so the court's clip cannot be recognised inside the
+  whole: a decision for him in `NOW.md`, with a recommendation. Three weak lines rewritten and voiced as candidates
+  ("Better than us", Axon's last line, "He's our baby"); $0.018. The street's nine thoughts (the only set-up of the
+  folder and the handler) are not in the game while the street is parked; the kitchen carries the set-up.
+- **Submission drafts:** the Glass Box "how it was made" page, the entry form text, the video shot list
+  (`devlog/*_draft.md`); facts taken from the log, three marked for him to check.
+- **Tested and not.** Measured and transcribed off the editor; nothing in the engine, nothing played.

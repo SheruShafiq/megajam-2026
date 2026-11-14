@@ -235,6 +235,10 @@ A sixth set. Anything in `PLAN.md` "Open" that is not on this page.
       (a riddle), "He's our baby" (odd for nineteen): `devlog/audio/takes_nov14/CANDIDATES.md`, last table.
 - [ ] **Sound, ideas 19 and 36:** a felt-piano note and a phrase in the duel's key for his cuts (`Handoff/sound/
       cut_phrase.json`), and every voiced line's loudness curve for the speaker's outline (`voice_envelopes.json`).
+- [ ] **Submission drafts to read and correct** (none replaces the dev log): `devlog/HOW_IT_WAS_MADE_draft.md` (the
+      Glass Box way in: who did what, what went wrong, the pipeline; three facts marked for him to check),
+      `devlog/ENTRY_FORM_draft.md` (tools, sourced assets with licences, pre-jam), `devlog/VIDEO_SHOTLIST_draft.md`
+      (50 s, gameplay first, cut on the gavel; for the evening capture, idea 65).
 - Added without a switch (variety only): second and third takes of the stone and roof footsteps, near miss,
   ricochet, casing and fall; the court's voice on the menu stamps and the pause (idea 41).
 
