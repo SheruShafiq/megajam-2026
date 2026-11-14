@@ -3513,3 +3513,14 @@ second, clockwise); two packages with unattended runs. Not played by him since h
   No credits. The marker face in the mock is Permanent Marker (Apache 2.0); it is not in the game and is logged under
   Sourced assets only if it is imported.
 - **Tested and not.** Each moment looked at as a still at full size. Not in the engine, not played, not yet seen by him.
+
+### 2026-11-14 (day 3), 20:50-21:15 by the PC clock: round five of ideas; round four's rest onto the work list (claude-ideas, no editor)
+**What the human did.** Read round four: "I like all your ideas, and agree with your push back on some of them too, add
+them to the driver's work list and cook up some more."
+**What the AI did (Claude Fable 5.2, reading only).** Found that the driver had already built four of the eight in the
+evening (67, 69, 70, 73) and taken one out (74), so only what was left went onto `NOW.md` (68 "Continue", 72 cue marks,
+71 the pencil pointer, tied to the UI theme). Read the source again for what a player does, hears and is told, and
+wrote round five into `IDEAS.md` (75 to 84): the telephone ringing again at the fire, her plate outside the bedroom
+door, a director's note on each retake, a court in which his keys change nothing, stage directions for the sounds that
+carry story, the keys on the pause screen, a held match, the open door, a hand-held night. Four dropped, with reasons.
+**Cost.** Nothing spent. **Tested.** Nothing: none of round five is built, and it is not on `NOW.md` until he says so.

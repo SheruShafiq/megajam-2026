@@ -79,6 +79,17 @@ creak (69), the film holds when the window loses the front (67, tested), the cam
 **Known, not fixed:** Vee's long hair swings out stiffly when she bows her head (skinned to the head; two re-weights
 in Blender tore it, reverted; the fix is hair bones, a refit). **To ask him:** count four says 114 (his note said 141).
 
+## From the idea store, on his yes (Nov 14, 20:50: "I like all your ideas ... add them to the driver's work list")
+Round four, `IDEAS.md` 67-74. Built already: 67, 69, 70, 73. Tried and taken out: 74 (breath does not show in the
+roof's light). Left for the driver, tonight or before gate four; after 14:00 on Nov 15 nothing new goes in:
+- [ ] **68. "Continue" on the menu** (30-40 min; his yes covers the menu work): the furthest scene reached saved as
+      one number in the settings file; the menu's first line "Continue · the roof"; Begin still starts at the court;
+      once the court has been seen, F runs a court line on. A crash on the roof must not cost a judge the court again.
+- [ ] **72. Cue marks** (20 min): a small circle top right as a scene's last line begins and a second before the cut.
+- [ ] **71. The menu's pointer as a grease-pencil cross** (15 min): with the UI theme if he says yes to it
+      (`devlog/look/ui_theme/workprint.html`, the same pencil); alone if not.
+Round five (`IDEAS.md` 75-84) is written and **not on this list until he says so.**
+
 ## Added by review three: things that are missing, so they never become a note (driver; why: `REVIEW.md` A and B)
 - [x] **R1. A way past a fight, on the slate, before any other fight work (30 min). Decided by him, 14:45:** "if u
       die thrice the game offers to skip forward. Not ease the fight silently or just skip forward." So: after the
