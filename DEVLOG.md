@@ -3412,3 +3412,31 @@ text between scenes is where he feels it most; "fix the biggest offenders and th
 **Cost:** no credits. **Tested:** each change matched exactly one place, in the working files and in the last
 commit; the edited beats re-read. **Not tested:** not compiled, not run, not heard, not played. **The human:**
 named the problem, chose what to fix.
+
+### 2026-11-14, 13:20-17:00 by the PC clock: his two plays of the day, about 70 notes, in six batches (claude-main, driving)
+**What the human did.** Played the build twice (13:00 and 16:15) and wrote it up note by note; decided the exhibit lines
+come back in the night, that animation is the driver's today, that new motion comes from generated video and GEM-X
+(not text-to-motion: "a mean of animation we already know has awful quality"), the HUD minimal and animated, his
+wife's captures out of the game.
+**What the AI did (Claude Opus 5.5, one session in the editor).**
+- **The opening:** ink on skin only, clothes their own colour (the judge's lifted, his own measured texture is ~1%
+  albedo); eyes that glow at the film's exposure; the page turn cut out of the court's room tone (it repeated every
+  13.5 s); the judge from generated video (measured 14x steadier than the wife's take), looking at the accused and,
+  on the menu, at the pointer; the gavel's face rolled to the block inside his fist (rolling his hand had turned his
+  arm over); the block where his head can land; a scene waits until a voice has really stopped (the new takes outran
+  their clock: the overlap he heard); END OF REEL, then a clapperboard opens the night and counts his retakes, with
+  "P, print it" after the third fall (his decision); the end title pushed in without stepping; cards fit the screen.
+- **The exhibits:** film-camera two-shots that hold both of them, Clyde over Vee from video, the shot on the click
+  with no gavel; the court's two lines said again in the night in their true meaning (Vee dying, Axon's feint).
+- **The fights:** the knife lands only within reach and she closes in inside her blow (it hurt from 2.3 m), a tell
+  that flares, `ac.FightPace` 1.3, blends floored at 0.16 s (`ac.BlendFloor`), her feet kept on the floor (measured
+  8-14 cm of float), pistols set in the hand from each hand's own knuckle bones (both models held the barrel in the
+  fist) and under the coat until used, voices placed in the room, Axon limping out from video, his apology in sight,
+  a perfect knife parry sends a bullet back, the room answers a shot (holes, chips, a lamp bursts, small things fall),
+  grief instead of battle cries, the reticle one reactive dot, the key row a pencilled line, health a strip of film.
+- **The house:** the mirror-black window glass taken out (it reflected the lamps; the night shows now), the kitchen
+  staged at the stove and the counter with looping clips from video that blend their seam, the wash with water.
+- **Generated:** six motion clips by Kling (fal, $1.88) + GEM-X (local); sounds and re-voiced grunts (~$0.03).
+**Tested and not.** Every change built and framed from the game (sheets in `devlog/look/nov14_day/`); the first fight
+self-played; the grip checked in close-up while aiming. Not played by him since the 16:15 notes. Not reproduced: his
+cut-scene bars mid-fight and objects vanishing with ray tracing on (the bedroom shows none).
