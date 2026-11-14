@@ -1131,8 +1131,52 @@ void AACDirector::ClearStage()
 	}
 }
 
+const TCHAR* AACDirector::SceneTitle(int32 Scene)
+{
+	static const TCHAR* Names[] = { TEXT(""), TEXT("THE KITCHEN"), TEXT("THE BEDROOM"), TEXT("THE ROOF"), TEXT("THE FIRE"), TEXT("COUNT FOUR") };
+	return Names[FMath::Clamp(Scene, 0, 5)];
+}
+
+void AACDirector::ContinueFilm()
+{
+	// Idea 68: from the title, the night from the furthest scene reached; Begin still starts at the court.
+	static const EACBeat Starts[] = { EACBeat::CourtOpen, EACBeat::Home, EACBeat::DuelOne, EACBeat::RoofDuel, EACBeat::Fire, EACBeat::Charge4 };
+	if (Beat == EACBeat::Title && bMenu && StepIndex == 0 && Furthest > 0)
+	{
+		ContinueTo = Starts[FMath::Clamp(Furthest, 0, 5)];
+		OnButton();
+	}
+}
+
 void AACDirector::EnterBeat(bool bKeepStage)
 {
+	{
+		if (!bFurthestLoaded && GConfig)   // once per director: a return to the title builds a new one
+		{
+			bFurthestLoaded = true;
+			GConfig->GetInt(TEXT("AsCharged"), TEXT("Furthest"), Furthest, GGameUserSettingsIni);
+		}
+		int32 Scene = 0;
+		switch (Beat)
+		{
+		case EACBeat::Home: Scene = 1; break;
+		case EACBeat::DuelOne: Scene = 2; break;
+		case EACBeat::RoofDuel: Scene = 3; break;
+		case EACBeat::Fire: Scene = 4; break;
+		case EACBeat::Charge4: Scene = 5; break;
+		default: break;
+		}
+		if (Scene > Furthest && !bAutoPlay && GConfig)
+		{
+			Furthest = Scene;
+			GConfig->SetInt(TEXT("AsCharged"), TEXT("Furthest"), Furthest, GGameUserSettingsIni);
+			GConfig->Flush(false, GGameUserSettingsIni);
+		}
+		if (Beat == EACBeat::Title)
+		{
+			ContinueTo = EACBeat::CourtOpen;
+		}
+	}
 	StepIndex = 0;
 	StepTime = 0.0f;
 	BeatClock = 0.0f;
@@ -2263,7 +2307,7 @@ void AACDirector::TickBeat(float Step)
 			{
 				bMenuClosing = false;
 				MenuFade = 0.0f;
-				GoTo(EACBeat::CourtOpen);
+				GoTo(ContinueTo);   // the court, or the night's furthest scene (idea 68)
 			}
 			break;
 		}
@@ -2995,6 +3039,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			UACSoundBank::Play(this, TEXT("cock"), 0.7f);
 			Say(TEXT("VEE"), TEXT("I meant everything I said. Everything."));
+			Cue();   // idea 72: the scene's last line
 			NextStep();
 		}
 		else if (StepIndex == 3 && !bPressed)
@@ -3023,6 +3068,7 @@ void AACDirector::TickBeat(float Step)
 		{
 			ClearText();
 			Hush();
+			Cue();   // and the cut
 			Black = 1.0f;      // no gavel here: nobody is watching
 			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);   // in the dark, the one shot
 			StageDirection(TEXT("(one shot)"));
@@ -3120,6 +3166,7 @@ void AACDirector::TickBeat(float Step)
 			Pose(Player, EACPose::Aim);
 			UACSoundBank::Play(this, TEXT("cock"), 0.7f);
 			Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
+			Cue();   // idea 72
 			NextStep();
 		}
 		else if (StepIndex == 3 && !bPressed)
@@ -3133,6 +3180,7 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 3 && After(0.4f) && Pressed(TEXT("LMB  fire")))
 		{
 			Hush();
+			Cue();   // idea 72: the cut
 			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
 			ClearText();
 			Black = 1.0f;
@@ -3227,7 +3275,12 @@ void AACDirector::TickBeat(float Step)
 			UACSoundBank::Play(this, TEXT("ignite"), 0.7f);
 			UACSoundBank::Ambience(this, TEXT("amb_fire"), 0.8f, 0.6f);   // the fire is heard from when it is lit (his note 43)
 			Say(TEXT(""), TEXT("He did not run."));
+			Cue();   // idea 72
 			NextStep();
+		}
+		else if (StepIndex == 3 && StepTime >= 2.2f && StepTime - Step < 2.2f)
+		{
+			Cue();   // a second before the cut
 		}
 		else if (StepIndex == 3 && After(3.2f))
 		{

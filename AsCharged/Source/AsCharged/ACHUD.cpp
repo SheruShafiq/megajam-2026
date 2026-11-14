@@ -1121,6 +1121,23 @@ void AACHUD::DrawHUD()
 		}
 	}
 
+	// Idea 72: the cue mark, a small white circle top right for a few frames, as a projectionist sees it
+	if (Director && FPlatformTime::Seconds() - Director->CueAt < 0.25)
+	{
+		const FVector2D C(W - 96.0f * S, 120.0f * S);
+		const float R = 13.0f * S;
+		FVector2D Prev;
+		for (int32 K = 0; K <= 32; ++K)
+		{
+			const float A = 2.0f * PI * K / 32;
+			const FVector2D P = C + FVector2D(FMath::Cos(A), FMath::Sin(A)) * R;
+			if (K > 0)
+			{
+				Quad(C, Prev, P, C, FLinearColor(0.95f, 0.93f, 0.88f, 0.85f));
+			}
+			Prev = P;
+		}
+	}
 	// The menu on the bench. Paper and ink: each sheet's words are typed onto it when the menu appears, key by key;
 	// the chosen sheet is dark and ruled in red, the others fade; a choice taken is stamped before it is acted on.
 	if (Director && Director->bMenuScene && Director->bMenu && !FACMenu::Get().IsOpen())
@@ -1218,6 +1235,12 @@ void AACHUD::DrawHUD()
 		}
 		KeysTyped = Typed;
 		DrawWorkprint(W, H, S, Player, Director, false, false);   // the title's lockup: "director's cut" by hand under the name
+		if (Director->Furthest > 0)
+		{
+			// idea 68: continue from the furthest scene reached
+			const FString Line = FString::Printf(TEXT("C \u2014 CONTINUE FROM %s"), AACDirector::SceneTitle(Director->Furthest));
+			Pencil(Line, W * 0.5f, H * 0.915f, 24.0f, FLinearColor(0.93f, 0.91f, 0.86f, 0.85f), 0, (Director->MenuAge - 1.2f) / 0.8f, 90);
+		}
 	}
 	else if (!Director || !Director->bMenu)
 	{
@@ -1557,6 +1580,7 @@ void AACHUD::DrawHUD()
 					if (Key == EACMenuKey::Up || Key == EACMenuKey::Left) { MenuChoice = (MenuChoice + Count - 1) % Count; bMenuKeyed = true; }
 					else if (Key == EACMenuKey::Down || Key == EACMenuKey::Right) { MenuChoice = (MenuChoice + 1) % Count; bMenuKeyed = true; }
 					else if (Key == EACMenuKey::Accept) { Act = MenuChoice; }
+					else if (Key == EACMenuKey::CompareDown && bTitleMenu && Director && Director->Furthest > 0) { const_cast<AACDirector*>(Director)->ContinueFilm(); }   // idea 68: C continues
 					else if (Key == EACMenuKey::Back && bHeld) { Act = 0; }   // Escape lets go of a held film
 				}
 				AACPlayerController* Mine = Cast<AACPlayerController>(Hands);

@@ -121,6 +121,16 @@ public:
 	void StrikeMatch(class AACPlayer* Player);
 	/** Idea 80: this scene's keys, for the pause screen (the last key line shown in it). */
 	FString SceneKeys;
+	/** Idea 68: the furthest scene of the night reached (1 home .. 5 the last charge), kept in the settings file; the title
+	 *  offers to continue from it (C). A crash on the roof no longer costs a judge the court again. */
+	int32 Furthest = 0;
+	bool bFurthestLoaded = false;
+	EACBeat ContinueTo = EACBeat::CourtOpen;
+	void ContinueFilm();
+	static const TCHAR* SceneTitle(int32 Scene);
+	/** Idea 72: a projectionist's cue mark, top right: as a scene's last line begins and again as it cuts. */
+	double CueAt = -100.0;
+	void Cue() { CueAt = FPlatformTime::Seconds(); }
 	/** Takes of a scene of the night (1 HOME, 2 THE BEDROOM, 3 THE ROOF, 4 THE FIRE): one when it was never retaken. */
 	int32 TakesOf(int32 Scene) const { return Scene >= 0 && Scene < 8 ? FMath::Max(1, SceneTakes[Scene]) : 1; }
 	/** "P, print it": the scene was printed from the slate after a third fall, not played to its end. */
