@@ -35,6 +35,8 @@ extern TAutoConsoleVariable<float> CVarACBrake;
 extern TAutoConsoleVariable<float> CVarACTurnRate;
 extern TAutoConsoleVariable<float> CVarACCamArm;
 extern TAutoConsoleVariable<float> CVarACCamProbe;
+extern TAutoConsoleVariable<int32> CVarACHousePaint;
+extern TAutoConsoleVariable<float> CVarACDeepShadows;
 extern TAutoConsoleVariable<float> CVarACAimArm;
 extern TAutoConsoleVariable<float> CVarACAimSide;
 extern TAutoConsoleVariable<float> CVarACAimLens;

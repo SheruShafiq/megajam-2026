@@ -746,6 +746,14 @@ if HOUSE_IN:
     HOUSE_GLOWS = {"NeonRed": glow("NeonRed", _g["NeonRed"], 40.0), "NeonCyan": glow("NeonCyan", _g["NeonCyan"], 40.0),
                    "NeonAmber": glow("NeonAmber", _g["NeonAmber"], 34.0), "WinLit": glow("WinLit", _g["WinLit"], 8.0),
                    "Shade": glow("Shade", _g["Shade"], 8.0)}
+    # His note (Nov 13-14): the house reads too real beside the figures; matched by paint, not new models. One flat
+    # paint per surface in its average colour (Handoff/house/house_tones.json, read from the pieces' own pictures);
+    # the game swaps them in at play with ac.HousePaint 1 (ACCombatSubsystem), so the painted pictures stay to compare.
+    _tones_path = _os.path.join(unreal.Paths.project_dir(), "..", "Handoff", "house", "house_tones.json")
+    if _os.path.exists(_tones_path):
+        for _slot, _rgb in _json.load(open(_tones_path, encoding="utf-8")).items():
+            if _slot not in HOUSE_GLOWS:
+                paint("HouseFlat_" + _slot, tuple(_rgb), 0.9)
     for _name, _p in HOUSE_PLAN["pieces"].items():
         if _name == "DoorLeaf" or _name.startswith("Sign_PictureHouse"):
             continue

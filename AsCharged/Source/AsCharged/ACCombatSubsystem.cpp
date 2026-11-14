@@ -1,4 +1,5 @@
 #include "ACCombatSubsystem.h"
+#include "Engine/PostProcessVolume.h"
 
 #include "ACSettings.h"
 #include "ACSoundBank.h"
@@ -48,6 +49,43 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	// Set at play, on the components: collision set on the level's actors does not survive a load.
 	const bool bWallsStop = CVarACStageWalls.GetValueOnGameThread() == 0;
 	// The columns belong to an actor of their own, so that a piece of furniture keeps its own size when asked.
+	// His notes (Nov 13-14): the house too real beside the stylised figures, matched by paint and light; and shadows
+	// pitch black. ac.HousePaint 1: every house surface in the game's flat paint, in its own average colour (the
+	// MI_HouseFlat_<slot> instances make_sets.py makes). ac.DeepShadows 1: the bounce light in every set turned down.
+	if (CVarACHousePaint.GetValueOnGameThread() != 0)
+	{
+		for (TActorIterator<AStaticMeshActor> It(&InWorld); It; ++It)
+		{
+			UStaticMeshComponent* Mesh = It->GetStaticMeshComponent();
+			if (!Mesh || !Mesh->GetStaticMesh() || !Mesh->GetStaticMesh()->GetPathName().StartsWith(TEXT("/Game/Props/House/")))
+			{
+				continue;
+			}
+			const TArray<FName> Slots = Mesh->GetMaterialSlotNames();
+			for (int32 Index = 0; Index < Slots.Num(); ++Index)
+			{
+				const UMaterialInterface* Now = Mesh->GetMaterial(Index);
+				if (Now && Now->GetName().StartsWith(TEXT("MI_Glow")))
+				{
+					continue;   // lit windows, neon and shades keep their light
+				}
+				const FString Path = FString::Printf(TEXT("/Game/Look/MI_HouseFlat_%s.MI_HouseFlat_%s"), *Slots[Index].ToString(), *Slots[Index].ToString());
+				if (UMaterialInterface* Flat = LoadObject<UMaterialInterface>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet))
+				{
+					Mesh->SetMaterial(Index, Flat);
+				}
+			}
+		}
+	}
+	if (CVarACDeepShadows.GetValueOnGameThread() > 0.0f)
+	{
+		for (TActorIterator<APostProcessVolume> It(&InWorld); It; ++It)
+		{
+			It->Settings.bOverride_IndirectLightingIntensity = true;
+			It->Settings.IndirectLightingIntensity = FMath::Clamp(1.0f - CVarACDeepShadows.GetValueOnGameThread(), 0.0f, 1.0f);
+		}
+	}
+
 	FActorSpawnParameters ColumnParams;
 	ColumnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor* Columns = InWorld.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, ColumnParams);

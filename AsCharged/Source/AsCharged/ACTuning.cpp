@@ -80,3 +80,8 @@ TAutoConsoleVariable<float> CVarACCamLag(TEXT("ac.CamLag"), 9.0f,
 	TEXT("Feel: how closely the camera follows him (higher: tighter; 0: no lag)."));
 TAutoConsoleVariable<float> CVarACKick(TEXT("ac.Kick"), 1.0f,
 	TEXT("Feel: the camera kick on every landed blow, shot, parry and hit taken (0: none; 2: double)."));
+
+TAutoConsoleVariable<int32> CVarACHousePaint(TEXT("ac.HousePaint"), 0,
+	TEXT("1: the house's surfaces in the game's flat paint, each its own average colour (his note: too real beside the figures); 0: the painted pictures. Play start."));
+TAutoConsoleVariable<float> CVarACDeepShadows(TEXT("ac.DeepShadows"), 0.0f,
+	TEXT("How much of the bounce light is taken out of every set (0: as lit; 0.7: shadows near black, his note 3, Nov 14). Play start."));
