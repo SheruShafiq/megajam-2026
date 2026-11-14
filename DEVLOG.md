@@ -3551,3 +3551,21 @@ the arm aims by the solver the game already has, numbers in the self-play log, h
 
 **Cost.** Nothing spent. **Tested.** Nothing built or changed in the game; the diagnosis is from frames and source.
 At sheet size this session passed one of the six holds as well: the reason the proof is numbers and his eye.
+
+### 2026-11-14, 23:45 to 00:40 by the PC clock: his wife's and brother's blind play, fixed (claude-main, driving)
+**What the human did.** Had his wife and brother play the full build blind and wrote down what they hit: the game
+follows the happy path and breaks when a player experiments.
+**What the AI did (Claude Opus 5.5).** Dialogue lifted 4.6 dB with gentler fall-off, room tone and effects ducked under a
+line (they could not hear the words). Vee's fall made one moment (she got up to kneel again, three presses, a camera
+shift): she stays where she fell, the camera is set once, her lines run on, one left-mouse press fires; Axon's end the
+same. The knife key is "SPACE parry", the first fight's tip names the tell, the refusal says "He can't. Not Vee." and
+why; prompts say LEFT MOUSE, not LMB (she did not know to shoot in the court). Clyde's head was still following the judge
+all night ("always looking away"): in the night he looks at who speaks or fights him; in the dock his head is bowed (his
+"constant lament"), and the dock shot is wider so he sits inside the bars. Walking up to Axon in the kitchen started his
+next line over the last: it now waits. Settings: window and size wait for "Apply window and size" (her clicks queued
+freezes). The hall's mark points to the stair foot first (she got lost beside the stair). Axon's fall off the roof has
+its own sound (generated). Count four is 141 everywhere: one constant used by the judge (re-voiced), the counter and the
+hall's figures (ACCharge, the 141 lane told and merging). Sounds and voice about $0.02.
+**Tested and not.** Framed: the dock, Vee's fall (lines, aim, prompt), death. Package: unattended to the end card through
+141, no crash; the hall at 18.7 ms with 141 figures (other sessions' editors were loading the card). The settings apply,
+the stair mark, the kitchen overlap and the levels are built and not heard or seen by a person.
