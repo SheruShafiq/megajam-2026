@@ -3307,7 +3307,7 @@ default, then off-editor ideas by score.
 
 ![The roof's stairhead, a candidate](devlog/look/review_nov14/roof_stairhead.png)
 
-### 2026-11-14 (day 3), 02:37-03:05 by the PC clock: ideas off the editor, a script read, the submission drafts (claude-side)
+### 2026-11-14 (day 3), 02:37-02:44 by the PC clock: ideas off the editor, a script read, the submission drafts (claude-side)
 **The lead's word:** the open ideas that need no editor, a critical read of the words, then the submission
 material, drafted.
 - **Idea 36, measured:** every voiced line's loudness at 30 values a second (`voice_envelopes.py` ->
