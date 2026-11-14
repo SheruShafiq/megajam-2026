@@ -42,7 +42,7 @@ How to play it: `Handoff/charge/PLAY.md` (one command; the keys; the `ac.Charge*
   1080p, his laptop.
 - Frames: `devlog/look/charge/vent_v1_sheet.jpg`, a returned shot frame by frame `vent_v1_return_sequence.jpg`.
 
-## 3. After the first playable (15:40–16:25 local) — built, self-played, not played
+## 3. After the first playable (15:40–16:05 local) — built, self-played, not played
 - **The opening:** the firm gathers in the pools under the hall's lamps; the hall opens on their talk (`charge_firm`,
   a generated loop) and no music; the first kill cuts it to a gasp and the music.
 - **The flourish** (`ac.ChargeFlourish` 15): the chain's reward; the HUD rule turns white while it is ready.
@@ -51,9 +51,14 @@ How to play it: `Handoff/charge/PLAY.md` (one command; the keys; the `ac.Charge*
   clips and a slide along the blow stand; no body falls to its knees (it read as pleading).
 - **Frame rate:** hall lamps without shadows while the charge runs (VSM overflow warning gone), off-screen bodies do
   not animate, far ones less often. 1080p: hall 13.3 ms vs the court 11.2 in one run (before merging main).
-- **Merged main into lane/charge** (16:20): one conflict (the figures' condition in `ACFighter::SetBody`, both had
+- **Merged main into lane/charge** (16:00): one conflict (the figures' condition in `ACFighter::SetBody`, both had
   made the 114 wear his figures), resolved to cover the vent's `ACCrowd`. Main's own end of the 114 (the match cut
   onto the real gavel at the verdict's start) follows the vent's end unchanged. Self-played to the end card after it.
+
+- **The last of them** draws when he is alone at the doors (the hall goes quiet): the end is an exchange.
+- **The switch back:** `ac.ChargeVent 0` self-played to the end card on the merged head (16:05).
+- **Weakest, as of 16:05 (for the next pass):** nothing has been played by a person; the step's motion is a lerp under
+  a knife clip (not judged frame by frame at full size yet); physics falls off; the crowd walks silently (no feet).
 
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
