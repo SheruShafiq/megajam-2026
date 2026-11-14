@@ -247,6 +247,17 @@ light of his own, no closing shot). Main has since made the count 141 (`AACDirec
   running at the end pulled him out of the shot; his light lit the bench behind him.
 - Voices: fal ElevenLabs, about $0.05 for 31 lines.
 
+## 13. After his ten notes (00:20-01:40, Nov 15)
+- **The driver's gun pass merged** (every pistol body's arm aims at Clyde by itself). Their check flagged the 141's
+  gunmen 20-45 times a run. Measured from my side: gunmen edging sideways while they wait walked with the aimed pose
+  above walking legs (23-30 degrees off); they now carry the gun down while they walk and raise it when they stand
+  (68-88 flags a run, then 12). The 12 left are still bodies facing Clyde with nothing of the charge acting on them;
+  sent to the driver with names and the command. Tried and taken out: every frame for gun-out bodies (no better).
+- **Packaged Shipping** with the black and white: to the end card, no crash; the green-keyed blood and the grey both
+  survive cooking; beat 21 mean 13.6 ms at 1080p (the PC busy: the other beats as slow).
+- **His lines heard:** mastered 3 dB under his grunts and under the music bed; now louder, the music steps back under
+  each, and one about every 4 s (was every 12). A run: 11 of his lines, 26 shouts from the firm.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
