@@ -1062,8 +1062,8 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 			UACSoundBank::Play(this, TEXT("charge_return"), 0.7f, 1.0f, 0.05f);
 			if (UACCombatSubsystem* Ring = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 			{
-				Ring->Sparks(Knife, Toward + FVector(0, 0, 0.5f), 26, 700.0f);
-				Ring->Sparks(Knife, FVector::CrossProduct(Toward, FVector::UpVector), 14, 520.0f);
+				Ring->Sparks(Knife, Toward + FVector(0, 0, 0.5f), 20, 560.0f);   // at 26 and 700 the burst hid him for a frame
+				Ring->Sparks(Knife, FVector::CrossProduct(Toward, FVector::UpVector), 10, 420.0f);
 			}
 		}
 		else
@@ -1980,7 +1980,7 @@ void AACCharge::TickHall(float DeltaSeconds)
 			}
 			const float Age = static_cast<float>(T - Lamp.DieAt);
 			// A pop, a stutter, then down to an ember: the hall goes dark behind him, but never where he stands.
-			const float Ember = FMath::Abs(Lamp.Along - HimAlong) < 900.0f ? 0.55f : 0.12f;
+			const float Ember = FMath::Abs(Lamp.Along - HimAlong) < 900.0f ? 0.55f : (Mono && Mono->BlendWeight > 0.0f ? 0.24f : 0.12f);   // in black and white an ember of 0.12 left the far hall black
 			const float Left = Age < 0.06f ? 2.5f : Age < 0.35f ? (FMath::FRand() < 0.5f ? 0.15f : 1.0f) : Ember;
 			SetLit(Light->GetLightComponent(), Lamp.Base * Left);
 		}
@@ -2489,7 +2489,8 @@ void AACCharge::TickAuto(float DeltaSeconds)
 			}
 		}
 	}
-	if (Arm == EArm::Sword && T >= AutoThrowAt && FindShotTarget(10.0f) >= 0)
+	static const bool bKeepSword = FParse::Param(FCommandLine::Get(), TEXT("ACChargeKeepSword"));   // testing: the katana stays in his hand
+	if (Arm == EArm::Sword && !bKeepSword && T >= AutoThrowAt && FindShotTarget(10.0f) >= 0)
 	{
 		AutoThrowAt = T + FMath::FRandRange(5.0f, 9.0f);
 		DoThrow();
