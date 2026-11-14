@@ -223,9 +223,10 @@ A sixth set. Anything in `PLAN.md` "Open" that is not on this page.
       `devlog/look/review_nov14/axon_chest_profile.png`.
 - [ ] **The roof's stairhead** (his "brick hut reads as a cottage"): squat, flat-roofed, the house's brick, an iron
       door: `devlog/look/review_nov14/roof_stairhead.png`; behind `ac.Stairhead 1`.
-- [ ] **A decision (claude-side's script read): the uncut night never reaches the court's two exhibits.** Vee's "I meant
-      everything I said. Everything." and Axon's "Clyde, wait. I'll tell them you ran." play only in the court
-      (`ACDirector.cpp` 2122, 2169), so the Director's Cut never shows what the cut hid, the film's whole idea.
+- [ ] **A decision (claude-side's script read): the exhibits' words never come back in the night.** Beats 16 and 18
+      are "the fragment, whole", but Vee's "I meant everything I said. Everything." and Axon's "Clyde, wait. I'll
+      tell them you ran." are said only in the court (`ACDirector.cpp` 2122, 2169); in the night the same moments
+      carry other lines, so the player cannot recognise the court's clip inside the whole: the film's whole idea.
       **Recommendation:** the night plays both lines in their place, no new voice: Vee says hers as she dies, after
       "Some of it was only me" (the court heard a plea for her life; the night shows a confession of love); Axon says
       his on the roof as a feint, then raises the pistol (the court heard a boy begging). About 1 h for the driver,
