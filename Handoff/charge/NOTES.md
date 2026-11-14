@@ -130,6 +130,18 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
 - **A regression found by it:** since all 114 stand from the start, the roles chosen by kill count gave no sawn-offs
   and no heavies; now chosen by depth in the hall. A sawn-off man no longer rushes in with a thrust after firing.
 
+## 8. His guns and hands after the merge of main (19:15-20:00)
+- Main now keeps his pistol under his coat until he wants it; in the charge (which fires the gun itself) the sawn-off
+  vanished from his hand and every shot left an empty hand. Two public flags on `ACPlayer` (`bGunInHand`,
+  `bCarryAim`; the driver's file, told on the board) keep the gun out and show his Aim pose while he carries the
+  sawn-off.
+- Frame by frame on the way: `Pistol_Aim` on his body is a 9 s low ready that starts at rest; every blend in has a
+  0.16 s floor. The blast snaps the arm out first (a zero blend is a cut) and fires 40 ms later from the muzzle:
+  framed, the sawn-off fired from the arm, level. The firm's gunmen show their Aim pose too.
+- His knife in his right hand in the hall (his cuts swing the right arm, an empty fist since the coat):
+  `ac.ChargeKnifeRight`; seen at a distance only, not yet in close-up.
+- The test hand gives up on a weapon it cannot reach (a run took 189 s).
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
