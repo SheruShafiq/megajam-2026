@@ -1807,9 +1807,12 @@ void AACCharge::Burst(const TCHAR* What)
 		return;
 	}
 	++Taken;
-	if (FCString::Strncmp(What, TEXT("take"), 4) == 0 || Only.Contains(TEXT("close")))
+	// -ACChargeClose: the camera beside his right hand through every burst (FParse::Value stops at a comma, so it is
+	// a switch of its own).
+	static const bool bClose = FParse::Param(FCommandLine::Get(), TEXT("ACChargeClose"));
+	if (FCString::Strncmp(What, TEXT("take"), 4) == 0 || bClose)
 	{
-		CloseUntil = FPlatformTime::Seconds() + 0.9;   // testing: the camera beside his right hand
+		CloseUntil = FPlatformTime::Seconds() + (bClose ? 2.5 : 0.9);   // testing: the camera beside his right hand
 	}
 	BurstName = FString::Printf(TEXT("burst_%s%d"), What, Taken);
 	BurstLeft = 16;
