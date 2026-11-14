@@ -47,10 +47,11 @@ Done = ticked here; a line not reached by 23:00 says so. Numbers are his notes.
    room answers shots and blades (38).
 4. [~] (claude-main: video clips for wash, limp, kitchen, the match, over her; pistols turned, not right in every pose; blends floored) Animation: hands on the grips (24, 42); blends between moves (29); Axon limps out (32); washing his face (22);
    the kitchen alive (17); the fire's pose (43).
-5. [ ] House: the skies through the kitchen and bedroom windows (15, 25); the kitchen lit like the stair (19); small
+5. [~] (claude-main, 22:45 check: HUD, the exhibit lines in the night, the fire lit by his match, small atmosphere: done;
+   the 114's figures: the lane's, merged; NOT checked: the kitchen window's sky, the kitchen lit like the stair) House: the skies through the kitchen and bedroom windows (15, 25); the kitchen lit like the stair (19); small
    atmosphere (20). Fire: no burning before the flame; the fire as something he does (43). The 114: the new figures
    (44); the last shot reads (45). HUD as above (11). The exhibit lines in the night.
-6. [ ] Package and unattended run.
+6. [x] Package and unattended run. (claude-main: eight packages Nov 14, each to the end card; his word 22:45: no more unless he asks.)
 
 **His word, Nov 14 17:00: the 114 lane stays an experiment and is not merged into tonight's build.**
 
