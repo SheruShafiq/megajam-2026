@@ -478,7 +478,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 			}
 		}
 		const bool bThrough = Toward.Size() <= 40.0f || (Down > 1.4f && FVector::DotProduct(CrawlTo - GetActorLocation(), CrawlLastWay) < 0.0f);
-		const bool bWellPast = bThrough && FVector::DotProduct(GetActorLocation() - CrawlTo, CrawlLastWay) > 250.0f;
+		const bool bWellPast = bThrough && FVector::DotProduct(GetActorLocation() - CrawlTo, CrawlLastWay) > 90.0f;   // (he walked through the landing's wall at 250)
 		if (Down > 1.4f && ((bThrough && !WasRecentlyRendered(0.25f)) || bWellPast || (bThrough && Down > 16.0f) || Down > 22.0f))
 		{
 			bCrawling = false;
@@ -1053,6 +1053,9 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 			return;
 		}
 		UACSoundBank::Play(this, TEXT("bullet_hit"), 1.0f, 1.0f, 0.05f);
+		// his line is cut off by the shot (his note: "he just overlaps himself"): the voice stops, he cries out, then the sorries
+		UACSoundBank::StopVoice(this);
+		PendingLine.Reset();
 		Grunt(TEXT("hurt"), 1.0f, 0.0f);
 		if (Combat)
 		{

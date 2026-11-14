@@ -762,15 +762,21 @@ if HOUSE_IN:
                     solid=not _name.endswith(("Glass", "Curtains", "Life", "Rug")) and not _name.startswith(("Sign_", "Backdrop", "Stair")))
     # the doors: the front shut, the kitchen's standing open into the kitchen, the bedroom's shut until he opens it
     _d = HOUSE_PLAN["doors"]
-    for _key, _open in (("front", 0.0), ("kitchen", 80.0), ("bedroom", 0.0), ("front_room", 0.0)):
+    # Nov 14 evening, his note: "I don't wanna be able to leave the kitchen until the dialogue finishes, only then I should be
+    # able to open the door": the kitchen's door is shut now; the film opens it on F once the scene is said
+    for _key, _open in (("front", 0.0), ("kitchen", 0.0), ("bedroom", 0.0), ("front_room", 0.0)):
         _leaf = house_piece("DoorLeaf", tuple(_d[_key]["hinge"]), _d[_key]["closed_yaw"] + _open, label="House_Door_" + _key)
         if _key in ("front", "front_room"):   # shut for good: they stop the camera like a wall (it left by the front door)
             _leaf.set_editor_property("tags", [])
         else:
-            no_column(_leaf, *(["BedroomDoorLeaf"] if _key == "bedroom" else []))
-        if _key == "bedroom":
+            no_column(_leaf, *(["BedroomDoorLeaf"] if _key == "bedroom" else (["KitchenDoorLeaf"] if _key == "kitchen" else [])))
+        if _key in ("bedroom", "kitchen"):
             _leaf.static_mesh_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
     # the stair's unseen ramp (the steps are for the eye), a rail along the balustrade and the landing's open edge
+    # the kitchen's own way in from the street, shut behind him (his note, Nov 14 evening: "Clyde needs some way to come
+    # into the kitchen"): in the west wall at his first mark (KIT -440, -40 is the house's -890, 710)
+    _entry = house_piece("DoorLeaf", (-884.0, 660.0, 0.0), 90.0, label="House_Door_kitchen_entry")
+    _entry.set_editor_property("tags", [])
     _r = HOUSE_PLAN["walk"]["stair_ramp"]
     _f, _t = _r["from"], _r["to"]
     _run, _rise = _f[1] - _t[1], _t[2] - _f[2]
@@ -843,7 +849,8 @@ if not prop("Kitchen_Stove", KIT, (230, 277), 0, "KitchenRange"):   # cream and 
         box("Kitchen_Stove", KIT, (230, 282, 46), (90, 56, 92), black)
     box("Kitchen_StoveGlow", KIT, (230, 252, 50), (50, 3, 22), glow_warm, shadow=False)
 # a pot on the stove, for what she is stirring (his second play: "nothing on the stove")
-prop("Kitchen_StovePot", KIT, (212, 266, 93), 25, "KitchenPot", solid=False)
+prop("Kitchen_StovePot", KIT, (212, 266, 89), 25, "KitchenPot", solid=False)   # on the hob (at 93 it hung 4 cm above)
+box("Kitchen_Burner", KIT, (212, 266, 88.6), (24, 24, 0.8), glow_warm, mesh=CYLINDER, shadow=False)   # the flame under it
 box("Kitchen_Shelf", KIT, (-120, 298, 180), (360, 22, 5), wood_dark)
 for i in range(7):
     # stoneware crocks and painted tins on the shelf, three heights

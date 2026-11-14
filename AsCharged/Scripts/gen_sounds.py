@@ -78,6 +78,8 @@ SOUNDS = {
                    "A glass lamp shade and light bulb shattered by a bullet indoors: a sharp pop, glass bursting and tinkling onto a wooden floor, a short electrical fizz, no voices"),
     "tap_run": ("sfx", "the washstand's tap turned on, water running into the basin", 4.0,
                 "An old brass tap squeaks open and water runs into a porcelain washbasin for a few seconds, then is turned off, quiet bedroom, no voices"),
+    "simmer": ("sfx", "a pot simmering on the kitchen stove", 6.0,
+               "A pot of stew gently simmering on an old gas stove, soft bubbling and a low gas flame hiss, quiet kitchen, no voices"),
     "jug_pour": ("sfx", "water poured from a jug into the washstand's bowl", 3.0,
                  "Water poured from a china jug into a porcelain wash bowl, a steady pour then a few drips, quiet bedroom, no voices"),
     "splash": ("sfx", "water splashed on a face at a washbasin", 1.5,

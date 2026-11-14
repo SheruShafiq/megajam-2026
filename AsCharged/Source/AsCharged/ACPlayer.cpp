@@ -1,4 +1,7 @@
 #include "ACPlayer.h"
+#include "NiagaraSystem.h"
+#include "NiagaraFunctionLibrary.h"
+#include "Engine/StaticMeshActor.h"
 
 #include "ACCombatSubsystem.h"
 #include "ACEnemy.h"
@@ -251,7 +254,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 			FVector Axis;
 			float Angle = 0.0f;
 			Delta.ToAxisAndAngle(Axis, Angle);
-			Angle = FMath::Min(Angle, FMath::DegreesToRadians(bForceAim ? 60.0f : 35.0f));
+			Angle = FMath::Min(Angle, FMath::DegreesToRadians(bForceAim ? 30.0f : 35.0f));
 			Delta = FQuat(Axis, Angle);
 			FTransform Turned = Item;
 			Turned.SetRotation(Delta * Item.GetRotation());
@@ -1326,6 +1329,7 @@ namespace
 	TArray<TPair<TWeakObjectPtr<ULocalLightComponent>, float>> GShotLamps;
 	// things knocked off by a shot, and where they stood (a retake puts them back)
 	TArray<TPair<TWeakObjectPtr<UStaticMeshComponent>, FTransform>> GShotThings;
+	TArray<TWeakObjectPtr<AActor>> GShotShades;   // lamp shades and bulbs shattered this take
 }
 
 void AACPlayer::RoomTakesShot(const FHitResult& Hit)
@@ -1394,6 +1398,23 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 		{
 			Combat->Sparks(Best->GetComponentLocation(), FVector::UpVector, 26, 380.0f);
 		}
+		// and the lamp itself shatters (his note, Nov 14 evening: "only wish it actually shattered too"): its shade and
+		// bulb are gone in a burst of glass
+		static UNiagaraSystem* Glass = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (Glass)
+		{
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Glass, Best->GetComponentLocation(), FRotator(90.0f, 0.0f, 0.0f));
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Glass, Best->GetComponentLocation(), FRotator(-30.0f, 0.0f, 0.0f));
+		}
+		for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+		{
+			const FBox Box = It->GetComponentsBoundingBox();
+			if (Box.GetSize().GetMax() < 70.0f && Box.ComputeSquaredDistanceToPoint(Best->GetComponentLocation()) < FMath::Square(30.0f) && !It->IsHidden())
+			{
+				It->SetActorHiddenInGame(true);
+				GShotShades.Add(*It);
+			}
+		}
 	}
 }
 
@@ -1416,6 +1437,14 @@ void AACPlayer::ResetForTake(const FTransform& Start)
 		}
 	}
 	GShotThings.Reset();
+	for (const TWeakObjectPtr<AActor>& Shade : GShotShades)
+	{
+		if (Shade.IsValid())
+		{
+			Shade->SetActorHiddenInGame(false);
+		}
+	}
+	GShotShades.Reset();
 	++CasingGeneration;
 	Health = MaxHealth;
 	Meter = 0.0f;

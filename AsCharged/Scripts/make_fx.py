@@ -342,7 +342,18 @@ def water():
     return system
 
 
-EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood, "water": water}   # shot borrows a setting from sparks: keep the order
+def steam():
+    """Steam off the pot on the kitchen's stove (his note, Nov 14 evening: "no steam on top"): a few soft pale puffs that
+    rise slowly, widen and thin out. The game sends one every half second while the kitchen plays."""
+    system = new_system("NS_Steam")
+    user(system, Count=2, Speed=30.0)
+    burst(system, "Puffs", count="User.Count", life=(1.6, 2.6), size=((8, 8), (16, 16)), speed=("User.Speed * 0.6", "User.Speed * 1.4"),
+          cone=18, gravity=35, drag=1.5, rgb="float3(2.2, 2.2, 2.3)",
+          alpha="0.22 * saturate(%s * 6.0) * saturate(1.0 - %s)" % (AGE, AGE), material=SMOKE, sorted_=True)
+    return system
+
+
+EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood, "water": water, "steam": steam}   # shot borrows a setting from sparks: keep the order
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

@@ -75,7 +75,7 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("Count one. That on the night in question you murdered your wife, Venetia Halloran."), TEXT("vo_c_count1") },
 		{ TEXT("Count two. That on the same night you murdered Axon Wray, nineteen years of age."), TEXT("vo_c_count2") },
 		{ TEXT("Count three. That you set fire to the house you shared with them, the said Venetia and Axon lying within."), TEXT("vo_c_count3") },
-		{ TEXT("Count four. The murder of one hundred and fourteen others."), TEXT("vo_count4") },
+		{ TEXT("Count four. That on the same night you took the lives of one hundred and fourteen innocent men and women of the Metanoia Institute, an establishment of the highest repute."), TEXT("vo_c_count4") },
 		{ TEXT("You have heard the indictment and seen the exhibits. How do you plead?"), TEXT("vo_c_plead1") },
 		{ TEXT("Play the whole night first. Nothing cut."), TEXT("vo_clyde_whole") },
 		{ TEXT("Let the record show that the recording is played in full."), TEXT("vo_c_record") },
@@ -265,9 +265,10 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 					Room.bAttenuate = true;
 					Room.bSpatialize = true;
 					Room.AttenuationShape = EAttenuationShape::Sphere;
-					Room.AttenuationShapeExtents = FVector(700.0f, 0.0f, 0.0f);
-					Room.FalloffDistance = 4000.0f;
-					Room.dBAttenuationAtMax = -9.0f;
+					// (his note: "can't tell how far someone is based off of their audio": nearer, steeper)
+					Room.AttenuationShapeExtents = FVector(180.0f, 0.0f, 0.0f);
+					Room.FalloffDistance = 2200.0f;
+					Room.dBAttenuationAtMax = -22.0f;
 					Room.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
 					Room.NonSpatializedRadiusStart = 60.0f;
 					Room.NonSpatializedRadiusEnd = 20.0f;

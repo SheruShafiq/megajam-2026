@@ -1040,7 +1040,7 @@ void AACHUD::DrawHUD()
 		}
 		if (!Director->Line.IsEmpty())
 		{
-			Subtitle(Director->Speaker, Director->Line, Director->SpeakerActor(), W, H, 40.0f * Sub, H * (!Director->Prompt.IsEmpty() || (!Director->Tip.IsEmpty() && bHints) ? 0.83f : (bBars ? 0.905f : 0.86f)));   // in the lower bar when there is one
+			Subtitle(Director->Speaker, Director->Line, Director->SpeakerActor(), W, H, 40.0f * Sub, H * (bBars ? 0.875f : 0.83f));   // one place, whatever else is up (his note: the F prompt moved the words)   // in the lower bar when there is one
 		}
 		if (!Director->Prompt.IsEmpty())
 		{
@@ -1051,7 +1051,8 @@ void AACHUD::DrawHUD()
 			{
 				Key = Director->Prompt;
 			}
-			Keycap(Key.ToUpper(), Verb.TrimStartAndEnd(), W * 0.5f, H * 0.912f, Pulse);
+			// the pencilled style of the key row (his note: "I still hate the way our buttons look"), below the words
+			TypeAt(Key.ToLower() + TEXT("  ") + Verb.TrimStartAndEnd(), W * 0.5f, H * (bBars ? 0.94f : 0.92f), 24.0f, FLinearColor(0.95f, 0.93f, 0.88f, 0.55f + 0.4f * Pulse), TEXT("TypedItalic"), 60, 0);
 		}
 		if (!Director->Credit.IsEmpty())
 		{

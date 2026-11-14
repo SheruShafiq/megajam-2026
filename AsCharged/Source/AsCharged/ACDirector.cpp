@@ -490,10 +490,7 @@ void AACDirector::TickAmbush(float Step)
 		// He turns and throws her off; she lands on her feet two metres away, knife up. The fight is his.
 		const FVector Away = (Wife->GetActorLocation() - Here).GetSafeNormal2D();
 		Player->SetActorRotation(Away.Rotation());
-		if (AController* Hands = Player->GetController())
-		{
-			Hands->SetControlRotation(FRotator(-10.0f, Away.Rotation().Yaw, 0.0f));   // he turns on her: the camera with him
-		}
+		// (his note: "why does pressing F switch camera angle": the camera is his; only he turns)
 		Player->Hold(static_cast<EACHeld>(WashHeldRight), static_cast<EACHeld>(WashHeldLeft));
 		Player->PlayClip(TEXT("Deflect_Knife"), 0.04f, 0.2f, false, true);
 		Wife->StopClip(0.1f);
@@ -610,6 +607,11 @@ void AACDirector::TickBench()
 			LookAt = InDock->GetMesh()->GetBoneLocation(TEXT("head"));
 		}
 		Judge->LookToward(!LookAt.IsZero(), LookAt);
+		// and in the dock the accused follows the judge with his head (his note: "I love his pose, but a little movement won't hurt")
+		if (AACPlayer* InDock2 = Accused(); InDock2 && Beat >= EACBeat::CourtOpen && Beat <= EACBeat::CourtTurn && Judge->GetMesh())
+		{
+			InDock2->LookToward(true, Judge->GetMesh()->GetBoneLocation(TEXT("head")));
+		}
 	}
 	// Where things are on his bench, from where he sits: the block a forearm ahead of his right hip.
 	const FVector At = Judge->GetActorLocation();
@@ -1177,6 +1179,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			GoTo(EACBeat::DuelOne);   // a map without the kitchen
 			return;
 		}
+		bKitchenDoorOpened = false;
 		if (Player)
 		{
 			Place(Player, TEXT("Mark_HomeEnter"));
@@ -1930,7 +1933,7 @@ void AACDirector::Tick(float DeltaSeconds)
 	}
 	// Grief under the fight (his second play: "can we have Clyde whimper or something or lightly sob the whole time?
 	// Vee too?"): every few seconds, when nobody is speaking, a quiet shaking breath or a sob, from where they stand.
-	if ((Beat == EACBeat::DuelOne || Beat == EACBeat::DuelTwo || Beat == EACBeat::DuelThree) && !UACSoundBank::IsSpeaking(this))
+	if ((Beat == EACBeat::DuelOne || Beat == EACBeat::DuelTwo || Beat == EACBeat::DuelThree) && !bAmbush && Accused() && Accused()->GetAgency() == EACAgency::Fight && !UACSoundBank::IsSpeaking(this))
 	{
 		static double NextSob = 0.0;
 		const double NowSob = FPlatformTime::Seconds();
@@ -2321,11 +2324,11 @@ void AACDirector::TickBeat(float Step)
 			}
 			if (Beat == EACBeat::Charge4)
 			{
-				Say(TEXT("COUNT FOUR  /  MURDER"), TEXT("Count four. The murder of one hundred and fourteen others."));
+				Say(TEXT("COUNT FOUR  /  MURDER"), TEXT("Count four. That on the same night you took the lives of one hundred and fourteen innocent men and women of the Metanoia Institute, an establishment of the highest repute."));   // his line, Nov 14 evening
 			}
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(Beat == EACBeat::Charge4 ? 1.2f : 0.6f))
+		else if (StepIndex == 2 && After(Beat == EACBeat::Charge4 ? 0.6f : 0.1f))   // (his note: the pause before the gavel was awkwardly long)
 		{
 			if (Beat == EACBeat::Charge4)
 			{
@@ -2380,11 +2383,8 @@ void AACDirector::TickBeat(float Step)
 				Wife->SetActorRotation(FRotator(0.0f, ToHim.Rotation().Yaw, 0.0f));
 				Wife->LockPose(EACPose::Plead, false);
 				Wife->PlayClip(TEXT("Fall_Knees"), 0.0f, 0.3f, true, false, 30.0f);   // already down: the clip's last frame, held
-				// he stands over her, the pistol arm angled down at her, head bowed (generated video; his note 9)
-				if (Player->EnsureClip(TEXT("Vid_ClydeOverHer")))
-				{
-					Player->PlayClip(TEXT("Vid_ClydeOverHer"), 0.0f, 0.3f, true, false, 2.5f);
-				}
+				// (the video clip of him over her held the gun at his side, "not the posture of someone about to shoot":
+				// his aim, the one he praised in her fall, held on her instead)
 				FrameTwoShot(Player, Wife);
 			}
 			UACSoundBank::Play(this, TEXT("cock"), 0.8f, 1.0f, 0.03f);   // the hammer is already back
@@ -2927,6 +2927,26 @@ void AACDirector::TickBeat(float Step)
 		const float ToTable = Player && Table ? FVector::Dist2D(Player->GetActorLocation(), Table->GetActorLocation()) : 0.0f;
 		const float ToStairs = Player && Stairs ? FVector::Dist2D(Player->GetActorLocation(), Stairs->GetActorLocation()) : 0.0f;
 		Hint = StepIndex < 3 ? TEXT("W A S D walk   MOUSE look   SHIFT hurry") : TEXT("");
+		// the pot on the stove: steam off it and its simmer (his note, Nov 14 evening)
+		if (const AActor* Pot = Find(TEXT("Kitchen_StovePot")))
+		{
+			static double NextPuff = 0.0, NextSimmer = 0.0;
+			const double NowPot = FPlatformTime::Seconds();
+			if (NowPot >= NextPuff || NextPuff - NowPot > 5.0)
+			{
+				NextPuff = NowPot + 0.5;
+				static UNiagaraSystem* Steam = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Steam.NS_Steam"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+				if (Steam)
+				{
+					UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Steam, Pot->GetActorLocation() + FVector(0, 0, 18.0f), FRotator(90.0f, 0.0f, 0.0f));
+				}
+			}
+			if (NowPot >= NextSimmer || NextSimmer - NowPot > 8.0)
+			{
+				NextSimmer = NowPot + 5.8;
+				UACSoundBank::Play(this, TEXT("simmer"), 0.22f);
+			}
+		}
 		// they talk to him, so they look at him (his second play: Axon looked at Vee, Vee at nothing)
 		if (Player)
 		{
@@ -2992,6 +3012,46 @@ void AACDirector::TickBeat(float Step)
 			// The house (Nov 13 night, his "I wanna open the door, go up the stairs into a room"): the kitchen door, the
 			// hall, the stair, the landing; the bedroom door swings open as he comes to it, and the fight begins when he
 			// is through it, where he stands. Without the house's marks: the far door and a key, as before.
+			// First the kitchen's own door, shut through the scene (his note, Nov 14 evening): F opens it now.
+			for (TActorIterator<AActor> It(GetWorld()); It && Player; ++It)
+			{
+				if (!It->ActorHasTag(TEXT("KitchenDoorLeaf")))
+				{
+					continue;
+				}
+				static TWeakObjectPtr<AActor> KitchenLeaf;
+				static float KitchenClosedYaw = 0.0f;
+				if (KitchenLeaf.Get() != *It)
+				{
+					KitchenLeaf = *It;
+					KitchenClosedYaw = It->GetActorRotation().Yaw;
+					bKitchenDoorOpened = false;
+				}
+				const float ToLeaf = FVector::Dist2D(Player->GetActorLocation(), It->GetActorLocation());
+				if (!bKitchenDoorOpened && ToLeaf < 230.0f && Pressed(TEXT("F  open the door")))
+				{
+					bKitchenDoorOpened = true;
+					It->SetActorEnableCollision(false);
+					UACSoundBank::Play(this, TEXT("door"), 0.8f);
+				}
+				else if (!bKitchenDoorOpened && ToLeaf >= 230.0f && Prompt == TEXT("F  open the door"))
+				{
+					Prompt.Reset();
+					bWaitingForButton = false;
+				}
+				It->SetActorEnableCollision(!bKitchenDoorOpened);
+				const float Want = KitchenClosedYaw + (bKitchenDoorOpened ? 80.0f : 0.0f);
+				if (!FMath::IsNearlyEqual(It->GetActorRotation().Yaw, Want, 0.5f))
+				{
+					It->SetActorRotation(FRotator(0.0f, FMath::FixedTurn(It->GetActorRotation().Yaw, Want, 160.0f * Step), 0.0f));
+				}
+				if (!bKitchenDoorOpened)
+				{
+					GoalMarker = It->GetActorLocation() + FVector(0, 0, 150.0f);
+					GoalLabel = TEXT("Door");
+				}
+				break;
+			}
 			const AActor* DoorMark = Find(TEXT("Mark_HomeBedroomDoor"));
 			if (DoorMark && Player)
 			{

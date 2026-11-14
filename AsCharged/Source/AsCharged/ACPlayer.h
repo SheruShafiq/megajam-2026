@@ -162,7 +162,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") float FireInterval = 0.55f;
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") float GunDamage = 1.0f;
 	UPROPERTY(EditAnywhere, Category = "AC|Gun") int32 MaxRounds = 6;
-	UPROPERTY(EditAnywhere, Category = "AC|Gun") float ReloadTime = 1.5f;
+	UPROPERTY(EditAnywhere, Category = "AC|Gun") float ReloadTime = 0.9f;   // 1.5 felt like half speed (his note, Nov 14 evening)
 	UPROPERTY(EditAnywhere, Category = "AC") int32 MaxHealth = 5;
 
 protected:

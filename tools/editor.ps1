@@ -40,7 +40,9 @@ if ($Port -eq 0) {
 $env:UE_MCP_URL = "http://127.0.0.1:$Port/mcp"   # so the uemcp.py calls below talk to this project's editor
 
 function Get-Editor {
-    @(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" | Where-Object { $_.CommandLine -like "*$name.uproject*" })
+    # this checkout's editor only: a lane's checkout has a project of the same name (Nov 14: its runs blocked every build here)
+    $checkout = Split-Path -Leaf (Split-Path -Parent (Split-Path -Parent (Resolve-Path $Project).Path))
+    @(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" | Where-Object { ($_.CommandLine.Replace('\', '/')) -like "*$checkout/*$name.uproject*" })
 }
 
 function Test-Mcp {
