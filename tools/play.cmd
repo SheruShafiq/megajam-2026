@@ -7,5 +7,5 @@ rem (Switching to fullscreen from inside the game crashed it once, Nov 13: on th
 rem The feel numbers the driver is trying with the human are set in FEEL below.
 set FEEL=
 set BEAT=
-if not "%~1"=="" set BEAT=ac.Beat %~1,
-start "" "C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0..\AsCharged\AsCharged.uproject" -game -log=Play.log "-ExecCmds=%BEAT%%FEEL%"
+if not "%~1"=="" set BEAT=-ACBeat=%~1
+start "" "C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0..\AsCharged\AsCharged.uproject" -game -log=Play.log %BEAT% "-ExecCmds=%FEEL%"
