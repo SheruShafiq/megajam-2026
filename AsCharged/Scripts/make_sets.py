@@ -1250,10 +1250,12 @@ def build_dream_hall():
     box("Dream_Dock", DREAM, (-300, -600, 600), (150, 170, 104), wood_dark, rot=(30, 10, -18))
     for i in range(7):
         for row, y in enumerate((-1000, 0, 1000)):
-            lamp("Dream_Lamp_%d_%d" % (i, row), DREAM, (-2400 + i * 800, y, 700), 1500.0, (1.0, 0.22, 0.16), 1400.0, shadows=(y == 0))
-    for i in range(12):
+            if y != 0 and i % 2:
+                continue   # the side rows every other lamp (fifteen in all: a light each frame is not free)
+            lamp("Dream_Lamp_%d_%d" % (i, row), DREAM, (-2400 + i * 800, y, 700), 2400.0, (1.0, 0.24, 0.17), 1500.0 if y == 0 else 1700.0, shadows=(y == 0))
+    for i in range(6):
         for y in (-1000, 0, 1000):
-            kicker("Dream_Kicker_%d_%d" % (i, y), DREAM, (-2300 + i * 420, y, 420), 260.0, (1.0, 0.62, 0.56), 640.0)
+            kicker("Dream_Kicker_%d_%d" % (i, y), DREAM, (-2100 + i * 840, y, 460), 520.0, (1.0, 0.66, 0.6), 900.0)
     mark("Mark_DreamStart", DREAM, (-2500, 0), 0)
     mark("Mark_DreamEnd", DREAM, (2330, 0), 0)
     # the opening picture: high over his shoulder, the whole firm on the floor below, the bench far off

@@ -373,7 +373,11 @@ void AACCharge::TickArms(float DeltaSeconds)
 		}
 		if (UPointLightComponent* Glint = Pick.Glint.Get())
 		{
-			Glint->SetIntensity(85.0f + 45.0f * FMath::Sin(FPlatformTime::Seconds() * 4.0 + Index));   // it catches the light
+			const float Want = FMath::RoundToFloat((85.0f + 45.0f * FMath::Sin(FPlatformTime::Seconds() * 4.0 + Index)) / 15.0f) * 15.0f;   // it catches the light (in steps)
+			if (!FMath::IsNearlyEqual(Glint->Intensity, Want))
+			{
+				Glint->SetIntensity(Want);
+			}
 		}
 		if (Arm == EArm::Pistol && Move == EMove::None && FVector::Dist2D(Item->GetComponentLocation(), Him->GetActorLocation()) < 125.0f)
 		{

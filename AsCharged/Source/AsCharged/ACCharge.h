@@ -102,7 +102,9 @@ private:
 		bool bRagdoll = false;    // gone to physics (or settled on its fall clip)
 		FVector Thrown = FVector::ZeroVector;
 		bool bCarried = false;
-		bool bLogged = false;    // on a thrown sword, then dropped where it stuck
+		bool bLogged = false;
+		bool bFar = false;        // far from him: animated at a low rate, feet still (the crowd's cost, measured)
+		FVector Shove = FVector::ZeroVector;   // a living body knocked back by a kill beside it    // on a thrown sword, then dropped where it stuck
 		float Eyes = 1.0f;
 	};
 
@@ -206,6 +208,11 @@ private:
 	int32 HitsTaken = 0;
 	int32 AutoParried = 0;
 	double RageAt = -100.0;
+	UPROPERTY() TObjectPtr<class UPointLightComponent> KillLight;   // a flash where a body is cut
+	double KillLightAt = -100.0;
+	double FlareAt = -100.0;               // the hall's lamps flare (the flourish) or pulse (every tenth of a chain)
+	float FlareStrength = 0.0f;
+	void React(const FVector& At, float Radius, float Push, bool bHeavy);
 	int32 KillsBy[static_cast<int32>(EKill::Count)] = {};
 	EArm Arm = EArm::Pistol;
 	int32 Shells = 0;

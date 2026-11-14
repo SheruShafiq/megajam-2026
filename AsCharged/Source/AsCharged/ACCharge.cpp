@@ -9,9 +9,11 @@
 #include "CanvasItem.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/LightComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Engine/Canvas.h"
+#include "Engine/Engine.h"
 #include "Engine/PointLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
@@ -76,6 +78,15 @@ namespace
 	// Full length, never to the knees: a body kneeling reads as pleading (the brief: nobody cowers or pleads).
 	const TCHAR* const Falls[] = { TEXT("Death_A"), TEXT("Death_B"), TEXT("Fall_Back") };
 	TWeakObjectPtr<AACCharge> GCurrent;
+
+	/** A light's intensity, set only when it changes (setting it every frame re-sent every light to the renderer). */
+	void SetLit(ULightComponent* Light, float Value)
+	{
+		if (Light && !FMath::IsNearlyEqual(Light->Intensity, Value, 0.5f))
+		{
+			Light->SetIntensity(Value);
+		}
+	}
 
 	float CVarF(const TCHAR* Name, float Fallback)
 	{
@@ -238,6 +249,18 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 		HalfWidth = FMath::Clamp(Nearest - 130.0f, 400.0f, 2500.0f);
 	}
 
+	// A flash where a body is cut (warm, short, it lights the faces round it).
+	KillLight = NewObject<UPointLightComponent>(this, TEXT("KillLight"));
+	KillLight->SetMobility(EComponentMobility::Movable);
+	KillLight->SetupAttachment(GetRootComponent());
+	KillLight->SetUsingAbsoluteLocation(true);
+	KillLight->RegisterComponent();
+	KillLight->SetIntensityUnits(ELightUnits::Candelas);
+	KillLight->SetIntensity(0.0f);
+	KillLight->SetAttenuationRadius(650.0f);
+	KillLight->SetLightColor(FLinearColor(1.0f, 0.55f, 0.42f));
+	KillLight->SetCastShadows(false);
+
 	// The film's follow spot: a top light that keeps its star lit wherever he goes in the dark hall (and whoever is
 	// close enough to him to die).
 	FollowSpot = NewObject<USpotLightComponent>(this, TEXT("FollowSpot"));
@@ -335,13 +358,19 @@ AACCrowd* AACCharge::Spawn(const FVector& At, float Yaw, ERole InRole, bool bAle
 	Body->GetMesh()->bVisibleInRayTracing = false;
 	// Every standing body animates (one that had not, because it was not on screen, showed its bind pose, arms out);
 	// far ones less often. The waiting ones do not tick at all until they come in.
-	Body->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;   // measured: OnlyTickPoseWhenRendered brings back the bind poses
+	// Off the picture, nobody animates (114 standing bodies). The bind poses this once caused came from bodies that had
+	// never been posed at all: each is posed once now, as it is made.
+	Body->GetMesh()->TickAnimation(0.0f, false);
+	Body->GetMesh()->RefreshBoneTransforms();
+	Body->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 	Body->GetMesh()->bEnableUpdateRateOptimizations = true;                                                    // far off, less often
 	Body->GetMesh()->MarkRenderStateDirty();
 	FMind Mind;
 	Mind.Body = Body;
 	Mind.Role = InRole;
 	Mind.bReserve = bReserve;
+	// Feet tick only once it has noticed him (113 movement components ticking for people standing still cost the most).
+	Body->GetCharacterMovement()->SetComponentTickEnabled(false);
 	if (bReserve)
 	{
 		Body->SetActorHiddenInGame(true);
@@ -425,6 +454,10 @@ void AACCharge::SpawnTableau()
 		}
 	}
 	BeganReal = FPlatformTime::Seconds();
+	if (FParse::Param(FCommandLine::Get(), TEXT("ACChargeProfile")) && GEngine)
+	{
+		GEngine->Exec(GetWorld(), TEXT("csvprofile frames=900"));   // testing: where the frame goes in the hall
+	}
 }
 
 void AACCharge::Reinforce()
@@ -792,8 +825,8 @@ void AACCharge::BeginStep(int32 Target, float Reach, bool bRank)
 
 	// His hands: the knife's cuts, one after another, paced so the edge arrives as he passes the first body.
 	static int32 Turn = 0;
-	static const TCHAR* const Cuts[] = { TEXT("Atk_Riposte"), TEXT("Atk_Sweep"), TEXT("Atk_Riposte") };
-	static const float Lands[] = { 0.52f, 0.73f, 0.52f };
+	static const TCHAR* const Cuts[] = { TEXT("Atk_Riposte"), TEXT("Atk_Cut"), TEXT("Atk_Sweep") };
+	static const float Lands[] = { 0.52f, 0.52f, 0.73f };
 	Turn = (Turn + 1) % UE_ARRAY_COUNT(Cuts);
 	if (bRank)
 	{
@@ -801,7 +834,7 @@ void AACCharge::BeginStep(int32 Target, float Reach, bool bRank)
 	}
 	else if (Arm == EArm::Sword)
 	{
-		static const TCHAR* const Swings[] = { TEXT("Atk_Sweep"), TEXT("Atk_Heavy"), TEXT("Atk_Riposte") };
+		static const TCHAR* const Swings[] = { TEXT("Atk_Sweep"), TEXT("Atk_Heavy"), TEXT("Atk_Cut") };
 		static const float SwingLands[] = { 0.73f, 0.98f, 0.52f };
 		SwordTurn = (SwordTurn + 1) % 3;
 		Him->PlayBlow(Swings[SwordTurn], SwingLands[SwordTurn], MoveTime * 0.6f);
@@ -809,7 +842,16 @@ void AACCharge::BeginStep(int32 Target, float Reach, bool bRank)
 	}
 	else
 	{
-		Him->PlayBlow(Cuts[Turn], Lands[Turn], MoveTime * 0.6f);
+		// Straight through someone dead ahead: the thrust; otherwise the riposte, the cut and the sweep in turn.
+		const FVector Look = Him->GetController() ? FRotator(0, Him->GetController()->GetControlRotation().Yaw, 0).Vector() : Him->GetActorForwardVector();
+		if (FVector::DotProduct(Look, Dir) > 0.97f && Travel > 300.0f)
+		{
+			Him->PlayBlow(TEXT("Atk_Thrust"), 0.72f, MoveTime * 0.6f);
+		}
+		else
+		{
+			Him->PlayBlow(Cuts[Turn], Lands[Turn], MoveTime * 0.6f);
+		}
 	}
 	UACSoundBank::Play(this, TEXT("swing"), bRank ? 0.9f : 0.7f, (bRank ? 0.8f : 1.05f) + 0.003f * FMath::Min(Chain, 40), 0.06f);
 	UACSoundBank::Play(this, TEXT("cloth"), 0.5f, 1.2f, 0.1f);
@@ -1101,6 +1143,19 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		StepReadyAt = T;
 	}
 	Body->Grunt(TEXT("hurt"), 0.7f, 0.45f);
+	// The light answers: a flash at the body; the hall's lamps pulse on every tenth of a chain.
+	if (KillLight)
+	{
+		KillLight->SetWorldLocation(Chest + FVector(0, 0, 30.0f));
+		KillLightAt = FPlatformTime::Seconds();
+	}
+	if (Chain > 0 && Chain % 10 == 0)
+	{
+		FlareAt = FPlatformTime::Seconds();
+		FlareStrength = 1.2f;
+	}
+	// The ones beside it flinch and are knocked back; a blast staggers a wider ring.
+	React(Chest, Kind == EKill::Blast ? 480.0f : 260.0f, Kind == EKill::Blast ? 160.0f : 70.0f, Kind == EKill::Blast);
 	if (Kind != EKill::Shot && Kind != EKill::Returned)
 	{
 		Rage(Count >= 114 ? 1.0f : 0.4f, Count >= 114);
@@ -1187,7 +1242,8 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 					Mesh->SetSimulatePhysics(true);
 					Mesh->SetEnableGravity(true);
 					Mesh->WakeAllRigidBodies();
-					Mesh->SetAllPhysicsLinearVelocity(Mind.Thrown * 0.6f + FVector(0, 0, 30.0f));
+					Mesh->bPauseAnims = true;   // physics has the body now: no pose to work out
+					Mesh->SetAllPhysicsLinearVelocity(Mind.Thrown * 0.85f + FVector(0, 0, Mind.Thrown.Size() > 600.0f ? 160.0f : 60.0f));   // a blast lifts them
 					Mesh->AddImpulseToAllBodiesBelow(Mind.Thrown * 0.25f, TEXT("spine_02"), true, true);
 				}
 				else
@@ -1247,9 +1303,34 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			continue;
 		}
 
+		if (!Mind.Shove.IsNearlyZero())
+		{
+			Body->AddActorWorldOffset(Mind.Shove * DeltaSeconds, true);
+			Mind.Shove *= FMath::Exp(-12.0f * DeltaSeconds);
+			if (Mind.Shove.SizeSquared() < 100.0f)
+			{
+				Mind.Shove = FVector::ZeroVector;
+			}
+		}
 		const FVector At = Body->GetActorLocation();
 		const FVector ToHim = (HimAt - At).GetSafeNormal2D();
 		const float Dist = FVector::Dist2D(HimAt, At);
+		// Detail by distance (113 standing bodies were 9 ms of the game thread, measured): far ones animate at a low
+		// rate and keep their feet still unless they are coming for him.
+		{
+			const bool bFar = Mind.bFar ? Dist > 2000.0f : Dist > 2400.0f;
+			if (bFar != Mind.bFar)
+			{
+				Mind.bFar = bFar;
+				Body->GetMesh()->SetComponentTickInterval(bFar ? 0.12f : 0.0f);
+			}
+			const bool bFeet = !bFar || Mind.State == EMind::Rushing || Mind.State == EMind::Backing || bLastOnes;
+			UCharacterMovementComponent* Feet = Body->GetCharacterMovement();
+			if (Mind.State != EMind::Idle && Mind.State != EMind::Turning && Feet->IsComponentTickEnabled() != bFeet)
+			{
+				Feet->SetComponentTickEnabled(bFeet);
+			}
+		}
 		const auto Face = [Body, DeltaSeconds](const FVector& Dir, float Rate)
 		{
 			if (!Dir.IsNearlyZero())
@@ -1303,6 +1384,8 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			Face((Mind.Talk - At).GetSafeNormal2D(), 60.0f);
 			if (Mind.AlertAt >= 0.0 && T >= Mind.AlertAt)
 			{
+				Body->GetCharacterMovement()->SetComponentTickEnabled(true);
+				Body->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 				Body->LookToward(true, HimAt + FVector(0, 0, 60.0f));   // the head first
 				SetState(Mind, EMind::Turning, FMath::FRandRange(0.2f, 0.45f));
 			}
@@ -1515,6 +1598,13 @@ void AACCharge::TickHall(float DeltaSeconds)
 	{
 		return;
 	}
+	if (KillLight)
+	{
+		const float Since = static_cast<float>(FPlatformTime::Seconds() - KillLightAt);
+		SetLit(KillLight, Since < 0.14f ? 3200.0f * (1.0f - Since / 0.14f) : 0.0f);
+	}
+	const float FlareAge = static_cast<float>(FPlatformTime::Seconds() - FlareAt);
+	const float Flare = FlareAge < 0.35f ? FlareStrength * (1.0f - FlareAge / 0.35f) : 0.0f;
 	// The lamps die behind him, rank by rank, once the killing has begun.
 	const float HimAlong = AlongOf(Him->GetActorLocation());
 	const double T = Now();
@@ -1529,6 +1619,10 @@ void AACCharge::TickHall(float DeltaSeconds)
 		{
 			Lamp.DieAt = T + FMath::FRandRange(0.0f, 0.5f);
 		}
+		if (Lamp.DieAt < 0.0 || T < Lamp.DieAt)
+		{
+			SetLit(Light->GetLightComponent(), Lamp.Base * (1.0f + Flare));   // the flare and the pulse
+		}
 		if (Lamp.DieAt >= 0.0 && T >= Lamp.DieAt)
 		{
 			if (!Lamp.bHeard)
@@ -1540,7 +1634,7 @@ void AACCharge::TickHall(float DeltaSeconds)
 			// A stutter, then down to an ember: the hall goes dark behind him, but never where he stands.
 			const float Ember = FMath::Abs(Lamp.Along - HimAlong) < 900.0f ? 0.55f : 0.12f;
 			const float Left = Age < 0.35f ? (FMath::FRand() < 0.5f ? 0.15f : 1.0f) : Ember;
-			Light->GetLightComponent()->SetIntensity(Lamp.Base * Left);
+			SetLit(Light->GetLightComponent(), Lamp.Base * Left);
 		}
 	}
 }
@@ -1564,6 +1658,9 @@ void AACCharge::Flourish(const FVector& Dir)
 	UACSoundBank::Play(this, TEXT("swing"), 1.0f, 0.75f, 0.02f);
 	UACSoundBank::Play(this, TEXT("charge_boom"), 0.8f, 1.15f, 0.02f);
 	Rage(1.0f, true);
+	FlareAt = FPlatformTime::Seconds();
+	FlareStrength = 2.5f;   // the hall's lamps flare with it
+	React(Him->GetActorLocation(), CVarChargeFlourishReach.GetValueOnGameThread() * 1.8f, 150.0f, true);
 	const FVector At = Him->GetActorLocation();
 	const float Reach = CVarChargeFlourishReach.GetValueOnGameThread() * (Arm == EArm::Sword ? 1.4f : 1.0f);
 	TArray<TPair<float, int32>> Round;
@@ -1611,6 +1708,31 @@ void AACCharge::Burst(const TCHAR* What)
 	BurstLeft = 16;
 }
 
+void AACCharge::React(const FVector& At, float Radius, float Push, bool bHeavy)
+{
+	for (FMind& Mind : Minds)
+	{
+		AACCrowd* Body = Mind.Body.Get();
+		if (!Body || Mind.bReserve || Mind.State == EMind::Dead || Mind.Role == ERole::Door || Mind.State == EMind::Winding || Mind.State == EMind::Aiming)
+		{
+			continue;
+		}
+		const FVector Away = Body->GetActorLocation() - At;
+		const float Dist = Away.Size2D();
+		if (Dist > Radius || Dist < 1.0f)
+		{
+			continue;
+		}
+		const float Near = 1.0f - Dist / Radius;
+		Mind.Shove += Away.GetSafeNormal2D() * Push * (0.5f + Near) * 4.0f;   // spent over a quarter of a second
+		Body->PlayClip(bHeavy || Near > 0.6f ? TEXT("Hit_Heavy") : TEXT("Hit_Light"), 0.04f, 0.2f, false, true);
+		if (Mind.State == EMind::Idle && Mind.AlertAt < 0.0)
+		{
+			Mind.AlertAt = Now() + 0.05;   // nobody beside it is still talking
+		}
+	}
+}
+
 void AACCharge::Rage(float Chance, bool bCry)
 {
 	// He is beyond enraged (his note): a snarl or a roar on his cuts, a long cry on the big ones. Never two over
@@ -1643,7 +1765,7 @@ void AACCharge::TickCamera()
 		const float Real = static_cast<float>(FApp::GetDeltaTime());
 		FollowSpot->SetWorldLocation(FMath::VInterpTo(FollowSpot->GetComponentLocation(), Want, Real, 10.0f));
 		FollowSpot->SetWorldRotation(((Him->GetActorLocation() + FVector(0, 0, 60.0f)) - FollowSpot->GetComponentLocation()).Rotation());
-		FollowSpot->SetIntensity(DoneAt >= 0.0 ? 0.0f : CVarChargeSpot.GetValueOnGameThread());
+		SetLit(FollowSpot, DoneAt >= 0.0 ? 0.0f : CVarChargeSpot.GetValueOnGameThread());
 	}
 	if (!Him || !Him->Boom || Him->IsAiming())
 	{
