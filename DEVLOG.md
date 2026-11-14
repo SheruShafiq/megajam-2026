@@ -3283,3 +3283,26 @@ my question which to use: "Both, and then we'll choose whatever has better resul
 - **Tested and not.** Voices: measured and transcribed, not heard in the game. HUD: pictures only.
 
 ![HUD mock-up: the fight](Handoff/hud/hud_mockup_fight.png)
+
+### 2026-11-14 (day 3), 02:25-02:38 by the PC clock: the night's off-editor work, candidates behind switches (claude-side)
+**The lead's word** (the human asleep): fix at the cause, keep candidates, hand over behind switches with the old as
+default, then off-editor ideas by score.
+- **Axon's voice, every line** (16, in a younger stock voice, `<name>_w`): on the 8 lines his old voice starved
+  (the shouts, the plea, all four grunts) 8-16 kHz comes up 4 to 13 dB; on the 8 already open it is level. A whisper
+  check: two stammer once, inside the subtitle's sense. $0.083. `devlog/audio/takes_nov14/CANDIDATES.md`.
+- **Axon's chest:** the driver's slim (2d098ab) eases out over the top fifth of the torso and left a 1.5-2 cm shelf
+  under the collar: the bulge in his side frame. `cast_chest_profile.py` (Blender) evens that band, front only:
+  `axonv3c_ue.glb`. The aim pose checked in Blender (the arms do not pull the chest forward). Proof
+  `devlog/look/review_nov14/axon_chest_profile.png`. Not in the engine.
+- **More takes of the most-heard sounds** (stone and roof steps x2, near miss, ricochet, casing, fall): $0.015. One
+  ricochet came back thin (centroid 7.2 kHz against 2.4) and was asked again once with more body. New takes were 4-5 dB
+  softer than the take they alternate with (matched peaks, not body): `match_take` in `gen_sounds.py` now matches the
+  loudest 20 ms within 2 dB. Import only: the bank picks the takes.
+- **Idea 41:** the court's voice on the menu stamps (Proceed / So ordered / This court is adjourned) and the pause
+  (The court is in recess / We will continue), with the court's hall. $0.007. Not wired.
+- **The roof's stairhead** (his note: the hut reads as a cottage): `Handoff/house/make_stairhead.py`, squat and
+  flat-roofed in the house's brick, an iron door leaf of its own; placement in `Handoff/house/INSTALL.md`.
+- **Tested and not.** All measured or rendered off the editor; none in the engine, none heard or seen in the game.
+  A morning list for him is in `NOW.md` ("For his morning, Nov 14").
+
+![The roof's stairhead, a candidate](devlog/look/review_nov14/roof_stairhead.png)

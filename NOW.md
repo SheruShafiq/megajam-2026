@@ -221,6 +221,8 @@ A sixth set. Anything in `PLAN.md` "Open" that is not on this page.
       `ac.HudV2 1` if the driver gets to it (spec `Handoff/hud/SPEC.md`).
 - [ ] **Axon's chest**: the shelf under the collar evened on top of the driver's slim, `axonv3c_ue.glb`; side-on proof
       `devlog/look/review_nov14/axon_chest_profile.png`.
+- [ ] **The roof's stairhead** (his "brick hut reads as a cottage"): squat, flat-roofed, the house's brick, an iron
+      door: `devlog/look/review_nov14/roof_stairhead.png`; behind `ac.Stairhead 1`.
 - Added without a switch (variety only): second and third takes of the stone and roof footsteps, near miss,
   ricochet, casing and fall; the court's voice on the menu stamps and the pause (idea 41).
 
