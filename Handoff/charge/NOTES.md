@@ -77,8 +77,9 @@ How to play it: `Handoff/charge/PLAY.md` (one command; the keys; the `ac.Charge*
   fist (close-ups from the side and behind), a skewer, a blast. Fixed on the way: bind-pose bodies (reinforcements
   that had never animated), the camera inside a body or behind a pillar (both lifted out now), the hit's red block
   (now a soft edge), the parry fan filling the lens, weapon glints spotlighting the floor.
-- **Not right yet:** physics falls (bodies float, off); frame rate not re-measured on a quiet PC since the arsenal
-  (the last clean measure was before it: hall 13.3 ms vs court 11.2 at 1080p; standing bodies now always animate).
+- **Frame rate with the arsenal** (17:11, 1080p windowless, this PC shared with the driver): hall 15.7 ms mean, 33.5
+  worst, one frame of 3,333 over 33 ms; the title 15.3 and the court 13.3 in the same run.
+- **Not right yet:** physics falls (bodies float, off).
 
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
