@@ -3487,5 +3487,11 @@ then left for two hours with "test the game rigorously until you find a flaw to 
   20:05 build, which also reached the end card unattended): to Windowed and, from a fresh start, to Fullscreen, each
   saved, the game alive and answering, no crash report (before the fix both crashed within a second). This PC's
   game settings were backed up before the tests and put back after.
+- **After 20:00 (he asked to keep going):** Clyde in the dock moves a little, his own ask ("I love his pose, but a
+  little movement won't hurt"): a 10 s clip from generated video (Kling via fal, $0.94, then GEM-X), looped wherever he
+  stands in the dock: breath, a weight shift, eyes down and up. Review three's R4: the eyes are the tell (they flare to
+  six times their glow as a blow commits); the blade's flare, which had washed Vee white, cut to a third. R5: the
+  fighters' bars he asked for on Nov 13 now show only while something changes and 2.5 s after; none for Axon in the
+  bedroom, where one leg shot ends it. R10 re-framed: all four of its frames read now.
 **Tested and not.** Each fix framed from the player's camera at full size; the clock's hand measured (6 degrees a
 second, clockwise); two packages with unattended runs. Not played by him since his third notes.
