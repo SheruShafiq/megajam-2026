@@ -107,6 +107,7 @@ private:
 		int32 Health = 1;         // a heavy takes two        // far from him: animated at a low rate, feet still (the crowd's cost, measured)
 		FVector Shove = FVector::ZeroVector;   // a living body knocked back by a kill beside it    // on a thrown sword, then dropped where it stuck
 		float Eyes = 1.0f;
+		double NudgedAt = -10.0;  // real seconds: a body on the floor is shoved once a moment, never stacked
 		double CutAt = -1.0;      // cut by his dash as he passed: it stands, held, until then, and falls with the rest of the line
 		FVector CutDir = FVector::ForwardVector;
 	};
@@ -226,6 +227,8 @@ private:
 	float FlareStrength = 0.0f;
 	void React(const FVector& At, float Radius, float Push, bool bHeavy);
 	bool Spaced(const TCHAR* Kind, double Gap);
+	/** The dead on the floor are moved by what he does among them: shoved along Dir, stronger nearer At. */
+	void NudgeDead(const FVector& At, float Radius, const FVector& Dir, float Speed);
 	TMap<FString, double> SoundAt;
 	int32 KillsBy[static_cast<int32>(EKill::Count)] = {};
 	EArm Arm = EArm::Pistol;

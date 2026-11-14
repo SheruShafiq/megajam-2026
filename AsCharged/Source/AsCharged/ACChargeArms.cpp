@@ -263,6 +263,8 @@ void AACCharge::FireBlast()
 		}
 	}
 	Hit.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) { return A.Key < B.Key; });
+	// The dead in the cone go too: the floor in front of him is swept.
+	NudgeDead(Him->GetActorLocation() + Aim * Range * 0.45f, Range * 0.55f, Aim, 650.0f);
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	if (Combat)
 	{

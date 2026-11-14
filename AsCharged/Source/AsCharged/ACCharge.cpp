@@ -70,6 +70,8 @@ static TAutoConsoleVariable<float> CVarChargeFlourishReach(TEXT("ac.ChargeFlouri
 	TEXT("How far round him the flourish cuts, cm."));
 static TAutoConsoleVariable<int32> CVarChargeAutoParry(TEXT("ac.ChargeAutoParry"), 1,
 	TEXT("1: anything that would hit him he knocks aside by himself (his note, Nov 14); a Space timed to the white line still sends a bullet back. 0: a hit costs the chain and a stagger."));
+static TAutoConsoleVariable<float> CVarChargeNudge(TEXT("ac.ChargeNudge"), 1.0f,
+	TEXT("The 114: how hard the dead on the floor are thrown aside when he dashes or steps through them, or a blast passes (0: they lie still)."));
 static TAutoConsoleVariable<float> CVarChargeHisLight(TEXT("ac.ChargeHisLight"), 700.0f,
 	TEXT("The 114: the small light that rides with him on the lens side, figures only, candelas (0: none)."));
 static TAutoConsoleVariable<int32> CVarChargeDashCut(TEXT("ac.ChargeDashCut"), 1,
@@ -286,7 +288,7 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 	HisLight->RegisterComponent();
 	HisLight->SetIntensityUnits(ELightUnits::Candelas);
 	HisLight->SetIntensity(CVarF(TEXT("ac.ChargeHisLight"), 700.0f));
-	HisLight->SetAttenuationRadius(420.0f);
+	HisLight->SetAttenuationRadius(300.0f);   // him and the nearest: at 420 a press round him went chalk white
 	HisLight->SetSourceRadius(40.0f);
 	HisLight->SetLightColor(FLinearColor(1.0f, 0.82f, 0.72f));
 	HisLight->SetCastShadows(false);
@@ -1065,6 +1067,11 @@ void AACCharge::TickMove(float DeltaSeconds)
 		}
 	}
 	At.Z = Him->GetActorLocation().Z;
+	if (Move == EMove::Dash || Move == EMove::Step || Move == EMove::Rank)
+	{
+		// The dead he goes through are thrown aside (once each: a body only moves when it is near the leading edge).
+		NudgeDead(At + (MoveTo - MoveFrom).GetSafeNormal2D() * 40.0f, Move == EMove::Dash ? 95.0f : 80.0f, MoveTo - MoveFrom, Move == EMove::Dash ? 380.0f : 260.0f);
+	}
 	Him->SetActorLocation(At, false, nullptr, ETeleportType::TeleportPhysics);
 	Him->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	if (Move == EMove::Step || Move == EMove::Rank)
@@ -1951,6 +1958,44 @@ void AACCharge::Burst(const TCHAR* What)
 	BurstLeft = 16;
 }
 
+void AACCharge::NudgeDead(const FVector& At, float Radius, const FVector& Dir, float Speed)
+{
+	// His note: "more reactive enemy bodies". The dead lie by physics; he goes through them, a blast goes through them,
+	// and they move: thrown aside along the way he went, a little up, by how near they were.
+	if (CVarF(TEXT("ac.ChargeNudge"), 1.0f) <= 0.0f)
+	{
+		return;
+	}
+	for (FMind& Mind : Minds)
+	{
+		AACCrowd* Body = Mind.Body.Get();
+		if (!Body || Mind.State != EMind::Dead || !Mind.bRagdoll || Mind.bPutAway)
+		{
+			continue;
+		}
+		USkeletalMeshComponent* Mesh = Body->GetMesh();
+		if (!Mesh || !Mesh->IsSimulatingPhysics())
+		{
+			continue;
+		}
+		const FVector Pelvis = Mesh->GetBoneLocation(TEXT("pelvis"));
+		const float Dist = FVector::Dist2D(Pelvis, At);
+		if (Dist > Radius)
+		{
+			continue;
+		}
+		const double Real = FPlatformTime::Seconds();
+		if (Real - Mind.NudgedAt < 0.3)
+		{
+			continue;
+		}
+		Mind.NudgedAt = Real;
+		const float Near = 1.0f - Dist / Radius;
+		const FVector Away = (Dir.GetSafeNormal2D() * 0.7f + (Pelvis - At).GetSafeNormal2D() * 0.3f).GetSafeNormal2D();
+		Mesh->AddImpulse((Away + FVector(0, 0, 0.35f)) * Speed * (0.4f + 0.6f * Near) * CVarF(TEXT("ac.ChargeNudge"), 1.0f), NAME_None, true);
+	}
+}
+
 bool AACCharge::Spaced(const TCHAR* Kind, double Gap)
 {
 	// One sound of a kind at a time, at least this far apart (real seconds).
@@ -2008,6 +2053,26 @@ void AACCharge::Rage(float Chance, bool bCry)
 void AACCharge::Report() const
 {
 	UE_LOG(LogTemp, Display, TEXT("ACCharge: heavies knocked back %d; dashes that cut %d"), HeaviesStaggered, DashCuts);
+	{
+		// Where the dead lie at the end (a check on the physics: none in the air, none out of the hall).
+		float Highest = -1.0f;
+		float FarOut = 0.0f;
+		int32 Lying = 0;
+		for (const FMind& Mind : Minds)
+		{
+			const AACCrowd* Body = Mind.Body.Get();
+			if (!Body || Mind.State != EMind::Dead || Mind.bPutAway || !Mind.bRagdoll || Now() - Mind.StateAt < 2.0)   // the last few are still falling
+			{
+				continue;
+			}
+			++Lying;
+			const FVector Pelvis = Body->GetMesh()->GetBoneLocation(TEXT("pelvis"));
+			Highest = FMath::Max(Highest, Pelvis.Z - FloorZ);
+			const FVector Local = Pelvis - Origin;
+			FarOut = FMath::Max(FarOut, FMath::Abs(FVector::DotProduct(Local, Right)) - HalfWidth);
+		}
+		UE_LOG(LogTemp, Display, TEXT("ACCharge: %d dead on the floor; highest pelvis %.0f cm over the floor; furthest past a side wall %.0f cm"), Lying, Highest, FarOut);
+	}
 	UE_LOG(LogTemp, Display, TEXT("ACCharge: 114 in %.1f s; knife/sword %d, shot %d, returned %d, long step and flourish %d, answered %d, sawn-off %d, skewered %d, thrown gun %d; flourishes %d; best chain %d; hits taken %d; knocked aside %d"),
 		FPlatformTime::Seconds() - BeganReal, KillsBy[0], KillsBy[1], KillsBy[2], KillsBy[3], KillsBy[4], KillsBy[5], KillsBy[6], KillsBy[7], Flourishes, BestChain, HitsTaken, AutoParried);
 }
@@ -2028,7 +2093,7 @@ void AACCharge::TickCamera()
 	{
 		const FVector Lens = Him->Camera->GetComponentLocation();
 		const FVector Toward = (Lens - Him->GetActorLocation()).GetSafeNormal2D();
-		HisLight->SetWorldLocation(Him->GetActorLocation() + Toward * 150.0f + FVector(0, 0, 150.0f));
+		HisLight->SetWorldLocation(Him->GetActorLocation() + Toward * 90.0f + FVector(0, 0, 120.0f));   // close: its short reach lands on him, not on the press round him
 		SetLit(HisLight, bDone ? 0.0f : CVarF(TEXT("ac.ChargeHisLight"), 700.0f));
 	}
 	if (!Him || !Him->Boom || Him->IsAiming())
