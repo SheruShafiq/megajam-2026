@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_rage_3",
+ "place": "the 114: his cut",
+ "text": "[a savage shout, all his weight behind it] Haaah!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

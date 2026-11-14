@@ -1,4 +1,4 @@
-"""Every voice in the game: the script's spoken lines (SCRIPT.md) and each fighter's grunts, in the fighter's own voice.
+﻿"""Every voice in the game: the script's spoken lines (SCRIPT.md) and each fighter's grunts, in the fighter's own voice.
 
   python AsCharged/Scripts/gen_voices.py [--only vo_k_there,gr_vee_hurt_1] [--dry-run] [--remaster]
 
@@ -139,6 +139,15 @@ LINES = {
     "gr_clyde_dodge_1": (CLYDE, RAW, "Clyde steps out of the line", "[quick sharp breath out] Hff."),
     "gr_clyde_dodge_2": (CLYDE, RAW, "Clyde steps out of the line", "[short exhale through the nose] Hmph."),
     "gr_clyde_down": (CLYDE, RAW, "Clyde falls: the take ends", "[falling, a long pained groan] Aagh..."),
+    # The 114 (lane/charge, Nov 14, his note after playing it: "more violent and fun ... he's beyond enraged"). Wordless.
+    "gr_clyde_rage_1": (CLYDE, RAW, "the 114: his cut", "[enraged, through clenched teeth, a short savage roar] Raagh!"),
+    "gr_clyde_rage_2": (CLYDE, RAW, "the 114: his cut", "[furious snarl, short and hard] Hrrah!"),
+    "gr_clyde_rage_3": (CLYDE, RAW, "the 114: his cut", "[a savage shout, all his weight behind it] Haaah!"),
+    "gr_clyde_rage_4": (CLYDE, RAW, "the 114: his cut", "[growling, a ragged furious breath] Grrhh!"),
+    "gr_clyde_rage_5": (CLYDE, RAW, "the 114: his cut", "[a bellow of rage, short] Aaagh!"),
+    "gr_clyde_rage_6": (CLYDE, RAW, "the 114: his cut", "[spitting fury, one sharp shout] Hyah!"),
+    "gr_clyde_cry_1": (CLYDE, RAW, "the 114: the flourish, the thrown sword", "[a long enraged scream, raw and hoarse] Aaaaaaagh!"),
+    "gr_clyde_cry_2": (CLYDE, RAW, "the 114: the flourish, the thrown sword", "[roaring with everything he has left, long] Raaaaaagh!"),
     "gr_vee_effort_1": (VEE, RAW, "Vee's blow", "[fierce effort, a short cry] Hah!"),
     "gr_vee_effort_2": (VEE, RAW, "Vee's blow", "[through clenched teeth, effort] Nngh!"),
     "gr_vee_effort_3": (VEE, RAW, "Vee's blow, sobbing", "[a sobbing cry of effort] Hyah!"),

@@ -109,6 +109,7 @@ private:
 	void Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Start, const AActor* End);
 	AACCrowd* Spawn(const FVector& At, float Yaw, ERole InRole, bool bAlerted, bool bReserve = false);
 	void Report() const;
+	void Rage(float Chance, bool bCry);
 	void Burst(const TCHAR* What);
 	// The firm's weapons, taken (ACChargeArms.cpp).
 	ERole PickRole() const;
@@ -204,6 +205,7 @@ private:
 	float SavedMinPhysicsStep = -1.0f;
 	int32 HitsTaken = 0;
 	int32 AutoParried = 0;
+	double RageAt = -100.0;
 	int32 KillsBy[static_cast<int32>(EKill::Count)] = {};
 	EArm Arm = EArm::Pistol;
 	int32 Shells = 0;

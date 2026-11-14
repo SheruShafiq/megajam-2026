@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_rage_1",
+ "place": "the 114: his cut",
+ "text": "[enraged, through clenched teeth, a short savage roar] Raagh!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

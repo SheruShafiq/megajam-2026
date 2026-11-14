@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_rage_5",
+ "place": "the 114: his cut",
+ "text": "[a bellow of rage, short] Aaagh!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

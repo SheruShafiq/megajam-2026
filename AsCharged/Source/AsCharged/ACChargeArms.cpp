@@ -268,6 +268,7 @@ void AACCharge::Blast()
 	ReAimAt = Now() + 0.3;
 	Him->KickRecoil(2.5f);
 	Him->Kick(2.2f);
+	Rage(0.6f, false);
 	Punch = FMath::Max(Punch, 9.0f * CVarChargePunch.GetValueOnGameThread());
 	if (!UACSoundBank::Exists(this, TEXT("charge_sawnoff")))
 	{
@@ -306,7 +307,7 @@ void AACCharge::DoThrow()
 	}
 	Him->SetActorRotation(FRotator(0.0f, Dir.Rotation().Yaw, 0.0f));
 	Him->PlayBlow(TEXT("Atk_Heavy"), 0.98f, 0.1f);
-	Him->Grunt(TEXT("effort"), 0.8f, 1.0f);
+	Rage(1.0f, Arm == EArm::Sword);
 	UACSoundBank::Play(this, TEXT("swing"), 1.0f, 0.7f, 0.03f);
 
 	FThrown Flight;

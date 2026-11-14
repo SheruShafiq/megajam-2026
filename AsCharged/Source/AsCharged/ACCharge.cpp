@@ -813,7 +813,7 @@ void AACCharge::BeginStep(int32 Target, float Reach, bool bRank)
 	}
 	UACSoundBank::Play(this, TEXT("swing"), bRank ? 0.9f : 0.7f, (bRank ? 0.8f : 1.05f) + 0.003f * FMath::Min(Chain, 40), 0.06f);
 	UACSoundBank::Play(this, TEXT("cloth"), 0.5f, 1.2f, 0.1f);
-	Him->Grunt(TEXT("effort"), 0.5f, bRank ? 1.0f : 0.25f);
+	Rage(bRank ? 1.0f : 0.35f, bRank);
 	StepReadyAt = Now() + CVarChargeCooldown.GetValueOnGameThread();
 	Alert(MoveTo, 500.0f, 0.15f);
 }
@@ -1101,6 +1101,10 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		StepReadyAt = T;
 	}
 	Body->Grunt(TEXT("hurt"), 0.7f, 0.45f);
+	if (Kind != EKill::Shot && Kind != EKill::Returned)
+	{
+		Rage(Count >= 114 ? 1.0f : 0.4f, Count >= 114);
+	}
 	// The percussion is the chain: a drum on every kill, climbing with it, and a boom on every tenth (and the last).
 	UACSoundBank::Play(this, TEXT("charge_drum"), FMath::Min(0.45f + 0.018f * Chain, 0.95f), 0.86f + 0.009f * FMath::Min(Chain, 30), 0.03f);
 	if (Chain % 10 == 0 || Count >= 114)
@@ -1559,6 +1563,7 @@ void AACCharge::Flourish(const FVector& Dir)
 	Him->Kick(1.5f);
 	UACSoundBank::Play(this, TEXT("swing"), 1.0f, 0.75f, 0.02f);
 	UACSoundBank::Play(this, TEXT("charge_boom"), 0.8f, 1.15f, 0.02f);
+	Rage(1.0f, true);
 	const FVector At = Him->GetActorLocation();
 	const float Reach = CVarChargeFlourishReach.GetValueOnGameThread() * (Arm == EArm::Sword ? 1.4f : 1.0f);
 	TArray<TPair<float, int32>> Round;
@@ -1604,6 +1609,22 @@ void AACCharge::Burst(const TCHAR* What)
 	}
 	BurstName = FString::Printf(TEXT("burst_%s%d"), What, Taken);
 	BurstLeft = 16;
+}
+
+void AACCharge::Rage(float Chance, bool bCry)
+{
+	// He is beyond enraged (his note): a snarl or a roar on his cuts, a long cry on the big ones. Never two over
+	// each other, and not on every blow (a wall of shouting is noise).
+	AACPlayer* Him = Player.Get();
+	const double Real = FPlatformTime::Seconds();
+	if (!Him || Real - RageAt < (bCry ? 0.4 : 0.75) || FMath::FRand() > Chance)
+	{
+		return;
+	}
+	RageAt = Real + (bCry ? 1.0 : 0.0);
+	const FName Take = bCry ? FName(*FString::Printf(TEXT("gr_clyde_cry_%d"), FMath::RandRange(1, 2)))
+		: FName(*FString::Printf(TEXT("gr_clyde_rage_%d"), FMath::RandRange(1, 6)));
+	UACSoundBank::Play(this, Take, bCry ? 0.95f : 0.8f, FMath::FRandRange(0.96f, 1.04f), 0.0f, Him->GetRootComponent());
 }
 
 void AACCharge::Report() const
