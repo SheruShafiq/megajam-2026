@@ -102,6 +102,8 @@ public:
 	// The camera report (idea 73): after the end title, his night as the sheet a camera assistant fills in.
 	bool bReport = false;
 	double ReportAt = 0.0;
+	/** The handover (the Workprint): the court stamps AS CHARGED on its last picture and the pencil crosses it out. */
+	double HandoverAt = -100.0;
 	/** Takes of a scene of the night (1 HOME, 2 THE BEDROOM, 3 THE ROOF, 4 THE FIRE): one when it was never retaken. */
 	int32 TakesOf(int32 Scene) const { return Scene >= 0 && Scene < 8 ? FMath::Max(1, SceneTakes[Scene]) : 1; }
 	/** "P, print it": the scene was printed from the slate after a third fall, not played to its end. */

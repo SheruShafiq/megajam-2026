@@ -2608,7 +2608,7 @@ void AACDirector::TickBeat(float Step)
 			ClearText();   // he does not answer (the court has played its cut; he has nothing it would hear)
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(2.2f))
+		else if (StepIndex == 2 && After(IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0 ? 0.8f : 2.2f))
 		{
 			NextStep();
 		}
@@ -2618,17 +2618,43 @@ void AACDirector::TickBeat(float Step)
 			Gavel();
 			ClearText();
 			Hush();
-			Black = 1.0f;
-			Card(TEXT("end of reel"), TEXT("THE COURT'S CUT"));
+			if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint")) && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
+			{
+				// The Workprint's handover: on the court's own last picture the court stamps AS CHARGED; the director's pencil
+				// crosses it out and writes "the night, uncut" (the HUD draws it from HandoverAt).
+				HandoverAt = FPlatformTime::Seconds();
+				UACSoundBank::Play(this, TEXT("stamp_thud"), 0.8f);
+			}
+			else
+			{
+				Black = 1.0f;
+				Card(TEXT("end of reel"), TEXT("THE COURT'S CUT"));
+			}
 			NextStep();
 		}
 		else if (StepIndex == 4)
 		{
-			Black = 1.0f;
-			if (After(2.8f))
+			const bool bHanding = FPlatformTime::Seconds() - HandoverAt < 10.0;
+			if (bHanding)
 			{
-				Card(TEXT(""), TEXT(""));
-				NextStep();
+				if (Crossed(0.9f) || Crossed(1.15f) || Crossed(1.5f))
+				{
+					UACSoundBank::Play(this, TEXT("wax_squeak"), 0.45f, 1.0f, 0.08f);
+				}
+				if (After(3.4f))
+				{
+					Black = 1.0f;
+					NextStep();
+				}
+			}
+			else
+			{
+				Black = 1.0f;
+				if (After(2.8f))
+				{
+					Card(TEXT(""), TEXT(""));
+					NextStep();
+				}
 			}
 		}
 		else if (StepIndex == 5)

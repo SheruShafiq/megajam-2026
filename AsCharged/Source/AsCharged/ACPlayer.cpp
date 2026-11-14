@@ -779,6 +779,7 @@ void AACPlayer::InputSecondary(bool bDown)
 
 void AACPlayer::InputParry()
 {
+	ParryInputReal = FPlatformTime::Seconds();
 	// A test hand answering a tell: the timed defence of whatever he holds. With the pistol that is his feet.
 	if (Agency != EACAgency::Fight)
 	{
@@ -837,6 +838,7 @@ void AACPlayer::InputFire()
 
 void AACPlayer::InputPrimary()
 {
+	PrimaryRealStamp = FPlatformTime::Seconds();
 	if (Agency != EACAgency::Fight || Mode == EACPlayerMode::Dead)
 	{
 		return;
