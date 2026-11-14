@@ -211,6 +211,20 @@ A sixth set. Anything in `PLAN.md` "Open" that is not on this page.
 - One line for the dev log on what went into the generator for the cast (words, pictures, which).
 
 ## For his morning, Nov 14 (the night's work, waiting for his ear and eye; drivers add theirs here)
+**claude-vidmo** (motion from video; in the game behind switches, today's clips the default; all pushed):
+- [ ] **Vee** (installed by claude-notes): `ac.VeeVid 1` all ten; film `devlog/video/vee_ingame_today_vs_vid.mp4`
+      (left today, right new). One at a time: `ac.VeeCut Vid_Slash1`, `ac.VeeSweep Vid_Sweep`, `ac.VeeThrust Vid_Thrust`,
+      `ac.VeeGuard Vid_Guard`, `ac.VeeParried`, `ac.VeeHitLight`, `ac.VeeHitHard`, `ac.VeeStagger`, `ac.VeePlead`, `ac.VeeKnees`.
+- [ ] **The judge, court (beat 2)**: `ac.JudgeVid 1` generated, `ac.JudgeVid 2` his wife's take; film
+      `devlog/video/judge_ingame_today_gen_her.mp4` (left today, middle generated, right hers). Seat height by
+      `ac.JudgeVidLift` / `ac.JudgeHerLift` ("forward up" cm, 11 24 and 17 38).
+- [ ] **Clyde and Axon, blades and bullets (beat 13)**: `ac.CastVid 1`: Clyde's shot, Axon's aim, shot, hit and his
+      drag on the floor after the leg shot. The self-play film does not show them (the camera faces the door): play it.
+- [ ] Any clip in any slot: `ac.ClipSwap "Body:Slot=Clip;..."`, e.g. `"Judge:Preside=Vid_JudgeRead"`. Clips not yet
+      in the game: Clyde's cut, guard, hit, standing over Vee, the match; two crowd reactions (`Handoff/anim/vidmo/`).
+- [ ] **Not measured yet** (needs the editor; for the driver's night queue): joints per clip with
+      `Handoff/anim/scripts/joint_limits_clip.py --skeleton <body> --clips /Game/Anim/JudgeV2/A_Vid_JudgeOrder,...`
+      (fingers only with `cast_hand_check.py`), hand close-ups (`hand_shots.py`), feet on the floor.
 **claude-side** (off-editor; all pushed; nothing replaces a default without his word):
 - [ ] **Clyde's argument** in the style he picked (real_b, notyou_b): listen to
       `devlog/audio/side_nov14/clyde_argument_in_order.wav`. In the game behind `ac.ClydeTakes 1` once the driver wires it.
