@@ -32,6 +32,8 @@ NEW = {
     "clydev3": ("Handoff/characters_in/meshy_20261113/fitted/clydev3_ue.glb", "Accused", "SK_ClydeV3"),
     "judgev3": ("Handoff/characters_in/meshy_20261113/fitted/judgev3_ue.glb", "Faceless", "SK_JudgeV3"),
     "axonv3": ("Handoff/characters_in/meshy_20261113/fitted/axonv3_ue.glb", "Brother", "SK_AxonV3"),
+    # Nov 14, his note 4: the chest 30% less deep (scripts/cast_slim_torso.py); a new asset (a reimport kept the old geometry)
+    "axonv3b": ("Handoff/characters_in/meshy_20261113/fitted/axonv3b_ue.glb", "Brother", "SK_AxonV3b"),
     # his background figures (claude-cast, Nov 14 night; fitted against the clip donors): the court's gallery
     "npc_ponytail": ("Handoff/characters_in/meshy_20261113/fitted/npc/npc_ponytail_ue.glb", "Wife", "SK_NpcPonytail"),
     "npc_suitm": ("Handoff/characters_in/meshy_20261113/fitted/npc/npc_suitm_ue.glb", "Faceless", "SK_NpcSuitM"),

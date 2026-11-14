@@ -180,7 +180,7 @@ void AACFighter::SetBody(EACBody NewBody)
 	static const TCHAR* CastV3Meshes[] = {
 		TEXT("/Game/Characters/Accused/clydev3_ue/SkeletalMeshes/SK_ClydeV3.SK_ClydeV3"),
 		nullptr,
-		TEXT("/Game/Characters/Brother/axonv3_ue/SkeletalMeshes/SK_AxonV3.SK_AxonV3"),
+		TEXT("/Game/Characters/Brother/axonv3b_ue/SkeletalMeshes/SK_AxonV3b.SK_AxonV3b"),   // his note 4 (Nov 14): the chest less deep
 		nullptr,
 		nullptr,   // the judge stays on his previous body (his note 5, Nov 13 night: he likes it far more); ac.JudgeV3 1 for the new one
 		nullptr, nullptr };
