@@ -1,0 +1,7 @@
+{
+ "name": "vo_r_handler",
+ "place": "the 114: to all of them, before the first",
+ "text": "[low, slow, dangerous calm] Which one of you is the handler?",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,0 +1,7 @@
+{
+ "name": "vo_r_house",
+ "place": "the 114: he walks into the hall",
+ "text": "[very quiet, cold, every word deliberate, barely contained rage] You put her in my house.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}
