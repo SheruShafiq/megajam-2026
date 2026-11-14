@@ -25,6 +25,7 @@ static TAutoConsoleVariable<int32> CVarCastV3(
 static TAutoConsoleVariable<int32> CVarNpcCast(
 	TEXT("ac.NpcCast"), 1,
 	TEXT("1: the court's gallery wears his background figures (ponytail woman, suit man, casual man); 0: the elders and the faceless. Play start."));
+static TAutoConsoleVariable<float> CVarVeeSink(TEXT("ac.VeeSink"), 1.2f, TEXT("How far Vee's body is set down into the floor, cm (she floated about 1 cm). Play start."));
 static TAutoConsoleVariable<int32> CVarJudgeV3(
 	TEXT("ac.JudgeV3"), 0,
 	TEXT("1: the judge on his v3 body; 0 (default, his note 5, Nov 13 night): his previous body. Play start."));
@@ -292,6 +293,12 @@ void AACFighter::SetBody(EACBody NewBody)
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	BodyMesh->SetAnimInstanceClass(UACAnimInstance::StaticClass());
 	ApplyFigureLook();
+	{
+		// Vee stood about a centimetre above the floor (his note 14, Nov 14): her body set down by ac.VeeSink.
+		const float Want = Index == 1 ? CVarVeeSink.GetValueOnGameThread() : 0.0f;
+		BodyMesh->AddRelativeLocation(FVector(0.0f, 0.0f, FeetSunk - Want));
+		FeetSunk = Want;
+	}
 
 	// Each body has its own copies of the clips (its own skeleton, its own proportions): /Game/Anim/<Body>/A_<Clip>.
 	// A body without them still stands and blends between its poses; it only cannot walk properly.

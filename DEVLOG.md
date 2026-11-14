@@ -128,6 +128,8 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 | Roboto (Light, Regular, Italic, Bold) | Ships with Unreal Engine 5.9 (`Engine/Content/EngineFonts`, `Engine/Content/Slate/Fonts`); nothing was downloaded | Apache License 2.0 (`Engine/Source/ThirdParty/Licenses/ROBOTO_License.txt`) | All on-screen lettering; the start-up picture |
 | NVIDIA DLSS Unreal Engine plugin 8.7.2 (`Plugins/DLSS`, `Plugins/StreamlineNGXCommon`; ships `nvngx_dlss.dll`, `nvngx_dlssd.dll`) | NVIDIA, `2026.07.21_UE5.8_DLSS4.5Plugin_v8.7.2.zip` from developer.nvidia.com (URL in `tools/dlss59-port.ps1`); added 2026-11-12 | NVIDIA RTX SDK License (`Documentation/NVIDIA RTX SDK EULA.pdf` in the zip) | Renders the picture at two thirds size and upscales it on RTX cards. Not in git: restored from the zip |
 
+- **Lato** (Regular, Bold), the subtitles' face since Nov 14: Łukasz Dziedzic, SIL Open Font License 1.1, from the Google Fonts repository (github.com/google/fonts, ofl/lato); licence beside it, `AsCharged/Content/Fonts/OFL-Lato.txt`. Shipped as plain files. Added by claude-notes.
+
 ## Submission checklist
 - [ ] Packaged Windows Shipping build, tested from the extracted zip (a development zip passed on Nov 12, 02:20 ET: it played itself to the end card from a clean folder; the final zip still has to pass the same test)
 - [ ] `TeamName_GameName.zip`, under 1 GB, uploaded to my itch.io page and submitted to the jam
@@ -3216,3 +3218,8 @@ at `ac.EyeGlow` 4 in a 3 cm sphere (only the eye's white lights). Pitch-black sh
 7 [1] The opening's three strikes faster (each 0.5 s, all three in 1.3 s). 8 [2] Vee's exhibit framed from his shoulder
 on a long lens (38). 9 [17] The ending: the gavel close as "As charged" is said, landing as it ends, a hard cut to
 the title, which slowly grows. Frames: `items_6_9.png`. **Built, framed; not played.**
+10-12 (02:10-02:25): [5] F is the film's button (open, wash, push off, go on; pad Y); every prompt says F; Space stays the
+parry. [1] Subtitles in Lato Bold (SIL OFL, logged under sourced assets) with a thin dark edge all round and a soft
+drop: `subtitles_lato.png`. [14] Vee set 1.2 cm down (`ac.VeeSink`). Not done yet: the HUD's designed look (a mock-up
+first, his note 5), Axon's chest (Blender, note 4), the rest of Clyde's argument re-voiced (waits for his picks).
+**Built, framed; not played.**

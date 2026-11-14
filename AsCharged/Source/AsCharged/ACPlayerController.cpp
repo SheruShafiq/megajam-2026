@@ -166,6 +166,9 @@ void AACPlayerController::SetupInputComponent()
 	}
 	BindMenuKeys();
 	InputComponent->BindKey(EKeys::M, IE_Pressed, this, &AACPlayerController::OnMarkKey).bExecuteWhenPaused = true;
+	// F: the film's button, interaction (his note 5, Nov 14); Space stays the knife's parry
+	InputComponent->BindKey(EKeys::F, IE_Pressed, this, &AACPlayerController::OnInteractKey);
+	InputComponent->BindKey(EKeys::Gamepad_FaceButton_Top, IE_Pressed, this, &AACPlayerController::OnInteractKey);
 	for (const FKey& Key : { EKeys::Q, EKeys::Gamepad_Special_Left })
 	{
 		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnQuitKey).bExecuteWhenPaused = true;
@@ -598,5 +601,17 @@ void AACPlayerController::PlayerTick(float DeltaTime)
 		View->CaptureMouse(true);
 		View->LockMouseToViewport(true);
 		View->ShowCursor(false);
+	}
+}
+
+void AACPlayerController::OnInteractKey()
+{
+	if (FilmTakesButton())
+	{
+		return;
+	}
+	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
+	{
+		Mode->ChooseAfterFall(0);   // after a fall: this take again
 	}
 }

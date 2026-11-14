@@ -379,7 +379,7 @@ void FACSettings::Build()
 		{ TEXT("Aim the pistol"), TEXT("RIGHT MOUSE   pad: left trigger") },
 		{ TEXT("Left hand: the knife (raised on time, it knocks a blow or a bullet away)"), TEXT("SPACE   pad: A or right shoulder") },
 		{ TEXT("Reload"), TEXT("R   pad: X") },
-		{ TEXT("The film's button"), TEXT("SPACE   LEFT MOUSE   pad: A") },
+		{ TEXT("The film's button: open, wash, go on"), TEXT("F   pad: Y") },
 		{ TEXT("Hurry"), TEXT("SHIFT   pad: left stick click") },
 		{ TEXT("Hold the film"), TEXT("ESC   P   pad: start") },
 	};

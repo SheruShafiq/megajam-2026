@@ -55,7 +55,7 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	// Content/Fonts (SIL Open Font License, see DEVLOG): "Carved", Roman inscriptional capitals, what is cut over a
 	// courthouse door and what a title card wears; and "Typed", a typewriter, the face of both a charge sheet and a
 	// shooting script. If the files are not there the engine's font stands in.
-	static TSharedPtr<const FCompositeFont> Carved, Typed;
+	static TSharedPtr<const FCompositeFont> Carved, Typed, Broadcast;
 	static bool bLooked = false;
 	if (!bLooked)
 	{
@@ -76,14 +76,16 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 			return Made;
 		};
 		Carved = Family({ MakeTuple(TEXT("Regular"), TEXT("Cinzel-Regular.ttf")), MakeTuple(TEXT("Bold"), TEXT("Cinzel-Bold.ttf")) });
+		// the subtitles' face (his note 1, Nov 14: a broadcast look): Lato, SIL Open Font License (DEVLOG, sourced assets)
+		Broadcast = Family({ MakeTuple(TEXT("Regular"), TEXT("Lato-Regular.ttf")), MakeTuple(TEXT("Bold"), TEXT("Lato-Bold.ttf")) });
 		Typed = Family({ MakeTuple(TEXT("Regular"), TEXT("CourierPrime-Regular.ttf")), MakeTuple(TEXT("Bold"), TEXT("CourierPrime-Bold.ttf")),
 			MakeTuple(TEXT("Italic"), TEXT("CourierPrime-Italic.ttf")) });
 	}
 	const FString Cut(Face);
 	const float Points = FMath::Max(6.0f, Px * Scale * 0.75f);
 	FSlateFontInfo Info(Font, Points, FName(Face));
-	if (Cut == TEXT("Sub")) { Info = FSlateFontInfo(Font, Points, FName(TEXT("Regular"))); }
-	else if (Cut == TEXT("SubName")) { Info = FSlateFontInfo(Font, Points, FName(TEXT("Bold"))); }
+	if (Cut == TEXT("Sub")) { Info = Broadcast ? FSlateFontInfo(Broadcast, Points, FName(TEXT("Bold"))) : FSlateFontInfo(Font, Points, FName(TEXT("Regular"))); }
+	else if (Cut == TEXT("SubName")) { Info = Broadcast ? FSlateFontInfo(Broadcast, Points, FName(TEXT("Regular"))) : FSlateFontInfo(Font, Points, FName(TEXT("Bold"))); }
 	if (Cut.StartsWith(TEXT("Carved")))
 	{
 		Info = Carved ? FSlateFontInfo(Carved, Points, FName(Cut == TEXT("CarvedBold") ? TEXT("Bold") : TEXT("Regular"))) : FSlateFontInfo(Font, Points, FName(Cut == TEXT("CarvedBold") ? TEXT("Bold") : TEXT("Light")));
@@ -109,11 +111,11 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	if (Cut.StartsWith(TEXT("Sub")))
 	{
 		// The subtitle's soft shadow: a faint dark ring, then a dark copy dropped a little, under the white.
-		const float R = 2.0f * FMath::Max(Scale, 0.5f);
+		const float R = 1.6f * FMath::Max(Scale, 0.5f);   // a broadcast caption: a thin dark edge all round, then a soft drop
 		for (int32 Around = 0; Around < 8; ++Around)
 		{
 			const float A = Around * PI / 4.0f;
-			FCanvasShapedTextItem Halo(FVector2D(FMath::RoundToFloat(Left + R * FMath::Cos(A)), FMath::RoundToFloat(Y + R * FMath::Sin(A))), Shaped, FLinearColor(0, 0, 0, 0.16f * Color.A));
+			FCanvasShapedTextItem Halo(FVector2D(FMath::RoundToFloat(Left + R * FMath::Cos(A)), FMath::RoundToFloat(Y + R * FMath::Sin(A))), Shaped, FLinearColor(0, 0, 0, 0.55f * Color.A));
 			Canvas->DrawItem(Halo);
 		}
 		FCanvasShapedTextItem Drop(FVector2D(FMath::RoundToFloat(Left), FMath::RoundToFloat(Y + 2.0f * R)), Shaped, FLinearColor(0, 0, 0, 0.45f * Color.A));

@@ -323,7 +323,7 @@ void AACDirector::TickAmbush(float Step)
 		GoalMarker = Wash->GetActorLocation() + FVector(0, 0, 120.0f);
 		GoalLabel = TEXT("Wash");
 		Hint = TEXT("W A S D walk   MOUSE look");
-		if (FVector::Dist2D(Here, Wash->GetActorLocation()) < 110.0f && Pressed(TEXT("SPACE  wash")))
+		if (FVector::Dist2D(Here, Wash->GetActorLocation()) < 110.0f && Pressed(TEXT("F  wash")))
 		{
 			GoalLabel.Reset();
 			Hint.Reset();
@@ -357,7 +357,7 @@ void AACDirector::TickAmbush(float Step)
 		}
 		NextStep();
 	}
-	else if (StepIndex == 3 && Pressed(TEXT("SPACE  push her off")))
+	else if (StepIndex == 3 && Pressed(TEXT("F  push her off")))
 	{
 		// He turns and throws her off; she lands on her feet two metres away, knife up. The fight is his.
 		const FVector Away = (Wife->GetActorLocation() - Here).GetSafeNormal2D();
@@ -2643,12 +2643,12 @@ void AACDirector::TickBeat(float Step)
 					}
 					// His note 22 (Nov 13 night): the door starts shut, a small mark shows where it is, and he opens it.
 					const bool bNear = bUpstairs && FVector::Dist(Here, Door) < 230.0f;
-					if (bNear && !bBedroomDoorOpened && Pressed(TEXT("SPACE  open the door")))
+					if (bNear && !bBedroomDoorOpened && Pressed(TEXT("F  open the door")))
 					{
 						bBedroomDoorOpened = true;
 						UACSoundBank::Play(this, TEXT("door"), 0.8f);
 					}
-					else if (!bNear && !bBedroomDoorOpened && Prompt == TEXT("SPACE  open the door"))
+					else if (!bNear && !bBedroomDoorOpened && Prompt == TEXT("F  open the door"))
 					{
 						Prompt.Reset();
 						bWaitingForButton = false;
@@ -2676,7 +2676,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			else if (ToStairs < 170.0f)
 			{
-				if (Pressed(TEXT("SPACE  go up")))
+				if (Pressed(TEXT("F  go up")))
 				{
 					GoTo(EACBeat::DuelOne);
 				}
@@ -2799,7 +2799,7 @@ void AACDirector::TickBeat(float Step)
 		{
 			Credit = TEXT("Made in four days for the 2026 Epic AI MegaJam, by one person and one AI.");
 		}
-		if (After(6.0f) && Pressed(TEXT("SPACE  from the top")))
+		if (After(6.0f) && Pressed(TEXT("F  from the top")))
 		{
 			GoTo(EACBeat::Title);
 		}

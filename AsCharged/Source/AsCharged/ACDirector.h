@@ -143,7 +143,7 @@ private:
 	FString ArguePending;
 	double LineClearsAt = 0.0;
 	/** Shows the prompt and reports a press. */
-	bool Pressed(const TCHAR* What = TEXT("SPACE"));
+	bool Pressed(const TCHAR* What = TEXT("F"));
 	void Card(const TCHAR* Small, const TCHAR* Large) { CardSmall = Small; CardLarge = Large; }
 	/** Shows a line; a line with a recording (UACSoundBank::VoiceFor) is spoken too, once, and the scene waits for it. */
 	void Say(const TCHAR* Who, const TCHAR* What);

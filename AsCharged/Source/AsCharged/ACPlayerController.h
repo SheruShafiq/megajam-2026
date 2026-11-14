@@ -44,6 +44,7 @@ private:
 	void OnFire(const FInputActionValue& Value);
 	void OnParry(const FInputActionValue& Value);
 	void OnParryEnd(const FInputActionValue& Value);
+	void OnInteractKey();
 	void BuildMappings();
 	bool FilmTakesButton() const;
 	/** The title is up as a menu and nothing is in front of it. */
