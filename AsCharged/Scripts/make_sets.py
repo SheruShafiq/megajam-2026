@@ -796,6 +796,8 @@ if HOUSE_IN:
         _a = prop("House_" + _name, HOUSE, tuple(_c["at"]), _c["yaw"], _name, solid=_solid)
         if _a:
             _a.static_mesh_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
+        if _a and _name == "LongcaseClock":   # the director ticks it (idea 70)
+            _a.set_editor_property("tags", list(_a.tags) + [unreal.Name("House_LongcaseClock")])
         if _a and not _solid:   # slippers and books do not trip him
             _a.static_mesh_component.set_editor_property("use_default_collision", False)
             _a.static_mesh_component.set_collision_profile_name("NoCollision")

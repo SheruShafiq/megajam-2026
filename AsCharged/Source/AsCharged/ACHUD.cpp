@@ -234,6 +234,107 @@ bool AACHUD::IsOnScreen(const AActor* Body) const
 	return At.Z > 0.0f && At.X > Canvas->ClipX * 0.03f && At.X < Canvas->ClipX * 0.97f && At.Y > Canvas->ClipY * 0.02f && At.Y < Canvas->ClipY * 0.98f;
 }
 
+void AACHUD::DrawReport(float W, float H, float S, const AACDirector* Director)
+{
+	// The sheet a camera assistant fills in on a shoot: scene, takes, the take that was printed circled in grease
+	// pencil. His retakes were not failures; they were the film being shot. Each line types in after the one before.
+	const float Age = static_cast<float>(FPlatformTime::Seconds() - Director->ReportAt);
+	const auto Faded = [](const FLinearColor& Color, float Alpha) { return FLinearColor(Color.R, Color.G, Color.B, Color.A * Alpha); };
+	const auto In = [Age](float At) { return FMath::Clamp((Age - At) / 0.35f, 0.0f, 1.0f); };
+	const FLinearColor Paper(0.93f, 0.91f, 0.86f, 1.0f);
+	const FLinearColor Grease(0.80f, 0.13f, 0.11f, 1.0f);
+	const float Left = W * 0.5f - 340.0f * S;
+	const float Right = W * 0.5f + 340.0f * S;
+	const float TakesX = Left + 360.0f * S;
+	Type(TEXT("CAMERA REPORT"), W * 0.5f, H * 0.18f, 44.0f, Faded(Paper, In(0.0f)), TEXT("Carved"), 300);
+	Type(TEXT("as charged - the night - the director's cut"), W * 0.5f, H * 0.245f, 19.0f, Faded(Paper, 0.6f * In(0.2f)), TEXT("TypedItalic"), 0);
+	DrawRect(Faded(Paper, 0.35f * In(0.3f)), Left, H * 0.30f, (Right - Left) * In(0.3f), FMath::Max(1.0f, S));
+	const FLinearColor Head = Faded(Paper, 0.5f * In(0.4f));
+	TypeAt(TEXT("SC."), Left, H * 0.315f, 15.0f, Head, TEXT("TypedBold"), 100, -1);
+	TypeAt(TEXT("SCENE"), Left + 70.0f * S, H * 0.315f, 15.0f, Head, TEXT("TypedBold"), 100, -1);
+	TypeAt(TEXT("TAKES"), TakesX, H * 0.315f, 15.0f, Head, TEXT("TypedBold"), 100, -1);
+	TypeAt(TEXT("REMARKS"), Right, H * 0.315f, 15.0f, Head, TEXT("TypedBold"), 100, 1);
+	static const TCHAR* Names[] = { TEXT(""), TEXT("HOME"), TEXT("THE BEDROOM"), TEXT("THE ROOF"), TEXT("THE FIRE") };
+	int32 All = 0;
+	for (int32 Scene = 1; Scene <= 4; ++Scene)
+	{
+		const float RowAt = 0.6f + 0.45f * Scene;
+		const float A = In(RowAt);
+		if (A <= 0.0f)
+		{
+			continue;
+		}
+		const float Y = H * (0.37f + 0.072f * (Scene - 1));
+		const int32 Takes = Director->TakesOf(Scene);
+		const bool bPrinted = Director->PrintedOf(Scene);
+		All += Takes;
+		TypeAt(FString::FromInt(Scene), Left, Y, 26.0f, Faded(Paper, A), TEXT("TypedBold"), 0, -1);
+		TypeAt(Names[Scene], Left + 70.0f * S, Y + 2.0f * S, 23.0f, Faded(Paper, A), TEXT("Typed"), 60, -1);
+		// the takes in a row; a long night shows its first, a gap, and its last three
+		TArray<int32> Shown;
+		for (int32 T = 1; T <= Takes; ++T)
+		{
+			if (Takes <= 6 || T == 1 || T > Takes - 3)
+			{
+				Shown.Add(T);
+			}
+		}
+		float X = TakesX;
+		float PrintedX = TakesX;
+		for (int32 I = 0; I < Shown.Num(); ++I)
+		{
+			if (I > 0 && Shown[I] != Shown[I - 1] + 1)
+			{
+				TypeAt(TEXT("..."), X, Y + 2.0f * S, 20.0f, Faded(Paper, 0.4f * A), TEXT("Typed"), 0, -1);
+				X += 36.0f * S;
+			}
+			const bool bLast = Shown[I] == Takes;
+			const FString Num = FString::FromInt(Shown[I]);
+			const float Wd = TypeAt(Num, X, Y + 2.0f * S, 23.0f, Faded(Paper, (bLast ? 1.0f : 0.45f) * A), TEXT("Typed"), 0, -1);
+			if (!bLast)
+			{
+				// no good: a pencil stroke through it
+				DrawLine(X - 3.0f * S, Y + 24.0f * S, X + Wd + 3.0f * S, Y + 8.0f * S, Faded(Paper, 0.5f * A), FMath::Max(1.0f, 1.5f * S));
+			}
+			else
+			{
+				PrintedX = X + Wd * 0.5f;
+			}
+			X += Wd + 22.0f * S;
+		}
+		// the circle round the printed take, drawn by hand: a little more than a turn, a little out of round
+		const float Draw = FMath::Clamp((Age - RowAt - 0.3f) / 0.5f, 0.0f, 1.0f);
+		if (Draw > 0.0f)
+		{
+			const FVector2D C(PrintedX, Y + 16.0f * S);
+			const int32 Segs = 36;
+			const float Sweep = 2.0f * PI * 1.12f * Draw;
+			FVector2D Prev;
+			for (int32 K = 0; K <= Segs; ++K)
+			{
+				const float T = Sweep * K / Segs;
+				const float Th = -1.9f + T;
+				const float R = 1.0f + 0.07f * FMath::Sin(3.0f * Th + Scene) + 0.05f * T / (2.0f * PI);
+				const FVector2D P = C + FVector2D(FMath::Cos(Th) * 21.0f * S * R, FMath::Sin(Th) * 17.0f * S * R);
+				if (K > 0)
+				{
+					DrawLine(Prev.X, Prev.Y, P.X, P.Y, Faded(Grease, 0.9f * A), FMath::Max(1.5f, 2.2f * S));
+				}
+				Prev = P;
+			}
+		}
+		const FString Remark = bPrinted ? FString(TEXT("P - printed unfinished")) : (Takes == 1 ? FString(TEXT("first take")) : FString::Printf(TEXT("printed take %d"), Takes));
+		TypeAt(Remark, Right, Y + 5.0f * S, 17.0f, Faded(bPrinted ? Grease : Paper, 0.75f * A), TEXT("TypedItalic"), 0, 1);
+	}
+	const float Foot = In(3.2f);
+	if (Foot > 0.0f)
+	{
+		DrawRect(Faded(Paper, 0.35f * Foot), Left, H * 0.665f, Right - Left, FMath::Max(1.0f, S));
+		TypeAt(FString::Printf(TEXT("%d takes in all"), All), Left, H * 0.68f, 19.0f, Faded(Paper, 0.8f * Foot), TEXT("Typed"), 0, -1);
+		Type(TEXT("The court was shown one cut of this night. This one was yours."), W * 0.5f, H * 0.74f, 22.0f, Faded(Paper, 0.85f * In(3.8f)), TEXT("TypedItalic"), 0);
+	}
+}
+
 void AACHUD::Subtitle(const FString& Who, const FString& Words, const AActor* Body, float W, float H, float Px, float Bottom)
 {
 	if (Words.IsEmpty())
@@ -1062,6 +1163,10 @@ void AACHUD::DrawHUD()
 				Px -= 1.0f;
 			}
 			Type(Director->Credit, W * 0.5f, H * 0.60f, Px, Faded(Paper, 0.8f), TEXT("Typed"), 0);
+		}
+		if (Director->bReport)
+		{
+			DrawReport(W, H, S, Director);
 		}
 		if (!Director->Hint.IsEmpty() && bHints)
 		{

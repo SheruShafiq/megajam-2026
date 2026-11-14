@@ -31,6 +31,8 @@ private:
 	/** The clapperboard (his note 14, Nov 14): up from below, the clapper snaps shut at the director's SlateClap, then
 	 *  it drops away. Age: seconds since it was called up. */
 	void DrawSlate(float W, float H, float S, float Age, const class AACDirector* Director);
+	/** The camera report after the end title (idea 73): his night, scene by scene, the printed take circled. */
+	void DrawReport(float W, float H, float S, const class AACDirector* Director);
 	/** A filled four-cornered shape (two triangles), corners in order round it. */
 	void Quad(const FVector2D& A, const FVector2D& B, const FVector2D& C, const FVector2D& D, const FLinearColor& Color);
 	/** Type drawn scaled as one picture (not re-set at each size): a smooth push-in (his note 48). 1: off. */

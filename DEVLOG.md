@@ -3450,3 +3450,27 @@ and a stair that creaks before Vee's blow, the hall clock's tick, a grease-penci
 of his takes on the end card, breath on the roof. Five more were considered and dropped, with the reason.
 **Cost.** Nothing spent. **Tested.** Nothing: none of it is built. The order in `NOW.md` is not changed; 68 waits for
 his yes because it is menu work.
+
+### 2026-11-14, 17:00-19:30 by the PC clock: his third notes, then working alone while he was away (claude-main, driving)
+**What the human did.** Watched an unattended run and wrote his third notes (the gun on Vee, the judge's pause, the
+pan, the kitchen door, the lamp, Axon's line, the pace "at 0.5x", count four's wording, Clyde's stillness in the dock),
+then left for two hours with "test the game rigorously until you find a flaw to fix ... you own everything".
+**What the AI did (Claude Opus 5.5, one session in the editor).**
+- **His notes:** exhibits held in the aim pose; the judge strikes 0.1 s after the line; sobs only while the fight is
+  his; Axon's line cut by the leg shot; reload 0.9 s and Clyde's own moves 30% quicker (`ac.PlayerPace`); voices fall
+  off with distance; the prompt below a subtitle that no longer moves; the kitchen door shut until the scene is said,
+  and a door into the kitchen; a shot lamp shatters; count four in his words, refined and voiced; Vee's stirring
+  re-made from a new video (Kling via fal, $0.47, then GEM-X).
+- **Small things, his "need more small details":** the kitchen clock ticks and its second hand steps each second; in
+  the bedroom, drips off the gutter and now and then a car on the wet road (three generated sound effects, $0.034).
+- **Flaws found by looking, not by notes:** the stove's steam and simmer had never run (the pot had no tag, so the
+  code never found it); the pot hung 12 cm above the grates (traced: they are at 70-77 cm); Vee stirred the air 40 cm
+  from the pot; the clock sat on the door's architrave; the steam, once running, was too dim for the film's exposure
+  (tested with a red value, then set white). The first unattended run stopped at the kitchen door (its prompt had the
+  bedroom door's words): fixed, the rerun reached the end card.
+- **Tried and taken out:** Vee's long hair swings out behind her like a board whenever she bows her head (it is part
+  of the body mesh, skinned to the head). Two re-weightings in Blender: moving the shoulders' share changed nothing;
+  handing the low hair to the neck and spine tore the hair cards into spikes. Reverted to the original body. The real
+  fix is hair bones with their own motion: a refit, which `NOW.md` does not allow tonight.
+**Tested and not.** Each fix framed from the player's camera at full size; the clock's hand measured (6 degrees a
+second, clockwise); two packages with unattended runs. Not played by him since his third notes.

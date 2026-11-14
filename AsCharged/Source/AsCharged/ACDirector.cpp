@@ -427,6 +427,21 @@ void AACDirector::TickAmbush(float Step)
 			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Water, Hands, FRotator(70.0f, Player->GetActorRotation().Yaw, 0.0f));
 		}
 	}
+	// Told in sound (idea 69): the office has rung twice tonight (Axon said so in the kitchen). As he comes in, the
+	// telephone rings a third time down in the hall and rings out: nobody picks it up, they are both on their way up.
+	// At the basin a board behind him gives, a second and a half before her blow: an attentive player turns round.
+	if (StepIndex == 0 && StepTime >= 1.2f && StepTime - Step < 1.2f)
+	{
+		if (const AActor* Hall = Find(TEXT("Mark_HomeHall")))
+		{
+			UACSoundBank::Play(this, TEXT("phone_ring"), 0.6f, 1.0f, 0.0f, Hall->GetRootComponent());
+		}
+	}
+	if (StepIndex == 1 && StepTime >= 1.9f && StepTime - Step < 1.9f)
+	{
+		UACSoundBank::Play(this, TEXT("stair_creak"), 0.4f, 1.0f, 0.04f);   // close behind him: the room's door is 9 m off
+
+	}
 	if (StepIndex == 0)
 	{
 		GoalMarker = Wash->GetActorLocation() + FVector(0, 0, 120.0f);
@@ -1129,6 +1144,13 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		ArguedLines.Reset();
 		ArguePending.Reset();
 	}
+	if (Beat == EACBeat::CourtOpen)
+	{
+		// a new film: the camera report starts clean
+		FMemory::Memzero(SceneTakes);
+		FMemory::Memzero(ScenePrinted);
+	}
+	bReport = false;
 	if (Beat == EACBeat::Home || Beat == EACBeat::CourtOpen || Beat == EACBeat::Title)
 	{
 		bAmbushDone = false;
@@ -1990,6 +2012,20 @@ void AACDirector::Tick(float DeltaSeconds)
 					const FVector Axis = FVector::XAxisVector;   // the clock hangs on the kitchen's east wall, its face to -X
 					const FQuat Turn(Axis, FMath::DegreesToRadians(-6.0f * FMath::Fmod(FMath::FloorToDouble(NowSmall), 60.0)));
 					Hand->SetActorLocationAndRotation(Pivot + Turn.RotateVector(Offset0), Turn * Rot0);
+				}
+			}
+		}
+		// the hall's longcase clock, heard by distance (idea 70): loud as he passes it, faint in the kitchen and upstairs;
+		// after the shot in the bedroom the only thing left to hear. It stops with the fire.
+		if (Beat >= EACBeat::Home && Beat <= EACBeat::WifeFalls)
+		{
+			static double NextHall = 0.0;
+			if (const AActor* Longcase = Find(TEXT("House_LongcaseClock")))
+			{
+				if (NowSmall >= NextHall || NextHall - NowSmall > 8.0)
+				{
+					NextHall = NowSmall + 6.0 / 0.82;   // the loop, played slower, lasts longer
+					UACSoundBank::Play(this, TEXT("clock_tick"), 0.55f, 0.82f, 0.0f, Longcase->GetRootComponent());   // lower: a bigger clock
 				}
 			}
 		}
@@ -3288,12 +3324,24 @@ void AACDirector::TickBeat(float Step)
 		Black = 1.0f;
 		CardZoom = 1.0f + 0.03f * StepTime;   // the title comes slowly toward us
 		bOwnsCamera = true;
-		Card(TEXT(""), TEXT("AS CHARGED"));
-		if (After(3.0f))
+		if (StepIndex == 0)
 		{
-			Credit = TEXT("Made in four days by one person and a room full of machines.");   // his words, Nov 14 (R0)
+			Card(TEXT(""), TEXT("AS CHARGED"));
+			if (After(3.0f))
+			{
+				Credit = TEXT("Made in four days by one person and a room full of machines.");   // his words, Nov 14 (R0)
+			}
+			if (After(8.0f))
+			{
+				// then his own night, as the camera report (idea 73): the takes were the film being shot
+				Card(TEXT(""), TEXT(""));
+				Credit.Reset();
+				bReport = true;
+				ReportAt = FPlatformTime::Seconds();
+				NextStep();
+			}
 		}
-		if (After(6.0f) && Pressed(TEXT("F  from the top")))
+		if (StepIndex == 1 && After(3.0f) && Pressed(TEXT("F  from the top")))
 		{
 			GoTo(EACBeat::Title);
 		}
