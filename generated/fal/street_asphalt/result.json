@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "url": "https://v3b.fal.media/files/b/0ab27e37/SHjuk0Hcp1ybYujGXjvXt_WZkcp13K.png",
+      "content_type": "image/png",
+      "file_name": "SHjuk0Hcp1ybYujGXjvXt_WZkcp13K.png",
+      "file_size": null,
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "timings": {
+    "inference": 6.499090668000008,
+    "safety_checker": 0.010198187000014514
+  },
+  "seed": 378814828,
+  "has_nsfw_concepts": [
+    false
+  ],
+  "prompt": "old worn dark grey asphalt road surface after rain, fine grain, a few darker patched cracks and faint tar seams, seamless tiling texture, flat top-down view, hand-painted stylised look, soft even light, no shadows, no perspective, no text, no markings"
+}

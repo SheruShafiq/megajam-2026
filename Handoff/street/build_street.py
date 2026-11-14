@@ -109,9 +109,9 @@ put("StBarTable", BX - 3.2, -(ROAD_HALF + 1.4), "N")
 put("StBarTable", BX + 0.4, -(ROAD_HALF + 1.4), "N")
 put("StCrates", BX + 4.4, -(Y_FRONT - 0.7), "N")
 put("StChalkboard", BX - 5.0, -(ROAD_HALF + 0.9), "N")
-put("StNeonGlass", BX + 3.6, -(Y_FRONT - 0.2), "N", z=2.6)
+put("StNeonGlass", BX + 3.6, -(Y_FRONT - 0.2), "N", z=2.4, scale=2.0)
 put("StNeonMoon", BX - 1.0, -(Y_FRONT - 0.1), "N", z=4.5)
-put("StNeonArrow", BX + 0.3, -(Y_FRONT - 0.15), "N", z=3.2)
+put("StNeonArrow", BX + 0.3, -(Y_FRONT - 0.15), "N", z=3.0, scale=2.2)
 
 # wall and railings along each frontage, with a gate by each door
 for side, ysign in (("N", 1), ("S", -1)):
@@ -233,15 +233,41 @@ def glow_from_texture(obj, strength, threshold, mode="G"):
 
 GLOW = {  # piece: (strength, threshold, mode): G = lit windows (green channel), V = neon (brightest channel)
     "StTerraceA": (2.2, 0.18, "G"), "StTerraceB": (2.2, 0.18, "G"), "StTerraceC": (2.2, 0.18, "G"),
-    "StHomeEnd": (2.8, 0.18, "G"), "StBarBuilding": (1.3, 0.18, "G"), "StBus": (1.2, 0.18, "G"),
+    "StHomeEnd": (2.8, 0.18, "G"), "StBarBuilding": (0.8, 0.18, "G"), "StBus": (1.2, 0.18, "G"),
     "StNeonGlass": (9.0, 0.35, "V"), "StNeonMoon": (9.0, 0.35, "V"), "StNeonArrow": (9.0, 0.35, "V"),
 }
 
 
+def tex_material(name, folder, tile_m, tint, rough):
+    """A ground material from a generated tiling picture (fal z-image tiling), laid in world space every tile_m."""
+    import glob
+    path = glob.glob(os.path.join(REPO, "generated", "fal", folder, "00_*.png"))[0]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1.0 / tile_m, 1.0 / tile_m, 1.0)
+    img = nt.nodes.new("ShaderNodeTexImage")
+    img.image = bpy.data.images.load(path)
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs[0].default_value = 1.0
+    mul.inputs[7].default_value = tint
+    nt.links.new(geo.outputs["Position"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], img.inputs["Vector"])
+    nt.links.new(img.outputs["Color"], mul.inputs[6])
+    nt.links.new(mul.outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = rough
+    return m
+
+
 def build_ground(sc):
-    asphalt = flat_material("Asphalt", (0.025, 0.027, 0.032, 1), 0.35)
-    paving = flat_material("Paving", (0.022, 0.023, 0.028, 1), 0.75)
-    soil = flat_material("GardenSoil", (0.008, 0.013, 0.009, 1), 1.0)
+    asphalt = tex_material("Asphalt", "street_asphalt", 3.0, (0.16, 0.16, 0.18, 1), 0.35)
+    paving = tex_material("Paving", "street_paving", 1.2, (0.12, 0.12, 0.13, 1), 0.7)
+    soil = tex_material("GardenSoil", "street_garden", 2.0, (0.45, 0.45, 0.45, 1), 1.0)
     L0, L1 = -16.0, 112.0
 
     def box(name, x0, x1, y0, y1, z0, z1, mat):
@@ -283,10 +309,10 @@ def build_lights(sc):
         add_point("Lamp", (o["x"], o["y"], 4.0), (1.0, 0.72, 0.38), 1400, 14.0)
     for o in [o for o in L if o["piece"] == "StLampB"]:
         add_point("LampB", (o["x"] + (-0.8 if o["y"] > 0 else 0.8), o["y"] * 0.55, 5.0), (1.0, 0.72, 0.38), 1600, 15.0)
-    add_point("NeonPink", (BX + 3.6, -(Y_FRONT - 1.0), 2.8), (1.0, 0.2, 0.6), 900, 6.0)
+    add_point("NeonPink", (BX + 3.6, -(Y_FRONT - 2.0), 2.8), (1.0, 0.2, 0.6), 450, 6.0)
     add_point("NeonBlue", (BX - 1.0, -(Y_FRONT - 1.0), 4.4), (0.2, 0.5, 1.0), 700, 6.0)
     add_point("NeonRed", (BX + 0.3, -(Y_FRONT - 1.0), 3.3), (1.0, 0.25, 0.1), 600, 6.0)
-    add_point("BarWindows", (BX, -(Y_FRONT - 0.6), 1.6), (1.0, 0.65, 0.25), 350, 8.0)
+    add_point("BarWindows", (BX, -(Y_FRONT - 2.2), 1.6), (1.0, 0.65, 0.25), 220, 8.0)
     add_point("HomeWindow", (101.5, 0.0, 5.0), (1.0, 0.7, 0.35), 500, 8.0)
     add_point("BusInterior", (-1.0, -1.9, 2.0), (1.0, 0.85, 0.55), 400, 8.0)
 
@@ -430,6 +456,7 @@ def shots(sc):
         "03_the_bar_close": ((42.0, -3.4, 1.65), (50.5, -9.8, 3.2), 32),
         "04_the_far_end": ((88.0, 0.0, 1.65), (104.5, 0.0, 4.0), 24),
         "05_looking_back_at_the_bus": ((30.0, 1.0, 1.7), (-1.0, -2.0, 1.8), 28),
+        "06_opening_off_the_bus": ((-13.0, -7.8, 2.1), (28.0, 0.5, 2.2), 26),
         "00_plan": ((52, 0, 120), (52, 0, 0), 20),
     }
     for nm, (loc, tgt, lens) in views.items():

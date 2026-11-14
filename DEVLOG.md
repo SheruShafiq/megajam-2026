@@ -3616,3 +3616,7 @@ official and serious as the vibe we are going for, I also saw god awful wiggling
   everything still once written, leaving in one eased movement.
 **Tested and not.** Framed from the game's cameras: both exhibits, Axon at the door and on the roof, Clyde lowered at
 Vee's end, Vee's knife, the title, the handover, a death. Not played. The 114's figures' holds not seen close.
+- **Second pass (Nov 15, small hours):** road, pavement and garden laid with three generated tiling pictures (fal
+  z-image turbo tiling, about $0.06, `generated/fal/street_*`, logged by `tools/fal.py`), laid in world space, darkened
+  for the night; the bar's light calmed; the neon glass and arrow doubled in size so they read from the pavement; an
+  opening frame behind the bus (`preview/06_opening_off_the_bus.png`). Still Blender only: not in the game, not played.
