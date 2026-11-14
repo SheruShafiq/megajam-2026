@@ -194,6 +194,31 @@ Three things a player would feel, in order of fun bought:
   the pass) cost about 1.6 ms against the 10.8 ms of the first package. His RTX 4060 laptop: not measured.
 - A one-time tip at the tenth kill if the pass has not been found: "SHIFT through a line of them."
 
+## 11. His wife's and brother's play (Nov 14 night): five notes, all taken (22:00-23:15)
+They "loved the finale scene". The build they played was main at 3435ea5 (the lane merged at 20:20: no pass, no
+light of his own, no closing shot). Main has since made the count 141 (`AACDirector::CountFour`, his word); merged in.
+1. **The gun lines** were distracting with every shot knocked aside: off; a gun's tell is a glint at its muzzle in the
+   moment before it fires (Space still sends that bullet back). `ac.ChargeTellLines 1` restores the lines.
+2. **They spam-clicked and the hall went by too fast:** a kill gave the cut back at once and an early press became a
+   pistol shot. Now a 0.3 s beat after each kill (`ac.ChargeKillBeat`), a press in it waits for it, and the hit-stop is
+   0.11 s (was 0.085). The test hand: 141 in 40-46 s (114 in 30-35 before).
+3. **Clyde's words on entering** (voiced in his voice, $0.012): "Which one of you is the handler?" over the opening
+   picture, the firm goes quiet, then "You put her in my house." as he begins (from the script: the office placed Vee
+   and Axon with him; "They all wore the same face").
+4. **What is different here:** one sentence over the keys for nine seconds, "Nothing here can touch him. Forget the
+   guard: cut, and dash through them."; the key line is LMB cut / SHIFT dash / F throw (one verb a key: the Workprint
+   reads the last word as the verb).
+5. **The judge's end** ("not posed correctly or angled correctly"; his "also an animation/posing issue"): from behind
+   his shoulder he held both blades up, which read as giving up, and his head was out of the picture. Tried: a
+   three-quarter low view (the bench stood in front of him) and his heavy clip (it begins in a crouch). Now square from
+   the side: the judge over the bench on the left, Clyde under it on the right with one blade raised over his head,
+   the strike pose starting 0.2 s before the gavel lands, his light on through the shot. Framed; the gavel's own swing
+   is small at this size.
+- **141 packaged, measured** (23:10, alone on the PC): beat 21 mean 13.7 ms at 1080p, worst 32.4 ms, none over 33 ms.
+  The PC was busier than at 21:52 (beat 22 at 11.6 ms against 6.6), so 141 costs about what 114 did.
+- Two lane editors were found open at once (a stop reported success and left it running); both closed, the level
+  rebuilt in one. Check the count after a stop.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
@@ -204,6 +229,7 @@ Three things a player would feel, in order of fun bought:
 | Nov 14 17:00 | Rodin Gen-2.5-High via `gen_held.py` | Katana | 0.5 credit (400.5 -> 400.0) |
 | Nov 14 17:50 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_rage_1..6, gr_clyde_cry_1..2 (his voice) | about $0.03 |
 | Nov 14 20:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sheath | about $0.002 |
+| Nov 14 22:20 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_handler, vo_hall_house (Clyde's voice) | about $0.012 |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.
