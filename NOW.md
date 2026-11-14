@@ -88,7 +88,22 @@ roof's light). Left for the driver, tonight or before gate four; after 14:00 on 
 - [ ] **72. Cue marks** (20 min): a small circle top right as a scene's last line begins and a second before the cut.
 - [ ] **71. The menu's pointer as a grease-pencil cross** (15 min): with the UI theme if he says yes to it
       (`devlog/look/ui_theme/workprint.html`, the same pencil); alone if not.
-Round five (`IDEAS.md` 75-84) is written and **not on this list until he says so.**
+**Round five, his yes Nov 14, 22:25 ("Yes, all of it"); the worked form of each is in `IDEAS.md`, 75-83.** In this
+order, cheapest and surest first; what is not in by gate four (Nov 15, 14:00) is not done:
+- [ ] **75. The telephone again, at the fire** (10 min, `phone_ring` exists): it rings in the hall while the fire's
+      prompt waits and stops when the hall takes fire.
+- [ ] **76. Her plate outside the bedroom door** (20 min; `KitchenPlate`, `NS_Steam`, one line in `make_sets.py`):
+      on the landing from the moment she is in the room, steaming; no word, no prompt.
+- [ ] **77. The director's note on a retake** (30-40 min; a field on the player for what struck him, so a restart):
+      under CUT, one pencilled line naming what ended the take and what answers it; six notes; from take two.
+- [ ] **79. Stage directions for the story sounds** (20 min): "(downstairs, the telephone)" where the subtitle goes,
+      for the six or so sounds that carry story; on with the subtitles.
+- [ ] **78. In the court his keys change nothing** (30 min): an exhibit's shot comes after four seconds if he has
+      not fired; at the first plea he presses to answer and the reel ends on him (no press: after four seconds).
+- [ ] **80. This scene's keys on the pause screen** (15 min), as a margin note in the Workprint's pencil.
+- [ ] **81. He holds the match** (15 min): F held a second and a half, the circle closing; let go and it waits.
+- [ ] **82. The door he left open** (10 min, check first): open in the fire's shot, the hall's light across the path.
+- [ ] **83. A hand-held night, a locked-off court** (20 min; `ac.Handheld`, 0 is today): his number to set.
 
 ## Added by review three: things that are missing, so they never become a note (driver; why: `REVIEW.md` A and B)
 - [x] **R1. A way past a fight, on the slate, before any other fight work (30 min). Decided by him, 14:45:** "if u
