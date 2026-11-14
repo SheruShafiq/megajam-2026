@@ -2499,7 +2499,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(24.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
+		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
 		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon dragged himself out, up toward the roof.")
 			: (After(14.0f) ? TEXT("") : TEXT("He turns every shot away but one to the legs."));
 		if (Brother && !bVeePleaded && Brother->GetHealth01() < 0.999f && !Brother->HasFled())
@@ -2553,7 +2553,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
-		Hint = After(24.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
+		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
 		Tip = After(12.0f) ? TEXT("") : TEXT("Knock her blade away first: the shot after that is steady.");
 		if (Brother && Brother->HasFled() && !bBrotherGone)
 		{
@@ -2611,9 +2611,20 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2 && After(1.6f) && Pressed())
 		{
+			// The court's words, in their place (his decision, Nov 14): the exhibit showed a woman begging for her life;
+			// the night shows what she meant. The same frame as the court's exhibit, so the player knows the clip.
+			if (Player && Wife)
+			{
+				FrameTwoShot(Player, Wife);
+			}
+			Say(TEXT("VEE"), TEXT("I meant everything I said. Everything."));
 			NextStep();
 		}
-		else if (StepIndex == 3 && After(0.16f))
+		else if (StepIndex == 3 && After(0.8f) && Pressed())
+		{
+			NextStep();
+		}
+		else if (StepIndex == 4 && After(0.16f))
 		{
 			ClearText();
 			Hush();
@@ -2621,7 +2632,7 @@ void AACDirector::TickBeat(float Step)
 			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);   // in the dark, the one shot
 			NextStep();
 		}
-		else if (StepIndex == 4)
+		else if (StepIndex == 5)
 		{
 			Black = 1.0f;
 			if (Crossed(0.55f))
@@ -2666,7 +2677,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Hint = After(24.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
+			Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
 			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires: the shot after that is steady.");
 			if (Brother && Brother->HasFled())
 			{
@@ -2695,17 +2706,31 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Idle);
 			}
 			Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother"));
+			// The court's words first (his decision, Nov 14): the exhibit showed a boy begging; the night shows it was a feint.
+			Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
+			NextStep();
+		}
+		else if (StepIndex == 1 && After(0.5f))
+		{
+			// and his hand goes behind him for the pistol
+			if (Brother)
+			{
+				Brother->UnlockPose();
+				Brother->Hold(EACHeld::Pistol, EACHeld::None);
+				Pose(Brother, EACPose::Aim);
+			}
+			UACSoundBank::Play(this, TEXT("cock"), 0.8f);
 			Say(TEXT("AXON"), TEXT("I'd have done it. You know I would."));
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(2.8f) && Pressed())
+		else if (StepIndex == 2 && After(2.8f) && Pressed())
 		{
 			Pose(Player, EACPose::Aim);
 			UACSoundBank::Play(this, TEXT("cock"), 0.7f);
 			Say(TEXT("AXON"), TEXT("So don't leave me for them to send again."));
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(1.6f) && Pressed())
+		else if (StepIndex == 3 && After(1.6f) && Pressed())
 		{
 			Hush();
 			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
@@ -2713,7 +2738,7 @@ void AACDirector::TickBeat(float Step)
 			Black = 1.0f;
 			NextStep();
 		}
-		else if (StepIndex == 3)
+		else if (StepIndex == 4)
 		{
 			Black = 1.0f;
 			if (Crossed(0.55f))
@@ -2966,6 +2991,14 @@ void AACDirector::TickBeat(float Step)
 	case EACBeat::Verdict:
 		if (StepIndex == 0)
 		{
+			// His note 45 (Nov 14): the last charge's end did not read. The dream judge's gavel fell before the blade;
+			// the cut lands on the real gavel, still on the real block: he never left the court.
+			CloseOnGavel();
+			Black = 0.0f;
+			NextStep();
+		}
+		else if (StepIndex == 1 && StepTime >= 1.1f)
+		{
 			Place(Player, TEXT("Mark_Dock"));
 			if (Player)
 			{
@@ -2976,7 +3009,7 @@ void AACDirector::TickBeat(float Step)
 			Say(TEXT("THE COURT"), TEXT("The defendant will answer now. How do you plead?"));
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(2.4f) && Pressed())
+		else if (StepIndex == 2 && After(2.4f) && Pressed())
 		{
 			// His note 17 (Nov 14): the last gavel, close, going up and coming down as "As charged" is said; on the
 			// blow a hard cut to the title, which slowly comes toward us (a trailer's cut).
@@ -2986,12 +3019,12 @@ void AACDirector::TickBeat(float Step)
 			VerdictSwingAt = FMath::Max(0.1f, Words - StrikeLands + 0.05f);   // the head meets the block as the words end
 			NextStep();
 		}
-		else if (StepIndex == 2 && StepTime >= VerdictSwingAt)
+		else if (StepIndex == 3 && StepTime >= VerdictSwingAt)
 		{
 			GavelLands = SwingGavel(Judge);
 			NextStep();
 		}
-		else if (StepIndex == 3 && StepTime >= GavelLands)
+		else if (StepIndex == 4 && StepTime >= GavelLands)
 		{
 			Gavel();
 			ClearText();

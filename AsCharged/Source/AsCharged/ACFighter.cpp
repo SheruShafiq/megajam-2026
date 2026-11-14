@@ -157,7 +157,8 @@ void AACFighter::SetBody(EACBody NewBody)
 	// seats (extras with no tag) wear them, mixed by seat; the dream hall's crowd stays faceless (NOW.md A7's caution).
 	const TCHAR* NpcMesh = nullptr;
 	const TCHAR* NpcFolder = nullptr;
-	if (CVarNpcCast.GetValueOnGameThread() != 0 && Tags.Num() == 0 && GetClass()->GetName() == TEXT("ACExtra")
+	if (CVarNpcCast.GetValueOnGameThread() != 0 && (Tags.Num() == 0 || Tags.Contains(TEXT("Crowd"))) && GetClass()->GetName() == TEXT("ACExtra")   // the 114 too (his note 44)
+		
 		&& (NewBody == EACBody::Faceless || NewBody == EACBody::ElderMan || NewBody == EACBody::ElderWoman))
 	{
 		const uint32 Seat = GetTypeHash(GetFName());
