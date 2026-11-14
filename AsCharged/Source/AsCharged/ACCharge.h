@@ -81,6 +81,7 @@ private:
 	AACCrowd* Spawn(const FVector& At, float Yaw, ERole InRole, bool bAlerted, bool bReserve = false);
 	void Report() const;
 	void Burst(const TCHAR* What);
+	void Flourish(const FVector& Dir);
 	void SpawnTableau();
 	void Reinforce();
 	FVector HallPoint(float Along, float Across) const;
@@ -143,6 +144,8 @@ private:
 	double HitAt = -100.0;                  // real seconds, for the HUD's flash
 	double PressAt = -100.0;                // the left button went down (real seconds)
 	bool bHolding = false;
+	bool bFlourishReady = false;            // the chain has earned the flourish: the next step's kill turns through all round him
+	int32 Flourishes = 0;
 	bool bBuffered = false;                 // a press made mid-step, obeyed as he comes out of it
 	double ReinforceAt = -10.0;
 	int32 SavedMaxHealth = 5;

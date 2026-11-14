@@ -57,12 +57,17 @@ static TAutoConsoleVariable<float> CVarChargeSpot(TEXT("ac.ChargeSpot"), 2600.0f
 	TEXT("The follow spot on him in the hall, candelas (0: off). The hall is dark between its lamps; the film keeps its star lit."));
 static TAutoConsoleVariable<int32> CVarChargeRagdoll(TEXT("ac.ChargeRagdoll"), 0,
 	TEXT("1: a body killed in the hall falls by physics, thrown along the blow (TRIAL: the auto-made physics assets float some bodies up; off until fixed). 0: a fall clip and a slide along the blow."));
+static TAutoConsoleVariable<int32> CVarChargeFlourish(TEXT("ac.ChargeFlourish"), 15,
+	TEXT("Every this many kills without being hit, the knife is ready: the next step's kill becomes a flourish (time slows, he cuts all round him). 0: never."));
+static TAutoConsoleVariable<float> CVarChargeFlourishReach(TEXT("ac.ChargeFlourishReach"), 340.0f,
+	TEXT("How far round him the flourish cuts, cm."));
 static TAutoConsoleVariable<int32> CVarChargeRounds(TEXT("ac.ChargeRounds"), 6,
 	TEXT("Rounds in the pistol in the hall. Each knife kill puts one back."));
 
 namespace
 {
-	const TCHAR* const Falls[] = { TEXT("Death_A"), TEXT("Death_B"), TEXT("Fall_Back"), TEXT("Fall_Knees") };
+	// Full length, never to the knees: a body kneeling reads as pleading (the brief: nobody cowers or pleads).
+	const TCHAR* const Falls[] = { TEXT("Death_A"), TEXT("Death_B"), TEXT("Fall_Back") };
 	TWeakObjectPtr<AACCharge> GCurrent;
 
 	float Ease(float A) { A = FMath::Clamp(A, 0.0f, 1.0f); return 1.0f - (1.0f - A) * (1.0f - A) * (1.0f - A); }
@@ -681,6 +686,7 @@ void AACCharge::Struck(const FVector& From)
 	HitAt = Real;
 	Burst(TEXT("struck"));
 	Chain = 0;
+	bFlourishReady = false;
 	++HitsTaken;
 	Move = EMove::Stagger;
 	MoveAt = Now();
@@ -724,7 +730,12 @@ void AACCharge::TickMove(float DeltaSeconds)
 			const float Its = FVector::DotProduct(Body->GetActorLocation() - MoveFrom, Dir);
 			if (Done + 45.0f >= Its || A >= 1.0f)
 			{
+				const bool bFlourish = bFlourishReady && Move == EMove::Step;
 				Kill(Index, Dir, Move == EMove::Rank ? EKill::Rank : EKill::Knife);
+				if (bFlourish)
+				{
+					Flourish(Dir);
+				}
 			}
 		}
 	}
@@ -813,6 +824,12 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	const bool bLapsed = T - LastKillAt > CVarChargeChainWindow.GetValueOnGameThread();
 	Chain = bLapsed ? 1 : Chain + 1;
 	BestChain = FMath::Max(BestChain, Chain);
+	const int32 Every = CVarChargeFlourish.GetValueOnGameThread();
+	if (Every > 0 && Chain % Every == 0 && Kind != EKill::Rank)
+	{
+		bFlourishReady = true;   // the knife is ready: it says so (the glint, the rule turns white, a ring)
+		UACSoundBank::Play(this, TEXT("knife_draw"), 0.7f, 1.25f, 0.02f);
+	}
 	LastKillAt = T;
 	Count = FMath::Min(Count + 1, 114);
 	++KillsBy[static_cast<int32>(Kind)];
@@ -1214,6 +1231,50 @@ void AACCharge::TickHall(float DeltaSeconds)
 	}
 }
 
+void AACCharge::Flourish(const FVector& Dir)
+{
+	// The chain's reward: time slows and he turns once through everyone round him.
+	AACPlayer* Him = Player.Get();
+	if (!Him)
+	{
+		return;
+	}
+	bFlourishReady = false;
+	Him->SetGlint(false);
+	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Combat->SlowBeat(0.55f, 0.2f);
+	}
+	Him->PlayBlow(TEXT("Atk_Sweep"), 0.73f, 0.12f);
+	Him->Kick(1.5f);
+	UACSoundBank::Play(this, TEXT("swing"), 1.0f, 0.75f, 0.02f);
+	UACSoundBank::Play(this, TEXT("charge_boom"), 0.8f, 1.15f, 0.02f);
+	const FVector At = Him->GetActorLocation();
+	const float Reach = CVarChargeFlourishReach.GetValueOnGameThread();
+	TArray<TPair<float, int32>> Round;
+	for (int32 Index = 0; Index < Minds.Num(); ++Index)
+	{
+		const FMind& Mind = Minds[Index];
+		const AACCrowd* Body = Mind.Body.Get();
+		if (!Body || Mind.bReserve || Mind.State == EMind::Dead || Mind.Role == ERole::Door)
+		{
+			continue;
+		}
+		const float Dist = FVector::Dist2D(Body->GetActorLocation(), At);
+		if (Dist <= Reach)
+		{
+			Round.Add({ Dist, Index });
+		}
+	}
+	Round.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) { return A.Key < B.Key; });
+	for (int32 Slot = 0; Slot < FMath::Min(Round.Num(), 7); ++Slot)
+	{
+		const AACCrowd* Body = Minds[Round[Slot].Value].Body.Get();
+		Kill(Round[Slot].Value, Body ? (Body->GetActorLocation() - At).GetSafeNormal2D() : Dir, EKill::Rank);
+	}
+	++Flourishes;
+}
+
 void AACCharge::Burst(const TCHAR* What)
 {
 	// Testing (-ACChargeBurst): every frame for a moment from the player's camera, at the first few of each kind of
@@ -1231,8 +1292,8 @@ void AACCharge::Burst(const TCHAR* What)
 
 void AACCharge::Report() const
 {
-	UE_LOG(LogTemp, Display, TEXT("ACCharge: 114 in %.1f s; knife %d, shot %d, returned %d, long step %d, answered %d; best chain %d; hits taken %d"),
-		FPlatformTime::Seconds() - BeganReal, KillsBy[0], KillsBy[1], KillsBy[2], KillsBy[3], KillsBy[4], BestChain, HitsTaken);
+	UE_LOG(LogTemp, Display, TEXT("ACCharge: 114 in %.1f s; knife %d, shot %d, returned %d, long step and flourish %d, answered %d; flourishes %d; best chain %d; hits taken %d"),
+		FPlatformTime::Seconds() - BeganReal, KillsBy[0], KillsBy[1], KillsBy[2], KillsBy[3], KillsBy[4], Flourishes, BestChain, HitsTaken);
 }
 
 void AACCharge::TickCamera()
@@ -1331,13 +1392,18 @@ void AACCharge::Tick(float DeltaSeconds)
 			Player->SetGlint(true);   // the knife says it is ready
 		}
 	}
-	if (Now() > ParryUntil + 0.05 && !bHolding)
+	if (Now() > ParryUntil + 0.05 && !bHolding && !bFlourishReady)
 	{
 		Player->SetGlint(false);
+	}
+	if (bFlourishReady)
+	{
+		Player->SetGlint(true);
 	}
 	if (Chain > 0 && Now() - LastKillAt > CVarChargeChainWindow.GetValueOnGameThread())
 	{
 		Chain = 0;
+		bFlourishReady = false;
 		UACSoundBank::Music(this, TEXT("music_charge"), 0.52f, 1.0f);
 	}
 	if (BurstLeft > 0)
@@ -1466,10 +1532,13 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 	const float X = W * 0.86f;
 	const float Y = H * 0.215f;
 	const float Grow = FMath::Clamp(Charge->Chain / 30.0f, 0.0f, 1.0f);
-	if (Charge->Chain > 1)
+	if (Charge->Chain > 1 || Charge->bFlourishReady)
 	{
-		const float Wide = 220.0f * S * Grow;
-		FCanvasTileItem Rule(FVector2D(X - Wide * 0.5f, Y), FVector2D(Wide, 3.0f * S), FLinearColor(0.85f, 0.2f, 0.16f, 0.9f));
+		// The knife ready: the rule goes white and breathes.
+		const float Pulse = 0.65f + 0.35f * FMath::Sin(FPlatformTime::Seconds() * 9.0);
+		const float Wide = 220.0f * S * (Charge->bFlourishReady ? 1.0f : Grow);
+		FCanvasTileItem Rule(FVector2D(X - Wide * 0.5f, Y), FVector2D(Wide, (Charge->bFlourishReady ? 4.0f : 3.0f) * S),
+			Charge->bFlourishReady ? FLinearColor(1.0f, 0.95f, 0.88f, Pulse) : FLinearColor(0.85f, 0.2f, 0.16f, 0.9f));
 		Rule.BlendMode = SE_BLEND_Translucent;
 		Canvas->DrawItem(Rule);
 	}
