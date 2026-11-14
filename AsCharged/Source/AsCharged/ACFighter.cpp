@@ -49,6 +49,10 @@ static TAutoConsoleVariable<FString> CVarClipSwap(TEXT("ac.ClipSwap"), TEXT(""),
 	TEXT("Any clip in any slot, for testing: 'Body:Slot=Clip;...' (Body: Clyde, Vee, Axon, Faceless, Judge), e.g. 'Judge:Preside=Vid_JudgeRead'. Play start."));
 static TAutoConsoleVariable<int32> CVarJudgeVid(TEXT("ac.JudgeVid"), 0,
 	TEXT("The judge from video: 1 the generated judge (three raps, the verdict strike, presiding), 2 the take the human's wife performed; 0 today's. Play start."));
+static TAutoConsoleVariable<FString> CVarJudgeVidLift(TEXT("ac.JudgeVidLift"), TEXT("11 24"),
+	TEXT("With ac.JudgeVid 1: the judge raised to his bench, 'forward up' in cm (his head sat 24 cm low). Play start."));
+static TAutoConsoleVariable<FString> CVarJudgeHerLift(TEXT("ac.JudgeHerLift"), TEXT("17 38"),
+	TEXT("With ac.JudgeVid 2: the same for the take his wife performed (his head sat 38 cm low). Play start."));
 static TAutoConsoleVariable<int32> CVarCastVid(TEXT("ac.CastVid"), 0,
 	TEXT("Clyde's shot and Axon's aim, shot, hit and drag on the floor from generated video; 0 today's. Play start."));
 static TAutoConsoleVariable<FString> CVarVeeParried(TEXT("ac.VeeParried"), TEXT(""), TEXT("Vee's 'blow thrown off' by clip name (Vid_Parried); empty: today's. Play start."));
@@ -305,6 +309,24 @@ void AACFighter::SetBody(EACBody NewBody)
 		const float Want = Index == 1 ? CVarVeeSink.GetValueOnGameThread() : 0.0f;
 		BodyMesh->AddRelativeLocation(FVector(0.0f, 0.0f, FeetSunk - Want));
 		FeetSunk = Want;
+	}
+	{
+		// The judge from video was solved on lower seats than his chair (head 122 and 108 cm against 146, Nov 14): raised
+		// and brought forward to the bench, in mesh space ("forward up" cm), by ac.JudgeVidLift / ac.JudgeHerLift.
+		FVector Want = FVector::ZeroVector;
+		const int32 JudgeVid = CVarJudgeVid.GetValueOnGameThread();
+		if (Index == 4 && JudgeVid != 0)
+		{
+			TArray<FString> Parts;
+			(JudgeVid == 1 ? CVarJudgeVidLift : CVarJudgeHerLift).GetValueOnGameThread().ParseIntoArrayWS(Parts);
+			if (Parts.Num() >= 2)
+			{
+				Want = FVector(0.0f, FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]));
+			}
+		}
+		const FQuat MeshTurn = BodyMesh->GetRelativeRotation().Quaternion();
+		BodyMesh->AddRelativeLocation(MeshTurn.RotateVector(Want - SeatLift));
+		SeatLift = Want;
 	}
 
 	// Each body has its own copies of the clips (its own skeleton, its own proportions): /Game/Anim/<Body>/A_<Clip>.

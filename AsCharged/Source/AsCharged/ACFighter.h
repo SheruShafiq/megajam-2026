@@ -161,6 +161,7 @@ private:
 	FVector EyeInHeadL = FVector::ZeroVector, EyeInHeadR = FVector::ZeroVector;
 	bool bEyesPlaced = false;
 	float FeetSunk = 0.0f;   // how far the body is set into the floor (Vee floated a centimetre, his note 14, Nov 14)
+	FVector SeatLift = FVector::ZeroVector;   // the judge from video sits on a lower seat than his chair (ac.JudgeVidLift), mesh space
 	float EyesSettle = 0.0f;
 	UACAnimInstance* Anim() const;
 	/** bLiving: where this body has the stance as a clip (a fighting stance, a held guard), show the clip. A pose
