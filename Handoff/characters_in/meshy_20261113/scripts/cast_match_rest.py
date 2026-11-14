@@ -45,6 +45,29 @@ for n in BONES:
     eb.matrix = m
     eb.length = length
     done.append(n)
+# forearms: rolled about their own length so the forearm stands to the hand as the donor's does; otherwise, with the
+# hand matched by its knuckle line and the forearm only by its direction, the donor's clips twist the wrist (a body
+# standing in a T fitted to a donor in an A: 60-70 degrees, the ponytail woman on the wife, Nov 14)
+import math  # noqa: E402
+from mathutils import Matrix  # noqa: E402
+rolled = []
+for s in "lr":
+    hn = arm.data.edit_bones.get("hand_" + s)
+    if hn is None or "hand_" + s not in REF:
+        continue
+    want = hn.matrix.to_3x3().normalized() @ REF["hand_" + s].inverted() @ REF["lowerarm_" + s]
+    for n in ("lowerarm_" + s, "lowerarm_twist_01_" + s):
+        eb = arm.data.edit_bones.get(n)
+        if eb is None:
+            continue
+        have = eb.matrix.to_3x3().normalized()
+        y = have.col[1]
+        wx = want.col[0] - y * want.col[0].dot(y)
+        hx = have.col[0]
+        ang = math.atan2(hx.cross(wx).dot(y), hx.dot(wx))
+        eb.roll += ang
+        rolled.append("%s %.1f" % (n, math.degrees(ang)))
+print("ROLLED", ", ".join(rolled))
 bpy.ops.object.mode_set(mode="OBJECT")
 bpy.ops.object.select_all(action="DESELECT")
 bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", export_yup=True, export_skins=True, export_animations=False)

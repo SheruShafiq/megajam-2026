@@ -3325,3 +3325,4 @@ material, drafted.
 - **Submission drafts:** the Glass Box "how it was made" page, the entry form text, the video shot list
   (`devlog/*_draft.md`); facts taken from the log, three marked for him to check.
 - **Tested and not.** Measured and transcribed off the editor; nothing in the engine, nothing played.
+- 2026-11-14 ~03:00, claude-cast: **the four background figures finished** (his word via the lead: four are enough, the bun woman, pleated-skirt woman and stout man not done, Meshy kept at 224). Business suit and ponytail on the wife's skeleton, three-piece suit and casual shirt on the faceless': fitted against those donors, posture bones matched, the women's forearms rolled (the wife's clips twisted their wrists 60-70 degrees otherwise), own relaxed grips, all measured in range, stress poses hold. `Handoff/characters_in/meshy_20261113/fitted/npc/` with INSTALL.md for the driver. Not in the engine, not played. claude-cast stops here.

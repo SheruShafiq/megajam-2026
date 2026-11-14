@@ -136,7 +136,8 @@ part = np.array([px, pl["y"], pl["z"]])
 mcp = part + (part - tip) / max(np.linalg.norm(part - tip), 1e-6) * 0.008
 base = wrist + (mcp - wrist) * 0.45
 ip = mcp + (tip - mcp) * 0.55
-palm_z = np.median([max(L, key=lambda l: l["w"])["z"] for x, L in S if L and x0 - 0.04 < x < x0])
+pz = [max(L, key=lambda l: l["w"])["z"] for x, L in S if L and x0 - 0.04 < x < x0 and is_palm(L)]
+palm_z = float(np.median(pz)) if pz else float(np.mean([t[2] for t in tips.values()]))   # no palm plane there: the tips' height
 res = {"wrist": wrist.round(4).tolist(), "straight": tips, "mcp_z": float(palm_z),
        "thumb": [p.round(4).tolist() for p in (base, mcp, ip, tip)], "fingers_seen_at_x": float(x0)}
 json.dump(res, open(out, "w"), indent=1)
