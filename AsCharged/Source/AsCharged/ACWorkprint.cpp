@@ -13,6 +13,8 @@
 #include "CanvasItem.h"
 #include "HAL/IConsoleManager.h"
 
+static TAutoConsoleVariable<int32> CVarACWorkprintShow(TEXT("ac.WorkprintShow"), 0,
+	TEXT("Test: 1 shows the exact parry's cut, 2 a missed parry's stroke, once, then sets itself back to 0 (a parry is never exact under the test hand)."));
 static TAutoConsoleVariable<int32> CVarACWorkprint(TEXT("ac.Workprint"), 1,
 	TEXT("1: the Workprint HUD (grease-pencil notes, the parry's cut, a spoiled take burns, the court's stamp crossed out); 0: the HUD as it was."));
 
@@ -289,18 +291,36 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 	// ---- The parry's cut: on an exact parry a wax-white slash through the frame, held boiling, then cut away;
 	// a pale splicing tape crosses the picture for a moment. A parry that misses: one short stroke that misses.
 	{
-		static double SeenParry = -1.0;
-		const float Since = static_cast<float>(Now - Player->LastParryStamp);
-		const bool bExact = Player->bLastParryGood && Player->bLastParryPerfect;
-		if (Player->LastParryStamp != SeenParry && Since < 0.2f)
+		// The mark is copied when the parry lands: the next press of the knife resets the player's own record, and the
+		// cut must stay its whole 0.67 s however he mashes (claude-ui's note).
+		static double SeenParry = -1.0, MarkAt = -100.0;
+		static bool bMarkExact = false, bMarkMiss = false;
+		if (Player->LastParryStamp != SeenParry && Now - Player->LastParryStamp < 0.2)
 		{
 			SeenParry = Player->LastParryStamp;
-			if (bExact)
+			bMarkExact = Player->bLastParryGood && Player->bLastParryPerfect;
+			bMarkMiss = !Player->bLastParryGood && Player->LastParryLead > -99.0f;
+			if (bMarkExact || bMarkMiss)
 			{
-				UACSoundBank::Play(this, TEXT("splice_chop"), 0.65f, 1.0f, 0.05f);
+				MarkAt = Now;
 			}
 		}
-		const int32 Seed = static_cast<int32>(Player->LastParryStamp * 10.0) & 0xFFFF;
+		if (const int32 Show = CVarACWorkprintShow.GetValueOnGameThread())
+		{
+			bMarkExact = Show == 1;
+			bMarkMiss = Show == 2;
+			MarkAt = Now;
+			CVarACWorkprintShow->Set(0, ECVF_SetByConsole);
+		}
+		static double ChoppedAt = -1.0;
+		if (bMarkExact && MarkAt != ChoppedAt)
+		{
+			ChoppedAt = MarkAt;
+			UACSoundBank::Play(this, TEXT("splice_chop"), 0.65f, 1.0f, 0.05f);
+		}
+		const float Since = static_cast<float>(Now - MarkAt);
+		const bool bExact = bMarkExact;
+		const int32 Seed = static_cast<int32>(MarkAt * 10.0) & 0xFFFF;
 		if (bExact && Since < 0.67f)
 		{
 			const float Tilt = 0.12f * Hash(Seed, 1);
@@ -318,7 +338,7 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 				DrawRect(FLinearColor(1, 1, 1, 0.16f * (1.0f - Since / 0.1f)), 0, 0, W, H);   // the splice's flash
 			}
 		}
-		else if (!Player->bLastParryGood && Player->LastParryLead > -99.0f && Since < 0.45f && Player->LastParryStamp > 1.0)
+		else if (bMarkMiss && Since < 0.45f)
 		{
 			const FVector2D A(W * 0.47f, H * 0.58f), B(W * 0.55f, H * 0.50f);
 			PencilStroke(A, B, 6.0f * S, Alpha(Wax, 1.0f - EaseIn((Since - 0.25f) / 0.2f)), Since / 0.06f, Seed);

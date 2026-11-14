@@ -1032,7 +1032,15 @@ void AACHUD::DrawHUD()
 
 		if (RealNow - Player->RefuseStamp < 1.2)
 		{
-			Type(TEXT("He will not."), W * 0.5f, H * 0.62f, 38.0f, FLinearColor(0.9f, 0.9f, 0.9f, 1), TEXT("Italic"));
+			if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
+			{
+				const float Age = static_cast<float>(RealNow - Player->RefuseStamp);
+				Pencil(TEXT("HE WILL NOT."), W * 0.5f, H * 0.60f, 44.0f, FLinearColor(0.965f, 0.949f, 0.902f, 1.0f), 0, Age / 0.4f, 83, FMath::Clamp((Age - 0.85f) / 0.35f, 0.0f, 1.0f));
+			}
+			else
+			{
+				Type(TEXT("He will not."), W * 0.5f, H * 0.62f, 38.0f, FLinearColor(0.9f, 0.9f, 0.9f, 1), TEXT("Italic"));
+			}
 		}
 
 		// The nearest fighter's guard, top centre, and the line they are saying.
@@ -1206,6 +1214,7 @@ void AACHUD::DrawHUD()
 			UACSoundBank::Play(this, TEXT("ui_key"), 0.15f, 1.0f, 0.12f);   // his note 4: a little too loud at 0.26
 		}
 		KeysTyped = Typed;
+		DrawWorkprint(W, H, S, Player, Director, false, false);   // the title's lockup: "director's cut" by hand under the name
 	}
 	else if (!Director || !Director->bMenu)
 	{
@@ -1280,7 +1289,23 @@ void AACHUD::DrawHUD()
 				Key = Director->Prompt;
 			}
 			// the pencilled style of the key row (his note: "I still hate the way our buttons look"), below the words
-			TypeAt(Key.ToLower() + TEXT("  ") + Verb.TrimStartAndEnd(), W * 0.5f, H * (bBars ? 0.94f : 0.92f), 24.0f, FLinearColor(0.95f, 0.93f, 0.88f, 0.55f + 0.4f * Pulse), TEXT("TypedItalic"), 60, 0);
+			if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
+			{
+				// the pencil's note for what he can do here: written on as it appears, boiling while it waits
+				static FString PromptSeen;
+				static double PromptAt = 0.0;
+				if (Director->Prompt != PromptSeen)
+				{
+					PromptSeen = Director->Prompt;
+					PromptAt = FPlatformTime::Seconds();
+				}
+				const FString Note = Key.ToUpper() + TEXT(" - ") + Verb.TrimStartAndEnd().ToUpper();
+				Pencil(Note, W * 0.5f, H * (bBars ? 0.935f : 0.915f), 28.0f, FLinearColor(0.949f, 0.761f, 0.188f, 1.0f), 0, static_cast<float>(FPlatformTime::Seconds() - PromptAt) / (0.045f * Note.Len()), 82);
+			}
+			else
+			{
+				TypeAt(Key.ToLower() + TEXT("  ") + Verb.TrimStartAndEnd(), W * 0.5f, H * (bBars ? 0.94f : 0.92f), 24.0f, FLinearColor(0.95f, 0.93f, 0.88f, 0.55f + 0.4f * Pulse), TEXT("TypedItalic"), 60, 0);
+			}
 		}
 		if (!Director->Credit.IsEmpty())
 		{
@@ -1304,7 +1329,22 @@ void AACHUD::DrawHUD()
 		}
 		if (!Director->Tip.IsEmpty() && bHints)
 		{
-			Type(Director->Tip, W * 0.5f, H * 0.902f, 24.0f, Faded(Paper, 0.92f), TEXT("TypedItalic"));
+			if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
+			{
+				// the director's note to him, pencilled on as it comes (the Workprint: no text stands stiff)
+				static FString TipSeen;
+				static double TipAt = 0.0;
+				if (Director->Tip != TipSeen)
+				{
+					TipSeen = Director->Tip;
+					TipAt = FPlatformTime::Seconds();
+				}
+				Pencil(Director->Tip, W * 0.5f, H * 0.888f, 26.0f, FLinearColor(0.965f, 0.949f, 0.902f, 0.9f), 0, static_cast<float>(FPlatformTime::Seconds() - TipAt) / (0.03f * Director->Tip.Len()), 81);
+			}
+			else
+			{
+				Type(Director->Tip, W * 0.5f, H * 0.902f, 24.0f, Faded(Paper, 0.92f), TEXT("TypedItalic"));
+			}
 		}
 		if (Director->CountShown >= 0)
 		{
