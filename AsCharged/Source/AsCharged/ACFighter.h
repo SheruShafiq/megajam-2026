@@ -56,6 +56,8 @@ public:
 	void KickRecoil(float Amount = 1.0f);
 	/** The figure look (his note 19): the glow round the eyes follows the head. Called by the body's animation each frame. */
 	void UpdateEyes();
+	/** P3 of the gun and pose pass: while a pistol is out, measure the hold and log any breach (GUNCHECK lines). */
+	void CheckGunHold(float DeltaSeconds);
 	/** The eyes' glow as a share of ac.EyeGlow: 0 the eyes are out (a figure killed in the last charge, lane/charge). */
 	float EyesLit = 1.0f;
 	AACFighter();
@@ -136,13 +138,13 @@ public:
 
 protected:
 	static constexpr float BodyHalfHeight = 90.0f;
+	UStaticMesh* MeshFor(EACHeld Held) const;
 
 	/** A stride cycle moved on to this key (0-based within the cycle). */
 	virtual void OnStrideKey(int32 Step, int32 Count) {}
 
 
 private:
-	UStaticMesh* MeshFor(EACHeld Held) const;
 	/** The finger curls this body needs for what its hands hold now. */
 	void RefreshGrip();
 	EACHeld HeldRight = EACHeld::None;
@@ -151,6 +153,8 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> SwordMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> SheathedSwordMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> PistolMesh;
+	float GunCheckClock = 0.0f;
+	float GunCheckYaw = 0.0f;
 	UPROPERTY() TObjectPtr<UStaticMesh> GavelMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> KnifeMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> KnifeForwardMesh;

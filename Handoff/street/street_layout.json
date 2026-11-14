@@ -1,0 +1,1934 @@
+[
+ {
+  "piece": "StTerraceA",
+  "x_cm": 1150.0,
+  "y_cm": -1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 2290.0,
+  "y_cm": -1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 3330.0,
+  "y_cm": -1230.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 4750.0,
+  "y_cm": -1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 5890.0,
+  "y_cm": -1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 6930.0,
+  "y_cm": -1230.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 7970.0,
+  "y_cm": -1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 1050.0,
+  "y_cm": 1230.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 2090.0,
+  "y_cm": 1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StShopShut",
+  "x_cm": 3000.0,
+  "y_cm": 1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 3930.0,
+  "y_cm": 1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBarBuilding",
+  "x_cm": 5050.0,
+  "y_cm": 1260.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 6300.0,
+  "y_cm": 1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 7440.0,
+  "y_cm": 1210.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 8480.0,
+  "y_cm": 1230.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StHomeEnd",
+  "x_cm": 10450.0,
+  "y_cm": -0.0,
+  "z_cm": 0.0,
+  "yaw_deg": 90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBus",
+  "x_cm": -100.0,
+  "y_cm": 190.0,
+  "z_cm": 0.0,
+  "yaw_deg": -90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBusShelter",
+  "x_cm": 600.0,
+  "y_cm": 510.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBollard",
+  "x_cm": -120.0,
+  "y_cm": 395.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBollard",
+  "x_cm": 1120.0,
+  "y_cm": 395.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBollard",
+  "x_cm": 1000.0,
+  "y_cm": 395.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBinBags",
+  "x_cm": 1250.0,
+  "y_cm": 480.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StreetLamp",
+  "x_cm": 400,
+  "y_cm": -415.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StreetLamp",
+  "x_cm": 1900,
+  "y_cm": 415.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StreetLamp",
+  "x_cm": 3400,
+  "y_cm": -415.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StreetLamp",
+  "x_cm": 4900,
+  "y_cm": 415.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StreetLamp",
+  "x_cm": 6400,
+  "y_cm": -415.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StreetLamp",
+  "x_cm": 7900,
+  "y_cm": 415.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StreetLamp",
+  "x_cm": 9400,
+  "y_cm": -415.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StLampB",
+  "x_cm": 4700.0,
+  "y_cm": -410.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StLampB",
+  "x_cm": 9600.0,
+  "y_cm": 410.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 1200,
+  "y_cm": -530.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 2700,
+  "y_cm": 530.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 3600,
+  "y_cm": -530.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 5700,
+  "y_cm": 530.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 7200,
+  "y_cm": -530.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 8700,
+  "y_cm": 530.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StPillarBox",
+  "x_cm": 3150.0,
+  "y_cm": -450.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StHydrant",
+  "x_cm": 2400.0,
+  "y_cm": 410.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StHydrant",
+  "x_cm": 6600.0,
+  "y_cm": -410.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBinBags",
+  "x_cm": 6650.0,
+  "y_cm": -520.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "Dustbin",
+  "x_cm": 1850.0,
+  "y_cm": 480.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "Dustbin",
+  "x_cm": 3850.0,
+  "y_cm": -500.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "Bench",
+  "x_cm": 8200.0,
+  "y_cm": -510.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "Bicycle",
+  "x_cm": 2000.0,
+  "y_cm": -590.0,
+  "z_cm": 0.0,
+  "yaw_deg": -90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StCat",
+  "x_cm": 4450.0,
+  "y_cm": 715.0,
+  "z_cm": 115.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StCarB",
+  "x_cm": 1800.0,
+  "y_cm": 250.0,
+  "z_cm": 0.0,
+  "yaw_deg": -90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "Car",
+  "x_cm": 3100.0,
+  "y_cm": -250.0,
+  "z_cm": 0.0,
+  "yaw_deg": 90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StVan",
+  "x_cm": 6400.0,
+  "y_cm": 240.0,
+  "z_cm": 0.0,
+  "yaw_deg": -90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StCarB",
+  "x_cm": 8000.0,
+  "y_cm": -250.0,
+  "z_cm": 0.0,
+  "yaw_deg": 90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "Car",
+  "x_cm": 8600.0,
+  "y_cm": 250.0,
+  "z_cm": 0.0,
+  "yaw_deg": -90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBarTable",
+  "x_cm": 4730.0,
+  "y_cm": 500.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StBarTable",
+  "x_cm": 5090.0,
+  "y_cm": 500.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StCrates",
+  "x_cm": 5490.0,
+  "y_cm": 950.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StChalkboard",
+  "x_cm": 4550.0,
+  "y_cm": 450.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StNeonGlass",
+  "x_cm": 5410.0,
+  "y_cm": 1000.0,
+  "z_cm": 260.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StNeonMoon",
+  "x_cm": 4950.0,
+  "y_cm": 1010.0,
+  "z_cm": 450.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StNeonArrow",
+  "x_cm": 5080.0,
+  "y_cm": 1005.0,
+  "z_cm": 320.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 800.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 1200.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 1600.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 2000.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 2400.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 2800.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 3200.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 3600.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 4000.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 4400.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 4800.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 5200.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 5600.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 6000.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 6400.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 6800.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 7200.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 7600.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 8000.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 8400.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 8800.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 9200.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 9600.0,
+  "y_cm": -720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 800.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 1200.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 1600.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 2000.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 2400.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 2800.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 3200.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 3600.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 4000.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 4400.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 6000.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 6400.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 6800.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 7200.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 7600.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 8000.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 8400.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 8800.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 9200.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StWall",
+  "x_cm": 9600.0,
+  "y_cm": 720.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StPole",
+  "x_cm": 2000.0,
+  "y_cm": -620.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   0.45,
+   0.45,
+   1.0
+  ]
+ },
+ {
+  "piece": "StPole",
+  "x_cm": 5500.0,
+  "y_cm": -620.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   0.45,
+   0.45,
+   1.0
+  ]
+ },
+ {
+  "piece": "StPole",
+  "x_cm": 9000.0,
+  "y_cm": -620.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   0.45,
+   0.45,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": -850.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 400.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 1550.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 2700.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 3950.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 5100.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 6250.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 7500.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 8650.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 9800.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 11050.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 12200.0,
+  "y_cm": -3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -180.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": -700,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 400,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 1500,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 2600,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 3700,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 4800,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 5900,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 7000,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 8100,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 9200,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 10300,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 11400,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 12500,
+  "y_cm": -1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": -850.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 400.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 1550.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 2700.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 3950.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 5100.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 6250.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 7500.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 8650.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceB",
+  "x_cm": 9800.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceA",
+  "x_cm": 11050.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 12200.0,
+  "y_cm": 3300.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": -1000,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 100,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 1200,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 2300,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 3400,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 4500,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 5600,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 6700,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 7800,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 8900,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 10000,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 11100,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 12200,
+  "y_cm": 1900.0,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.15,
+   1.15,
+   1.15
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 12800.0,
+  "y_cm": 1750.0,
+  "z_cm": 0.0,
+  "yaw_deg": 90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 12800.0,
+  "y_cm": 700.0,
+  "z_cm": 0.0,
+  "yaw_deg": 90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 12800.0,
+  "y_cm": -350.0,
+  "z_cm": 0.0,
+  "yaw_deg": 90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 12800.0,
+  "y_cm": -1400.0,
+  "z_cm": 0.0,
+  "yaw_deg": 90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTerraceC",
+  "x_cm": 12800.0,
+  "y_cm": -2450.0,
+  "z_cm": 0.0,
+  "yaw_deg": 90.0,
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 11200.0,
+  "y_cm": 1400,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.1,
+   1.1,
+   1.1
+  ]
+ },
+ {
+  "piece": "StTreeStreet",
+  "x_cm": 11200.0,
+  "y_cm": -1300,
+  "z_cm": 0.0,
+  "yaw_deg": -0.0,
+  "scale": [
+   1.1,
+   1.1,
+   1.1
+  ]
+ }
+]

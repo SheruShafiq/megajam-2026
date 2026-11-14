@@ -1,4 +1,7 @@
 ﻿#include "ACFighter.h"
+#include "ACGameMode.h"
+#include "ACDirector.h"
+#include "Kismet/GameplayStatics.h"
 #include "ACExtra.h"
 #include "ACSoundBank.h"
 #include "ReferenceSkeleton.h"
@@ -18,6 +21,48 @@
 #include "Materials/MaterialInterface.h"
 #include "Engine/Texture.h"
 #include "UObject/ConstructorHelpers.h"
+
+// The gun and pose pass (NOW.md P1, P2; his word Nov 14 22:30: "I really want the human motion to look and feel good"):
+// one hold per body, solved once against the real pistol (D:/t/gun/solve_hold.py: the hand closed on the engine mesh),
+// rigid in the hand; the arm aims, not the gun. 0: the hold as it was before (the knuckle formula and the turn in the fist).
+TAutoConsoleVariable<int32> CVarACGunHold(TEXT("ac.GunHold"), 1,
+	TEXT("1: each body's solved pistol hold and its own finger curl, the arm aiming (Nov 14 night); 0: the hold before it."));
+namespace
+{
+	struct FGunHold { const TCHAR* Mesh; FVector Pos; FQuat Rot; };
+	struct FKnifeHold { const TCHAR* Mesh; bool bLeft; FVector Pos; FQuat Rot; };
+#include "ACGunHolds.inl"
+	const FGunHold* GunHoldFor(const USkeletalMesh* Mesh)
+	{
+		if (!Mesh || CVarACGunHold.GetValueOnGameThread() == 0)
+		{
+			return nullptr;
+		}
+		for (const FGunHold& Hold : GunHolds)
+		{
+			if (Mesh->GetName() == Hold.Mesh)
+			{
+				return &Hold;
+			}
+		}
+		return nullptr;
+	}
+	const FKnifeHold* KnifeHoldFor(const USkeletalMesh* Mesh, bool bLeft)
+	{
+		if (!Mesh || CVarACGunHold.GetValueOnGameThread() == 0)
+		{
+			return nullptr;
+		}
+		for (const FKnifeHold& Hold : KnifeHolds)
+		{
+			if (Hold.bLeft == bLeft && Mesh->GetName() == Hold.Mesh)
+			{
+				return &Hold;
+			}
+		}
+		return nullptr;
+	}
+}
 
 static TAutoConsoleVariable<int32> CVarOldBodies(
 	TEXT("ac.OldBodies"), 0,
@@ -633,6 +678,15 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 		const bool bAimHold = (Pose == EACPose::Aim || Pose == EACPose::Fire) && HeldLeft == EACHeld::None
 			&& RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh;
 		Motion->SetAimHold(bAimHold, RightItem ? RightItem->GetRelativeTransform() : FTransform::Identity, LeftFistGrip);
+		Motion->SetGunWrist(HeldRight == EACHeld::Pistol && RightItem && RightItem->GetStaticMesh() == PistolMesh && GunHoldFor(GetMesh()->GetSkeletalMeshAsset()),
+			RightItem ? RightItem->GetRelativeTransform() : FTransform::Identity);
+		// P2: anyone but the player who raises a solved pistol aims it with the arm at the player (the player aims his own,
+		// ACPlayer::Tick)
+		if (!IsPlayerControlled())
+		{
+			const bool bRaised = (Pose == EACPose::Aim || Pose == EACPose::Fire) && HeldRight == EACHeld::Pistol && RightItem && RightItem->GetStaticMesh() == PistolMesh && GunHoldFor(GetMesh()->GetSkeletalMeshAsset());
+			Motion->SetAimArmAtPlayer(bRaised);
+		}
 		// a body standing with a pistol (at rest or aimed) keeps its head up
 		Motion->SetHeadUp(RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh
 			&& (Pose == EACPose::Aim || Pose == EACPose::Fire || Pose == EACPose::Idle || Pose == EACPose::G_Ready));
@@ -640,7 +694,8 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 		{
 			const TObjectPtr<UAnimSequence>* Closed = Clips.Find(TEXT("Grip_Pistol_L"));
 			const TObjectPtr<UAnimSequence>* Gun = Clips.Find(TEXT("Grip_Pistol_R"));
-			Motion->SetGrip(Gun ? Gun->Get() : nullptr, Closed ? Closed->Get() : nullptr);
+			UAnimSequence* Solved = GunHoldFor(GetMesh()->GetSkeletalMeshAsset()) && RightItem->GetStaticMesh() == PistolMesh && EnsureClip(TEXT("GunHold_R")) ? Clips.FindRef(TEXT("GunHold_R")).Get() : nullptr;
+			Motion->SetGrip(Solved ? Solved : (Gun ? Gun->Get() : nullptr), Closed ? Closed->Get() : nullptr);
 		}
 		else
 		{
@@ -685,6 +740,59 @@ bool AACFighter::PlayClip(const TCHAR* Name, float BlendIn, float BlendOut, bool
 	}
 	Motion->PlayAction(*Found, BlendIn, BlendOut, bHold, bUpperOnly, StartTime);
 	return true;
+}
+
+void AACFighter::CheckGunHold(float DeltaSeconds)
+{
+	// The gun and pose pass, P3 (NOW.md): proof by numbers, in the run's own log. Whenever a pistol is out: the barrel
+	// within 15 degrees of the forearm; while the arm aims, the barrel within 2 degrees of the target; the wrist bent
+	// no more than a living hand bends (75 degrees between forearm and hand). A breach prints the beat and the time,
+	// at most once a second per body. Not done until an unattended run prints none.
+	if (CVarACGunHold.GetValueOnGameThread() == 0 || !RightItem || !PistolMesh || RightItem->GetStaticMesh() != PistolMesh
+		|| !RightItem->IsVisible() || IsHidden() || HeldRight != EACHeld::Pistol || !GetMesh() || !GunHoldFor(GetMesh()->GetSkeletalMeshAsset()))
+	{
+		return;
+	}
+	// a body turning fast is measured against a target from a frame later: wait for it to be still
+	const float Yaw = GetActorRotation().Yaw;
+	const float Turning = FMath::Abs(FRotator::NormalizeAxis(Yaw - GunCheckYaw)) / FMath::Max(DeltaSeconds, 0.001f);
+	GunCheckYaw = Yaw;
+	GunCheckClock += DeltaSeconds;
+	// and only a body that was drawn (off the picture the 114 does not evaluate its figures' poses, so the gun is a frame
+	// or more old), aiming at a Clyde who is not dashing (his dash moves the target 50 cm between the pose and this check)
+	const APawn* Him = UGameplayStatics::GetPlayerPawn(this, 0);
+	const bool bTargetStill = IsPlayerControlled() || !Him || Him->GetVelocity().Size() < 120.0f;
+	if (GunCheckClock < 1.0f || Turning > 20.0f || GetVelocity().Size2D() > 30.0f || !GetMesh()->WasRecentlyRendered(0.2f) || !bTargetStill)
+	{
+		return;
+	}
+	GunCheckClock = 0.0f;
+	const USkeletalMeshComponent* Skin = GetMesh();
+	const FVector Hand = Skin->GetBoneLocation(TEXT("hand_r"));
+	const FVector Elbow = Skin->GetBoneLocation(TEXT("lowerarm_r"));
+	const FVector Knuckle = Skin->GetBoneLocation(TEXT("middle_01_r"));
+	const FVector Forearm = (Hand - Elbow).GetSafeNormal();
+	const FVector Palm = (Knuckle - Hand).GetSafeNormal();
+	const FTransform Gun = RightItem->GetComponentTransform();
+	const FVector Barrel = Gun.TransformVectorNoScale(FVector::ZAxisVector).GetSafeNormal();
+	const auto Deg = [](const FVector& A, const FVector& B) { return FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(A, B), -1.0f, 1.0f))); };
+	const float BarrelForearm = Deg(Barrel, Forearm);
+	const float Wrist = Deg(Forearm, Palm);
+	float BarrelTarget = -1.0f;
+	if (const UACAnimInstance* Motion = Anim(); Motion && Motion->IsArmAiming())
+	{
+		BarrelTarget = Deg(Barrel, (Motion->ArmAimTarget() - Gun.GetLocation()).GetSafeNormal());
+	}
+	if (BarrelForearm > 15.0f || Wrist > 75.0f || BarrelTarget > 2.0f)
+	{
+		int32 Beat = -1;
+		if (const AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->GetDirector())
+		{
+			Beat = static_cast<int32>(Mode->GetDirector()->GetBeat());
+		}
+		UE_LOG(LogTemp, Warning, TEXT("GUNCHECK %s beat=%d t=%.1f barrel_forearm=%.1f wrist=%.1f barrel_target=%.1f"),
+			*GetName(), Beat, GetWorld()->GetTimeSeconds(), BarrelForearm, Wrist, BarrelTarget);
+	}
 }
 
 static TAutoConsoleVariable<FString> CVarPistolTurn(TEXT("ac.PistolTurn"), TEXT("0 0"),
@@ -993,6 +1101,15 @@ void AACFighter::RefreshGrip()
 			}
 			return nullptr;
 		}
+		// the knives' solved curls (P5), for a body that has the hold
+		if (Held == EACHeld::Knife && FCString::Strcmp(Hand, TEXT("L")) == 0 && KnifeHoldFor(GetMesh()->GetSkeletalMeshAsset(), true) && EnsureClip(TEXT("KnifeHold_L")))
+		{
+			return Clips.FindRef(TEXT("KnifeHold_L")).Get();
+		}
+		if (Held == EACHeld::KnifeForward && FCString::Strcmp(Hand, TEXT("R")) == 0 && KnifeHoldFor(GetMesh()->GetSkeletalMeshAsset(), false) && EnsureClip(TEXT("KnifeHold_R")))
+		{
+			return Clips.FindRef(TEXT("KnifeHold_R")).Get();
+		}
 		// a candidate knife curl solved on Vee's own bones (Nov 13: the first-day wife's curl only hooked her fingers
 		// forward, the handle sat in her palm with the fingers past it), shown with ac.CandKnife 1 until picked
 		if (Held == EACHeld::KnifeForward && FCString::Strcmp(Hand, TEXT("R")) == 0 && CVarCandKnife.GetValueOnGameThread() != 0)
@@ -1001,6 +1118,11 @@ void AACFighter::RefreshGrip()
 			{
 				return *Cand;
 			}
+		}
+		// the pistol's solved curl (the gun and pose pass), for a body that has its hold
+		if (Held == EACHeld::Pistol && FCString::Strcmp(Hand, TEXT("R")) == 0 && GunHoldFor(GetMesh()->GetSkeletalMeshAsset()) && EnsureClip(TEXT("GunHold_R")))
+		{
+			return Clips.FindRef(TEXT("GunHold_R")).Get();
 		}
 		// A body without this thing's own curl closes its hand as on a pistol: closed beats open.
 		for (const TCHAR* Thing : { Things[static_cast<int32>(Held)], TEXT("Pistol") })
@@ -1037,7 +1159,14 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 	{
 		RightItem->SetRelativeTransform(RightItemGrip);
 	}
-	if (Right == EACHeld::Pistol && GetMesh() && GetMesh()->GetSkeletalMeshAsset())
+	const FGunHold* Solved = Right == EACHeld::Pistol && GetMesh() ? GunHoldFor(GetMesh()->GetSkeletalMeshAsset()) : nullptr;
+	if (Solved)
+	{
+		// the hold solved for this body's own hand round this gun: fixed in the hand, never turned in it
+		RightItem->SetRelativeTransform(FTransform(Solved->Rot, Solved->Pos));
+		PistolGripRel = RightItem->GetRelativeTransform();
+	}
+	else if (Right == EACHeld::Pistol && GetMesh() && GetMesh()->GetSkeletalMeshAsset())
 	{
 		// His notes 10, 24, 31, 42 and his second play (Nov 14): "no idea how to hold a gun". Both pistols are built with
 		// the barrel along their Z and the grip along -X; the hand's grip frame is a sword's. Now the pistol is set from
@@ -1101,6 +1230,15 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 	}
 	LeftItem->SetStaticMesh(MeshFor(Left));
 	LeftItem->SetRelativeTransform(Left == EACHeld::Paper ? LeftPaperGrip : LeftFistGrip);
+	// P5 of the gun and pose pass: the knives' solved holds, the handle in the fist and the guard clear of it
+	if (const FKnifeHold* K = Left == EACHeld::Knife && GetMesh() ? KnifeHoldFor(GetMesh()->GetSkeletalMeshAsset(), true) : nullptr)
+	{
+		LeftItem->SetRelativeTransform(FTransform(K->Rot, K->Pos));
+	}
+	if (const FKnifeHold* K = Right == EACHeld::KnifeForward && GetMesh() ? KnifeHoldFor(GetMesh()->GetSkeletalMeshAsset(), false) : nullptr)
+	{
+		RightItem->SetRelativeTransform(FTransform(K->Rot, K->Pos));
+	}
 	RefreshGrip();
 	// What is in the hands decides which stance clip a pose means: show the current pose again.
 	if (!bPoseLocked && ShownPose != EACPose::Count)

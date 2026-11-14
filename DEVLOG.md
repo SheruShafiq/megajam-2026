@@ -3569,3 +3569,50 @@ hall's figures (ACCharge, the 141 lane told and merging). Sounds and voice about
 **Tested and not.** Framed: the dock, Vee's fall (lines, aim, prompt), death. Package: unattended to the end card through
 141, no crash; the hall at 18.7 ms with 141 figures (other sessions' editors were loading the card). The settings apply,
 the stair mark, the kitchen overlap and the levels are built and not heard or seen by a person.
+
+### 2026-11-14 (night), the street: Rodin pieces assembled in Blender (claude-street; on the human's word, off NOW.md's page)
+His brief: the game opens with Clyde stepping off a bus at the end of his street, on a call from the agency, refusing;
+he cuts it and walks home. Dark street, lamps lit, a small bar with neon, moonlight, stars.
+- **Generated:** 25 pieces with Hyper3D Rodin Gen-2.5-Medium (raw, 8,000 faces, then fitted to size by
+  `Handoff/props/scripts/fit_generated.py`), one attempt each, none retried: three terrace blocks, his house, the corner
+  bar, a shut shop, three neon signs (no lettering), bus, bus shelter, van, coupe, pillar box, hydrant, pole, curved
+  lamp, bollard, bags, crates, bar table, chalkboard, street tree, railing wall, cat. Prompts: `Handoff/street/pieces.json`;
+  calls: `Handoff/props/rodin_log.jsonl`. **12.5 credits; balance 385 before, 372.5 after.** Reused from Nov 12: street
+  lamp, car, bicycle, dustbin, bench.
+- **Assembled** by `Handoff/street/build_street.py` (Blender 5.1, background): 161 placements on a 120 m street, bus stop
+  at x = 0, the bar and its neon at about x = 50, his house closing the far end; placements in Unreal cm and yaw in
+  `street_layout.json`; frames from eye height in `Handoff/street/preview/`. Lit windows and neon glow are made in
+  Blender by letting the yellow (windows) or brightest (neon) parts of each piece's own texture emit.
+- **Stand-ins, not finished:** the road, pavements, gardens, wires, moon disc and the star sky are Blender stand-ins.
+  The neon glow and window glow need an emissive material in Unreal. `street.blend` and `street_assembled.glb` (about
+  175 MB each) are not committed; `python`-free to rebuild: run the script.
+- **Not tested:** nothing is in the game; not played; no collision, no lights in Unreal, no audio. The bar's windows
+  read too bright; the pole's crossbar was stretched; the second rows of houses and trees are copies, there to hide the
+  horizon.
+
+### 2026-11-14, 22:45 to 23:45 by the PC clock: the gun and pose pass, and the UI made serious (claude-main, driving)
+**What the human did.** Put the gun and pose pass on the driver ("5 sessions were told many times to fix how Clyde holds
+his guns ... I really want the human motion to look and feel good"); after seeing the Workprint: "That new font is not as
+official and serious as the vibe we are going for, I also saw god awful wiggling animation".
+**What the AI did (Claude Opus 5.5).**
+- **Why every earlier grip failed** (NOW.md's diagnosis, confirmed in the code): the pistol was placed by a formula from
+  the knuckles and then turned inside the fist every frame toward the aim point, and the fingers were curls made for
+  other things. **P1:** a solver (off the editor, numpy and scipy) that, for each body's own rest skeleton, sets the
+  real pistol mesh (sampled densely, both of them) in the hand as a hand holds one: barrel along the forearm, grip
+  panel on the palm, trigger guard over the middle finger; then closes every finger joint by joint until it meets the
+  gun's surface, lays the index along the frame, and searches a sphere of directions for the thumb along the far side.
+  How deep and how close the grip sits is searched; any placement that puts a finger inside the gun is refused.
+  Solved for Clyde, Axon and the four kinds of the 114's figures; the knives the same way (Clyde's left, a hammer grip;
+  Vee's right, the reverse grip her clips were performed with), the handle in the fist and the guard clear of it.
+  Installed as a fixed transform per body (`ACGunHolds.inl`) and one finger clip per body (`A_GunHold_R`,
+  `A_KnifeHold_L/R`). The turn in the fist is gone for these holds. **P2:** the arm aims, not the gun: after the clips,
+  the whole right arm turns about the shoulder until the barrel's line meets the target (the reticle's point; the
+  exhibit's target; the player's chest for every other gunman), at most 70 degrees. **P3:** while a pistol is out, its
+  angle to the forearm, the wrist's bend and (when aiming) the barrel's error to the target are checked once a second
+  and any breach is logged as GUNCHECK. The 114's sawn-off is another gun: it keeps its own handling.
+  `ac.GunHold 0` restores the hold as it was.
+- **The UI made serious:** the felt-marker face and the 8-a-second "boil" are gone. The director's marks are the game's
+  own faces (carved capitals for the large ones, the typewriter for notes), paper white; corrections in court red;
+  everything still once written, leaving in one eased movement.
+**Tested and not.** Framed from the game's cameras: both exhibits, Axon at the door and on the roof, Clyde lowered at
+Vee's end, Vee's knife, the title, the handover, a death. Not played. The 114's figures' holds not seen close.

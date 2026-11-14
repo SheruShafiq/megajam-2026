@@ -21,20 +21,19 @@ static TAutoConsoleVariable<int32> CVarACWorkprint(TEXT("ac.Workprint"), 1,
 
 namespace
 {
-	const FLinearColor Wax(0.949f, 0.761f, 0.188f, 1.0f);        // f2c230, the yellow grease pencil
-	const FLinearColor WaxWhite(0.965f, 0.949f, 0.902f, 1.0f);   // f6f2e6
+	// His word, Nov 14 night: the yellow marker and its face were "not as official and serious as the vibe". The director's
+	// marks are the paper's white; the court's, and a correction, are red.
+	const FLinearColor Wax(0.93f, 0.91f, 0.86f, 1.0f);
+	const FLinearColor WaxWhite(0.93f, 0.91f, 0.86f, 1.0f);
 	const FLinearColor CourtRed(0.78f, 0.10f, 0.09f, 1.0f);
 
 	FLinearColor Alpha(const FLinearColor& C, float A) { return FLinearColor(C.R, C.G, C.B, C.A * FMath::Clamp(A, 0.0f, 1.0f)); }
 	float EaseOut(float T) { T = FMath::Clamp(T, 0.0f, 1.0f); return 1.0f - (1.0f - T) * (1.0f - T) * (1.0f - T); }
 	float EaseIn(float T) { T = FMath::Clamp(T, 0.0f, 1.0f); return T * T; }
-	/** The boil: one of three hand-drawn variants, eight a second, so a mark is never quite still. */
-	FVector2D Boil(int32 Seed, float S)
-	{
-		static const FVector2D Variants[3] = { FVector2D(0.0f, 0.0f), FVector2D(0.7f, -0.5f), FVector2D(-0.6f, 0.6f) };
-		const int32 Frame = static_cast<int32>(FPlatformTime::Seconds() * 8.0) + Seed;
-		return Variants[((Frame % 3) + 3) % 3] * FMath::Max(S, 0.6f);
-	}
+	/** The faces (his word, Nov 14 night: no felt marker): a large mark carved as the court's titles are, a note typed
+	 *  in the shooting script's face. */
+	const TCHAR* FaceFor(float Px) { return Px >= 56.0f ? TEXT("CarvedBold") : TEXT("TypedBold"); }
+	int32 TrackFor(float Px) { return Px >= 56.0f ? 160 : 40; }
 	/** Cheap repeatable noise, -1..1. */
 	float Hash(int32 A, int32 B) { uint32 H = static_cast<uint32>(A * 73856093) ^ static_cast<uint32>(B * 19349663); H = (H ^ (H >> 13)) * 1274126177u; return static_cast<float>(H & 0xFFFF) / 32767.5f - 1.0f; }
 	bool On() { return CVarACWorkprint.GetValueOnGameThread() != 0; }
@@ -84,27 +83,20 @@ namespace
 
 float AACHUD::Pencil(const FString& Text, float X, float Y, float Px, const FLinearColor& Color, int32 Align, float Reveal, int32 Seed, float Smear)
 {
+	// A note on the picture: typed on a letter at a time, then perfectly still; when it is done with it slides a little
+	// aside and fades in one eased movement (his word, Nov 14 night: the hand-drawn jitter was "god awful wiggling").
 	if (Text.IsEmpty() || Reveal <= 0.0f)
 	{
 		return 0.0f;
 	}
 	const float S = Canvas->ClipY / 1080.0f;
-	const float Full = TypeAt(Text, 0, 0, Px, Color, TEXT("Hand"), 30, -1, false);
+	const TCHAR* Face = FaceFor(Px);
+	const int32 Track = TrackFor(Px);
+	const float Full = TypeAt(Text, 0, 0, Px, Color, Face, Track, -1, false);
 	const float Left = Align < 0 ? X : (Align > 0 ? X - Full : X - Full * 0.5f);
 	const int32 Count = FMath::Clamp(FMath::CeilToInt(Reveal * Text.Len()), 0, Text.Len());
-	const FVector2D Jit = Boil(Seed, S);
-	if (Smear > 0.0f)
-	{
-		// rubbed out: smeared sideways and thinned, ghosts trailing where the heel of the hand dragged it
-		const float Shift = 46.0f * S * Smear;
-		for (int32 Ghost = 2; Ghost >= 0; --Ghost)
-		{
-			const float Part = Ghost / 2.0f;
-			TypeAt(Text.Left(Count), Left + Jit.X + Shift * (0.4f + 0.6f * Part), Y + Jit.Y + 2.0f * S * Smear * Part, Px, Alpha(Color, (1.0f - Smear) * (Ghost == 0 ? 1.0f : 0.25f)), TEXT("Hand"), 30, -1);
-		}
-		return Full;
-	}
-	TypeAt(Text.Left(Count), Left + Jit.X, Y + Jit.Y, Px, Color, TEXT("Hand"), 30, -1);
+	const float Out = FMath::SmoothStep(0.0f, 1.0f, FMath::Clamp(Smear, 0.0f, 1.0f));
+	TypeAt(Text.Left(Count), Left + 24.0f * S * Out, Y, Px, Alpha(Color, 1.0f - Out), Face, Track, -1);
 	return Full;
 }
 
@@ -119,7 +111,7 @@ void AACHUD::PencilStroke(const FVector2D& A, const FVector2D& B, float Width, c
 		return;
 	}
 	const float S = Canvas->ClipY / 1080.0f;
-	const int32 State = static_cast<int32>(FPlatformTime::Seconds() * 8.0) % 3;
+	const int32 State = 0;   // still (his word: no wiggling)
 	const FVector2D Dir = (B - A).GetSafeNormal();
 	const FVector2D Normal(-Dir.Y, Dir.X);
 	const int32 Steps = 24;
@@ -128,7 +120,7 @@ void AACHUD::PencilStroke(const FVector2D& A, const FVector2D& B, float Width, c
 	for (int32 K = 0; K <= Steps; ++K)
 	{
 		const float T = static_cast<float>(K) / Steps;
-		const FVector2D Off(Hash(Seed * 3 + State, K) * 1.1f * S, Hash(Seed * 5 + State + 7, K) * 1.1f * S);
+		const FVector2D Off = FVector2D::ZeroVector;
 		Points.Add(A + (B - A) * T + Normal * (Bow * 4.0f * T * (1.0f - T)) + Off);
 		if (K > 0)
 		{
@@ -154,10 +146,10 @@ void AACHUD::PencilStroke(const FVector2D& A, const FVector2D& B, float Width, c
 		{
 			const float Along01 = static_cast<float>(At) / Steps;
 			const float Press = 0.45f + 0.55f * FMath::Sin(FMath::Clamp(Along01, 0.02f, 0.98f) * PI);
-			return 0.5f * Width * Press * (0.9f + 0.18f * Hash(Seed + 3, At));
+			return 0.5f * Width * Press;
 		};
 		const float H0 = Half(K), H1 = Half(K + 1);
-		const float Skip = Hash(Seed + 11, K * 3 + State) > 0.84f ? 0.5f : 1.0f;
+		const float Skip = 1.0f;
 		const FVector2D Over = Along * (0.6f * S);
 		Quad(P0 - Over + Side * H0, P1 + Over + Side * H1, P1 + Over - Side * H1, P0 - Over - Side * H0, Alpha(Color, Skip));
 	}
@@ -214,8 +206,6 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 		if (Age > 0.0f)
 		{
 			const float CX = W * 0.5f, CY = H * 0.175f;
-			PencilStroke(FVector2D(CX - 13.0f * S, CY + 12.0f * S), FVector2D(CX, CY - 2.0f * S), 4.0f * S, Wax, Age / 0.06f, 11);
-			PencilStroke(FVector2D(CX, CY - 2.0f * S), FVector2D(CX + 13.0f * S, CY + 12.0f * S), 4.0f * S, Wax, (Age - 0.06f) / 0.06f, 12);
 			Pencil(TEXT("DIRECTOR'S CUT"), CX, CY + 14.0f * S, 30.0f, Wax, 0, (Age - 0.15f) / (0.045f * 14.0f), 13);
 		}
 	}
@@ -329,7 +319,7 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 		for (const FNote& Note : Notes)
 		{
 			const FString Words = Note.Key + TEXT(" \u2014 ") + Note.Verb.ToUpper();
-			Widths.Add(TypeAt(Words, 0, 0, Px, Wax, TEXT("Hand"), 30, -1, false));
+			Widths.Add(TypeAt(Words, 0, 0, Px, Wax, FaceFor(Px), TrackFor(Px), -1, false));
 			Total += Widths.Last() + (Total > 0.0f ? Gap : 0.0f);
 		}
 		float X = W * 0.5f - Total * 0.5f;
@@ -420,7 +410,7 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 		else if (bMarkMiss && Since < 0.45f)
 		{
 			const FVector2D A(W * 0.47f, H * 0.58f), B(W * 0.55f, H * 0.50f);
-			PencilStroke(A, B, 6.0f * S, Alpha(Wax, 1.0f - EaseIn((Since - 0.25f) / 0.2f)), Since / 0.06f, Seed);
+			PencilStroke(A, B, 6.0f * S, Alpha(CourtRed, 1.0f - EaseIn((Since - 0.25f) / 0.2f)), Since / 0.06f, Seed);
 		}
 	}
 }
@@ -478,13 +468,13 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 			const FString Was = FString::FromInt(Take);
 			const FString Next = FString::FromInt(Take + 1);
 			const float Px = 64.0f;
-			const float HeadW = TypeAt(Head, 0, 0, Px, WaxWhite, TEXT("Hand"), 30, -1, false);
-			const float WasW = TypeAt(Was, 0, 0, Px, WaxWhite, TEXT("Hand"), 30, -1, false);
+			const float HeadW = TypeAt(Head, 0, 0, Px, WaxWhite, FaceFor(Px), TrackFor(Px), -1, false);
+			const float WasW = TypeAt(Was, 0, 0, Px, WaxWhite, FaceFor(Px), TrackFor(Px), -1, false);
 			const float Left = W * 0.5f - (HeadW + WasW + 60.0f * S) * 0.5f;
 			const float Y = H * 0.30f;
 			Pencil(Head + Was, Left, Y, Px, WaxWhite, -1, Age / 0.35f, 72);
 			const float StrikeW = FMath::Max(WasW, 24.0f * S) + 30.0f * S;
-			PencilStroke(FVector2D(Left + HeadW - 14.0f * S, Y + 70.0f * S), FVector2D(Left + HeadW - 14.0f * S + StrikeW, Y + 18.0f * S), 11.0f * S, Wax, (Age - 0.45f) / 0.14f, 73);
+			PencilStroke(FVector2D(Left + HeadW - 14.0f * S, Y + 70.0f * S), FVector2D(Left + HeadW - 14.0f * S + StrikeW, Y + 18.0f * S), 11.0f * S, CourtRed, (Age - 0.45f) / 0.14f, 73);
 			Pencil(Next, Left + HeadW - 14.0f * S + StrikeW + 8.0f * S, Y - 10.0f * S, Px * 1.25f, Wax, -1, (Age - 0.65f) / 0.2f, 74);
 		}
 	}
@@ -511,7 +501,7 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 					// the circle round it, drawn by hand a little past its own start
 					const float A0 = -2.4f + 2.0f * PI * 1.06f * K / Pieces, A1 = -2.4f + 2.0f * PI * 1.06f * (K + 1) / Pieces;
 					const float Part = FMath::Clamp(Ring * Pieces - K, 0.0f, 1.0f);
-					PencilStroke(Mid + FVector2D(FMath::Cos(A0) * RX, FMath::Sin(A0) * RY), Mid + FVector2D(FMath::Cos(A1) * RX, FMath::Sin(A1) * RY), 6.0f * S, Wax, Part, 89 + K, 6.0f * S);
+					PencilStroke(Mid + FVector2D(FMath::Cos(A0) * RX, FMath::Sin(A0) * RY), Mid + FVector2D(FMath::Cos(A1) * RX, FMath::Sin(A1) * RY), 6.0f * S, CourtRed, Part, 89 + K, 6.0f * S);
 				}
 			}
 		}
