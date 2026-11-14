@@ -1020,6 +1020,14 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			}
 		}
 
+		if (Mind.Role == ERole::Door && Count >= 113)
+		{
+			// The last of them: alone at the doors, he draws. The scene ends on an exchange, his choice how.
+			Mind.Role = ERole::Gun;
+			Body->LookToward(true, HimAt + FVector(0, 0, 60.0f));
+			SetState(Mind, EMind::Drawing, 0.6f);
+			UACSoundBank::Ambience(this, NAME_None, 0.0f, 1.0f);   // the hall goes quiet for him
+		}
 		if (Mind.Role == ERole::Door)
 		{
 			// The last of them waits at the court's doors, and watches him come.
