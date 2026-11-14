@@ -3494,6 +3494,17 @@ then left for two hours with "test the game rigorously until you find a flaw to 
   six times their glow as a blow commits); the blade's flare, which had washed Vee white, cut to a third. R5: the
   fighters' bars he asked for on Nov 13 now show only while something changes and 2.5 s after; none for Axon in the
   bedroom, where one leg shot ends it. R10 re-framed: all four of its frames read now.
+- **The blind-play build (his ask, 20:40):** `lane/charge` merged (the eye glow kept from both sides), the level
+  rebuilt with the 114's hall, packaged, unattended to the end card through all 114.
+- **The Workprint (claude-ui's design, his yes 21:10; built here, Claude Opus 5.5):** the director's grease pencil
+  (Permanent Marker, Apache 2.0) writes "director's cut" under the title, scene and take in the corner, each key's
+  note until he has used it (then a tick and it is rubbed out), the Tip and the prompts; an exact parry is a white
+  slash with a splicing tape across the frame; a death is NG and a burn opening from where he was hit, then the take
+  struck and the next written; at the court's turn the court stamps AS CHARGED and the pencil crosses it out for
+  "the night, uncut"; the rounds are the strip's perforations; the reticle a dot that opens into a ring on a target.
+  Four generated sounds ($0.01). `ac.Workprint 0` restores the old HUD; `ac.WorkprintShow 1|2` shows the parry marks.
+  Framed as sequences: title, handover, death, notes, parry; the ring on a target not seen. Package at 23:15:
+  unattended to the end card, 9.3 ms mean.
 **Tested and not.** Each fix framed from the player's camera at full size; the clock's hand measured (6 degrees a
 second, clockwise); two packages with unattended runs. Not played by him since his third notes.
 

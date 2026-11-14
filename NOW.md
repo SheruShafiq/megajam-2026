@@ -109,7 +109,7 @@ Round five (`IDEAS.md` 75-84) is written and **not on this list until he says so
 - [x] **R5. No bar on Vee at all** (the "red line" of note 41 is hers): her state shows on her. (claude-main, evening:
       he asked for the bars on Nov 13, so they stay but show only while her guard or strength changes and 2.5 s after,
       then fade; none for Axon in the bedroom. Built, framed; not played.)
-- [ ] **R6. The HUD as the camera's** (note 11): five frames of film that burn, six punched holes, scene and take
+- [x] **R6. The HUD as the camera's** (claude-main, Nov 14 night: the Workprint, his yes 21:10; built and framed, not played) (note 11): five frames of film that burn, six punched holes, scene and take
       small in a corner, a prompt as a pencilled note only until he has done it once. No key-caps, no sentences.
 - [x] **R7. With the exhibit lines: the exhibit's frame comes back at the same moment** (old step C4, idea 24).
 - [x] **R8. Check before the package:** switching to fullscreen inside the game (it crashed on Nov 13). (claude-main,
