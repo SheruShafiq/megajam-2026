@@ -481,7 +481,7 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 			const float HeadW = TypeAt(Head, 0, 0, Px, WaxWhite, TEXT("Hand"), 30, -1, false);
 			const float WasW = TypeAt(Was, 0, 0, Px, WaxWhite, TEXT("Hand"), 30, -1, false);
 			const float Left = W * 0.5f - (HeadW + WasW + 60.0f * S) * 0.5f;
-			const float Y = H * 0.40f;
+			const float Y = H * 0.30f;
 			Pencil(Head + Was, Left, Y, Px, WaxWhite, -1, Age / 0.35f, 72);
 			const float StrikeW = FMath::Max(WasW, 24.0f * S) + 30.0f * S;
 			PencilStroke(FVector2D(Left + HeadW - 14.0f * S, Y + 70.0f * S), FVector2D(Left + HeadW - 14.0f * S + StrikeW, Y + 18.0f * S), 11.0f * S, Wax, (Age - 0.45f) / 0.14f, 73);
@@ -494,16 +494,16 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 		if (const AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
 		{
 			const float Asked = Dead - 2.6f;
-			const float Column = W * 0.5f - 250.0f * S;
-			Pencil(TEXT("CLICK \u2014 ANOTHER TAKE"), Column, H * 0.56f, 34.0f, WaxWhite, -1, Asked / 0.5f, 85);
-			Pencil(TEXT("B \u2014 THE SCENE FROM THE TOP"), Column, H * 0.625f, 28.0f, Alpha(WaxWhite, 0.8f), -1, (Asked - 0.25f) / 0.6f, 86);
-			Pencil(TEXT("Q \u2014 BACK TO THE TITLE"), Column, H * 0.685f, 28.0f, Alpha(WaxWhite, 0.8f), -1, (Asked - 0.5f) / 0.5f, 87);
+			const float Column = W * 0.5f - 340.0f * S;
+			Pencil(TEXT("CLICK \u2014 ANOTHER TAKE"), Column, H * 0.55f, 50.0f, WaxWhite, -1, Asked / 0.5f, 85);
+			Pencil(TEXT("B \u2014 THE SCENE FROM THE TOP"), Column, H * 0.63f, 42.0f, Alpha(WaxWhite, 0.8f), -1, (Asked - 0.25f) / 0.6f, 86);
+			Pencil(TEXT("Q \u2014 BACK TO THE TITLE"), Column, H * 0.70f, 42.0f, Alpha(WaxWhite, 0.8f), -1, (Asked - 0.5f) / 0.5f, 87);
 			if (Mode->CanPrint())
 			{
-				const float PrintY = H * 0.76f;
-				const float Width = Pencil(TEXT("P \u2014 PRINT IT AND MOVE ON"), Column, PrintY, 30.0f, Wax, -1, (Asked - 0.8f) / 0.6f, 88);
-				const FVector2D Mid(Column + Width * 0.5f, PrintY + 20.0f * S);
-				const float RX = Width * 0.5f + 34.0f * S, RY = 36.0f * S;
+				const float PrintY = H * 0.79f;
+				const float Width = Pencil(TEXT("P \u2014 PRINT IT AND MOVE ON"), Column, PrintY, 44.0f, Wax, -1, (Asked - 0.8f) / 0.6f, 88);
+				const FVector2D Mid(Column + Width * 0.5f, PrintY + 30.0f * S);
+				const float RX = Width * 0.5f + 40.0f * S, RY = 46.0f * S;
 				const float Ring = FMath::Clamp((Asked - 1.5f) / 0.35f, 0.0f, 1.0f);
 				const int32 Pieces = 8;
 				for (int32 K = 0; K < Pieces; ++K)
