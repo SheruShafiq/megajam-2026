@@ -434,7 +434,8 @@ void AACCharge::SpawnTableau()
 			const FVector At = Centre + (Forward * FMath::Cos(Angle) + Right * FMath::Sin(Angle)) * FMath::FRandRange(70.0f, 115.0f);
 			const float Yaw = (Centre - At).GetSafeNormal2D().Rotation().Yaw;   // facing in: talking
 			// The first group he reaches has a sword among them: the first one is his early.
-			const ERole Kind = (Turn == 1 && Member == 0) ? ERole::Sword : PickRole();
+			const bool bArms = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.ChargeArms")) && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.ChargeArms"))->GetInt() != 0;
+			const ERole Kind = (Turn == 1 && Member == 0 && bArms) ? ERole::Sword : PickRole();
 			if (Spawn(At, Yaw, Kind, false))
 			{
 				Minds.Last().Talk = Centre;
@@ -572,6 +573,7 @@ void AACCharge::Dash(const UObject* WorldContext)
 	Charge->Move = EMove::Dash;
 	Charge->MoveVictims.Reset();
 	Charge->DashReadyAt = Charge->Now() + 0.35;
+	Charge->Burst(TEXT("dash"));
 	Him->SetActorRotation(FRotator(0, Dir.Rotation().Yaw, 0));
 	Him->PlayClip(TEXT("Dodge_B"), 0.02f, 0.15f, false, false, 0.25f);
 	Him->Kick(0.5f);
@@ -1209,6 +1211,7 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	if (Count >= 114 && DoneAt < 0.0)
 	{
 		DoneAt = FPlatformTime::Seconds();
+		Burst(TEXT("end"));
 		Report();
 		if (Combat)
 		{
@@ -1393,6 +1396,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 		{
 			// The last of them: alone at the doors, he draws. The scene ends on an exchange, his choice how.
 			Mind.Role = ERole::Gun;
+			Burst(TEXT("last"));
 			Body->LookToward(true, HimAt + FVector(0, 0, 60.0f));
 			SetState(Mind, EMind::Drawing, 0.6f);
 			UACSoundBank::Ambience(this, NAME_None, 0.0f, 1.0f);   // the hall goes quiet for him
@@ -1892,6 +1896,11 @@ void AACCharge::TickCamera()
 	}
 	const float Press = FMath::Clamp(Close / 8.0f, 0.0f, 1.0f);
 	PressEased = FMath::FInterpTo(PressEased, Press, static_cast<float>(FApp::GetDeltaTime()), 2.5f);
+	// A dash or a step covers metres in a tenth of a second: the camera follows tightly while it does (it was left
+	// behind with him a speck down the hall), and eases back to its usual lag after.
+	const bool bFast = Move == EMove::Dash || Move == EMove::Step || Move == EMove::Rank;
+	TightEased = FMath::FInterpTo(TightEased, bFast ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), bFast ? 30.0f : 4.0f);
+	Him->Boom->CameraLagSpeed = FMath::Lerp(Him->Boom->CameraLagSpeed, 40.0f, TightEased);
 	Him->Boom->TargetArmLength = CVarChargeArm.GetValueOnGameThread() + 170.0f * PressEased;
 	Him->Boom->SocketOffset.Y = CVarChargeSide.GetValueOnGameThread();
 	Him->Boom->SocketOffset.Z += 110.0f * PressEased;
