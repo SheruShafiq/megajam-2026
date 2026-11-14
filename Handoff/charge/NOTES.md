@@ -189,6 +189,11 @@ Three things a player would feel, in order of fun bought:
   the judge's cut; his last step once carried him onto the lens (closer than a metre he is not drawn), so the shot now
   places itself again.
 
+- **Packaged again (21:52), measured clean** (nothing else running; the driver's frame file put back after): beat 21 at
+  1080p mean 12.4 ms (81 fps), worst 63 ms, 4 of 3,488 frames over 33 ms. Tonight's additions (his light, the shoves,
+  the pass) cost about 1.6 ms against the 10.8 ms of the first package. His RTX 4060 laptop: not measured.
+- A one-time tip at the tenth kill if the pass has not been found: "SHIFT through a line of them."
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
