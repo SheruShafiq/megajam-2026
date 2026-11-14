@@ -34,5 +34,6 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargeSide` | 55 | the camera's offset to his side, cm |
 | `ac.ChargeTell` | 0.8 | seconds a gun shows its line of light before it fires |
 | `ac.ChargeParry` | 0.3 | seconds Space stays live |
-| `ac.ChargeAlive` | 40 | most of the firm standing at once |
+| `ac.ChargeAlive` | 28 | most of the firm standing at once |
+| `ac.ChargeSpot` | 2600 | the follow spot on him, candelas (0 off) |
 | `ac.ChargeRounds` | 6 | rounds in the pistol |
