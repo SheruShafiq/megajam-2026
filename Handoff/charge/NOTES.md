@@ -168,6 +168,22 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
   `%LOCALAPPDATA%\AsCharged\Saved` (my files removed from it, the driver told on the board). Before a packaged run:
   check no `AsCharged*` process is running.
 
+## 10. "Nothing to improve left?" (his challenge, 20:35-21:15)
+Three things a player would feel, in order of fun bought:
+- **The pass:** Shift at a line of them goes through up to four; their eyes go out as he passes, sparks at each, they
+  stand held (time on them nearly stopped) and fall together 0.4 s later, his blade going home (`charge_sheath`,
+  fal $0.002). A cutting dash waits 0.8 s for the next (0.35 s otherwise). The test hand dashes through now and then:
+  3-5 passes a run, no error. Seen in frames: the held group and the sparks; the fall reads; the hold is short.
+- **His own light** (`ac.ChargeHisLight`, 700 cd, 3 m, figures only, close on the lens side): the follow spot casts
+  shadows, so in a press he stood in theirs and at the hall's dark end he was a silhouette. Tried 260 (too dim), 800
+  at 4.2 m (the press round him went chalk white); 700 at 3 m, 0.9 m from him, reads in every frame checked.
+- **The dead react** (`ac.ChargeNudge`): bodies on the floor are thrown aside by his dash and step and swept by a
+  blast, once a moment each (stacked shoves once threw bodies across the hall). The end report now says where the
+  dead lie: in four runs all settled bodies within 61 cm of the floor (34 in three of them) and none outside the hall.
+- **Dying lamps** pop and rain sparks. Not caught from his camera (a lamp dies over or behind him); the pop shows as
+  the floor brightening.
+- Paused 20:45-21:00 at his word (he was testing): nothing of the lane ran on the PC.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
@@ -177,6 +193,7 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
 | Nov 14 16:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sawnoff x2, takes, swings, slices, skewer, thunk, clonk | about $0.02 |
 | Nov 14 17:00 | Rodin Gen-2.5-High via `gen_held.py` | Katana | 0.5 credit (400.5 -> 400.0) |
 | Nov 14 17:50 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_rage_1..6, gr_clyde_cry_1..2 (his voice) | about $0.03 |
+| Nov 14 20:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sheath | about $0.002 |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.

@@ -14,7 +14,8 @@ One command, from a terminal on this PC (it opens its own window; the main check
   A knife kill puts a round back (the marks under the count).
 - **Hold left mouse, then let go:** the long step, through a whole rank.
 - **Right mouse held:** the pistol raised; left mouse then always shoots.
-- **Shift, a press:** a dash where you are moving (or where you look); held, you run.
+- **Shift, a press:** a dash where you are moving (or where you look); held, you run. Dash at a line of them
+  and he goes through: up to four are cut, their eyes go out, and they fall together a beat later.
 - **Every 15 kills without being hit** the knife is ready (it glints; the red rule under the count turns white):
   the next step's kill becomes a flourish: time slows and he cuts everyone round him.
 - **Their weapons are yours:** the firm carries katanas and sawn-offs. Kill one and it drops, glinting: walk over it.
@@ -61,3 +62,7 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargeRagdoll` | 1 | bodies fall by physics, thrown along the blow (0: fall clips) |
 | `ac.ChargeAutoParry` | 1 | he knocks aside what would hit him (0: a hit costs the chain) |
 | `ac.ChargeDash` | 650 | the dash, cm (0: none) |
+| `ac.ChargeDashCut` | 1 | the dash cuts up to four in its line (0: it only moves him, stopping at a body) |
+| `ac.ChargeHisLight` | 700 | the small light that rides with him, figures only, cd (0: none) |
+| `ac.ChargeNudge` | 1 | how hard the dead are thrown aside by his dash, step and blasts (0: they lie still) |
+| `ac.ChargeLampSparks` | 1 | a dying lamp pops and rains sparks (0: it only stutters out) |
