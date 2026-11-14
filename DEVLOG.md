@@ -3326,3 +3326,25 @@ material, drafted.
   (`devlog/*_draft.md`); facts taken from the log, three marked for him to check.
 - **Tested and not.** Measured and transcribed off the editor; nothing in the engine, nothing played.
 - 2026-11-14 ~03:00, claude-cast: **the four background figures finished** (his word via the lead: four are enough, the bun woman, pleated-skirt woman and stout man not done, Meshy kept at 224). Business suit and ponytail on the wife's skeleton, three-piece suit and casual shirt on the faceless': fitted against those donors, posture bones matched, the women's forearms rolled (the wife's clips twisted their wrists 60-70 degrees otherwise), own relaxed grips, all measured in range, stress poses hold. `Handoff/characters_in/meshy_20261113/fitted/npc/` with INSTALL.md for the driver. Not in the engine, not played. claude-cast stops here.
+
+### 2026-11-14 (day 3), 02:10-03:05 by the PC clock: the generated-video clips in the game, filmed against today's (claude-vidmo)
+**What the human said.** "These comparisons don't tell me anything, neither of these are in game"; "get as many of them
+as fast as u can"; he would review within the hour.
+- **Vee**: already installed by claude-notes (d46cb55, hands to the palm, `ac.VeeVid 1`). Filmed here.
+- **The judge** (on his previous body): `ac.JudgeVid 1` the generated judge (presiding, three raps for the strike, the
+  verdict strike), `ac.JudgeVid 2` his wife's take (her 26 s take as presiding, one strike cut from her 10 s take). Both
+  were solved on lower seats than his chair, head 122 and 108 cm against 146: raised and brought to the bench by
+  `ac.JudgeVidLift 11 24` and `ac.JudgeHerLift 17 38` ("forward up", cm).
+- **Clyde and Axon**: `ac.CastVid 1`: Clyde's shot (one recoil), Axon's aim, shot, hit, and his drag on the floor
+  after the leg shot (R4: he was held in Plead while his capsule slid; the clip plays in place while the game moves him).
+- `ac.ClipSwap "Body:Slot=Clip;..."` puts any clip in any slot for testing. Today's clips stay the default everywhere.
+- **Films, in the game, from the player's camera**: the game's own self-play (`-ACAutoPlay -ACBeat=N`) at a fixed 30
+  fps with every frame written (`-benchmark -fps=30 -dumpmovie`), once per version, aligned on the first frame of the
+  scene: `devlog/video/vee_ingame_today_vs_vid.mp4`, `judge_ingame_today_gen_her.mp4`,
+  `axon_clyde_ingame_today_vs_new.mp4`. The court drifts apart after the opening because each version's clips last
+  differently; the self-play camera faces the door in blades and bullets, so Axon's drag and shots are mostly out of
+  frame in that film.
+- **A fault of mine**: the first recording run started while the editor was being restarted and took the editor's
+  control port; the editor had to be restarted again. Record only while the editor is up and settled.
+- **Tested and not.** Built, filmed by self-play, the swaps confirmed in the log (`ACClipSwap:`). Joint limits and hand
+  close-ups on the judge, Clyde and Axon not done. **Not played.**
