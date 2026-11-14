@@ -85,3 +85,11 @@ TAutoConsoleVariable<int32> CVarACHousePaint(TEXT("ac.HousePaint"), 0,
 	TEXT("1: the house's surfaces in the game's flat paint, each its own average colour (his note: too real beside the figures); 0: the painted pictures. Play start."));
 TAutoConsoleVariable<float> CVarACDeepShadows(TEXT("ac.DeepShadows"), 0.0f,
 	TEXT("How much of the bounce light is taken out of every set (0: as lit; 0.7: shadows near black, his note 3, Nov 14). Play start."));
+TAutoConsoleVariable<int32> CVarACStairhead(TEXT("ac.Stairhead"), 0,
+	TEXT("1: the roof's squat flat-roofed stairhead (claude-side, Nov 14 night) instead of the generated hut his note called a cottage. Play start."));
+TAutoConsoleVariable<int32> CVarACClydeTakes(TEXT("ac.ClydeTakes"), 0,
+	TEXT("1: Clyde's whole argument in the style of the two takes he picked (claude-side's set, Nov 14 night); 0: today's, with his two picks."));
+TAutoConsoleVariable<int32> CVarACAxonVoice(TEXT("ac.AxonVoice"), 0,
+	TEXT("1: Axon's lines in the younger, open voice (<line>_w; his old stock voice stops at 5.5 kHz, the measured cause of 'muffled'); 0: today's."));
+TAutoConsoleVariable<int32> CVarACMenuVoice(TEXT("ac.MenuVoice"), 0,
+	TEXT("1: the court's voice on the menu's stamps and the pause (idea 41: Proceed / So ordered / Adjourned / In recess / We will continue)."));

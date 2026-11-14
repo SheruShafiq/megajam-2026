@@ -1,4 +1,5 @@
 #include "ACSoundBank.h"
+#include "ACTuning.h"
 
 #include "AssetRegistry/AssetData.h"
 #include "AssetRegistry/AssetRegistryModule.h"
@@ -113,8 +114,8 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("I won't. I won't hurt you."), TEXT("vo_f_wont") },
 		{ TEXT("Why are you doing this?"), TEXT("vo_f_doing") },
 		{ TEXT("Make it stop. Please."), TEXT("vo_f_stopit") },
-		{ TEXT("No. No, no, no. Not you too."), TEXT("vo_f_notyou") },
-		{ TEXT("Eleven years. Was any of it real?"), TEXT("vo_f_real") },
+		{ TEXT("No. No, no, no. Not you too."), TEXT("vo_f_notyou_b") },   // his pick, Nov 14
+		{ TEXT("Eleven years. Was any of it real?"), TEXT("vo_f_real_b") },   // his pick, Nov 14
 		{ TEXT("Forgive me."), TEXT("vo_f_forgive") },
 	};
 	const FName* Found = Lines.Find(Words);
@@ -218,6 +219,26 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 	if (!Name.ToString().StartsWith(TEXT("vo_")))
 	{
 		Name = Bank->PickTake(Name);
+	}
+	// Candidates of the night (Nov 14), each behind its switch: Clyde's argument in his picked style, Axon's open voice.
+	if (CVarACClydeTakes.GetValueOnGameThread() != 0)
+	{
+		static const TMap<FName, FName> Clyde = {
+			{ TEXT("vo_f_vee"), TEXT("vo_f_vee_b") }, { TEXT("vo_f_why"), TEXT("vo_f_why_c_cut") }, { TEXT("vo_f_stop"), TEXT("vo_f_stop_b") },
+			{ TEXT("vo_f_wont"), TEXT("vo_f_wont_c_cut") }, { TEXT("vo_f_doing"), TEXT("vo_f_doing_b_cut") },
+			{ TEXT("vo_f_stopit"), TEXT("vo_f_stopit_b_cut") }, { TEXT("vo_f_forgive"), TEXT("vo_f_forgive_b") } };
+		if (const FName* Take = Clyde.Find(Name); Take && Bank->FindQuiet(*Take))
+		{
+			Name = *Take;
+		}
+	}
+	if (CVarACAxonVoice.GetValueOnGameThread() != 0)
+	{
+		const FName Open(*(Name.ToString() + TEXT("_w")));
+		if (Bank->FindQuiet(Open))
+		{
+			Name = Open;
+		}
 	}
 	if (USoundBase* Sound = Bank->Find(Name))
 	{

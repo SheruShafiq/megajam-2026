@@ -1,4 +1,5 @@
 ﻿#include "ACHUD.h"
+#include "TimerManager.h"
 
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
@@ -776,6 +777,14 @@ void AACHUD::DrawHUD()
 					bStampHeard = true;
 					UACSoundBank::Play(this, TEXT("ui_stamp"), 1.0f);   // Nov 13, the human: the approved stamp "needs a sound" (it was there, too quiet)
 					Director->MenuKick = 1.0f;   // the desk takes the blow
+					if (CVarACMenuVoice.GetValueOnGameThread() != 0)
+					{
+						// idea 41: the court answers the stamp, a quarter second after it (Proceed / So ordered / Adjourned)
+						static const TCHAR* Answers[] = { TEXT("vo_m_proceed"), TEXT("vo_m_ordered"), TEXT("vo_m_adjourned") };
+						const FName Answer = Answers[FMath::Clamp(Index, 0, 2)];
+						FTimerHandle Later;
+						GetWorldTimerManager().SetTimer(Later, FTimerDelegate::CreateWeakLambda(this, [this, Answer]() { UACSoundBank::Play(this, Answer, 0.9f); }), 0.25f, false);
+					}
 				}
 			}
 		}

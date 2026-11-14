@@ -17,7 +17,8 @@ BODIES = {"clydev3": ("ClydeV3", "/Game/Characters/Accused/clydev3_ue/SkeletalMe
 # the background figures' own relaxed hands (grip_curls_npc.json): python install_cast_v3_grips.py npc
 NPC = {"npc_ponytail": ("NpcPonytail", "/Game/Characters/Wife/npc_ponytail_ue/SkeletalMeshes/SK_NpcPonytail.SK_NpcPonytail"),
        "npc_suitm": ("NpcSuitM", "/Game/Characters/Faceless/npc_suitm_ue/SkeletalMeshes/SK_NpcSuitM.SK_NpcSuitM"),
-       "npc_casual": ("NpcCasual", "/Game/Characters/Faceless/npc_casual_ue/SkeletalMeshes/SK_NpcCasual.SK_NpcCasual")}
+       "npc_casual": ("NpcCasual", "/Game/Characters/Faceless/npc_casual_ue/SkeletalMeshes/SK_NpcCasual.SK_NpcCasual"),
+       "npc_suitw": ("NpcSuitW", "/Game/Characters/Wife/npc_suitw_ue/SkeletalMeshes/SK_NpcSuitW.SK_NpcSuitW")}
 if len(sys.argv) > 1 and sys.argv[1] == "npc":
     BODIES = NPC
 c = uemcp.Client(timeout=600)

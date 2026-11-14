@@ -13,6 +13,7 @@ charge, the camera numbers, the fights). Where they disagree, `NOW.md` and the c
   `C:\Program Files\Microsoft Visual Studio\18\Community`. UE 5.9 rejects MSVC 14.51;
   it needs the **MSVC 14.50** toolset (component `Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64`).
 - Unreal MCP: enable "All Toolsets" plugin. The jam project serves at `http://127.0.0.1:18059/mcp`
+- A `-game` run (a recording or a benchmark) started while the editor is down takes the editor's MCP port (18059); the editor then comes up without its tools ("toolset not found"). Start such runs only with the editor already up, or close them before restarting it. (Nov 14 night, claude-notes and claude-vidmo.)
   (set by `tools/new_project.ps1`, matched by `.mcp.json`). The engine default, 8000, is avoided:
   another program held it once and the editor's server silently failed to start. The throwaway
   TestProject still uses 8000 (`UE_MCP_URL=http://127.0.0.1:8000/mcp python tools/uemcp.py ...`).

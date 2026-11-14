@@ -38,6 +38,9 @@ NEW = {
     "npc_ponytail": ("Handoff/characters_in/meshy_20261113/fitted/npc/npc_ponytail_ue.glb", "Wife", "SK_NpcPonytail"),
     "npc_suitm": ("Handoff/characters_in/meshy_20261113/fitted/npc/npc_suitm_ue.glb", "Faceless", "SK_NpcSuitM"),
     "npc_casual": ("Handoff/characters_in/meshy_20261113/fitted/npc/npc_casual_ue.glb", "Faceless", "SK_NpcCasual"),
+    "npc_suitw": ("Handoff/characters_in/meshy_20261113/fitted/npc/npc_suitw_ue.glb", "Wife", "SK_NpcSuitW"),
+    # claude-side, Nov 14 night: the shelf under the collar evened on top of the driver's slim (cast_chest_profile.py)
+    "axonv3c": ("Handoff/characters_in/meshy_20261113/fitted/axonv3c_ue.glb", "Brother", "SK_AxonV3c"),
 }
 SHARE = r'''
 import unreal

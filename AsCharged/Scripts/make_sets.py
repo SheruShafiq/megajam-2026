@@ -753,7 +753,7 @@ if HOUSE_IN:
     if _os.path.exists(_tones_path):
         for _slot, _rgb in _json.load(open(_tones_path, encoding="utf-8")).items():
             if _slot not in HOUSE_GLOWS:
-                paint("HouseFlat_" + _slot, tuple(_rgb), 0.9)
+                paint("HouseFlat_" + _slot, tuple(c * 0.6 for c in _rgb), 0.9)   # the averages read washed out flat: 60%
     for _name, _p in HOUSE_PLAN["pieces"].items():
         if _name == "DoorLeaf" or _name.startswith("Sign_PictureHouse"):
             continue
@@ -1064,6 +1064,20 @@ for i, (px, py, sx, sy) in enumerate([(-170, 150, 250, 150), (240, -110, 190, 12
 hut = prop("Roof_Hut", ROOF, (390, -390), 0, "AccessHut")
 if not hut:
     box("Roof_Hut", ROOF, (390, -400, 118), (260, 150, 236), stone)
+_hut = [a for a in actors.get_all_level_actors() if a.get_actor_label() == "Roof_Hut"]
+if _hut:
+    _hut[0].set_editor_property("tags", [unreal.Name("RoofHut")])
+# His note (Nov 13 night): the hut reads as a cottage. claude-side's stairhead (Handoff/house/INSTALL.md, last section):
+# squat, flat-roofed, the house's brick and an iron door, placed beside it hidden; ac.Stairhead 1 swaps them at play.
+if eal.does_asset_exist("/Game/Props/House/SM_House_RoofStairhead/StaticMeshes/SM_House_RoofStairhead"):
+    for _label, _mesh, _at, _yaw in (("Roof_Stairhead", "RoofStairhead", (390, -400, 0), 0.0),
+                                     ("Roof_StairheadDoor", "RoofStairheadDoor", (390 - 44, -290 + 12, 0), -70.0)):
+        _a = actors.spawn_actor_from_class(unreal.StaticMeshActor, V(ROOF, *_at), unreal.Rotator(0, 0, 0))
+        _a.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=_yaw), False)
+        _a.set_actor_label(_label)
+        _a.static_mesh_component.set_static_mesh(house_mesh(_mesh))
+        _a.set_editor_property("tags", [unreal.Name("Stairhead")])
+        _a.set_actor_hidden_in_game(True)
 # Cover for the pistol duel (Nov 12, evening): a bullet stops at whatever stands between the two men, so the open
 # middle of the roof gets three things to stand behind. Tall pieces are hidden by themselves in the story's wide shot.
 # None of them stands on the line between the two marks: the duel opens with each man in the other's sights.

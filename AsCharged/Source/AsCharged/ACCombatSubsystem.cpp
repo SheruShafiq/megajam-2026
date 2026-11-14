@@ -1,5 +1,6 @@
 #include "ACCombatSubsystem.h"
 #include "Engine/PostProcessVolume.h"
+#include "Components/SkyLightComponent.h"
 
 #include "ACSettings.h"
 #include "ACSoundBank.h"
@@ -61,6 +62,11 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 			{
 				continue;
 			}
+			const FString MeshName = Mesh->GetStaticMesh()->GetName();
+			if (MeshName.Contains(TEXT("Rug")) || MeshName.Contains(TEXT("Curtains")) || MeshName.Contains(TEXT("Life")) || MeshName.Contains(TEXT("Backdrop")) || MeshName.Contains(TEXT("Sign")))
+			{
+				continue;   // the patterned things keep their pictures (a plain rug read as a bare floor)
+			}
 			const TArray<FName> Slots = Mesh->GetMaterialSlotNames();
 			for (int32 Index = 0; Index < Slots.Num(); ++Index)
 			{
@@ -77,12 +83,35 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 			}
 		}
 	}
+	{
+		// The roof: the generated hut (a cottage, his note) or claude-side's stairhead, ac.Stairhead 1.
+		const bool bStairhead = CVarACStairhead.GetValueOnGameThread() != 0;
+		for (TActorIterator<AActor> It(&InWorld); It; ++It)
+		{
+			const bool bHut = It->ActorHasTag(TEXT("RoofHut"));
+			const bool bHead = It->ActorHasTag(TEXT("Stairhead"));
+			if (bHut || bHead)
+			{
+				const bool bShow = bHead ? bStairhead : !bStairhead;
+				It->SetActorHiddenInGame(!bShow);
+				It->SetActorEnableCollision(bShow);
+			}
+		}
+	}
 	if (CVarACDeepShadows.GetValueOnGameThread() > 0.0f)
 	{
 		for (TActorIterator<APostProcessVolume> It(&InWorld); It; ++It)
 		{
 			It->Settings.bOverride_IndirectLightingIntensity = true;
 			It->Settings.IndirectLightingIntensity = FMath::Clamp(1.0f - CVarACDeepShadows.GetValueOnGameThread(), 0.0f, 1.0f);
+		}
+		// the shadows here are filled mostly by the sky light, not by bounce: it is taken down by the same share
+		for (TActorIterator<AActor> It(&InWorld); It; ++It)
+		{
+			if (USkyLightComponent* Sky = It->FindComponentByClass<USkyLightComponent>())
+			{
+				Sky->SetIntensity(Sky->Intensity * FMath::Clamp(1.0f - CVarACDeepShadows.GetValueOnGameThread(), 0.0f, 1.0f));
+			}
 		}
 	}
 

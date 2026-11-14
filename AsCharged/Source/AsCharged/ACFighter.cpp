@@ -165,10 +165,15 @@ void AACFighter::SetBody(EACBody NewBody)
 		{
 			NewBody = Seat % 3 == 0 ? EACBody::ElderWoman : EACBody::ElderMan;
 		}
-		if (NewBody == EACBody::ElderWoman)
+		if (NewBody == EACBody::ElderWoman && (Seat / 3) % 2 == 0)
 		{
 			NpcMesh = TEXT("/Game/Characters/Wife/npc_ponytail_ue/SkeletalMeshes/SK_NpcPonytail.SK_NpcPonytail");
 			NpcFolder = TEXT("NpcPonytail");
+		}
+		else if (NewBody == EACBody::ElderWoman)
+		{
+			NpcMesh = TEXT("/Game/Characters/Wife/npc_suitw_ue/SkeletalMeshes/SK_NpcSuitW.SK_NpcSuitW");   // the fourth (Nov 14 night)
+			NpcFolder = TEXT("NpcSuitW");
 		}
 		else if ((Seat / 3) % 2 == 0)
 		{
@@ -191,7 +196,7 @@ void AACFighter::SetBody(EACBody NewBody)
 	static const TCHAR* CastV3Meshes[] = {
 		TEXT("/Game/Characters/Accused/clydev3_ue/SkeletalMeshes/SK_ClydeV3.SK_ClydeV3"),
 		nullptr,
-		TEXT("/Game/Characters/Brother/axonv3b_ue/SkeletalMeshes/SK_AxonV3b.SK_AxonV3b"),   // his note 4 (Nov 14): the chest less deep
+		TEXT("/Game/Characters/Brother/axonv3c_ue/SkeletalMeshes/SK_AxonV3c.SK_AxonV3c"),   // his note 4 (Nov 14): the chest less deep, the collar shelf evened (claude-side)
 		nullptr,
 		nullptr,   // the judge stays on his previous body (his note 5, Nov 13 night: he likes it far more); ac.JudgeV3 1 for the new one
 		nullptr, nullptr };
