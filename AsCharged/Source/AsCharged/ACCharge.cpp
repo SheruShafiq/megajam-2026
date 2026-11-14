@@ -1212,6 +1212,12 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	{
 		DoneAt = FPlatformTime::Seconds();
 		Burst(TEXT("end"));
+		{
+			// The take, in a line, under the judge's shot: something to beat the next time.
+			const int32 Seconds = FMath::RoundToInt(static_cast<float>(DoneAt - (HisFrom > 0.0 ? HisFrom : BeganReal)));
+			TakeLine = FString::Printf(TEXT("114 in %d:%02d.     Longest run %d."), Seconds / 60, Seconds % 60, BestChain);
+			ShowTip(*TakeLine, 4.5f);
+		}
 		Report();
 		if (Combat)
 		{
@@ -2024,7 +2030,12 @@ void AACCharge::Tick(float DeltaSeconds)
 	if (!bTaughtKeys && !Film->OwnsCamera())
 	{
 		bTaughtKeys = true;   // the first seconds that are his: the two new keys, once
-		ShowTip(TEXT("LMB  through them.     SHIFT  dash."), 5.0f);
+		HisFrom = FPlatformTime::Seconds();
+		if (AACDirector* Notes = Cast<AACDirector>(Director.Get()))
+		{
+			Notes->Hint = TEXT("LMB cut   SHIFT dash   SPACE knife   F throw");   // the game's own key line, as in every fight
+			HintUntil = FPlatformTime::Seconds() + 9.0;
+		}
 	}
 	if (StartArm > 0 && !Film->OwnsCamera())
 	{

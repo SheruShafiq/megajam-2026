@@ -230,6 +230,9 @@ private:
 	bool bTaughtSword = false;
 	bool bTaughtSawnOff = false;
 	bool bTaughtKeys = false;
+	double HisFrom = 0.0;
+	double HintUntil = 0.0;      // real seconds the camera became his
+	FString TakeLine;
 	int32 SwordTurn = 0;
 	double BeganReal = 0.0;
 	int32 BurstLeft = 0;

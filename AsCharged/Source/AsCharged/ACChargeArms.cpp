@@ -367,6 +367,14 @@ void AACCharge::TickArms(float DeltaSeconds)
 			Him->PlayClip(TEXT("Pistol_Aim"), 0.12f, 0.25f, true, true);
 		}
 	}
+	if (HintUntil > 0.0 && FPlatformTime::Seconds() > HintUntil)
+	{
+		HintUntil = 0.0;
+		if (AACDirector* Film = Cast<AACDirector>(Director.Get()))
+		{
+			Film->Hint.Reset();
+		}
+	}
 	// He takes what he walks over, if his right hand has only its pistol.
 	for (int32 Index = Pickups.Num() - 1; Index >= 0; --Index)
 	{
