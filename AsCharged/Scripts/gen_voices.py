@@ -89,6 +89,14 @@ LINES = {
     "vo_f_notyou": (CLYDE, DIRECTED, "Axon at the door", "[disbelief, breaking] No. No, no, no. [beat] Not you too."),
     "vo_f_real": (CLYDE, DIRECTED, "after 'You were a posting.'", "[hollow] Eleven years. [beat] Was any of it real?"),
     "vo_f_forgive": (CLYDE, DIRECTED, "he raises it", "[quiet, broken] Forgive me."),
+    # Nov 14, his notes 9 and 11: "Eleven years" sounded like a job interview, "Not you too" had no anguish, Axon's line
+    # before it was weak. Two takes each for him to pick; looser (stability 0.05), the directions stronger.
+    "vo_f_real_a": (CLYDE, 0.05, "after 'You were a posting.' (take A)", "[voice cracking, devastated, barely holding back tears, almost a whisper] Eleven years... [shaky breath] Was any of it real?"),
+    "vo_f_real_b": (CLYDE, 0.05, "after 'You were a posting.' (take B)", "[heartbroken, pleading, voice breaking into a sob on the last word] Eleven years. [sob] Was any of it... real?"),
+    "vo_f_real_c": (CLYDE, 0.05, "after 'You were a posting.' (take C; take A said it three times)", "[crushed, quiet, his voice shaking with grief] Eleven years. [trembling] Was any of it real?"),
+    "vo_f_notyou_a": (CLYDE, 0.05, "Axon at the door (take A)", "[anguished, horrified, his voice breaking apart] No. [gasp] No, no, no... [crying out] Not you too!"),
+    "vo_f_notyou_b": (CLYDE, 0.05, "Axon at the door (take B)", "[a raw, desperate cry, falling apart] No... no, no, no, no. [choking sob] Not you too."),
+    "vo_b_clear_b": (AXON, 0.05, "Axon at the door, pistol up (take B)", "[screaming, terrified, voice cracking] Vee! Get clear of him! [panicked] Get clear!"),
     "vo_ascharged2": (CLYDE, DIRECTED, "the plea: the last words", "[quiet, flat, hollow, empty, nothing left in him] As charged."),
     "vo_r_stay": (AXON, DIRECTED, "the roof", "[shouting over the wind, voice cracking] Stay there! I mean it. Stay there!"),
     "vo_r_done": (AXON, DIRECTED, "he is down", "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would."),

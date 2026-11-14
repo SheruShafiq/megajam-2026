@@ -80,6 +80,10 @@ void AACEnemy::ResetForTake()
 	ParriedCount = 0;
 	StringIndex = -1;
 	PendingLine.Reset();
+	for (const FACAttackString& Each : Strings)
+	{
+		LinesSaid.Remove(Each.Line);   // a new take of this fight: her lines may come again (once a take, not once a night)
+	}
 	AttackIndex = 0;
 	bAwake = false;
 	bTellShown = false;

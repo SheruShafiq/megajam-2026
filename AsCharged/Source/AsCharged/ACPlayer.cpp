@@ -432,15 +432,15 @@ void AACPlayer::Tick(float DeltaSeconds)
 	MoveInput = FVector2D::ZeroVector;
 
 	// The camera comes in over the shoulder when the gun is up.
-	AimBlend = FMath::FInterpTo(AimBlend, (bAiming || bForceAim) ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), 9.0f);   // not slowed with a held frame
+	AimBlend = FMath::FInterpTo(AimBlend, (bAiming || bForceAim) ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), CVarACAimBlend.GetValueOnGameThread());   // not slowed with a held frame
 	// A1: the arm, side, lift, lens and lag are his to set (ac.CamArm, ac.CamSide, ac.CamLift, ac.Lens, ac.CamLag).
-	Boom->TargetArmLength = FMath::Lerp(CVarACCamArm.GetValueOnGameThread(), BoomLengthAim, AimBlend);
-	Boom->SocketOffset.Y = FMath::Lerp(CVarACCamSide.GetValueOnGameThread(), ShoulderOffsetAim, AimBlend);
+	Boom->TargetArmLength = FMath::Lerp(CVarACCamArm.GetValueOnGameThread(), CVarACAimArm.GetValueOnGameThread(), FMath::SmoothStep(0.0f, 1.0f, AimBlend));
+	Boom->SocketOffset.Y = FMath::Lerp(CVarACCamSide.GetValueOnGameThread(), CVarACAimSide.GetValueOnGameThread(), FMath::SmoothStep(0.0f, 1.0f, AimBlend));
 	Boom->SocketOffset.Z = CVarACCamLift.GetValueOnGameThread();
 	Boom->CameraLagSpeed = CVarACCamLag.GetValueOnGameThread();
 	Boom->ProbeSize = CVarACCamProbe.GetValueOnGameThread();
 	Boom->bEnableCameraLag = Boom->CameraLagSpeed > 0.0f;
-	Camera->SetFieldOfView(FMath::Lerp(CVarACLens.GetValueOnGameThread(), LensAim, AimBlend));
+	Camera->SetFieldOfView(FMath::Lerp(CVarACLens.GetValueOnGameThread(), CVarACAimLens.GetValueOnGameThread(), FMath::SmoothStep(0.0f, 1.0f, AimBlend)));
 
 	// The camera kick: a jolt that dies in about a fifth of a second (real time, so a held frame holds it too).
 	{
@@ -969,7 +969,18 @@ bool AACPlayer::Fire()
 		AimPoint = Muzzle + Dir * 12000.0f;
 	}
 	FHitResult Hit;
-	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Muzzle, AimPoint + Flight * 30.0f, ECC_Visibility, Query);
+	bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Muzzle, AimPoint + Flight * 30.0f, ECC_Visibility, Query);
+	// His note 15 (Nov 14): shots did not go where he aimed, worst with Vee in his face. Close in, the point the
+	// crosshair is on lies beside or behind the muzzle, and the bullet flew parallel to the camera's line half a
+	// metre to the side of her. When the crosshair is on someone within six metres, that is who the shot finds.
+	if (const AACEnemy* Marked = Aim.bBlockingHit ? Cast<AACEnemy>(Aim.GetActor()) : nullptr)
+	{
+		if (FVector::Dist(Aim.ImpactPoint, Muzzle) < 600.0f)
+		{
+			Hit = Aim;
+			bHit = true;
+		}
+	}
 	if (const AACEnemy* Spared = bHit ? Cast<AACEnemy>(Hit.GetActor()) : nullptr)
 	{
 		if (Spared->bImmuneToShots)

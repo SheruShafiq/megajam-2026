@@ -918,6 +918,13 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	{
 		Him->bForceAim = false;
 	}
+	// A take of a fight (his note 8, Nov 14: after a retry none of Clyde's lines played): his lines may come again in a
+	// new take, never twice in one. The draw keeps the stage and the take.
+	if (!bKeepStage && (Beat == EACBeat::DuelOne || Beat == EACBeat::DuelTwo || Beat == EACBeat::DuelThree || Beat == EACBeat::RoofDuel))
+	{
+		ArguedLines.Reset();
+		ArguePending.Reset();
+	}
 	if (Beat == EACBeat::Home || Beat == EACBeat::CourtOpen || Beat == EACBeat::Title)
 	{
 		bAmbushDone = false;

@@ -25,6 +25,7 @@ class ASCHARGED_API AACPlayerController : public APlayerController
 	GENERATED_BODY()
 
 public:
+	virtual void PlayerTick(float DeltaTime) override;
 	AACPlayerController();
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;

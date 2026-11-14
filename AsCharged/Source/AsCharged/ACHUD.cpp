@@ -1047,6 +1047,48 @@ void AACHUD::DrawHUD()
 		}
 	}
 
+	// Someone fighting him and out of the picture (his notes 6 and 10, Nov 14: two against one with a close camera):
+	// a small mark at the picture's edge, toward them, brighter as they wind up.
+	if (Player && !bFilm && Player->GetAgency() == EACAgency::Fight)
+	{
+		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+		{
+			const AACEnemy* Foe = *It;
+			if (Foe->IsDormant() || Foe->IsDown() || Foe->IsSpent() || IsOnScreen(Foe)
+				|| FVector::Dist(Foe->GetActorLocation(), Player->GetActorLocation()) > 1500.0f)   // in this room, not across the map
+			{
+				continue;
+			}
+			const FVector Chest = Foe->GetActorLocation() + FVector(0, 0, 40.0f);
+			FVector At = Canvas->Project(Chest);
+			FVector2D Dir(At.X - W * 0.5f, At.Y - H * 0.5f);
+			if (At.Z <= 0.0f)
+			{
+				Dir = -Dir;   // behind the camera: the projection mirrors
+			}
+			if (Dir.IsNearlyZero())
+			{
+				Dir = FVector2D(1.0f, 0.0f);
+			}
+			Dir.Normalize();
+			const float Rx = W * 0.5f - 46.0f * S, Ry = H * 0.5f - 46.0f * S;
+			const float Scale = FMath::Min(Rx / FMath::Max(FMath::Abs(Dir.X), 0.001f), Ry / FMath::Max(FMath::Abs(Dir.Y), 0.001f));
+			const FVector2D Pin(W * 0.5f + Dir.X * Scale, H * 0.5f + Dir.Y * Scale);
+			const float Warn = Foe->IsTelling() ? 1.0f : 0.55f;
+			const FLinearColor Mark(0.95f, Foe->IsTelling() ? 0.35f : 0.9f, Foe->IsTelling() ? 0.25f : 0.85f, 0.85f * Warn + 0.15f);
+			// a chevron: two short strokes meeting at the point nearest them
+			const FVector2D Side(-Dir.Y, Dir.X);
+			const float L = 13.0f * S;
+			for (int32 Arm = -1; Arm <= 1; Arm += 2)
+			{
+				FCanvasLineItem Stroke(Pin, Pin - Dir * L + Side * (L * 0.7f * Arm));
+				Stroke.LineThickness = 3.0f * S;
+				Stroke.SetColor(Mark);
+				Canvas->DrawItem(Stroke);
+			}
+		}
+	}
+
 	// An exhibit (his note 14): the pistol is up and the crosshair on the one in the dock's story.
 	if (Player && Player->bForceAim && Director && !Director->bMenu)
 	{

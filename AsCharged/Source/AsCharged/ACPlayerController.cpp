@@ -1,5 +1,10 @@
 #include "ACPlayerController.h"
 #include "Engine/GameViewportClient.h"
+#include "Framework/Application/SlateApplication.h"
+#include "UnrealClient.h"
+#include "ACMenuSurface.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "ACUpscale.h"
 
 #include "ACDirector.h"
@@ -28,6 +33,9 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
+#include "ACMenuSurface.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Misc/App.h"
 #include "TimerManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -553,5 +561,42 @@ void AACPlayerController::OnParryEnd(const FInputActionValue& Value)
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
 		Body->InputGuard(false);
+	}
+}
+
+void AACPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+	// His notes 12 and 16 (Nov 14, over Moonlight): the turn sometimes stopped at the screen's edge. The engine reads raw
+	// mouse movement (no edge) only while its viewport holds the mouse with the cursor hidden; when that hold drops (a
+	// focus change, a menu closing), it reads the cursor's position, which stops at the edge. While he plays (no menu,
+	// window in front) the hold is put back at once, and each time it had to be is written to the log.
+	static double LastCheck = 0.0;
+	const double Now = FPlatformTime::Seconds();
+	if (Now - LastCheck < 0.25 || FACMenuInput::Get().IsShown() || !FSlateApplication::IsInitialized() || !FSlateApplication::Get().IsActive())
+	{
+		return;
+	}
+	LastCheck = Now;
+	UGameViewportClient* Client = GetWorld() ? GetWorld()->GetGameViewport() : nullptr;
+	FViewport* View = Client ? Client->Viewport : nullptr;
+	if (!View || FParse::Param(FCommandLine::Get(), TEXT("ACAutoPlay")))
+	{
+		return;
+	}
+	const bool bHeld = View->HasMouseCapture() && !View->IsCursorVisible() && FSlateApplication::Get().IsUsingHighPrecisionMouseMovment();
+	if (!bHeld)
+	{
+		UE_LOG(LogTemp, Display, TEXT("ACMouse: the hold had dropped (capture %d, cursor %d, raw %d): taken again"),
+			View->HasMouseCapture() ? 1 : 0, View->IsCursorVisible() ? 1 : 0, FSlateApplication::Get().IsUsingHighPrecisionMouseMovment() ? 1 : 0);
+		bShowMouseCursor = false;
+		SetInputMode(FInputModeGameOnly());
+		Client->SetMouseLockMode(EMouseLockMode::LockAlways);
+		Client->SetMouseCaptureMode(EMouseCaptureMode::CapturePermanently_IncludingInitialMouseDown);
+		Client->SetHideCursorDuringCapture(true);
+		FSlateApplication::Get().SetAllUserFocusToGameViewport();
+		View->CaptureMouse(true);
+		View->LockMouseToViewport(true);
+		View->ShowCursor(false);
 	}
 }
