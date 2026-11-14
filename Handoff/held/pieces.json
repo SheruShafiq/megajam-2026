@@ -76,5 +76,20 @@
   ],
   "long": "z",
   "for": "the 114 (lane/charge): the firm's shotguns, taken off the dead"
+ },
+ "Katana": {
+  "prompt": "a long single-edged curved sword with a gently curved steel blade, a small round dark iron hand guard, a long handle wrapped in black cord over pale ray skin; a painted figurine prop, simplified slightly angular planes, matte hand-painted surfaces, no engraving, no text, no fine detail",
+  "grip_space": "blade along +X, handle at -X, guard near x 0.10, edge toward +Z (as the Sword)",
+  "bounds_m": [
+   -0.26,
+   0.95,
+   -0.03,
+   0.03,
+   -0.04,
+   0.04
+  ],
+  "long": "x",
+  "guard_side": "-x",
+  "for": "the 114 (lane/charge): the firm's swords, taken off the dead (his Nov 14 ask: a katana)"
  }
 }

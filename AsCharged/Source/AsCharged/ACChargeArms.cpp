@@ -101,6 +101,10 @@ void AACCharge::TakeUp(EArm Kind)
 	if (Kind == EArm::Sword)
 	{
 		Him->Hold(EACHeld::Sword, EACHeld::Knife);
+		if (SwordMesh)
+		{
+			Him->RightItem->SetStaticMesh(SwordMesh);
+		}
 		UACSoundBank::Play(this, TEXT("charge_sword_take"), 0.85f, 1.0f, 0.04f);
 		if (!bTaughtSword)
 		{

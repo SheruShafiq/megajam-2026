@@ -159,7 +159,14 @@ private:
 	double CloseUntil = 0.0;
 	bool bClosing = false;
 	int32 StartArm = 0;
-	double ReAimAt = 0.0;       // the montage's crowd, put away while the vent plays
+	double ReAimAt = 0.0;
+	/** A cut, drawn over the picture for a tenth of a second: the ink look's way of saying "cut" (no blood). */
+	struct FSlash { FVector At = FVector::ZeroVector; FVector Dir = FVector::ForwardVector; double When = 0.0; bool bSword = false; };
+	TArray<FSlash> Slashes;
+	double CountPulseAt = -100.0;          // real seconds of the last kill: the count flashes
+	TArray<double> RecentKills;            // real seconds, for the tally of a many-at-once
+	int32 TallyShown = 0;
+	double TallyAt = -100.0;       // the montage's crowd, put away while the vent plays
 
 	struct FLamp { TWeakObjectPtr<APointLight> Light; float Base = 0.0f; float Along = 0.0f; double DieAt = -1.0; bool bHeard = false; bool bShadows = true; };
 	TArray<FLamp> Lamps;

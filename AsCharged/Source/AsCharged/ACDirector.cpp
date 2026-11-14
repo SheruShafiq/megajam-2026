@@ -2945,6 +2945,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			else if (StepIndex == 1 && StepTime >= 1.8f)
 			{
+				CountShown = AACCharge::Get(this) ? AACCharge::Get(this)->GetCount() : CountShown;
 				CutToPlayer();
 				NextStep();
 			}

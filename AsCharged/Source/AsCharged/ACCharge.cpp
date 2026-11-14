@@ -226,7 +226,12 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 	FollowSpot->SetWorldLocationAndRotation(InPlayer->GetActorLocation() + FVector(0, 0, 560.0f), FRotator(-90.0f, 0, 0));
 
 	SawnOffMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Charge/SawnOff/SawnOff/StaticMeshes/SM_SawnOff.SM_SawnOff"), nullptr, LOAD_NoWarn | LOAD_Quiet);
-	SwordMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Sword/StaticMeshes/SM_Sword.SM_Sword"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	// His word (Nov 14): a katana. Generated (Rodin), fitted to the sword's grip; the old straight sword if it is missing.
+	SwordMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Charge/Katana/Katana/StaticMeshes/SM_Katana.SM_Katana"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (!SwordMesh)
+	{
+		SwordMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Sword/StaticMeshes/SM_Sword.SM_Sword"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
 	CrowdPhysics[0] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdMen.PA_CrowdMen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	CrowdPhysics[1] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdWomen.PA_CrowdWomen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 
@@ -919,6 +924,27 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	LastKillAt = T;
 	Count = FMath::Min(Count + 1, 114);
 	++KillsBy[static_cast<int32>(Kind)];
+	{
+		const double Real = FPlatformTime::Seconds();
+		CountPulseAt = Real;
+		RecentKills.Add(Real);
+		RecentKills.RemoveAll([Real](double When) { return Real - When > 0.5; });
+		if (RecentKills.Num() >= 3)
+		{
+			TallyShown = FMath::Max(TallyShown * (Real - TallyAt < 1.2 ? 1 : 0), RecentKills.Num());   // counted as a tally
+			TallyAt = Real;
+		}
+		if (Kind != EKill::Shot && Kind != EKill::Blast && Kind != EKill::Thrown)
+		{
+			FSlash Slash;
+			Slash.At = Body->GetActorLocation() + FVector(0, 0, 35.0f);
+			Slash.Dir = Along.GetSafeNormal2D();
+			Slash.When = Real;
+			Slash.bSword = Arm == EArm::Sword || Kind == EKill::Skewer || Kind == EKill::Rank;
+			Slashes.Add(Slash);
+			if (Slashes.Num() > 12) { Slashes.RemoveAt(0); }
+		}
+	}
 
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const FVector Chest = Body->GetActorLocation() + FVector(0, 0, 45.0f);
@@ -1151,6 +1177,10 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 				if (Mind.Role == ERole::Knife || Mind.Role == ERole::Sword)
 				{
 					Body->Hold(Mind.Role == ERole::Sword ? EACHeld::Sword : EACHeld::KnifeForward, EACHeld::None);
+					if (Mind.Role == ERole::Sword && SwordMesh)
+					{
+						Body->RightItem->SetStaticMesh(SwordMesh);
+					}
 					UACSoundBank::Play(this, TEXT("knife_draw"), 0.35f, 1.0f, 0.1f, Body->GetRootComponent());
 					SetState(Mind, EMind::Rushing);
 				}
@@ -1636,7 +1666,7 @@ void AACCharge::Tick(float DeltaSeconds)
 	Reinforce();
 	TickHall(DeltaSeconds);
 	TickCamera();
-	if (bAuto && DoneAt < 0.0)
+	if (bAuto && DoneAt < 0.0 && !Film->OwnsCamera())   // the test hand waits for the camera, as a player's presses do
 	{
 		TickAuto(DeltaSeconds);
 	}
@@ -1744,6 +1774,80 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 		Line.LineThickness = (bLast ? 3.2f : 1.4f) * FMath::Max(S, 0.6f);
 		Line.BlendMode = SE_BLEND_Translucent;
 		Canvas->DrawItem(Line);
+	}
+
+	const double Real = FPlatformTime::Seconds();
+	// The cuts: a white stroke across the body along the blow, drawn out fast and gone in a tenth of a second.
+	for (const FSlash& Slash : Charge->Slashes)
+	{
+		const float Age = static_cast<float>(Real - Slash.When);
+		if (Age > 0.16f)
+		{
+			continue;
+		}
+		const FVector Mid = Canvas->Project(Slash.At);
+		const FVector Ahead = Canvas->Project(Slash.At + (Slash.Dir + FVector::CrossProduct(FVector::UpVector, Slash.Dir) * 0.8f) * 50.0f + FVector(0, 0, 22.0f));
+		if (Mid.Z <= 0.0f || Ahead.Z <= 0.0f)
+		{
+			continue;
+		}
+		FVector2D Dir(Ahead.X - Mid.X, Ahead.Y - Mid.Y);
+		Dir = Dir.GetSafeNormal();
+		const float Grow = FMath::Clamp(Age / 0.04f, 0.0f, 1.0f);
+		const float Fade = 1.0f - FMath::Clamp((Age - 0.04f) / 0.12f, 0.0f, 1.0f);
+		const float Half = (Slash.bSword ? 150.0f : 95.0f) * S * Grow;
+		const FVector2D A(Mid.X - Dir.X * Half, Mid.Y - Dir.Y * Half), B(Mid.X + Dir.X * Half, Mid.Y + Dir.Y * Half);
+		FCanvasLineItem Under(A + FVector2D(0, 3.0f * S), B + FVector2D(0, 3.0f * S));
+		Under.SetColor(FLinearColor(0.85f, 0.1f, 0.06f, 0.6f * Fade));
+		Under.LineThickness = (Slash.bSword ? 4.0f : 3.0f) * S;
+		Under.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Under);
+		FCanvasLineItem Stroke(A, B);
+		Stroke.SetColor(FLinearColor(1.0f, 0.98f, 0.94f, 0.95f * Fade));
+		Stroke.LineThickness = (Slash.bSword ? 5.0f : 3.5f) * S;
+		Stroke.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Stroke);
+	}
+
+	// The count answers each kill: a flash behind its figures. A many-at-once is counted beside it as a tally.
+	{
+		const float Since = static_cast<float>(Real - Charge->CountPulseAt);
+		if (Since < 0.14f)
+		{
+			FCanvasTileItem Flash(FVector2D(W * 0.86f - 115.0f * S, H * 0.148f), FVector2D(230.0f * S, 50.0f * S),
+				FLinearColor(0.85f, 0.2f, 0.16f, 0.32f * (1.0f - Since / 0.14f)));
+			Flash.BlendMode = SE_BLEND_Translucent;
+			Canvas->DrawItem(Flash);
+		}
+		const float TallyAge = static_cast<float>(Real - Charge->TallyAt);
+		if (Charge->TallyShown >= 3 && TallyAge < 1.3f)
+		{
+			const float Alpha = 1.0f - FMath::Clamp((TallyAge - 0.9f) / 0.4f, 0.0f, 1.0f);
+			const float Top = H * 0.14f, Tall = 34.0f * S, Gap = 9.0f * S, GroupGap = 12.0f * S;
+			const int32 Marks = FMath::Min(Charge->TallyShown, 10);
+			const auto XOf = [&](int32 Mark) { return Mark * Gap + (Mark / 5) * GroupGap; };
+			const float Start = W * 0.86f - 135.0f * S - XOf(Marks);
+			for (int32 Mark = 0; Mark < Marks; ++Mark)
+			{
+				FVector2D A, B;
+				if (Mark % 5 == 4)
+				{
+					// every fifth is drawn across the four before it
+					A = FVector2D(Start + XOf(Mark - 4) - 4.0f * S, Top + Tall * 0.78f);
+					B = FVector2D(Start + XOf(Mark - 1) + 4.0f * S, Top + Tall * 0.22f);
+				}
+				else
+				{
+					A = FVector2D(Start + XOf(Mark), Top);
+					B = FVector2D(Start + XOf(Mark) - 2.0f * S, Top + Tall);
+				}
+				FCanvasLineItem Stroke(A, B);
+				Stroke.SetColor(FLinearColor(0.93f, 0.91f, 0.86f, 0.95f * Alpha));
+				Stroke.LineThickness = 3.0f * S;
+				Stroke.BlendMode = SE_BLEND_Translucent;
+				Canvas->DrawItem(Stroke);
+			}
+		}
 	}
 
 	// Where a shot from the hip goes (raised, the HUD's own crosshair shows).
