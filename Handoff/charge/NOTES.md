@@ -183,6 +183,11 @@ Three things a player would feel, in order of fun bought:
 - **Dying lamps** pop and rain sparks. Not caught from his camera (a lamp dies over or behind him); the pop shows as
   the floor brightening.
 - Paused 20:45-21:00 at his word (he was testing): nothing of the lane ran on the PC.
+- **The 114th gets a closing shot** (the scene's one cut, a major beat; `ac.ChargeEndShot`): as the last falls the
+  camera drops low beside him, looking up, pushing in slowly, held until the film cuts to the judge. Five runs framed:
+  his last shot, his knife, the sword across his shoulders. Fixed on the way: his camera flashed back for a frame before
+  the judge's cut; his last step once carried him onto the lens (closer than a metre he is not drawn), so the shot now
+  places itself again.
 
 ## Ledger (paid calls)
 | When | Tool | What | Cost |

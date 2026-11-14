@@ -74,6 +74,8 @@ static TAutoConsoleVariable<float> CVarChargeNudge(TEXT("ac.ChargeNudge"), 1.0f,
 	TEXT("The 114: how hard the dead on the floor are thrown aside when he dashes or steps through them, or a blast passes (0: they lie still)."));
 static TAutoConsoleVariable<float> CVarChargeLampSparks(TEXT("ac.ChargeLampSparks"), 1.0f,
 	TEXT("The 114: a dying lamp pops and rains sparks to the floor (0: it only stutters out)."));
+static TAutoConsoleVariable<float> CVarChargeEndShot(TEXT("ac.ChargeEndShot"), 1.0f,
+	TEXT("The 114: as the last one falls the camera drops low beside him for the beat before the judge (0: his camera stays)."));
 static TAutoConsoleVariable<float> CVarChargeHisLight(TEXT("ac.ChargeHisLight"), 700.0f,
 	TEXT("The 114: the small light that rides with him on the lens side, figures only, candelas (0: none)."));
 static TAutoConsoleVariable<int32> CVarChargeDashCut(TEXT("ac.ChargeDashCut"), 1,
@@ -2146,10 +2148,37 @@ void AACCharge::TickCamera()
 		bClosing = true;
 		return;
 	}
+	// The 114th: the one cut the scene allows itself (a major beat). As the last of them falls the camera drops low
+	// beside him, looking up past him, the house lights coming up behind on the hall and everyone in it; the cut to
+	// the judge follows.
+	const AACDirector* EndFilm = Cast<AACDirector>(Director.Get());
+	if (DoneAt >= 0.0 && !(EndFilm && EndFilm->OwnsCamera()) && CVarF(TEXT("ac.ChargeEndShot"), 1.0f) > 0.0f)   // held until the film cuts (his camera flashed back for a frame)
+	{
+		if (!EndLens.IsZero() && FVector::Dist2D(EndLens, Him->GetActorLocation()) < 150.0f)
+		{
+			EndLens = FVector::ZeroVector;   // his last step carried him onto the lens (and closer than a metre he is not drawn): placed again
+		}
+		if (EndLens.IsZero())
+		{
+			const FVector Facing = Him->GetActorForwardVector().GetSafeNormal2D();
+			const FVector Side(-Facing.Y, Facing.X, 0.0f);
+			const FVector Lens = Him->Camera->GetComponentLocation();
+			const float Which = FVector::DotProduct(Lens - Him->GetActorLocation(), Side) >= 0.0f ? 1.0f : -1.0f;   // the side the player was already on
+			EndLens = Him->GetActorLocation() + Side * Which * 210.0f + Facing * 120.0f + FVector(0, 0, -45.0f);
+		}
+		const FVector Chest = Him->GetActorLocation() + FVector(0, 0, 55.0f);
+		const float Since = static_cast<float>(FPlatformTime::Seconds() - DoneAt);
+		const FVector Drift = (Chest - EndLens).GetSafeNormal2D() * 25.0f * FMath::Min(Since, 1.2f);   // a slow push in
+		Him->Camera->SetWorldLocationAndRotation(EndLens + Drift, (Chest - (EndLens + Drift)).Rotation());
+		Him->Camera->SetFieldOfView(48.0f);
+		bClosing = true;
+		return;
+	}
 	if (bClosing)
 	{
 		bClosing = false;
 		Him->Camera->SetRelativeLocation(FVector::ZeroVector);
+		Him->Camera->SetRelativeRotation(FRotator::ZeroRotator);
 	}
 	// The lens kicks wide on a kill and settles (real time: it breathes through a held frame).
 	if (Punch > 0.01f && Him->Camera)

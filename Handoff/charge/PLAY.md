@@ -65,4 +65,5 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargeDashCut` | 1 | the dash cuts up to four in its line (0: it only moves him, stopping at a body) |
 | `ac.ChargeHisLight` | 700 | the small light that rides with him, figures only, cd (0: none) |
 | `ac.ChargeNudge` | 1 | how hard the dead are thrown aside by his dash, step and blasts (0: they lie still) |
+| `ac.ChargeEndShot` | 1 | the low shot on the 114th, held until the cut to the judge (0: his camera stays) |
 | `ac.ChargeLampSparks` | 1 | a dying lamp pops and rains sparks (0: it only stutters out) |
