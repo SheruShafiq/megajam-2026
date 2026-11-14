@@ -1286,7 +1286,9 @@ def build_dream_hall():
     # His family's play (Nov 14 night): the end "isn't posed correctly or angled correctly, it's a bit confusing" (behind
     # his shoulder at 36 degrees his head left the picture). Now low and to his side, wide: all of him lunging at the
     # bench and the judge above it bringing the gavel down, in one frame.
-    shot("Shot_DreamJudge", DREAM, (2200, -620, 130), (2470, 0, 190), 54.0)
+    # Square to the side (a three-quarter view put the bench in front of him): Clyde right, the bench, the judge above it
+    # on the left, the lunge and the gavel across one plane.
+    shot("Shot_DreamJudge", DREAM, (2470, -600, 150), (2470, 0, 200), 54.0)
     dream_judge = fighter("DreamJudge", "/Script/AsCharged.ACExtra", DREAM, (2560, 0), 180, unreal.ACBody.JUDGE, "DreamJudge")
     dream_judge.set_actor_location(V(DREAM, 2560, 0, 150 + 92), False, True)
     dream_judge.set_editor_property("StartPose", "Preside")

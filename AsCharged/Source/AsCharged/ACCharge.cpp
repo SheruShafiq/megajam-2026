@@ -3,6 +3,8 @@
 #include "ACCombatSubsystem.h"
 #include "ACCrowd.h"
 #include "ACDirector.h"
+#include "Kismet/GameplayStatics.h"
+#include "Camera/PlayerCameraManager.h"
 #include "ACExtra.h"
 #include "ACPlayer.h"
 #include "ACSoundBank.h"
@@ -42,7 +44,7 @@ static TAutoConsoleVariable<float> CVarChargeStepPast(TEXT("ac.ChargeStepPast"),
 	TEXT("How far past the figure the step carries him, cm (through it, not up to it)."));
 static TAutoConsoleVariable<float> CVarChargeCooldown(TEXT("ac.ChargeCooldown"), 0.5f,
 	TEXT("Seconds before a step that killed nothing can be taken again. A kill gives the step back at once."));
-static TAutoConsoleVariable<float> CVarChargeHitstop(TEXT("ac.ChargeHitstop"), 0.085f,
+static TAutoConsoleVariable<float> CVarChargeHitstop(TEXT("ac.ChargeHitstop"), 0.11f,
 	TEXT("Seconds the game freezes on a knife kill (the heaviest in the game). Shots take 40% of it."));
 static TAutoConsoleVariable<float> CVarChargeChainWindow(TEXT("ac.ChargeChainWindow"), 3.0f,
 	TEXT("Seconds between kills before the chain lapses (a hit ends it at once)."));
@@ -76,6 +78,10 @@ static TAutoConsoleVariable<float> CVarChargeLampSparks(TEXT("ac.ChargeLampSpark
 	TEXT("The 114: a dying lamp pops and rains sparks to the floor (0: it only stutters out)."));
 static TAutoConsoleVariable<float> CVarChargeEndShot(TEXT("ac.ChargeEndShot"), 1.0f,
 	TEXT("The 114: as the last one falls the camera drops low beside him for the beat before the judge (0: his camera stays)."));
+static TAutoConsoleVariable<float> CVarChargeTellLines(TEXT("ac.ChargeTellLines"), 0.0f,
+	TEXT("The 114: 1 draws the old line of light from each drawn gun to him; 0 (his family's note) only a glint at the muzzle as it is about to fire."));
+static TAutoConsoleVariable<float> CVarChargeKillBeat(TEXT("ac.ChargeKillBeat"), 0.3f,
+	TEXT("The 114: seconds after a kill before the next cut can start (a press in it waits for it); 0: the kill gives the cut back at once."));
 static TAutoConsoleVariable<float> CVarChargeHisLight(TEXT("ac.ChargeHisLight"), 700.0f,
 	TEXT("The 114: the small light that rides with him on the lens side, figures only, candelas (0: none)."));
 static TAutoConsoleVariable<int32> CVarChargeDashCut(TEXT("ac.ChargeDashCut"), 1,
@@ -791,6 +797,11 @@ void AACCharge::DoPrimary()
 		return;
 	}
 	const float Reach = Arm == EArm::Sword ? CVarF(TEXT("ac.ChargeSwordReach"), 900.0f) : CVarChargeStep.GetValueOnGameThread();
+	if (!bAim && Now() < StepReadyAt && FindStepTarget(Reach, Arm == EArm::Sword ? 70.0f : 60.0f) >= 0)
+	{
+		bBuffered = true;   // someone in reach, the beat after a kill not over: the cut comes when it is (Tick)
+		return;
+	}
 	if (!bAim && Now() >= StepReadyAt)
 	{
 		const int32 Close = FindStepTarget(Reach, Arm == EArm::Sword ? 70.0f : 60.0f);
@@ -1307,7 +1318,9 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 			Him->Kick(Kind == EKill::Rank ? 0.8f : (Arm == EArm::Sword ? 1.4f : 1.15f));
 		}
 		Rounds = FMath::Min(Rounds + 1, CVarChargeRounds.GetValueOnGameThread());   // the knife reloads the pistol
-		StepReadyAt = T;   // the kill gives the step back
+		// The kill gives the step back after a beat (his family's play: clicking as fast as they could, the hall went by
+		// before any one of them could be enjoyed). A press in the beat waits for it; it does not become a shot.
+		StepReadyAt = T + CVarF(TEXT("ac.ChargeKillBeat"), 0.3f);
 	}
 	if (Kind == EKill::Returned || Kind == EKill::Riposte)
 	{
@@ -2105,10 +2118,13 @@ void AACCharge::TickCamera()
 	}
 	if (Him && HisLight && Him->Camera)
 	{
-		const FVector Lens = Him->Camera->GetComponentLocation();
+		// From whichever camera is showing (his, or the film's on the judge after the last of them).
+		const APlayerCameraManager* Viewer = UGameplayStatics::GetPlayerCameraManager(this, 0);
+		const FVector Lens = Viewer ? Viewer->GetCameraLocation() : Him->Camera->GetComponentLocation();
 		const FVector Toward = (Lens - Him->GetActorLocation()).GetSafeNormal2D();
 		HisLight->SetWorldLocation(Him->GetActorLocation() + Toward * 90.0f + FVector(0, 0, 120.0f));   // close: its short reach lands on him, not on the press round him
-		SetLit(HisLight, bDone ? 0.0f : CVarF(TEXT("ac.ChargeHisLight"), 700.0f));
+		const bool bJudgeShot = DoneAt >= 0.0 && FPlatformTime::Seconds() - DoneAt < 3.4;   // on through the gavel, off for the court
+		SetLit(HisLight, (!bDone || bJudgeShot) ? CVarF(TEXT("ac.ChargeHisLight"), 700.0f) : 0.0f);
 	}
 	if (!Him || !Him->Boom || Him->IsAiming())
 	{
@@ -2351,10 +2367,18 @@ void AACCharge::Tick(float DeltaSeconds)
 		if (AACDirector* Notes = Cast<AACDirector>(Director.Get()))
 		{
 			const IConsoleVariable* Arms = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.ChargeArms"));
-			Notes->Hint = (Arms && Arms->GetInt() == 0) ? TEXT("LMB cut   SHIFT dash   SPACE knife")
-				: TEXT("LMB cut   SHIFT dash   SPACE knife   F throw");   // the game's own key line, as in every fight
+			// His family's play: "the change in controls is not conveyed well ... you don't need to bother with parrying".
+			// One plain sentence over the keys says what is different here, and the keys are only the ones that matter
+			// (Space still sends a bullet back if it is timed, but nobody needs to know it).
+			Notes->Hint = (Arms && Arms->GetInt() == 0) ? TEXT("LMB cut   SHIFT dash")
+				: TEXT("LMB cut   SHIFT dash   F throw");   // one verb a key: the Workprint reads the last word as the verb
 			HintUntil = FPlatformTime::Seconds() + 9.0;
+			ShowTip(TEXT("Nothing here can touch him. Forget the guard: cut, and dash through them."), 9.0f);
 		}
+	}
+	if (bBuffered && Move == EMove::None && Now() >= StepReadyAt && DoneAt < 0.0 && !Film->OwnsCamera())
+	{
+		DoPrimary();   // a press held over the beat after a kill
 	}
 	if (StartArm > 0 && !Film->OwnsCamera())
 	{
@@ -2493,6 +2517,29 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 			continue;
 		}
 		const bool bLast = Aim > 0.72f;
+		if (CVarF(TEXT("ac.ChargeTellLines"), 0.0f) <= 0.0f)
+		{
+			// His family's play (Nov 14 night): with every shot knocked aside by itself, the lines across the screen were
+			// only noise. A gun's one tell now is a glint at its muzzle in the moment before it fires (Space then still
+			// sends the bullet back); the sawn-off's is larger.
+			if (bLast)
+			{
+				const float Grow = FMath::Clamp((Aim - 0.72f) / 0.12f, 0.0f, 1.0f);
+				const float Ray2 = (Mind.Role == ERole::Shotgun ? 26.0f : 17.0f) * FMath::Max(S, 0.6f) * (0.4f + 0.6f * Grow);
+				const float Spin = static_cast<float>(T * 4.0);
+				for (int32 Ray = 0; Ray < 2; ++Ray)
+				{
+					const float Angle = Spin + Ray * UE_HALF_PI;
+					const FVector2D Off(FMath::Cos(Angle) * Ray2, FMath::Sin(Angle) * Ray2);
+					FCanvasLineItem Glint(FVector2D(From.X, From.Y) - Off, FVector2D(From.X, From.Y) + Off);
+					Glint.SetColor(FLinearColor(1.0f, 0.9f, 0.78f, 0.95f));
+					Glint.LineThickness = 2.2f * FMath::Max(S, 0.6f);
+					Glint.BlendMode = SE_BLEND_Translucent;
+					Canvas->DrawItem(Glint);
+				}
+			}
+			continue;
+		}
 		if (Mind.Role == ERole::Shotgun)
 		{
 			// The sawn-off's tell is a fan: three lines, spreading.
