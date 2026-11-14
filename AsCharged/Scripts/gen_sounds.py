@@ -223,7 +223,7 @@ HALL = {  # name: (wet, longest tail in seconds)
 }
 for _line in ("vo_stand", "vo_count1", "vo_count2", "vo_count3", "vo_count4", "vo_seen", "vo_plead",
               "vo_c_cleared", "vo_c_where", "vo_c_stand", "vo_c_remain", "vo_c_count1", "vo_c_count2", "vo_c_count3",
-              "vo_c_plead1", "vo_c_plead2", "vo_c_record", "vo_clerk_read", "vo_rec_side", "vo_rec_run", "vo_rec_face"):
+              "vo_c_plead1", "vo_c_plead2", "vo_c_record", "vo_m_proceed", "vo_m_ordered", "vo_m_adjourned", "vo_m_recess", "vo_m_resume", "vo_clerk_read", "vo_rec_side", "vo_rec_run", "vo_rec_face"):
     HALL[_line] = (0.55, 1.4)
 
 # 42. Weight under the gavel: a low thump laid under its blow, felt more than heard. A pitched-down sine with a second

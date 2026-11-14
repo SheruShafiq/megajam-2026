@@ -1,0 +1,7 @@
+{
+ "name": "vo_m_ordered",
+ "place": "menu: SETTINGS stamped",
+ "text": "So ordered.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

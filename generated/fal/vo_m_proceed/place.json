@@ -1,0 +1,7 @@
+{
+ "name": "vo_m_proceed",
+ "place": "menu: PLAY stamped",
+ "text": "Proceed.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

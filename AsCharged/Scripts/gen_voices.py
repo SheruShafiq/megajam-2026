@@ -154,6 +154,16 @@ LINES = {
     "gr_faceless_3": (FACELESS, RAW, "a figure of the last charge falls", "[a dying groan] Uhh."),
 }
 
+# Idea 41 (claude-side, Nov 14 night): the court's voice runs the menus, never inside the night. Each says what the
+# stamp on the menu sheet says (PROCEED, ORDERED, ADJOURNED) and what the pause slip says (the court is in recess).
+LINES.update({
+    "vo_m_proceed": (COURT, STEADY, "menu: PLAY stamped", "Proceed."),
+    "vo_m_ordered": (COURT, STEADY, "menu: SETTINGS stamped", "So ordered."),
+    "vo_m_adjourned": (COURT, STEADY, "menu: QUIT stamped", "This court is adjourned."),
+    "vo_m_recess": (COURT, STEADY, "the film held (pause)", "The court is in recess."),
+    "vo_m_resume": (COURT, STEADY, "the film runs on (unpause)", "We will continue."),
+})
+
 # Nov 14, 02:30 (claude-side; the human asleep, the lead's word: "fix Axon's at the cause"): every Axon line again in the
 # younger stock voice, same text and stability, as <name>_w. Candidates only; the old lines stay the game's default.
 AXON_NEW = "Will"

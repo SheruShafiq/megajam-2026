@@ -1,0 +1,7 @@
+{
+ "name": "vo_m_adjourned",
+ "place": "menu: QUIT stamped",
+ "text": "This court is adjourned.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

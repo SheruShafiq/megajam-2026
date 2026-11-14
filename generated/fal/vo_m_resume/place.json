@@ -1,0 +1,7 @@
+{
+ "name": "vo_m_resume",
+ "place": "the film runs on (unpause)",
+ "text": "We will continue.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

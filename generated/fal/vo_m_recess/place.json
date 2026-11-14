@@ -1,0 +1,7 @@
+{
+ "name": "vo_m_recess",
+ "place": "the film held (pause)",
+ "text": "The court is in recess.",
+ "voice": "Bill",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}
