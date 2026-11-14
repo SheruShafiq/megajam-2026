@@ -3535,3 +3535,19 @@ wrote round five into `IDEAS.md` (75 to 84): the telephone ringing again at the 
 door, a director's note on each retake, a court in which his keys change nothing, stage directions for the sounds that
 carry story, the keys on the pause screen, a held match, the open door, a hand-held night. Four dropped, with reasons.
 **Cost.** Nothing spent. **Tested.** Nothing: none of round five is built, and it is not on `NOW.md` until he says so.
+
+### 2026-11-14 (day 3), 22:15-22:40 by the PC clock: why the guns are never held right, and the pass that ends it (claude-poses, no editor)
+**What the human did.** Asked why five sessions could not fix how Clyde holds his guns and for one session to settle
+human motion for good; on the answer, gave the job to the driver ("Give it to claude-main").
+**What the AI did (Claude Fable 5.2, reading only).** Cut the 22:05 unattended package's own frames at full size
+instead of at sheet size and read the hold's code. Six holds are plainly wrong
+(`devlog/look/nov14_day/gun_holds_run_2205.jpg`). The cause is in the design, not in any one number: the pistol is
+turned inside the fist every frame to point at the target (`ACPlayer.cpp:249`), the hand was never posed round this
+gun (a formula from a sword's grip point, `ACFighter.cpp:1040`), five code paths hold it five ways, and each change
+was judged by its author's eye at small size. The pass is on `NOW.md` (P1 to P6): one rigid hold posed in Blender,
+the arm aims by the solver the game already has, numbers in the self-play log, his eye once on twelve close-ups.
+
+![Six gun holds from the 22:05 package, at full size](devlog/look/nov14_day/gun_holds_run_2205.jpg)
+
+**Cost.** Nothing spent. **Tested.** Nothing built or changed in the game; the diagnosis is from frames and source.
+At sheet size this session passed one of the six holds as well: the reason the proof is numbers and his eye.
