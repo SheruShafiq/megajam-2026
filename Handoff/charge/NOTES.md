@@ -3,7 +3,7 @@
 Checkout `D:/code/UGJ-lane-114`, branch `lane/charge`, editor port 18061 (proven 14:55: answers with this
 checkout's uproject). The lead folds this into `DEVLOG.md` at merge.
 
-## 1. The fallback (Nov 14, 15:00–15:35) — built, self-played windowless, not played by him
+## 1. The fallback (Nov 14, 14:55–15:10 local) — built, self-played windowless, not played by him
 Today's montage, minus what he banned or called unreadable:
 - **No sword.** Beat 21 starts him with the knife and the pistol (`UseTool(Knife)`), as in every fight. The kill
   poses are his: the riposte and thrust (knife), the shot and the aim (pistol, with its sound and the light of the
@@ -18,7 +18,7 @@ Today's montage, minus what he banned or called unreadable:
 - Files: `ACDirector.cpp` (Rampage enter + `NextKill` only), `ACFighter.cpp` (one condition), `make_sets.py`
   (`build_dream_hall`). The driver merges it and rebuilds `L_Main` with `make_sets.py`.
 
-## 2. The vent, first playable (Nov 14, 15:40–16:40 local) — built, self-played, NOT played by him
+## 2. The vent, first playable (Nov 14, 15:10–15:40 local) — built, self-played, NOT played by him
 How to play it: `Handoff/charge/PLAY.md` (one command; the keys; the `ac.Charge*` numbers).
 - **Code:** `ACCharge.h/.cpp` (the scene: his verbs, the firm's minds, the hall, the overlay), `ACCrowd.h/.cpp` (a
   figure of the firm: an `ACExtra` that walks). Hooks: `ACDirector.cpp` Rampage case (opens on the hall's wide shot
@@ -42,10 +42,24 @@ How to play it: `Handoff/charge/PLAY.md` (one command; the keys; the `ac.Charge*
   1080p, his laptop.
 - Frames: `devlog/look/charge/vent_v1_sheet.jpg`, a returned shot frame by frame `vent_v1_return_sequence.jpg`.
 
+## 3. After the first playable (15:40–16:25 local) — built, self-played, not played
+- **The opening:** the firm gathers in the pools under the hall's lamps; the hall opens on their talk (`charge_firm`,
+  a generated loop) and no music; the first kill cuts it to a gasp and the music.
+- **The flourish** (`ac.ChargeFlourish` 15): the chain's reward; the HUD rule turns white while it is ready.
+- **Physics falls:** physics assets made with the engine's PhysicsAssetToolset (`/Game/Charge/PA_Crowd*`, the meshes
+  untouched). Bodies float up in some falls (not found inside the time-box): behind `ac.ChargeRagdoll 1`, off. Fall
+  clips and a slide along the blow stand; no body falls to its knees (it read as pleading).
+- **Frame rate:** hall lamps without shadows while the charge runs (VSM overflow warning gone), off-screen bodies do
+  not animate, far ones less often. 1080p: hall 13.3 ms vs the court 11.2 in one run (before merging main).
+- **Merged main into lane/charge** (16:20): one conflict (the figures' condition in `ACFighter::SetBody`, both had
+  made the 114 wear his figures), resolved to cover the vent's `ACCrowd`. Main's own end of the 114 (the match cut
+  onto the real gavel at the verdict's start) follows the vent's end unchanged. Self-played to the end card after it.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
-| Nov 14 16:20 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_drum x3, charge_boom, charge_lamp x2, charge_return (prompts in `gen_sounds.py`) | about $0.02 |
+| Nov 14 15:30 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_drum x3, charge_boom, charge_lamp x2, charge_return (prompts in `gen_sounds.py`) | about $0.02 |
+| Nov 14 15:55 | fal, ElevenLabs SFX loop via `gen_sounds.py` | charge_firm (the firm talking, 15 s) | about $0.03 |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.
