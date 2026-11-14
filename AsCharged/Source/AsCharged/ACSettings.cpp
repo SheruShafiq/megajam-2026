@@ -340,7 +340,7 @@ void FACSettings::Build()
 	const TCHAR* Faders[][3] = {
 		{ TEXT("master"), TEXT("Everything"), TEXT("The level of the whole film.") },
 		{ TEXT("music"), TEXT("Music"), TEXT("The score. It already steps back when the court speaks.") },
-		{ TEXT("voice"), TEXT("Voice"), TEXT("The court's voice and the accused's two words.") },
+		{ TEXT("voice"), TEXT("Voice"), TEXT("Every spoken line.") },
 		{ TEXT("ambience"), TEXT("Rooms"), TEXT("The air of each place: the court's hush, wind on the roof, the fire.") },
 		// "sfx", not "effects": until Nov 13 this fader shared its id with the picture's effects quality (0 to 3), the
 		// lookup found that one first, and every blow, step and shot played at 3 in 100 (found by measuring the mix).
@@ -351,7 +351,7 @@ void FACSettings::Build()
 		AddSlider(PageSound, Fader[0], Fader[1], 0.0f, 100.0f, 5.0f, 100.0f, TEXT("%"), Fader[2]).Apply = Sound;
 	}
 	AddChoice(PageSound, TEXT("listening"), TEXT("Listening on"), { TEXT("Speakers"), TEXT("Headphones"), TEXT("Late at night") }, 0,
-		TEXT("Changes the balance, honestly described: Headphones pulls the rooms and the sharpest effects back a little, since nothing is between them and your ears. Late at night lowers music and blows and lifts the voice, so nothing jumps. The film's sound is a flat mix like a cinema print, so there is no surround setting to offer."))
+		TEXT("Changes the balance: Headphones pulls the rooms and the sharpest effects back a little, since nothing is between them and your ears. Late at night lowers music and blows and lifts the voice, so nothing jumps. The film's sound is a flat mix like a cinema print, so there is no surround setting to offer."))
 		.Apply = Sound;
 	AddChoice(PageSound, TEXT("spoken"), TEXT("Spoken lines"), OffOn, 1,
 		TEXT("Off: the court is read, not heard."))

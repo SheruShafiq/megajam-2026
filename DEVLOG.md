@@ -3392,3 +3392,23 @@ transcript.
 **Cost:** no credits. **Tested:** the second checkout's build and run, as above. **Not tested:** a second editor
 window driven through its own port (each lane's first step); nothing here was played or heard by the review.
 **Waiting for him:** yes or no to the lanes; the end card's line; "armed and too slow" for the 114.
+
+### Nov 14, 16:30 to 17:05: the words and the plot read for cheese and holes (claude-cringe, a side session; his ask)
+He: "this game has a huge cringe problem, extremely cheesy and on the nose texts ... major plotholes. So far I have
+had to catch them myself." One session read every spoken and printed line, the order of the beats and the written
+direction of every generated voice (not the audio), and wrote `Handoff/words/CRINGE_PASS.md`: five holes and
+thirteen lines, each with a fix and its cost, and a list of what is good and must not be "fixed". His answer: the
+text between scenes is where he feels it most; "fix the biggest offenders and the ones that are easiest".
+- **Applied (text and the order of three lines; no build):** Clyde no longer asks "Why?" of a wife who has just
+  told him why, nor "Was any of it real?" (her own line answers it better unasked); the roof's last lines in an
+  order in which they mean what they say; three lines generated the night before and never used go in ("We were
+  the kind ones, Clyde.", "He's only a boy.", "You taught me this. Breathe out, you said."); the launch card that
+  said the end card's sentence first is gone; the card after the court names the two cuts against each other
+  ("end of reel / THE COURT'S CUT", then the slate's DIRECTOR'S CUT); the fall's choices, two tips and two settings
+  sentences reworded; the entry form's theme paragraph says what the game now does.
+- **Left for the driver:** count four is read after the court has said "you have heard the indictment" (H1: an
+  hour and a run of the beats).
+
+**Cost:** no credits. **Tested:** each change matched exactly one place, in the working files and in the last
+commit; the edited beats re-read. **Not tested:** not compiled, not run, not heard, not played. **The human:**
+named the problem, chose what to fix.

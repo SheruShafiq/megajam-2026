@@ -193,7 +193,7 @@ void AACEnemy::BeginPhaseThree()
 	Strings = {
 		String({ FACAttack(K::Cut, 0.66f, 0.28f), FACAttack(K::Sweep, 0.44f, 0.50f) }, 1.8f, TEXT("There you are.")),
 		String({ FACAttack(K::Thrust, 0.62f, 0.50f) }, 1.7f),
-		String({ FACAttack(K::Sweep, 0.62f, 0.26f), FACAttack(K::Cut, 0.40f, 0.26f), FACAttack(K::Heavy, 0.95f, 0.60f) }, 1.9f, TEXT("They'll send others. Better than us.")),
+		String({ FACAttack(K::Sweep, 0.62f, 0.26f), FACAttack(K::Cut, 0.40f, 0.26f), FACAttack(K::Heavy, 0.95f, 0.60f) }, 1.9f, TEXT("We were the kind ones, Clyde.")),
 		String({ FACAttack(K::Cut, 0.60f, 0.26f), FACAttack(K::Thrust, 0.44f, 0.50f) }, 1.8f),
 	};
 	bRanged = false;
@@ -220,7 +220,7 @@ void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 		String({ FACAttack(K::Shot, 1.15f, 0.60f).Eased(2) }, 2.6f, TEXT("")),
 		String({ FACAttack(K::Shot, 0.95f, 0.40f).Eased(1), FACAttack(K::Shot, 0.60f, 0.60f) }, 2.8f),
 		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("They told me you'd come quietly.")),
-		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("Nobody walks. You know nobody walks.")),
+		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("You taught me this. Breathe out, you said.")),
 	};
 	bRanged = true;
 	bStringsInOrder = true;

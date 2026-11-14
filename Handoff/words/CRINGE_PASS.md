@@ -50,3 +50,23 @@ Why a knife from behind at the basin: he cannot be shot. Halloran and Wray. "You
 should get none: the count is its only text, and that is what keeps the scene his charge and not his triumph.
 Small and not worth an hour: a boy shot in the legs stands and duels on the roof (let the limp follow him up);
 "my lord" beside a gavel.
+
+## Applied by claude-cringe, Nov 14, 17:00 (his yes: "fix the biggest offenders and the ones that are easiest")
+Text and the order of three lines only; no `.h`, no build, no editor. **Built by nobody yet, played by nobody:**
+they compile in with the driver's next build. To go back, revert the commit that carries this section.
+- H2: the roof's last lines in the new order; no pistol drawn behind his back. **His ear:** the two quiet lines
+  were recorded "dying, weakly" and the begging "talking fast"; if the jump sounds wrong, the begging is re-made
+  (one call, about $0.006).
+- H3, C1: "Why? What did I do?", "Why are you doing this?", "Eleven years. Was any of it real?" no longer said
+  ("Make it stop. Please." now follows "I won't. I won't hurt you.").
+- H4: her blow's line is "We were the kind ones, Clyde." (`vo_b_better_c`).
+- H5: "He's only a boy." (`vo_b_baby_c`); Axon's "You taught me this. Breathe out, you said." (`vo_b_breathe`,
+  and its `_w` take with his new voice) in place of "Nobody walks."
+- C6: the launch card "made in four days" is gone; the end card keeps the sentence.
+- C7, C8: the two tips. C9: "remain standing" is gone. C10, C11: the two settings sentences. C13: the entry form.
+- New, from his word that the text between scenes is where he feels it most: the card after the court is
+  "end of reel / THE COURT'S CUT" (was "as shown to the court / END OF REEL"), so the two cuts are named against
+  each other; the fall's choices read "another take", "the scene from the top", "print it and move on".
+
+Not applied: H1 (count four's place: an hour and a run of the beats, the driver's, after the 19:30 package),
+C2 and C5 (audio), C3 (kept), C12 (the driver checks).

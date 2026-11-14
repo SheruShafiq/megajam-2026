@@ -28,7 +28,6 @@ namespace
 	// needs Epic's trademark licence accepted first (a card for it is added when the human has done that).
 	const FACBootCard Cards[] =
 	{
-		{ TEXT("made in four days by"), TEXT("ONE PERSON AND A ROOM FULL OF MACHINES") },
 		{ TEXT("best with"), TEXT("HEADPHONES") },
 	};
 

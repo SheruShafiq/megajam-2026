@@ -520,19 +520,18 @@ void AACDirector::TickArgument()
 		// He never strikes, and he says why. Her first blows met: he asks; she says nothing until her fourth string.
 		const int32 Met = Wife->GetParriedCount();
 		if (Met >= 1) { Argue(TEXT("Vee? Vee, what are you doing?")); }
-		if (Met >= 2) { Argue(TEXT("Why? What did I do?")); }
+		// "Why? What did I do?" and "Why are you doing this?" are cut (claude-cringe, Nov 14, his yes): he said no that afternoon and was warned at dinner; he knows.
 		if (Met >= 4) { Argue(TEXT("Stop! Stop and listen to me!")); }
 		if (Wife->HasFinishedLine(TEXT("Use it. Please. Use it."))) { Argue(TEXT("I won't. I won't hurt you.")); }
-		if (Wife->HasFinishedLine(TEXT("Don't make me do this slowly."))) { Argue(TEXT("Why are you doing this?")); }
 		// a blow taken late in the fight: grief
-		if (Wife->GetStringIndex() >= 5 && Player->SinceHitReal() < 0.4f && ArguedLines.Contains(TEXT("Why are you doing this?")))
+		if (Wife->GetStringIndex() >= 5 && Player->SinceHitReal() < 0.4f && ArguedLines.Contains(TEXT("I won't. I won't hurt you.")))
 		{
 			Argue(TEXT("Make it stop. Please."));
 		}
 	}
 	else if (Beat == EACBeat::DuelTwo)
 	{
-		if (Wife->HasFinishedLine(TEXT("You were a posting. Eleven years of a posting."))) { Argue(TEXT("Eleven years. Was any of it real?")); }
+		// "Eleven years. Was any of it real?" is cut (claude-cringe, Nov 14, his yes): her "Some of it was only me." answers it better unasked.
 	}
 }
 
@@ -2194,7 +2193,6 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 7 && After(1.0f))
 		{
-			Say(TEXT("THE COURT"), TEXT("The defendant will remain standing while the indictment is read."));
 			NextStep();
 		}
 		else if (StepIndex == 8 && After(0.6f))
@@ -2422,7 +2420,7 @@ void AACDirector::TickBeat(float Step)
 			ClearText();
 			Hush();
 			Black = 1.0f;
-			Card(TEXT("as shown to the court"), TEXT("END OF REEL"));
+			Card(TEXT("end of reel"), TEXT("THE COURT'S CUT"));
 			NextStep();
 		}
 		else if (StepIndex == 4)
@@ -2510,13 +2508,13 @@ void AACDirector::TickBeat(float Step)
 
 	case EACBeat::DuelTwo:
 		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
-		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon dragged himself out, up toward the roof.")
-			: (After(14.0f) ? TEXT("") : TEXT("He turns every shot away but one to the legs."));
+		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon is gone. Up, to the roof.")
+			: (After(14.0f) ? TEXT("") : TEXT("Axon turns every shot away. Aim for his legs."));
 		if (Brother && !bVeePleaded && Brother->GetHealth01() < 0.999f && !Brother->HasFled())
 		{
 			// When his first bullet finds her brother, not before (the human, Nov 13).
 			bVeePleaded = true;
-			Say(TEXT("VEE"), TEXT("Clyde, no. He's my brother. He's our baby."));
+			Say(TEXT("VEE"), TEXT("Clyde, no. He's my brother. He's only a boy."));
 		}
 		if (Brother && (Brother->IsCrawling() || Brother->HasFled()) && !bSorrySaid)
 		{
@@ -2716,28 +2714,22 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Idle);
 			}
 			Cut(TEXT("Shot_Frag2"), TEXT("Mark_Frag2_Brother"));
-			// The court's words first (his decision, Nov 14): the exhibit showed a boy begging; the night shows it was a feint.
-			Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
+			// Beaten, he says the true thing first; the court's words come last, when the pistol comes up and he is nineteen
+			// (claude-cringe, Nov 14, his yes: after "I'll tell them anything you want" his "I'd have done it" read as "I'd have
+			// lied for you", and he said it while aiming a pistol he never fired). His hands stay empty, as the exhibit showed.
+			Say(TEXT("AXON"), TEXT("I'd have done it. You know I would."));
 			NextStep();
 		}
 		else if (StepIndex == 1 && After(0.5f))
 		{
-			// and his hand goes behind him for the pistol
-			if (Brother)
-			{
-				Brother->UnlockPose();
-				Brother->Hold(EACHeld::Pistol, EACHeld::None);
-				Pose(Brother, EACPose::Aim);
-			}
-			UACSoundBank::Play(this, TEXT("cock"), 0.8f);
-			Say(TEXT("AXON"), TEXT("I'd have done it. You know I would."));
+			Say(TEXT("AXON"), TEXT("So don't leave me for them to send again."));
 			NextStep();
 		}
 		else if (StepIndex == 2 && After(2.8f) && Pressed())
 		{
 			Pose(Player, EACPose::Aim);
 			UACSoundBank::Play(this, TEXT("cock"), 0.7f);
-			Say(TEXT("AXON"), TEXT("So don't leave me for them to send again."));
+			Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
 			NextStep();
 		}
 		else if (StepIndex == 3 && After(1.6f) && Pressed())
