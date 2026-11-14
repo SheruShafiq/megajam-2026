@@ -114,6 +114,8 @@ public:
 	float IncomingEase = 0.0f;
 	/** Real seconds since he was last struck (for the HUD's flash). */
 	float SinceHitReal() const { return static_cast<float>(FPlatformTime::Seconds() - HitRealStamp); }
+	float SinceFireReal() const { return static_cast<float>(FPlatformTime::Seconds() - FireRealStamp); }
+	double FireRealStamp = -100.0;
 	bool IsDead() const { return Mode == EACPlayerMode::Dead; }
 	int32 GetHealth() const { return Health; }
 	int32 GetMaxHealth() const { return MaxHealth; }
@@ -183,6 +185,8 @@ public:
 	// A jolt of the camera (A1): Strength about 1 for a landed cut, 0.6 a shot, 1.6 a heavy blow. Scaled by ac.Kick.
 	/** A missed shot marks the room: a hole, sparks, a lamp put out (his note 38). */
 	void RoomTakesShot(const FHitResult& Hit);
+	bool bHolstered = false;      // the pistol is under his coat (his second play)
+	double LastWantGun = -100.0;
 	void Kick(float Strength);
 private:
 	float KickAmount = 0.0f;

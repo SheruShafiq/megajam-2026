@@ -23,10 +23,24 @@ namespace
 
 	using K = EACAttackKind;
 
+	// His second play (Nov 14): "now that Vee has nice animations I wish the combat had a bit more speed, everything
+	// happens so slow and sluggishly". Her blades' wind-ups and the rests between strings, divided by this. His to set.
+	TAutoConsoleVariable<float> CVarACFightPace(TEXT("ac.FightPace"), 1.3f,
+		TEXT("How quick the blade fights are: wind-ups and rests divided by this (1: as on Nov 14 morning). Play start."));
+
 	FACAttackString String(std::initializer_list<FACAttack> Blows, float Rest, const TCHAR* Line = TEXT(""))
 	{
 		FACAttackString Out;
 		Out.Attacks = Blows;
+		const float Pace = FMath::Clamp(CVarACFightPace.GetValueOnGameThread(), 0.5f, 2.5f);
+		for (FACAttack& Blow : Out.Attacks)
+		{
+			if (Blow.Kind != EACAttackKind::Shot)
+			{
+				Blow.Windup = FMath::Max(Blow.Windup / Pace, 0.28f);   // never quicker than a blow can be read
+			}
+		}
+		Rest /= Pace;
 		Out.RestAfter = Rest;
 		Out.Line = Line;
 		return Out;

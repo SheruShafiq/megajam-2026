@@ -366,8 +366,28 @@ int32 AACHUD::HeldLineAt(const FVector2D& Position, float Top, int32 Count) cons
 	return -1;
 }
 
+static TAutoConsoleVariable<int32> CVarACKeyCaps(TEXT("ac.KeyCaps"), 0, TEXT("1: the key row as caps (before Nov 14 evening); 0: one pencilled line."));
+
 void AACHUD::Keys(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color)
 {
+	// His second play (Nov 14): "the buttons and controls shown at the bottom still look god awful". No caps, no boxes:
+	// one faint pencilled line, the keys in plain words, set like a note on a script's margin. ac.KeyCaps 1: the old row.
+	if (CVarACKeyCaps.GetValueOnGameThread() == 0)
+	{
+		FString Note = Text;
+		static const TPair<const TCHAR*, const TCHAR*> Words[] = {
+			{ TEXT("RMB"), TEXT("right mouse") }, { TEXT("LMB"), TEXT("left mouse") }, { TEXT("SPACE"), TEXT("space") },
+			{ TEXT("SHIFT"), TEXT("shift") }, { TEXT("MOUSE"), TEXT("mouse") }, { TEXT("W A S D"), TEXT("w a s d") } };
+		for (const TPair<const TCHAR*, const TCHAR*>& Pair : Words)
+		{
+			Note.ReplaceInline(Pair.Key, Pair.Value, ESearchCase::CaseSensitive);
+		}
+		Note.ReplaceInline(TEXT(" R "), TEXT(" r "), ESearchCase::CaseSensitive);
+		Note.ReplaceInline(TEXT("F "), TEXT("f "), ESearchCase::CaseSensitive);
+		while (Note.ReplaceInline(TEXT("   "), TEXT("  /  ")) > 0) {}
+		TypeAt(Note, CentreX, Y, Px * 0.9f, FLinearColor(Color.R, Color.G, Color.B, Color.A * 0.62f), TEXT("TypedItalic"), 40, 0);
+		return;
+	}
 	// Break the line into runs: capitals (keys) and everything else. Two or more spaces in the text stay as a gap.
 	struct FRun { FString Words; bool bKey = false; float Width = 0.0f; };
 	TArray<FRun> Runs;
@@ -702,38 +722,43 @@ void AACHUD::DrawHUD()
 				// Where a shot will go: bright with the pistol raised, faint when it would be fired from the hip.
 				// A dot and four ticks, each on a dark edge so it reads on a lit wall and in the dark (A0: a crosshair
 				// he can see; the old 5 px dot at 40% was lost on every set).
-				const float Alpha = Player->IsAiming() ? 0.95f : 0.7f;
-				const float Cx = W * 0.5f, Cy = H * 0.5f;
-				const float Dot = 4.0f * S, XGap = (Player->IsAiming() ? 6.0f : 10.0f) * S, Len = 9.0f * S, Th = 2.0f * S, Edge = 1.0f * S;
-				const auto XBar = [&](float X, float Y, float BW, float BH)
+				// His second play (Nov 14): "just give me a dot that's reactive". One dot; a shot kicks it open into a ring that
+				// closes again; the rounds show round it only while reloading (the turn he liked) or when two or fewer are left.
+				const float Alpha = Player->IsAiming() ? 0.95f : 0.6f;
+				const float Cx = W * 0.5f, Cy = H * 0.5f, Edge = 1.0f * S;
+				const float SinceShot = Player->SinceFireReal();
+				const float Kick = SinceShot < 0.22f ? 1.0f - SinceShot / 0.22f : 0.0f;
+				const float Dot = (Player->IsAiming() ? 4.0f : 3.0f) * S;
+				DrawRect(FLinearColor(0, 0, 0, Alpha * 0.7f), Cx - Dot * 0.5f - Edge, Cy - Dot * 0.5f - Edge, Dot + 2 * Edge, Dot + 2 * Edge);
+				DrawRect(FLinearColor(1, 0.97f, 0.9f, Alpha), Cx - Dot * 0.5f, Cy - Dot * 0.5f, Dot, Dot);
+				if (Kick > 0.0f)
 				{
-					DrawRect(FLinearColor(0, 0, 0, Alpha * 0.7f), X - Edge, Y - Edge, BW + 2 * Edge, BH + 2 * Edge);
-					DrawRect(FLinearColor(1, 0.97f, 0.9f, Alpha), X, Y, BW, BH);
-				};
-				XBar(Cx - Dot * 0.5f, Cy - Dot * 0.5f, Dot, Dot);
-				XBar(Cx - XGap - Len, Cy - Th * 0.5f, Len, Th);
-				XBar(Cx + XGap, Cy - Th * 0.5f, Len, Th);
-				XBar(Cx - Th * 0.5f, Cy - XGap - Len, Th, Len);
-				XBar(Cx - Th * 0.5f, Cy + XGap, Th, Len);
+					const float Ring = (6.0f + 14.0f * (1.0f - Kick)) * S;
+					for (int32 Index = 0; Index < 16; ++Index)
+					{
+						const float A = Index * 2.0f * PI / 16.0f;
+						DrawRect(FLinearColor(1, 0.97f, 0.9f, Alpha * Kick), Cx + Ring * FMath::Cos(A) - S, Cy + Ring * FMath::Sin(A) - S, 2.0f * S, 2.0f * S);
+					}
+				}
 				if (Player->bGunAllowed && Player->GetTool() != EACTool::Sword)
 				{
-					// The cylinder: a chamber for each round round the crosshair; spent ones dim; reloading, it turns as
-					// they come back one by one. Empty: R, under it.
 					const int32 Full = FMath::Max(Player->GetMaxRounds(), 1);
 					const float Back = Player->GetReload01();
 					const int32 Shown = Back > 0.0f ? FMath::FloorToInt(Back * Full) : Player->GetRounds();
-					const float Turn = Back > 0.0f ? Back * 2.0f * PI : 0.0f;
-					const float Ring = 30.0f * S, Pip = 4.0f * S;
-					for (int32 Index = 0; Index < Full; ++Index)
+					if (Back > 0.0f || Shown <= 2)
 					{
-						const float A = Turn - 0.5f * PI + Index * 2.0f * PI / Full;
-						const float PX = Cx + Ring * FMath::Cos(A) - Pip * 0.5f, PY = Cy + Ring * FMath::Sin(A) - Pip * 0.5f;
-						DrawRect(FLinearColor(0, 0, 0, Alpha * 0.6f), PX - Edge, PY - Edge, Pip + 2 * Edge, Pip + 2 * Edge);
-						DrawRect(Index < Shown ? FLinearColor(1, 0.97f, 0.9f, Alpha) : FLinearColor(0.5f, 0.48f, 0.45f, Alpha * 0.35f), PX, PY, Pip, Pip);
-					}
-					if (Shown <= 0 && Back <= 0.0f)
-					{
-						Keycap(TEXT("R"), TEXT("reload"), Cx, Cy + Ring + 18.0f * S, 0.9f);
+						const float Turn = Back > 0.0f ? Back * 2.0f * PI : 0.0f;
+						const float Ring = 26.0f * S, Pip = 3.0f * S;
+						for (int32 Index = 0; Index < Full; ++Index)
+						{
+							const float A = Turn - 0.5f * PI + Index * 2.0f * PI / Full;
+							DrawRect(Index < Shown ? FLinearColor(1, 0.97f, 0.9f, Alpha * 0.9f) : FLinearColor(0.5f, 0.48f, 0.45f, Alpha * 0.3f),
+								Cx + Ring * FMath::Cos(A) - Pip * 0.5f, Cy + Ring * FMath::Sin(A) - Pip * 0.5f, Pip, Pip);
+						}
+						if (Shown <= 0 && Back <= 0.0f)
+						{
+							TypeAt(TEXT("r  reload"), Cx, Cy + Ring + 10.0f * S, 18.0f, FLinearColor(0.93f, 0.91f, 0.86f, 0.75f), TEXT("TypedItalic"), 60, 0);
+						}
 					}
 				}
 			}

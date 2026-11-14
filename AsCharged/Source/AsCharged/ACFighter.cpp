@@ -1,5 +1,7 @@
 ﻿#include "ACFighter.h"
 #include "ACSoundBank.h"
+#include "ReferenceSkeleton.h"
+#include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 #include "ACAnim.h"
@@ -683,8 +685,8 @@ bool AACFighter::PlayClip(const TCHAR* Name, float BlendIn, float BlendOut, bool
 	return true;
 }
 
-static TAutoConsoleVariable<FString> CVarPistolTurn(TEXT("ac.PistolTurn"), TEXT("-90 0"),
-	TEXT("The pistol turned in the hand, degrees 'about-Y about-Z' (his notes 10, 24, 42: the fist held the barrel). Next Hold."));
+static TAutoConsoleVariable<FString> CVarPistolTurn(TEXT("ac.PistolTurn"), TEXT("0 0"),
+	TEXT("A last turn of the pistol in the hand, degrees 'about-Y about-Z', on top of the grip set from the hand's own bones. Next Hold."));
 
 static TAutoConsoleVariable<int32> CVarFigureLook(
 	TEXT("ac.FigureLook"), 1,
@@ -1031,18 +1033,47 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 	{
 		RightItem->SetRelativeTransform(RightItemGrip);
 	}
-	if (Right == EACHeld::Pistol)
+	if (Right == EACHeld::Pistol && GetMesh() && GetMesh()->GetSkeletalMeshAsset())
 	{
-		// His notes 10, 24, 31 and 42 (Nov 14): "no idea how to hold a gun". Both pistols are built with the barrel along
-		// their Z and the grip along -X; the hand's grip frame is a sword's, whose handle is Z: the fist closed round the
-		// barrel and the grip stuck out of the side of the hand (close-up, devlog/look/nov14_day/clyde_hand_r.png).
-		// Turned about Y the grip goes down through the fist and the barrel forward.
-		TArray<FString> Turn;
-		CVarPistolTurn.GetValueOnGameThread().ParseIntoArray(Turn, TEXT(" "));
-		const float AboutY = Turn.Num() > 0 ? FCString::Atof(*Turn[0]) : -90.0f;
-		const float AboutZ = Turn.Num() > 1 ? FCString::Atof(*Turn[1]) : 0.0f;
-		const FQuat Offset = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(AboutZ)) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(AboutY));
-		RightItem->SetRelativeRotation(RightItemGrip.GetRotation() * Offset);
+		// His notes 10, 24, 31, 42 and his second play (Nov 14): "no idea how to hold a gun". Both pistols are built with
+		// the barrel along their Z and the grip along -X; the hand's grip frame is a sword's. Now the pistol is set from
+		// this hand's own bones: the barrel along the line from the wrist to the knuckles, the grip across the fist from
+		// the index knuckle toward the little finger's, its middle where the fist closes (the fitted grip point).
+		const FReferenceSkeleton& Ref = GetMesh()->GetSkeletalMeshAsset()->GetRefSkeleton();
+		const auto InModel = [&Ref](const TCHAR* Bone) -> TOptional<FTransform>
+		{
+			int32 Index = Ref.FindBoneIndex(Bone);
+			if (Index == INDEX_NONE)
+			{
+				return TOptional<FTransform>();
+			}
+			FTransform Out = Ref.GetRefBonePose()[Index];
+			for (Index = Ref.GetParentIndex(Index); Index != INDEX_NONE; Index = Ref.GetParentIndex(Index))
+			{
+				Out = Out * Ref.GetRefBonePose()[Index];
+			}
+			return Out;
+		};
+		const TOptional<FTransform> HandT = InModel(TEXT("hand_r"));
+		const TOptional<FTransform> IndexT = InModel(TEXT("index_01_r"));
+		const TOptional<FTransform> PinkyT = InModel(TEXT("pinky_01_r"));
+		if (HandT && IndexT && PinkyT)
+		{
+			const FVector Index = HandT->InverseTransformPosition(IndexT->GetLocation());
+			const FVector Pinky = HandT->InverseTransformPosition(PinkyT->GetLocation());
+			const FVector Along = ((Index + Pinky) * 0.5f).GetSafeNormal();                  // wrist to knuckles: the barrel
+			const FVector Across = (Pinky - Index - Along * FVector::DotProduct(Pinky - Index, Along)).GetSafeNormal();   // down the grip
+			FQuat Turn = FRotationMatrix::MakeFromXZ(-Across, Along).ToQuat();   // the mesh's -X down the grip, its Z out along the barrel
+			TArray<FString> Extra;
+			CVarPistolTurn.GetValueOnGameThread().ParseIntoArray(Extra, TEXT(" "));
+			if (Extra.Num() >= 2)
+			{
+				Turn = Turn * FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(FCString::Atof(*Extra[1]))) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(FCString::Atof(*Extra[0])));
+			}
+			const FVector GripMiddle(-5.0f, 0.0f, 0.5f);   // halfway down the grip, in the pistol's own space
+			RightItem->SetRelativeRotation(Turn);
+			RightItem->SetRelativeLocation(RightItemGrip.GetLocation() - Turn.RotateVector(GripMiddle));
+		}
 	}
 	if (Right == EACHeld::KnifeForward && CVarCandKnife.GetValueOnGameThread() != 0 && Clips.Contains(TEXT("Grip_Knife_R_V3")))
 	{

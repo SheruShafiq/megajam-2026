@@ -233,6 +233,27 @@ void AACPlayer::Tick(float DeltaSeconds)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const bool bInCut = Combat && Combat->IsInCut();
 	UCharacterMovementComponent* Move = GetCharacterMovement();
+	// His second play (Nov 14): "why does Clyde constantly have his gun out". It is under his coat until he aims, fires
+	// or reloads, and goes back a moment after; in the first fight, where he will not use it, it never comes out.
+	if (Agency == EACAgency::Fight && !bForceAim)
+	{
+		const bool bWantGun = bGunAllowed && (IsAiming() || T - LastFireStamp < 1.4 || ReloadStamp >= 0.0);
+		if (bWantGun)
+		{
+			LastWantGun = T;
+			if (GetHeldRight() == EACHeld::None && bHolstered)
+			{
+				Hold(EACHeld::Pistol, GetHeldLeft());
+				bHolstered = false;
+				UACSoundBank::Play(this, TEXT("holster"), 0.35f, 1.15f, 0.05f);
+			}
+		}
+		else if (GetHeldRight() == EACHeld::Pistol && T - LastWantGun > 0.9)
+		{
+			Hold(EACHeld::None, GetHeldLeft());
+			bHolstered = true;
+		}
+	}
 
 	// A timed mode has run out: he is his own again, and what he has been asking for meanwhile happens now.
 	const auto ComeFree = [this, T]()
@@ -933,6 +954,12 @@ bool AACPlayer::Fire()
 	}
 	const UACCombatSubsystem* Cut = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const double T = Now();
+	if (bHolstered && GetHeldRight() == EACHeld::None)
+	{
+		Hold(EACHeld::Pistol, GetHeldLeft());   // drawn on the press: a shot from the hip
+		bHolstered = false;
+		LastWantGun = T;
+	}
 	if (!Controller || (Cut && Cut->IsInCut()))
 	{
 		return true;
@@ -1002,6 +1029,7 @@ bool AACPlayer::Fire()
 		}
 	}
 	LastFireStamp = T;
+	FireRealStamp = FPlatformTime::Seconds();
 	--Rounds;
 	ShotStamp = FPlatformTime::Seconds();
 	UACSoundBank::Play(this, TEXT("pistol"), 0.9f, 1.0f, 0.03f);

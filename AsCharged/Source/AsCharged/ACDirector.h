@@ -142,7 +142,8 @@ private:
 	double FledShownUntil = 0.0;
 	bool bVeePleaded = false;
 	bool bSorrySaid = false;   // Axon's apology, once a night, as he goes
-	bool bHomeMusicOut = false;   // the kitchen's music has gone on the stair
+	bool bHomeMusicOut = false;
+	uint8 WashHeldLeft = 0, WashHeldRight = 0;   // what he held before the basin (EACHeld)   // the kitchen's music has gone on the stair
 	/** The bedroom fight as an argument (his note 24, Nov 13 night): Clyde says a line once a night, when nobody else is
 	 *  speaking; a line asked for while someone speaks waits its turn. */
 	void Argue(const TCHAR* Words);

@@ -405,7 +405,11 @@ void AACDirector::TickAmbush(float Step)
 			Player->SetAgency(EACAgency::None);
 			Player->SetActorRotation(Wash->GetActorRotation());
 			UACSoundBank::Play(this, TEXT("cloth"), 0.5f);
-			// he washes his face (his note 22; generated video): bends to the basin, splashes twice, stays leaning
+			// he washes his face (his note 22; generated video): bends to the basin, splashes twice, stays leaning; with
+			// empty hands (his second play: the knife was in his fist at the basin), the knife back at his push
+			WashHeldLeft = static_cast<uint8>(Player->GetHeldLeft());
+			WashHeldRight = static_cast<uint8>(Player->GetHeldRight());
+			Player->Hold(EACHeld::None, EACHeld::None);
 			if (Player->EnsureClip(TEXT("Vid_ClydeWash")))
 			{
 				Player->PlayClip(TEXT("Vid_ClydeWash"), 0.3f, 0.3f, true);
@@ -450,6 +454,7 @@ void AACDirector::TickAmbush(float Step)
 		{
 			Hands->SetControlRotation(FRotator(-10.0f, Away.Rotation().Yaw, 0.0f));   // he turns on her: the camera with him
 		}
+		Player->Hold(static_cast<EACHeld>(WashHeldRight), static_cast<EACHeld>(WashHeldLeft));
 		Player->PlayClip(TEXT("Deflect_Knife"), 0.04f, 0.2f, false, true);
 		Wife->StopClip(0.1f);
 		Wife->LaunchCharacter(Away * 650.0f + FVector(0, 0, 120.0f), true, true);
