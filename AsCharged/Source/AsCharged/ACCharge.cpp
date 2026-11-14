@@ -54,8 +54,8 @@ static TAutoConsoleVariable<float> CVarChargeTell(TEXT("ac.ChargeTell"), 0.8f,
 	TEXT("Seconds a drawn gun shows its line of light before it fires (shortens a little as the count rises)."));
 static TAutoConsoleVariable<float> CVarChargeParry(TEXT("ac.ChargeParry"), 0.3f,
 	TEXT("Seconds the knife's guard (Space) stays live: a shot or blow that meets it goes back to its owner."));
-static TAutoConsoleVariable<int32> CVarChargeAlive(TEXT("ac.ChargeAlive"), 28,
-	TEXT("Most of the firm standing at once (the rest come in as they fall). Lower it if the frame rate drops."));
+static TAutoConsoleVariable<int32> CVarChargeAlive(TEXT("ac.ChargeAlive"), 113,
+	TEXT("How many of the firm stand in the hall at once (113: all of them, from the start; his note after playing). Lower: the rest come in as they fall."));
 static TAutoConsoleVariable<float> CVarChargeSpot(TEXT("ac.ChargeSpot"), 2600.0f,
 	TEXT("The follow spot on him in the hall, candelas (0: off). The hall is dark between its lamps; the film keeps its star lit."));
 static TAutoConsoleVariable<int32> CVarChargeRagdoll(TEXT("ac.ChargeRagdoll"), 1,
@@ -185,7 +185,7 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 		const FVector Local = At - Origin;
 		const float Along = FVector::DotProduct(Local, Forward);
 		const float Across = FVector::DotProduct(Local, Right);
-		if (At.Z - FloorZ >= 560.0f && Along > -600.0f && Along < Length + 800.0f && FMath::Abs(Across) < 900.0f)
+		if (At.Z - FloorZ >= 560.0f && Along > -600.0f && Along < Length + 800.0f && FMath::Abs(Across) < 2200.0f)
 		{
 			if (UPointLightComponent* Light = Cast<UPointLightComponent>(It->GetLightComponent()))
 			{
@@ -210,10 +210,32 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 		const FVector Local = Centre - Origin;
 		const float Along = FVector::DotProduct(Local, Forward);
 		if (Extent.Z > 300.0f && Extent.X < 60.0f && Extent.Y < 60.0f && Along > -800.0f && Along < Length + 800.0f
-			&& FMath::Abs(FVector::DotProduct(Local, Right)) < 900.0f)
+			&& FMath::Abs(FVector::DotProduct(Local, Right)) < 2200.0f)
 		{
 			Pillars.Add(*It);
 		}
+	}
+	// How wide the hall is (it was 15 m; his note after playing: big enough for all of them at once): from its walls,
+	// past the pillars and the bodies, a little in from the nearer side.
+	{
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(ACChargeHall), false, this);
+		Query.AddIgnoredActor(InPlayer);
+		for (const TWeakObjectPtr<AStaticMeshActor>& Pillar : Pillars) { Query.AddIgnoredActor(Pillar.Get()); }
+		for (TActorIterator<ACharacter> It(GetWorld()); It; ++It) { Query.AddIgnoredActor(*It); }
+		float Nearest = 3000.0f;
+		for (const float Along : { 1000.0f, Length * 0.5f, Length - 800.0f })
+		{
+			for (const float Side : { 1.0f, -1.0f })
+			{
+				const FVector From = Origin + Forward * Along + FVector(0, 0, 150.0f);
+				FHitResult Wall;
+				if (GetWorld()->LineTraceSingleByObjectType(Wall, From, From + Right * Side * 3000.0f, FCollisionObjectQueryParams(ECC_WorldStatic), Query))
+				{
+					Nearest = FMath::Min(Nearest, Wall.Distance);
+				}
+			}
+		}
+		HalfWidth = FMath::Clamp(Nearest - 130.0f, 400.0f, 2500.0f);
 	}
 
 	// The film's follow spot: a top light that keeps its star lit wherever he goes in the dark hall (and whoever is
@@ -345,36 +367,40 @@ void AACCharge::SpawnTableau()
 	// They had no idea he was coming: the firm stands about in twos and threes down the hall, talking, unarmed to look
 	// at. The last of them waits at the court's doors.
 	const int32 Want = FMath::Clamp(CVarChargeAlive.GetValueOnGameThread(), 8, 113);
-	// Where they stand: in the pools under the hall's lamps (the opening picture: islands of them down the red hall).
-	TArray<float> Pools;
+	// Where they stand: in the pools under the hall's lamps (the opening picture: islands of them across the red floor),
+	// the nearest pool first so the first group is close.
+	TArray<FVector2D> Pools;
 	for (const FLamp& Lamp : Lamps)
 	{
-		if (Lamp.Along > 600.0f && Lamp.Along < Length - 300.0f)
+		if (const APointLight* Light = Lamp.Light.Get(); Light && Lamp.Along > 500.0f && Lamp.Along < Length - 300.0f)
 		{
-			Pools.Add(Lamp.Along);
+			const float Across = FVector::DotProduct(Light->GetActorLocation() - Origin, Right);
+			Pools.Add(FVector2D(Lamp.Along, FMath::Clamp(Across, -HalfWidth + 150.0f, HalfWidth - 150.0f)));
 		}
 	}
 	if (Pools.Num() == 0)
 	{
 		for (float Along = 800.0f; Along < Length - 300.0f; Along += 800.0f)
 		{
-			Pools.Add(Along);
+			Pools.Add(FVector2D(Along, 0.0f));
 		}
 	}
+	Pools.Sort([](const FVector2D& A, const FVector2D& B) { return A.X + FMath::Abs(A.Y) * 0.5f < B.X + FMath::Abs(B.Y) * 0.5f; });
 	int32 Placed = 0;
 	int32 Turn = 0;
-	while (Placed < Want && Turn < 200)
+	while (Placed < Want && Turn < 400)
 	{
-		const float Pool = Pools[Turn % Pools.Num()];
-		const float Side = (Turn / Pools.Num()) % 2 == 0 ? 1.0f : -1.0f;
+		const FVector2D Pool = Pools[Turn % Pools.Num()];
 		++Turn;
-		const int32 Group = FMath::Min(FMath::RandRange(2, 4), Want - Placed);
-		const float Across = Side * FMath::FRandRange(90.0f, HalfWidth - 120.0f);
-		const FVector Centre = HallPoint(Pool + FMath::FRandRange(-260.0f, 260.0f), Across);
+		const int32 Group = FMath::Min(FMath::RandRange(2, 5), Want - Placed);
+		// round the lamp, not under it: one group a little to each side of it as the turns come round
+		const float Angle0 = FMath::FRandRange(0.0f, 2.0f * PI);
+		const float Off = Turn <= Pools.Num() ? FMath::FRandRange(0.0f, 120.0f) : FMath::FRandRange(220.0f, 380.0f);
+		const FVector Centre = HallPoint(Pool.X + FMath::Cos(Angle0) * Off, FMath::Clamp(Pool.Y + FMath::Sin(Angle0) * Off, -HalfWidth + 100.0f, HalfWidth - 100.0f));
 		for (int32 Member = 0; Member < Group; ++Member)
 		{
 			const float Angle = (2.0f * PI * Member) / Group + FMath::FRandRange(-0.4f, 0.4f);
-			const FVector At = Centre + (Forward * FMath::Cos(Angle) + Right * FMath::Sin(Angle)) * FMath::FRandRange(70.0f, 105.0f);
+			const FVector At = Centre + (Forward * FMath::Cos(Angle) + Right * FMath::Sin(Angle)) * FMath::FRandRange(70.0f, 115.0f);
 			const float Yaw = (Centre - At).GetSafeNormal2D().Rotation().Yaw;   // facing in: talking
 			// The first group he reaches has a sword among them: the first one is his early.
 			const ERole Kind = (Turn == 1 && Member == 0) ? ERole::Sword : PickRole();

@@ -1234,24 +1234,30 @@ DREAM = (0.0, 18000.0, 0.0)
 
 
 def build_dream_hall():
-    """The hall of the last charge, the 114 (lane/charge owns this function, Nov 14)."""
-    room("Dream", DREAM, 5600, 1500, 800, dream_red, black, black)
+    """The hall of the last charge, the 114 (lane/charge owns this function, Nov 14). His note after playing it: big
+    enough that all 114 stand in it at once. 60 m by 36 m: colonnades along the walls, the floor open between, three
+    rows of lamps; the bench at the far end."""
+    room("Dream", DREAM, 5600, 3600, 900, dream_red, black, black)
     for i in range(9):
-        box("Dream_Pillar_%d_L" % i, DREAM, (-2300 + i * 560, 600, 400), (60, 60, 800), black)
-        box("Dream_Pillar_%d_R" % i, DREAM, (-2300 + i * 560, -600, 400), (60, 60, 800), black)
+        for side in (1, -1):
+            box("Dream_Pillar_%d_%s" % (i, "L" if side > 0 else "R"), DREAM, (-2300 + i * 560, side * 1500, 450), (60, 60, 900), black)
     box("Dream_Bench", DREAM, (2500, 0, 112), (60, 420, 224), wood_dark)
     box("Dream_Platform", DREAM, (2650, 0, 75), (260, 520, 150), wood_dark)
-    box("Dream_Bed", DREAM, (-900, 380, 240), (214, 164, 44), wood_dark, rot=(14, 30, 22))
-    box("Dream_Table", DREAM, (300, -420, 360), (190, 95, 8), wood, rot=(-20, 50, 12))
-    box("Dream_Door", DREAM, (1300, 300, 420), (104, 8, 216), wood_dark, rot=(0, 24, 16))
-    box("Dream_Dock", DREAM, (-300, 250, 520), (150, 170, 104), wood_dark, rot=(30, 10, -18))
+    # the court and the house, wrong: their furniture hangs in the air over the floor
+    box("Dream_Bed", DREAM, (-900, 1100, 300), (214, 164, 44), wood_dark, rot=(14, 30, 22))
+    box("Dream_Table", DREAM, (300, -1000, 420), (190, 95, 8), wood, rot=(-20, 50, 12))
+    box("Dream_Door", DREAM, (1300, 800, 480), (104, 8, 216), wood_dark, rot=(0, 24, 16))
+    box("Dream_Dock", DREAM, (-300, -600, 600), (150, 170, 104), wood_dark, rot=(30, 10, -18))
     for i in range(7):
-        lamp("Dream_Lamp_%d" % i, DREAM, (-2400 + i * 800, 0, 620), 1500.0, (1.0, 0.22, 0.16), 1400.0)
+        for row, y in enumerate((-1000, 0, 1000)):
+            lamp("Dream_Lamp_%d_%d" % (i, row), DREAM, (-2400 + i * 800, y, 700), 1500.0, (1.0, 0.22, 0.16), 1400.0, shadows=(y == 0))
     for i in range(12):
-        kicker("Dream_Kicker_%d" % i, DREAM, (-2300 + i * 420, 0, 400), 260.0, (1.0, 0.62, 0.56), 640.0)
+        for y in (-1000, 0, 1000):
+            kicker("Dream_Kicker_%d_%d" % (i, y), DREAM, (-2300 + i * 420, y, 420), 260.0, (1.0, 0.62, 0.56), 640.0)
     mark("Mark_DreamStart", DREAM, (-2500, 0), 0)
     mark("Mark_DreamEnd", DREAM, (2330, 0), 0)
-    shot("Shot_DreamWide", DREAM, (-2790, 60, 250), (-1200, 0, 120), 62.0)
+    # the opening picture: high over his shoulder, the whole firm on the floor below, the bench far off
+    shot("Shot_DreamWide", DREAM, (-2950, 0, 520), (-400, 0, 40), 68.0)
     shot("Shot_DreamJudge", DREAM, (1820, 300, 165), (2500, 0, 252), 36.0)
     dream_judge = fighter("DreamJudge", "/Script/AsCharged.ACExtra", DREAM, (2560, 0), 180, unreal.ACBody.JUDGE, "DreamJudge")
     dream_judge.set_actor_location(V(DREAM, 2560, 0, 150 + 92), False, True)
