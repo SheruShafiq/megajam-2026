@@ -79,3 +79,17 @@ triangles each; the whole house with them adds about 10 MB to a zip that is alre
   nothing yet (a step and the street behind it are step H's or the street's).
 - The kitchen got the shell, trim, window and curtains only; its dressing is today's props.
 - The street itself is parked by NOW.md decision 4; nothing was built for it but the two signs.
+
+## The roof's stairhead (claude-side, Nov 14 night): replaces the generated "brick hut" behind a switch
+His note (Nov 13 night): the hut reads as a cottage (the generated one came with a 1.2 m door, so it stands 4.2 m).
+`make_stairhead.py` builds a squat, flat-roofed stairhead from the house's own materials: sooty brick, a concrete
+roof slab with a drip edge and kerb, a band under it, a lintel and a step, a vent pipe and a downpipe, a lamp bracket
+over the door. 3.2 m by 2.2 m, 2.6 m to the kerb, door 92 by 206. Inside: dark, the first steps going down.
+- `glb/SM_Roof_Stairhead.glb`: origin at the footprint's middle on the roof. Place at **(390, -400, 0) in ROOF, yaw 0**
+  (x 230..550, y -510..-290; clear of the vents at x 600+). The door is in its +y face at y -290, where the level's
+  bulb (`Roof_HutBulb`) and `Roof_HutLight` already are. Drop `Roof_HutRoof`, `Roof_HutDoorway` and the wooden
+  `Roof_HutDoor` box when it is used.
+- `glb/SM_Roof_StairheadDoor.glb`: the iron leaf alone (painted bottle green, two panels, strap hinges, handle), origin
+  on the hinge. Place at (390 - 44, -290 + 12, 0), yaw about -70 to stand open as now.
+- Proposed switch: `ac.Stairhead 1` (the generated hut stays the default until he has seen it). Proof:
+  `devlog/look/review_nov14/roof_stairhead.png` (Eevee, moonlight and the bulb, a 1.8 m stand-in for scale).
