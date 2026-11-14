@@ -744,6 +744,9 @@ void AACFighter::ApplyFigureLook()
 			Made->SetTextureParameterValue(TEXT("NormalTex"), Normal);
 		}
 		Made->SetScalarParameterValue(TEXT("EyeGlow"), CVarEyeGlow.GetValueOnGameThread());
+		// the judge's cloth lifted (his second play: "far too dark compared to the original"); everyone else's as painted
+		// (lifting them greyed Clyde's black hair)
+		Made->SetScalarParameterValue(TEXT("ClothLift"), Body == EACBody::Judge ? 3.5f : 0.0f);
 		BodyMesh->SetMaterial(Slot, Made);
 		FigureSlots.Add(Made);
 	}

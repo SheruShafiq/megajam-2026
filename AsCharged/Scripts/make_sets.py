@@ -842,6 +842,8 @@ if not prop("Kitchen_Stove", KIT, (230, 277), 0, "KitchenRange"):   # cream and 
     if not prop("Kitchen_Stove", KIT, (230, 282), 0, "KitchenStove"):
         box("Kitchen_Stove", KIT, (230, 282, 46), (90, 56, 92), black)
     box("Kitchen_StoveGlow", KIT, (230, 252, 50), (50, 3, 22), glow_warm, shadow=False)
+# a pot on the stove, for what she is stirring (his second play: "nothing on the stove")
+prop("Kitchen_StovePot", KIT, (212, 266, 93), 25, "KitchenPot", solid=False)
 box("Kitchen_Shelf", KIT, (-120, 298, 180), (360, 22, 5), wood_dark)
 for i in range(7):
     # stoneware crocks and painted tins on the shelf, three heights
