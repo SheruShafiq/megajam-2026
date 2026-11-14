@@ -16,10 +16,13 @@ was cut from 308 lines to this; the Nov 13 queue, the ideas' order and the morni
 - **The driver, claude-main: this checkout and its editor (port 18059).** Nobody else builds, saves or plays here.
 - **Lanes in general: no** (the human, 14:45, on hearing each agent needs a checkout of its own: "it doesnt work
   as well as I was hoping. So nevermind that"). No house lane: the house stays the driver's (item 5).
-- **One exception waits for his word: an agent for the 114 alone.** In the same message he asked for it ("Ideally
-  I need an agent to just sit there and put together the most fun combat experience just for that piece"). The
-  checkout for it is built (`D:/code/UGJ-lane-114`, branch `lane/charge`, port 18061; rules in `CLAUDE.md`,
-  "Lanes"). What it builds: "The 114" below. Until he says yes, the 114 stays on the driver's list (item 5).
+- **One exception, started 14:55 on his yes: `claude-charge`, an agent on the 114 alone** ("if it's possible for an
+  agent to just endlessly make the most fun combat possible by himself without disturbing the driver yes. That
+  includes animation, sfx, HUD everything"). Its own checkout `D:/code/UGJ-lane-114`, branch `lane/charge`, port
+  18061; rules in `CLAUDE.md`, "Lanes". **The 114 is off the driver's list.** For the driver: (1) when the board
+  says its fallback is pushed (the montage with no sword and the new figures), merge `lane/charge` before the 19:30
+  package; (2) the full scene is merged only after he has played it from that checkout and said yes, at the latest
+  Nov 15, 12:00; otherwise the fallback ships. Its hooks in shared files are small and inside the Rampage code.
 - **Usage is no longer the limit** (14:20: five-hour window 11% with three sessions, weekly 2%). The driver never
   stops for usage; background jobs and sub-agents for work off the editor are fine again.
 
@@ -103,7 +106,9 @@ Cloth. A sixth set. New tools or probes. Anything in `PLAN.md`, `IDEAS.md` or th
 
 ## The human's own list (nobody else can do these)
 - [x] The end card's line (14:45: "sure yeah why not" to the review's candidate; R0 above).
-- [ ] Yes or no to one agent on the 114 in its own checkout (everything else about lanes: no).
+- [x] One agent on the 114 in its own checkout: yes (14:55). Everything else about lanes: no.
+- [ ] When `claude-charge` says the 114 is playable (aimed at 19:30): play it from its checkout
+      (`Handoff/charge/PLAY.md` there will hold the one command) and set its feel numbers.
 - [ ] 20:00: play the package on the laptop. Say "enough" when it is.
 - [ ] Tonight: team name, the itch.io page, the Epic account email.
 - [ ] Read and correct `devlog/HOW_IT_WAS_MADE_draft.md`, `ENTRY_FORM_draft.md`, `VIDEO_SHOTLIST_draft.md`; one line
