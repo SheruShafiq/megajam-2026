@@ -388,6 +388,11 @@ void AACDirector::TickAmbush(float Step)
 		return;
 	}
 	const FVector Here = Player->GetActorLocation();
+	// the water, as his hands reach his face (the wash clip: about 1.4 s and 2.4 s in)
+	if (StepIndex == 1 && ((StepTime >= 1.4f && StepTime - Step < 1.4f) || (StepTime >= 2.4f && StepTime - Step < 2.4f)))
+	{
+		UACSoundBank::Play(this, TEXT("splash"), 0.7f, 1.0f, 0.06f);
+	}
 	if (StepIndex == 0)
 	{
 		GoalMarker = Wash->GetActorLocation() + FVector(0, 0, 120.0f);

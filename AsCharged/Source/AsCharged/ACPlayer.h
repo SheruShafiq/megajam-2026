@@ -181,6 +181,8 @@ private:
 	bool Fire();   // false: he was busy and the press is worth keeping
 public:
 	// A jolt of the camera (A1): Strength about 1 for a landed cut, 0.6 a shot, 1.6 a heavy blow. Scaled by ac.Kick.
+	/** A missed shot marks the room: a hole, sparks, a lamp put out (his note 38). */
+	void RoomTakesShot(const FHitResult& Hit);
 	void Kick(float Strength);
 private:
 	float KickAmount = 0.0f;

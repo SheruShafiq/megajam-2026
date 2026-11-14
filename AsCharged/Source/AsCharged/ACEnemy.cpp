@@ -432,6 +432,10 @@ void AACEnemy::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	Footfalls(!IsDormant() && !IsDown(), 0.28f, 1.25f);   // lighter shoes, further away
 	TickGlint();
+	if (!IsDormant())
+	{
+		PlantFeet(DeltaSeconds);
+	}
 	if (!PendingLine.IsEmpty() && !UACSoundBank::IsSpeaking(this) && !IsDormant())
 	{
 		Say(PendingLine);

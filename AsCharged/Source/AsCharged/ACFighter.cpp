@@ -1112,6 +1112,28 @@ float AACFighter::RightThingRadius() const
 	return Radius;
 }
 
+void AACFighter::PlantFeet(float DeltaSeconds)
+{
+	// His note 23 (Nov 14): Vee floated over the bedroom floor. Measured: her lower ball joint 8 to 14 cm over the floor
+	// in most frames of the fight (2.2 cm when she stands in her rest pose), 3 cm in a few: her clips carry the body at
+	// different heights. So each frame the body settles until the lower foot is on the floor, never more than 10 cm.
+	USkeletalMeshComponent* BodyMesh = GetMesh();
+	if (!BodyMesh || BodyMesh->GetBoneIndex(TEXT("ball_l")) == INDEX_NONE || !GetCapsuleComponent())
+	{
+		return;
+	}
+	float Want = 0.0f;
+	if (!GetCharacterMovement() || !GetCharacterMovement()->IsFalling())
+	{
+		const float Low = FMath::Min(BodyMesh->GetSocketLocation(TEXT("ball_l")).Z, BodyMesh->GetSocketLocation(TEXT("ball_r")).Z);
+		const float Floor = GetActorLocation().Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		Want = FMath::Clamp(PlantSunk + (Low - Floor - 2.4f), 0.0f, 14.0f);   // measured: 8-10 cm of float in most frames
+	}
+	const float Was = PlantSunk;
+	PlantSunk = FMath::FInterpTo(PlantSunk, Want, DeltaSeconds, 10.0f);
+	BodyMesh->AddRelativeLocation(FVector(0.0f, 0.0f, Was - PlantSunk));
+}
+
 FVector AACFighter::RightThingHead() const
 {
 	FVector Far, Axis;

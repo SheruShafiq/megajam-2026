@@ -8,6 +8,9 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/LocalLightComponent.h"
+#include "Components/DecalComponent.h"
+#include "Materials/MaterialInterface.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
@@ -1037,6 +1040,7 @@ bool AACPlayer::Fire()
 		{
 			// A miss finds the room: a wall, a wardrobe, a chimney. Heard, so a miss is not mistaken for nothing.
 			UACSoundBank::Play(this, TEXT("thud_wood"), 0.5f, 1.1f, 0.1f);
+			RoomTakesShot(Hit);
 		}
 	}
 	SteadyUntil = -100.0;   // one steady shot for one blow slipped
@@ -1257,8 +1261,73 @@ void AACPlayer::Die()
 	}
 }
 
+namespace
+{
+	// lamps shot out this take, and how bright they were (a retake lights them again)
+	TArray<TPair<TWeakObjectPtr<ULocalLightComponent>, float>> GShotLamps;
+}
+
+void AACPlayer::RoomTakesShot(const FHitResult& Hit)
+{
+	// His note 38 (Nov 14): "I do wish some of the environment reacted". A hole where it struck, a spit of sparks, and a
+	// lamp that is hit goes out: the bulb and its shade burst and the room is left to the moon and the other lamp.
+	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
+	if (Combat)
+	{
+		Combat->Sparks(Hit.ImpactPoint, Hit.ImpactNormal, 7, 260.0f);
+	}
+	static UMaterialInterface* Hole = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/M_FXBulletHole.M_FXBulletHole"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (Hole && Hit.GetComponent())
+	{
+		const float Size = FMath::FRandRange(2.2f, 3.0f);
+		if (UDecalComponent* Mark = UGameplayStatics::SpawnDecalAttached(Hole, FVector(4.0f, Size, Size), Hit.GetComponent(), NAME_None,
+			Hit.ImpactPoint, (-Hit.ImpactNormal).Rotation() + FRotator(0, 0, FMath::FRandRange(0.0f, 360.0f)), EAttachLocation::KeepWorldPosition, 60.0f))
+		{
+			Mark->SetFadeScreenSize(0.0f);
+		}
+	}
+	// the nearest lit lamp within a hand's span of where it struck
+	ULocalLightComponent* Best = nullptr;
+	float BestDist = 45.0f;
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		if (Cast<ACharacter>(*It))
+		{
+			continue;
+		}
+		TInlineComponentArray<ULocalLightComponent*> Lights(*It);
+		for (ULocalLightComponent* Light : Lights)
+		{
+			const float Dist = Light ? FVector::Dist(Light->GetComponentLocation(), Hit.ImpactPoint) : 1e9f;
+			if (Light && Light->Intensity > 0.0f && Light->IsVisible() && Dist < BestDist)
+			{
+				Best = Light;
+				BestDist = Dist;
+			}
+		}
+	}
+	if (Best)
+	{
+		GShotLamps.Add(TPair<TWeakObjectPtr<ULocalLightComponent>, float>(Best, Best->Intensity));
+		Best->SetIntensity(0.0f);
+		UACSoundBank::Play(this, TEXT("lamp_burst"), 0.9f, 1.0f, 0.05f);
+		if (Combat)
+		{
+			Combat->Sparks(Best->GetComponentLocation(), FVector::UpVector, 26, 380.0f);
+		}
+	}
+}
+
 void AACPlayer::ResetForTake(const FTransform& Start)
 {
+	for (const TPair<TWeakObjectPtr<ULocalLightComponent>, float>& Lamp : GShotLamps)
+	{
+		if (Lamp.Key.IsValid())
+		{
+			Lamp.Key->SetIntensity(Lamp.Value);
+		}
+	}
+	GShotLamps.Reset();
 	++CasingGeneration;
 	Health = MaxHealth;
 	Meter = 0.0f;

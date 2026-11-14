@@ -108,6 +108,9 @@ public:
 	float RightThingRadius() const;
 	/** Where the held thing's far end (a gavel's head) is now, in the world; zero with nothing held. */
 	FVector RightThingHead() const;
+	/** The lower foot kept on the floor (his note 23): the body settles by up to 10 cm. */
+	void PlantFeet(float DeltaSeconds);
+	float PlantSunk = 0.0f;
 
 	/** A flash on the blade just before a blow lands. */
 	void SetGlint(bool bOn);

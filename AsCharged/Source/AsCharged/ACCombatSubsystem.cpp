@@ -120,6 +120,16 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	AActor* Columns = InWorld.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, ColumnParams);
 	for (TActorIterator<AStaticMeshActor> It(&InWorld); It; ++It)
 	{
+		// His notes 15 and 25 (Nov 14): the house's window glass was opaque, near black and mirror smooth (roughness
+		// 0.04): what showed in the windows was the room's lamps and a blue sky reflected, not the night outside. The
+		// panes go; the sky, the yard and the hotel across it are seen, and the moonlight still comes in.
+		if (const UStaticMeshComponent* Pane = It->GetStaticMeshComponent(); Pane && Pane->GetStaticMesh()
+			&& Pane->GetStaticMesh()->GetName().StartsWith(TEXT("SM_House_")) && Pane->GetStaticMesh()->GetName().EndsWith(TEXT("_Glass")))
+		{
+			It->SetActorHiddenInGame(true);
+			It->SetActorEnableCollision(false);
+			continue;
+		}
 		// A piece he walks through or past and never stands behind (the house's stair, glass, trim, doors; tagged by
 		// make_sets.py's no_column), or one nothing touches: no column, and the camera passes through it. Without this
 		// the hall's glass, whose bounds run the length of the hall, raised a column that pulled the camera into his
