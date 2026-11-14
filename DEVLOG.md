@@ -3261,7 +3261,7 @@ my question which to use: "Both, and then we'll choose whatever has better resul
 - **Small, for the driver, not urgent:** the engine's AgentLook test plugin is enabled for every target in `AsCharged.uproject` and so ships in the package; it is off by default and does nothing in play, but `TargetAllowList: Editor` would keep it out (the smoke test with `-Views` needs it, so only if that test is not run on the final zip).
 - Cost: reading only, no paid calls, no editor. Not tested: nothing to test.
 
-### 2026-11-14 (day 3), 02:12-02:35 by the PC clock: Clyde's argument re-voiced, Axon's muffled voice measured, a HUD mock-up (claude-side, no editor)
+### 2026-11-14 (day 3), 02:12-02:24 by the PC clock: Clyde's argument re-voiced, Axon's muffled voice measured, a HUD mock-up (claude-side, no editor)
 **What the human asked** (through the driver): the rest of Clyde's argument in the style of the two takes he picked
 (`vo_f_real_b`, `vo_f_notyou_b`); why Axon sounds muffled; a HUD that is not "godawful and simple".
 - **Clyde** (ElevenLabs v4 through fal, stability 0.05, fuller grief directions, `gen_voices.py`): `vo_f_vee_b`,
