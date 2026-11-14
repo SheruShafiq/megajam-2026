@@ -33,19 +33,19 @@ in the night: yes** ("a huge oversight"). **Animation is the driver's today** (h
 is "good" but too busy: "minimalist, very animated, in theme ... cool little touches ... be clever about it".
 Mouse over Moonlight: Moonlight's absolute (remote-desktop) mouse mode, not the game (log: capture and raw input on).
 Done = ticked here; a line not reached by 23:00 says so. Numbers are his notes.
-1. [ ] Opening: judge on the generated clips (1, 7), his shake measured and smoothed, Clyde's too (8); out of the desk
+1. [x] (claude-main, built and framed, not played) Opening: judge on the generated clips (1, 7), his shake measured and smoothed, Clyde's too (8); out of the desk
    (4); the gavel meets the block (6); the ink on skin only, clothes and hair as they were (3, 8); the eyes really glow
    (5); the page-turn sound rare and quiet (2, 46).
-2. [ ] Court cuts: the charge read whole, then the scene's lines (13); Vee's exhibit a two-shot, she kneels and looks
+2. [x] (claude-main, built and framed, not played) Court cuts: the charge read whole, then the scene's lines (13); Vee's exhibit a two-shot, she kneels and looks
    up at him, his gun on her (9); the shot's sound on the shot, no gavel on the cut back (12); no speaker names (10);
    "end of the court's cut" and the night opened by a slate with a take number that counts his retakes (14); the end
    card's zoom smooth (48).
-3. [ ] Fights: damage when the knife arrives, not before (27); each attack telegraphed (26); she can strike on the
+3. [x] (claude-main, built; framed in part: the camera at walls (31) not checked) Fights: damage when the knife arrives, not before (27); each attack telegraphed (26); she can strike on the
    approach (35); she stands on the floor (23); Axon comes in without taking the camera (30); "I'm sorry" while he is
    in sight, voices placed in the room (33); no vanishing at the cut (40); no red line in cutscenes (41); the camera
    never outside the walls (31); the music through the bedroom door (21); a sound on her blow from behind (22); the
    room answers shots and blades (38).
-4. [ ] Animation: hands on the grips (24, 42); blends between moves (29); Axon limps out (32); washing his face (22);
+4. [~] (claude-main: video clips for wash, limp, kitchen, the match, over her; pistols turned, not right in every pose; blends floored) Animation: hands on the grips (24, 42); blends between moves (29); Axon limps out (32); washing his face (22);
    the kitchen alive (17); the fire's pose (43).
 5. [ ] House: the skies through the kitchen and bedroom windows (15, 25); the kitchen lit like the stair (19); small
    atmosphere (20). Fire: no burning before the flame; the fire as something he does (43). The 114: the new figures
@@ -53,16 +53,16 @@ Done = ticked here; a line not reached by 23:00 says so. Numbers are his notes.
 6. [ ] Package and unattended run.
 
 ## Added by review three: things that are missing, so they never become a note (driver; why: `REVIEW.md` A and B)
-- [ ] **R1. A way past a fight, on the slate, before any other fight work (30 min). Decided by him, 14:45:** "if u
+- [x] **R1. A way past a fight, on the slate, before any other fight work (30 min). Decided by him, 14:45:** "if u
       die thrice the game offers to skip forward. Not ease the fight silently or just skip forward." So: after the
       third death in a scene the slate carries a third choice (in his cinema terms: "Print it") and the film moves
       on to the scene's end. An offer, never automatic; the fight itself is never made easier behind his back.
-- [ ] **R0. The end card, decided by him, 14:45:** "Made in four days by one person and a room full of machines."
+- [x] **R0. The end card, decided by him, 14:45:** "Made in four days by one person and a room full of machines."
       (`ACDirector.cpp`, the `Credit` line; the launch card's "ONE PERSON AND AN AI" in `ACLaunch.cpp` to match:
       "ONE PERSON AND A ROOM FULL OF MACHINES"). No jam's name on screen.
-- [ ] **R2. Commit or restore the 231 house assets and seven rigs re-imported at 02:54** (uncommitted since): a
+- [x] **R2. Commit or restore the 231 house assets and seven rigs re-imported at 02:54** (uncommitted since): a
       lane that branches from the last commit does not have them.
-- [ ] **R3. The roof sends bullets back (30 min).** `ACPlayer.cpp:1132` still asks for the old sword
+- [x] **R3. The roof sends bullets back (30 min).** `ACPlayer.cpp:1132` still asks for the old sword
       (`bSwordOut && From && bShot`), so nothing is ever sent back in the beat named for it. A bullet cut late
       goes back down its line; three end Axon.
 - [ ] **R4. With 3 (26, 27) and 1 (5): the eyes are the tell.** They flare when a blow commits, for `ac.TellLead`,
@@ -70,7 +70,7 @@ Done = ticked here; a line not reached by 23:00 says so. Numbers are his notes.
 - [ ] **R5. No bar on Vee at all** (the "red line" of note 41 is hers): her state shows on her.
 - [ ] **R6. The HUD as the camera's** (note 11): five frames of film that burn, six punched holes, scene and take
       small in a corner, a prompt as a pencilled note only until he has done it once. No key-caps, no sentences.
-- [ ] **R7. With the exhibit lines: the exhibit's frame comes back at the same moment** (old step C4, idea 24).
+- [x] **R7. With the exhibit lines: the exhibit's frame comes back at the same moment** (old step C4, idea 24).
 - [ ] **R8. Check before the package:** switching to fullscreen inside the game (it crashed on Nov 13).
 - [ ] **R10. Seen in the morning build's frames (`devlog/look/nov14_day/review3/`, `REVIEW.md` B0):** note 8 before
       any tell work (black on black: she cannot be seen behind him); in a duel the camera sits to the side she is

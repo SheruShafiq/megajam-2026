@@ -1133,8 +1133,11 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		{
 			Meter = FMath::Min(1.0f, Meter + (Attack.bHeavy ? 0.2f : 0.11f) + (bLastParryPerfect ? 0.05f : 0.0f));
 		}
-		if (bSwordOut && From && bShot)
+		if (From && bShot && (bSwordOut || bLastParryPerfect))
 		{
+			// (R3, Nov 14: it asked for the old sword, so on the roof nothing was ever sent back.) A bullet cut in its last
+			// moment with the knife goes back down its line, as one met with the drawn blade always did.
+			UACSoundBank::Play(this, TEXT("ricochet"), 0.9f, 0.85f, 0.05f);
 			// A bullet met with the drawn blade goes back where it came from. (A blade thrown off is answered
 			// by the player's own hand, or not at all.)
 			From->TakeRiposte(2.0f);

@@ -1842,7 +1842,7 @@ void AACDirector::ShowSlate(bool bRetake)
 	case EACBeat::Fire: Scene = 4; Name = TEXT("THE FIRE"); break;
 	default: return;   // the court has no slates: it shows its own cut
 	}
-	SceneTakes[Scene] = bRetake ? SceneTakes[Scene] + 1 : FMath::Max(SceneTakes[Scene], 1);
+	SceneTakes[Scene] = bRetake ? FMath::Max(SceneTakes[Scene], 1) + 1 : FMath::Max(SceneTakes[Scene], 1);   // the first fall makes take 2
 	SlateScene = Scene;
 	SlateName = Name;
 	SlateTake = SceneTakes[Scene];
@@ -3044,7 +3044,7 @@ void AACDirector::TickBeat(float Step)
 		Card(TEXT(""), TEXT("AS CHARGED"));
 		if (After(3.0f))
 		{
-			Credit = TEXT("Made in four days for the 2026 Epic AI MegaJam, by one person and one AI.");
+			Credit = TEXT("Made in four days by one person and a room full of machines.");   // his words, Nov 14 (R0)
 		}
 		if (After(6.0f) && Pressed(TEXT("F  from the top")))
 		{

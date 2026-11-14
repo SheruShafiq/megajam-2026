@@ -1083,6 +1083,10 @@ void AACHUD::DrawHUD()
 				Type(TEXT("CLICK   take it again"), W * 0.5f, H * 0.60f, 30.0f, Ink, TEXT("TypedBold"), 200);
 				Type(TEXT("B   the whole fight from the start"), W * 0.5f, H * 0.65f, 26.0f, Ink, TEXT("Typed"), 160);
 				Type(TEXT("Q   back to the title"), W * 0.5f, H * 0.70f, 26.0f, Ink, TEXT("Typed"), 160);
+				if (GameMode->CanPrint())
+				{
+					Type(TEXT("P   print it: the scene as it ends"), W * 0.5f, H * 0.75f, 26.0f, FLinearColor(0.85f, 0.2f, 0.16f, Fade), TEXT("TypedBold"), 160);
+				}
 			}
 		}
 		else if (Director && FPlatformTime::Seconds() - Director->SlateAt < 1.45)

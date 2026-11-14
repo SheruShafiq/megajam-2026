@@ -29,6 +29,8 @@ public:
 	void SetCheckpoint(const FTransform& Start) { Checkpoint = Start; bHasCheckpoint = true; }
 
 	int32 GetTake() const { return Take; }
+	/** After the third fall in a scene the slate offers to print it (his decision, Nov 14). */
+	bool CanPrint() const;
 	/** Extra seconds on the parry window, earned by falling. A player who needs it gets to the ending. */
 	float WindowBonus() const { return 0.035f * FMath::Max(Assist, AssistFloor); }
 	float TellBonus() const { return 0.03f * FMath::Max(Assist, AssistFloor); }
