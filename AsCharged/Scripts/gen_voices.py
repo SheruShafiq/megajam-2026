@@ -139,6 +139,12 @@ LINES = {
     "gr_clyde_dodge_1": (CLYDE, RAW, "Clyde steps out of the line", "[a shaky breath, almost a sob] Hhh."),
     "gr_clyde_dodge_2": (CLYDE, RAW, "Clyde steps out of the line", "[a quiet broken whimper] Mm..."),
     "gr_clyde_down": (CLYDE, RAW, "Clyde falls: the take ends", "[falling, a long pained groan] Aagh..."),
+    # Nov 14, his second play: "can we have Clyde whimper or something or lightly sob the whole time? Vee too?"
+    "gr_clyde_sob_1": (CLYDE, RAW, "Clyde, under the fight", "[a quiet, shaking breath, holding back tears] Hhh... hhh..."),
+    "gr_clyde_sob_2": (CLYDE, RAW, "Clyde, under the fight", "[a single soft sob, almost silent] Mm... hh."),
+    "gr_clyde_sob_3": (CLYDE, RAW, "Clyde, under the fight", "[a broken whisper of a breath, crying quietly] Hhh."),
+    "gr_vee_sob_1": (VEE, RAW, "Vee, under the fight", "[a quiet, wet sob through her breath] Hh... hhn..."),
+    "gr_vee_sob_2": (VEE, RAW, "Vee, under the fight", "[a soft sniff and a shaking breath, crying] Hhh..."),
     "gr_vee_effort_1": (VEE, RAW, "Vee's blow", "[a sob forced out with the blow] Hhn!"),
     "gr_vee_effort_2": (VEE, RAW, "Vee's blow", "[crying through clenched teeth] Nnh..."),
     "gr_vee_effort_3": (VEE, RAW, "Vee's blow, sobbing", "[a sobbing cry of effort] Hyah!"),

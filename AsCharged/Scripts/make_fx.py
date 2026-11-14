@@ -324,7 +324,25 @@ def blood():
     return system
 
 
-EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood}   # shot borrows a setting from sparks: keep the order
+def water():
+    """Water at the washstand (his second play, Nov 14: "a particle effect on the sink for water"): cupped hands and a
+    poured jug throw pale drops that fall back into the bowl, and a breath of spray. In the picture's terms (mid grey 5):
+    the drops are a cold pale blue-white, a little brighter than the room."""
+    system = new_system("NS_Water")
+    user(system, Count=14, Speed=180.0)
+    burst(system, "Drops", count="User.Count * 1.5", life=(0.3, 0.6), size=((1.6, 4.0), (3.0, 8.0)),
+          speed=("User.Speed * 0.4", "User.Speed * 1.3"), cone=60, gravity=-980, drag=1.2,
+          rgb="float3(3.2, 3.6, 4.2)", alpha="0.8 * saturate((1.0 - %s) * 3.0)" % AGE, material=DROP, stretch=True, sorted_=True)
+    burst(system, "Beads", count="max(User.Count / 2, 4)", life=(0.35, 0.7), size=((1.6, 1.6), (2.8, 2.8)),
+          speed=("User.Speed * 0.2", "User.Speed * 0.7"), cone=80, gravity=-980, drag=1.0,
+          rgb="float3(3.6, 4.0, 4.6)", alpha="0.8 * saturate((1.0 - %s) * 3.0)" % AGE, material=DROP, sorted_=True)
+    burst(system, "Spray", count=4, life=(0.25, 0.5), size=((14, 14), (26, 26)), speed=("User.Speed * 0.1", "User.Speed * 0.3"),
+          cone=50, gravity=-40, drag=4.0, rgb="float3(2.4, 2.6, 2.9)",
+          alpha="0.35 * saturate(%s * 12.0) * saturate(1.0 - %s)" % (AGE, AGE), material=SMOKE, sorted_=True)
+    return system
+
+
+EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood, "water": water}   # shot borrows a setting from sparks: keep the order
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

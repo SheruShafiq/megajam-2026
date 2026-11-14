@@ -19,6 +19,8 @@
 #include "ACPlayer.h"
 #include "ACSettings.h"
 #include "ACSoundBank.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 #include "ACTuning.h"
 #include "Camera/PlayerCameraManager.h"
 #include "EngineUtils.h"
@@ -329,6 +331,11 @@ void AACDirector::AimAtExhibit()
 		const ACharacter* Body = Cast<ACharacter>(Target);
 		const float Feet = Body ? Target->GetActorLocation().Z - Body->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : Target->GetActorLocation().Z;
 		const FVector Chest(Target->GetActorLocation().X, Target->GetActorLocation().Y, Feet + (Target == Wife.Get() ? 72.0f : 128.0f));
+		// the pistol in his hand turns to the one he holds it on (his second play: it pointed at the floor)
+		if (const ACharacter* Held = Cast<ACharacter>(Target))
+		{
+			Player->ForcedAimAt = Held->GetMesh() && Held->GetMesh()->GetBoneIndex(TEXT("head")) != INDEX_NONE ? Held->GetMesh()->GetBoneLocation(TEXT("head")) : Chest;
+		}
 		// from the camera (over his right shoulder with the pistol up, about half a metre out), so the crosshair is on her
 		const FVector Flat = (Chest - Player->GetActorLocation()).GetSafeNormal2D();
 		const FVector Eye = Player->GetActorLocation() + FVector(0, 0, 106.0f) + FVector::CrossProduct(FVector::UpVector, Flat) * 58.0f - Flat * 165.0f;
@@ -412,6 +419,13 @@ void AACDirector::TickAmbush(float Step)
 	if (StepIndex == 1 && ((StepTime >= 1.4f && StepTime - Step < 1.4f) || (StepTime >= 2.4f && StepTime - Step < 2.4f)))
 	{
 		UACSoundBank::Play(this, TEXT("splash"), 0.32f, 1.0f, 0.06f);   // 0.7 was too loud (his second play)
+		// and the water itself, from his hands (his second play: "a particle effect on the sink for water")
+		static UNiagaraSystem* Water = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (Water && Player->GetMesh())
+		{
+			const FVector Hands = (Player->GetMesh()->GetBoneLocation(TEXT("hand_l")) + Player->GetMesh()->GetBoneLocation(TEXT("hand_r"))) * 0.5f;
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Water, Hands, FRotator(70.0f, Player->GetActorRotation().Yaw, 0.0f));
+		}
 	}
 	if (StepIndex == 0)
 	{
@@ -426,6 +440,11 @@ void AACDirector::TickAmbush(float Step)
 			Player->SetActorRotation(Wash->GetActorRotation());
 			UACSoundBank::Play(this, TEXT("cloth"), 0.5f);
 			UACSoundBank::Play(this, TEXT("jug_pour"), 0.45f);   // water poured from the jug: a washstand has no tap
+			if (UNiagaraSystem* Pour = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+			{
+				const FVector Bowl = Wash->GetActorLocation() + Wash->GetActorForwardVector() * 40.0f + FVector(0.0f, 0.0f, 10.0f);
+				UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Pour, Bowl, FRotator(80.0f, 0.0f, 0.0f));
+			}
 			// he washes his face (his note 22; generated video): bends to the basin, splashes twice, stays leaning; with
 			// empty hands (his second play: the knife was in his fist at the basin), the knife back at his push
 			WashHeldLeft = static_cast<uint8>(Player->GetHeldLeft());
@@ -991,8 +1010,10 @@ float AACDirector::SwingGavel(AACFighter* Who, float From)
 	const float Lands = 1.16f;
 	// "Held" is the same strike with the wrist bent so that the gavel's head meets the bench (as generated the wrist
 	// stayed straight and the gavel stood upright through the whole blow).
-	if (Who && (Who->PlayClip(TEXT("Gavel_Strike_Held"), From > 0.0f ? 0.08f : 0.2f, 0.4f, false, true, From)
-		|| Who->PlayClip(TEXT("Gavel_Strike"), From > 0.0f ? 0.08f : 0.2f, 0.4f, false, true, From)))
+	// (his second play: "a very awkward transition from finishing his dialogue to striking": the body now eases into the
+	// strike over 0.45 s and back out over 0.7; the gavel's own path is the IK's and keeps its timing)
+	if (Who && (Who->PlayClip(TEXT("Gavel_Strike_Held"), From > 0.0f ? 0.08f : 0.45f, 0.7f, false, true, From)
+		|| Who->PlayClip(TEXT("Gavel_Strike"), From > 0.0f ? 0.08f : 0.45f, 0.7f, false, true, From)))
 	{
 		return Lands - From;
 	}
@@ -1905,6 +1926,32 @@ void AACDirector::Tick(float DeltaSeconds)
 		{
 			bHomeMusicOut = true;
 			UACSoundBank::Music(this, NAME_None, 0.0f, 3.5f);   // up the stair the kitchen's music goes (his note 21)
+		}
+	}
+	// Grief under the fight (his second play: "can we have Clyde whimper or something or lightly sob the whole time?
+	// Vee too?"): every few seconds, when nobody is speaking, a quiet shaking breath or a sob, from where they stand.
+	if ((Beat == EACBeat::DuelOne || Beat == EACBeat::DuelTwo || Beat == EACBeat::DuelThree) && !UACSoundBank::IsSpeaking(this))
+	{
+		static double NextSob = 0.0;
+		const double NowSob = FPlatformTime::Seconds();
+		if (NextSob < NowSob - 30.0)
+		{
+			NextSob = NowSob + 4.0;
+		}
+		if (NowSob >= NextSob)
+		{
+			NextSob = NowSob + FMath::FRandRange(5.5, 9.0);
+			AACPlayer* Him = Accused();
+			const bool bHer = Wife && !Wife->IsDormant() && FMath::FRand() < 0.35f;
+			if (bHer)
+			{
+				UACSoundBank::Play(this, TEXT("gr_vee_sob_2"), 0.28f, 1.0f, 0.04f, Wife->GetRootComponent());
+			}
+			else if (Him)
+			{
+				static const TCHAR* Sobs[] = { TEXT("gr_clyde_sob_1"), TEXT("gr_clyde_sob_2"), TEXT("gr_clyde_sob_3") };
+				UACSoundBank::Play(this, Sobs[FMath::RandRange(0, 2)], 0.3f, 1.0f, 0.03f, Him->GetRootComponent());
+			}
 		}
 	}
 	if (!bSlateClapped && FPlatformTime::Seconds() - SlateAt >= SlateClap)

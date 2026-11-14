@@ -240,18 +240,18 @@ void AACPlayer::Tick(float DeltaSeconds)
 	if (GetHeldRight() == EACHeld::Pistol && !PistolGripRel.Equals(FTransform::Identity) && RightItem && Camera)
 	{
 		RightItem->SetRelativeTransform(PistolGripRel);
-		if (IsAiming() && !bForceAim)
+		if ((IsAiming() && !bForceAim) || (bForceAim && !ForcedAimAt.IsZero()))
 		{
 			const FTransform Item = RightItem->GetComponentTransform();
 			const FVector Barrel = Item.TransformVectorNoScale(FVector::UpVector).GetSafeNormal();   // the mesh's Z: the barrel
 			const FVector Grip = Item.GetLocation();
-			const FVector Target = Camera->GetComponentLocation() + Camera->GetForwardVector() * 3000.0f;
+			const FVector Target = bForceAim ? ForcedAimAt : Camera->GetComponentLocation() + Camera->GetForwardVector() * 3000.0f;
 			const FVector Want = (Target - Grip).GetSafeNormal();
 			FQuat Delta = FQuat::FindBetweenNormals(Barrel, Want);
 			FVector Axis;
 			float Angle = 0.0f;
 			Delta.ToAxisAndAngle(Axis, Angle);
-			Angle = FMath::Min(Angle, FMath::DegreesToRadians(35.0f));
+			Angle = FMath::Min(Angle, FMath::DegreesToRadians(bForceAim ? 60.0f : 35.0f));
 			Delta = FQuat(Axis, Angle);
 			FTransform Turned = Item;
 			Turned.SetRotation(Delta * Item.GetRotation());

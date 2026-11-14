@@ -117,6 +117,7 @@ public:
 	float SinceFireReal() const { return static_cast<float>(FPlatformTime::Seconds() - FireRealStamp); }
 	double FireRealStamp = -100.0;
 	double HitConfirmRealStamp = -100.0;   // his shot found someone
+	FVector ForcedAimAt = FVector::ZeroVector;   // an exhibit: the pistol turns toward this (the one on their knees)
 	float SinceHitConfirmReal() const { return static_cast<float>(FPlatformTime::Seconds() - HitConfirmRealStamp); }
 	bool IsDead() const { return Mode == EACPlayerMode::Dead; }
 	int32 GetHealth() const { return Health; }
