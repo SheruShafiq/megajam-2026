@@ -2970,7 +2970,7 @@ void AACDirector::TickBeat(float Step)
 			Say(TEXT("AXON"), TEXT("She did. I gave it back. Mostly."));
 			if (Wife)
 			{
-				Wife->LoopClip(TEXT("Vid_VeeStir"));   // back to the stove (his note 17: the kitchen was two statues)
+				Wife->LoopClip(TEXT("Vid_VeeStir2"));   // stirring low at the pot (his note: the first one read as her raising her arms)   // back to the stove (his note 17: the kitchen was two statues)
 			}
 			NextStep();
 		}
