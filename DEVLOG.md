@@ -3284,7 +3284,7 @@ my question which to use: "Both, and then we'll choose whatever has better resul
 
 ![HUD mock-up: the fight](Handoff/hud/hud_mockup_fight.png)
 
-### 2026-11-14 (day 3), 02:25-02:38 by the PC clock: the night's off-editor work, candidates behind switches (claude-side)
+### 2026-11-14 (day 3), 02:25-02:36 by the PC clock: the night's off-editor work, candidates behind switches (claude-side)
 **The lead's word** (the human asleep): fix at the cause, keep candidates, hand over behind switches with the old as
 default, then off-editor ideas by score.
 - **Axon's voice, every line** (16, in a younger stock voice, `<name>_w`): on the 8 lines his old voice starved
