@@ -13,6 +13,8 @@
 #include "Components/SpotLightComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/PointLight.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -69,6 +71,12 @@ namespace
 	// Full length, never to the knees: a body kneeling reads as pleading (the brief: nobody cowers or pleads).
 	const TCHAR* const Falls[] = { TEXT("Death_A"), TEXT("Death_B"), TEXT("Fall_Back") };
 	TWeakObjectPtr<AACCharge> GCurrent;
+
+	float CVarF(const TCHAR* Name, float Fallback)
+	{
+		const IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Name);
+		return Var ? Var->GetFloat() : Fallback;
+	}
 
 	float Ease(float A) { A = FMath::Clamp(A, 0.0f, 1.0f); return 1.0f - (1.0f - A) * (1.0f - A) * (1.0f - A); }
 }
@@ -184,6 +192,20 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 		}
 	}
 
+	// The hall's pillars: tall and thin. One between his camera and him is lifted out while it is (as the film's walls are).
+	for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+	{
+		FVector Centre, Extent;
+		It->GetActorBounds(false, Centre, Extent);
+		const FVector Local = Centre - Origin;
+		const float Along = FVector::DotProduct(Local, Forward);
+		if (Extent.Z > 300.0f && Extent.X < 60.0f && Extent.Y < 60.0f && Along > -800.0f && Along < Length + 800.0f
+			&& FMath::Abs(FVector::DotProduct(Local, Right)) < 900.0f)
+		{
+			Pillars.Add(*It);
+		}
+	}
+
 	// The film's follow spot: a top light that keeps its star lit wherever he goes in the dark hall (and whoever is
 	// close enough to him to die).
 	FollowSpot = NewObject<USpotLightComponent>(this, TEXT("FollowSpot"));
@@ -203,8 +225,16 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 	FollowSpot->SetLightingChannels(true, true, false);
 	FollowSpot->SetWorldLocationAndRotation(InPlayer->GetActorLocation() + FVector(0, 0, 560.0f), FRotator(-90.0f, 0, 0));
 
+	SawnOffMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Charge/SawnOff/SawnOff/StaticMeshes/SM_SawnOff.SM_SawnOff"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	SwordMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Sword/StaticMeshes/SM_Sword.SM_Sword"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	CrowdPhysics[0] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdMen.PA_CrowdMen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	CrowdPhysics[1] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdWomen.PA_CrowdWomen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+
+	// Testing, and for him to try each at once: start with a weapon of theirs in hand (ac.ChargeStartArm 1 sword, 2 sawn-off).
+	if (const IConsoleVariable* Start = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.ChargeStartArm")); Start && Start->GetInt() > 0)
+	{
+		StartArm = Start->GetInt();   // taken as the camera comes to him
+	}
 
 	// They had no idea he was coming: the hall opens on their talk, and no music. The first kill cuts it dead.
 	UACSoundBank::Music(this, NAME_None, 0.0f, 0.4f);
@@ -255,7 +285,9 @@ AACCrowd* AACCharge::Spawn(const FVector& At, float Yaw, ERole InRole, bool bAle
 	// A hundred skinned bodies in the ray-traced scene was 12 ms a frame and over the geometry budget: they are lit
 	// and shadowed as usual, and left out of the ray tracing.
 	Body->GetMesh()->bVisibleInRayTracing = false;
-	Body->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;   // behind him, nobody animates
+	// Every standing body animates (one that had not, because it was not on screen, showed its bind pose, arms out);
+	// far ones less often. The waiting ones do not tick at all until they come in.
+	Body->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 	Body->GetMesh()->bEnableUpdateRateOptimizations = true;                                                    // far off, less often
 	Body->GetMesh()->MarkRenderStateDirty();
 	FMind Mind;
@@ -266,8 +298,10 @@ AACCrowd* AACCharge::Spawn(const FVector& At, float Yaw, ERole InRole, bool bAle
 	{
 		Body->SetActorHiddenInGame(true);
 		Body->SetActorEnableCollision(false);
-		Body->GetMesh()->bPauseAnims = true;
 		Body->GetCharacterMovement()->SetComponentTickEnabled(false);
+		Body->GetMesh()->SetComponentTickEnabled(false);
+		// Not paused: a body paused before its first pose came into the hall in its bind pose (arms out). Hidden, it
+		// is not rendered, and so not animated (OnlyTickPoseWhenRendered).
 	}
 	Mind.StateAt = Now();
 	if (bAlerted)
@@ -316,7 +350,9 @@ void AACCharge::SpawnTableau()
 			const float Angle = (2.0f * PI * Member) / Group + FMath::FRandRange(-0.4f, 0.4f);
 			const FVector At = Centre + (Forward * FMath::Cos(Angle) + Right * FMath::Sin(Angle)) * FMath::FRandRange(70.0f, 105.0f);
 			const float Yaw = (Centre - At).GetSafeNormal2D().Rotation().Yaw;   // facing in: talking
-			if (Spawn(At, Yaw, FMath::FRand() < 0.55f ? ERole::Gun : ERole::Knife, false))
+			// The first group he reaches has a sword among them: the first one is his early.
+			const ERole Kind = (Turn == 1 && Member == 0) ? ERole::Sword : PickRole();
+			if (Spawn(At, Yaw, Kind, false))
 			{
 				Minds.Last().Talk = Centre;
 				++Placed;
@@ -331,7 +367,7 @@ void AACCharge::SpawnTableau()
 	// The rest are made now, under the opening shot (a body made mid-fight cost a 90 ms hitch), and wait out of sight.
 	while (Spawned < 114)
 	{
-		if (!Spawn(HallPoint(-300.0f, 0.0f) - FVector(0, 0, 3000.0f), 0.0f, FMath::FRand() < 0.5f ? ERole::Gun : ERole::Knife, true, true))
+		if (!Spawn(HallPoint(-300.0f, 0.0f) - FVector(0, 0, 3000.0f), 0.0f, ERole::Gun, true, true))
 		{
 			break;
 		}
@@ -390,12 +426,16 @@ void AACCharge::Reinforce()
 	FMind& Mind = Minds[Next];
 	const FVector At = HallPoint(Along, Across);
 	Mind.bReserve = false;
+	Mind.Role = PickRole();   // chosen as they come in: the later, the heavier
 	Mind.AlertAt = Now() + FMath::FRandRange(0.05f, 0.3f);
 	Mind.StateAt = Now();
 	Body->SetActorLocationAndRotation(At, FRotator(0, (Him->GetActorLocation() - At).GetSafeNormal2D().Rotation().Yaw, 0), false, nullptr, ETeleportType::TeleportPhysics);
 	Body->SetActorHiddenInGame(false);
 	Body->SetActorEnableCollision(true);
 	Body->GetMesh()->bPauseAnims = false;
+	Body->GetMesh()->SetComponentTickEnabled(true);
+	Body->GetMesh()->TickAnimation(0.0f, false);
+	Body->GetMesh()->RefreshBoneTransforms();
 	UCharacterMovementComponent* Feet = Body->GetCharacterMovement();
 	Feet->SetComponentTickEnabled(true);
 	Feet->SetMovementMode(MOVE_Walking);
@@ -518,17 +558,27 @@ void AACCharge::DoPrimary()
 	}
 	bBuffered = false;
 	const bool bAim = Him->IsAiming();
-	const float Reach = CVarChargeStep.GetValueOnGameThread();
+	if (Arm == EArm::SawnOff)
+	{
+		if (Shells > 0 && !bAim) { Blast(); } else { DoThrow(); }   // empty (or aimed): the gun itself goes at them
+		return;
+	}
+	if (Arm == EArm::Sword && bAim)
+	{
+		DoThrow();   // the right mouse raised: the sword is thrown, not swung
+		return;
+	}
+	const float Reach = Arm == EArm::Sword ? CVarF(TEXT("ac.ChargeSwordReach"), 900.0f) : CVarChargeStep.GetValueOnGameThread();
 	if (!bAim && Now() >= StepReadyAt)
 	{
-		const int32 Close = FindStepTarget(Reach, 60.0f);
+		const int32 Close = FindStepTarget(Reach, Arm == EArm::Sword ? 70.0f : 60.0f);
 		if (Close >= 0)
 		{
 			BeginStep(Close, Reach, false);
 			return;
 		}
 	}
-	const int32 Far = FindShotTarget(bAim ? 4.0f : 8.0f);
+	const int32 Far = Arm == EArm::Sword ? -1 : FindShotTarget(bAim ? 4.0f : 8.0f);   // a sword in the hand: no pistol
 	if (Far >= 0 && Rounds > 0)
 	{
 		Shoot(Far);
@@ -582,7 +632,7 @@ void AACCharge::BeginStep(int32 Target, float Reach, bool bRank)
 		const FVector To = Aim->GetActorLocation() - MoveFrom;
 		Dir = To.GetSafeNormal2D();
 		const float Dist = To.Size2D();
-		if (!bRank && Dist <= CVarChargeStep.GetValueOnGameThread() + 10.0f)
+		if (!bRank && Dist <= Reach + 10.0f)
 		{
 			Travel = Dist + CVarChargeStepPast.GetValueOnGameThread();
 			MoveVictims.Add(Target);
@@ -618,6 +668,29 @@ void AACCharge::BeginStep(int32 Target, float Reach, bool bRank)
 			MoveVictims.Add(Entry.Value);
 		}
 	}
+	if (Arm == EArm::Sword && !bRank && MoveVictims.Num() > 0)
+	{
+		// The sword cleaves: everyone within its width of the line is cut on the way (up to four more).
+		const float Wide = CVarF(TEXT("ac.ChargeCleave"), 170.0f);
+		const FVector Side = FVector::CrossProduct(FVector::UpVector, Dir);
+		int32 Extra = 0;
+		for (int32 Index = 0; Index < Minds.Num() && Extra < 4; ++Index)
+		{
+			const FMind& Mind = Minds[Index];
+			const AACCrowd* Body = Mind.Body.Get();
+			if (!Body || Index == Target || Mind.bReserve || Mind.State == EMind::Dead || Mind.Role == ERole::Door)
+			{
+				continue;
+			}
+			const FVector Local = Body->GetActorLocation() - MoveFrom;
+			const float Along = FVector::DotProduct(Local, Dir);
+			if (Along > 0.0f && Along < Travel + 40.0f && FMath::Abs(FVector::DotProduct(Local, Side)) < Wide)
+			{
+				MoveVictims.Add(Index);
+				++Extra;
+			}
+		}
+	}
 	Travel = FMath::Max(Travel, 60.0f);
 	MoveTo = ClampToHall(MoveFrom + Dir * Travel);
 	MoveTo.Z = MoveFrom.Z;
@@ -637,6 +710,14 @@ void AACCharge::BeginStep(int32 Target, float Reach, bool bRank)
 	if (bRank)
 	{
 		Him->PlayBlow(TEXT("Atk_Heavy"), 0.98f, MoveTime * 0.35f);
+	}
+	else if (Arm == EArm::Sword)
+	{
+		static const TCHAR* const Swings[] = { TEXT("Atk_Sweep"), TEXT("Atk_Heavy"), TEXT("Atk_Riposte") };
+		static const float SwingLands[] = { 0.73f, 0.98f, 0.52f };
+		SwordTurn = (SwordTurn + 1) % 3;
+		Him->PlayBlow(Swings[SwordTurn], SwingLands[SwordTurn], MoveTime * 0.6f);
+		UACSoundBank::Play(this, TEXT("charge_swing"), 0.9f, 1.0f + 0.003f * FMath::Min(Chain, 40), 0.06f);
 	}
 	else
 	{
@@ -675,7 +756,7 @@ void AACCharge::Shoot(int32 Target)
 	Alert(Him->GetActorLocation(), 1600.0f, 0.25f);
 }
 
-void AACCharge::Struck(const FVector& From)
+void AACCharge::Struck(const FVector& From, bool bHeavy)
 {
 	AACPlayer* Him = Player.Get();
 	const double Real = FPlatformTime::Seconds();
@@ -690,9 +771,9 @@ void AACCharge::Struck(const FVector& From)
 	++HitsTaken;
 	Move = EMove::Stagger;
 	MoveAt = Now();
-	MoveTime = 0.42f;
+	MoveTime = bHeavy ? 0.6f : 0.42f;
 	MoveFrom = Him->GetActorLocation();
-	MoveTo = ClampToHall(MoveFrom + (MoveFrom - From).GetSafeNormal2D() * 120.0f);
+	MoveTo = ClampToHall(MoveFrom + (MoveFrom - From).GetSafeNormal2D() * (bHeavy ? 230.0f : 120.0f));
 	MoveTo.Z = MoveFrom.Z;
 	MoveVictims.Reset();
 	Him->PlayClip(TEXT("Hit_Heavy"), 0.04f, 0.25f);
@@ -710,11 +791,11 @@ void AACCharge::TickMove(float DeltaSeconds)
 		return;
 	}
 	const float A = static_cast<float>((Now() - MoveAt) / FMath::Max(MoveTime, 0.01f));
-	FVector At = FMath::Lerp(MoveFrom, MoveTo, Move == EMove::Stagger ? Ease(A * 2.0f) : Ease(A));
+	FVector At = FMath::Lerp(MoveFrom, MoveTo, (Move == EMove::Stagger || Move == EMove::Recoil) ? Ease(A * 2.0f) : Ease(A));
 	At.Z = Him->GetActorLocation().Z;
 	Him->SetActorLocation(At, false, nullptr, ETeleportType::TeleportPhysics);
 	Him->GetCharacterMovement()->Velocity = FVector::ZeroVector;
-	if (Move != EMove::Stagger)
+	if (Move == EMove::Step || Move == EMove::Rank)
 	{
 		// He cuts each body as he passes it.
 		const FVector Dir = (MoveTo - MoveFrom).GetSafeNormal2D();
@@ -814,7 +895,12 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	Body->UnlockPose();
 	Body->PlayClip(Falls[FMath::RandRange(0, UE_ARRAY_COUNT(Falls) - 1)], 0.03f, 0.2f, true);
 	// Thrown along the blow: harder from the long step and a returned bullet.
-	const float Throw = Kind == EKill::Rank ? 420.0f : (Kind == EKill::Shot || Kind == EKill::Returned ? 260.0f : 330.0f);
+	const float Throw = Kind == EKill::Blast ? 680.0f : (Kind == EKill::Rank ? 420.0f : (Kind == EKill::Skewer ? 0.0f : (Kind == EKill::Shot || Kind == EKill::Returned ? 260.0f : 330.0f)));
+	// What they carried, they drop: a sword or a sawn-off on the floor is his to take.
+	if (Mind.Role == ERole::Sword || Mind.Role == ERole::Shotgun)
+	{
+		DropPickup(Mind.Role == ERole::Sword ? EArm::Sword : EArm::SawnOff, Body->GetActorLocation() + Along.GetSafeNormal2D() * 60.0f);
+	}
 	Mind.Slide = Along.GetSafeNormal2D() * Throw;
 	Mind.Thrown = Along.GetSafeNormal2D() * Throw;
 	Mind.bRagdoll = false;
@@ -837,7 +923,8 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const FVector Chest = Body->GetActorLocation() + FVector(0, 0, 45.0f);
 	const float Rise = 0.004f * FMath::Min(Chain, 40);   // the pitch climbs with the chain
-	if (Kind == EKill::Shot)
+	Punch = FMath::Max(Punch, (Kind == EKill::Blast ? 9.0f : (Kind == EKill::Shot ? 2.0f : 3.5f)) * CVarF(TEXT("ac.ChargePunch"), 1.0f));
+	if (Kind == EKill::Shot || Kind == EKill::Blast)
 	{
 		UACSoundBank::Play(this, TEXT("bullet_hit"), 0.8f, 1.0f + Rise, 0.05f);
 		if (Combat)
@@ -848,7 +935,7 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	else
 	{
 		// The knife: the heaviest stop in the game, a little heavier as the chain grows.
-		UACSoundBank::Play(this, TEXT("cut"), 0.95f, 1.0f + Rise, 0.06f);
+		UACSoundBank::Play(this, Arm == EArm::Sword || Kind == EKill::Skewer ? TEXT("charge_slice") : TEXT("cut"), 0.95f, 1.0f + Rise, 0.06f);
 		UACSoundBank::Play(this, TEXT("hit"), 0.7f, 0.9f + Rise, 0.06f);
 		if (Combat)
 		{
@@ -858,7 +945,7 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		}
 		if (AACPlayer* Him = Player.Get())
 		{
-			Him->Kick(Kind == EKill::Rank ? 0.8f : 1.15f);
+			Him->Kick(Kind == EKill::Rank ? 0.8f : (Arm == EArm::Sword ? 1.4f : 1.15f));
 		}
 		Rounds = FMath::Min(Rounds + 1, CVarChargeRounds.GetValueOnGameThread());   // the knife reloads the pistol
 		StepReadyAt = T;   // the kill gives the step back
@@ -936,6 +1023,13 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 					Mesh->SetCollisionResponseToAllChannels(ECR_Ignore);
 					Mesh->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
 					Mesh->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
+					for (FBodyInstance* Part : Mesh->Bodies)
+					{
+						if (Part)
+						{
+							Part->SetMaxDepenetrationVelocity(25.0f);   // started inside a hit-stop, the solver threw them at the ceiling
+						}
+					}
 					Mesh->SetAllBodiesSimulatePhysics(true);
 					Mesh->SetSimulatePhysics(true);
 					Mesh->WakeAllRigidBodies();
@@ -1054,13 +1148,13 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			Face(ToHim, 360.0f);
 			if (Age >= Mind.Wait)
 			{
-				if (Mind.Role == ERole::Knife)
+				if (Mind.Role == ERole::Knife || Mind.Role == ERole::Sword)
 				{
-					Body->Hold(EACHeld::KnifeForward, EACHeld::None);
+					Body->Hold(Mind.Role == ERole::Sword ? EACHeld::Sword : EACHeld::KnifeForward, EACHeld::None);
 					UACSoundBank::Play(this, TEXT("knife_draw"), 0.35f, 1.0f, 0.1f, Body->GetRootComponent());
 					SetState(Mind, EMind::Rushing);
 				}
-				else if (Dist < 700.0f)
+				else if (Dist < 700.0f && Mind.Role != ERole::Shotgun)
 				{
 					SetState(Mind, EMind::Backing, FMath::FRandRange(0.6f, 1.2f));   // the near ones give ground first
 				}
@@ -1083,6 +1177,10 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			if (Age < DeltaSeconds * 1.5f)
 			{
 				Body->Hold(EACHeld::Pistol, EACHeld::None);
+				if (Mind.Role == ERole::Shotgun && SawnOffMesh)
+				{
+					Body->RightItem->SetStaticMesh(SawnOffMesh);   // a sawn-off: he has to come close to use it
+				}
 				Body->PlayClip(TEXT("Pistol_Aim"), 0.12f, 0.2f, true, true);
 				UACSoundBank::Play(this, TEXT("cock"), 0.3f, 1.0f, 0.1f, Body->GetRootComponent());
 			}
@@ -1093,7 +1191,16 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			break;
 		case EMind::Waiting:
 			Face(ToHim, 300.0f);
-			if (Mind.Role == ERole::Gun)
+			if (Mind.Role == ERole::Shotgun)
+			{
+				// The sawn-off walks in, steady, and fires from close.
+				Body->Steer(ToHim + Apart, Dist > 650.0f ? 150.0f : 40.0f, false);
+				if (Age >= Mind.Wait && Busy(EMind::Aiming) < Shooters + 1 && Dist < 820.0f && Dist > 150.0f)
+				{
+					SetState(Mind, EMind::Aiming, Tell * 1.15f);
+				}
+			}
+			else if (Mind.Role == ERole::Gun)
 			{
 				// Edge sideways while waiting a turn; take the shot when the hall has room for another.
 				const FVector Side = FVector::CrossProduct(FVector::UpVector, ToHim) * ((Index % 2) ? 1.0f : -1.0f);
@@ -1118,12 +1225,32 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 				UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 				UACSoundBank::Play(this, TEXT("pistol"), 0.75f, 0.92f, 0.06f, Body->GetRootComponent());
 				Body->PlayClip(TEXT("Pistol_Fire"), 0.03f, 0.2f, false, true);
+				if (Mind.Role == ERole::Shotgun)
+				{
+					// A sawn-off is not a bullet the knife can send back: his step (Space) lets it pass.
+					UACSoundBank::Play(this, TEXT("charge_sawnoff"), 0.8f, 0.92f, 0.05f, Body->GetRootComponent());
+					const bool bClear = bUntouchable || Now() <= ParryUntil || Dist > 900.0f;
+					if (Combat)
+					{
+						for (int32 Pellet = -1; Pellet <= 1; ++Pellet)
+						{
+							Combat->Tracer(From, Chest + FVector::CrossProduct(FVector::UpVector, ToHim) * (Pellet * 70.0f + (bClear ? 110.0f : 0.0f)));
+						}
+					}
+					if (!bClear)
+					{
+						Struck(At, true);
+					}
+					SetState(Mind, EMind::Recover, FMath::FRandRange(1.4f, 2.2f));
+					break;
+				}
 				if (Now() <= ParryUntil)
 				{
 					if (Combat)
 					{
 						Combat->Tracer(From, Chest);
-						Combat->Clash(Chest + ToHim * -30.0f, false, -ToHim);
+						Combat->Sparks(Chest + ToHim * -30.0f, -ToHim, 9, 340.0f);   // a tight spray at the knife (the parry's fan filled the lens)
+						UACSoundBank::Play(this, TEXT("parry"), 0.9f, 1.05f, 0.05f);
 						Combat->Tracer(Him->LeftItemPoint(10.0f, 0.0f), Body->GetActorLocation() + FVector(0, 0, 50.0f));
 						Combat->SlowBeat(0.45f, 0.25f);
 					}
@@ -1147,7 +1274,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 					{
 						Combat->Tracer(From, Chest);
 					}
-					Struck(At);
+					Struck(At, false);
 				}
 				SetState(Mind, EMind::Recover, FMath::FRandRange(1.1f, 2.0f));
 			}
@@ -1161,34 +1288,38 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			}
 			break;
 		case EMind::Rushing:
+		{
+			const bool bSword = Mind.Role == ERole::Sword;
 			Body->Steer(ToHim + Apart * 1.5f, Dist > 600.0f ? 360.0f : 230.0f, true);
-			if (Dist < 175.0f && Busy(EMind::Winding) < Blades)
+			if (Dist < (bSword ? 235.0f : 175.0f) && Busy(EMind::Winding) < Blades)
 			{
 				Face(ToHim, 720.0f);
-				Body->PlayClip(TEXT("Atk_Thrust"), 0.06f, 0.2f);
+				Body->PlayClip(bSword ? TEXT("Atk_Cut") : TEXT("Atk_Thrust"), 0.06f, 0.2f);
 				Body->SetGlint(true);   // the tell: the blade flares
-				SetState(Mind, EMind::Winding, 0.5f);
+				SetState(Mind, EMind::Winding, bSword ? 0.6f : 0.5f);
 			}
+		}
 			break;
 		case EMind::Winding:
 			Face(ToHim, 540.0f);
 			if (Age >= Mind.Wait)
 			{
 				Body->SetGlint(false);
-				if (Dist < 240.0f)
+				if (Dist < (Mind.Role == ERole::Sword ? 310.0f : 240.0f))
 				{
 					if (Now() <= ParryUntil)
 					{
 						if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 						{
-							Combat->Clash((At + HimAt) * 0.5f + FVector(0, 0, 40.0f), true, ToHim);
+							Combat->Sparks((At + HimAt) * 0.5f + FVector(0, 0, 40.0f), ToHim, 10, 360.0f);
+							UACSoundBank::Play(this, TEXT("parry_heavy"), 0.9f, 1.0f, 0.05f);
 						}
 						Kill(Index, -ToHim, EKill::Riposte);   // the blow thrown off and answered
 						break;
 					}
 					if (!bUntouchable)
 					{
-						Struck(At);
+						Struck(At, Mind.Role == ERole::Sword);
 					}
 				}
 				SetState(Mind, EMind::Recover, FMath::FRandRange(0.6f, 1.0f));
@@ -1258,7 +1389,7 @@ void AACCharge::Flourish(const FVector& Dir)
 	UACSoundBank::Play(this, TEXT("swing"), 1.0f, 0.75f, 0.02f);
 	UACSoundBank::Play(this, TEXT("charge_boom"), 0.8f, 1.15f, 0.02f);
 	const FVector At = Him->GetActorLocation();
-	const float Reach = CVarChargeFlourishReach.GetValueOnGameThread();
+	const float Reach = CVarChargeFlourishReach.GetValueOnGameThread() * (Arm == EArm::Sword ? 1.4f : 1.0f);
 	TArray<TPair<float, int32>> Round;
 	for (int32 Index = 0; Index < Minds.Num(); ++Index)
 	{
@@ -1287,21 +1418,27 @@ void AACCharge::Burst(const TCHAR* What)
 {
 	// Testing (-ACChargeBurst): every frame for a moment from the player's camera, at the first few of each kind of
 	// moment, so motion is judged on a sequence and not one still.
-	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("ACChargeBurst"));
+	static FString Only;
+	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("ACChargeBurst")) || FParse::Value(FCommandLine::Get(), TEXT("ACChargeBurst="), Only);
 	int32& Taken = BurstsOf.FindOrAdd(What);
-	if (!bOn || BurstLeft > 0 || Taken >= 2 || (FCString::Strcmp(What, TEXT("step")) == 0 && Count < 3))
+	const bool bWanted = Only.IsEmpty() || Only.Contains(What);
+	if (!bOn || !bWanted || BurstLeft > 0 || Taken >= 2 || (FCString::Strcmp(What, TEXT("step")) == 0 && Count < 3))
 	{
 		return;
 	}
 	++Taken;
+	if (FCString::Strncmp(What, TEXT("take"), 4) == 0)
+	{
+		CloseUntil = FPlatformTime::Seconds() + 0.9;
+	}
 	BurstName = FString::Printf(TEXT("burst_%s%d"), What, Taken);
 	BurstLeft = 16;
 }
 
 void AACCharge::Report() const
 {
-	UE_LOG(LogTemp, Display, TEXT("ACCharge: 114 in %.1f s; knife %d, shot %d, returned %d, long step and flourish %d, answered %d; flourishes %d; best chain %d; hits taken %d"),
-		FPlatformTime::Seconds() - BeganReal, KillsBy[0], KillsBy[1], KillsBy[2], KillsBy[3], KillsBy[4], Flourishes, BestChain, HitsTaken);
+	UE_LOG(LogTemp, Display, TEXT("ACCharge: 114 in %.1f s; knife/sword %d, shot %d, returned %d, long step and flourish %d, answered %d, sawn-off %d, skewered %d, thrown gun %d; flourishes %d; best chain %d; hits taken %d"),
+		FPlatformTime::Seconds() - BeganReal, KillsBy[0], KillsBy[1], KillsBy[2], KillsBy[3], KillsBy[4], KillsBy[5], KillsBy[6], KillsBy[7], Flourishes, BestChain, HitsTaken);
 }
 
 void AACCharge::TickCamera()
@@ -1319,6 +1456,55 @@ void AACCharge::TickCamera()
 	if (!Him || !Him->Boom || Him->IsAiming())
 	{
 		return;
+	}
+	// Nothing stands between his camera and him: a body or a pillar at the lens is hidden while it is there.
+	if (Him->Camera)
+	{
+		const FVector Lens = Him->Camera->GetComponentLocation();
+		const FVector Chest = Him->GetActorLocation() + FVector(0, 0, 40.0f);
+		for (const FMind& Mind : Minds)
+		{
+			AACCrowd* Body = Mind.Body.Get();
+			if (!Body || Mind.bReserve || Mind.bPutAway)
+			{
+				continue;
+			}
+			const FVector At = Body->GetActorLocation();
+			const float Off = FVector::Dist(FMath::ClosestPointOnSegment(At, Lens, Chest), At);
+			const bool bInWay = FVector::Dist2D(At, Lens) < 130.0f || (Off < 45.0f && FVector::Dist2D(At, Chest) > 90.0f);
+			Body->GetMesh()->SetVisibility(!bInWay, true);
+		}
+		for (const TWeakObjectPtr<AStaticMeshActor>& Weak : Pillars)
+		{
+			if (AStaticMeshActor* Pillar = Weak.Get())
+			{
+				const FVector At = Pillar->GetActorLocation();
+				const FVector Near = FMath::ClosestPointOnSegment(FVector(At.X, At.Y, Lens.Z), Lens, Chest);
+				Pillar->SetActorHiddenInGame(FVector::Dist2D(Near, At) < 75.0f);
+			}
+		}
+	}
+	// Testing (-ACChargeBurst): the camera in close on his right hand for a moment after he takes a weapon.
+	if (FPlatformTime::Seconds() < CloseUntil)
+	{
+		// From his right side, level with the hand, looking at it.
+		const FVector Hand = Him->GetMesh()->GetBoneLocation(TEXT("hand_r"));
+		const FVector Side = Him->GetActorRightVector() * 95.0f + Him->GetActorForwardVector() * 25.0f + FVector(0, 0, 8.0f);
+		Him->Camera->SetWorldLocationAndRotation(Hand + Side, (Hand - (Hand + Side)).Rotation());
+		Him->Camera->SetFieldOfView(40.0f);
+		bClosing = true;
+		return;
+	}
+	if (bClosing)
+	{
+		bClosing = false;
+		Him->Camera->SetRelativeLocation(FVector::ZeroVector);
+	}
+	// The lens kicks wide on a kill and settles (real time: it breathes through a held frame).
+	if (Punch > 0.01f && Him->Camera)
+	{
+		Him->Camera->SetFieldOfView(Him->Camera->FieldOfView + Punch);
+		Punch *= FMath::Exp(-9.0f * static_cast<float>(FApp::GetDeltaTime()));
 	}
 	Him->Boom->TargetArmLength = CVarChargeArm.GetValueOnGameThread();
 	Him->Boom->SocketOffset.Y = CVarChargeSide.GetValueOnGameThread();
@@ -1341,6 +1527,26 @@ void AACCharge::TickAuto(float DeltaSeconds)
 			DoGuard();
 			break;
 		}
+	}
+	// The arsenal: walk to a weapon on the floor when the hand is free; throw the sword now and then.
+	if (Arm == EArm::Pistol && Pickups.Num() > 0)
+	{
+		if (const UStaticMeshComponent* Item = Pickups.Last().Mesh.Get())
+		{
+			const FVector ToItem = Item->GetComponentLocation() - Him->GetActorLocation();
+			if (ToItem.Size2D() < 1200.0f)
+			{
+				Hands->SetControlRotation(FRotator(-10.0f, ToItem.Rotation().Yaw, 0));
+				Him->InputMove(FVector2D(0.0f, 1.0f));
+				return;
+			}
+		}
+	}
+	if (Arm == EArm::Sword && T >= AutoThrowAt && FindShotTarget(10.0f) >= 0)
+	{
+		AutoThrowAt = T + FMath::FRandRange(5.0f, 9.0f);
+		DoThrow();
+		return;
 	}
 	const int32 Near = FindStepTarget(99999.0f, 180.0f);
 	const AACCrowd* Body = Minds.IsValidIndex(Near) ? Minds[Near].Body.Get() : nullptr;
@@ -1414,6 +1620,11 @@ void AACCharge::Tick(float DeltaSeconds)
 		bFlourishReady = false;
 		UACSoundBank::Music(this, TEXT("music_charge"), 0.52f, 1.0f);
 	}
+	if (StartArm > 0 && !Film->OwnsCamera())
+	{
+		TakeUp(StartArm == 1 ? EArm::Sword : EArm::SawnOff);
+		StartArm = 0;
+	}
 	if (BurstLeft > 0)
 	{
 		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s_%02d"), *BurstName, 16 - BurstLeft), true, false);
@@ -1421,6 +1632,7 @@ void AACCharge::Tick(float DeltaSeconds)
 	}
 	TickMove(DeltaSeconds);
 	TickCrowd(DeltaSeconds);
+	TickArms(DeltaSeconds);
 	Reinforce();
 	TickHall(DeltaSeconds);
 	TickCamera();
@@ -1451,6 +1663,13 @@ void AACCharge::EndPlay(const EEndPlayReason::Type Reason)
 		{
 			Shown->SetActorHiddenInGame(false);
 			Shown->SetActorEnableCollision(true);
+		}
+	}
+	for (const TWeakObjectPtr<AStaticMeshActor>& Weak : Pillars)
+	{
+		if (AStaticMeshActor* Pillar = Weak.Get())
+		{
+			Pillar->SetActorHiddenInGame(false);
 		}
 	}
 	for (const FLamp& Lamp : Lamps)
@@ -1503,6 +1722,23 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 			continue;
 		}
 		const bool bLast = Aim > 0.72f;
+		if (Mind.Role == ERole::Shotgun)
+		{
+			// The sawn-off's tell is a fan: three lines, spreading.
+			const FVector Side = FVector::CrossProduct(FVector::UpVector, (Him->GetActorLocation() - Body->GetActorLocation()).GetSafeNormal2D());
+			for (int32 Ray = -1; Ray <= 1; Ray += 2)
+			{
+				const FVector Edge = Canvas->Project(Him->GetActorLocation() + FVector(0, 0, 40.0f) + Side * 110.0f * Ray);
+				if (Edge.Z > 0.0f)
+				{
+					FCanvasLineItem Fan(FVector2D(From.X, From.Y), FVector2D(Edge.X, Edge.Y));
+					Fan.SetColor(bLast ? FLinearColor(1.0f, 0.85f, 0.75f, 0.8f) : FLinearColor(1.0f, 0.3f, 0.05f, 0.15f + 0.45f * Aim));
+					Fan.LineThickness = (bLast ? 2.4f : 1.2f) * FMath::Max(S, 0.6f);
+					Fan.BlendMode = SE_BLEND_Translucent;
+					Canvas->DrawItem(Fan);
+				}
+			}
+		}
 		FCanvasLineItem Line(FVector2D(From.X, From.Y), FVector2D(To.X, To.Y));
 		Line.SetColor(bLast ? FLinearColor(1.0f, 0.85f, 0.75f, 0.95f) : FLinearColor(1.0f, 0.08f, 0.04f, 0.2f + 0.5f * Aim));
 		Line.LineThickness = (bLast ? 3.2f : 1.4f) * FMath::Max(S, 0.6f);
@@ -1526,13 +1762,18 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 	const float SinceHit = static_cast<float>(FPlatformTime::Seconds() - Charge->HitAt);
 	if (SinceHit < 0.45f)
 	{
-		const float Alpha = 0.55f * (1.0f - SinceHit / 0.45f);
-		const float Band = 70.0f * S;
-		for (const FVector4f& R : { FVector4f(0, 0, W, Band), FVector4f(0, H - Band, W, Band), FVector4f(0, 0, Band, H), FVector4f(W - Band, 0, Band, H) })
+		// A soft red edge, graded in toward the middle (not a frame).
+		const float Alpha = 0.22f * (1.0f - SinceHit / 0.45f);
+		for (int32 Ring = 0; Ring < 6; ++Ring)
 		{
-			FCanvasTileItem Tile(FVector2D(R.X, R.Y), FVector2D(R.Z, R.W), FLinearColor(0.6f, 0.0f, 0.0f, Alpha));
-			Tile.BlendMode = SE_BLEND_Translucent;
-			Canvas->DrawItem(Tile);
+			const float Band = (14.0f + Ring * 14.0f) * S;
+			const FLinearColor Red(0.55f, 0.0f, 0.0f, Alpha * (1.0f - Ring / 6.0f));
+			for (const FVector4f& R : { FVector4f(0, 0, W, Band), FVector4f(0, H - Band, W, Band), FVector4f(0, Band, Band, H - 2 * Band), FVector4f(W - Band, Band, Band, H - 2 * Band) })
+			{
+				FCanvasTileItem Tile(FVector2D(R.X, R.Y), FVector2D(R.Z, R.W), Red);
+				Tile.BlendMode = SE_BLEND_Translucent;
+				Canvas->DrawItem(Tile);
+			}
 		}
 	}
 
@@ -1549,6 +1790,29 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 			Charge->bFlourishReady ? FLinearColor(1.0f, 0.95f, 0.88f, Pulse) : FLinearColor(0.85f, 0.2f, 0.16f, 0.9f));
 		Rule.BlendMode = SE_BLEND_Translucent;
 		Canvas->DrawItem(Rule);
+	}
+	if (Charge->Arm == EArm::SawnOff)
+	{
+		// Two shells, brass.
+		for (int32 Shell = 0; Shell < 2; ++Shell)
+		{
+			FCanvasTileItem Mark(FVector2D(X - 13.0f * S + Shell * 16.0f * S, Y + 9.0f * S), FVector2D(10.0f * S, 16.0f * S),
+				Shell < Charge->Shells ? FLinearColor(0.95f, 0.66f, 0.3f, 0.95f) : FLinearColor(0.95f, 0.66f, 0.3f, 0.15f));
+			Mark.BlendMode = SE_BLEND_Translucent;
+			Canvas->DrawItem(Mark);
+		}
+		return;
+	}
+	if (Charge->Arm == EArm::Sword)
+	{
+		// A blade: one long bright line and its guard.
+		FCanvasTileItem Blade(FVector2D(X - 46.0f * S, Y + 15.0f * S), FVector2D(78.0f * S, 2.0f * S), FLinearColor(0.93f, 0.91f, 0.86f, 0.9f));
+		Blade.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Blade);
+		FCanvasTileItem Guard(FVector2D(X + 32.0f * S, Y + 9.0f * S), FVector2D(3.0f * S, 14.0f * S), FLinearColor(0.95f, 0.66f, 0.3f, 0.9f));
+		Guard.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Guard);
+		return;
 	}
 	const int32 Max = CVarChargeRounds.GetValueOnGameThread();
 	for (int32 Round = 0; Round < Max; ++Round)

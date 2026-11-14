@@ -62,5 +62,19 @@
    "handle": 11
   },
   "long": "x"
+ },
+ "SawnOff": {
+  "prompt": "a short sawn-off double-barrel shotgun, two side-by-side dark steel barrels cut short, a plain dark walnut pistol grip with no shoulder stock, a simple trigger guard; a painted figurine prop, simplified slightly angular planes, matte hand-painted surfaces, no logos, no engraving, no fine detail",
+  "grip_space": "barrels along +Z, top rib toward +X, grip in the fist at the origin (as the pistol)",
+  "bounds_m": [
+   -0.1,
+   0.075,
+   -0.03,
+   0.03,
+   -0.06,
+   0.4
+  ],
+  "long": "z",
+  "for": "the 114 (lane/charge): the firm's shotguns, taken off the dead"
  }
 }

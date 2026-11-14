@@ -1,0 +1,7 @@
+{
+ "name": "charge_clonk",
+ "kind": "sfx",
+ "place": "the 114: an empty shotgun thrown into a man",
+ "prompt": "A heavy empty shotgun thrown hard into a man: a solid wooden and metal clonk on a body, a grunt-free dull thud, then the gun clattering on a stone floor, close, no voices",
+ "seconds": 0.8
+}

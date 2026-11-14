@@ -44,6 +44,8 @@ public:
 	/** Input, from the controller: true when the charge took the press. */
 	static bool Primary(const UObject* WorldContext);
 	static bool Guard(const UObject* WorldContext);
+	/** F (or the pad's top face): throw what he took off them. */
+	static bool Throw(const UObject* WorldContext);
 	/** The line of fire, the hit and the chain: drawn over the picture by the HUD. */
 	static void DrawOverlay(UCanvas* Canvas, const APawn* Him);
 
@@ -54,9 +56,32 @@ public:
 
 private:
 	enum class EMind : uint8 { Idle, Turning, Backing, Drawing, Aiming, Recover, Rushing, Winding, Waiting, Dead };
-	enum class ERole : uint8 { Gun, Knife, Door };
-	enum class EKill : uint8 { Knife, Shot, Returned, Rank, Riposte };
-	enum class EMove : uint8 { None, Step, Rank, Stagger };
+	enum class ERole : uint8 { Gun, Knife, Door, Sword, Shotgun };
+	enum class EKill : uint8 { Knife, Shot, Returned, Rank, Riposte, Blast, Skewer, Thrown, Count };
+	enum class EMove : uint8 { None, Step, Rank, Stagger, Recoil };
+	/** What is in his right hand: his pistol, or what he took off the firm. */
+	enum class EArm : uint8 { Pistol, SawnOff, Sword };
+
+	/** A weapon on the floor, glinting, his for walking over it. */
+	struct FPickup
+	{
+		TWeakObjectPtr<class UStaticMeshComponent> Mesh;
+		TWeakObjectPtr<class UPointLightComponent> Glint;
+		EArm Kind = EArm::Sword;
+		double At = 0.0;
+	};
+	/** A thrown weapon in flight: the sword carries whoever it meets to the first wall and sticks there. */
+	struct FThrown
+	{
+		TWeakObjectPtr<class UStaticMeshComponent> Mesh;
+		EArm Kind = EArm::Sword;
+		FVector Dir = FVector::ForwardVector;
+		float Left = 3000.0f;
+		bool bFlying = true;
+		double StuckAt = -1.0;
+		TArray<int32> Carried;
+		int32 Target = -1;   // the thrown shotgun flies at one figure
+	};
 
 	struct FMind
 	{
@@ -74,6 +99,7 @@ private:
 		bool bPutAway = false;    // a body long down and out of the picture, hidden
 		bool bRagdoll = false;    // gone to physics (or settled on its fall clip)
 		FVector Thrown = FVector::ZeroVector;
+		bool bCarried = false;    // on a thrown sword, then dropped where it stuck
 		float Eyes = 1.0f;
 	};
 
@@ -81,6 +107,17 @@ private:
 	AACCrowd* Spawn(const FVector& At, float Yaw, ERole InRole, bool bAlerted, bool bReserve = false);
 	void Report() const;
 	void Burst(const TCHAR* What);
+	// The firm's weapons, taken (ACChargeArms.cpp).
+	ERole PickRole() const;
+	void DoThrow();
+	void Blast();
+	void TakeUp(EArm Kind);
+	void PutDown();
+	void DropPickup(EArm Kind, const FVector& At);
+	void TickArms(float DeltaSeconds);
+	void Recoil(const FVector& Back, float Distance);
+	class UStaticMesh* MeshOf(EArm Kind) const;
+	void ShowTip(const TCHAR* Words, float Seconds);
 	void Flourish(const FVector& Dir);
 	void SpawnTableau();
 	void Reinforce();
@@ -96,7 +133,7 @@ private:
 	void BeginStep(int32 Target, float Length, bool bRank);
 	void Shoot(int32 Target);
 	void TickMove(float DeltaSeconds);
-	void Struck(const FVector& From);
+	void Struck(const FVector& From, bool bHeavy);
 
 	// Theirs.
 	void TickCrowd(float DeltaSeconds);
@@ -117,7 +154,12 @@ private:
 	UPROPERTY() TObjectPtr<USpotLightComponent> FollowSpot;
 	UPROPERTY() TObjectPtr<class UPhysicsAsset> CrowdPhysics[2];
 	UPROPERTY() TArray<TObjectPtr<AACCrowd>> Bodies;   // kept alive while the scene lasts
-	TArray<TWeakObjectPtr<AActor>> HiddenExtras;       // the montage's crowd, put away while the vent plays
+	TArray<TWeakObjectPtr<AActor>> HiddenExtras;
+	TArray<TWeakObjectPtr<class AStaticMeshActor>> Pillars;
+	double CloseUntil = 0.0;
+	bool bClosing = false;
+	int32 StartArm = 0;
+	double ReAimAt = 0.0;       // the montage's crowd, put away while the vent plays
 
 	struct FLamp { TWeakObjectPtr<APointLight> Light; float Base = 0.0f; float Along = 0.0f; double DieAt = -1.0; bool bHeard = false; bool bShadows = true; };
 	TArray<FLamp> Lamps;
@@ -150,7 +192,18 @@ private:
 	double ReinforceAt = -10.0;
 	int32 SavedMaxHealth = 5;
 	int32 HitsTaken = 0;
-	int32 KillsBy[5] = { 0, 0, 0, 0, 0 };
+	int32 KillsBy[static_cast<int32>(EKill::Count)] = {};
+	EArm Arm = EArm::Pistol;
+	int32 Shells = 0;
+	TArray<FPickup> Pickups;
+	TArray<FThrown> Throws;
+	UPROPERTY() TObjectPtr<class UStaticMesh> SawnOffMesh;
+	UPROPERTY() TObjectPtr<class UStaticMesh> SwordMesh;
+	float Punch = 0.0f;                     // the lens kicks wide on a kill and settles (degrees)
+	double TipUntil = 0.0;
+	bool bTaughtSword = false;
+	bool bTaughtSawnOff = false;
+	int32 SwordTurn = 0;
 	double BeganReal = 0.0;
 	int32 BurstLeft = 0;
 	FString BurstName;
@@ -166,6 +219,7 @@ private:
 
 	double AutoNextAt = 0.0;
 	double AutoRankAt = 0.0;
+	double AutoThrowAt = 6.0;
 	bool bAuto = false;
 	float KickedArm = 0.0f;
 };

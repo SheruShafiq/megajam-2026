@@ -628,6 +628,10 @@ void AACPlayerController::OnInteractKey()
 	{
 		return;
 	}
+	if (AACCharge::Throw(this))
+	{
+		return;   // the last charge: F throws what he took off them (lane/charge)
+	}
 	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
 	{
 		Mode->ChooseAfterFall(0);   // after a fall: this take again
