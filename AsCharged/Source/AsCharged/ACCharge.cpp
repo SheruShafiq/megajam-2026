@@ -370,6 +370,11 @@ AACCrowd* AACCharge::Spawn(const FVector& At, float Yaw, ERole InRole, bool bAle
 	FMind Mind;
 	Mind.Body = Body;
 	Mind.Role = InRole;
+	if (InRole == ERole::Heavy)
+	{
+		Mind.Health = 2;
+		Body->SetActorScale3D(FVector(1.18f));
+	}
 	Mind.bReserve = bReserve;
 	// Feet tick only once it has noticed him (113 movement components ticking for people standing still cost the most).
 	Body->GetCharacterMovement()->SetComponentTickEnabled(false);
@@ -435,7 +440,7 @@ void AACCharge::SpawnTableau()
 			const float Yaw = (Centre - At).GetSafeNormal2D().Rotation().Yaw;   // facing in: talking
 			// The first group he reaches has a sword among them: the first one is his early.
 			const bool bArms = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.ChargeArms")) && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.ChargeArms"))->GetInt() != 0;
-			const ERole Kind = (Turn == 1 && Member == 0 && bArms) ? ERole::Sword : PickRole();
+			const ERole Kind = (Turn == 1 && Member == 0 && bArms) ? ERole::Sword : PickRole(FMath::Clamp(AlongOf(At) / FMath::Max(Length, 1.0f), 0.0f, 1.0f));
 			if (Spawn(At, Yaw, Kind, false))
 			{
 				Minds.Last().Talk = Centre;
@@ -514,7 +519,9 @@ void AACCharge::Reinforce()
 	FMind& Mind = Minds[Next];
 	const FVector At = HallPoint(Along, Across);
 	Mind.bReserve = false;
-	Mind.Role = PickRole();   // chosen as they come in: the later, the heavier
+	Mind.Role = PickRole(FMath::Clamp(Count / 114.0f + 0.3f, 0.0f, 1.0f));   // chosen as they come in: the later, the heavier
+	Mind.Health = Mind.Role == ERole::Heavy ? 2 : 1;
+	Body->SetActorScale3D(FVector(Mind.Role == ERole::Heavy ? 1.18f : 1.0f));
 	Mind.AlertAt = Now() + FMath::FRandRange(0.05f, 0.3f);
 	Mind.StateAt = Now();
 	Body->SetActorLocationAndRotation(At, FRotator(0, (Him->GetActorLocation() - At).GetSafeNormal2D().Rotation().Yaw, 0), false, nullptr, ETeleportType::TeleportPhysics);
@@ -1062,6 +1069,30 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	{
 		return;
 	}
+	if (Mind.Health > 1 && (Kind == EKill::Knife || Kind == EKill::Shot || Kind == EKill::Riposte || Kind == EKill::Returned || Kind == EKill::Thrown))
+	{
+		// A heavy takes the first one: knocked back in a clash of sparks, the step given back; the next puts him down.
+		--Mind.Health;
+		++HeaviesStaggered;
+		Burst(TEXT("heavy"));
+		Mind.Shove += Along.GetSafeNormal2D() * 900.0f;
+		Body->PlayClip(TEXT("Hit_Heavy"), 0.03f, 0.25f);
+		if (UACCombatSubsystem* Clang = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+		{
+			Clang->Sparks(Body->GetActorLocation() + FVector(0, 0, 50.0f), -Along.GetSafeNormal2D(), 14, 450.0f);
+			Clang->Hitstop(0.07f);
+		}
+		UACSoundBank::Play(this, TEXT("parry_heavy"), 0.9f, 0.85f, 0.04f);
+		UACSoundBank::Play(this, TEXT("hit"), 0.9f, 0.75f, 0.04f);
+		Body->Grunt(TEXT("hurt"), 0.9f, 1.0f);
+		Punch = FMath::Max(Punch, 4.0f);
+		StepReadyAt = Now();
+		if (Mind.State == EMind::Winding)
+		{
+			SetState(Mind, EMind::Recover, 0.6f);   // his blow broken off
+		}
+		return;
+	}
 	SetState(Mind, EMind::Dead);
 	Body->SetGlint(false);
 	Body->LookToward(false, FVector::ZeroVector);
@@ -1439,9 +1470,9 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			Face(ToHim, 360.0f);
 			if (Age >= Mind.Wait)
 			{
-				if (Mind.Role == ERole::Knife || Mind.Role == ERole::Sword)
+				if (Mind.Role == ERole::Knife || Mind.Role == ERole::Sword || Mind.Role == ERole::Heavy)
 				{
-					Body->Hold(Mind.Role == ERole::Sword ? EACHeld::Sword : EACHeld::KnifeForward, EACHeld::None);
+					Body->Hold(Mind.Role == ERole::Sword ? EACHeld::Sword : (Mind.Role == ERole::Heavy ? EACHeld::None : EACHeld::KnifeForward), EACHeld::None);
 					if (Mind.Role == ERole::Sword && SwordMesh)
 					{
 						Body->RightItem->SetStaticMesh(SwordMesh);
@@ -1586,19 +1617,20 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			Body->Steer(Apart, 60.0f, false);
 			if (Age >= Mind.Wait)
 			{
-				SetState(Mind, Mind.Role == ERole::Gun ? EMind::Waiting : EMind::Rushing, FMath::FRandRange(0.1f, 0.8f));
+				SetState(Mind, (Mind.Role == ERole::Gun || Mind.Role == ERole::Shotgun) ? EMind::Waiting : EMind::Rushing, FMath::FRandRange(0.1f, 0.8f));   // a gunman goes back to his gun (a sawn-off man used to rush in with a thrust)
 			}
 			break;
 		case EMind::Rushing:
 		{
 			const bool bSword = Mind.Role == ERole::Sword;
-			Body->Steer(ToHim + Apart * 1.5f, Dist > 600.0f ? 360.0f : 230.0f, true);
-			if (Dist < (bSword ? 235.0f : 175.0f) && Busy(EMind::Winding) < Blades)
+			const bool bHeavy = Mind.Role == ERole::Heavy;
+			Body->Steer(ToHim + Apart * 1.5f, bHeavy ? 200.0f : (Dist > 600.0f ? 360.0f : 230.0f), true);
+			if (Dist < (bSword || bHeavy ? 235.0f : 175.0f) && Busy(EMind::Winding) < Blades)
 			{
 				Face(ToHim, 720.0f);
-				Body->PlayClip(bSword ? TEXT("Atk_Cut") : TEXT("Atk_Thrust"), 0.06f, 0.2f);
-				Body->SetGlint(true);   // the tell: the blade flares
-				SetState(Mind, EMind::Winding, bSword ? 0.6f : 0.5f);
+				Body->PlayClip(bHeavy ? TEXT("Atk_Heavy") : (bSword ? TEXT("Atk_Cut") : TEXT("Atk_Thrust")), 0.06f, 0.2f);
+				Body->SetGlint(!bHeavy);   // the tell: the blade flares (a heavy's is his size and his wind-up)
+				SetState(Mind, EMind::Winding, bHeavy ? 0.85f : (bSword ? 0.6f : 0.5f));
 			}
 		}
 			break;
@@ -1607,7 +1639,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			if (Age >= Mind.Wait)
 			{
 				Body->SetGlint(false);
-				if (Dist < (Mind.Role == ERole::Sword ? 310.0f : 240.0f))
+				if (Dist < (Mind.Role == ERole::Sword || Mind.Role == ERole::Heavy ? 310.0f : 240.0f))
 				{
 					if (Now() <= ParryUntil)
 					{
@@ -1621,7 +1653,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 					}
 					if (!bUntouchable)
 					{
-						Struck(At, Mind.Role == ERole::Sword);
+						Struck(At, Mind.Role == ERole::Sword || Mind.Role == ERole::Heavy);
 					}
 				}
 				SetState(Mind, EMind::Recover, FMath::FRandRange(0.6f, 1.0f));
@@ -1824,6 +1856,7 @@ void AACCharge::Rage(float Chance, bool bCry)
 
 void AACCharge::Report() const
 {
+	UE_LOG(LogTemp, Display, TEXT("ACCharge: heavies knocked back %d"), HeaviesStaggered);
 	UE_LOG(LogTemp, Display, TEXT("ACCharge: 114 in %.1f s; knife/sword %d, shot %d, returned %d, long step and flourish %d, answered %d, sawn-off %d, skewered %d, thrown gun %d; flourishes %d; best chain %d; hits taken %d; knocked aside %d"),
 		FPlatformTime::Seconds() - BeganReal, KillsBy[0], KillsBy[1], KillsBy[2], KillsBy[3], KillsBy[4], KillsBy[5], KillsBy[6], KillsBy[7], Flourishes, BestChain, HitsTaken, AutoParried);
 }

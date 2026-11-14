@@ -58,7 +58,7 @@ public:
 
 private:
 	enum class EMind : uint8 { Idle, Turning, Backing, Drawing, Aiming, Recover, Rushing, Winding, Waiting, Dead };
-	enum class ERole : uint8 { Gun, Knife, Door, Sword, Shotgun };
+	enum class ERole : uint8 { Gun, Knife, Door, Sword, Shotgun, Heavy };
 	enum class EKill : uint8 { Knife, Shot, Returned, Rank, Riposte, Blast, Skewer, Thrown, Count };
 	enum class EMove : uint8 { None, Step, Rank, Stagger, Recoil, Dash };
 	/** What is in his right hand: his pistol, or what he took off the firm. */
@@ -103,7 +103,8 @@ private:
 		FVector Thrown = FVector::ZeroVector;
 		bool bCarried = false;
 		bool bLogged = false;
-		bool bFar = false;        // far from him: animated at a low rate, feet still (the crowd's cost, measured)
+		bool bFar = false;
+		int32 Health = 1;         // a heavy takes two        // far from him: animated at a low rate, feet still (the crowd's cost, measured)
 		FVector Shove = FVector::ZeroVector;   // a living body knocked back by a kill beside it    // on a thrown sword, then dropped where it stuck
 		float Eyes = 1.0f;
 	};
@@ -114,7 +115,7 @@ private:
 	void Rage(float Chance, bool bCry);
 	void Burst(const TCHAR* What);
 	// The firm's weapons, taken (ACChargeArms.cpp).
-	ERole PickRole() const;
+	ERole PickRole(float Depth) const;
 	void DoThrow();
 	void Blast();
 	void TakeUp(EArm Kind);
@@ -210,6 +211,7 @@ private:
 	float SavedMinPhysicsStep = -1.0f;
 	int32 HitsTaken = 0;
 	int32 AutoParried = 0;
+	int32 HeaviesStaggered = 0;
 	double RageAt = -100.0;
 	UPROPERTY() TObjectPtr<class UPointLightComponent> KillLight;   // a flash where a body is cut
 	double KillLightAt = -100.0;

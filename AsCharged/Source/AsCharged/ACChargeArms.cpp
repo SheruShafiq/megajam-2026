@@ -59,17 +59,20 @@ bool AACCharge::Throw(const UObject* WorldContext)
 	return true;
 }
 
-AACCharge::ERole AACCharge::PickRole() const
+AACCharge::ERole AACCharge::PickRole(float Depth) const
 {
-	// The hall gets harder as the count climbs: knives and pistols at first, swords early (so the first one is his
-	// soon), the sawn-offs from the twentieth.
+	// The hall gets harder the deeper in they stand (Depth 0 at his door, 1 at the bench): knives and pistols near
+	// him, a sword or two among them so the first is his early; the sawn-offs and the heavies further in. (By the kill
+	// count it was, until all 114 stood in the hall from the start and none of them qualified.)
 	const float Roll = FMath::FRand();
 	if (CVarChargeArms.GetValueOnGameThread() == 0)
 	{
 		return Roll < 0.55f ? ERole::Gun : ERole::Knife;
 	}
-	const float Shotguns = Count < 20 ? 0.0f : (Count < 60 ? 0.12f : 0.18f);
+	const float Shotguns = Depth < 0.2f ? 0.0f : (Depth < 0.55f ? 0.12f : 0.18f);
+	const float Heavies = Depth < 0.25f ? 0.0f : 0.07f;
 	const float Swords = 0.14f;
+	if (Roll > 1.0f - Heavies) { return ERole::Heavy; }   // the big ones: two cuts each
 	if (Roll < Shotguns) { return ERole::Shotgun; }
 	if (Roll < Shotguns + Swords) { return ERole::Sword; }
 	return Roll < Shotguns + Swords + 0.45f ? ERole::Gun : ERole::Knife;
