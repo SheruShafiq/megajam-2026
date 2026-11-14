@@ -210,6 +210,20 @@ A sixth set. Anything in `PLAN.md` "Open" that is not on this page.
 - By the evening of Nov 14: team name, the itch.io page, the Epic account email, the end card's line.
 - One line for the dev log on what went into the generator for the cast (words, pictures, which).
 
+## For his morning, Nov 14 (the night's work, waiting for his ear and eye; drivers add theirs here)
+**claude-side** (off-editor; all pushed; nothing replaces a default without his word):
+- [ ] **Clyde's argument** in the style he picked (real_b, notyou_b): listen to
+      `devlog/audio/side_nov14/clyde_argument_in_order.wav`. In the game behind `ac.ClydeTakes 1` once the driver wires it.
+- [ ] **Axon's voice**: the old one is band-limited at 5.5 kHz (measured, the cause of "muffled"). All 16 of his lines
+      in a younger voice: `devlog/audio/takes_nov14/*_w.wav` and `CANDIDATES.md`; quick A/B:
+      `devlog/audio/side_nov14/axon_old_liam_then_new_will.wav`. Behind `ac.AxonVoice 1`.
+- [ ] **HUD look** "the record of the take": `Handoff/hud/hud_mockup_fight.png`, `hud_mockup_door.png`; built behind
+      `ac.HudV2 1` if the driver gets to it (spec `Handoff/hud/SPEC.md`).
+- [ ] **Axon's chest**: the shelf under the collar evened on top of the driver's slim, `axonv3c_ue.glb`; side-on proof
+      `devlog/look/review_nov14/axon_chest_profile.png`.
+- Added without a switch (variety only): second and third takes of the stone and roof footsteps, near miss,
+  ricochet, casing and fall; the court's voice on the menu stamps and the pause (idea 41).
+
 ## Truth about the other design files
 `PLAN.md` is the Nov 11 plan with later notes; its day table and score table are history. `SCRIPT.md` draft two is
 the words (its "order of the film" is superseded: the court opens). `STORYBOARD.md`'s first block overrides its
