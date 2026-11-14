@@ -1242,6 +1242,10 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	}
 	LastKillAt = T;
 	Count = FMath::Min(Count + 1, 114);
+	if (Count == 10 && DashCuts == 0 && Arm == EArm::Pistol && CVarChargeDashCut.GetValueOnGameThread() != 0)
+	{
+		ShowTip(TEXT("SHIFT  through a line of them."), 3.5f);   // the pass is not on the key line: told once, if it has not been found
+	}
 	++KillsBy[static_cast<int32>(Kind)];
 	{
 		const double Real = FPlatformTime::Seconds();
