@@ -81,6 +81,26 @@ How to play it: `Handoff/charge/PLAY.md` (one command; the keys; the `ac.Charge*
   worst, one frame of 3,333 over 33 ms; the title 15.3 and the court 13.3 in the same run.
 - **Not right yet:** physics falls (bodies float, off).
 
+## 5. His first play (Nov 14, about 17:15): "that was fun, really cool ideas" — his five notes, all taken (17:20-18:20)
+His words, in order: the space bigger so all 114 can be in one place; he should auto parry if he gets hit by
+anything; a dash (finding the 114th across the room "wasn't great"); grunts more violent, he is beyond enraged; "slightly
+improve fx work and animation work and maybe some cool lighting effects and more reactive enemy bodies and varying
+effects". Then: "you fully own this task and are supposed to perfect this experience" (he checks in at random).
+- **1. The hall:** 56 m by 36 m, colonnades along the walls, three rows of lamps, all 114 standing from the first
+  frame (`make_sets.py`; the charge measures the width from the walls).
+- **2. Auto parry:** whatever would hit him he knocks aside (guard clip, sparks, a beat), the chain kept; a Space
+  timed to the white line still sends the bullet back. `ac.ChargeAutoParry`.
+- **3. Dash:** a press of Shift, 6.5 m, untouchable, stops at a body; the last six come for him, edge markers.
+- **4. Rage:** six snarls and roars and two long cries in his voice (ElevenLabs speech, $0.03), cut to the strongest burst.
+- **5.** Physics falls on: the floating was the hit-stop's microsecond physics steps (measured: bodies thrown up to
+  20 km); physics now takes no step under a millisecond while the charge runs; 113 of 113 at rest on the floor. A
+  flash of warm light at each body; lamps flare on the flourish, pulse each tenth of a chain; neighbours flinch and
+  are shoved; a blast lifts and staggers; the step's cut chosen by the line (thrust straight through).
+- **Frame cost, profiled** (`-ACChargeProfile` starts the engine's csv profiler from the charge): game-thread bound
+  (GPU 7.5 ms); the crowd's animation and feet were ~6 ms; cut by distance (far bodies 8 Hz, feet still) and by
+  state (still ones never tick their feet; bodies in physics stop animating); lamps were re-sent to the renderer
+  every frame (fixed). Measured on a shared PC: the numbers move run to run; not yet on a quiet machine or packaged.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
@@ -89,6 +109,7 @@ How to play it: `Handoff/charge/PLAY.md` (one command; the keys; the `ac.Charge*
 | Nov 14 16:25 | Rodin Gen-2.5-High via `Handoff/held/scripts/gen_held.py` | SawnOff (prompt in `Handoff/held/pieces.json`) | 0.5 credit (401.0 -> 400.5) |
 | Nov 14 16:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sawnoff x2, takes, swings, slices, skewer, thunk, clonk | about $0.02 |
 | Nov 14 17:00 | Rodin Gen-2.5-High via `gen_held.py` | Katana | 0.5 credit (400.5 -> 400.0) |
+| Nov 14 17:50 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_rage_1..6, gr_clyde_cry_1..2 (his voice) | about $0.03 |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.

@@ -14,6 +14,7 @@ One command, from a terminal on this PC (it opens its own window; the main check
   A knife kill puts a round back (the marks under the count).
 - **Hold left mouse, then let go:** the long step, through a whole rank.
 - **Right mouse held:** the pistol raised; left mouse then always shoots.
+- **Shift, a press:** a dash where you are moving (or where you look); held, you run.
 - **Every 15 kills without being hit** the knife is ready (it glints; the red rule under the count turns white):
   the next step's kill becomes a flourish: time slows and he cuts everyone round him.
 - **Their weapons are yours:** the firm carries katanas and sawn-offs. Kill one and it drops, glinting: walk over it.
@@ -23,7 +24,8 @@ One command, from a terminal on this PC (it opens its own window; the main check
     throws the gun at the nearest.
 - **Space:** the knife's guard. A shot that meets it (when the line of light turns white) goes back down its line
   and kills the shooter; a blade that meets it is answered. Without a threat it is his sidestep.
-- A hit costs the chain (the red rule under the count) and a stagger. Nothing kills him.
+- Anything that would hit him he knocks aside by himself (a beat of time, never the chain). Nothing kills him.
+  The last six of them come for him, and any off the screen are marked at its edge.
 
 ## The numbers he can turn (open the console with the key under Esc, type, Enter)
 | Variable | Default | What |
@@ -41,7 +43,7 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargeSide` | 55 | the camera's offset to his side, cm |
 | `ac.ChargeTell` | 0.8 | seconds a gun shows its line of light before it fires |
 | `ac.ChargeParry` | 0.3 | seconds Space stays live |
-| `ac.ChargeAlive` | 28 | most of the firm standing at once |
+| `ac.ChargeAlive` | 113 | how many stand in the hall at once (113: all of them) |
 | `ac.ChargeSpot` | 2600 | the follow spot on him, candelas (0 off) |
 | `ac.ChargeRounds` | 6 | rounds in the pistol |
 | `ac.ChargeFlourish` | 15 | kills unhit for the flourish (0 never) |
@@ -54,4 +56,6 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargeBlastCone` | 30 | half its spread, degrees |
 | `ac.ChargeThrowSpeed` | 4200 | a thrown katana, cm/s |
 | `ac.ChargePunch` | 1 | the lens kicking wide on a kill (0 off) |
-| `ac.ChargeRagdoll` | 0 | 1 = bodies fall by physics (trial: some float; off) |
+| `ac.ChargeRagdoll` | 1 | bodies fall by physics, thrown along the blow (0: fall clips) |
+| `ac.ChargeAutoParry` | 1 | he knocks aside what would hit him (0: a hit costs the chain) |
+| `ac.ChargeDash` | 650 | the dash, cm (0: none) |
