@@ -1,0 +1,7 @@
+{
+ "name": "vo_f_stop_b",
+ "place": "her third blow, she still says nothing",
+ "text": "[shouting, desperate, his voice cracking with fear] Stop! [ragged breath] Stop and listen to me!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,0 +1,7 @@
+{
+ "name": "vo_f_vee_b",
+ "place": "her first blow met",
+ "text": "[stunned, frightened, voice breaking in disbelief] Vee? [shaky breath] Vee... what are you doing?",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

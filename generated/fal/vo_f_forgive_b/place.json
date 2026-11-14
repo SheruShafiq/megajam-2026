@@ -1,0 +1,7 @@
+{
+ "name": "vo_f_forgive_b",
+ "place": "he raises it",
+ "text": "[quiet, broken, voice trembling with tears, almost a whisper] Forgive me.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

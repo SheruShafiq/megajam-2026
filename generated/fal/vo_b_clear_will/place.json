@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_clear_will",
+ "place": "Axon at the door, pistol up (voice test)",
+ "text": "[screaming, terrified, voice cracking] Vee! Get clear of him! [panicked] Get clear!",
+ "voice": "Will",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

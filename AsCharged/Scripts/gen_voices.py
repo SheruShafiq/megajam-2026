@@ -97,6 +97,22 @@ LINES = {
     "vo_f_notyou_a": (CLYDE, 0.05, "Axon at the door (take A)", "[anguished, horrified, his voice breaking apart] No. [gasp] No, no, no... [crying out] Not you too!"),
     "vo_f_notyou_b": (CLYDE, 0.05, "Axon at the door (take B)", "[a raw, desperate cry, falling apart] No... no, no, no, no. [choking sob] Not you too."),
     "vo_b_clear_b": (AXON, 0.05, "Axon at the door, pistol up (take B)", "[screaming, terrified, voice cracking] Vee! Get clear of him! [panicked] Get clear!"),
+    # Nov 14, 02:20 (claude-side): he chose real_b and notyou_b; the rest of Clyde's argument re-voiced in that style
+    # (stability 0.05, raw grief, a sob or breath tag mid-line). Same spoken words as the subtitles.
+    "vo_f_vee_b": (CLYDE, 0.05, "her first blow met", "[stunned, frightened, voice breaking in disbelief] Vee? [shaky breath] Vee... what are you doing?"),
+    "vo_f_why_b": (CLYDE, 0.05, "her second blow", "[pleading, frightened, close to tears, voice cracking] Why? [trembling breath] What did I do?"),
+    "vo_f_stop_b": (CLYDE, 0.05, "her third blow, she still says nothing", "[shouting, desperate, his voice cracking with fear] Stop! [ragged breath] Stop and listen to me!"),
+    "vo_f_wont_b": (CLYDE, 0.05, "after 'Use it. Please. Use it.'", "[hoarse, shaking, refusing through tears] I won't. [choked sob] I won't hurt you."),
+    "vo_f_doing_b": (CLYDE, 0.05, "after 'Don't make me do this slowly.'", "[falling apart, a desperate sob in his voice] Why are you doing this?"),
+    "vo_f_stopit_b": (CLYDE, 0.05, "a blow taken late in the first fight", "[grief, barely a whisper, voice breaking into a sob] Make it stop. [shaky breath] Please."),
+    "vo_f_forgive_b": (CLYDE, 0.05, "he raises it", "[quiet, broken, voice trembling with tears, almost a whisper] Forgive me."),
+    # whisper heard repeats in why_b ("Why? Why?") and wont_b ("I won't" three times): retaken with the direction up front only.
+    # Axon sounds muffled (the human, Nov 14): measured, the cause is the voice. Liam's takes stop at about 5.5 kHz
+    # (8-16 kHz 27-37 dB under the line, against 15-20 dB for Clyde and Vee); the mp3s are already so, the
+    # conversion changes nothing. One test line in a younger stock voice, Will.
+    "vo_b_clear_will": ("Will", 0.05, "Axon at the door, pistol up (voice test)", "[screaming, terrified, voice cracking] Vee! Get clear of him! [panicked] Get clear!"),
+    "vo_f_why_c": (CLYDE, 0.05, "her second blow", "[pleading, frightened, close to tears, his voice cracking] Why? What did I do?"),
+    "vo_f_wont_c": (CLYDE, 0.05, "after 'Use it. Please. Use it.'", "[hoarse, shaking, refusing through tears, choking on the words] I won't. I won't hurt you."),
     "vo_ascharged2": (CLYDE, DIRECTED, "the plea: the last words", "[quiet, flat, hollow, empty, nothing left in him] As charged."),
     "vo_r_stay": (AXON, DIRECTED, "the roof", "[shouting over the wind, voice cracking] Stay there! I mean it. Stay there!"),
     "vo_r_done": (AXON, DIRECTED, "he is down", "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would."),
