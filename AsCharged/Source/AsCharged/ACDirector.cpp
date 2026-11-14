@@ -2271,6 +2271,7 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
+			if (Player) { Player->LoopClip(TEXT("Vid_ClydeDock"), 0.5f); }   // breath, a weight shift, eyes down and up (his note: "a little movement won't hurt"; generated video)
 			UACSoundBank::Ambience(this, TEXT("gallery"), 0.55f, 0.0f);   // a bed, so it can drop away under the judge
 			GavelLands = SwingGavel(Judge);   // in the dark: only its landing is heard
 			NextStep();
@@ -2395,6 +2396,7 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
+			if (Player) { Player->LoopClip(TEXT("Vid_ClydeDock"), 0.5f); }   // breath, a weight shift, eyes down and up (his note: "a little movement won't hurt"; generated video)
 			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));
 			NextStep();
 		}
@@ -2593,6 +2595,7 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
+			if (Player) { Player->LoopClip(TEXT("Vid_ClydeDock"), 0.5f); }   // breath, a weight shift, eyes down and up (his note: "a little movement won't hurt"; generated video)
 			Cut(TEXT("Shot_CourtDock"), TEXT("Mark_Dock"));
 			Say(TEXT("THE COURT"), TEXT("You have heard the indictment and seen the exhibits. How do you plead?"));
 			NextStep();
@@ -3293,6 +3296,7 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
+			if (Player) { Player->LoopClip(TEXT("Vid_ClydeDock"), 0.5f); }   // breath, a weight shift, eyes down and up (his note: "a little movement won't hurt"; generated video)
 			Cut(TEXT("Shot_CourtDock"), TEXT("Mark_Dock"));
 			Say(TEXT("THE COURT"), TEXT("The defendant will answer now. How do you plead?"));
 			NextStep();
