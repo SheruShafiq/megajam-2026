@@ -202,7 +202,8 @@ private:
 	bool bHolding = false;
 	bool bFlourishReady = false;            // the chain has earned the flourish: the next step's kill turns through all round him
 	int32 Flourishes = 0;
-	bool bBuffered = false;                 // a press made mid-step, obeyed as he comes out of it
+	bool bBuffered = false;
+	bool bThrowBuffered = false;                 // a press made mid-step, obeyed as he comes out of it
 	double ReinforceAt = -10.0;
 	int32 SavedMaxHealth = 5;
 	float SavedMinPhysicsStep = -1.0f;
@@ -227,6 +228,7 @@ private:
 	double TipUntil = 0.0;
 	bool bTaughtSword = false;
 	bool bTaughtSawnOff = false;
+	bool bTaughtKeys = false;
 	int32 SwordTurn = 0;
 	double BeganReal = 0.0;
 	int32 BurstLeft = 0;

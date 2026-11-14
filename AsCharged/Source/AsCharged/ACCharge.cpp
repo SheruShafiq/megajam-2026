@@ -993,7 +993,11 @@ void AACCharge::TickMove(float DeltaSeconds)
 	{
 		Move = EMove::None;
 		MoveVictims.Reset();
-		if (bBuffered)
+		if (bThrowBuffered)
+		{
+			DoThrow();
+		}
+		else if (bBuffered)
 		{
 			bBuffered = false;
 			DoPrimary();
@@ -2007,6 +2011,11 @@ void AACCharge::Tick(float DeltaSeconds)
 		Chain = 0;
 		bFlourishReady = false;
 		UACSoundBank::Music(this, TEXT("music_charge"), 0.52f, 1.0f);
+	}
+	if (!bTaughtKeys && !Film->OwnsCamera())
+	{
+		bTaughtKeys = true;   // the first seconds that are his: the two new keys, once
+		ShowTip(TEXT("LMB  through them.     SHIFT  dash."), 5.0f);
 	}
 	if (StartArm > 0 && !Film->OwnsCamera())
 	{

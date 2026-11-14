@@ -286,10 +286,16 @@ void AACCharge::Blast()
 void AACCharge::DoThrow()
 {
 	AACPlayer* Him = Player.Get();
-	if (!Him || Arm == EArm::Pistol || Move != EMove::None)
+	if (!Him || Arm == EArm::Pistol)
 	{
 		return;
 	}
+	if (Move != EMove::None)
+	{
+		bThrowBuffered = true;   // mid-step: thrown as he comes out of it (a key is never dead)
+		return;
+	}
+	bThrowBuffered = false;
 	UStaticMesh* Mesh = MeshOf(Arm);
 	Burst(Arm == EArm::Sword ? TEXT("throwsword") : TEXT("throwgun"));
 	FVector Eye;
