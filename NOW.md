@@ -47,10 +47,11 @@ Done = ticked here; a line not reached by 23:00 says so. Numbers are his notes.
    room answers shots and blades (38).
 4. [~] (claude-main: video clips for wash, limp, kitchen, the match, over her; pistols turned, not right in every pose; blends floored) Animation: hands on the grips (24, 42); blends between moves (29); Axon limps out (32); washing his face (22);
    the kitchen alive (17); the fire's pose (43).
-5. [ ] House: the skies through the kitchen and bedroom windows (15, 25); the kitchen lit like the stair (19); small
+5. [~] (claude-main, 22:45 check: HUD, the exhibit lines in the night, the fire lit by his match, small atmosphere: done;
+   the 114's figures: the lane's, merged; NOT checked: the kitchen window's sky, the kitchen lit like the stair) House: the skies through the kitchen and bedroom windows (15, 25); the kitchen lit like the stair (19); small
    atmosphere (20). Fire: no burning before the flame; the fire as something he does (43). The 114: the new figures
    (44); the last shot reads (45). HUD as above (11). The exhibit lines in the night.
-6. [ ] Package and unattended run.
+6. [x] Package and unattended run. (claude-main: eight packages Nov 14, each to the end card; his word 22:45: no more unless he asks.)
 
 **His word, Nov 14 17:00: the 114 lane stays an experiment and is not merged into tonight's build.**
 
@@ -78,6 +79,46 @@ second hand, the street through the bedroom window, the hall clock by distance (
 creak (69), the film holds when the window loses the front (67, tested), the camera report after the end title (73).
 **Known, not fixed:** Vee's long hair swings out stiffly when she bows her head (skinned to the head; two re-weights
 in Blender tore it, reverted; the fix is hair bones, a refit). **To ask him:** count four says 114 (his note said 141).
+
+## The gun and pose pass: the driver's next job, before the idea store's lines (his word, Nov 14, 22:30)
+His words: "5 sessions were told many times to fix how Clyde holds his guns, and even now it's barely sensible. I
+really want the human motion to look and feel good." Asked who does it: "Give it to claude-main." Looked at by
+`claude-poses` in the 22:05 package's own frames at full size: `devlog/look/nov14_day/gun_holds_run_2205.jpg` (the
+exhibit on Vee: an open flat hand, the pistol under it; point blank: the pistol tipped 45 degrees out of the fist,
+aimed over her head; the two-shot: in front of the knuckles; lowered: off his cuff; Axon at the door: perched
+between two fists; "He raises it": muzzle at the floor, the knife held at its guard).
+**Why it never held:** the pistol is turned inside the fist every frame (`ACPlayer.cpp:249`, up to 35 degrees), so
+a close-up while aiming straight passes and every other angle breaks; the hand was never posed round this gun
+(`ACFighter.cpp:1040`: a formula from a sword's grip point and rest-pose knuckles, curls made for other things);
+the player, the enemies, the exhibits' forced aim, the lowered gun and the 114's arsenal each hold it their own
+way; and the one who changed it judged it, by eye, at sheet size. An agent's eye does not settle a hand.
+In this order; time-box: guns right in every scene by 05:00, or `ac.GunHold 0` (today's hold) stays the default:
+- [ ] **P1. One hold, made once, rigid.** In Blender, on each body that holds a pistol (Clyde, Axon, the faceless
+      gunmen): the hand posed round the real pistol mesh (the web of the thumb high on the backstrap, three fingers
+      round the grip, the index along the frame, the barrel parallel to the forearm and above it), exported as a
+      socket and that body's finger pose. Also posed once each: lowered at his side, and the support hand.
+      The in-fist turn, the knuckle formula and `ac.PistolTurn` go. Switch back: `ac.GunHold 0`.
+- [ ] **P2. The arm aims, not the gun.** After the clip, the right arm solved (the two-bone solver already at
+      `ACAnim.cpp:833`) so the barrel's line passes through the target; the left hand pinned to the support point
+      when two hands hold it. One function in `ACFighter`, used by the player, `ACEnemy`, the exhibits and the 114.
+- [ ] **P3. Proof by numbers, in the self-play log** (named here, so it is allowed: no new tool, lines in the run's
+      own log): whenever a pistol is out, barrel to forearm under 15 degrees, barrel to target under 2 degrees while
+      aiming, grip's middle to the palm under 1.5 cm, wrist inside the limits `cast_hand_check.py` already has. A
+      breach prints the beat and the time. Not done until an unattended run prints none.
+- [ ] **P4. His eye, once:** one sheet of twelve close-ups from the game's camera in the game's light (the six
+      moments above, the roof, the 114, a reload, a walk with it lowered). He says yes or no per tile. "Built, not
+      played" until then.
+- [ ] **P5. The knives the same way** (Clyde's left, Vee's): the handle in the fist, not the guard.
+- [ ] **P6. Only then, the worst five body poses,** not a pass over everything: Axon on the roof (both fists up,
+      nothing in them), Clyde idle in the 114 (both arms hanging stiff, away from his body), and three the driver
+      picks from the same run. His dock pose stays: he loves it.
+- [ ] **P7. Clyde's glove can be read (his yes, Nov 14, 22:45: "Yes, add it"), before P4's sheet.** It is black on a
+      black coat and cannot be seen lowered or in the dark. A grey knuckle line like the coat's seams: the edges of
+      the fingers and the knuckles, in the ink the coat already has, no more than that; his model is not
+      regenerated or reshaped. In the material first (the glove's own edge light, tuned at the film's grey of 5);
+      if it has to be in the texture, through the image tool on his own map, never drawn by hand. Axon's gloves
+      already read (frame 5 of the sheet): that is the level. Switch back: `ac.GloveInk 0`.
+**What waits for this:** 75 to 83 and 68, 72, 71 below. Hands are in every scene a judge sees.
 
 ## From the idea store, on his yes (Nov 14, 20:50: "I like all your ideas ... add them to the driver's work list")
 Round four, `IDEAS.md` 67-74. Built already: 67, 69, 70, 73. Tried and taken out: 74 (breath does not show in the

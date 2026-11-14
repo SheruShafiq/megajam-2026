@@ -3503,7 +3503,7 @@ then left for two hours with "test the game rigorously until you find a flaw to 
   struck and the next written; at the court's turn the court stamps AS CHARGED and the pencil crosses it out for
   "the night, uncut"; the rounds are the strip's perforations; the reticle a dot that opens into a ring on a target.
   Four generated sounds ($0.01). `ac.Workprint 0` restores the old HUD; `ac.WorkprintShow 1|2` shows the parry marks.
-  Framed as sequences: title, handover, death, notes, parry; the ring on a target not seen. Package at 23:15:
+  Framed as sequences: title, handover, death, notes, parry; the ring on a target not seen. Package at 21:45:
   unattended to the end card, 9.3 ms mean.
 **Tested and not.** Each fix framed from the player's camera at full size; the clock's hand measured (6 degrees a
 second, clockwise); two packages with unattended runs. Not played by him since his third notes.
@@ -3535,3 +3535,37 @@ wrote round five into `IDEAS.md` (75 to 84): the telephone ringing again at the 
 door, a director's note on each retake, a court in which his keys change nothing, stage directions for the sounds that
 carry story, the keys on the pause screen, a held match, the open door, a hand-held night. Four dropped, with reasons.
 **Cost.** Nothing spent. **Tested.** Nothing: none of round five is built, and it is not on `NOW.md` until he says so.
+
+### 2026-11-14 (day 3), 22:15-22:40 by the PC clock: why the guns are never held right, and the pass that ends it (claude-poses, no editor)
+**What the human did.** Asked why five sessions could not fix how Clyde holds his guns and for one session to settle
+human motion for good; on the answer, gave the job to the driver ("Give it to claude-main").
+**What the AI did (Claude Fable 5.2, reading only).** Cut the 22:05 unattended package's own frames at full size
+instead of at sheet size and read the hold's code. Six holds are plainly wrong
+(`devlog/look/nov14_day/gun_holds_run_2205.jpg`). The cause is in the design, not in any one number: the pistol is
+turned inside the fist every frame to point at the target (`ACPlayer.cpp:249`), the hand was never posed round this
+gun (a formula from a sword's grip point, `ACFighter.cpp:1040`), five code paths hold it five ways, and each change
+was judged by its author's eye at small size. The pass is on `NOW.md` (P1 to P6): one rigid hold posed in Blender,
+the arm aims by the solver the game already has, numbers in the self-play log, his eye once on twelve close-ups.
+
+![Six gun holds from the 22:05 package, at full size](devlog/look/nov14_day/gun_holds_run_2205.jpg)
+
+**Cost.** Nothing spent. **Tested.** Nothing built or changed in the game; the diagnosis is from frames and source.
+At sheet size this session passed one of the six holds as well: the reason the proof is numbers and his eye.
+
+### 2026-11-14, 22:00 to 22:40 by the PC clock: his wife's and brother's blind play, fixed (claude-main, driving)
+**What the human did.** Had his wife and brother play the full build blind and wrote down what they hit: the game
+follows the happy path and breaks when a player experiments.
+**What the AI did (Claude Opus 5.5).** Dialogue lifted 4.6 dB with gentler fall-off, room tone and effects ducked under a
+line (they could not hear the words). Vee's fall made one moment (she got up to kneel again, three presses, a camera
+shift): she stays where she fell, the camera is set once, her lines run on, one left-mouse press fires; Axon's end the
+same. The knife key is "SPACE parry", the first fight's tip names the tell, the refusal says "He can't. Not Vee." and
+why; prompts say LEFT MOUSE, not LMB (she did not know to shoot in the court). Clyde's head was still following the judge
+all night ("always looking away"): in the night he looks at who speaks or fights him; in the dock his head is bowed (his
+"constant lament"), and the dock shot is wider so he sits inside the bars. Walking up to Axon in the kitchen started his
+next line over the last: it now waits. Settings: window and size wait for "Apply window and size" (her clicks queued
+freezes). The hall's mark points to the stair foot first (she got lost beside the stair). Axon's fall off the roof has
+its own sound (generated). Count four is 141 everywhere: one constant used by the judge (re-voiced), the counter and the
+hall's figures (ACCharge, the 141 lane told and merging). Sounds and voice about $0.02.
+**Tested and not.** Framed: the dock, Vee's fall (lines, aim, prompt), death. Package: unattended to the end card through
+141, no crash; the hall at 18.7 ms with 141 figures (other sessions' editors were loading the card). The settings apply,
+the stair mark, the kitchen overlap and the levels are built and not heard or seen by a person.
