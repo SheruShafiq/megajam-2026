@@ -3,6 +3,7 @@
 #include "ACCombatSubsystem.h"
 #include "ACCrowd.h"
 #include "ACDirector.h"
+#include "ACAnim.h"
 #include "Engine/PostProcessVolume.h"
 #include "NiagaraSystem.h"
 #include "NiagaraComponent.h"
@@ -2189,7 +2190,10 @@ void AACCharge::TickStrides(float DeltaSeconds)
 				const EACPose Held = Body->GetShownPose();
 				Mind.StrideFrom = static_cast<uint8>(Held >= EACPose::Walk0 && Held <= EACPose::Walk7 ? EACPose::Walk0 : Held);
 			}
-			const EACPose Above = static_cast<EACPose>(Mind.StrideFrom);
+			// A gunman on the move carries his gun down and raises it when he stands (the driver's gun pass aims a
+			// raised arm at Clyde; under walking legs it pointed 23 to 30 degrees off, measured). The rest keep their pose.
+			const bool bGunMan = Mind.Role == ERole::Gun || Mind.Role == ERole::Shotgun;
+			const EACPose Above = bGunMan ? EACPose::Walk0 : static_cast<EACPose>(Mind.StrideFrom);
 			Body->ShowStride(Above, Above == EACPose::Walk0 ? 8 : 4, Speed > 260.0f ? 27.0f : 18.0f, DeltaSeconds);
 		}
 		else if (Mind.bStriding)
