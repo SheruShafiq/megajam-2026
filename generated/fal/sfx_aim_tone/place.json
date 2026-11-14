@@ -1,0 +1,7 @@
+{
+ "name": "aim_tone",
+ "kind": "sfx",
+ "place": "the aim line tightening before a gunman fires (idea 18)",
+ "prompt": "A thin, clean, glassy electronic tone rising slowly and steadily in pitch for the whole sound, getting tenser, no beat, no reverb tail, stops abruptly at the end, no voices",
+ "seconds": 2.0
+}

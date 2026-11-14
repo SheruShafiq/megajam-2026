@@ -135,6 +135,14 @@ SOUNDS = {
                  "A single small brass pistol shell casing falls onto a wooden floor, one bright clink and a quick rolling rattle, close and dry, no gunshot, no voices"),
     "fall_2": ("sfx", "a body falling to the floor (take two)", 1.2,
                "A man falling heavily onto old floorboards: a deep dull body thump, an elbow knocking the boards, cloth settling, close and dry, no voice, no music"),
+    # Ideas 18 and 19 (claude-side, Nov 14 night). 18: a tone that rises for as long as a gunman's aim line tightens
+    # (the game stretches or cuts it to the aim time) and stops on the flash. 19: one felt piano note; each cut he
+    # makes in the duel plays the next note of a phrase in the duel piece's key (A major / F# minor, measured), pitched
+    # from this one; the phrase is in Handoff/sound/cut_phrase.json.
+    # "aim_tone" was asked once (Nov 14 night): it came back a flat, shrill 4 kHz tone that only grows louder, not a
+    # riser; kept in generated/fal/sfx_aim_tone. Idea 18 is better made in the engine: a MetaSound oscillator ramped over the aim time.
+    "piano_note": ("sfx", "one note of the phrase his cuts play in the duel (idea 19)", 3.0,
+                   "A single soft note on a felt upright piano, the A below middle C, played once and left to ring and fade naturally, close, intimate, dry room, no other notes, no music, no voices"),
     "cock": ("sfx", "the pistol's hammer drawn back: the court's first fragment, and both endings", 0.8,
              "A pistol hammer cocked back slowly: one firm mechanical double click of steel, very close and dry, no gunshot, no voices"),
     "holster": ("sfx", "the pistol drawn from leather: he raises it", 1.0,
@@ -199,6 +207,7 @@ LIFT_DB = {"ricochet": 8.0, "ricochet_2": 8.0, "pistol": 5.0, "pistol_2": 5.0, "
 CEILING_DB = -1.0
 # Seconds cut from the front of a sound that answers a key: a press heard 140 ms late feels late (the guard's
 # click came at 0.14 s after a rustle). A 15 ms fade-in keeps the cut from clicking.
+END_AT = {"piano_note": (0.95, 0.25)}   # (cut at, fade over) seconds: the generator laid a second note at 1.0 s
 TRIM_START = {"guard": 0.10, "step": 0.055, "step_roof": 0.020}   # step and roof step: impact at once (Nov 13)
 
 
@@ -368,6 +377,12 @@ def master_levels(name, kind, wav):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af",
                         f"atrim=start={TRIM_START[name]},asetpts=PTS-STARTPTS,afade=t=in:d=0.015", "-c:a", "pcm_s16le", cut],
                        check=True)
+        os.replace(cut, wav)
+    if name in END_AT:
+        cut = wav + ".cut.wav"
+        at, fade = END_AT[name]
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af",
+                        f"atrim=0:{at},afade=t=out:st={at - fade}:d={fade}", "-c:a", "pcm_s16le", cut], check=True)
         os.replace(cut, wav)
     if kind in ("sfx", "voice"):
         trimmed = trim_to_transient(name, wav)

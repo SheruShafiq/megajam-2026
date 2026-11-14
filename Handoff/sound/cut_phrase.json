@@ -1,0 +1,84 @@
+{
+ "sound": "piano_note",
+ "sample_pitch": "C5 -14 cents (measured)",
+ "key": "F# minor (the duel piece: A major / F# minor, measured)",
+ "how": "each cut he makes plays the next row at its pitch multiplier; a missed parry or a hit taken starts the phrase again from row 0; after the last row it begins again",
+ "notes": [
+  {
+   "note": "F#4",
+   "pitch": 0.7128
+  },
+  {
+   "note": "A4",
+   "pitch": 0.8477
+  },
+  {
+   "note": "C#5",
+   "pitch": 1.0681
+  },
+  {
+   "note": "B4",
+   "pitch": 0.9515
+  },
+  {
+   "note": "A4",
+   "pitch": 0.8477
+  },
+  {
+   "note": "G#4",
+   "pitch": 0.8001
+  },
+  {
+   "note": "F#4",
+   "pitch": 0.7128
+  },
+  {
+   "note": "E4",
+   "pitch": 0.6351
+  },
+  {
+   "note": "F#4",
+   "pitch": 0.7128
+  },
+  {
+   "note": "A4",
+   "pitch": 0.8477
+  },
+  {
+   "note": "B4",
+   "pitch": 0.9515
+  },
+  {
+   "note": "C#5",
+   "pitch": 1.0681
+  },
+  {
+   "note": "D5",
+   "pitch": 1.1316
+  },
+  {
+   "note": "C#5",
+   "pitch": 1.0681
+  },
+  {
+   "note": "B4",
+   "pitch": 0.9515
+  },
+  {
+   "note": "A4",
+   "pitch": 0.8477
+  },
+  {
+   "note": "G#4",
+   "pitch": 0.8001
+  },
+  {
+   "note": "A4",
+   "pitch": 0.8477
+  },
+  {
+   "note": "F#4",
+   "pitch": 0.7128
+  }
+ ]
+}
