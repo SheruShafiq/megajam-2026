@@ -1,4 +1,4 @@
-﻿"""Every voice in the game: the script's spoken lines (SCRIPT.md) and each fighter's grunts, in the fighter's own voice.
+"""Every voice in the game: the script's spoken lines (SCRIPT.md) and each fighter's grunts, in the fighter's own voice.
 
   python AsCharged/Scripts/gen_voices.py [--only vo_k_there,gr_vee_hurt_1] [--dry-run] [--remaster]
 
@@ -51,6 +51,10 @@ LINES = {
     "vo_k_there": (VEE, DIRECTED, "kitchen: he comes in", "[warm, teasing, relieved he is home] There you are. I'd nearly given your plate to Axon."),
     "vo_k_mostly": (AXON, DIRECTED, "kitchen", "[mouth half full, grinning] She did. [chuckles] I gave it back. Mostly."),
     "vo_k_rang": (AXON, DIRECTED, "kitchen: at the table", "[the grin gone, low, careful] Your office rang. Twice. What did you tell them?"),
+    # The 114 (lane/charge, his family's play, Nov 14 night: "we need some Clyde dialogue, like he's here to take revenge"):
+    # he walks into the firm's hall; quiet, not shouted (his screams come with the killing).
+    "vo_hall_house": (CLYDE, DIRECTED, "the 114: he walks into the hall", "[very quiet, cold, every word deliberate, barely contained rage] You put her in my house."),
+    "vo_hall_handler": (CLYDE, DIRECTED, "the 114: to all of them, before the first", "[low, slow, dangerous calm] Which one of you is the handler?"),
     "vo_k_no": (CLYDE, DIRECTED, "kitchen", "[flat, tired, final] I said no."),
     "vo_k_nobody": (AXON, DIRECTED, "kitchen", "[quiet, worried for him] They won't like that."),
     "vo_k_first": (CLYDE, DIRECTED, "kitchen", "[gentle, tired, final] Let them not like it. I'm done, Axon."),
