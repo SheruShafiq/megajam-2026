@@ -1957,6 +1957,62 @@ void AACDirector::Tick(float DeltaSeconds)
 			}
 		}
 	}
+	// Small things that go on whatever he does (his third play: "Need more small details like this!").
+	// The kitchen's wall clock ticks and its second hand steps once a second; the bedroom's window lets the street in:
+	// drips off the gutter, and now and then a car passing on the wet road below.
+	{
+		const double NowSmall = FPlatformTime::Seconds();
+		if (Beat == EACBeat::Home)
+		{
+			static double NextTick = 0.0;
+			const AActor* Clock = Find(TEXT("Kitchen_Clock"));
+			if (Clock && (NowSmall >= NextTick || NextTick - NowSmall > 7.0))
+			{
+				NextTick = NowSmall + 6.0;
+				UACSoundBank::Play(this, TEXT("clock_tick"), 0.2f, 1.0f, 0.0f, Clock->GetRootComponent());
+			}
+			if (AActor* Hand = Find(TEXT("Kitchen_ClockSecond")))
+			{
+				static TWeakObjectPtr<AActor> HandSeen;
+				static FVector Pivot, Offset0;
+				static FQuat Rot0;
+				if (HandSeen.Get() != Hand && Clock)
+				{
+					HandSeen = Hand;
+					Pivot = Clock->GetActorLocation();
+					Offset0 = Hand->GetActorLocation() - Pivot;
+					Rot0 = Hand->GetActorQuat();
+					Hand->GetRootComponent()->SetMobility(EComponentMobility::Movable);
+				}
+				if (HandSeen.Get() == Hand)
+				{
+					// six degrees a second, clockwise as he sees the face
+					const FVector Axis = FVector::XAxisVector;   // the clock hangs on the kitchen's east wall, its face to -X
+					const FQuat Turn(Axis, FMath::DegreesToRadians(-6.0f * FMath::Fmod(FMath::FloorToDouble(NowSmall), 60.0)));
+					Hand->SetActorLocationAndRotation(Pivot + Turn.RotateVector(Offset0), Turn * Rot0);
+				}
+			}
+		}
+		if (Beat >= EACBeat::DuelOne && Beat <= EACBeat::WifeFalls)
+		{
+			static double NextDrip = 0.0, NextCar = 0.0;
+			const AActor* Window = Find(TEXT("Mark_BedroomWindow"));
+			if (Window && (NowSmall >= NextDrip || NextDrip - NowSmall > 9.0))
+			{
+				NextDrip = NowSmall + 6.0;
+				UACSoundBank::Play(this, TEXT("gutter_drip"), 0.16f, 1.0f, 0.03f, Window->GetRootComponent());
+			}
+			if (NextCar < NowSmall - 120.0)
+			{
+				NextCar = NowSmall + FMath::FRandRange(8.0, 16.0);
+			}
+			if (Window && NowSmall >= NextCar && !UACSoundBank::IsSpeaking(this))
+			{
+				NextCar = NowSmall + FMath::FRandRange(28.0, 50.0);
+				UACSoundBank::Play(this, TEXT("car_wet"), 0.3f, 1.0f, 0.06f, Window->GetRootComponent());
+			}
+		}
+	}
 	if (!bSlateClapped && FPlatformTime::Seconds() - SlateAt >= SlateClap)
 	{
 		bSlateClapped = true;
