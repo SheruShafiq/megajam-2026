@@ -1158,8 +1158,20 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	// The light answers: a flash at the body; the hall's lamps pulse on every tenth of a chain.
 	if (KillLight)
 	{
+		// Its colour is the weapon's: warm for a blade, cold for a bullet, the blast's orange.
 		KillLight->SetWorldLocation(Chest + FVector(0, 0, 30.0f));
+		KillLight->SetLightColor(Kind == EKill::Shot || Kind == EKill::Returned ? FLinearColor(0.8f, 0.88f, 1.0f)
+			: (Kind == EKill::Blast ? FLinearColor(1.0f, 0.62f, 0.25f) : FLinearColor(1.0f, 0.5f, 0.38f)));
 		KillLightAt = FPlatformTime::Seconds();
+	}
+	// Peaks in the rhythm: every seventh of a chain the frame holds a breath longer.
+	if (Chain > 0 && Chain % 7 == 0 && Kind != EKill::Rank)
+	{
+		if (UACCombatSubsystem* Beat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+		{
+			Beat->SlowBeat(0.22f, 0.3f);
+		}
+		Punch = FMath::Max(Punch, 6.0f * CVarF(TEXT("ac.ChargePunch"), 1.0f));
 	}
 	if (Chain > 0 && Chain % 10 == 0)
 	{
@@ -2149,7 +2161,8 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 			continue;
 		}
 		const FVector Mid = Canvas->Project(Slash.At);
-		const FVector Ahead = Canvas->Project(Slash.At + (Slash.Dir + FVector::CrossProduct(FVector::UpVector, Slash.Dir) * 0.8f) * 50.0f + FVector(0, 0, 22.0f));
+		const float Tilt = FMath::Sin(Slash.When * 13.7) * 0.9f;   // each at its own angle
+		const FVector Ahead = Canvas->Project(Slash.At + (Slash.Dir + FVector::CrossProduct(FVector::UpVector, Slash.Dir) * 0.8f) * 50.0f + FVector(0, 0, 22.0f * Tilt));
 		if (Mid.Z <= 0.0f || Ahead.Z <= 0.0f)
 		{
 			continue;
