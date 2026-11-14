@@ -1,0 +1,153 @@
+{
+ "endpoint": "kling/v4/flash/image-to-video",
+ "common_start": "Static locked-off camera on a tripod, no camera movement, no zoom, no cuts, his whole body and both stools stay in frame the whole time. Real-time speed, no slow motion. He is alone; no one else ever appears. Anatomically correct: he has exactly two arms and two hands at all times. He stays seated on the stool the whole time. An old judge, very still and severe: his head moves before his body does and he wastes no movement. ",
+ "common_end": " Plain grey studio, nothing else moves.",
+ "first_frames": {
+  "judge_front": "frames2/judge_front.jpg"
+ },
+ "review_rule": "every generated video is looked at on full-size sheets before GEM-X",
+ "clips": [
+  {
+   "name": "judge_order",
+   "who": "judge",
+   "slot": "the opening: three strikes to silence the gallery (his note 6)",
+   "face": "camera",
+   "seconds": 4,
+   "prompt": "He lifts the gavel from the wrist and elbow and raps it down on the wooden block three times, three quick, hard, even raps, his eyes on the room in front of him and never on the gavel. After the third rap he holds the gavel up at shoulder height for a beat, then lowers it to rest on the block and sits still.",
+   "frame": "judge_front",
+   "cut_s": [
+    0.35,
+    2.63
+   ],
+   "measured": [
+    "moves from 0.27 s to 2.00 s; suggested cut 0.02 to 2.30",
+    "RightHand fastest 1.4 m/s at 1.27 s",
+    "LeftHand  fastest 0.1 m/s at 0.47 s",
+    "hips: travel at most 0.01 m (at 0.83 s), end 0.01 m from the start, height 0.66 to 0.67 m, forward (z) -0.01 to +0.00, side (x) -0.00 to +0.01"
+   ],
+   "bvh": "vidmo_judge_order.bvh",
+   "clip": "Vid_JudgeOrder",
+   "note": "three raps as asked; he looks at the gavel on the first, then at the room; lets go of the gavel at the end"
+  },
+  {
+   "name": "judge_verdict",
+   "who": "judge",
+   "slot": "the verdict: Gavel_Strike_Held (the game freezes on the raised gavel)",
+   "face": "camera",
+   "seconds": 5,
+   "prompt": "He raises the gavel slowly up beside his head and holds it there, completely still, for a full second and a half. Then his whole forearm brings it down hard onto the wooden block in one fast strike, and it stays down. He does not lift it again. His eyes come up slowly to look straight ahead. He sits still.",
+   "frame": "judge_front",
+   "cut_s": [
+    2.38,
+    3.57
+   ],
+   "measured": [
+    "moves from 0.27 s to 0.90 s; suggested cut 0.02 to 1.20",
+    "RightHand fastest 2.1 m/s at 0.77 s",
+    "LeftHand  fastest 0.1 m/s at 0.77 s",
+    "hips: travel at most 0.02 m (at 0.63 s), end 0.00 m from the start, height 0.65 to 0.67 m, forward (z) -0.00 to +0.02, side (x) -0.00 to +0.00"
+   ],
+   "bvh": "vidmo_judge_verdict.bvh",
+   "clip": "Vid_JudgeVerdict",
+   "note": "not as asked: no raised hold beside the head. He hovers the gavel low for 2.4 s, then one quick raise and strike. The cut keeps only that strike (1.2 s)"
+  },
+  {
+   "name": "judge_preside",
+   "who": "judge",
+   "slot": "Seated: presiding, alive (ten seconds to loop)",
+   "face": "camera",
+   "seconds": 10,
+   "prompt": "He presides over a courtroom, without ever striking the gavel. Slowly he looks to his left across the gallery, then to his right toward the dock, then down at the sheet of paper on his thigh, then up again straight ahead. He gives one slow nod. He leans forward a little, then settles back upright. The gavel stays resting on the block and his hands barely move. Slow, small, deliberate movements with long pauses.",
+   "frame": "judge_front",
+   "cut_s": [
+    0.0,
+    5.4
+   ],
+   "measured": [
+    "never faster than 0.6 m/s anywhere: a held pose",
+    "RightHand fastest 0.0 m/s at 4.53 s",
+    "LeftHand  fastest 0.0 m/s at 4.83 s",
+    "hips: travel at most 0.01 m (at 5.40 s), end 0.01 m from the start, height 0.67 to 0.68 m, forward (z) -0.01 to +0.00, side (x) -0.01 to +0.00"
+   ],
+   "bvh": "vidmo_judge_preside.bvh",
+   "clip": "Vid_JudgePreside",
+   "note": "looks to his left, back, then at 6 s lifts the gavel a little and looks down at the block: the cut keeps the first 5.4 s"
+  },
+  {
+   "name": "judge_read",
+   "who": "judge",
+   "slot": "reading the charge from the sheet",
+   "face": "camera",
+   "seconds": 8,
+   "prompt": "With his left hand he lifts the sheet of paper up in front of his chest and reads from it, his head tilted down toward it. He glances up over the top of the sheet, straight ahead, with a hard look, for a moment. He looks back down at the sheet and reads on. Then he lowers the sheet back onto his thigh and looks up. The gavel stays resting on the block the whole time.",
+   "frame": "judge_front",
+   "cut_s": [
+    0.4,
+    7.9
+   ],
+   "measured": [
+    "never faster than 0.6 m/s anywhere: a held pose",
+    "RightHand fastest 0.3 m/s at 1.23 s",
+    "LeftHand  fastest 0.4 m/s at 6.40 s",
+    "hips: travel at most 0.04 m (at 6.03 s), end 0.02 m from the start, height 0.64 to 0.67 m, forward (z) -0.04 to +0.00, side (x) -0.01 to +0.00"
+   ],
+   "bvh": "vidmo_judge_read.bvh",
+   "clip": "Vid_JudgeRead",
+   "note": "lifts the sheet with his left hand, reads, a glance up, lowers it; the right hand leaves the gavel for his thigh"
+  },
+  {
+   "name": "judge_gallery",
+   "who": "judge",
+   "slot": "silencing the gallery with a look",
+   "face": "camera",
+   "seconds": 4,
+   "prompt": "He sits still for a moment. Then his head snaps round to his right, toward something off to the side, and he holds a hard, unblinking stare in that direction for two seconds, his body hardly turning. Then his head returns slowly to face straight ahead. The gavel stays resting on the block.",
+   "frame": "judge_front",
+   "cut_s": [
+    0.0,
+    4.0
+   ],
+   "measured": [
+    "never faster than 0.6 m/s anywhere: a held pose",
+    "RightHand fastest 0.2 m/s at 2.47 s",
+    "LeftHand  fastest 0.1 m/s at 1.27 s",
+    "hips: travel at most 0.01 m (at 2.40 s), end 0.00 m from the start, height 0.67 to 0.68 m, forward (z) -0.01 to +0.00, side (x) -0.01 to +0.00"
+   ],
+   "bvh": "vidmo_judge_gallery.bvh",
+   "clip": "Vid_JudgeGallery",
+   "note": "the head turns to his right and holds, with a small lift of the gavel at 2.4 s"
+  },
+  {
+   "name": "judge_lean",
+   "who": "judge",
+   "slot": "leaning in to speak to the accused",
+   "face": "camera",
+   "seconds": 5,
+   "prompt": "He lifts the gavel off the block and leans his upper body forward from the hips, pointing the handle end of the gavel straight ahead at someone in front of him, as he speaks sternly to them for two seconds. Then he settles back upright, rests the gavel on the block again and sits still.",
+   "frame": "judge_front",
+   "cut_s": [
+    0.72,
+    4.43
+   ],
+   "measured": [
+    "moves from 0.23 s to 3.40 s; suggested cut 0.00 to 3.70",
+    "RightHand fastest 1.4 m/s at 2.37 s",
+    "LeftHand  fastest 0.2 m/s at 2.57 s",
+    "hips: travel at most 0.04 m (at 1.20 s), end 0.01 m from the start, height 0.66 to 0.68 m, forward (z) -0.01 to +0.01, side (x) -0.04 to +0.01"
+   ],
+   "bvh": "vidmo_judge_lean.bvh",
+   "clip": "Vid_JudgeLean",
+   "note": "leans in and points the gavel straight at the camera: the arm is foreshortened, so its reach is the solver's guess"
+  }
+ ],
+ "limb_check": "all six looked at on 4 x 4 sheets, the body about 410 px tall: two arms throughout. Sixteen frames a clip, not every frame.",
+ "her_takes": {
+  "what": "his wife's two phone takes of the judge, solved by the same GEM-X road from copies cropped to her and the block (the uncropped upright video stalled the tracker twice)",
+  "files": {
+   "vidmo_judge_her_take1_standard_cut.bvh": "25.9 s, every standard-cut scene in one take, not cut into scenes",
+   "vidmo_judge_her_take2_fourth_charge.bvh": "10.0 s, the fourth charge: reading, then the gavel (7.5 to 9.7 s)"
+  },
+  "limits": "only her upper body was in frame: the legs are the solver's invention (it sits her on a chair, hips 0.41 to 0.54 m). A hooded top hides shoulders and neck. Her gavel hand reaches 0.8 and 1.4 m/s at its fastest; the generated judge's 1.4 to 2.1 m/s.",
+  "videos": "D:/t/judge_takes, outside the repo: a real person"
+ }
+}

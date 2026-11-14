@@ -3223,3 +3223,24 @@ parry. [1] Subtitles in Lato Bold (SIL OFL, logged under sourced assets) with a 
 drop: `subtitles_lato.png`. [14] Vee set 1.2 cm down (`ac.VeeSink`). Not done yet: the HUD's designed look (a mock-up
 first, his note 5), Axon's chest (Blender, note 4), the rest of Clyde's argument re-voiced (waits for his picks).
 **Built, framed; not played.**
+
+### 2026-11-14 (day 3), 01:05-02:05 by the PC clock: the judge twice, to choose from: his wife's takes and a generated judge (claude-vidmo)
+**What the human said.** His wife filmed the judge in two takes (every standard-cut scene; the fourth charge), and on
+my question which to use: "Both, and then we'll choose whatever has better results."
+- **Her takes** (a real person: the videos stay outside the repo). Phone held upright, seated against pillows, a
+  sheet in one hand and a stand-in gavel in the other, the block on a box in front. GEM-X's tracker stalled twice on
+  the full upright frame (20 minutes without a result); on copies cropped to her and the block and scaled to 720 px
+  it solved the 10 s take in 5 minutes and the 26 s take in 9. Only her upper body was in frame, so the legs are the
+  solver's invention; her arms, the sheet and the gavel strikes come through.
+- **A generated judge**: one first frame (an old, upright performer on a stool, the block on a second stool at his
+  elbow, his whole body in view) and six videos, 36 s: three raps to silence the gallery (his note 6), the verdict,
+  presiding, reading the charge, a hard look at the gallery, leaning in. $3.41; $12.97 for the whole road; about $15
+  of fal left. All six reviewed at size before solving: two arms throughout. One is not what was asked: the verdict
+  has no raised, held gavel (he hovers it low, then strikes once).
+- Both sources solved, turned to face the camera, measured; the generated six cut to their moves. Files and what is
+  odd about each: `Handoff/anim/vidmo/set_judge.json`. The solved figure was compared with its video at one key frame
+  per clip (generated) and five frames across her long take.
+- **Tested and not.** Stick figures beside the videos only. Never on the judge's body, not in the game, not played.
+  The game seats him behind a bench: either source needs his own seated legs kept and only the upper body taken.
+
+![The generated judge: three raps, the strike, reading, the look, leaning in, presiding](devlog/img/2026-11-14-vidmo-judge-generated.jpg)

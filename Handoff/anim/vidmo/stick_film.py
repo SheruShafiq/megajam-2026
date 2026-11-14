@@ -50,8 +50,15 @@ def vid(f):
     i = min(len(frames) - 1, int(round((a.t0 + f / fps) * vfps)))
     img = frames[i]
     h, w = img.shape[:2]
-    c = img[:, (w - h) // 2:(w + h) // 2]
-    return cv2.resize(c, (ps.W, ps.H))
+    if w >= h:                                   # landscape: the middle square
+        c = img[:, (w - h) // 2:(w + h) // 2]
+        return cv2.resize(c, (ps.W, ps.H))
+    k = ps.H / float(h)                          # portrait (a phone held upright): the whole frame, bars at the sides
+    r = cv2.resize(img, (int(w * k), ps.H))
+    pad = np.zeros((ps.H, ps.W, 3), np.uint8)
+    x0 = (ps.W - r.shape[1]) // 2
+    pad[:, x0:x0 + r.shape[1]] = r
+    return pad
 
 
 tmp = a.out + ".raw.mp4"
