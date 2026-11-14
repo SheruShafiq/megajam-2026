@@ -70,6 +70,8 @@ static TAutoConsoleVariable<int32> CVarChargeAutoParry(TEXT("ac.ChargeAutoParry"
 	TEXT("1: anything that would hit him he knocks aside by himself (his note, Nov 14); a Space timed to the white line still sends a bullet back. 0: a hit costs the chain and a stagger."));
 static TAutoConsoleVariable<float> CVarChargeDash(TEXT("ac.ChargeDash"), 650.0f,
 	TEXT("How far a press of Shift dashes him, cm (held, he runs). 0: no dash."));
+static TAutoConsoleVariable<int32> CVarChargeBlood(TEXT("ac.ChargeBlood"), 1,
+	TEXT("1: a brief spray on a blade's kill, as in the other fights (the drops on the floor gone in three seconds: nothing stays). 0: none (the white stroke only)."));
 static TAutoConsoleVariable<int32> CVarChargeRounds(TEXT("ac.ChargeRounds"), 6,
 	TEXT("Rounds in the pistol in the hall. Each knife kill puts one back."));
 
@@ -1132,7 +1134,14 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		{
 			const float Stop = CVarChargeHitstop.GetValueOnGameThread() * (Kind == EKill::Rank ? 0.55f : 1.0f) * (1.0f + 0.012f * FMath::Min(Chain, 25));
 			Combat->Hitstop(Stop);
-			Combat->Sparks(Chest, Along.GetSafeNormal2D(), 8, 420.0f);
+			if (CVarChargeBlood.GetValueOnGameThread() != 0 && Spaced(TEXT("blood"), 0.08))
+			{
+				Combat->Blood(Chest, Along.GetSafeNormal2D() + FVector(0, 0, 0.25f), Arm == EArm::Sword ? 10 : 7, 300.0f);
+			}
+			else
+			{
+				Combat->Sparks(Chest, Along.GetSafeNormal2D(), 8, 420.0f);
+			}
 		}
 		if (AACPlayer* Him = Player.Get())
 		{
@@ -1624,9 +1633,25 @@ void AACCharge::TickHall(float DeltaSeconds)
 		{
 			continue;
 		}
-		if (Lamp.DieAt < 0.0 && Count >= 4 && Lamp.Along < HimAlong - 1100.0f)
+		// A lamp goes out when everyone who stood in its light is dead: the hall darkens where the firm is gone and
+		// stays lit where some of them remain (which also shows him where the last ones are).
+		if (Lamp.DieAt < 0.0 && Count >= 4 && Spaced(TEXT("lampcheck"), 0.0))
 		{
-			Lamp.DieAt = T + FMath::FRandRange(0.0f, 0.5f);
+			bool bAnyone = false;
+			const FVector Pool = Light->GetActorLocation();
+			for (const FMind& Mind : Minds)
+			{
+				const AACCrowd* Body = Mind.Body.Get();
+				if (Body && !Mind.bReserve && Mind.State != EMind::Dead && FVector::DistSquared2D(Body->GetActorLocation(), Pool) < 1000.0f * 1000.0f)
+				{
+					bAnyone = true;
+					break;
+				}
+			}
+			if (!bAnyone)
+			{
+				Lamp.DieAt = T + FMath::FRandRange(0.1f, 0.6f);
+			}
 		}
 		if (Lamp.DieAt < 0.0 || T < Lamp.DieAt)
 		{
