@@ -55,8 +55,8 @@ static TAutoConsoleVariable<int32> CVarChargeAlive(TEXT("ac.ChargeAlive"), 28,
 	TEXT("Most of the firm standing at once (the rest come in as they fall). Lower it if the frame rate drops."));
 static TAutoConsoleVariable<float> CVarChargeSpot(TEXT("ac.ChargeSpot"), 2600.0f,
 	TEXT("The follow spot on him in the hall, candelas (0: off). The hall is dark between its lamps; the film keeps its star lit."));
-static TAutoConsoleVariable<int32> CVarChargeRagdoll(TEXT("ac.ChargeRagdoll"), 1,
-	TEXT("1: a body killed in the hall falls by physics, thrown along the blow. 0: it plays a fall clip."));
+static TAutoConsoleVariable<int32> CVarChargeRagdoll(TEXT("ac.ChargeRagdoll"), 0,
+	TEXT("1: a body killed in the hall falls by physics, thrown along the blow (TRIAL: the auto-made physics assets float some bodies up; off until fixed). 0: a fall clip and a slide along the blow."));
 static TAutoConsoleVariable<int32> CVarChargeRounds(TEXT("ac.ChargeRounds"), 6,
 	TEXT("Rounds in the pistol in the hall. Each knife kill puts one back."));
 
@@ -201,6 +201,10 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 	CrowdPhysics[0] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdMen.PA_CrowdMen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	CrowdPhysics[1] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdWomen.PA_CrowdWomen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 
+	// They had no idea he was coming: the hall opens on their talk, and no music. The first kill cuts it dead.
+	UACSoundBank::Music(this, NAME_None, 0.0f, 0.4f);
+	UACSoundBank::Ambience(this, TEXT("charge_firm"), 0.55f, 0.3f);
+
 	SpawnTableau();
 }
 
@@ -276,13 +280,32 @@ void AACCharge::SpawnTableau()
 	// They had no idea he was coming: the firm stands about in twos and threes down the hall, talking, unarmed to look
 	// at. The last of them waits at the court's doors.
 	const int32 Want = FMath::Clamp(CVarChargeAlive.GetValueOnGameThread(), 8, 113);
-	int32 Placed = 0;
-	float Along = 650.0f;
-	while (Placed < Want && Along < Length - 350.0f)
+	// Where they stand: in the pools under the hall's lamps (the opening picture: islands of them down the red hall).
+	TArray<float> Pools;
+	for (const FLamp& Lamp : Lamps)
 	{
+		if (Lamp.Along > 600.0f && Lamp.Along < Length - 300.0f)
+		{
+			Pools.Add(Lamp.Along);
+		}
+	}
+	if (Pools.Num() == 0)
+	{
+		for (float Along = 800.0f; Along < Length - 300.0f; Along += 800.0f)
+		{
+			Pools.Add(Along);
+		}
+	}
+	int32 Placed = 0;
+	int32 Turn = 0;
+	while (Placed < Want && Turn < 200)
+	{
+		const float Pool = Pools[Turn % Pools.Num()];
+		const float Side = (Turn / Pools.Num()) % 2 == 0 ? 1.0f : -1.0f;
+		++Turn;
 		const int32 Group = FMath::Min(FMath::RandRange(2, 4), Want - Placed);
-		const float Across = FMath::FRandRange(-HalfWidth + 80.0f, HalfWidth - 80.0f);
-		const FVector Centre = HallPoint(Along, Across);
+		const float Across = Side * FMath::FRandRange(90.0f, HalfWidth - 120.0f);
+		const FVector Centre = HallPoint(Pool + FMath::FRandRange(-260.0f, 260.0f), Across);
 		for (int32 Member = 0; Member < Group; ++Member)
 		{
 			const float Angle = (2.0f * PI * Member) / Group + FMath::FRandRange(-0.4f, 0.4f);
@@ -294,7 +317,6 @@ void AACCharge::SpawnTableau()
 				++Placed;
 			}
 		}
-		Along += FMath::FRandRange(240.0f, 380.0f) * (4500.0f / FMath::Max(Length, 1000.0f));
 	}
 	// The one at the doors.
 	if (Spawn(HallPoint(Length - 140.0f, 0.0f), (-Forward).Rotation().Yaw, ERole::Door, false))
@@ -839,6 +861,8 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	if (Count == 1)
 	{
 		UACSoundBank::Play(this, TEXT("gallery_gasp"), 0.8f);   // they had no idea
+		UACSoundBank::Ambience(this, TEXT("amb_dream"), 0.32f, 0.05f);
+		UACSoundBank::Music(this, TEXT("music_charge"), 0.55f, 0.08f);
 		Alert(Chest, 1300.0f, 0.2f);
 	}
 	Alert(Chest, Kind == EKill::Shot ? 900.0f : 650.0f, 0.2f);
@@ -889,21 +913,31 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 					Mind.bRagdoll = true;
 					Mind.Slide = FVector::ZeroVector;
 					Mesh->SetPhysicsAsset(Physics, true);
+					// The floor and the walls only: bodies falling on bodies in a heap threw each other across the hall.
 					Mesh->SetCollisionProfileName(TEXT("Ragdoll"));
-					Mesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-					Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
-					Mesh->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
-					Mesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+					Mesh->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+					Mesh->SetCollisionResponseToAllChannels(ECR_Ignore);
+					Mesh->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+					Mesh->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
 					Mesh->SetAllBodiesSimulatePhysics(true);
 					Mesh->SetSimulatePhysics(true);
 					Mesh->WakeAllRigidBodies();
-					Mesh->SetAllPhysicsLinearVelocity(Mind.Thrown * 0.75f + FVector(0, 0, 50.0f));
-					Mesh->AddImpulseToAllBodiesBelow(Mind.Thrown * 0.35f, TEXT("spine_02"), true, true);
+					Mesh->SetAllPhysicsLinearVelocity(Mind.Thrown * 0.6f + FVector(0, 0, 30.0f));
+					Mesh->AddImpulseToAllBodiesBelow(Mind.Thrown * 0.25f, TEXT("spine_02"), true, true);
 				}
 				else
 				{
 					Mind.bRagdoll = true;   // no physics asset: the fall clip stands
 				}
+			}
+			if (Mind.bRagdoll && !Mind.bPutAway && Body->GetMesh()->IsSimulatingPhysics()
+				&& Body->GetMesh()->GetBoneLocation(TEXT("pelvis")).Z < FloorZ - 300.0f)
+			{
+				// Through the floor (it must never happen; if it does, the body is gone, not falling forever).
+				Body->GetMesh()->SetSimulatePhysics(false);
+				Body->SetActorHiddenInGame(true);
+				Mind.bPutAway = true;
+				continue;
 			}
 			if (!Mind.Slide.IsNearlyZero())
 			{

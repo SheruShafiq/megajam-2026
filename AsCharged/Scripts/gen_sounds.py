@@ -171,6 +171,8 @@ SOUNDS = {
                     "A big old theatre stage light switched off: an electrical crackle and fizz, a heavy relay clunk, the hum cutting out, in a large empty hall, no voices"),
     "charge_lamp_2": ("sfx", "the 114: a hall lamp dying behind him (take two)", 1.5,
                       "A big old theatre stage light switched off: an electrical crackle and fizz, a heavy relay clunk, the hum cutting out, in a large empty hall, no voices"),
+    "charge_firm": ("loop", "the 114: the firm talking among themselves before he comes in (cut dead by the first kill)", 15.0,
+                    "A large dark hall full of men and women in suits talking low among themselves after hours, many indistinct voices, one short laugh, a glass set down, slow footsteps, smoke and murmur, reverberant stone room, no music, no clear words"),
     "charge_return": ("sfx", "the 114: a bullet cut out of the air and sent back down its line", 1.2,
                       "A bullet struck by a steel blade: a sharp bright metallic ping and a fast whip crack zipping away, then a dull distant thud, close, cinematic, no voices"),
 
