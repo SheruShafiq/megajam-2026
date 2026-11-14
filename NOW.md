@@ -52,6 +52,8 @@ Done = ticked here; a line not reached by 23:00 says so. Numbers are his notes.
    (44); the last shot reads (45). HUD as above (11). The exhibit lines in the night.
 6. [ ] Package and unattended run.
 
+**His word, Nov 14 17:00: the 114 lane stays an experiment and is not merged into tonight's build.**
+
 ## His second play, Nov 14 16:15 (driver: claude-main), in this order
 Liked: the judge steadier, Clyde's ink and eyes, the wash with sound, the window view, the fire's clip, the ending,
 the HUD strip, the reload turn. To fix: guns held by the grip (Clyde and Axon) and put away when not in use; a
