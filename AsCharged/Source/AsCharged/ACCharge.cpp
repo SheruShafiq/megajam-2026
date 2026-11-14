@@ -13,6 +13,7 @@
 #include "Components/SpotLightComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/PointLight.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -54,6 +55,8 @@ static TAutoConsoleVariable<int32> CVarChargeAlive(TEXT("ac.ChargeAlive"), 28,
 	TEXT("Most of the firm standing at once (the rest come in as they fall). Lower it if the frame rate drops."));
 static TAutoConsoleVariable<float> CVarChargeSpot(TEXT("ac.ChargeSpot"), 2600.0f,
 	TEXT("The follow spot on him in the hall, candelas (0: off). The hall is dark between its lamps; the film keeps its star lit."));
+static TAutoConsoleVariable<int32> CVarChargeRagdoll(TEXT("ac.ChargeRagdoll"), 1,
+	TEXT("1: a body killed in the hall falls by physics, thrown along the blow. 0: it plays a fall clip."));
 static TAutoConsoleVariable<int32> CVarChargeRounds(TEXT("ac.ChargeRounds"), 6,
 	TEXT("Rounds in the pistol in the hall. Each knife kill puts one back."));
 
@@ -167,6 +170,10 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 				Lamp.Light = *It;
 				Lamp.Base = Light->Intensity;
 				Lamp.Along = Along;
+				Lamp.bShadows = Light->CastShadows;
+				// Seven cube shadow maps over a hundred skinned bodies overflowed the shadow pass: the follow spot
+				// keeps the shadows that matter (his and those close to him); the hall's lamps light without.
+				Light->SetCastShadows(false);
 				Lamps.Add(Lamp);
 			}
 		}
@@ -190,6 +197,9 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 	FollowSpot->SetVolumetricScatteringIntensity(0.6f);
 	FollowSpot->SetLightingChannels(true, true, false);
 	FollowSpot->SetWorldLocationAndRotation(InPlayer->GetActorLocation() + FVector(0, 0, 560.0f), FRotator(-90.0f, 0, 0));
+
+	CrowdPhysics[0] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdMen.PA_CrowdMen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	CrowdPhysics[1] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdWomen.PA_CrowdWomen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 
 	SpawnTableau();
 }
@@ -236,6 +246,8 @@ AACCrowd* AACCharge::Spawn(const FVector& At, float Yaw, ERole InRole, bool bAle
 	// A hundred skinned bodies in the ray-traced scene was 12 ms a frame and over the geometry budget: they are lit
 	// and shadowed as usual, and left out of the ray tracing.
 	Body->GetMesh()->bVisibleInRayTracing = false;
+	Body->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;   // behind him, nobody animates
+	Body->GetMesh()->bEnableUpdateRateOptimizations = true;                                                    // far off, less often
 	Body->GetMesh()->MarkRenderStateDirty();
 	FMind Mind;
 	Mind.Body = Body;
@@ -771,6 +783,8 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	// Thrown along the blow: harder from the long step and a returned bullet.
 	const float Throw = Kind == EKill::Rank ? 420.0f : (Kind == EKill::Shot || Kind == EKill::Returned ? 260.0f : 330.0f);
 	Mind.Slide = Along.GetSafeNormal2D() * Throw;
+	Mind.Thrown = Along.GetSafeNormal2D() * Throw;
+	Mind.bRagdoll = false;
 	Body->SetActorRotation(FRotator(0, (-Along).Rotation().Yaw + FMath::FRandRange(-25.0f, 25.0f), 0));
 
 	const double T = Now();
@@ -864,6 +878,33 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 		const float Age = static_cast<float>(T - Mind.StateAt);
 		if (Mind.State == EMind::Dead)
 		{
+			if (!Mind.bRagdoll && Age > 0.1f && CVarChargeRagdoll.GetValueOnGameThread() != 0)
+			{
+				// The blow lands, then the body goes, by physics, along it.
+				USkeletalMeshComponent* Mesh = Body->GetMesh();
+				const USkeletalMesh* Asset = Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr;
+				const bool bWoman = Asset && Asset->GetSkeleton() && Asset->GetSkeleton()->GetName().Contains(TEXT("Wife"));
+				if (UPhysicsAsset* Physics = CrowdPhysics[bWoman ? 1 : 0])
+				{
+					Mind.bRagdoll = true;
+					Mind.Slide = FVector::ZeroVector;
+					Mesh->SetPhysicsAsset(Physics, true);
+					Mesh->SetCollisionProfileName(TEXT("Ragdoll"));
+					Mesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+					Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+					Mesh->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+					Mesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+					Mesh->SetAllBodiesSimulatePhysics(true);
+					Mesh->SetSimulatePhysics(true);
+					Mesh->WakeAllRigidBodies();
+					Mesh->SetAllPhysicsLinearVelocity(Mind.Thrown * 0.75f + FVector(0, 0, 50.0f));
+					Mesh->AddImpulseToAllBodiesBelow(Mind.Thrown * 0.35f, TEXT("spine_02"), true, true);
+				}
+				else
+				{
+					Mind.bRagdoll = true;   // no physics asset: the fall clip stands
+				}
+			}
 			if (!Mind.Slide.IsNearlyZero())
 			{
 				Body->AddActorWorldOffset(Mind.Slide * DeltaSeconds, false);
@@ -887,6 +928,10 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			{
 				Mind.bPaused = true;
 				Body->GetMesh()->bPauseAnims = true;   // a body on the floor costs nothing
+				if (Body->GetMesh()->IsSimulatingPhysics())
+				{
+					Body->GetMesh()->PutAllRigidBodiesToSleep();
+				}
 				Body->GetMesh()->SetCastShadow(false);
 			}
 			if (Mind.bPaused && Age > 6.0f && !Body->WasRecentlyRendered(0.5f))
@@ -1206,6 +1251,17 @@ void AACCharge::TickAuto(float DeltaSeconds)
 	{
 		Him->InputMove(FVector2D(0.0f, 1.0f));
 	}
+	if (T >= AutoRankAt && Count > 6)
+	{
+		// Now and then the long step, so that it is tested too.
+		AutoRankAt = T + FMath::FRandRange(4.0f, 7.0f);
+		const int32 Line = FindStepTarget(CVarChargeRank.GetValueOnGameThread(), 30.0f);
+		if (Line >= 0)
+		{
+			BeginStep(Line, CVarChargeRank.GetValueOnGameThread(), true);
+			return;
+		}
+	}
 	if (T >= AutoNextAt)
 	{
 		AutoNextAt = T + FMath::FRandRange(0.15f, 0.4f);
@@ -1294,6 +1350,7 @@ void AACCharge::EndPlay(const EEndPlayReason::Type Reason)
 		if (APointLight* Light = Lamp.Light.Get())
 		{
 			Light->GetLightComponent()->SetIntensity(Lamp.Base);
+			Light->GetLightComponent()->SetCastShadows(Lamp.bShadows);
 		}
 	}
 	if (AACPlayer* Him = Player.Get())

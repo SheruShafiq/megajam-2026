@@ -72,6 +72,8 @@ private:
 		bool bPaused = false;
 		bool bReserve = false;    // spawned under the opening shot, waiting out of sight to come in
 		bool bPutAway = false;    // a body long down and out of the picture, hidden
+		bool bRagdoll = false;    // gone to physics (or settled on its fall clip)
+		FVector Thrown = FVector::ZeroVector;
 		float Eyes = 1.0f;
 	};
 
@@ -112,10 +114,11 @@ private:
 	TWeakObjectPtr<AACPlayer> Player;
 	TArray<FMind> Minds;
 	UPROPERTY() TObjectPtr<USpotLightComponent> FollowSpot;
+	UPROPERTY() TObjectPtr<class UPhysicsAsset> CrowdPhysics[2];
 	UPROPERTY() TArray<TObjectPtr<AACCrowd>> Bodies;   // kept alive while the scene lasts
 	TArray<TWeakObjectPtr<AActor>> HiddenExtras;       // the montage's crowd, put away while the vent plays
 
-	struct FLamp { TWeakObjectPtr<APointLight> Light; float Base = 0.0f; float Along = 0.0f; double DieAt = -1.0; bool bHeard = false; };
+	struct FLamp { TWeakObjectPtr<APointLight> Light; float Base = 0.0f; float Along = 0.0f; double DieAt = -1.0; bool bHeard = false; bool bShadows = true; };
 	TArray<FLamp> Lamps;
 
 	FVector Origin = FVector::ZeroVector;   // the hall's start mark
@@ -159,6 +162,7 @@ private:
 	int32 MoveTarget = -1;
 
 	double AutoNextAt = 0.0;
+	double AutoRankAt = 0.0;
 	bool bAuto = false;
 	float KickedArm = 0.0f;
 };
