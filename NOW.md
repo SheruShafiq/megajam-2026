@@ -120,6 +120,24 @@ In this order; time-box: guns right in every scene by 05:00, or `ac.GunHold 0` (
       already read (frame 5 of the sheet): that is the level. Switch back: `ac.GloveInk 0`.
 **What waits for this:** 75 to 83 and 68, 72, 71 below. Hands are in every scene a judge sees.
 
+## The street opening: the driver's, after the gun pass's P1-P4 (his word, Nov 15 small hours: "Yes, hand it over")
+Built by `claude-street` in Blender only (commits a718678c, ac5c4849): 25 new Rodin pieces plus five from Nov 12,
+161 placements, frames in `Handoff/street/preview/`. His brief: Clyde steps off a bus at the end of his street, on a
+call from the agency, refusing ("I won't do it, no matter what"); he cuts the call and walks home. Dark street, lamps,
+a small bar with neon, moonlight, stars. Theme: the night the court never saw, opened as the first take of his cut.
+Time-box 4 hours from the start; fallback: the night opens as today, the street stays in the dev log and the video.
+- [ ] **S1. Import** the fitted GLBs `Handoff/props/generated/SM_St*.glb` (plus `SM_StreetLamp`, `SM_Car`,
+      `SM_Bicycle`, `SM_Dustbin`, `SM_Bench`) the way the Nov 12 pieces came in; ground from the three tiling
+      pictures in `generated/fal/street_*` (road 3 m, paving 1.2 m, gardens 2 m a tile).
+- [ ] **S2. Place** from `Handoff/street/street_layout.json` (Unreal cm and yaw, one entry per placement) in
+      `make_sets.py`, with collision on houses, walls, cars, bus and lamps. `build_street.py` is the reference.
+- [ ] **S3. Light it in the engine:** warm point lights at every lamp's lantern (about 4 m up), moon as a cool
+      directional light, emissive on the windows (yellow parts of the texture) and on the three neon signs (their
+      bright tubes), the film's grey of 5 in mind. Blender's glow is only the reference.
+- [ ] **S4. The beat:** player spawned at the bus, the call as voice (fal speech, Clyde's voice, lines to write with
+      him), hang-up, free walk to the door, the cut at the door. Feel numbers his.
+- [ ] **S5. Frame it** from the player's camera, then his play. "Built, not played" until then.
+
 ## From the idea store, on his yes (Nov 14, 20:50: "I like all your ideas ... add them to the driver's work list")
 Round four, `IDEAS.md` 67-74. Built already: 67, 69, 70, 73. Tried and taken out: 74 (breath does not show in the
 roof's light). Left for the driver, tonight or before gate four; after 14:00 on Nov 15 nothing new goes in:
@@ -217,7 +235,7 @@ kills and he is the one man who can cut a bullet out of the air.**
 - Order of work is by score: the fights and the first two minutes first.
 
 ## Not being built (do not start these)
-New settings or menu work. New bodies or refits. Sets of takes to choose from. The street. Carrying the bodies.
+New settings or menu work. New bodies or refits. Sets of takes to choose from. Carrying the bodies.
 Cloth. A sixth set. New tools or probes. Anything in `PLAN.md`, `IDEAS.md` or the old queue that is not on this page.
 
 ## The human's own list (nobody else can do these)
