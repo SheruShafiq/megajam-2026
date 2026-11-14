@@ -146,6 +146,21 @@ order, cheapest and surest first; what is not in by gate four (Nov 15, 14:00) is
 - [ ] **82. The door he left open** (10 min, check first): open in the fire's shot, the hall's light across the path.
 - [ ] **83. A hand-held night, a locked-off court** (20 min; `ac.Handheld`, 0 is today): his number to set.
 
+**The light pass: after 75-83, not before (his word, Nov 15, 00:20: "Only after 75–83").** The night is the uncut
+film, so it gets real light; the court stays flat (theme). Night only, fights first. Estimate 3.5 h, so count 6; still
+under the 14:00 rule: what is not in by gate four is not done. Each piece: frames from the player's camera, in
+motion; slow and steady (no jitter: his tone rule). Through `make_fx.py` / `make_sets.py`, Niagara and materials only.
+- [ ] **L1. The bullet cut is the best moment in the game** (ideas 3 and 12, 1 h): a ring of bent air where the
+      blade meets the bullet; the sparks collide with the floor and skitter; three or four carry a small light
+      that lights the floor and his face as they die. Tuned for the film's grey of 5.
+- [ ] **L2. Air you can see** (idea 10, 1 h): volumetric light shafts with slow dust through the bedroom window and
+      the kitchen. Costs frame time on his 4060: measured in a package. Switch: `ac.Volumetric 0`.
+- [ ] **L3. Light that moves** (idea 45, 1 h): a light function on the moon's lamp throws slow branch shadows and
+      rain running down the pane across the bedroom wall. Switch: `ac.MoonMotion 0`.
+- [ ] **L4. A trail on the knife** (idea 3, 30 min): a Niagara ribbon on the tip, only on a committed blow, so it is
+      also the tell (note 26). Switch: `ac.BladeTrail 0`.
+Not in: lamps shot out (idea 44, gameplay this late); the 114's light (the charge lane's).
+
 ## Added by review three: things that are missing, so they never become a note (driver; why: `REVIEW.md` A and B)
 - [x] **R1. A way past a fight, on the slate, before any other fight work (30 min). Decided by him, 14:45:** "if u
       die thrice the game offers to skip forward. Not ease the fight silently or just skip forward." So: after the
