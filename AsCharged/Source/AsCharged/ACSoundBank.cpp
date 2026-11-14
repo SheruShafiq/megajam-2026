@@ -1,4 +1,6 @@
 #include "ACSoundBank.h"
+#include "Sound/SoundAttenuation.h"
+#include "Components/AudioComponent.h"
 #include "ACTuning.h"
 
 #include "AssetRegistry/AssetData.h"
@@ -209,7 +211,7 @@ float UACSoundBank::Duration(const UObject* WorldContext, FName Name)
 	return Sound ? Sound->GetDuration() : 0.0f;
 }
 
-void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, float Pitch, float PitchSpread)
+void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, float Pitch, float PitchSpread, USceneComponent* From)
 {
 	UACSoundBank* Bank = Get(WorldContext);
 	if (!Bank)
@@ -253,10 +255,34 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 				// A line is held, so skipping ahead can stop it (Nov 13: "when I skip forward all the voices play together").
 				// Created, marked as a game sound, then started: SpawnSound2D marks every sound it makes as a UI sound, and
 				// UI sounds play through a pause (Nov 13 night, his note 3: the line went on speaking in the pause).
-				if (UAudioComponent* Line = UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain * Fader, FinalPitch, 0.0f, nullptr, false, true))
+				// A body in the room speaks from where it stands: panned by the camera, hardly quieter across a room.
+				static USoundAttenuation* InRoom = nullptr;
+				if (!InRoom)
+				{
+					InRoom = NewObject<USoundAttenuation>(GetTransientPackage(), TEXT("ACVoiceInRoom"));
+					InRoom->AddToRoot();
+					FSoundAttenuationSettings& Room = InRoom->Attenuation;
+					Room.bAttenuate = true;
+					Room.bSpatialize = true;
+					Room.AttenuationShape = EAttenuationShape::Sphere;
+					Room.AttenuationShapeExtents = FVector(700.0f, 0.0f, 0.0f);
+					Room.FalloffDistance = 4000.0f;
+					Room.dBAttenuationAtMax = -9.0f;
+					Room.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
+					Room.NonSpatializedRadiusStart = 60.0f;
+					Room.NonSpatializedRadiusEnd = 20.0f;
+					Room.NonSpatializedRadiusMode = ENonSpatializedRadiusSpeakerMapMode::OmniDirectional;
+				}
+				UAudioComponent* Line = From
+					? UGameplayStatics::SpawnSoundAttached(Sound, From, NAME_None, FVector(0, 0, 60.0f), EAttachLocation::KeepRelativeOffset, true, Volume * MasterGain * Fader, FinalPitch, 0.0f, InRoom, nullptr, true)
+					: UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain * Fader, FinalPitch, 0.0f, nullptr, false, true);
+				if (Line)
 				{
 					Line->bIsUISound = false;
-					Line->Play();
+					if (!Line->IsPlaying())
+					{
+						Line->Play();
+					}
 					Bank->Speaking = Line;
 				}
 			}

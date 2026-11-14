@@ -271,7 +271,10 @@ void AACGameMode::Retake()
 	++Take;
 	Assist = FMath::Min(Assist + 1, 6);   // six falls is the most the film asks of anyone before it gives all the help it has
 	TakeStamp = FPlatformTime::Seconds();
-	UACSoundBank::Play(this, TEXT("slate"), 0.9f);
+	if (!Director || Director->GetBeat() == EACBeat::Rehearsal)
+	{
+		UACSoundBank::Play(this, TEXT("slate"), 0.9f);   // in the film the slate's own clap is the sound
+	}
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		Combat->CancelExchange();
@@ -287,5 +290,6 @@ void AACGameMode::Retake()
 	if (Director && Director->GetBeat() != EACBeat::Rehearsal)
 	{
 		Director->RestartBeat();   // the scene is set again from its marks
+		Director->ShowSlate(true);  // and the next take of it is slated (his note 14, Nov 14)
 	}
 }

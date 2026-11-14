@@ -144,7 +144,7 @@ void AACEnemy::BeginPhaseOne()
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
 	Hold(EACHeld::KnifeForward, EACHeld::None);
-	EngageRange = 150.0f;   // a knife: closer than a sword's length
+	EngageRange = 230.0f;   // she starts her blow while still coming in and closes the gap inside it (his note 35, Nov 14)
 	StartTransform = GetActorTransform();
 	ResetForTake();
 	ModeTime = 1.8f;   // a breath before the first blow
@@ -168,7 +168,7 @@ void AACEnemy::BeginPhaseTwo()
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
 	Hold(EACHeld::KnifeForward, EACHeld::None);
-	EngageRange = 150.0f;   // a knife: closer than a sword's length
+	EngageRange = 230.0f;   // she starts her blow while still coming in and closes the gap inside it (his note 35, Nov 14)
 	StartTransform = GetActorTransform();
 	ResetForTake();
 	ModeTime = 2.2f;
@@ -193,7 +193,7 @@ void AACEnemy::BeginPhaseThree()
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
 	Hold(EACHeld::KnifeForward, EACHeld::None);
-	EngageRange = 150.0f;   // a knife: closer than a sword's length
+	EngageRange = 230.0f;   // she starts her blow while still coming in and closes the gap inside it (his note 35, Nov 14)
 	StartTransform = GetActorTransform();
 	ResetForTake();
 	ModeTime = 1.6f;
@@ -261,7 +261,7 @@ void AACEnemy::Say(const FString& Words)
 	const FName Voice = UACSoundBank::VoiceFor(Words);
 	if (CVarACVoice.GetValueOnGameThread() != 0 && !Voice.IsNone() && UACSoundBank::Exists(this, Voice))
 	{
-		UACSoundBank::Play(this, Voice);
+		UACSoundBank::Play(this, Voice, 1.0f, 1.0f, 0.0f, GetRootComponent());   // from where he or she stands (his note 33)
 		LineSeconds = FMath::Max(LineSeconds, UACSoundBank::Duration(this, Voice) + 0.5f);   // the words stay up while spoken
 	}
 }
@@ -403,12 +403,14 @@ void AACEnemy::BeginAttack()
 			// her generated-video blows (ac.VeeVid 1): land at the knife tip's nearest moment, first guesses from the solved hand
 			static const IConsoleVariable* VeeVid = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.VeeVid"));
 			const bool bVid = VeeVid && VeeVid->GetInt() != 0;
-			const FString Pick = bVid ? FString(Entry.Kind == K::Cut ? TEXT("Vid_Slash1") : Entry.Kind == K::Sweep ? TEXT("Vid_Sweep") : TEXT("Vid_Thrust"))
+			// (Nov 14, measured on the hand: the video cut moves at 1 m/s and never reads as a blow; the library's stab at
+			// 6.4 m/s stands in for it.)
+			const FString Pick = bVid ? FString(Entry.Kind == K::Cut ? TEXT("Mx_StabB2") : Entry.Kind == K::Sweep ? TEXT("Vid_Sweep") : TEXT("Vid_Thrust"))
 				: (Entry.Kind == K::Cut ? CVarVeeCut : Entry.Kind == K::Sweep ? CVarVeeSweep : CVarVeeThrust).GetValueOnGameThread();
 			const bool bPick = !Pick.IsEmpty() && EnsureClip(Pick);
 			const FString Name = bPick ? Pick : FString(Entry.Clip);
 			const bool bFirstRound = Pick == TEXT("Cand_Cut1") || Pick == TEXT("Cand_Cut2") || Pick == TEXT("Cand_Cut3");
-			const float VidLand = Pick == TEXT("Vid_Slash1") ? 0.45f : (Pick == TEXT("Vid_Sweep") ? 0.75f : (Pick == TEXT("Vid_Thrust") ? 0.55f : -1.0f));
+			const float VidLand = Pick == TEXT("Vid_Slash1") ? 0.45f : (Pick == TEXT("Vid_Sweep") ? 0.80f : (Pick == TEXT("Vid_Thrust") ? 0.55f : (bVid && Pick == TEXT("Mx_StabB2") ? 0.76f : -1.0f)));
 			const float Land = !bPick ? Entry.Land : (VidLand > 0.0f ? VidLand : (bFirstRound || Pick == TEXT("Mx_AltB") ? 0.63f : (Pick == TEXT("Cand_Thrust4") ? 0.52f : 0.75f)));
 			if (Entry.Kind == Blow->Kind && GetHeldRight() == EACHeld::KnifeForward && HasClip(*Name))
 			{
@@ -429,6 +431,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Footfalls(!IsDormant() && !IsDown(), 0.28f, 1.25f);   // lighter shoes, further away
+	TickGlint();
 	if (!PendingLine.IsEmpty() && !UACSoundBank::IsSpeaking(this) && !IsDormant())
 	{
 		Say(PendingLine);
@@ -570,6 +573,19 @@ void AACEnemy::Tick(float DeltaSeconds)
 			}
 			const FACAttackLook& Look = ACLookFor(Attack->Kind);
 			Pose = bTellShown ? Look.Tell : Look.Windup;
+			if (!bShot && GetHeldRight() == EACHeld::KnifeForward && Since < Attack->Windup)
+			{
+				// His notes 27 and 35 (Nov 14): the knife used to land from wherever she stood (up to 2.3 m: he was hurt before
+				// it touched him). Now she comes in inside her blow, at a run on the first of a string, so the blade arrives at
+				// his body when the blow lands; a step back out of it in time and it finds air.
+				const float Reach = 112.0f;
+				if (Distance > Reach + 4.0f)
+				{
+					const float Left = FMath::Max(Attack->Windup - Since, 0.06f);
+					const float Speed = FMath::Min((Distance - Reach) / Left, AttackIndex == 0 ? 600.0f : 380.0f);
+					AddActorWorldOffset(Direction * FMath::Min(Speed * DeltaSeconds, Distance - Reach), true);
+				}
+			}
 			if (Since >= Attack->Windup)
 			{
 				// The blow lands now if he has met it or the test hand is on; otherwise it waits a few
@@ -719,7 +735,9 @@ void AACEnemy::Strike()
 	}
 
 	EACAttackResult Result = EACAttackResult::Missed;
-	if (Distance <= Attack.Range && !bCovered)
+	// the blade's own reach decides a hit, not the old sword range (his note 27)
+	const float HitRange = (!bShot && GetHeldRight() == EACHeld::KnifeForward) ? FMath::Min(Attack.Range, Reach + 34.0f) : Attack.Range;
+	if (Distance <= HitRange && !bCovered)
 	{
 		Result = Player->ReceiveAttack(this, Attack, bLast);
 	}

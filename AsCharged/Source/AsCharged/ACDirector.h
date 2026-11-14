@@ -86,6 +86,7 @@ public:
 	FString GoalLabel;
 	float CardZoom = 1.0f;   // the end title's slow push in (his note 17)      // empty: no mark
 	bool bBedroomDoorOpened = false;
+	class USceneComponent* VoiceFrom() const;   // the speaking body, in the night; nothing in court
 	const AActor* SpeakerActor() const;   // the body whose line is up (by the speaker's name), or nothing (the clerk, a card)
 	FString Hint;           // the keys, as a row of caps: "LMB fire   RMB knife"
 	FString Tip;            // one plain sentence above them, the first seconds of a new kind of fight
@@ -93,6 +94,17 @@ public:
 	float Black = 0.0f;     // 0..1 over the picture
 	bool bBars = false;     // film bars
 	double FlashStamp = -100.0;   // real seconds of the last gavel
+	// The clapperboard (his note 14, Nov 14): the director's cut opens on a slate, and every retake shows the next take.
+	double SlateAt = -100.0;      // real seconds the slate came up
+	FString SlateName;            // the scene: HOME, THE BEDROOM, THE ROOF ...
+	int32 SlateScene = 1;
+	int32 SlateTake = 1;
+	static constexpr float SlateClap = 0.55f;   // seconds from the slate's rise to the clap
+	/** Up comes the slate for the scene this beat belongs to; bRetake counts the next take of it. */
+	void ShowSlate(bool bRetake);
+	/** Vee's exhibit (his note 9, Nov 14): a film camera that holds him and her in one frame. */
+	void FrameTwoShot(const AActor* Him, const AActor* Her);
+	bool SlateClapped() const { return bSlateClapped; }
 	int32 CountShown = -1;        // the last charge's running count; -1: not shown
 	// The launch: while this map prepares itself the title's rule fills and no key is taken.
 	float Warm01 = -1.0f;         // -1: not preparing
@@ -120,11 +132,16 @@ private:
 	void TickBeat(float Step);
 	void NextStep() { ++StepIndex; StepTime = 0.0f; bPressed = false; }
 	/** This long into the step, and no recorded line still being spoken (a scene never talks over itself). */
-	bool After(float Seconds) const { return StepTime >= Seconds && FPlatformTime::Seconds() >= VoiceEndsAt; }
+	/** (Nov 14, his note 13: a voice longer than its measured clock ran into the next shot) the line itself must have
+	 *  stopped playing, not only its clock. */
+	bool After(float Seconds) const;
 	double VoiceEndsAt = 0.0;
+	bool bSlateClapped = true;
+	int32 SceneTakes[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 	float BlendBackSeconds = 0.0f;   // the next CutToPlayer glides back over this long
 	double FledShownUntil = 0.0;
 	bool bVeePleaded = false;
+	bool bSorrySaid = false;   // Axon's apology, once a night, as he goes
 	/** The bedroom fight as an argument (his note 24, Nov 13 night): Clyde says a line once a night, when nobody else is
 	 *  speaking; a line asked for while someone speaks waits its turn. */
 	void Argue(const TCHAR* Words);

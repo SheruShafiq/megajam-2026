@@ -28,6 +28,13 @@ private:
 	// A spoken line in the one subtitle style (his note 8, Nov 13 night): a plain sans, sentence case, white with a soft
 	// shadow, low in the frame; the speaker's name only when they are off screen. Bottom is the last line's top.
 	void Subtitle(const FString& Who, const FString& Words, const AActor* Body, float W, float H, float Px, float Bottom);
+	/** The clapperboard (his note 14, Nov 14): up from below, the clapper snaps shut at the director's SlateClap, then
+	 *  it drops away. Age: seconds since it was called up. */
+	void DrawSlate(float W, float H, float S, float Age, const class AACDirector* Director);
+	/** A filled four-cornered shape (two triangles), corners in order round it. */
+	void Quad(const FVector2D& A, const FVector2D& B, const FVector2D& C, const FVector2D& D, const FLinearColor& Color);
+	/** Type drawn scaled as one picture (not re-set at each size): a smooth push-in (his note 48). 1: off. */
+	float TypeZoom = 1.0f;
 	bool IsOnScreen(const AActor* Body) const;
 	float Paragraph(const FString& Text, float X, float Y, float Width, float Px, float Leading, const FLinearColor& Color, const TCHAR* Face, int32 MaxLines);
 	/** The settings screen, drawn from the table in ACSettings. */

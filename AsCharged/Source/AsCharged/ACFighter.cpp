@@ -39,7 +39,7 @@ static TAutoConsoleVariable<FString> CVarKnifeGrip(
 	TEXT("ac.KnifeGrip"), TEXT("-0.4 2.5 8.5"),   // Nov 14: on the palm side, inside her curls now that they fold toward the palm (were -2.5, in the old backwards loop)
 	TEXT("Where the knife's handle sits in the hand with ac.CandKnife 1 (hand space, cm: x across the knuckles, y toward the palm side, z along the fingers)."));
 static TAutoConsoleVariable<int32> CVarVeeVid(
-	TEXT("ac.VeeVid"), 0,
+	TEXT("ac.VeeVid"), 1,
 	TEXT("1: all ten of Vee's generated-video clips at once (slash, sweep, thrust, guard, parried, two hits, stagger, plead, knees) with the reverse grip; 0: today's. Play start (the blows: next blow)."));
 static TAutoConsoleVariable<FString> CVarVeeReverse(
 	TEXT("ac.VeeReverse"), TEXT("0 1 0"),
@@ -47,13 +47,13 @@ static TAutoConsoleVariable<FString> CVarVeeReverse(
 // Generated-video clips for the rest of the cast (claude-vidmo, Nov 14, Handoff/anim/vidmo), behind switches, today's the default.
 static TAutoConsoleVariable<FString> CVarClipSwap(TEXT("ac.ClipSwap"), TEXT(""),
 	TEXT("Any clip in any slot, for testing: 'Body:Slot=Clip;...' (Body: Clyde, Vee, Axon, Faceless, Judge), e.g. 'Judge:Preside=Vid_JudgeRead'. Play start."));
-static TAutoConsoleVariable<int32> CVarJudgeVid(TEXT("ac.JudgeVid"), 0,
+static TAutoConsoleVariable<int32> CVarJudgeVid(TEXT("ac.JudgeVid"), 1,
 	TEXT("The judge from video: 1 the generated judge (three raps, the verdict strike, presiding), 2 the take the human's wife performed; 0 today's. Play start."));
 static TAutoConsoleVariable<FString> CVarJudgeVidLift(TEXT("ac.JudgeVidLift"), TEXT("11 24"),
 	TEXT("With ac.JudgeVid 1: the judge raised to his bench, 'forward up' in cm (his head sat 24 cm low). Play start."));
 static TAutoConsoleVariable<FString> CVarJudgeHerLift(TEXT("ac.JudgeHerLift"), TEXT("17 38"),
 	TEXT("With ac.JudgeVid 2: the same for the take his wife performed (his head sat 38 cm low). Play start."));
-static TAutoConsoleVariable<int32> CVarCastVid(TEXT("ac.CastVid"), 0,
+static TAutoConsoleVariable<int32> CVarCastVid(TEXT("ac.CastVid"), 1,
 	TEXT("Clyde's shot and Axon's aim, shot, hit and drag on the floor from generated video; 0 today's. Play start."));
 static TAutoConsoleVariable<FString> CVarVeeParried(TEXT("ac.VeeParried"), TEXT(""), TEXT("Vee's 'blow thrown off' by clip name (Vid_Parried); empty: today's. Play start."));
 static TAutoConsoleVariable<FString> CVarVeeHitLight(TEXT("ac.VeeHitLight"), TEXT(""), TEXT("Vee's light hit taken (Vid_HitLight). Play start."));
@@ -682,10 +682,10 @@ static TAutoConsoleVariable<float> CVarOutlineCm(
 	TEXT("ac.OutlineCm"), 0.6f,
 	TEXT("The figures' ink outline, cm thick (0: none). Play start."));
 static TAutoConsoleVariable<float> CVarEyeGlow(
-	TEXT("ac.EyeGlow"), 4.0f,
+	TEXT("ac.EyeGlow"), 60.0f,   // his note 5, Nov 14: at 4 the film's exposure (mid grey at 5) swallowed it
 	TEXT("How brightly the eyes glow (base colour x this, in a 1.4 cm sphere round each eye; 0: not at all)."));
 static TAutoConsoleVariable<float> CVarEyeRadius(TEXT("ac.EyeRadius"), 2.2f, TEXT("The eyes' glow, cm round each eye: only the white of the eye lights (the glow is the base colour times ac.EyeGlow), so a wide sphere is safe on the black masks."));
-static TAutoConsoleVariable<float> CVarFigureCrush(TEXT("ac.FigureCrush"), 2.4f, TEXT("How far the figures' darks are crushed toward black (a power on the base colour; 1: as painted)."));
+static TAutoConsoleVariable<float> CVarFigureCrush(TEXT("ac.FigureCrush"), 1.0f, TEXT("How far the figures' darks are crushed toward black (a power on the base colour; 1: as painted). Nov 14, his notes 3 and 8: 1, only the skin is ink (the material's InkLo/InkHi), the clothes keep their colour."));
 static TAutoConsoleVariable<float> CVarEyeUp(TEXT("ac.EyeUp"), 7.5f, TEXT("The eyes, cm above the head bone (the body standing)."));
 static TAutoConsoleVariable<float> CVarEyeFwd(TEXT("ac.EyeFwd"), 9.0f, TEXT("The eyes, cm in front of the head bone."));
 static TAutoConsoleVariable<float> CVarEyeSide(TEXT("ac.EyeSide"), 3.2f, TEXT("Each eye, cm to the side of the middle."));
@@ -1239,5 +1239,18 @@ void AACFighter::Footfalls(bool bAllowed, float Volume, float Pitch)
 
 void AACFighter::SetGlint(bool bOn)
 {
-	Glint->SetIntensity(bOn ? 38.0f : 0.0f);
+	// His note 26 (Nov 14): the tell was 38 candelas, lost at the film's exposure. Now a flare on the blade that lights
+	// her hand and face for an instant, then a low glow until the blow lands.
+	GlintAt = bOn ? FPlatformTime::Seconds() : -100.0;
+	Glint->SetRelativeLocation(FVector(GetHeldRight() == EACHeld::KnifeForward ? 20.0f : 55.0f, 0, 0));
+	Glint->SetIntensity(bOn ? 900.0f : 0.0f);
+}
+
+void AACFighter::TickGlint()
+{
+	if (GlintAt > 0.0)
+	{
+		const float Age = static_cast<float>(FPlatformTime::Seconds() - GlintAt);
+		Glint->SetIntensity(70.0f + 830.0f * FMath::Exp(-Age / 0.09f));
+	}
 }

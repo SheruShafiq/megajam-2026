@@ -217,12 +217,82 @@ void AACDirector::AimExhibit(const AActor* Target)
 	// over the shoulder at a little more than arm's length: two metres and a half back from the mark, along the line
 	{
 		const FVector Away = (Player->GetActorLocation() - Target->GetActorLocation()).GetSafeNormal2D();
-		const FVector From = Target->GetActorLocation() + Away * FMath::Max(FVector::Dist2D(Player->GetActorLocation(), Target->GetActorLocation()), 280.0f);
+		const float Apart = Target == Wife.Get() ? 150.0f : FMath::Max(FVector::Dist2D(Player->GetActorLocation(), Target->GetActorLocation()), 280.0f);
+		const FVector From = Target->GetActorLocation() + Away * Apart;
 		Player->SetActorLocation(FVector(From.X, From.Y, Player->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
 	}
 	CutToPlayer();
 	bBars = true;   // still the court's picture
 	AimAtExhibit();
+}
+
+void AACDirector::FrameTwoShot(const AActor* Him, const AActor* Her)
+{
+	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+	const ACharacter* Body = Cast<ACharacter>(Him);
+	if (!PC || !Him || !Her || !Body)
+	{
+		return;
+	}
+	if (!PreviewCam)
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		PreviewCam = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, Params);
+	}
+	if (!PreviewCam)
+	{
+		return;
+	}
+	const float Feet = Him->GetActorLocation().Z - Body->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const FVector Ahead = (Her->GetActorLocation() - Him->GetActorLocation()).GetSafeNormal2D();   // his facing
+	const FVector HisRight = FVector::CrossProduct(FVector::UpVector, Ahead);
+	const FVector Middle = (Him->GetActorLocation() + Her->GetActorLocation()) * 0.5f;
+	const FVector Look(Middle.X, Middle.Y, Feet + 118.0f);
+	// From his gun side, a little past her, low (a man standing over a kneeling woman, seen from near the floor): both
+	// faces, his arm and the pistol between them. The side with more room wins; a wall pulls the camera in.
+	// Walls by what can be seen (a stage wall lets the shoulder camera through, so the camera channel would put this
+	// one outside the room), a ball of 20 cm so it never sits in a wall's face; several angles, the roomiest wins.
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(TwoShot), false);
+	Query.AddIgnoredActor(Him);
+	Query.AddIgnoredActor(Her);
+	FVector Best = FVector::ZeroVector;
+	float BestRoom = -1.0f;
+	for (const float Side : { 1.0f, -1.0f })
+	{
+		for (const float Past : { 70.0f, 0.0f, 160.0f, -90.0f })
+		{
+			const FVector Want = Look + (HisRight * Side * 380.0f + Ahead * Past).GetSafeNormal2D() * 385.0f + FVector(0, 0, -30.0f);
+			FHitResult Hit;
+			FVector At = Want;
+			if (GetWorld()->SweepSingleByChannel(Hit, Look, Want, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(20.0f), Query))
+			{
+				At = Hit.bStartPenetrating ? Look : Hit.Location;
+			}
+			// his gun side and the angle past her a little preferred; otherwise the most room
+			const float Room = FVector::Dist(At, Look) + (Side > 0.0f ? 30.0f : 0.0f) + (Past == 70.0f ? 20.0f : 0.0f);
+			if (Room > BestRoom)
+			{
+				BestRoom = Room;
+				Best = At;
+			}
+		}
+	}
+	const float Distance = FMath::Max(FVector::Dist(Best, Look), 120.0f);
+	PreviewCam->GetCameraComponent()->SetFieldOfView(FMath::Clamp(2.0f * FMath::RadiansToDegrees(FMath::Atan(150.0f / Distance)), 40.0f, 80.0f));
+	PreviewCam->GetCameraComponent()->SetConstraintAspectRatio(false);
+	PreviewCam->SetActorLocationAndRotation(Best, (Look - Best).Rotation());
+	bOwnsCamera = true;
+	bBars = true;
+	if (UACCombatSubsystem* Walls = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Walls->SetFilmHoldsCamera(true);
+	}
+	PC->SetViewTarget(PreviewCam);
+	if (PC->PlayerCameraManager)
+	{
+		PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+	}
 }
 
 void AACDirector::AimAtExhibit()
@@ -1041,6 +1111,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	case EACBeat::DuelOne:
 		bBrotherGone = false;
 		bVeePleaded = false;
+		bSorrySaid = false;
 		if (Player && Wife)
 		{
 			// walked in from the landing (the house): the fight begins where he is; jumped here or retaken: at the mark
@@ -1074,6 +1145,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	case EACBeat::DuelTwo:
 		bBrotherGone = false;
 		bVeePleaded = false;
+		bSorrySaid = false;
 		if (Player && Wife && Brother)
 		{
 			Place(Player, TEXT("Mark_Duel_Accused"));
@@ -1159,6 +1231,18 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	}
 }
 
+USceneComponent* AACDirector::VoiceFrom() const
+{
+	// In the night a body in the room speaks from where it stands (his note 33, Nov 14); the court's words, a card's
+	// and the clerk's are heard everywhere at once.
+	if (Beat < EACBeat::Home || Beat == EACBeat::Charge4 || Beat >= EACBeat::Verdict)
+	{
+		return nullptr;
+	}
+	const AActor* Body = SpeakerActor();
+	return Body && Body != Judge.Get() ? Body->GetRootComponent() : nullptr;
+}
+
 const AActor* AACDirector::SpeakerActor() const
 {
 	if (Speaker == TEXT("THE COURT")) { return Judge.Get(); }
@@ -1180,7 +1264,7 @@ void AACDirector::Say(const TCHAR* Who, const TCHAR* What)
 	const FName Voice = UACSoundBank::VoiceFor(Line);
 	if (!Voice.IsNone() && UACSoundBank::Exists(this, Voice))
 	{
-		UACSoundBank::Play(this, Voice, 1.0f);
+		UACSoundBank::Play(this, Voice, 1.0f, 1.0f, 0.0f, VoiceFrom());
 		VoiceEndsAt = FPlatformTime::Seconds() + UACSoundBank::Duration(this, Voice) + 0.35;
 		// In a fight a scene's line goes once it has been said (Nov 13: Axon's apology stayed up for the rest of the fight).
 		const AACPlayer* Him = Accused();
@@ -1193,7 +1277,7 @@ void AACDirector::Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName)
 	Say(Who, What);   // a line in the table speaks itself; an older one keeps its own recording
 	if (UACSoundBank::VoiceFor(What).IsNone() && CVarACVoice.GetValueOnGameThread() != 0)
 	{
-		UACSoundBank::Play(this, VoiceName, 1.0f);
+		UACSoundBank::Play(this, VoiceName, 1.0f, 1.0f, 0.0f, VoiceFrom());
 		VoiceEndsAt = FPlatformTime::Seconds() + UACSoundBank::Duration(this, VoiceName) + 0.35;
 	}
 }
@@ -1701,9 +1785,41 @@ void AACDirector::NextKill()
 	LastKillReal = FPlatformTime::Seconds();
 }
 
+bool AACDirector::After(float Seconds) const
+{
+	return StepTime >= Seconds && FPlatformTime::Seconds() >= VoiceEndsAt && !UACSoundBank::IsSpeaking(this);
+}
+
+void AACDirector::ShowSlate(bool bRetake)
+{
+	// The scenes of the night, as a script numbers them.
+	int32 Scene = 0;
+	const TCHAR* Name = TEXT("");
+	switch (Beat)
+	{
+	case EACBeat::Home: Scene = 1; Name = TEXT("HOME"); break;
+	case EACBeat::DuelOne: case EACBeat::BrotherEnters: case EACBeat::DuelTwo: case EACBeat::Draws: case EACBeat::DuelThree:
+	case EACBeat::WifeFalls: Scene = 2; Name = TEXT("THE BEDROOM"); break;
+	case EACBeat::RoofDuel: case EACBeat::BrotherFalls: Scene = 3; Name = TEXT("THE ROOF"); break;
+	case EACBeat::Fire: Scene = 4; Name = TEXT("THE FIRE"); break;
+	default: return;   // the court has no slates: it shows its own cut
+	}
+	SceneTakes[Scene] = bRetake ? SceneTakes[Scene] + 1 : FMath::Max(SceneTakes[Scene], 1);
+	SlateScene = Scene;
+	SlateName = Name;
+	SlateTake = SceneTakes[Scene];
+	SlateAt = FPlatformTime::Seconds();
+	bSlateClapped = false;
+}
+
 void AACDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (!bSlateClapped && FPlatformTime::Seconds() - SlateAt >= SlateClap)
+	{
+		bSlateClapped = true;
+		UACSoundBank::Play(this, TEXT("slate"), 0.9f);   // the clapper meets the board
+	}
 	if (LineClearsAt > 0.0 && FPlatformTime::Seconds() > LineClearsAt)
 	{
 		LineClearsAt = 0.0;
@@ -2047,7 +2163,12 @@ void AACDirector::TickBeat(float Step)
 			}
 			Pose(Player, EACPose::Idle);
 			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));
-			// (No paper rustle on each count: it played with no page seen and read as random, Nov 13.)
+			NextStep();
+		}
+		else if (StepIndex == 1 && StepTime >= (Beat == EACBeat::Charge1 ? 0.0f : 0.9f))
+		{
+			// After an exhibit's shot the court is silent a moment before the next count (his note 13, Nov 14: the
+			// count is read whole, then the gavel, then the scene; nothing said over anything else).
 			if (Beat == EACBeat::Charge1)
 			{
 				Say(TEXT("COUNT ONE  /  MURDER"), TEXT("Count one. That on the night in question you murdered your wife, Venetia Halloran."));
@@ -2066,7 +2187,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(Beat == EACBeat::Charge4 ? 1.2f : 0.6f))
+		else if (StepIndex == 2 && After(Beat == EACBeat::Charge4 ? 1.2f : 0.6f))
 		{
 			if (Beat == EACBeat::Charge4)
 			{
@@ -2075,13 +2196,13 @@ void AACDirector::TickBeat(float Step)
 			GavelLands = SwingGavel(Judge);   // he raises it: the cut is coming
 			NextStep();
 		}
-		else if (StepIndex == 2 && (After(GavelLands)
+		else if (StepIndex == 3 && (After(GavelLands)
 			|| (Judge && Judge->GetHeldRight() == EACHeld::Gavel && FPlatformTime::Seconds() - StrikeBegan >= StrikeLands)))
 		{
 			Gavel();
 			NextStep();
 		}
-		else if (StepIndex == 3 && StepTime >= 0.06f)
+		else if (StepIndex == 4 && StepTime >= 0.06f)
 		{
 			// The cut lands on the blow, two frames after it (Nov 13, the human: the cut came "half a second too soon or too
 			// late" against the sound: it waited 0.38 s, timed by the game's clock while the sound kept real time).
@@ -2113,10 +2234,15 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Aim);
 			}
 			AimExhibit(Wife);
-			if (Wife)
+			if (Wife && Player)
 			{
+				// His note 9 (Nov 14): she is down on her knees, facing him, looking up at him; and the picture shows
+				// him: a film camera from the side, low, the two of them in one frame, not his shoulder.
+				const FVector ToHim = (Player->GetActorLocation() - Wife->GetActorLocation()).GetSafeNormal2D();
+				Wife->SetActorRotation(FRotator(0.0f, ToHim.Rotation().Yaw, 0.0f));
 				Wife->LockPose(EACPose::Plead, false);
-				Wife->PlayClip(TEXT("Plead"), 0.0f, 0.3f, true, false, 1.2f);   // sinking to her knees and held there, as in her fall
+				Wife->PlayClip(TEXT("Fall_Knees"), 0.0f, 0.3f, true, false, 30.0f);   // already down: the clip's last frame, held
+				FrameTwoShot(Player, Wife);
 			}
 			UACSoundBank::Play(this, TEXT("cock"), 0.8f, 1.0f, 0.03f);   // the hammer is already back
 			Say(TEXT("VEE"), TEXT("I meant everything I said. Everything."));   // the press waits for her words
@@ -2128,18 +2254,16 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 1 && After(0.6f) && Pressed(TEXT("LMB  fire")))
 		{
-			NextStep();
-		}
-		else if (StepIndex == 2 && After(0.05f))
-		{
+			// The shot on the press itself, and the cut on the shot: a white frame, no gavel (his note 12, Nov 14:
+			// the gavel 60 ms after the shot made the shot sound late).
+			UACSoundBank::Play(this, TEXT("exhibit_shot"), 1.0f);
+			FlashStamp = FPlatformTime::Seconds();
 			Player->bForceAim = false;
 			if (Wife)
 			{
 				Wife->StopClip(0.0f);
 				Wife->UnlockPose();
 			}
-			Gavel();   // the cut lands on the shot: the picture is gone, the shot is heard (his note 11, Nov 13 night)
-			UACSoundBank::Play(this, TEXT("exhibit_shot"), 1.0f);
 			GoTo(EACBeat::Charge2);
 		}
 		break;
@@ -2181,7 +2305,7 @@ void AACDirector::TickBeat(float Step)
 			{
 				Brother->UnlockPose();
 			}
-			Gavel();   // the shot and the gavel are one sound
+			FlashStamp = FPlatformTime::Seconds();   // the shot is the cut; the gavel belongs to the counts (his note 12)
 			GoTo(EACBeat::Charge3);
 		}
 		break;
@@ -2235,23 +2359,36 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 3)
 		{
+			// His note 14 (Nov 14): the court's version ends as a reel ends, and the night begins as a take begins.
 			Gavel();
 			ClearText();
 			Hush();
 			Black = 1.0f;
-			Card(TEXT("That is the cut the court was shown."), TEXT(""));
+			Card(TEXT("as shown to the court"), TEXT("END OF REEL"));
 			NextStep();
 		}
 		else if (StepIndex == 4)
 		{
 			Black = 1.0f;
-			if (After(2.6f))
+			if (After(2.8f))
 			{
-				Card(TEXT("This is the night, uncut. No one in that court will ever see it."), TEXT("THE DIRECTOR'S CUT"));
+				Card(TEXT(""), TEXT(""));
+				NextStep();
 			}
-			if (After(6.6f))
+		}
+		else if (StepIndex == 5)
+		{
+			// The slate comes up on the dark; on its clap the night cuts in.
+			Black = 1.0f;
+			if (Crossed(0.3f))
 			{
-				Gavel();
+				const EACBeat Was = Beat;
+				Beat = EACBeat::Home;   // the slate reads the scene it opens
+				ShowSlate(false);
+				Beat = Was;
+			}
+			if (StepTime > 0.3f && bSlateClapped)
+			{
 				GoTo(EACBeat::Home);
 			}
 		}
@@ -2304,14 +2441,12 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2 && After(0.2f))
 		{
-			Argue(TEXT("No. No, no, no. Not you too."));   // his note 24: Axon's entrance breaks him
-			NextStep();
-		}
-		else if (StepIndex == 3 && After(0.3f))
-		{
+			// His note 30 (Nov 14): the camera does not wait on Axon through Clyde's answer; the fight is his again at
+			// once and the answer is said in it.
 			ClearText();
 			BlendBackSeconds = 0.8f;   // DuelTwo's CutToPlayer glides back
 			GoTo(EACBeat::DuelTwo);
+			Argue(TEXT("No. No, no, no. Not you too."));   // his note 24: Axon's entrance breaks him
 		}
 		break;
 
@@ -2325,9 +2460,11 @@ void AACDirector::TickBeat(float Step)
 			bVeePleaded = true;
 			Say(TEXT("VEE"), TEXT("Clyde, no. He's my brother. He's our baby."));
 		}
-		if (Brother && Brother->HasFled() && !bBrotherGone)
+		if (Brother && (Brother->IsCrawling() || Brother->HasFled()) && !bSorrySaid)
 		{
-			bBrotherGone = true;
+			// Said as he goes, while he can still be seen (his note 33, Nov 14: he was long gone when he said it).
+			bSorrySaid = true;
+			bBrotherGone = Brother->HasFled();
 			UACSoundBank::Play(this, TEXT("flee"), 0.6f);
 			Say(TEXT("AXON"), TEXT("I'm sorry, Clyde. I'm sorry!"));   // sorry to the man he came to kill; he leaves his sister to it (Nov 13: "I had no idea Axon ran upstairs")
 			FledShownUntil = FPlatformTime::Seconds() + 6.0;
@@ -2373,7 +2510,13 @@ void AACDirector::TickBeat(float Step)
 		if (Brother && Brother->HasFled() && !bBrotherGone)
 		{
 			bBrotherGone = true;
+		}
+		if (Brother && (Brother->IsCrawling() || Brother->HasFled()) && !bSorrySaid)
+		{
+			bSorrySaid = true;
 			UACSoundBank::Play(this, TEXT("flee"), 0.35f);
+			Say(TEXT("AXON"), TEXT("I'm sorry, Clyde. I'm sorry!"));
+			FledShownUntil = FPlatformTime::Seconds() + 6.0;
 		}
 		if (StepIndex == 0 && Wife && Wife->IsSpent())
 		{
@@ -2479,14 +2622,11 @@ void AACDirector::TickBeat(float Step)
 			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires: the shot after that is steady.");
 			if (Brother && Brother->HasFled())
 			{
+				// The cut comes on the shot that beats him (his note 40, Nov 14): he left the picture for 0.8 s before it.
 				Hint.Reset();
-				UACSoundBank::Play(this, TEXT("flee"), 0.35f);
-				NextStep();
+				ForgetVoice();
+				GoTo(EACBeat::BrotherFalls);
 			}
-		}
-		else if (StepIndex == 3 && After(0.8f))
-		{
-			GoTo(EACBeat::BrotherFalls);
 		}
 		break;
 

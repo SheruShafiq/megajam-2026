@@ -108,6 +108,9 @@ public:
 
 	/** A flash on the blade just before a blow lands. */
 	void SetGlint(bool bOn);
+	/** The tell's flare dying to a glow (called each frame by a fighter that tells). */
+	void TickGlint();
+	double GlintAt = -100.0;
 	/** A breath, a grunt, a cry in this fighter's own voice (gr_<who>_<what>_<n>, made by gen_voices.py). Chance 0..1. */
 	void Grunt(const TCHAR* What, float Volume = 0.8f, float Chance = 1.0f);
 	double LastGrunt = -100.0;

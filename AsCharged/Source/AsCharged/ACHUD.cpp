@@ -5,6 +5,7 @@
 #include "ACMenuSurface.h"
 #include "ACSoundBank.h"
 #include "CanvasItem.h"
+#include "GlobalRenderResources.h"
 #include "Engine/Texture2D.h"
 #include "ACUpscale.h"
 
@@ -101,12 +102,20 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	// shape the line first (kerning and tracking), then hand the canvas the finished row of glyphs.
 	const TSharedRef<FSlateFontCache> FontCache = FSlateApplication::Get().GetRenderer()->GetFontCache();
 	const FShapedGlyphSequenceRef Shaped = FontCache->ShapeBidirectionalText(Text, Info, 1.0f, TextBiDi::ETextDirection::LeftToRight, ETextShapingMethod::KerningOnly);
-	const float Width = static_cast<float>(Shaped->GetMeasuredWidth());
+	const float Width = static_cast<float>(Shaped->GetMeasuredWidth()) * TypeZoom;
 	if (!bDraw || Color.A <= 0.0f)
 	{
 		return Width;
 	}
 	const float Left = Align < 0 ? X : (Align > 0 ? X - Width : X - Width * 0.5f);
+	if (!FMath::IsNearlyEqual(TypeZoom, 1.0f))
+	{
+		// one size of type, drawn larger each frame: no re-setting, no whole-pixel steps
+		FCanvasShapedTextItem Zoomed(FVector2D(Left, Y), Shaped, Color);
+		Zoomed.Scale = FVector2D(TypeZoom, TypeZoom);
+		Canvas->DrawItem(Zoomed);
+		return Width;
+	}
 	// Whole pixels: type set between two pixels is soft. And dark ink has no shadow: a black shadow under black
 	// letters on paper is a smear (the human, of the bench's papers: "text on the options is a bit blurry").
 	if (Cut.StartsWith(TEXT("Sub")))
@@ -132,6 +141,85 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	}
 	Canvas->DrawItem(Item);
 	return Width;
+}
+
+void AACHUD::Quad(const FVector2D& A, const FVector2D& B, const FVector2D& C, const FVector2D& D, const FLinearColor& Color)
+{
+	FCanvasTriangleItem One(A, B, C, GWhiteTexture);
+	One.SetColor(Color);
+	One.BlendMode = SE_BLEND_Translucent;
+	Canvas->DrawItem(One);
+	FCanvasTriangleItem Two(A, C, D, GWhiteTexture);
+	Two.SetColor(Color);
+	Two.BlendMode = SE_BLEND_Translucent;
+	Canvas->DrawItem(Two);
+}
+
+void AACHUD::DrawSlate(float W, float H, float S, float Age, const AACDirector* Director)
+{
+	if (!Director || !Canvas)
+	{
+		return;
+	}
+	const float Clap = AACDirector::SlateClap;
+	// up from below fast, a beat, the clap (the board takes it: a small jolt), a beat, then down and away
+	const float In = FMath::Clamp(Age / 0.24f, 0.0f, 1.0f);
+	const float Out = FMath::Clamp((Age - 1.05f) / 0.4f, 0.0f, 1.0f);
+	const float Rise = 1.0f - FMath::Pow(1.0f - In, 3.0f);
+	const float Drop = Out * Out * Out;
+	const float Jolt = (Age >= Clap && Age < Clap + 0.14f) ? FMath::Sin((Age - Clap) / 0.14f * PI) * 7.0f * S : 0.0f;
+	const float BoardW = 560.0f * S;
+	const float BoardH = 290.0f * S;
+	const float StickH = 30.0f * S;
+	const float Left = W * 0.5f - BoardW * 0.5f;
+	const float Top = H * 0.5f - (BoardH + 2.0f * StickH) * 0.5f + (1.0f - Rise) * H * 0.8f + Drop * H * 0.9f + Jolt;
+	const FLinearColor Board(0.03f, 0.03f, 0.035f, 0.97f);
+	const FLinearColor Chalk(0.93f, 0.92f, 0.88f, 1.0f);
+	const FLinearColor Faint(0.93f, 0.92f, 0.88f, 0.5f);
+	const FLinearColor Red(0.80f, 0.13f, 0.11f, 1.0f);
+	// The two sticks: black with white stripes slanted; the lower one is fixed to the board, the upper one hinged at
+	// its left end, held open, and shut on the clap.
+	const auto Stick = [&](const FVector2D& Hinge, float Angle, bool bUpper)
+	{
+		const float C = FMath::Cos(FMath::DegreesToRadians(Angle));
+		const float Sn = FMath::Sin(FMath::DegreesToRadians(Angle));
+		// local (u along the stick, v up from its hinge line for the upper stick, down for the lower)
+		const auto At = [&](float U, float V) -> FVector2D
+		{
+			const float Y = bUpper ? -V : V;
+			return Hinge + FVector2D(U * C - Y * Sn, U * Sn + Y * C);
+		};
+		Quad(At(0, 0), At(BoardW, 0), At(BoardW, StickH), At(0, StickH), Board);
+		const float Stripe = 38.0f * S;
+		for (float U = 10.0f * S; U + Stripe * 0.5f + StickH < BoardW; U += Stripe * 2.0f)
+		{
+			Quad(At(U, bUpper ? 0 : StickH), At(U + Stripe, bUpper ? 0 : StickH), At(U + Stripe + StickH, bUpper ? StickH : 0), At(U + StickH, bUpper ? StickH : 0), Chalk);
+		}
+	};
+	const float BoardTop = Top + 2.0f * StickH;
+	float Open = 0.0f;
+	if (Age < Clap)
+	{
+		// open a little, then a little more (the hand lifting it), then shut in the last two frames
+		Open = FMath::Lerp(12.0f, 22.0f, FMath::SmoothStep(0.2f, Clap - 0.1f, Age));
+		Open *= FMath::Clamp((Clap - Age) / 0.05f, 0.0f, 1.0f);
+	}
+	Stick(FVector2D(Left, Top + StickH), 0.0f, false);
+	Stick(FVector2D(Left, Top + StickH), -Open, true);
+	DrawRect(Board, Left, BoardTop, BoardW, BoardH);
+	// chalk lines and words
+	const float Line = FMath::Max(1.0f, FMath::RoundToFloat(2.0f * S));
+	DrawRect(Faint, Left + 18.0f * S, BoardTop + 84.0f * S, BoardW - 36.0f * S, Line);
+	DrawRect(Faint, Left + 18.0f * S, BoardTop + 196.0f * S, BoardW - 36.0f * S, Line);
+	DrawRect(Faint, Left + BoardW * 0.5f, BoardTop + 84.0f * S, Line, 112.0f * S);
+	TypeAt(TEXT("AS CHARGED"), Left + 26.0f * S, BoardTop + 24.0f * S, 30.0f, Chalk, TEXT("CarvedBold"), 240, -1);
+	TypeAt(TEXT("DIRECTOR'S CUT"), Left + BoardW - 26.0f * S, BoardTop + 32.0f * S, 19.0f, Red, TEXT("CarvedBold"), 300, 1);
+	TypeAt(TEXT("SCENE"), Left + 26.0f * S, BoardTop + 96.0f * S, 14.0f, Faint, TEXT("Typed"), 220, -1);
+	TypeAt(TEXT("TAKE"), Left + BoardW * 0.5f + 22.0f * S, BoardTop + 96.0f * S, 14.0f, Faint, TEXT("Typed"), 220, -1);
+	TypeAt(FString::FromInt(Director->SlateScene), Left + 26.0f * S, BoardTop + 118.0f * S, 60.0f, Chalk, TEXT("TypedBold"), 0, -1);
+	TypeAt(FString::FromInt(Director->SlateTake), Left + BoardW * 0.5f + 22.0f * S, BoardTop + 118.0f * S, 60.0f, Director->SlateTake > 1 ? Red : Chalk, TEXT("TypedBold"), 0, -1);
+	TypeAt(Director->SlateName, Left + 26.0f * S, BoardTop + 210.0f * S, 26.0f, Chalk, TEXT("Typed"), 140, -1);
+	TypeAt(TEXT("the night in question"), Left + 26.0f * S, BoardTop + 248.0f * S, 17.0f, Faint, TEXT("TypedItalic"), 40, -1);
 }
 
 bool AACHUD::IsOnScreen(const AActor* Body) const
@@ -175,7 +263,7 @@ void AACHUD::Subtitle(const FString& Who, const FString& Words, const AActor* Bo
 	const float Leading = Px * 1.25f * (Canvas->ClipY / 1080.0f);
 	float Y = Bottom - Leading * (Lines.Num() - 1);
 	// The name, in sentence case, only when the one speaking is not in the picture (or is nobody's body).
-	const bool bName = !Who.IsEmpty() && !IsOnScreen(Body);
+	const bool bName = false;   // no names over the words (his note 10, Nov 14)
 	if (bName)
 	{
 		FString Name = Who.ToLower();
@@ -400,7 +488,9 @@ void AACHUD::DrawHUD()
 {
 	// The line of fire (NOW A2; Nov 13, the human: "no hints still that I am about to get shot"): from a gunman's
 	// muzzle to the accused, faint as the aim begins, solid and bright in the last moment before the shot.
-	if (Canvas && !FACMenu::Get().IsOpen())
+	const AACPlayer* Fighter = Cast<AACPlayer>(GetOwningPawn());
+	// only while he is fighting: never over a cut scene (his note 41, Nov 14)
+	if (Canvas && !FACMenu::Get().IsOpen() && Fighter && Fighter->GetAgency() == EACAgency::Fight)
 	{
 		const APawn* Him = GetOwningPawn();
 		for (TActorIterator<AACEnemy> It(GetWorld()); It && Him; ++It)
@@ -831,7 +921,9 @@ void AACHUD::DrawHUD()
 				{
 					// the end title comes slowly toward us (CardZoom, his note 17); the words stay centred on their middle
 					const float Z = Director->CardZoom;
-					Type(Director->CardLarge, W * 0.5f, H * 0.47f - H * 0.055f * Z, 100.0f * Z, Paper, TEXT("Carved"), 300);
+					TypeZoom = Z;
+					Type(Director->CardLarge, W * 0.5f, H * 0.47f - H * 0.055f * Z, 100.0f, Paper, TEXT("Carved"), 300);
+					TypeZoom = 1.0f;
 					Rule(W * 0.5f, H * 0.47f + H * 0.085f * Z, 64.0f * S * Z, Red);
 				}
 				else
@@ -954,10 +1046,9 @@ void AACHUD::DrawHUD()
 				Type(TEXT("Q   back to the title"), W * 0.5f, H * 0.70f, 26.0f, Ink, TEXT("Typed"), 160);
 			}
 		}
-		else if (GameMode->TakeAge() < 1.6f && GameMode->GetTake() > 1)
+		else if (Director && FPlatformTime::Seconds() - Director->SlateAt < 1.45)
 		{
-			Type(FString::Printf(TEXT("TAKE %d"), GameMode->GetTake()), W * 0.5f, H * 0.19f, 42.0f, Paper, TEXT("TypedBold"), 240);
-			Rule(W * 0.5f, H * 0.19f + 60.0f * S, 64.0f * S, Red);
+			DrawSlate(W, H, S, static_cast<float>(FPlatformTime::Seconds() - Director->SlateAt), Director);
 		}
 	}
 
@@ -1103,7 +1194,7 @@ void AACHUD::DrawHUD()
 	}
 
 	// An exhibit (his note 14): the pistol is up and the crosshair on the one in the dock's story.
-	if (Player && Player->bForceAim && Director && !Director->bMenu)
+	if (Player && Player->bForceAim && Director && !Director->bMenu && !Director->OwnsCamera())   // not over a film camera's shot (his note 9)
 	{
 		const float Cx = W * 0.5f, Cy = H * 0.5f, Gap = 6.0f * S, Len = 9.0f * S, Th = 2.0f * S;
 		const FLinearColor Ink(1.0f, 0.97f, 0.9f, 0.95f), Edge(0, 0, 0, 0.65f);
