@@ -47,6 +47,15 @@ quality; on Nov 13 ten sessions each widened their own lane and nothing was put 
 - **Read his words for what he wants.** A thought from him is not an order, and a complaint is not a specification.
   "No more self-plays today" meant "do not take my screen"; it was read as "never run a package" and cost the day's
   build. If an instruction blocks a gate or a rule, tell him at once with the cost.
+- **His examples are a direction, not a list** (his note 38, Nov 14: "You always seem to just follow the exact idea
+  or two I throw at you"). What he names after "like" or before "etc" shows where he is pointing: go there and come
+  back with the better, complete version, and say in a line what you did with his example.
+- **Your best version goes on; the switch is how he goes back.** A night of work sat "behind switches, off" and he
+  could not see it ("How am I supposed to choose"). What you believe is better is the default for his next play;
+  the line that reports it names the switch that restores the old. One version, not a set of takes to choose from.
+- **Look for what is missing, not only at what he noted.** He notes what he sees. A thing that is absent (a way past
+  a fight, an ending that was never built) never becomes a note, so it never gets done: before taking the next note,
+  check `NOW.md`'s "missing" list.
 - **No new machinery.** No new tools, probes, test harnesses, settings, documents or proposals unless `NOW.md`
   names them. The project has more of each than it uses.
 - **Estimates run long here.** Double yours. Anything over three hours gets a time-box and a fallback, written down
@@ -55,25 +64,43 @@ quality; on Nov 13 ten sessions each widened their own lane and nothing was put 
   released, and a short `DEVLOG.md` entry (what, with which tool, what it cost, what was and was not tested, what
   the human did). If you are about to run out of usage, do this first.
 
-## Usage is a budget, the scarcest one
-- **One session works in the game's editor at a time: the driver.** Nobody else builds, imports, saves or plays.
-  At most one side session beside it, only on work that needs no editor, C++ or level script (Blender, words,
-  lists), and only while the usage card shows the five-hour window under half used. `NOW.md` says who is which.
-- **A new job gets a fresh session** that reads `NOW.md`. A long session pays for its whole history at every step.
-- Keep contexts small: search, read the part you need, do not re-read.
-- **Work that needs no editor runs in parallel, by the driver's own hand.** Generator calls, conversions and Kimodo
-  runs as background jobs; Blender, audio and list work through at most two sub-agents at a time, each with a
-  written brief (which files, what done looks like). Check every result before it goes in. Never two things in the
-  editor, and no sub-agent only to read code.
-- The strongest model for the fights and for design; cheaper ones for placing props, wiring cues and lists.
-- Test only what your change touches (a frame or two, a short run of that beat). One package and one unattended
-  self-play at the end of each day, never after each change, and on the final candidate. It is what is submitted,
-  and on this preview engine the package has already failed twice where the editor was fine.
+## Time is the scarcest budget; his eye is the second; usage is watched, not rationed
+On Nov 13 usage ran out twice and the rule became "one session". On Nov 14 the card read 11% of the five-hour window
+with three sessions working and 2% of the week: that rule now costs hours and buys nothing. What holds instead:
+- **One session per checkout: its driver.** In this checkout that is `claude-main`: nobody else builds, imports,
+  saves or plays here. Two things in one editor is still never.
+- **Lanes.** A piece of work that shares no file with the driver's can run beside it as a lane: one session in
+  its **own checkout**, with its own editor. `NOW.md` names the lanes; nobody starts one that is not there.
+  - Set-up, measured Nov 14 (`docs/FACTS.md`, "A second checkout"): `git worktree add <folder> -b lane/<name>`,
+    copy `AsCharged/Plugins` (not in git), give the editor its own port in
+    `AsCharged/Config/DefaultEditorPerProjectUserSettings.ini` and `.mcp.json`, and hide those two edits from git
+    (`git update-index --skip-worktree <both files>`). Build and start with `tools/editor.ps1` only.
+  - **Prove your editor answers on your port before anything else.** A lane whose tools still point at 18059 is
+    driving the driver's editor.
+  - A lane owns files: new code in new files with a one-line hook in the shared ones, its own functions in
+    `make_sets.py`, its own asset folders. It never commits `L_Main` (the driver rebuilds it), the port lines, or
+    a re-import of an asset it does not own. Assets do not merge: two writers of one asset lose one's work.
+  - A lane hands in a branch, a sheet of frames from the player's camera and five lines on the board. The driver
+    merges; **the human plays one build**, never one per lane. A lane that is not good by its hour is not merged.
+  - Cut lanes by files, not by topic. The fights' feel is one loop, the driver and him; do not split it.
+- **Watch the card.** Lanes take no new work when the five-hour window passes 60% with more than 90 minutes to its
+  reset. The driver never stops for usage.
+- **A new job gets a fresh session** that reads `NOW.md`. Keep contexts small: search, read the part you need.
+- Work that needs no editor (generators, conversions, Kimodo, Blender, audio, lists) runs in the background or
+  through sub-agents with a written brief (which files, what done looks like). Check every result before it goes in.
+- The strongest model for the fights, the 114 and design; cheaper ones for placing props, wiring cues and lists.
+- Test only what your change touches (a frame or two, a short run of that beat). **The day's package and unattended
+  run go out by 19:30, not at midnight,** so there is an evening to fix what they show; one more before he sleeps,
+  and on the final candidate. It is what is submitted, and on this preview engine the package has already failed
+  twice where the editor was fine.
 
-## Several agents share this checkout: the board
-Claude sessions and Codex (which reads `AGENTS.md`) work here at once. `python tools/board.py status | inbox --me
-claude-<job> | claim | release | say | editor take/free | who`. Sign as `claude-main` (the lead) or `claude-<job>`.
-- Take the editor lock before any call into the game's editor; free it when you finish. One session drives it.
+## Several agents, one board
+Claude sessions and Codex (which reads `AGENTS.md`) work at once: the driver in this checkout, lanes in their own.
+The board is this checkout's: `python tools/board.py status | inbox --me claude-<job> | claim | release | say |
+editor take/free | who` (a lane runs it from here, `D:/code/UnrealGameJam`, not from its own folder). Sign as
+`claude-main` (the lead) or `claude-<job>`.
+- Take the editor lock before any call into this checkout's editor; free it when you finish. One session drives it.
+  A lane's own editor needs no lock.
 - Claim files before editing them. Only the driver edits C++ and `make_sets.py`.
 - Commit only your own files (`git add <paths>`, never `-A`). Never revert, stash or reset anyone's work.
   Uncommitted work whose session will not come back is committed by the lead, one commit per session, saying whose
@@ -113,10 +140,11 @@ claude-<job> | claim | release | say | editor take/free | who`. Sign as `claude-
 12. **Honest history.** See the board section.
 
 ## Spend rules
-Balances on Nov 13, 14:30 local: fal about $28 of $30 · Rodin about 400 credits (they expire Nov 20; unspent they
-are worth nothing, and winners who used Rodin share a prize pool) · Meshy between 560 and 716 of 1,100 (two
-records disagree: check before spending) · **Tripo API 200 of 1,000: at the 20% line, ask the human first** ·
-Anthropic API 125 EUR, the human's, agents never handle the key.
+Balances at review two, Nov 14, 00:50 local (read the ledger before spending; it is newer than this line): fal
+about $22 of $30 · Rodin about 401 credits (they expire Nov 20, and winners who used Rodin share a prize pool) ·
+**Meshy 224 of 1,100 and Tripo API 200 of 1,000: both at the 20% line, ask the human first** · Anthropic API
+125 EUR, the human's, agents never handle the key. **One day is left: a fal dollar or a Rodin credit not spent by
+the freeze bought nothing.** Spend them where a player looks (the windows' skies, the 114's hall, the fire).
 - Every paid call has a named place in the game first. One attempt, look at the result, decide; then the next
   informed attempt. No blind retries, no batches of variations. Cheapest tier first; refine only the keeper.
 - Do not ration to nothing either: a credit that buys visible quality in a scene on `NOW.md` is what they are for.

@@ -338,3 +338,202 @@ Nov 15: the video, the page, the short dev log, the final package by 18:00.
 3. **Gate one never closed.** Playing and noting in a loop with the driver is fast and it suits him, but then no one
    says "enough". Gate three has a time. Hold it, even if the list is not finished.
 4. **One card, not two,** at the Director's Cut, and no bar on Vee while he will not hurt her.
+
+---
+
+# Review three — Nov 14, 14:15-15:10 local
+
+Asked for by the human with the same brief as before and one new question: could several agents each work in an
+editor of their own. Read: `NOW.md`, both earlier reviews, his 48 notes from this morning's play (now in
+`Handoff/HIS_NOTES_NOV14.md`: they lived only in a session's transcript), the night package's run sheet (he says it
+is stale, and it is), the driver's frames of today (`devlog/look/nov14_day/`), the fight and director code, the
+usage card, the machine. Run: one experiment, a second checkout built and played beside the driver (part C).
+Not done: I did not play it or hear it.
+
+Clock: **27 hours to the freeze** (Nov 15, 18:00 local), about 18 of them working hours if he sleeps.
+
+## The verdict in six lines
+1. This is the first build he called "very close to a finished product", and the fight with Vee is fun in his own
+   hands ("SO SICK"). The two earlier reviews' loudest complaint is answered in feel. Today's driver work (the
+   slate, "END OF REEL", the exhibit fired with the trigger) is the best theme work in the project so far.
+2. Three things can still cost more than all 48 notes together, and none of them is a note: **a judge who cannot
+   win a fight never sees the ending**; **the last minute before the verdict is still first-day work** (a sword,
+   37 presses, the figures he calls bobble heads); **nothing since 00:55 has been packaged**.
+3. The agents' rules were written for a shortage that has ended. The usage card at 14:20: five-hour window 11%
+   with three sessions working, weekly 2% and 3%. "One session at a time" now buys nothing and costs the hours
+   that are left. Time is the scarce thing; his eye is the second.
+4. His parallel idea is right, with one correction: not several editors on this folder, but **each lane in its
+   own checkout**. Measured today: it builds and runs beside the driver (part C).
+5. Two lanes beside the driver, now: **the 114** and **the house's windows, kitchen, air and fire**. Cut by files,
+   not by topic. The driver merges them into one evening package; he still plays one build.
+6. The habit that hid a night of work from him ("behind switches, off") is turned round: a candidate the agent
+   believes in goes **on** for his next play; the switch is how he goes back.
+
+## A. What can still lose the entry
+**A1. No way past a fight.** Asked for in both reviews, still absent, and the fight got harder this morning ("the
+fight is much harder now", from the one person with two days of practice at it). A judge plays dozens of entries;
+after three deaths at Vee they stop, and every score after minute three is given to a game they did not see. The
+driver built the slate with a take number today, which is the perfect place for it:
+- take 3 of a scene: ease it without saying so (her strings about 15% slower, the parry window about a third wider:
+  `ac.ParryWindow`, `ac.LateGrace` exist);
+- take 4: the slate carries a third choice, **"Print it"** (the director accepts the take; the film moves on to the
+  scene's end). In theme, 45 minutes, before any other fight work today.
+
+**A2. The 114.** Decided by him on Nov 13 (no fight, he moves through them, the sword goes), drawn up as step A7,
+never started: every hour since has gone to notes, and a missing thing never becomes a note until the day he
+plays to the end, which was today (notes 44, 45). It is the last thing a judge does before scoring. A lane (part D).
+
+**A3. No package since 00:55.** The night's installs, today's slate, cards and exhibits exist only in the editor.
+On this preview engine the package has failed twice where the editor was fine. Today's package goes out at
+**19:30**, not at the end of the day, so there is an evening to fix what it shows; a second one before he sleeps.
+
+**A4. The end card** still reads "Made in four days for the 2026 Epic AI MegaJam, by one person and one AI"
+(`ACDirector.cpp:2917`); the launch says "ONE PERSON AND AN AI" (`ACLaunch.cpp:31`). Flagged twice. A jam's name on
+screen is a mark we told ourselves not to show, and "one AI" is not true of a game with five generators behind it.
+My line, his to change: **"Made in four days by one person and a room full of machines."**
+
+**A5. 231 house assets and seven rigs were re-imported at 02:54 and never committed.** Whatever branches from the
+last commit does not have them. The driver commits or restores them before a lane starts on the house.
+
+## B0. What the morning's build looks like from outside
+He was right that the first pictures I read were stale. These are the commit he played, with his switches, from the
+experiment's self-play: `devlog/look/nov14_day/review3/probe_a.png`, `_b`, `_c` (45 frames, title to end card).
+- **Every body is a black cut-out** (his notes 3 and 8), and it is more than a look: in the first duel his black back
+  covers her black body for whole frames (`probe_b`, second row). Much of "not telegraphed" (26) is that she cannot
+  be seen. So note 8 comes before any work on tells, and **in a duel the camera sits to the side she is not on**,
+  so she is never behind him (one number, `ac.CamSide`, turned by where she stands).
+- **Three of the court's and the night's held pictures are nearly black:** Axon's exhibit is a head in a void with a
+  crosshair on it (`probe_a`, frame 009); "He laid them side by side" is a dark doorway with a shape in it (`probe_c`,
+  038); the last frame of the 114 is a red-black smear with a sword's outline (042, his note 45).
+- **The last warm minute is spoken to a door.** The kitchen's lines go on while he climbs alone: three frames in a
+  row are his back and wallpaper under "Your office rang. Twice." The scene should end before he can leave it (Vee
+  sends him up: the stair is his only once she has), and what follows him upstairs should come from below, getting
+  fainter. One hour, with note 33's voices placed in the room.
+- **The 114 opens on a strong picture** (040: ranks of figures down a red hall, one point of view) and then throws
+  it away for the poses. The lane starts from that frame.
+- Two kinds of small type share the screen in fights (key-caps and an italic sentence), and at 1280 wide neither
+  can be read. Part B's HUD answers both.
+- What reads well and should be left alone: the judge against the pale ring, the kitchen's colour, the bedroom
+  before the fight, the window two-shots, the roof with the new stairhead, the dock.
+
+## B. The game itself, by what is scored (new points only; his notes are already in the queue)
+**Theme.** The slate is the find of the day: carry it through. A death is a cut: the picture jams, the slate claps,
+"take 2". The pause is "hold". The 114 is the one scene with no cut at all (part D). And the exhibits' lines come
+back in the night (his yes this morning): do it today, with the exhibit's frame returning at the same moment.
+
+**Fun and gameplay.**
+- *The tell (notes 5, 26, 27 are one job).* He wants eyes that glow and blows he can read. Make the eyes the tell:
+  at the moment a blow commits, hers flare for the lead time (`ac.TellLead`) with one short rising sound; damage
+  lands on the frame the knife's tip arrives, measured, not on a timer. A tell that does not depend on how good
+  the clip is, visible from behind his shoulder, and the reason the eyes glow at all.
+- *The roof is not what its own beat says.* `EACBeat::RoofDuel` is commented "his brother's bullets, sent back";
+  the code sends a bullet back only with the old sword out (`ACPlayer.cpp:1132`, `bSwordOut && From && bShot`). The
+  sword is gone from the fights, so nothing is ever sent back. Drop the sword from the test: a bullet cut late goes
+  back down its line with the sound he called "AWESOME", and three of them end Axon. 30 minutes. This is the
+  sentence the game is built on.
+- *Blends (29).* The game's own sampler snaps from clip to clip. Hold the outgoing pose and cross-fade the bones
+  over 0.12 to 0.2 s (one number for him to set). One hour, and it lifts every clip in the game at once.
+- *The opponent's bar.* The "red line" he still saw in a cutscene (41) is Vee's bar. Take it off her for good, not
+  only in cutscenes: he will not hurt her, and a bar says he is trying to. Her state belongs on her (the eyes dim,
+  the line flickers as her guard breaks).
+
+**The HUD (note 11; his brief: minimal, very animated, in theme, clever).** One worked answer: **the HUD is the
+camera's, not the player's.** Four pieces and nothing else: (1) five frames of film, lower left, for his health; a
+hit burns one through (a third of a second of burning film, the only loud animation on the screen); (2) six
+punched holes for the cylinder; (3) the scene and take in a corner, small and dim, flashing once on a retake;
+(4) a prompt appears as a pencilled margin note, only until he has done the thing once, then it is struck through
+and never comes back. No key-cap boxes, no tips in sentences: "Knock her blade away first: the shot after that is
+steady" is a rule explained in text because the game does not show it; show it (the eyes, the open pulse) and
+delete the sentence. About two hours for the driver, after the fights.
+
+**Visuals.** The skies through the windows (15, 25) want a film's answer: a painted night backing, one generated
+picture on a large curved card outside each window with a second layer of roofs in front for parallax, lit by
+nothing. Cents, an hour, and it is what a studio would do. The house lane's first job (part D).
+
+**The first two minutes.** Note 13 has a clean answer: the charge is read whole over the judge; the exhibit then
+plays with only its own line; the judge speaks again on the cut back. The overlap he liked comes back once, for
+the third exhibit, where the fire has no line to cover.
+
+**Not worth another hour:** more bodies or refits; settings; the roof's hut (the stairhead switch is in); cloth.
+
+## C. His question: an agent per piece of work, each in its own editor
+**Short answer: yes, in its own checkout, two of them now; not one editor per agent on this folder.**
+
+Why not on this folder (all four are facts of this project, not opinions):
+- One compiled module. Any running game or editor holds it; a build that changes a header cannot replace it.
+- One tool port. A second editor silently loses it (`docs/FACTS.md`), and its session then drives the first one.
+- Assets are binary. Two editors saving the same material or map: the last one wins, the other's work is gone.
+- The level is one file, rebuilt whole by one script.
+
+What works, **measured at 14:26-14:40** beside the driver's running editor:
+- `git worktree add` of the last commit: 14 seconds, 4.8 GB (it shares the 12 GB history).
+- The plugins are not in git (877 MB): copied once.
+- The build: **refused at first** ("Unable to build while Live Coding is active": the guard is keyed on the engine's
+  editor program, so one editor with Live Coding blocks every checkout's build). With `-NoHotReloadFromIDE`, which
+  `tools/editor.ps1` already passes, it built in **81 seconds**, 2.5 GB of intermediate files.
+- A windowless, silent self-play of that checkout while the driver worked: it ran from the title to the end card
+  in 338 seconds, 45 pictures, no error. It answered on its own port (18061) and left 18059 alone; in the middle of
+  it the driver stopped its editor, rebuilt its module and started again, and neither noticed the other.
+- The machine: 64 GB of memory, a 24 GB card, 16 threads; the driver's editor uses 5 GB. Three editors fit.
+- Not yet proved: a second *editor* answering on its own port. It is each lane's first step (the port is one
+  line in `Config/DefaultEditorPerProjectUserSettings.ini` and one in `.mcp.json`).
+
+What it does not solve, and what the lanes are shaped by:
+- **He is one player.** Lanes multiply what waits for his eye; they do not multiply him. So lanes hand in a
+  contact sheet and a branch; the driver merges; he plays **one** build at each gate.
+- **Merging.** Text merges; assets do not. So a lane owns files: new code in new files, a one-line hook in
+  `ACDirector.cpp`, its own functions in `make_sets.py`, its own asset folders. It never commits `L_Main` (the
+  driver rebuilds it), the two port lines, or a re-import of something it does not own.
+- **Lanes are options, not dependencies.** A lane that is not good by its hour is not merged, and the main line
+  has lost nothing. That is why this is safe at 27 hours and ten parallel sessions in one folder were not.
+- **Topic is the wrong cut.** "Gun combat" and "the fights' feel" are the same four files and the same hands on
+  the mouse: that stays one loop, the driver and him. "The kitchen" and "the 114" share no file with it.
+
+## D. The lanes
+Each: its own checkout and branch, its own editor on its own port, the strongest model for the 114, a cheaper one
+for the house. Each starts by proving its editor answers on its port, and stops with a branch, a sheet of frames
+from the player's camera and five lines on the board. Merge at **19:30** for the evening package.
+
+**Lane one: the 114 (`lane/charge`, port 18061).** From "Count four" to the door of the court.
+- Form: **the one scene with no cut.** The slate says so. One unbroken side-on shot down the red hall; he moves at
+  his own speed (walk, hurry, stop: the music holds when he does); each figure he reaches turns too late, its eyes
+  go out, it folds; a low stroke for each; the count climbs in the court's type, and jumps when a pillar wipes the
+  frame (time passing in the same hall). At the far end, the court's door: he walks out of the hall into the dock.
+- His decision stands (no fight, no way to fail, they did not expect him, the sword goes). One push-back, for the
+  rating and for the story: they are the firm's own, armed and too slow, not bystanders: the "others, better than
+  us". Nobody cowers or pleads, no gunfire on them, no blood, no desks.
+- Uses what exists: the four background figures in the ink look (not the mannequins), heads that turn, his cut
+  clip, the fall poses or physics. First hour: the fallback (today's montage with the knife, the new figures and
+  no sword), committed, so the lane cannot leave the climax worse than it found it.
+- Time-box: to 19:30. If the walk is not good by then, the fallback is what merges.
+
+**Lane two: the house (`lane/house`, port 18062).** Notes 15, 19, 20, 25 and the set half of 43.
+- The painted backings outside the kitchen and bedroom windows; the kitchen lit like the stair he praised (the
+  lamp off head height, one warm key, the cold window as fill); steam off the plates, dust in the shafts of
+  light, a curtain that moves; the fire's doorway dressed for the act he asked for (the lighter, the oiled sill).
+- No C++. Its own functions in `make_sets.py`, its own folders. Niagara, materials, one generated picture.
+
+**The driver keeps:** his notes 1 to 14, the fights (A1 first, then the tell, the roof, the blends), the
+animation, the HUD, the exhibits' lines, the merge, the packages. **A third lane** (hands on grips and the held
+shots: notes 9, 24, 42) only if the 19:30 merge is clean.
+
+**The rule that replaces "one session":** watch the card, not the count. Lanes stop taking new work when the
+five-hour window passes 60% with more than 90 minutes to its reset; the driver never stops for usage.
+
+## E. Where I push back on him
+1. **"I think we'll have it by tonight."** For his notes, perhaps. The game is finished when a stranger gets to the
+   end card from a package, and that has not been tried since last night. Gate three is tonight at 20:00 on the
+   laptop: hold it even if the list is not done.
+2. **"They should idle and non hostile."** See lane one: surprised, yes; unarmed bystanders, no.
+3. **Note 38 is a rule, and it is in the rulebook now:** what he names after "like" or before "etc" is a
+   direction, not a list. The answer to "decals, furniture, the lamp" is a room that keeps the fight's damage.
+4. **Stop choosing between takes.** Three versions of the judge cost a night and a morning. From here: one
+   version, the agent's best, on by default; he says "worse" or nothing.
+5. **His evening is worth most on four things only he can do:** the end card's line, the team name and the page,
+   the play at 20:00, and saying "enough".
+
+## F. What I changed
+`Handoff/HIS_NOTES_NOV14.md` (his notes, word for word). `NOW.md` rewritten to one page with the lanes.
+`CLAUDE.md` and `AGENTS.md`: usage and sessions, lanes, candidates on by default, his examples as directions,
+packages earlier. `docs/FACTS.md`: the second-checkout facts. No game code, nothing in the driver's editor. The
+experiment's checkout is `D:/code/UGJ-lane-probe` (a git worktree: it becomes lane one or is removed).

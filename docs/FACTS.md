@@ -65,6 +65,23 @@ charge, the camera numbers, the fights). Where they disagree, `NOW.md` and the c
   for non-RTX machines (rule 7f).
 - **Two editors cannot share an MCP port.** A second editor (another session's probe) silently loses
   the bind. Only one session drives the jam project's editor; probes use their own port.
+- **A second checkout (a lane) works beside the driver; a second editor on the same folder does not.** Measured
+  Nov 14, 14:26-14:40, by the review session, with the driver's editor up and Live Coding on:
+  - `git worktree add <folder> -b lane/<name>`: 14 s, 4.8 GB (the 12 GB history is shared). `AsCharged/Plugins`
+    (DLSS, 877 MB) is not in git: copy it in or the project will not load.
+  - The port is `ServerPortNumber` in `AsCharged/Config/DefaultEditorPerProjectUserSettings.ini`; `.mcp.json` and
+    `tools/uemcp.py` read the same number. A game started from the second checkout with 18061 there answered on
+    18061 and left 18059 alone. Both files are tracked: `git update-index --skip-worktree` them in the lane so
+    the lane's port never reaches `main`. A session's own `mcp__unreal__*` tools are bound when the session
+    starts: start it inside the lane's folder after the port is set, or use `tools/uemcp.py` only.
+  - **Building while any editor has Live Coding on is refused** ("Unable to build while Live Coding is active":
+    the guard is keyed on the engine's `UnrealEditor.exe`, so it is engine-wide, not per project). `Build.bat ...
+    -NoHotReloadFromIDE` lifts it; `tools/editor.ps1` already passes it. The game module built in 81 s
+    (2.5 GB of `Intermediate`). The driver built its own module while the second checkout's game was running.
+  - Same folder, never: one module file (a running game or editor holds it against a header rebuild), binary
+    assets saved over each other, one `L_Main` rebuilt whole by `make_sets.py`.
+  - The working tree here had 231 house assets and seven rigs re-imported and uncommitted on Nov 14: a worktree
+    is the last **commit**, not what the driver's editor shows.
 
 ## The jam project: AsCharged (facts from day 1, 2026-11-12)
 Read `PLAN.md` for the design and the status block at the top of today's entry in `DEVLOG.md` first.

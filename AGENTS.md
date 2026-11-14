@@ -1,7 +1,9 @@
 # For Codex (and any agent that is not Claude Code)
 
 This repo is a solo entry to the 2026 Epic AI MegaJam: "As Charged", Unreal Engine 5.9, C++ only. Several agents
-work in this one checkout: one Claude Code session that drives the editor, at most one more away from it, and you.
+work on it: one Claude Code session that drives the editor in this checkout, lanes that work in checkouts of their
+own with their own editors (`CLAUDE.md`, "Lanes"; `NOW.md` names them), and you. His examples are directions, not
+lists; what you believe is better goes on by default and you name the switch that goes back.
 
 ## Read first
 1. **`NOW.md`**: what is being built, in what order, by whom, what is cut. If your task is not on it, ask before

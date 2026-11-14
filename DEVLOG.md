@@ -3360,3 +3360,35 @@ post-process bounce and then the sky light turned down: the shadows barely move)
 Vee's hair, now 2.2 cm (`eyes_lit.png`). **Clips measured** (`joint_limits_clip.py`, twenty): no joint past its limit;
 arms overlap in four (listed in NOW.md). A FACTS lesson: a `-game` run started while the editor is down takes its
 MCP port. **Built, framed; not played.**
+
+### 2026-11-14 (day 3), 14:15-15:00 by the PC clock: the third review, and his parallel idea put to the test (review session)
+
+**The human** asked for a third global review with the same brief (question everything, his own words and every
+instruction file included) and one new idea of his own: an agent per piece of work, each in an editor of its own, so
+nobody waits for the reins. He also caught the review looking at stale pictures ("that's not the build I played this
+morning"): the newest frames on disk were from 00:31; his 48 notes of the morning existed only in a session's
+transcript.
+
+**What the review session (Claude) did, no game code and nothing in the driver's editor:**
+- His 48 notes copied word for word into `Handoff/HIS_NOTES_NOV14.md`.
+- **His idea tested instead of argued.** A second checkout of the last commit (`git worktree`, 14 s, 4.8 GB), the
+  plugins copied in, its own tool port, its own build, then one windowless, silent self-play of it, all while the
+  driver worked. First result: the build was refused ("Unable to build while Live Coding is active": the engine's
+  guard is engine-wide). With the switch `tools/editor.ps1` already uses it built in 81 s. The second checkout's
+  game answered on its own port (18061) and left the driver's alone; the driver rebuilt its own module in the
+  middle of the run without noticing. So: his idea works as one checkout per agent, and cannot work as several
+  editors on one folder. Facts in `docs/FACTS.md`.
+- **Review three** (`REVIEW.md`, last part). The build he played is the first he called close to finished and the
+  fight with Vee is fun in his hands. What can still lose the entry is not in his notes because it is missing, not
+  broken: no way past a fight for a judge who cannot win it, the 114 still first-day work, no package since 00:55.
+  Two lanes proposed (the 114; the house's windows, kitchen, air and fire), cut by files, merged by the driver at
+  19:30 into one build he plays.
+- **The agents' rules changed** (`CLAUDE.md`, `AGENTS.md`, `NOW.md` cut from 308 lines to one page): "one session at
+  a time" was written for a usage shortage that has ended (the card: 11% of the five-hour window with three
+  sessions, 2% of the week); lanes and how to set one up; what an agent believes is better goes on by default and
+  the switch goes back (his "How am I supposed to choose if they are ... off by default"); his examples are a
+  direction, not a list (his note 38); the day's package by 19:30, not midnight.
+
+**Cost:** no credits. **Tested:** the second checkout's build and run, as above. **Not tested:** a second editor
+window driven through its own port (each lane's first step); nothing here was played or heard by the review.
+**Waiting for him:** yes or no to the lanes; the end card's line; "armed and too slow" for the 114.
