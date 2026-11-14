@@ -828,6 +828,8 @@ static TAutoConsoleVariable<float> CVarFigureCrush(TEXT("ac.FigureCrush"), 1.0f,
 static TAutoConsoleVariable<float> CVarEyeUp(TEXT("ac.EyeUp"), 7.5f, TEXT("The eyes, cm above the head bone (the body standing)."));
 static TAutoConsoleVariable<float> CVarEyeFwd(TEXT("ac.EyeFwd"), 9.0f, TEXT("The eyes, cm in front of the head bone."));
 static TAutoConsoleVariable<float> CVarEyeSide(TEXT("ac.EyeSide"), 3.2f, TEXT("Each eye, cm to the side of the middle."));
+static TAutoConsoleVariable<float> CVarGloveInk(TEXT("ac.GloveInk"), 1.0f,
+	TEXT("P7 (his yes, Nov 14): Clyde's black glove reads by a grey line on the edges of its fingers and knuckles. Its strength (0: none, the glove as black as before; 2: twice as bright)."));
 
 void AACFighter::ApplyFigureLook()
 {
@@ -923,10 +925,29 @@ void AACFighter::UpdateEyes()
 	// over a quarter of a second, still bright until it lands. (EyesLit: the 114 lane's own dimming.)
 	const float TellAge = GlintAt > 0.0 ? static_cast<float>(FPlatformTime::Seconds() - GlintAt) : -1.0f;
 	const float Glow = CVarEyeGlow.GetValueOnGameThread() * EyesLit * (TellAge >= 0.0f ? 2.0f + 4.0f * FMath::Exp(-TellAge / 0.25f) : 1.0f);
+	// P7: the glove's line, in a sphere round each of Clyde's hands (three quarters of the way from the wrist to the
+	// middle knuckle: the palm's middle), nobody else's. Far away is none.
+	const float GloveInk = Body == EACBody::Accused ? CVarGloveInk.GetValueOnGameThread() : 0.0f;
+	FVector HandAt[2] = { FVector(0.0, 0.0, -100000.0), FVector(0.0, 0.0, -100000.0) };
+	if (GloveInk > 0.0f)
+	{
+		static const FName Wrists[2] = { TEXT("hand_l"), TEXT("hand_r") };
+		static const FName Knuckles[2] = { TEXT("middle_01_l"), TEXT("middle_01_r") };
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			if (BodyMesh->GetBoneIndex(Wrists[Side]) != INDEX_NONE && BodyMesh->GetBoneIndex(Knuckles[Side]) != INDEX_NONE)
+			{
+				HandAt[Side] = FMath::Lerp(BodyMesh->GetBoneLocation(Wrists[Side]), BodyMesh->GetBoneLocation(Knuckles[Side]), 0.75f);
+			}
+		}
+	}
 	for (UMaterialInstanceDynamic* Slot : FigureSlots)
 	{
 		if (Slot)
 		{
+			Slot->SetVectorParameterValue(TEXT("HandL"), FLinearColor(HandAt[0].X, HandAt[0].Y, HandAt[0].Z, 1.0f));
+			Slot->SetVectorParameterValue(TEXT("HandR"), FLinearColor(HandAt[1].X, HandAt[1].Y, HandAt[1].Z, 1.0f));
+			Slot->SetScalarParameterValue(TEXT("GloveInk"), GloveInk);
 			Slot->SetVectorParameterValue(TEXT("EyeL"), FLinearColor(L.X, L.Y, L.Z, 1.0f));
 			Slot->SetVectorParameterValue(TEXT("EyeR"), FLinearColor(R.X, R.Y, R.Z, 1.0f));
 			Slot->SetScalarParameterValue(TEXT("EyeGlow"), Glow);
