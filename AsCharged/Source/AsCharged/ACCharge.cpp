@@ -3,6 +3,10 @@
 #include "ACCombatSubsystem.h"
 #include "ACCrowd.h"
 #include "ACDirector.h"
+#include "Engine/PostProcessVolume.h"
+#include "NiagaraSystem.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
 #include "ACPoses.h"
 #include "Kismet/GameplayStatics.h"
 #include "Camera/PlayerCameraManager.h"
@@ -87,6 +91,8 @@ static TAutoConsoleVariable<float> CVarChargePress(TEXT("ac.ChargePress"), 0.25f
 	TEXT("The 114: how far the camera rides back and up in a press of them (1: the old 170 cm back and 110 up; his play: the camera went so high he could not see what Clyde was doing)."));
 static TAutoConsoleVariable<float> CVarChargeBleed(TEXT("ac.ChargeBleed"), 1.0f,
 	TEXT("The 114: how much blood a kill throws (1: his 'a lot more'; 0.35: the old amount). Brief, and nothing stays."));
+static TAutoConsoleVariable<int32> CVarChargeMono(TEXT("ac.ChargeMono"), 1,
+	TEXT("The 141 in black and white, only the blood red (his play, Nov 14 night); 0: in colour as before. Read when the scene begins."));
 static TAutoConsoleVariable<float> CVarChargeHisLight(TEXT("ac.ChargeHisLight"), 700.0f,
 	TEXT("The 114: the small light that rides with him on the lens side, figures only, candelas (0: none)."));
 static TAutoConsoleVariable<int32> CVarChargeDashCut(TEXT("ac.ChargeDashCut"), 1,
@@ -282,6 +288,30 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 	}
 
 	// A flash where a body is cut (warm, short, it lights the faces round it).
+	// Black and white, the blood the only colour (his play: "can we make this scene black and white? And the only color
+	// is the blood in red"). On for the hall and the dream judge; the real court comes back in colour.
+	if (CVarChargeMono.GetValueOnGameThread() != 0)
+	{
+		MonoBlood = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/Charge/NS_ChargeBlood.NS_ChargeBlood"));
+		UMaterialInterface* Grey = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Charge/M_ChargeMono.M_ChargeMono"));
+		if (MonoBlood && Grey)
+		{
+			FActorSpawnParameters Spawn;
+			Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			Mono = GetWorld()->SpawnActor<APostProcessVolume>(APostProcessVolume::StaticClass(), FTransform::Identity, Spawn);
+			if (Mono)
+			{
+				Mono->bUnbound = true;
+				Mono->Priority = 50.0f;
+				Mono->BlendWeight = 1.0f;
+				Mono->Settings.WeightedBlendables.Array.Add(FWeightedBlendable(1.0f, Grey));
+			}
+		}
+		else
+		{
+			MonoBlood = nullptr;
+		}
+	}
 	KillLight = NewObject<UPointLightComponent>(this, TEXT("KillLight"));
 	KillLight->SetMobility(EComponentMobility::Movable);
 	KillLight->SetupAttachment(GetRootComponent());
@@ -2073,6 +2103,19 @@ void AACCharge::NudgeDead(const FVector& At, float Radius, const FVector& Dir, f
 
 void AACCharge::Bleed(const FVector& At, const FVector& Dir, int32 Drops, float Speed)
 {
+	const int32 Spray = FMath::Max(2, FMath::RoundToInt(Drops * CVarChargeBleed.GetValueOnGameThread()));
+	if (MonoBlood && Mono && Mono->BlendWeight > 0.0f)
+	{
+		// The key-green blood the black and white turns red.
+		if (UNiagaraComponent* Fx = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), MonoBlood, At,
+			Dir.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector).Rotation(), FVector::OneVector, true, false, ENCPoolMethod::AutoRelease))
+		{
+			Fx->SetVariableInt(TEXT("User.Count"), Spray);
+			Fx->SetVariableFloat(TEXT("User.Speed"), Speed);
+			Fx->Activate(true);
+		}
+		return;
+	}
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		Combat->Blood(At, Dir, FMath::Max(2, FMath::RoundToInt(Drops * CVarChargeBleed.GetValueOnGameThread())), Speed);
@@ -2587,6 +2630,15 @@ void AACCharge::Tick(float DeltaSeconds)
 	{
 		TickAuto(DeltaSeconds);
 	}
+	if (Mono && Mono->BlendWeight > 0.0f && DoneAt >= 0.0 && FPlatformTime::Seconds() - DoneAt > 3.0)
+	{
+		// The dream judge's gavel has fallen: the real court comes back in colour.
+		const AACDirector* Film2 = Cast<AACDirector>(Director.Get());
+		if (!Film2 || Film2->GetBeat() != EACBeat::Rampage)
+		{
+			Mono->BlendWeight = 0.0f;
+		}
+	}
 	if (DoneAt >= 0.0 && FPlatformTime::Seconds() - DoneAt > 1.1)
 	{
 		bDone = true;
@@ -2595,6 +2647,11 @@ void AACCharge::Tick(float DeltaSeconds)
 
 void AACCharge::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (Mono)
+	{
+		Mono->Destroy();
+		Mono = nullptr;
+	}
 	for (AACCrowd* Body : Bodies)
 	{
 		if (IsValid(Body))

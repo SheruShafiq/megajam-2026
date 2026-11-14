@@ -227,6 +227,10 @@ private:
 	int32 HeaviesStaggered = 0;
 	double RageAt = -100.0;
 	UPROPERTY() TObjectPtr<class UPointLightComponent> KillLight;   // a flash where a body is cut
+	/** His play: the scene in black and white, only the blood red (ac.ChargeMono). The blood in a key green that the
+	 *  post-process turns red (Handoff/charge/make_charge_look.py makes both). */
+	UPROPERTY() TObjectPtr<class UNiagaraSystem> MonoBlood;
+	UPROPERTY() TObjectPtr<class APostProcessVolume> Mono;
 	double KillLightAt = -100.0;
 	UPROPERTY() TObjectPtr<class UPointLightComponent> HisLight;   // rides with him on the lens side: figures only, so he is never a silhouette in a press
 	double FlareAt = -100.0;               // the hall's lamps flare (the flourish) or pulse (every tenth of a chain)
