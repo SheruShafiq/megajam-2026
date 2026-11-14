@@ -72,6 +72,8 @@ static TAutoConsoleVariable<float> CVarChargeDash(TEXT("ac.ChargeDash"), 650.0f,
 	TEXT("How far a press of Shift dashes him, cm (held, he runs). 0: no dash."));
 static TAutoConsoleVariable<int32> CVarChargeBlood(TEXT("ac.ChargeBlood"), 1,
 	TEXT("1: a brief spray on a blade's kill, as in the other fights (the drops on the floor gone in three seconds: nothing stays). 0: none (the white stroke only)."));
+static TAutoConsoleVariable<int32> CVarChargeKnifeRight(TEXT("ac.ChargeKnifeRight"), 1,
+	TEXT("1: in the hall his knife is in his right hand, point first, the hand his cuts swing (the pistol takes it for a shot). 0: as in the other fights, the knife in his left."));
 static TAutoConsoleVariable<int32> CVarChargeRounds(TEXT("ac.ChargeRounds"), 6,
 	TEXT("Rounds in the pistol in the hall. Each knife kill puts one back."));
 
@@ -886,7 +888,7 @@ void AACCharge::Shoot(int32 Target)
 	Him->bGunInHand = true;
 	if (Him->GetHeldRight() != EACHeld::Pistol && Arm == EArm::Pistol)
 	{
-		Him->Hold(EACHeld::Pistol, EACHeld::Knife);
+		Him->Hold(EACHeld::Pistol, EACHeld::Knife);   // the knife to his left hand for the shot
 	}
 	const FVector Chest = Body->GetActorLocation() + FVector(0, 0, 40.0f);
 	const FVector Dir = (Chest - Him->GetActorLocation()).GetSafeNormal2D();
@@ -1805,9 +1807,9 @@ void AACCharge::Burst(const TCHAR* What)
 		return;
 	}
 	++Taken;
-	if (FCString::Strncmp(What, TEXT("take"), 4) == 0)
+	if (FCString::Strncmp(What, TEXT("take"), 4) == 0 || Only.Contains(TEXT("close")))
 	{
-		CloseUntil = FPlatformTime::Seconds() + 0.9;
+		CloseUntil = FPlatformTime::Seconds() + 0.9;   // testing: the camera beside his right hand
 	}
 	BurstName = FString::Printf(TEXT("burst_%s%d"), What, Taken);
 	BurstLeft = 16;
@@ -2121,6 +2123,18 @@ void AACCharge::Tick(float DeltaSeconds)
 	// the sawn-off is carried raised.
 	Player->bGunInHand = Arm == EArm::SawnOff || Now() < GunOutUntil;
 	Player->bCarryAim = Arm == EArm::SawnOff;
+	// His own hands: the step cuts with the right arm, so the knife is in his right hand, point first; the pistol takes
+	// that hand only for a shot (it was an empty fist that cut, the knife hanging in the other hand).
+	if (Arm == EArm::Pistol && CVarF(TEXT("ac.ChargeKnifeRight"), 1.0f) > 0.5f)
+	{
+		const bool bShooting = Now() < GunOutUntil;
+		const EACHeld WantRight = bShooting ? EACHeld::Pistol : EACHeld::KnifeForward;
+		const EACHeld WantLeft = bShooting ? EACHeld::Knife : EACHeld::None;
+		if (Player->GetHeldRight() != WantRight || Player->GetHeldLeft() != WantLeft)
+		{
+			Player->Hold(WantRight, WantLeft);
+		}
+	}
 	TickMove(DeltaSeconds);
 	TickCrowd(DeltaSeconds);
 	TickArms(DeltaSeconds);

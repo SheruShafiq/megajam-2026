@@ -144,7 +144,7 @@ void AACCharge::PutDown()
 	{
 		Him->StopClip(0.2f);   // the held aim lets go
 		Him->Hold(EACHeld::None, EACHeld::Knife);
-		Him->Hold(EACHeld::Pistol, EACHeld::Knife);
+		Him->Hold(EACHeld::KnifeForward, EACHeld::None);   // his knife back in his cutting hand
 	}
 }
 
