@@ -3260,3 +3260,26 @@ my question which to use: "Both, and then we'll choose whatever has better resul
 - **Open, for the human:** his wife's performance (a person not on the team) is behind switches only; whether the rules allow it in a solo entry, and her consent to be named. The Tools table names the cast's maker as Meshy; one older note says Tripo Studio: he knows which.
 - **Small, for the driver, not urgent:** the engine's AgentLook test plugin is enabled for every target in `AsCharged.uproject` and so ships in the package; it is off by default and does nothing in play, but `TargetAllowList: Editor` would keep it out (the smoke test with `-Views` needs it, so only if that test is not run on the final zip).
 - Cost: reading only, no paid calls, no editor. Not tested: nothing to test.
+
+### 2026-11-14 (day 3), 02:12-02:35 by the PC clock: Clyde's argument re-voiced, Axon's muffled voice measured, a HUD mock-up (claude-side, no editor)
+**What the human asked** (through the driver): the rest of Clyde's argument in the style of the two takes he picked
+(`vo_f_real_b`, `vo_f_notyou_b`); why Axon sounds muffled; a HUD that is not "godawful and simple".
+- **Clyde** (ElevenLabs v4 through fal, stability 0.05, fuller grief directions, `gen_voices.py`): `vo_f_vee_b`,
+  `why`, `stop_b`, `wont`, `doing`, `stopit`, `forgive_b`. A local whisper check (faster-whisper) heard four of the
+  seven repeat their words ("Why? Why?", "I won't" three times); two were cut at a clean breath, two retaken once and
+  then cut at the quietest point, so every line says the subtitle's words once (`*_cut.wav`). $0.061.
+- **Axon, the cause by measurement** (spectrum of the source mp3 and the game's WAV, `generated/fal/` against
+  `SourceAudio/`): his stock voice's takes stop at about 5.5 kHz; the band 8-16 kHz sits 27-37 dB under the line,
+  against 15-20 dB for Clyde and Vee. The WAV matches its mp3 to 0.1 dB, so the conversion and `master()` are clean,
+  and no low-pass exists in the game's code. The shouted lines also pile up at 2-4 kHz (boxy). One test line in a
+  younger stock voice ("Vee, get clear of him!"): 7 to 10 dB more above 4 kHz. $0.007.
+- **Sent to him** (SendUserFile, delivered): Clyde's set in fight order, Axon old then new
+  (`devlog/audio/side_nov14/`). **Nothing installed until he says yes.**
+- **HUD mock-up**, "the record of the take": a slate with the night's timecode, viewfinder corners, opponents as the
+  indictment's counts, health as film-frame cells, cartridges, exhibit tags for F, a rubber stamp for a perfect
+  parry, tips typed as THE RECORD, Lato subtitles. Two frames over review tiles (`Handoff/hud/`, drawn by
+  `make_mockup.py`), a spec for the driver (`SPEC.md`). Sent to him; not built.
+- **Axon's chest:** not done here; the driver had already slimmed it (2d098ab). My measurement went to him on the board.
+- **Tested and not.** Voices: measured and transcribed, not heard in the game. HUD: pictures only.
+
+![HUD mock-up: the fight](Handoff/hud/hud_mockup_fight.png)
