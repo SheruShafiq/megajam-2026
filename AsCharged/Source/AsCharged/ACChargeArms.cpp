@@ -179,11 +179,11 @@ void AACCharge::DropPickup(EArm Kind, const FVector& At)
 	Glint->SetUsingAbsoluteLocation(true);
 	Glint->RegisterComponent();
 	Glint->SetIntensityUnits(ELightUnits::Candelas);
-	Glint->SetIntensity(220.0f);
-	Glint->SetAttenuationRadius(170.0f);
+	Glint->SetIntensity(110.0f);
+	Glint->SetAttenuationRadius(110.0f);
 	Glint->SetLightColor(FLinearColor(1.0f, 0.86f, 0.62f));
 	Glint->SetCastShadows(false);
-	Glint->SetWorldLocation(FVector(At.X, At.Y, FloorZ + 45.0f));
+	Glint->SetWorldLocation(FVector(At.X, At.Y, FloorZ + 30.0f));
 	Pick.Glint = Glint;
 	Pickups.Add(Pick);
 }
@@ -368,7 +368,7 @@ void AACCharge::TickArms(float DeltaSeconds)
 		}
 		if (UPointLightComponent* Glint = Pick.Glint.Get())
 		{
-			Glint->SetIntensity(170.0f + 90.0f * FMath::Sin(FPlatformTime::Seconds() * 4.0 + Index));   // it catches the light
+			Glint->SetIntensity(85.0f + 45.0f * FMath::Sin(FPlatformTime::Seconds() * 4.0 + Index));   // it catches the light
 		}
 		if (Arm == EArm::Pistol && Move == EMove::None && FVector::Dist2D(Item->GetComponentLocation(), Him->GetActorLocation()) < 125.0f)
 		{

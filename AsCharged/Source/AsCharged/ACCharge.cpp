@@ -287,7 +287,7 @@ AACCrowd* AACCharge::Spawn(const FVector& At, float Yaw, ERole InRole, bool bAle
 	Body->GetMesh()->bVisibleInRayTracing = false;
 	// Every standing body animates (one that had not, because it was not on screen, showed its bind pose, arms out);
 	// far ones less often. The waiting ones do not tick at all until they come in.
-	Body->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	Body->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;   // measured: OnlyTickPoseWhenRendered brings back the bind poses
 	Body->GetMesh()->bEnableUpdateRateOptimizations = true;                                                    // far off, less often
 	Body->GetMesh()->MarkRenderStateDirty();
 	FMind Mind;
