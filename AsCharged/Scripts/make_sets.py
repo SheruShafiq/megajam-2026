@@ -893,8 +893,10 @@ for i, (kx, ky) in enumerate([(-300, -40), (-60, 150), (170, 190), (330, -140)])
     kicker("Kitchen_Kicker_%d" % i, KIT, (kx, ky, 275), 70.0, (1.0, 0.84, 0.62))
 mark("Mark_HomeEnter", KIT, (-330, -40), 0)
 mark("Mark_HomeTable", KIT, (40, 0), 0)
-mark("Mark_HomeWife", KIT, (170, 190), -150)
-mark("Mark_HomeBrother", KIT, (-60, 150), -60)
+# Nov 14, his note 17: she cooks at the stove, he leans on the back wall; from the door they no longer stand one
+# behind the other (frames: devlog/look/nov14_day/kitchen_sheet.png)
+mark("Mark_HomeWife", KIT, (230, 200), 90)
+mark("Mark_HomeBrother", KIT, (60, 236), -90)
 mark("Mark_HomeStairs", KIT, (370, -150), 0)
 
 # ------------------------------------------------------------------------------------------------ the bedroom: a lamp against a window

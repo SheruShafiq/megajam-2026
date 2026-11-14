@@ -373,6 +373,15 @@ void AACPlayerController::BindMenuKeys()
 			}
 		}
 	});
+	// P after the third fall in a scene: print it (his decision, Nov 14 14:45: "if u die thrice the game offers to skip
+	// forward"): an offer, never automatic, and the fight is never made easier behind his back.
+	Bind(EKeys::P, IE_Pressed, [this]()
+	{
+		if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice() && Mode->CanPrint())
+		{
+			Mode->ChooseAfterFall(3);
+		}
+	});
 	// B after a fall: the whole fight again from its first phase.
 	Bind(EKeys::B, IE_Pressed, [this]()
 	{

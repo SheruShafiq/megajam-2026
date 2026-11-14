@@ -638,48 +638,66 @@ void AACHUD::DrawHUD()
 
 	if (Player && !bFilm && Player->GetAgency() == EACAgency::Fight)
 	{
-		// Health: five marks, bottom left.
-		const float Mark = 26.0f * S;
-		const float Gap = 8.0f * S;
-		const float Left = 60.0f * S;
-		const float Bottom = H - 70.0f * S;
+		// His note 11 (Nov 14): "minimalist, very animated, in theme ... if there's too many indicators that's also bad".
+		// The HUD is the film's own stock: his health is a strip of frames, bottom left, that shows itself only when it
+		// changes (a frame burns out red when he is hit) and otherwise sits as a ghost; the rounds are the cylinder
+		// round the crosshair. No numbers, no words unless he must act (R, when the cylinder is empty).
+		static int32 SeenHealth = -1;
+		static double HealthChangedAt = -100.0;
+		const double HudNow = FPlatformTime::Seconds();
+		if (Player->GetHealth() != SeenHealth)
+		{
+			SeenHealth = Player->GetHealth();
+			HealthChangedAt = HudNow;
+		}
+		const float SinceHealth = static_cast<float>(HudNow - HealthChangedAt);
+		const float Show = FMath::Lerp(0.28f, 1.0f, FMath::Clamp(1.0f - (SinceHealth - 2.5f) / 0.8f, 0.0f, 1.0f));
+		const float Mark = 22.0f * S;
+		const float Gap = 6.0f * S;
+		const float Left = 56.0f * S;
+		const float Bottom = H - 64.0f * S;
 		if (!bInCut)
 		{
+			const float FrameW = Mark, FrameH = Mark * 0.72f, Line = FMath::Max(1.0f, FMath::RoundToFloat(1.5f * S));
+			const FLinearColor Stock(0.93f, 0.91f, 0.86f, 0.9f * Show);
+			// the strip's edge, with its sprocket holes
+			const float StripW = Player->GetMaxHealth() * (FrameW + Gap) + Gap;
+			DrawRect(FLinearColor(0.02f, 0.02f, 0.02f, 0.55f * Show), Left - Gap, Bottom - 9.0f * S, StripW, FrameH + 18.0f * S);
+			for (int32 Hole = 0; Hole < Player->GetMaxHealth() * 2 + 1; ++Hole)
+			{
+				const float HX = Left - Gap + 4.0f * S + Hole * (StripW - 8.0f * S) / (Player->GetMaxHealth() * 2);
+				DrawRect(FLinearColor(0.9f, 0.88f, 0.82f, 0.35f * Show), HX, Bottom - 6.5f * S, 3.0f * S, 3.0f * S);
+				DrawRect(FLinearColor(0.9f, 0.88f, 0.82f, 0.35f * Show), HX, Bottom + FrameH + 3.5f * S, 3.0f * S, 3.0f * S);
+			}
 			for (int32 Index = 0; Index < Player->GetMaxHealth(); ++Index)
 			{
+				const float X = Left + Index * (FrameW + Gap);
 				const bool bFull = Index < Player->GetHealth();
-				DrawRect(bFull ? FLinearColor(0.92f, 0.9f, 0.85f, 0.95f) : FLinearColor(0.2f, 0.2f, 0.2f, 0.6f),
-					Left + Index * (Mark + Gap), Bottom, Mark, Mark * 0.42f);
+				const bool bJustLost = !bFull && Index == Player->GetHealth() && SinceHealth < 0.7f;
+				if (bFull)
+				{
+					DrawRect(Stock, X, Bottom, FrameW, FrameH);
+				}
+				else if (bJustLost)
+				{
+					// the frame burns: red, then out
+					const float Burn = SinceHealth / 0.7f;
+					DrawRect(FLinearColor(0.95f, 0.25f * (1.0f - Burn), 0.1f, (1.0f - Burn) * Show), X, Bottom, FrameW, FrameH);
+				}
+				else
+				{
+					DrawRect(FLinearColor(0.93f, 0.91f, 0.86f, 0.3f * Show), X, Bottom, FrameW, Line);
+					DrawRect(FLinearColor(0.93f, 0.91f, 0.86f, 0.3f * Show), X, Bottom + FrameH - Line, FrameW, Line);
+				}
 			}
 			if (Player->bMeterEnabled)
 			{
-				const float MeterWidth = 5.0f * Mark + 4.0f * Gap;
-				DrawRect(FLinearColor(0.1f, 0.1f, 0.1f, 0.6f), Left, Bottom + Mark * 0.62f, MeterWidth, 5.0f * S);
-				DrawRect(FLinearColor(0.85f, 0.12f, 0.1f, 0.95f), Left, Bottom + Mark * 0.62f, MeterWidth * Player->GetMeter(), 5.0f * S);
+				DrawRect(FLinearColor(0.85f, 0.12f, 0.1f, 0.95f), Left - Gap, Bottom + FrameH + 12.0f * S, StripW * Player->GetMeter(), 3.0f * S);
 			}
 			if (Player->GetGuardWear() > 0.02f)
 			{
-				// The held guard, wearing: a thin line over the marks that fills toward the moment it gives way.
-				const float WearWidth = 5.0f * Mark + 4.0f * Gap;
-				DrawRect(FLinearColor(0.1f, 0.1f, 0.1f, 0.6f), Left, Bottom - 12.0f * S, WearWidth, 4.0f * S);
-				DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), Left, Bottom - 12.0f * S, WearWidth * FMath::Clamp(Player->GetGuardWear(), 0.0f, 1.0f), 4.0f * S);
-			}
-			if (Player->bGunAllowed && Player->GetTool() != EACTool::Sword)
-			{
-				// Rounds, bottom right: one short upright mark each; they come back one by one as he reloads.
-				const int32 Full = Player->GetMaxRounds();
-				const float Back = Player->GetReload01();
-				const int32 Shown = Back > 0.0f ? FMath::FloorToInt(Back * Full) : Player->GetRounds();
-				for (int32 Index = 0; Index < Full; ++Index)
-				{
-					const bool bThere = Index < Shown;
-					DrawRect(bThere ? FLinearColor(0.92f, 0.9f, 0.85f, Back > 0.0f ? 0.5f : 0.95f) : FLinearColor(0.2f, 0.2f, 0.2f, 0.6f),
-						W - 60.0f * S - (Full - Index) * 14.0f * S, Bottom - 8.0f * S, 8.0f * S, Mark * 0.42f + 8.0f * S);
-				}
-				// The count in figures, and what to do about it (Nov 13: "there's next to no HUD letting me know how much ammo I have").
-				const float CountX = W - 60.0f * S - Full * 14.0f * S * 0.5f;
-				const FString Count = Back > 0.0f ? FString(TEXT("RELOADING")) : (Player->GetRounds() <= 0 ? FString(TEXT("R  reload")) : FString::Printf(TEXT("%d / %d"), Player->GetRounds(), Full));
-				Type(Count, CountX, Bottom - 54.0f * S, 18.0f * S, Player->GetRounds() <= 0 && Back <= 0.0f ? FLinearColor(0.95f, 0.3f, 0.25f, 0.95f) : FLinearColor(0.92f, 0.9f, 0.85f, 0.85f), TEXT("TypedBold"), 120);
+				// the held guard wearing: a thin amber line along the strip's top
+				DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), Left - Gap, Bottom - 13.0f * S, StripW * FMath::Clamp(Player->GetGuardWear(), 0.0f, 1.0f), 3.0f * S);
 			}
 			if (Player->IsAiming() || (Player->bGunAllowed && Player->GetTool() != EACTool::Sword))
 			{
@@ -699,6 +717,27 @@ void AACHUD::DrawHUD()
 				XBar(Cx + XGap, Cy - Th * 0.5f, Len, Th);
 				XBar(Cx - Th * 0.5f, Cy - XGap - Len, Th, Len);
 				XBar(Cx - Th * 0.5f, Cy + XGap, Th, Len);
+				if (Player->bGunAllowed && Player->GetTool() != EACTool::Sword)
+				{
+					// The cylinder: a chamber for each round round the crosshair; spent ones dim; reloading, it turns as
+					// they come back one by one. Empty: R, under it.
+					const int32 Full = FMath::Max(Player->GetMaxRounds(), 1);
+					const float Back = Player->GetReload01();
+					const int32 Shown = Back > 0.0f ? FMath::FloorToInt(Back * Full) : Player->GetRounds();
+					const float Turn = Back > 0.0f ? Back * 2.0f * PI : 0.0f;
+					const float Ring = 30.0f * S, Pip = 4.0f * S;
+					for (int32 Index = 0; Index < Full; ++Index)
+					{
+						const float A = Turn - 0.5f * PI + Index * 2.0f * PI / Full;
+						const float PX = Cx + Ring * FMath::Cos(A) - Pip * 0.5f, PY = Cy + Ring * FMath::Sin(A) - Pip * 0.5f;
+						DrawRect(FLinearColor(0, 0, 0, Alpha * 0.6f), PX - Edge, PY - Edge, Pip + 2 * Edge, Pip + 2 * Edge);
+						DrawRect(Index < Shown ? FLinearColor(1, 0.97f, 0.9f, Alpha) : FLinearColor(0.5f, 0.48f, 0.45f, Alpha * 0.35f), PX, PY, Pip, Pip);
+					}
+					if (Shown <= 0 && Back <= 0.0f)
+					{
+						Keycap(TEXT("R"), TEXT("reload"), Cx, Cy + Ring + 18.0f * S, 0.9f);
+					}
+				}
 			}
 		}
 
@@ -1046,6 +1085,10 @@ void AACHUD::DrawHUD()
 				Type(TEXT("CLICK   take it again"), W * 0.5f, H * 0.60f, 30.0f, Ink, TEXT("TypedBold"), 200);
 				Type(TEXT("B   the whole fight from the start"), W * 0.5f, H * 0.65f, 26.0f, Ink, TEXT("Typed"), 160);
 				Type(TEXT("Q   back to the title"), W * 0.5f, H * 0.70f, 26.0f, Ink, TEXT("Typed"), 160);
+				if (GameMode->CanPrint())
+				{
+					Type(TEXT("P   print it: the scene as it ends"), W * 0.5f, H * 0.75f, 26.0f, FLinearColor(0.85f, 0.2f, 0.16f, Fade), TEXT("TypedBold"), 160);
+				}
 			}
 		}
 		else if (Director && FPlatformTime::Seconds() - Director->SlateAt < 1.45)

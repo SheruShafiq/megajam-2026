@@ -494,18 +494,37 @@ Each: its own checkout and branch, its own editor on its own port, the strongest
 for the house. Each starts by proving its editor answers on its port, and stops with a branch, a sheet of frames
 from the player's camera and five lines on the board. Merge at **19:30** for the evening package.
 
-**Lane one: the 114 (`lane/charge`, port 18061).** From "Count four" to the door of the court.
-- Form: **the one scene with no cut.** The slate says so. One unbroken side-on shot down the red hall; he moves at
-  his own speed (walk, hurry, stop: the music holds when he does); each figure he reaches turns too late, its eyes
-  go out, it folds; a low stroke for each; the count climbs in the court's type, and jumps when a pillar wipes the
-  frame (time passing in the same hall). At the far end, the court's door: he walks out of the hall into the dock.
-- His decision stands (no fight, no way to fail, they did not expect him, the sword goes). One push-back, for the
-  rating and for the story: they are the firm's own, armed and too slow, not bystanders: the "others, better than
-  us". Nobody cowers or pleads, no gunfire on them, no blood, no desks.
-- Uses what exists: the four background figures in the ink look (not the mannequins), heads that turn, his cut
-  clip, the fall poses or physics. First hour: the fallback (today's montage with the knife, the new figures and
-  no sword), committed, so the lane cannot leave the climax worse than it found it.
-- Time-box: to 19:30. If the walk is not good by then, the fallback is what merges.
+**His answers, 14:45, and what they change.** Lanes in general: no ("it doesnt work as well as I was hoping"); so
+no house lane. The skip: offered after three deaths, no silent easing (A1 is corrected by this). The end card:
+yes to the candidate. The 114: he overruled my push-back ("they are not innocents either, they run this corrupt
+underground mafia") and said what the scene was always meant to be: "a much more freeier combat/vent session
+experience, with more mechanics, more movement, heck maybe even a whole brutal melee combat for Clyde ... Ideally I
+need an agent to just sit there and put together the most fun combat experience just for that piece." That agent
+is exactly what a checkout of its own is for, and one is built. My first form for the scene (one unbroken walk
+down the hall) is withdrawn: his is the better scene, and it is the film's shape: **three fights in which he will
+not strike, then one in which he does.**
+
+**The 114 as the vent (`lane/charge`, port 18061).** From "Count four" to the door of the court.
+- **The step is the kill.** His step (it exists) goes through a figure and cuts it, and a kill gives the step
+  back at once: kills chain, and the chain is his "blender". Left mouse close is the knife with the heaviest
+  hit-stop in the game; left mouse far is the pistol, one bullet, one figure, any range. Three verbs, all his from
+  the earlier fights, all let off the leash. No new clip is needed for any of them.
+- **The crowd is the firm:** the four background bodies in the ink look, in ranks down the red hall (the morning
+  build's frame 040 is the opening picture). They did not expect him: heads turn, the near ones back away, a few
+  draw. A drawn gun shows its line of light before it fires; a bullet he cuts goes back down the line (the game's
+  sentence, here at last with nothing held back). **No way to fail** (his decision): a hit that lands costs him the
+  chain and a stagger, never a life.
+- **Everything answers the chain:** the count is the chain (one figure, one number, 114 real figures if the frame
+  rate holds on his laptop, else two a figure); the music adds a layer every ten; each figure's eyes go out and the
+  body goes to physics along the blow (no blood, nothing left lit); the hall's lamps die rank by rank behind him.
+  The last figure stands at the court's doors, and the gavel cut he loves (note 47) lands on it.
+- **Feel numbers are his:** step distance and speed, chain window, hit-stop, the camera's arm in the hall, as
+  `ac.Charge*` variables. Built, then played by him; nothing is called good before that.
+- **First hour, before any of it:** the fallback, committed: today's montage with the sword gone, the knife and
+  pistol in his hands and the new figures in place of the mannequins. The climax cannot end the day worse.
+- New code in new files (`ACCharge.*`, a crowd figure class), one hook in `ACDirector.cpp`'s Rampage case, the
+  hall in its own function in `make_sets.py`. Time-box: a first playable for him by 19:30 tonight; merged for the
+  morning play on Nov 15 or the fallback ships.
 
 **Lane two: the house (`lane/house`, port 18062).** Notes 15, 19, 20, 25 and the set half of 43.
 - The painted backings outside the kitchen and bedroom windows; the kitchen lit like the stair he praised (the

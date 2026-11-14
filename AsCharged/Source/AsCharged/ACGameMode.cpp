@@ -221,6 +221,18 @@ void AACGameMode::StagePoses(int32 PoseA, int32 PoseB)
 	}
 }
 
+bool AACGameMode::CanPrint() const
+{
+	// the third fall in this scene or later, in a fight that has a scene's end to go to
+	if (!Director)
+	{
+		return false;
+	}
+	const EACBeat B = Director->GetBeat();
+	const bool bFight = B == EACBeat::DuelOne || B == EACBeat::BrotherEnters || B == EACBeat::DuelTwo || B == EACBeat::Draws || B == EACBeat::DuelThree || B == EACBeat::RoofDuel;
+	return bFight && Director->SlateTake >= 3;
+}
+
 void AACGameMode::ChooseAfterFall(int32 Choice)
 {
 	if (!IsAwaitingChoice())
@@ -243,6 +255,12 @@ void AACGameMode::ChooseAfterFall(int32 Choice)
 	else if (Choice == 2)
 	{
 		Director->GoTo(EACBeat::Title);
+	}
+	else if (Choice == 3)
+	{
+		// Print it: the scene as it ends (the bedroom: her fall; the roof: his)
+		const bool bBedroom = Was == EACBeat::DuelOne || Was == EACBeat::BrotherEnters || Was == EACBeat::DuelTwo || Was == EACBeat::Draws || Was == EACBeat::DuelThree;
+		Director->GoTo(bBedroom ? EACBeat::WifeFalls : EACBeat::BrotherFalls);
 	}
 }
 
