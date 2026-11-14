@@ -1417,7 +1417,7 @@ void AACHUD::DrawHUD()
 					Type(TEXT("CUT"), W * 0.5f, H * 0.40f, 150.0f, Paper, TEXT("CarvedBold"), 240);
 				}
 			}
-			if (GameMode->IsAwaitingChoice())
+			if (GameMode->IsAwaitingChoice() && !bSpoiled)
 			{
 				const float Fade = FMath::Clamp((Dead - (bSpoiled ? 2.6f : 1.5f)) / 0.3f, 0.0f, 1.0f);
 				const FLinearColor Ink(Paper.R, Paper.G, Paper.B, Fade);
@@ -1544,7 +1544,7 @@ void AACHUD::DrawHUD()
 
 	// Someone fighting him and out of the picture (his notes 6 and 10, Nov 14: two against one with a close camera):
 	// a small mark at the picture's edge, toward them, brighter as they wind up.
-	if (Player && !bFilm && Player->GetAgency() == EACAgency::Fight)
+	if (Player && !bFilm && !Player->IsDead() && Player->GetAgency() == EACAgency::Fight)
 	{
 		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
 		{

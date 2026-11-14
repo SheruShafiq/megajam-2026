@@ -11,6 +11,7 @@
 #include "ACSoundBank.h"
 #include "Engine/Canvas.h"
 #include "CanvasItem.h"
+#include "GlobalRenderResources.h"
 #include "HAL/IConsoleManager.h"
 
 static TAutoConsoleVariable<int32> CVarACWorkprintShow(TEXT("ac.WorkprintShow"), 0,
@@ -37,6 +38,39 @@ namespace
 	/** Cheap repeatable noise, -1..1. */
 	float Hash(int32 A, int32 B) { uint32 H = static_cast<uint32>(A * 73856093) ^ static_cast<uint32>(B * 19349663); H = (H ^ (H >> 13)) * 1274126177u; return static_cast<float>(H & 0xFFFF) / 32767.5f - 1.0f; }
 	bool On() { return CVarACWorkprint.GetValueOnGameThread() != 0; }
+	/** A band of a fan round Centre between two rings of radii, shaded smoothly from one colour to the other
+	 *  (per-vertex colour: no stepping). After claude-ui's lane (lane/ui-v1). */
+	void Band(UCanvas* Canvas, const FVector2D& Centre, const TArray<float>& Inner, const TArray<float>& Outer, const FLinearColor& InnerColor, const FLinearColor& OuterColor)
+	{
+		const int32 Count = Outer.Num();
+		TArray<FCanvasUVTri> Tris;
+		Tris.Reserve(Count * 2);
+		const auto At = [&](int32 Index, float Radius)
+		{
+			const float Angle = 2.0f * PI * Index / Count;
+			return Centre + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Radius;
+		};
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			const int32 Next = (Index + 1) % Count;
+			const FVector2D I0 = At(Index, Inner.Num() ? Inner[Index] : 0.0f), I1 = At(Next, Inner.Num() ? Inner[Next] : 0.0f);
+			const FVector2D O0 = At(Index, Outer[Index]), O1 = At(Next, Outer[Next]);
+			FCanvasUVTri One;
+			One.V0_Pos = I0; One.V1_Pos = O0; One.V2_Pos = O1;
+			One.V0_Color = InnerColor; One.V1_Color = OuterColor; One.V2_Color = OuterColor;
+			Tris.Add(One);
+			if (Inner.Num())
+			{
+				FCanvasUVTri Two;
+				Two.V0_Pos = I0; Two.V1_Pos = O1; Two.V2_Pos = I1;
+				Two.V0_Color = InnerColor; Two.V1_Color = OuterColor; Two.V2_Color = InnerColor;
+				Tris.Add(Two);
+			}
+		}
+		FCanvasTriangleItem Item(Tris, GWhiteTexture);
+		Item.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Item);
+	}
 	/** The scene of the night a beat belongs to, as the slate numbers them (0: not a scene of the night). */
 	int32 SceneOf(EACBeat Beat)
 	{
@@ -74,69 +108,93 @@ float AACHUD::Pencil(const FString& Text, float X, float Y, float Px, const FLin
 	return Full;
 }
 
-void AACHUD::PencilStroke(const FVector2D& A, const FVector2D& B, float Width, const FLinearColor& Color, float Draw01, int32 Seed, float Bow)
+void AACHUD::PencilStroke(const FVector2D& A, const FVector2D& B, float Width, const FLinearColor& Color, float Draw01, int32 Seed, float Bow, float Lift01)
 {
-	if (Draw01 <= 0.0f)
+	// A grease-pencil stroke along a gentle bow (after claude-ui's lane): it wanders a little off its line, differently
+	// in each boil state; pressed harder in the middle and lifted at its ends; the wax skips now and then. Draw01 lays it
+	// down from A; Lift01 takes it off again from where it began.
+	const float From01 = FMath::Clamp(Lift01, 0.0f, 1.0f), To01 = FMath::Clamp(Draw01, 0.0f, 1.0f);
+	if (To01 <= From01 || Color.A <= 0.0f)
 	{
 		return;
 	}
 	const float S = Canvas->ClipY / 1080.0f;
-	const FVector2D Jit = Boil(Seed, S);
+	const int32 State = static_cast<int32>(FPlatformTime::Seconds() * 8.0) % 3;
 	const FVector2D Dir = (B - A).GetSafeNormal();
-	const FVector2D Side(-Dir.Y, Dir.X);
-	const int32 Segs = 18;
-	const int32 Shown = FMath::Max(1, FMath::CeilToInt(Segs * FMath::Clamp(Draw01, 0.0f, 1.0f)));
-	const auto At = [&](int32 K)
+	const FVector2D Normal(-Dir.Y, Dir.X);
+	const int32 Steps = 24;
+	TArray<FVector2D> Points;
+	float Total = 0.0f;
+	for (int32 K = 0; K <= Steps; ++K)
 	{
-		const float T = static_cast<float>(K) / Segs;
-		return A + (B - A) * T + Side * (Bow * 4.0f * T * (1.0f - T)) + Jit;
-	};
-	for (int32 K = 0; K < Shown; ++K)
+		const float T = static_cast<float>(K) / Steps;
+		const FVector2D Off(Hash(Seed * 3 + State, K) * 1.1f * S, Hash(Seed * 5 + State + 7, K) * 1.1f * S);
+		Points.Add(A + (B - A) * T + Normal * (Bow * 4.0f * T * (1.0f - T)) + Off);
+		if (K > 0)
+		{
+			Total += FVector2D::Distance(Points[K - 1], Points[K]);
+		}
+	}
+	const float Start = Total * From01, End = Total * To01;
+	float Run = 0.0f;
+	for (int32 K = 0; K < Steps; ++K)
 	{
-		// the wax lays down unevenly: each piece a little wider or narrower, the ends tapering
-		const float T0 = static_cast<float>(K) / Segs, T1 = static_cast<float>(K + 1) / Segs;
-		const float Taper0 = FMath::Min(1.0f, 0.45f + 4.0f * FMath::Min(T0, 1.0f - T0));
-		const float Taper1 = FMath::Min(1.0f, 0.45f + 4.0f * FMath::Min(T1, 1.0f - T1));
-		const float W0 = Width * Taper0 * (1.0f + 0.18f * Hash(Seed, K)) * 0.5f;
-		const float W1 = Width * Taper1 * (1.0f + 0.18f * Hash(Seed, K + 1)) * 0.5f;
-		const FVector2D P0 = At(K), P1 = At(K + 1);
-		Quad(P0 + Side * W0, P1 + Side * W1, P1 - Side * W1, P0 - Side * W0, Color);
+		const float Length = FVector2D::Distance(Points[K], Points[K + 1]);
+		const float SegStart = Run, SegEnd = Run + Length;
+		Run = SegEnd;
+		if (Length < KINDA_SMALL_NUMBER || SegEnd <= Start || SegStart >= End)
+		{
+			continue;
+		}
+		const float T0 = FMath::Clamp((Start - SegStart) / Length, 0.0f, 1.0f), T1 = FMath::Clamp((End - SegStart) / Length, 0.0f, 1.0f);
+		const FVector2D P0 = FMath::Lerp(Points[K], Points[K + 1], T0), P1 = FMath::Lerp(Points[K], Points[K + 1], T1);
+		const FVector2D Along = (Points[K + 1] - Points[K]) / Length;
+		const FVector2D Side(-Along.Y, Along.X);
+		const auto Half = [&](int32 At)
+		{
+			const float Along01 = static_cast<float>(At) / Steps;
+			const float Press = 0.45f + 0.55f * FMath::Sin(FMath::Clamp(Along01, 0.02f, 0.98f) * PI);
+			return 0.5f * Width * Press * (0.9f + 0.18f * Hash(Seed + 3, At));
+		};
+		const float H0 = Half(K), H1 = Half(K + 1);
+		const float Skip = Hash(Seed + 11, K * 3 + State) > 0.84f ? 0.5f : 1.0f;
+		const FVector2D Over = Along * (0.6f * S);
+		Quad(P0 - Over + Side * H0, P1 + Over + Side * H1, P1 + Over - Side * H1, P0 - Over - Side * H0, Alpha(Color, Skip));
 	}
 }
 
 void AACHUD::Burn(const FVector2D& Centre, float Radius, float A, int32 Seed)
 {
-	// Film held too long in the gate: the hole opens white, through yellow and orange to a thin charred rim, its edge
-	// ragged and alive. Drawn as many soft layers from the rim inwards, so the colours run into each other.
-	const int32 Sides = 72;
-	const int32 Rings = 28;
-	const float Flicker = static_cast<float>(FPlatformTime::Seconds() * 7.0);
-	for (int32 Layer = 0; Layer < Rings; ++Layer)
+	// Film held too long in the gate (after claude-ui's lane): a white heart, yellow, a narrow orange line, a thin
+	// near-black charred rim, and smoke fading to clear outside it; the edge never round and never still.
+	if (Radius <= 1.0f)
 	{
-		const float F = static_cast<float>(Layer) / (Rings - 1);   // 0: the rim .. 1: the core
-		FLinearColor C;
-		if (F < 0.12f) { C = FLinearColor::LerpUsingHSV(FLinearColor(0.10f, 0.04f, 0.01f), FLinearColor(0.45f, 0.16f, 0.03f), F / 0.12f); }
-		else if (F < 0.4f) { C = FMath::Lerp(FLinearColor(0.85f, 0.32f, 0.05f), FLinearColor(1.0f, 0.62f, 0.15f), (F - 0.12f) / 0.28f); }
-		else if (F < 0.65f) { C = FMath::Lerp(FLinearColor(1.0f, 0.62f, 0.15f), FLinearColor(1.0f, 0.92f, 0.55f), (F - 0.4f) / 0.25f); }
-		else { C = FMath::Lerp(FLinearColor(1.0f, 0.92f, 0.55f), FLinearColor(1.0f, 0.99f, 0.96f), FMath::Min(1.0f, (F - 0.65f) / 0.2f)); }
-		C.A = (F < 0.08f ? 0.8f : 0.38f) * A;
-		const float R = Radius * (1.0f - 0.82f * F);
-		FVector2D Prev;
-		for (int32 K = 0; K <= Sides; ++K)
-		{
-			const float Th = 2.0f * PI * K / Sides;
-			// the edge: three waves and a grain, drifting, rougher at the rim than in the heart
-			const float Rough = (1.0f - 0.6f * F);
-			const float Edge = 1.0f + Rough * (0.07f * FMath::Sin(Th * 3.0f + Seed + Flicker * 0.3f) + 0.05f * FMath::Sin(Th * 7.0f - Flicker * 0.5f + Layer)
-				+ 0.035f * FMath::Sin(Th * 13.0f + Flicker) + 0.03f * Hash(Seed + Layer, K % Sides));
-			const FVector2D P = Centre + FVector2D(FMath::Cos(Th), FMath::Sin(Th)) * R * Edge;
-			if (K > 0)
-			{
-				Quad(Centre, Prev, P, Centre, C);
-			}
-			Prev = P;
-		}
+		return;
 	}
+	const float S = Canvas->ClipY / 1080.0f;
+	const float T = static_cast<float>(FPlatformTime::Seconds()) + Seed;
+	const int32 Count = 96;
+	TArray<float> Core, Hot, Glow, Char, Smoke;
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		const float Angle = 2.0f * PI * Index / Count;
+		const float Wob = 0.10f * FMath::Sin(3.0f * Angle + 1.7f * T) + 0.06f * FMath::Sin(7.0f * Angle - 2.9f * T + 1.3f)
+			+ 0.04f * FMath::Sin(13.0f * Angle + 4.1f * T + 0.4f) + 0.025f * FMath::Sin(29.0f * Angle - 7.0f * T);
+		const float Edge = Radius * (1.0f + Wob);
+		const float Lick = 1.0f + 0.5f * FMath::Max(0.0f, FMath::Sin(11.0f * Angle + 5.0f * T));
+		Core.Add(FMath::Max(0.0f, Edge - 46.0f * S * Lick));
+		Hot.Add(FMath::Max(0.0f, Edge - 30.0f * S * Lick));
+		Glow.Add(FMath::Max(0.0f, Edge - 14.0f * S));
+		Char.Add(Edge);
+		Smoke.Add(Edge + 34.0f * S);
+	}
+	const FLinearColor White(1.0f, 0.99f, 0.95f, A), Yellow(1.0f, 0.83f, 0.42f, A), Orange(1.0f, 0.44f, 0.08f, A);
+	const FLinearColor Brown(0.16f, 0.05f, 0.01f, 0.96f * A), Clear(0.05f, 0.01f, 0.0f, 0.0f);
+	Band(Canvas, Centre, Char, Smoke, Brown, Clear);
+	Band(Canvas, Centre, Glow, Char, Orange, Brown);
+	Band(Canvas, Centre, Hot, Glow, Yellow, Orange);
+	Band(Canvas, Centre, Core, Hot, White, Yellow);
+	Band(Canvas, Centre, TArray<float>(), Core, White, White);
 }
 
 void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, const AACDirector* Director, bool bFilm, bool bInCut)
@@ -225,7 +283,7 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 	{
 		struct FNote { FString Key; FString Verb; };
 		TArray<FNote> Notes;
-		if (!Director->Hint.IsEmpty() && !bInCut)
+		if (!Director->Hint.IsEmpty() && !bInCut && !Player->IsDead())
 		{
 			TArray<FString> Parts;
 			FString Line = Director->Hint;
@@ -270,7 +328,7 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 		const float Gap = 46.0f * S;
 		for (const FNote& Note : Notes)
 		{
-			const FString Words = Note.Key + TEXT(" - ") + Note.Verb.ToUpper();
+			const FString Words = Note.Key + TEXT(" \u2014 ") + Note.Verb.ToUpper();
 			Widths.Add(TypeAt(Words, 0, 0, Px, Wax, TEXT("Hand"), 30, -1, false));
 			Total += Widths.Last() + (Total > 0.0f ? Gap : 0.0f);
 		}
@@ -279,7 +337,7 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 		for (int32 I = 0; I < Notes.Num(); ++I)
 		{
 			const FNote& Note = Notes[I];
-			const FString Words = Note.Key + TEXT(" - ") + Note.Verb.ToUpper();
+			const FString Words = Note.Key + TEXT(" \u2014 ") + Note.Verb.ToUpper();
 			double& Seen = FirstSeen.FindOrAdd(Note.Verb, Now);
 			double* Done = DoneAt.Find(Note.Verb);
 			if (!Done && (Did(Note.Verb) || Now - Seen > 25.0))
@@ -341,11 +399,12 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 		const float Since = static_cast<float>(Now - MarkAt);
 		const bool bExact = bMarkExact;
 		const int32 Seed = static_cast<int32>(MarkAt * 10.0) & 0xFFFF;
-		if (bExact && Since < 0.67f)
+		if (bExact && Since < 0.77f)
 		{
 			const float Tilt = 0.12f * Hash(Seed, 1);
 			const FVector2D A(W * (0.30f + Tilt), H * 0.80f), B(W * (0.66f + Tilt), H * 0.22f);
-			PencilStroke(A, B, 13.0f * S, WaxWhite, Since / 0.07f, Seed, 18.0f * S * Hash(Seed, 2));
+			// on in a blink, held boiling, then lifted off from where it began
+			PencilStroke(A, B, 15.0f * S, WaxWhite, Since / 0.07f, Seed, (22.0f + 14.0f * Hash(Seed, 2)) * S, (Since - 0.67f) / 0.1f);
 			if (Since < 0.17f)
 			{
 				const float Band = H * 0.085f;
@@ -427,6 +486,34 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 			const float StrikeW = FMath::Max(WasW, 24.0f * S) + 30.0f * S;
 			PencilStroke(FVector2D(Left + HeadW - 14.0f * S, Y + 70.0f * S), FVector2D(Left + HeadW - 14.0f * S + StrikeW, Y + 18.0f * S), 11.0f * S, Wax, (Age - 0.45f) / 0.14f, 73);
 			Pencil(Next, Left + HeadW - 14.0f * S + StrikeW + 8.0f * S, Y - 10.0f * S, Px * 1.25f, Wax, -1, (Age - 0.65f) / 0.2f, 74);
+		}
+	}
+	if (Dead >= 2.6f && Director)
+	{
+		// what he can do about it, in the director's hand, one line after another; a printed take is a circled take
+		if (const AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
+		{
+			const float Asked = Dead - 2.6f;
+			const float Column = W * 0.5f - 250.0f * S;
+			Pencil(TEXT("CLICK \u2014 ANOTHER TAKE"), Column, H * 0.56f, 34.0f, WaxWhite, -1, Asked / 0.5f, 85);
+			Pencil(TEXT("B \u2014 THE SCENE FROM THE TOP"), Column, H * 0.625f, 28.0f, Alpha(WaxWhite, 0.8f), -1, (Asked - 0.25f) / 0.6f, 86);
+			Pencil(TEXT("Q \u2014 BACK TO THE TITLE"), Column, H * 0.685f, 28.0f, Alpha(WaxWhite, 0.8f), -1, (Asked - 0.5f) / 0.5f, 87);
+			if (Mode->CanPrint())
+			{
+				const float PrintY = H * 0.76f;
+				const float Width = Pencil(TEXT("P \u2014 PRINT IT AND MOVE ON"), Column, PrintY, 30.0f, Wax, -1, (Asked - 0.8f) / 0.6f, 88);
+				const FVector2D Mid(Column + Width * 0.5f, PrintY + 20.0f * S);
+				const float RX = Width * 0.5f + 34.0f * S, RY = 36.0f * S;
+				const float Ring = FMath::Clamp((Asked - 1.5f) / 0.35f, 0.0f, 1.0f);
+				const int32 Pieces = 8;
+				for (int32 K = 0; K < Pieces; ++K)
+				{
+					// the circle round it, drawn by hand a little past its own start
+					const float A0 = -2.4f + 2.0f * PI * 1.06f * K / Pieces, A1 = -2.4f + 2.0f * PI * 1.06f * (K + 1) / Pieces;
+					const float Part = FMath::Clamp(Ring * Pieces - K, 0.0f, 1.0f);
+					PencilStroke(Mid + FVector2D(FMath::Cos(A0) * RX, FMath::Sin(A0) * RY), Mid + FVector2D(FMath::Cos(A1) * RX, FMath::Sin(A1) * RY), 6.0f * S, Wax, Part, 89 + K, 6.0f * S);
+				}
+			}
 		}
 	}
 	return true;

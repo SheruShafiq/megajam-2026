@@ -55,7 +55,7 @@ private:
 	/** Pencil words drawn on left to right (Reveal 0..1 of the letters), boiling while they stand. Returns the width. */
 	float Pencil(const FString& Text, float X, float Y, float Px, const FLinearColor& Color, int32 Align, float Reveal, int32 Seed, float Smear = 0.0f);
 	/** A grease-pencil stroke from A to B (bowed by Bow px), drawn on to Draw01 of its length, its width jittered. */
-	void PencilStroke(const FVector2D& A, const FVector2D& B, float Width, const FLinearColor& Color, float Draw01, int32 Seed, float Bow = 0.0f);
+	void PencilStroke(const FVector2D& A, const FVector2D& B, float Width, const FLinearColor& Color, float Draw01, int32 Seed, float Bow = 0.0f, float Lift01 = 0.0f);
 	/** A burn in the film: white core, yellow, orange, a brown rim, a ragged edge; Radius in pixels. */
 	void Burn(const FVector2D& Centre, float Radius, float Alpha, int32 Seed);
 	/** The pencil and the court in play: scene and take, the verb notes, the parry's cut, the handover, the title's hand. */
