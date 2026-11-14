@@ -131,7 +131,7 @@ void AACCharge::TakeUp(EArm Kind)
 		}
 	}
 	// A sawn-off is carried raised, pointing where he looks (held: the aim comes back after each kick); a sword hangs.
-	Him->PlayClip(TEXT("Pistol_Aim"), 0.08f, 0.25f, Kind == EArm::SawnOff, true);
+	// A sawn-off is carried raised (his Aim pose, ACPlayer::bCarryAim, set each tick while he holds it).
 }
 
 void AACCharge::PutDown()
@@ -213,19 +213,35 @@ void AACCharge::Recoil(const FVector& Back, float Distance)
 
 void AACCharge::Blast()
 {
+	// The gun comes up first and fires a few frames later, the arm out: fired at once it left from his hip.
 	AACPlayer* Him = Player.Get();
-	if (!Him || !Him->GetController())
+	if (!Him || BlastAt > 0.0)
+	{
+		return;
+	}
+	Him->bCarryAim = true;
+	// Snapped up (a blend of 0 is a cut; every other blend in has a 0.16 s floor, and the shot left a low arm)
+	Him->PlayClip(TEXT("Pistol_Fire"), 0.0f, 0.25f, false, true, 0.1f);
+	BlastAt = FPlatformTime::Seconds() + 0.04;
+}
+
+void AACCharge::FireBlast()
+{
+	AACPlayer* Him = Player.Get();
+	if (!Him || !Him->GetController() || Shells <= 0)
 	{
 		return;
 	}
 	--Shells;
 	Burst(TEXT("blast"));
+
 	FVector Eye;
 	FRotator View;
 	Him->GetController()->GetPlayerViewPoint(Eye, View);
 	const FVector Aim = FRotator(0.0f, View.Yaw, 0.0f).Vector();
 	Him->SetActorRotation(FRotator(0.0f, View.Yaw, 0.0f));
-	const FVector From = Him->RightItemPoint(4.9f, 30.0f);
+	// The muzzle itself: the arm has been up for a few frames by now (snapped up when the button went down).
+	const FVector From = Him->RightItemPoint(4.9f, 31.0f);
 	const float Range = CVarChargeBlastRange.GetValueOnGameThread();
 	const float MinDot = FMath::Cos(FMath::DegreesToRadians(CVarChargeBlastCone.GetValueOnGameThread()));
 
@@ -267,8 +283,7 @@ void AACCharge::Blast()
 		const FVector Along = Body ? (Body->GetActorLocation() - Him->GetActorLocation()).GetSafeNormal2D() : Aim;
 		Kill(Hit[Slot].Value, Along, EKill::Blast);
 	}
-	Him->PlayClip(TEXT("Pistol_Fire"), 0.02f, 0.25f, false, true);
-	ReAimAt = Now() + 0.3;
+	Him->PlayClip(TEXT("Pistol_Fire"), 0.0f, 0.25f, false, true, 0.05f);   // a cut to the shot: the arm is out
 	Him->KickRecoil(2.5f);
 	Him->Kick(2.2f);
 	Rage(0.6f, false);
@@ -362,21 +377,10 @@ void AACCharge::TickArms(float DeltaSeconds)
 		}
 	}
 
-	if (ReAimAt > 0.0 && T >= ReAimAt)
+	if (BlastAt > 0.0 && FPlatformTime::Seconds() >= BlastAt)
 	{
-		ReAimAt = 0.0;
-		if (Arm == EArm::SawnOff)
-		{
-			Him->PlayClip(TEXT("Pistol_Aim"), 0.12f, 0.25f, true, true);
-		}
-	}
-	if (HintUntil > 0.0 && FPlatformTime::Seconds() > HintUntil)
-	{
-		HintUntil = 0.0;
-		if (AACDirector* Film = Cast<AACDirector>(Director.Get()))
-		{
-			Film->Hint.Reset();
-		}
+		BlastAt = 0.0;
+		FireBlast();
 	}
 	// He takes what he walks over, if his right hand has only its pistol.
 	for (int32 Index = Pickups.Num() - 1; Index >= 0; --Index)

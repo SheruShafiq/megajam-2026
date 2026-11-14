@@ -118,6 +118,7 @@ private:
 	ERole PickRole(float Depth) const;
 	void DoThrow();
 	void Blast();
+	void FireBlast();
 	void TakeUp(EArm Kind);
 	void PutDown();
 	void DropPickup(EArm Kind, const FVector& At);
@@ -233,7 +234,10 @@ private:
 	bool bTaughtSawnOff = false;
 	bool bTaughtKeys = false;
 	double HisFrom = 0.0;
-	double HintUntil = 0.0;      // real seconds the camera became his
+	double HintUntil = 0.0;
+	double GunOutUntil = -100.0;
+	double BlastAt = 0.0;
+	double AimHeldAt = 0.0;   // a blast on its way: the gun up first      // real seconds the camera became his
 	FString TakeLine;
 	int32 SwordTurn = 0;
 	double BeganReal = 0.0;
@@ -252,6 +256,9 @@ private:
 	double AutoNextAt = 0.0;
 	double AutoRankAt = 0.0;
 	double AutoThrowAt = 6.0;
+	double AutoPickupSince = 0.0;
+	double AutoPickupGiveUpUntil = 0.0;
+	const void* AutoPickupFor = nullptr;
 	double DashReadyAt = 0.0;
 	FVector LastHimAt = FVector::ZeroVector;
 	FVector HimHeading = FVector::ZeroVector;   // where his feet have been taking him (for the dash)

@@ -583,6 +583,7 @@ void AACCharge::Dash(const UObject* WorldContext)
 	Charge->Burst(TEXT("dash"));
 	Him->SetActorRotation(FRotator(0, Dir.Rotation().Yaw, 0));
 	Him->PlayClip(TEXT("Dodge_B"), 0.02f, 0.15f, false, false, 0.25f);
+	Charge->ReAimAt = Charge->Arm == EArm::SawnOff ? Charge->Now() + 0.2 : Charge->ReAimAt;
 	Him->Kick(0.5f);
 	Charge->Punch = FMath::Max(Charge->Punch, 5.0f * CVarF(TEXT("ac.ChargePunch"), 1.0f));
 	UACSoundBank::Play(Charge, TEXT("cloth"), 0.8f, 1.3f, 0.08f);
@@ -880,15 +881,22 @@ void AACCharge::Shoot(int32 Target)
 		return;
 	}
 	--Rounds;
+	// The pistol comes out from under his coat for the shot (and stays a moment), drawn in this frame.
+	GunOutUntil = Now() + 0.8;
+	Him->bGunInHand = true;
+	if (Him->GetHeldRight() != EACHeld::Pistol && Arm == EArm::Pistol)
+	{
+		Him->Hold(EACHeld::Pistol, EACHeld::Knife);
+	}
 	const FVector Chest = Body->GetActorLocation() + FVector(0, 0, 40.0f);
 	const FVector Dir = (Chest - Him->GetActorLocation()).GetSafeNormal2D();
 	Him->SetActorRotation(FRotator(0, Dir.Rotation().Yaw, 0));
-	const FVector From = Him->RightItemPoint(4.9f, 17.0f);
+	const FVector From = Him->GetActorLocation() + FVector(0, 0, 48.0f) + Dir * 78.0f + FVector::CrossProduct(FVector::UpVector, Dir) * 22.0f;   // where the muzzle is with the arm out (it snaps up this frame)
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		Combat->Tracer(From, Chest);
 	}
-	Him->PlayClip(TEXT("Pistol_Fire"), 0.03f, 0.2f, false, true);
+	Him->PlayClip(TEXT("Pistol_Fire"), 0.0f, 0.25f, false, true, 0.05f);   // a cut to the shot (blends in have a 0.16 s floor)
 	Him->KickRecoil(1.0f);
 	Him->Kick(0.75f);
 	UACSoundBank::Play(this, TEXT("pistol"), 0.95f, 1.0f, 0.04f);
@@ -907,6 +915,7 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 		const FVector Toward = (From - Him->GetActorLocation()).GetSafeNormal2D();
 		const FVector Knife = Him->LeftItemPoint(10.0f, 0.0f);
 		Him->PlayClip(TEXT("Deflect_Knife"), 0.03f, 0.18f, false, true);
+		ReAimAt = Arm == EArm::SawnOff ? Now() + 0.3 : ReAimAt;   // the sawn-off comes back up after
 		Him->SetActorRotation(FRotator(0, Toward.Rotation().Yaw, 0));
 		Him->Kick(bHeavy ? 1.0f : 0.6f);
 		if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
@@ -943,6 +952,7 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 	MoveTo.Z = MoveFrom.Z;
 	MoveVictims.Reset();
 	Him->PlayClip(TEXT("Hit_Heavy"), 0.04f, 0.25f);
+	ReAimAt = Arm == EArm::SawnOff ? Now() + 0.45 : ReAimAt;
 	Him->Kick(1.6f);
 	Him->Grunt(TEXT("hurt"), 0.85f, 1.0f);
 	UACSoundBank::Play(this, TEXT("hit"), 0.9f, 0.85f, 0.05f);
@@ -1507,7 +1517,8 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 				{
 					Body->RightItem->SetStaticMesh(SawnOffMesh);   // a sawn-off: he has to come close to use it
 				}
-				Body->PlayClip(TEXT("Pistol_Aim"), 0.12f, 0.2f, true, true);
+				Body->StopClip(0.15f);
+				Body->ShowPose(EACPose::Aim);   // the arm out at him (the Pistol_Aim clip is a low ready on these bodies)
 				UACSoundBank::Play(this, TEXT("cock"), 0.3f, 1.0f, 0.1f, Body->GetRootComponent());
 			}
 			if (Age >= Mind.Wait)
@@ -1524,6 +1535,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 				if (Age >= Mind.Wait && Busy(EMind::Aiming) < Shooters + 1 && Dist < 820.0f && Dist > 150.0f)
 				{
 					SetState(Mind, EMind::Aiming, Tell * 1.15f);
+					Body->ShowPose(EACPose::Aim);   // up, at him
 				}
 			}
 			else if (Mind.Role == ERole::Gun)
@@ -1541,6 +1553,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 				if (Age >= Mind.Wait && Busy(EMind::Aiming) < Shooters && Dist < 2600.0f && Dist > 220.0f)
 				{
 					SetState(Mind, EMind::Aiming, Tell);
+					Body->ShowPose(EACPose::Aim);   // up, at him
 				}
 			}
 			else if (Age >= Mind.Wait)
@@ -1964,12 +1977,21 @@ void AACCharge::TickAuto(float DeltaSeconds)
 		}
 	}
 	// The arsenal: walk to a weapon on the floor when the hand is free; throw the sword now and then.
-	if (Arm == EArm::Pistol && Pickups.Num() > 0)
+	if (Arm == EArm::Pistol && Pickups.Num() > 0 && T >= AutoPickupGiveUpUntil)
 	{
 		if (const UStaticMeshComponent* Item = Pickups.Last().Mesh.Get())
 		{
 			const FVector ToItem = Item->GetComponentLocation() - Him->GetActorLocation();
-			if (ToItem.Size2D() < 1200.0f)
+			if (AutoPickupFor != Item)
+			{
+				AutoPickupFor = Item;
+				AutoPickupSince = T;
+			}
+			if (T - AutoPickupSince > 4.0)
+			{
+				AutoPickupGiveUpUntil = T + 8.0;   // out of reach (the bench, a corner): leave it a while
+			}
+			else if (ToItem.Size2D() < 1200.0f)
 			{
 				Hands->SetControlRotation(FRotator(-10.0f, ToItem.Rotation().Yaw, 0));
 				Him->InputMove(FVector2D(0.0f, 1.0f));
@@ -2066,7 +2088,9 @@ void AACCharge::Tick(float DeltaSeconds)
 		HisFrom = FPlatformTime::Seconds();
 		if (AACDirector* Notes = Cast<AACDirector>(Director.Get()))
 		{
-			Notes->Hint = TEXT("LMB cut   SHIFT dash   SPACE knife   F throw");   // the game's own key line, as in every fight
+			const IConsoleVariable* Arms = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.ChargeArms"));
+			Notes->Hint = (Arms && Arms->GetInt() == 0) ? TEXT("LMB cut   SHIFT dash   SPACE knife")
+				: TEXT("LMB cut   SHIFT dash   SPACE knife   F throw");   // the game's own key line, as in every fight
 			HintUntil = FPlatformTime::Seconds() + 9.0;
 		}
 	}
@@ -2093,6 +2117,10 @@ void AACCharge::Tick(float DeltaSeconds)
 		}
 		LastHimAt = HimAt;
 	}
+	// His gun stays out while he carries the sawn-off or has just fired (the game puts it under his coat otherwise), and
+	// the sawn-off is carried raised.
+	Player->bGunInHand = Arm == EArm::SawnOff || Now() < GunOutUntil;
+	Player->bCarryAim = Arm == EArm::SawnOff;
 	TickMove(DeltaSeconds);
 	TickCrowd(DeltaSeconds);
 	TickArms(DeltaSeconds);
@@ -2147,6 +2175,8 @@ void AACCharge::EndPlay(const EEndPlayReason::Type Reason)
 	{
 		Him->MaxHealth = SavedMaxHealth;
 		Him->bGunAllowed = true;
+		Him->bGunInHand = false;
+		Him->bCarryAim = false;
 	}
 	if (SavedMinPhysicsStep >= 0.0f)
 	{
