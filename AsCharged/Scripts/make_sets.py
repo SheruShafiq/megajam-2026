@@ -1252,11 +1252,12 @@ def build_dream_hall():
             box("Dream_Pillar_%d_%s" % (i, "L" if side > 0 else "R"), DREAM, (-2300 + i * 560, side * 1500, 450), (60, 60, 900), black)
     box("Dream_Bench", DREAM, (2500, 0, 112), (60, 420, 224), wood_dark)
     box("Dream_Platform", DREAM, (2650, 0, 75), (260, 520, 150), wood_dark)
-    # the court and the house, wrong: their furniture hangs in the air over the floor
-    box("Dream_Bed", DREAM, (-900, 1100, 300), (214, 164, 44), wood_dark, rot=(14, 30, 22))
-    box("Dream_Table", DREAM, (300, -1000, 420), (190, 95, 8), wood, rot=(-20, 50, 12))
-    box("Dream_Door", DREAM, (1300, 800, 480), (104, 8, 216), wood_dark, rot=(0, 24, 16))
-    box("Dream_Dock", DREAM, (-300, -600, 600), (150, 170, 104), wood_dark, rot=(30, 10, -18))
+    # the court and the house, wrong: their furniture hangs in the air over the floor (high, over the charge's
+    # camera and its follow spot, and casting nothing: at 3-6 m they stood in his lens and put him in their shadow)
+    box("Dream_Bed", DREAM, (-900, 1100, 740), (214, 164, 44), wood_dark, rot=(14, 30, 22), shadow=False)
+    box("Dream_Table", DREAM, (300, -1000, 700), (190, 95, 8), wood, rot=(-20, 50, 12), shadow=False)
+    box("Dream_Door", DREAM, (1300, 800, 720), (104, 8, 216), wood_dark, rot=(0, 24, 16), shadow=False)
+    box("Dream_Dock", DREAM, (-300, -600, 790), (150, 170, 104), wood_dark, rot=(30, 10, -18), shadow=False)
     for i in range(7):
         for row, y in enumerate((-1000, 0, 1000)):
             if y != 0 and i % 2:

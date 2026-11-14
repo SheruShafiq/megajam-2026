@@ -1799,9 +1799,14 @@ void AACCharge::Burst(const TCHAR* What)
 	// Testing (-ACChargeBurst): every frame for a moment from the player's camera, at the first few of each kind of
 	// moment, so motion is judged on a sequence and not one still.
 	static FString Only;
-	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("ACChargeBurst")) || FParse::Value(FCommandLine::Get(), TEXT("ACChargeBurst="), Only);
+	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("ACChargeBurst")) || FParse::Value(FCommandLine::Get(), TEXT("ACChargeBurst="), Only, false);
+	static TArray<FString> Kinds;   // a list, whole names ("blast" is not "last")
+	if (Kinds.Num() == 0 && !Only.IsEmpty())
+	{
+		Only.ParseIntoArray(Kinds, TEXT(","));
+	}
 	int32& Taken = BurstsOf.FindOrAdd(What);
-	const bool bWanted = Only.IsEmpty() || Only.Contains(What);
+	const bool bWanted = Kinds.Num() == 0 || Kinds.Contains(FString(What));
 	if (!bOn || !bWanted || BurstLeft > 0 || Taken >= 2 || (FCString::Strcmp(What, TEXT("step")) == 0 && Count < 3))
 	{
 		return;
