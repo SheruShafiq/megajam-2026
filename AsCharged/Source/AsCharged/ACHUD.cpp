@@ -957,19 +957,42 @@ void AACHUD::DrawHUD()
 					{
 						continue;
 					}
+					if (Foe->bLegsOnly)
+					{
+						continue;   // Axon in the bedroom: one shot to the legs drops him, so a bar says nothing
+					}
+					// Review three's R5 and his HUD note ("minimalist, very animated"): the bar he asked for on Nov 13 is up
+					// while something changes (a blow taken, her guard worn) and for 2.5 s after, then it fades; her state is
+					// on her the rest of the time. The same rule as his own strip of film.
+					struct FSeen { float Health = -1.0f; float Posture = -1.0f; double Changed = -100.0; };
+					static TMap<TWeakObjectPtr<const AACEnemy>, FSeen> Seen;
+					FSeen& Was = Seen.FindOrAdd(Foe);
+					const float HealthNow = Foe->GetHealth01();
+					const float PostureNow = Foe->GetPosture01();
+					if (!FMath::IsNearlyEqual(HealthNow, Was.Health, 0.001f) || !FMath::IsNearlyEqual(PostureNow, Was.Posture, 0.001f))
+					{
+						Was.Changed = Was.Health < 0.0f ? -100.0 : RealNow;   // the first sight is not a change
+						Was.Health = HealthNow;
+						Was.Posture = PostureNow;
+					}
+					const float Shown = 1.0f - FMath::Clamp(static_cast<float>(RealNow - Was.Changed - 2.5) / 0.8f, 0.0f, 1.0f);
+					if (Shown <= 0.0f)
+					{
+						continue;
+					}
 					const float BarWidth = 360.0f * S;
 					const float Top = (72.0f + 58.0f * Row) * S;
 					++Row;
 					const TCHAR* Name = Foe->Body == EACBody::Wife ? TEXT("VEE") : (Foe->Body == EACBody::Brother ? TEXT("AXON") : TEXT(""));
-					Type(Name, W * 0.5f, Top - 32.0f * S, 15.0f * S, FLinearColor(0.85f, 0.8f, 0.72f, 0.85f), TEXT("CarvedBold"), 380);
-					if (Foe->MaxPosture > 0.0f && Foe->GetPosture01() > 0.001f)
+					Type(Name, W * 0.5f, Top - 32.0f * S, 15.0f * S, FLinearColor(0.85f, 0.8f, 0.72f, 0.85f * Shown), TEXT("CarvedBold"), 380);
+					if (Foe->MaxPosture > 0.0f && PostureNow > 0.001f)
 					{
-						const float Fill = BarWidth * FMath::Clamp(Foe->GetPosture01(), 0.0f, 1.0f);
-						DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), W * 0.5f - Fill * 0.5f, Top - 6.0f * S, Fill, 4.0f * S);
+						const float Fill = BarWidth * FMath::Clamp(PostureNow, 0.0f, 1.0f);
+						DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f * Shown), W * 0.5f - Fill * 0.5f, Top - 6.0f * S, Fill, 4.0f * S);
 					}
-					const float Left01 = FMath::Clamp(Foe->GetHealth01(), 0.0f, 1.0f);
-					DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
-					DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth * Left01, 6.0f * S);
+					const float Left01 = FMath::Clamp(HealthNow, 0.0f, 1.0f);
+					DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f * Shown), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
+					DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f * Shown), W * 0.5f - BarWidth * 0.5f, Top, BarWidth * Left01, 6.0f * S);
 				}
 			}
 			if (RealNow - Nearest->GetLineStamp() < Nearest->GetLineSeconds() && !Nearest->GetCurrentLine().IsEmpty())

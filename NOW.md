@@ -89,16 +89,20 @@ in Blender tore it, reverted; the fix is hair bones, a refit). **To ask him:** c
       goes back down its line; three end Axon.
 - [ ] **R4. With 3 (26, 27) and 1 (5): the eyes are the tell.** They flare when a blow commits, for `ac.TellLead`,
       with one rising sound; damage on the frame the knife's tip arrives.
-- [ ] **R5. No bar on Vee at all** (the "red line" of note 41 is hers): her state shows on her.
+- [x] **R5. No bar on Vee at all** (the "red line" of note 41 is hers): her state shows on her. (claude-main, evening:
+      he asked for the bars on Nov 13, so they stay but show only while her guard or strength changes and 2.5 s after,
+      then fade; none for Axon in the bedroom. Built, framed; not played.)
 - [ ] **R6. The HUD as the camera's** (note 11): five frames of film that burn, six punched holes, scene and take
       small in a corner, a prompt as a pencilled note only until he has done it once. No key-caps, no sentences.
 - [x] **R7. With the exhibit lines: the exhibit's frame comes back at the same moment** (old step C4, idea 24).
 - [x] **R8. Check before the package:** switching to fullscreen inside the game (it crashed on Nov 13). (claude-main,
       evening: every window change crashed the package; the cause found and fixed, see `DEVLOG.md`.)
-- [ ] **R10. Seen in the morning build's frames (`devlog/look/nov14_day/review3/`, `REVIEW.md` B0):** note 8 before
+- [x] **R10. Seen in the morning build's frames (`devlog/look/nov14_day/review3/`, `REVIEW.md` B0):** note 8 before
       any tell work (black on black: she cannot be seen behind him); in a duel the camera sits to the side she is
       not on; Axon's exhibit and "He laid them side by side" are nearly black frames; the kitchen's lines are
       spoken to a door while he climbs (the scene ends before he can leave it; what follows comes from below).
+      (claude-main, evening, all re-framed: Clyde's coat reads, Axon's exhibit and the house front are lit, the
+      kitchen door is shut until the scene is said.)
 - [x] **R9. 19:30: merge what the lanes have, package, unattended run.** (claude-main: no lane merged, his word; packages
       at 18:20, 19:05 and 19:35 each reached the end card unattended.) A second package before he sleeps.
 
