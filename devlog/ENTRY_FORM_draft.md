@@ -13,8 +13,9 @@ A court shows three cuts of one night and calls it murder; you play the night un
 
 ## How it shows the theme (Director's Cut)
 The court's case is built from edited recordings: three short exhibits, each cut to make the accused look like a
-murderer. He asks for the recording to be played in full. That request is the Director's Cut, and it is the game:
-you play the whole night, uncut, and see what each cut left out, before the court asks for his plea again.
+murderer. The court's reel ends, a clapperboard opens the same night as the Director's Cut, and that is the game:
+you play the whole night, uncut, every fall a new take, and see what each exhibit left out, before the court asks
+for his plea again.
 
 ## Tools used
 - **Unreal Engine 5.9** (C++; Niagara for effects; Chaos Cloth for coats and curtains)

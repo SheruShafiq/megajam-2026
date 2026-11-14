@@ -3392,3 +3392,61 @@ transcript.
 **Cost:** no credits. **Tested:** the second checkout's build and run, as above. **Not tested:** a second editor
 window driven through its own port (each lane's first step); nothing here was played or heard by the review.
 **Waiting for him:** yes or no to the lanes; the end card's line; "armed and too slow" for the 114.
+
+### Nov 14, 16:30 to 17:05: the words and the plot read for cheese and holes (claude-cringe, a side session; his ask)
+He: "this game has a huge cringe problem, extremely cheesy and on the nose texts ... major plotholes. So far I have
+had to catch them myself." One session read every spoken and printed line, the order of the beats and the written
+direction of every generated voice (not the audio), and wrote `Handoff/words/CRINGE_PASS.md`: five holes and
+thirteen lines, each with a fix and its cost, and a list of what is good and must not be "fixed". His answer: the
+text between scenes is where he feels it most; "fix the biggest offenders and the ones that are easiest".
+- **Applied (text and the order of three lines; no build):** Clyde no longer asks "Why?" of a wife who has just
+  told him why, nor "Was any of it real?" (her own line answers it better unasked); the roof's last lines in an
+  order in which they mean what they say; three lines generated the night before and never used go in ("We were
+  the kind ones, Clyde.", "He's only a boy.", "You taught me this. Breathe out, you said."); the launch card that
+  said the end card's sentence first is gone; the card after the court names the two cuts against each other
+  ("end of reel / THE COURT'S CUT", then the slate's DIRECTOR'S CUT); the fall's choices, two tips and two settings
+  sentences reworded; the entry form's theme paragraph says what the game now does.
+- **Left for the driver:** count four is read after the court has said "you have heard the indictment" (H1: an
+  hour and a run of the beats).
+
+**Cost:** no credits. **Tested:** each change matched exactly one place, in the working files and in the last
+commit; the edited beats re-read. **Not tested:** not compiled, not run, not heard, not played. **The human:**
+named the problem, chose what to fix.
+
+### 2026-11-14, 13:20-17:00 by the PC clock: his two plays of the day, about 70 notes, in six batches (claude-main, driving)
+**What the human did.** Played the build twice (13:00 and 16:15) and wrote it up note by note; decided the exhibit lines
+come back in the night, that animation is the driver's today, that new motion comes from generated video and GEM-X
+(not text-to-motion: "a mean of animation we already know has awful quality"), the HUD minimal and animated, his
+wife's captures out of the game.
+**What the AI did (Claude Opus 5.5, one session in the editor).**
+- **The opening:** ink on skin only, clothes their own colour (the judge's lifted, his own measured texture is ~1%
+  albedo); eyes that glow at the film's exposure; the page turn cut out of the court's room tone (it repeated every
+  13.5 s); the judge from generated video (measured 14x steadier than the wife's take), looking at the accused and,
+  on the menu, at the pointer; the gavel's face rolled to the block inside his fist (rolling his hand had turned his
+  arm over); the block where his head can land; a scene waits until a voice has really stopped (the new takes outran
+  their clock: the overlap he heard); END OF REEL, then a clapperboard opens the night and counts his retakes, with
+  "P, print it" after the third fall (his decision); the end title pushed in without stepping; cards fit the screen.
+- **The exhibits:** film-camera two-shots that hold both of them, Clyde over Vee from video, the shot on the click
+  with no gavel; the court's two lines said again in the night in their true meaning (Vee dying, Axon's feint).
+- **The fights:** the knife lands only within reach and she closes in inside her blow (it hurt from 2.3 m), a tell
+  that flares, `ac.FightPace` 1.3, blends floored at 0.16 s (`ac.BlendFloor`), her feet kept on the floor (measured
+  8-14 cm of float), pistols set in the hand from each hand's own knuckle bones (both models held the barrel in the
+  fist) and under the coat until used, voices placed in the room, Axon limping out from video, his apology in sight,
+  a perfect knife parry sends a bullet back, the room answers a shot (holes, chips, a lamp bursts, small things fall),
+  grief instead of battle cries, the reticle one reactive dot, the key row a pencilled line, health a strip of film.
+- **The house:** the mirror-black window glass taken out (it reflected the lamps; the night shows now), the kitchen
+  staged at the stove and the counter with looping clips from video that blend their seam, the wash with water.
+- **Generated:** six motion clips by Kling (fal, $1.88) + GEM-X (local); sounds and re-voiced grunts (~$0.03).
+**Tested and not.** Every change built and framed from the game (sheets in `devlog/look/nov14_day/`); the first fight
+self-played; the grip checked in close-up while aiming. Not played by him since the 16:15 notes. Not reproduced: his
+cut-scene bars mid-fight and objects vanishing with ray tracing on (the bedroom shows none).
+
+### 2026-11-14 (day 3), 18:05-18:25 by the PC clock: round four of ideas, small things for the player (claude-ideas, no editor)
+**What the human did.** Asked a creativity session for "little things that may add alot to the user experience".
+**What the AI did (Claude Fable 5.2, reading only).** Read `NOW.md`, the script, his 48 notes and the source for what
+exists, then wrote eight small things into `IDEAS.md` (67 to 74) with what each costs: a pause when the window loses
+focus, "Continue" on the menu (nothing is saved today and the court cannot be skipped), a telephone that rings out
+and a stair that creaks before Vee's blow, the hall clock's tick, a grease-pencil pointer, cue marks, a camera report
+of his takes on the end card, breath on the roof. Five more were considered and dropped, with the reason.
+**Cost.** Nothing spent. **Tested.** Nothing: none of it is built. The order in `NOW.md` is not changed; 68 waits for
+his yes because it is menu work.

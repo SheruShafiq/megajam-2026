@@ -23,10 +23,24 @@ namespace
 
 	using K = EACAttackKind;
 
+	// His second play (Nov 14): "now that Vee has nice animations I wish the combat had a bit more speed, everything
+	// happens so slow and sluggishly". Her blades' wind-ups and the rests between strings, divided by this. His to set.
+	TAutoConsoleVariable<float> CVarACFightPace(TEXT("ac.FightPace"), 1.3f,
+		TEXT("How quick the blade fights are: wind-ups and rests divided by this (1: as on Nov 14 morning). Play start."));
+
 	FACAttackString String(std::initializer_list<FACAttack> Blows, float Rest, const TCHAR* Line = TEXT(""))
 	{
 		FACAttackString Out;
 		Out.Attacks = Blows;
+		const float Pace = FMath::Clamp(CVarACFightPace.GetValueOnGameThread(), 0.5f, 2.5f);
+		for (FACAttack& Blow : Out.Attacks)
+		{
+			if (Blow.Kind != EACAttackKind::Shot)
+			{
+				Blow.Windup = FMath::Max(Blow.Windup / Pace, 0.28f);   // never quicker than a blow can be read
+			}
+		}
+		Rest /= Pace;
 		Out.RestAfter = Rest;
 		Out.Line = Line;
 		return Out;
@@ -179,7 +193,7 @@ void AACEnemy::BeginPhaseThree()
 	Strings = {
 		String({ FACAttack(K::Cut, 0.66f, 0.28f), FACAttack(K::Sweep, 0.44f, 0.50f) }, 1.8f, TEXT("There you are.")),
 		String({ FACAttack(K::Thrust, 0.62f, 0.50f) }, 1.7f),
-		String({ FACAttack(K::Sweep, 0.62f, 0.26f), FACAttack(K::Cut, 0.40f, 0.26f), FACAttack(K::Heavy, 0.95f, 0.60f) }, 1.9f, TEXT("They'll send others. Better than us.")),
+		String({ FACAttack(K::Sweep, 0.62f, 0.26f), FACAttack(K::Cut, 0.40f, 0.26f), FACAttack(K::Heavy, 0.95f, 0.60f) }, 1.9f, TEXT("We were the kind ones, Clyde.")),
 		String({ FACAttack(K::Cut, 0.60f, 0.26f), FACAttack(K::Thrust, 0.44f, 0.50f) }, 1.8f),
 	};
 	bRanged = false;
@@ -206,7 +220,7 @@ void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 		String({ FACAttack(K::Shot, 1.15f, 0.60f).Eased(2) }, 2.6f, TEXT("")),
 		String({ FACAttack(K::Shot, 0.95f, 0.40f).Eased(1), FACAttack(K::Shot, 0.60f, 0.60f) }, 2.8f),
 		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("They told me you'd come quietly.")),
-		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("Nobody walks. You know nobody walks.")),
+		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("You taught me this. Breathe out, you said.")),
 	};
 	bRanged = true;
 	bStringsInOrder = true;
@@ -295,7 +309,7 @@ const FACAttackString* AACEnemy::CurrentString() const
 float AACEnemy::ShotAim() const
 {
 	const FACAttack* Attack = CurrentAttack();
-	if (Mode != EACEnemyMode::Windup || !Attack || Attack->Kind != EACAttackKind::Shot || Attack->Windup <= 0.0f)
+	if (bCrawling || Mode != EACEnemyMode::Windup || !Attack || Attack->Kind != EACAttackKind::Shot || Attack->Windup <= 0.0f)   // going: no aim (a red line through the wall)
 	{
 		return 0.0f;
 	}
@@ -446,14 +460,26 @@ void AACEnemy::Tick(float DeltaSeconds)
 		// Down on a shot leg, he drags himself to the door and out (his note 24). After a moment on his knees.
 		const float Down = static_cast<float>(Now() - CrawlStamp);
 		const FVector Toward = (CrawlTo - GetActorLocation()) * FVector(1, 1, 0);
-		GetCharacterMovement()->MaxWalkSpeed = 95.0f;   // a limp, not a crawl (his note 32)
-		if (Down > 1.4f && Toward.Size() > 40.0f)
+		GetCharacterMovement()->MaxWalkSpeed = 58.0f;   // as fast as the limp's own steps (his second play: he slid at 95)
+		if (Down > 1.4f)
 		{
 			ShowPose(EACPose::Plead);
-			SetActorRotation(FMath::RInterpTo(GetActorRotation(), Toward.Rotation(), GetWorld()->GetDeltaSeconds(), 3.0f));
-			AddMovementInput(Toward.GetSafeNormal());
+			// on to the door, then on through it the same way; he is gone only once nobody can see him go
+			// (his second play: he vanished in the doorway, in plain sight)
+			// Once the door is level with him or behind him he goes straight on (his second watch: he missed the door mark by
+			// more than 40 cm and turned back for it, round and round, never leaving the room).
+			const bool bPastDoor = !CrawlLastWay.IsNearlyZero() && FVector::DotProduct(Toward, CrawlLastWay) < 30.0f;
+			const FVector Way = (Toward.Size() > 40.0f && !bPastDoor) ? Toward.GetSafeNormal() : CrawlLastWay;
+			if (!Way.IsNearlyZero())
+			{
+				CrawlLastWay = Way;
+				SetActorRotation(FMath::RInterpTo(GetActorRotation(), Way.Rotation(), GetWorld()->GetDeltaSeconds(), 3.0f));
+				AddMovementInput(Way);
+			}
 		}
-		if (Down > 1.4f && (Toward.Size() <= 40.0f || Down > 9.0f))
+		const bool bThrough = Toward.Size() <= 40.0f || (Down > 1.4f && FVector::DotProduct(CrawlTo - GetActorLocation(), CrawlLastWay) < 0.0f);
+		const bool bWellPast = bThrough && FVector::DotProduct(GetActorLocation() - CrawlTo, CrawlLastWay) > 90.0f;   // (he walked through the landing's wall at 250)
+		if (Down > 1.4f && ((bThrough && !WasRecentlyRendered(0.25f)) || bWellPast || (bThrough && Down > 16.0f) || Down > 22.0f))
 		{
 			bCrawling = false;
 			bFled = true;   // gone through the door; the film finds him again on the roof
@@ -1027,6 +1053,9 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 			return;
 		}
 		UACSoundBank::Play(this, TEXT("bullet_hit"), 1.0f, 1.0f, 0.05f);
+		// his line is cut off by the shot (his note: "he just overlaps himself"): the voice stops, he cries out, then the sorries
+		UACSoundBank::StopVoice(this);
+		PendingLine.Reset();
 		Grunt(TEXT("hurt"), 1.0f, 0.0f);
 		if (Combat)
 		{

@@ -52,6 +52,19 @@ Done = ticked here; a line not reached by 23:00 says so. Numbers are his notes.
    (44); the last shot reads (45). HUD as above (11). The exhibit lines in the night.
 6. [ ] Package and unattended run.
 
+**His word, Nov 14 17:00: the 114 lane stays an experiment and is not merged into tonight's build.**
+
+## His second play, Nov 14 16:15 (driver: claude-main), in this order
+Liked: the judge steadier, Clyde's ink and eyes, the wash with sound, the window view, the fire's clip, the ending,
+the HUD strip, the reload turn. To fix: guns held by the grip (Clyde and Axon) and put away when not in use; a
+cut-scene bar and lost HUD mid-fight (Vee kept killing him); the fight too slow; the reticle a single reactive dot;
+the key row redone; the end card overflowing; the menu flashing back after "As charged"; the gavel striking with
+its side; the judge in the desk, too dark, a thick outline on hair (Clyde too), his eye and aimless head; he could
+look at the cursor; Vee seen standing then snapping to her knees; Clyde turnable by mouse in the exhibit and his
+hand in his side; Axon's exhibit hides Clyde; the kitchen's loops jump, nobody looks at him, an empty stove;
+footsteps and splashes too loud, a tap and running water; Axon limps too fast and vanishes in the doorway; Clyde
+faces the house to light it; grief, not "hiyaa", in the fight; the take slate less jolly.
+
 ## Added by review three: things that are missing, so they never become a note (driver; why: `REVIEW.md` A and B)
 - [x] **R1. A way past a fight, on the slate, before any other fight work (30 min). Decided by him, 14:45:** "if u
       die thrice the game offers to skip forward. Not ease the fight silently or just skip forward." So: after the

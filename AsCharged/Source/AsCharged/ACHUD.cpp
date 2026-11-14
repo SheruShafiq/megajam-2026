@@ -164,11 +164,11 @@ void AACHUD::DrawSlate(float W, float H, float S, float Age, const AACDirector* 
 	}
 	const float Clap = AACDirector::SlateClap;
 	// up from below fast, a beat, the clap (the board takes it: a small jolt), a beat, then down and away
-	const float In = FMath::Clamp(Age / 0.24f, 0.0f, 1.0f);
+	const float In = FMath::Clamp(Age / 0.4f, 0.0f, 1.0f);   // (his second play: "a little goofy" for the tone: slower, no jolt, no red)
 	const float Out = FMath::Clamp((Age - 1.05f) / 0.4f, 0.0f, 1.0f);
 	const float Rise = 1.0f - FMath::Pow(1.0f - In, 3.0f);
 	const float Drop = Out * Out * Out;
-	const float Jolt = (Age >= Clap && Age < Clap + 0.14f) ? FMath::Sin((Age - Clap) / 0.14f * PI) * 7.0f * S : 0.0f;
+	const float Jolt = 0.0f;
 	const float BoardW = 560.0f * S;
 	const float BoardH = 290.0f * S;
 	const float StickH = 30.0f * S;
@@ -218,7 +218,7 @@ void AACHUD::DrawSlate(float W, float H, float S, float Age, const AACDirector* 
 	TypeAt(TEXT("SCENE"), Left + 26.0f * S, BoardTop + 96.0f * S, 14.0f, Faint, TEXT("Typed"), 220, -1);
 	TypeAt(TEXT("TAKE"), Left + BoardW * 0.5f + 22.0f * S, BoardTop + 96.0f * S, 14.0f, Faint, TEXT("Typed"), 220, -1);
 	TypeAt(FString::FromInt(Director->SlateScene), Left + 26.0f * S, BoardTop + 118.0f * S, 60.0f, Chalk, TEXT("TypedBold"), 0, -1);
-	TypeAt(FString::FromInt(Director->SlateTake), Left + BoardW * 0.5f + 22.0f * S, BoardTop + 118.0f * S, 60.0f, Director->SlateTake > 1 ? Red : Chalk, TEXT("TypedBold"), 0, -1);
+	TypeAt(FString::FromInt(Director->SlateTake), Left + BoardW * 0.5f + 22.0f * S, BoardTop + 118.0f * S, 60.0f, Chalk, TEXT("TypedBold"), 0, -1);
 	TypeAt(Director->SlateName, Left + 26.0f * S, BoardTop + 210.0f * S, 26.0f, Chalk, TEXT("Typed"), 140, -1);
 	TypeAt(TEXT("the night in question"), Left + 26.0f * S, BoardTop + 248.0f * S, 17.0f, Faint, TEXT("TypedItalic"), 40, -1);
 }
@@ -367,8 +367,28 @@ int32 AACHUD::HeldLineAt(const FVector2D& Position, float Top, int32 Count) cons
 	return -1;
 }
 
+static TAutoConsoleVariable<int32> CVarACKeyCaps(TEXT("ac.KeyCaps"), 0, TEXT("1: the key row as caps (before Nov 14 evening); 0: one pencilled line."));
+
 void AACHUD::Keys(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color)
 {
+	// His second play (Nov 14): "the buttons and controls shown at the bottom still look god awful". No caps, no boxes:
+	// one faint pencilled line, the keys in plain words, set like a note on a script's margin. ac.KeyCaps 1: the old row.
+	if (CVarACKeyCaps.GetValueOnGameThread() == 0)
+	{
+		FString Note = Text;
+		static const TPair<const TCHAR*, const TCHAR*> Words[] = {
+			{ TEXT("RMB"), TEXT("right mouse") }, { TEXT("LMB"), TEXT("left mouse") }, { TEXT("SPACE"), TEXT("space") },
+			{ TEXT("SHIFT"), TEXT("shift") }, { TEXT("MOUSE"), TEXT("mouse") }, { TEXT("W A S D"), TEXT("w a s d") } };
+		for (const TPair<const TCHAR*, const TCHAR*>& Pair : Words)
+		{
+			Note.ReplaceInline(Pair.Key, Pair.Value, ESearchCase::CaseSensitive);
+		}
+		Note.ReplaceInline(TEXT(" R "), TEXT(" r "), ESearchCase::CaseSensitive);
+		Note.ReplaceInline(TEXT("F "), TEXT("f "), ESearchCase::CaseSensitive);
+		while (Note.ReplaceInline(TEXT("   "), TEXT("  /  ")) > 0) {}
+		TypeAt(Note, CentreX, Y, Px * 0.9f, FLinearColor(Color.R, Color.G, Color.B, Color.A * 0.62f), TEXT("TypedItalic"), 40, 0);
+		return;
+	}
 	// Break the line into runs: capitals (keys) and everything else. Two or more spaces in the text stay as a gap.
 	struct FRun { FString Words; bool bKey = false; float Width = 0.0f; };
 	TArray<FRun> Runs;
@@ -482,7 +502,15 @@ void AACHUD::DrawBoot(const AACBootMode& Boot, float W, float H, float S)
 	const FLinearColor Paper(0.93f, 0.91f, 0.86f, Alpha);
 	Type(Card.Small, W * 0.5f, H * 0.405f, 30.0f, FLinearColor(Paper.R, Paper.G, Paper.B, 0.8f * Alpha), TEXT("TypedItalic"));
 	Rule(W * 0.5f, H * 0.468f, 64.0f * S, FLinearColor(0.85f, 0.2f, 0.16f, Alpha));
-	Type(Card.Large, W * 0.5f, H * 0.497f, 60.0f, Paper, TEXT("Carved"), 280);
+	// set to fit the picture's width (his second play: "a room full of machines" ran off both sides)
+	{
+		float Px = 60.0f;
+		while (Px > 18.0f && TypeAt(Card.Large, 0, 0, Px, Paper, TEXT("Carved"), 280, 0, false) > W * 0.86f)
+		{
+			Px -= 2.0f;
+		}
+		Type(Card.Large, W * 0.5f, H * 0.497f, Px, Paper, TEXT("Carved"), 280);
+	}
 }
 
 void AACHUD::DrawHUD()
@@ -704,38 +732,65 @@ void AACHUD::DrawHUD()
 				// Where a shot will go: bright with the pistol raised, faint when it would be fired from the hip.
 				// A dot and four ticks, each on a dark edge so it reads on a lit wall and in the dark (A0: a crosshair
 				// he can see; the old 5 px dot at 40% was lost on every set).
-				const float Alpha = Player->IsAiming() ? 0.95f : 0.7f;
+				// The reticle (his notes, Nov 14 evening: "a dot that's reactive ... needs a lot more polish"): the film camera's
+				// focus mark. A dot, and four small corner brackets round it that close in while he holds his aim, kick open
+				// on a shot, flush red for a beat when the shot finds someone, and turn as the rounds come back. The rounds
+				// themselves only when two or fewer are left: small marks under the lower brackets. Nothing else.
 				const float Cx = W * 0.5f, Cy = H * 0.5f;
-				const float Dot = 4.0f * S, XGap = (Player->IsAiming() ? 6.0f : 10.0f) * S, Len = 9.0f * S, Th = 2.0f * S, Edge = 1.0f * S;
-				const auto XBar = [&](float X, float Y, float BW, float BH)
+				const bool bAim = Player->IsAiming();
+				const float Alpha = bAim ? 0.92f : 0.55f;
+				static float Hold = 0.0f;
+				Hold = FMath::FInterpTo(Hold, bAim ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), 7.0f);
+				const float SinceShot = Player->SinceFireReal();
+				const float Kick = SinceShot < 0.25f ? FMath::Square(1.0f - SinceShot / 0.25f) : 0.0f;
+				const float SinceHit = Player->SinceHitConfirmReal();
+				const float Hit = SinceHit < 0.35f ? 1.0f - SinceHit / 0.35f : 0.0f;
+				const float Back = (Player->bGunAllowed && Player->GetTool() != EACTool::Sword) ? Player->GetReload01() : 0.0f;
+				const FLinearColor Ink(FMath::Lerp(1.0f, 0.95f, Hit), FMath::Lerp(0.97f, 0.32f, Hit), FMath::Lerp(0.9f, 0.25f, Hit), Alpha);
+				const FLinearColor Edge(0, 0, 0, Alpha * 0.6f);
+				const float Th = FMath::Max(1.0f, 1.5f * S);
+				// the dot
+				const float Dot = (bAim ? 3.0f : 2.5f) * S;
+				DrawRect(Edge, Cx - Dot * 0.5f - S, Cy - Dot * 0.5f - S, Dot + 2.0f * S, Dot + 2.0f * S);
+				DrawRect(Ink, Cx - Dot * 0.5f, Cy - Dot * 0.5f, Dot, Dot);
+				// the brackets: half-size from 16 (hip) to 11 (aimed), opened by a shot, turned by a reload
+				const float Half = (FMath::Lerp(16.0f, 11.0f, Hold) + 9.0f * Kick + 2.0f * FMath::Sin(Back * PI)) * S;
+				const float Arm = 5.0f * S;
+				const float Turn = Back * 0.5f * PI;
+				const auto Point = [&](float X, float Y) { return FVector2D(Cx + X * FMath::Cos(Turn) - Y * FMath::Sin(Turn), Cy + X * FMath::Sin(Turn) + Y * FMath::Cos(Turn)); };
+				for (int32 Corner = 0; Corner < 4; ++Corner)
 				{
-					DrawRect(FLinearColor(0, 0, 0, Alpha * 0.7f), X - Edge, Y - Edge, BW + 2 * Edge, BH + 2 * Edge);
-					DrawRect(FLinearColor(1, 0.97f, 0.9f, Alpha), X, Y, BW, BH);
-				};
-				XBar(Cx - Dot * 0.5f, Cy - Dot * 0.5f, Dot, Dot);
-				XBar(Cx - XGap - Len, Cy - Th * 0.5f, Len, Th);
-				XBar(Cx + XGap, Cy - Th * 0.5f, Len, Th);
-				XBar(Cx - Th * 0.5f, Cy - XGap - Len, Th, Len);
-				XBar(Cx - Th * 0.5f, Cy + XGap, Th, Len);
+					const float SX = (Corner % 2 == 0) ? -1.0f : 1.0f;
+					const float SY = (Corner < 2) ? -1.0f : 1.0f;
+					const FVector2D C0 = Point(SX * Half, SY * Half);
+					const FVector2D CA = Point(SX * (Half - Arm), SY * Half);
+					const FVector2D CB = Point(SX * Half, SY * (Half - Arm));
+					for (const TPair<FVector2D, FVector2D>& Seg : { TPair<FVector2D, FVector2D>(C0, CA), TPair<FVector2D, FVector2D>(C0, CB) })
+					{
+						FCanvasLineItem Shadow(Seg.Key + FVector2D(S, S), Seg.Value + FVector2D(S, S));
+						Shadow.SetColor(Edge);
+						Shadow.LineThickness = Th;
+						Canvas->DrawItem(Shadow);
+						FCanvasLineItem Stroke2(Seg.Key, Seg.Value);
+						Stroke2.SetColor(Ink);
+						Stroke2.LineThickness = Th;
+						Canvas->DrawItem(Stroke2);
+					}
+				}
 				if (Player->bGunAllowed && Player->GetTool() != EACTool::Sword)
 				{
-					// The cylinder: a chamber for each round round the crosshair; spent ones dim; reloading, it turns as
-					// they come back one by one. Empty: R, under it.
 					const int32 Full = FMath::Max(Player->GetMaxRounds(), 1);
-					const float Back = Player->GetReload01();
 					const int32 Shown = Back > 0.0f ? FMath::FloorToInt(Back * Full) : Player->GetRounds();
-					const float Turn = Back > 0.0f ? Back * 2.0f * PI : 0.0f;
-					const float Ring = 30.0f * S, Pip = 4.0f * S;
-					for (int32 Index = 0; Index < Full; ++Index)
+					if (Back <= 0.0f && Shown <= 2)
 					{
-						const float A = Turn - 0.5f * PI + Index * 2.0f * PI / Full;
-						const float PX = Cx + Ring * FMath::Cos(A) - Pip * 0.5f, PY = Cy + Ring * FMath::Sin(A) - Pip * 0.5f;
-						DrawRect(FLinearColor(0, 0, 0, Alpha * 0.6f), PX - Edge, PY - Edge, Pip + 2 * Edge, Pip + 2 * Edge);
-						DrawRect(Index < Shown ? FLinearColor(1, 0.97f, 0.9f, Alpha) : FLinearColor(0.5f, 0.48f, 0.45f, Alpha * 0.35f), PX, PY, Pip, Pip);
-					}
-					if (Shown <= 0 && Back <= 0.0f)
-					{
-						Keycap(TEXT("R"), TEXT("reload"), Cx, Cy + Ring + 18.0f * S, 0.9f);
+						for (int32 Index = 0; Index < Shown; ++Index)
+						{
+							DrawRect(Ink, Cx - (Shown - 1) * 3.5f * S + Index * 7.0f * S - 1.5f * S, Cy + Half + 6.0f * S, 3.0f * S, 3.0f * S);
+						}
+						if (Shown <= 0)
+						{
+							TypeAt(TEXT("r  reload"), Cx, Cy + Half + 8.0f * S, 18.0f, FLinearColor(0.93f, 0.91f, 0.86f, 0.75f), TEXT("TypedItalic"), 60, 0);
+						}
 					}
 				}
 			}
@@ -987,7 +1042,7 @@ void AACHUD::DrawHUD()
 		}
 		if (!Director->Line.IsEmpty())
 		{
-			Subtitle(Director->Speaker, Director->Line, Director->SpeakerActor(), W, H, 40.0f * Sub, H * (!Director->Prompt.IsEmpty() || (!Director->Tip.IsEmpty() && bHints) ? 0.83f : (bBars ? 0.905f : 0.86f)));   // in the lower bar when there is one
+			Subtitle(Director->Speaker, Director->Line, Director->SpeakerActor(), W, H, 40.0f * Sub, H * (bBars ? 0.875f : 0.83f));   // one place, whatever else is up (his note: the F prompt moved the words)   // in the lower bar when there is one
 		}
 		if (!Director->Prompt.IsEmpty())
 		{
@@ -998,11 +1053,17 @@ void AACHUD::DrawHUD()
 			{
 				Key = Director->Prompt;
 			}
-			Keycap(Key.ToUpper(), Verb.TrimStartAndEnd(), W * 0.5f, H * 0.912f, Pulse);
+			// the pencilled style of the key row (his note: "I still hate the way our buttons look"), below the words
+			TypeAt(Key.ToLower() + TEXT("  ") + Verb.TrimStartAndEnd(), W * 0.5f, H * (bBars ? 0.94f : 0.92f), 24.0f, FLinearColor(0.95f, 0.93f, 0.88f, 0.55f + 0.4f * Pulse), TEXT("TypedItalic"), 60, 0);
 		}
 		if (!Director->Credit.IsEmpty())
 		{
-			Type(Director->Credit, W * 0.5f, H * 0.60f, 22.0f, Faded(Paper, 0.8f), TEXT("Typed"), 0);
+			float Px = 22.0f;
+			while (Px > 12.0f && TypeAt(Director->Credit, 0, 0, Px, Paper, TEXT("Typed"), 0, 0, false) > W * 0.86f)
+			{
+				Px -= 1.0f;
+			}
+			Type(Director->Credit, W * 0.5f, H * 0.60f, Px, Faded(Paper, 0.8f), TEXT("Typed"), 0);
 		}
 		if (!Director->Hint.IsEmpty() && bHints)
 		{
@@ -1082,12 +1143,12 @@ void AACHUD::DrawHUD()
 			{
 				const float Fade = FMath::Clamp((Dead - 1.5f) / 0.3f, 0.0f, 1.0f);
 				const FLinearColor Ink(Paper.R, Paper.G, Paper.B, Fade);
-				Type(TEXT("CLICK   take it again"), W * 0.5f, H * 0.60f, 30.0f, Ink, TEXT("TypedBold"), 200);
-				Type(TEXT("B   the whole fight from the start"), W * 0.5f, H * 0.65f, 26.0f, Ink, TEXT("Typed"), 160);
+				Type(TEXT("CLICK   another take"), W * 0.5f, H * 0.60f, 30.0f, Ink, TEXT("TypedBold"), 200);
+				Type(TEXT("B   the scene from the top"), W * 0.5f, H * 0.65f, 26.0f, Ink, TEXT("Typed"), 160);
 				Type(TEXT("Q   back to the title"), W * 0.5f, H * 0.70f, 26.0f, Ink, TEXT("Typed"), 160);
 				if (GameMode->CanPrint())
 				{
-					Type(TEXT("P   print it: the scene as it ends"), W * 0.5f, H * 0.75f, 26.0f, FLinearColor(0.85f, 0.2f, 0.16f, Fade), TEXT("TypedBold"), 160);
+					Type(TEXT("P   print it and move on"), W * 0.5f, H * 0.75f, 26.0f, FLinearColor(0.85f, 0.2f, 0.16f, Fade), TEXT("TypedBold"), 160);
 				}
 			}
 		}

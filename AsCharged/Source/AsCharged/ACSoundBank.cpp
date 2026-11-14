@@ -75,7 +75,7 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("Count one. That on the night in question you murdered your wife, Venetia Halloran."), TEXT("vo_c_count1") },
 		{ TEXT("Count two. That on the same night you murdered Axon Wray, nineteen years of age."), TEXT("vo_c_count2") },
 		{ TEXT("Count three. That you set fire to the house you shared with them, the said Venetia and Axon lying within."), TEXT("vo_c_count3") },
-		{ TEXT("Count four. The murder of one hundred and fourteen others."), TEXT("vo_count4") },
+		{ TEXT("Count four. That on the same night you took the lives of one hundred and fourteen innocent men and women of the Metanoia Institute, an establishment of the highest repute."), TEXT("vo_c_count4") },
 		{ TEXT("You have heard the indictment and seen the exhibits. How do you plead?"), TEXT("vo_c_plead1") },
 		{ TEXT("Play the whole night first. Nothing cut."), TEXT("vo_clyde_whole") },
 		{ TEXT("Let the record show that the recording is played in full."), TEXT("vo_c_record") },
@@ -91,12 +91,12 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("Don't make me do this slowly."), TEXT("vo_b_slowly") },
 		{ TEXT("Vee, get clear of him!"), TEXT("vo_b_clear") },
 		{ TEXT("They told me you'd come quietly."), TEXT("vo_b_quietly") },
-		{ TEXT("Clyde, no. He's my brother. He's our baby."), TEXT("vo_b_baby") },
+		{ TEXT("Clyde, no. He's my brother. He's only a boy."), TEXT("vo_b_baby_c") },
 		{ TEXT("I'm sorry, Clyde. I'm sorry!"), TEXT("vo_b_sorry") },
-		{ TEXT("Nobody walks. You know nobody walks."), TEXT("vo_b_walks") },
+		{ TEXT("You taught me this. Breathe out, you said."), TEXT("vo_b_breathe") },
 		{ TEXT("You were a posting. Eleven years of a posting."), TEXT("vo_b_posting") },
 		{ TEXT("There you are."), TEXT("vo_b_thereyou") },
-		{ TEXT("They'll send others. Better than us."), TEXT("vo_b_better") },
+		{ TEXT("We were the kind ones, Clyde."), TEXT("vo_b_better_c") },
 		{ TEXT("They'll send others. Don't be here when they come."), TEXT("vo_v_dontbe") },
 		{ TEXT("It wasn't all the posting. Some of it was only me."), TEXT("vo_v_onlyme") },
 		{ TEXT("Stay there. I mean it. Stay there."), TEXT("vo_r_stay") },
@@ -265,9 +265,10 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 					Room.bAttenuate = true;
 					Room.bSpatialize = true;
 					Room.AttenuationShape = EAttenuationShape::Sphere;
-					Room.AttenuationShapeExtents = FVector(700.0f, 0.0f, 0.0f);
-					Room.FalloffDistance = 4000.0f;
-					Room.dBAttenuationAtMax = -9.0f;
+					// (his note: "can't tell how far someone is based off of their audio": nearer, steeper)
+					Room.AttenuationShapeExtents = FVector(180.0f, 0.0f, 0.0f);
+					Room.FalloffDistance = 2200.0f;
+					Room.dBAttenuationAtMax = -22.0f;
 					Room.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
 					Room.NonSpatializedRadiusStart = 60.0f;
 					Room.NonSpatializedRadiusEnd = 20.0f;
@@ -405,7 +406,8 @@ ACFoley::EFloor ACFoley::FloorUnder(const AActor* Who)
 void ACFoley::Step(const AActor* Who, float Volume, float Pitch, float Spread)
 {
 	static uint32 Alternate = 0;
-	const float Level = Volume * FMath::FRandRange(0.85f, 1.0f);   // no two steps alike
+	// x0.55: at up to 3.7 times their level the steps clipped (his second play: "peaking, the audio quality breaks")
+	const float Level = 0.55f * Volume * FMath::FRandRange(0.85f, 1.0f);   // no two steps alike
 	switch (FloorUnder(Who))
 	{
 	case EFloor::Stone:

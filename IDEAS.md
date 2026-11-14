@@ -291,3 +291,68 @@ glow), and his idea of the bedroom fight as an argument. These build on those. T
 66. **The short dev log is the review session's job (Nov 15 morning).** Two pages and twelve pictures in front of
     the three thousand lines: what he did, what the agents did, what was thrown away and why, with the mistakes
     kept in. It costs the driver nothing.
+
+---
+
+# Round four (Nov 14, 18:20 local): eight small things, for a player rather than for the picture
+
+The human, to the creativity session: "what small things should we add to the game, little things that may add
+alot to the user experience". Checked against the code first, so nothing here is already in: no progress is saved,
+the court cannot be skipped, the game does not pause when its window loses focus, the menu uses the system arrow,
+the hall's longcase clock is silent, there is no ring, creak or tick in `SourceAudio`, `SceneTakes[]` is kept per
+scene and shown nowhere after the slate. Nothing here is built or played. All are **D** (the driver's files) unless
+marked; each can be undone in minutes. **None goes before R4, R5, R6, R8, R10 and the window skies in `NOW.md`,
+and none into tonight's 19:30 package.** A budget of three driver hours in all; what does not fit is not done.
+
+## So a judge reaches the end (do these first)
+67. **It stops when he looks away (10-15 min).** A judge alt-tabs to write a score and Vee kills him. When the
+    window loses focus mid-play the game pauses on the pause screen it has. Theme: none, and it needs none; this
+    one is plain care.
+68. **"Continue" (30-40 min). Needs his yes: `NOW.md` says no new menu work.** The furthest scene reached is one
+    number in the settings file the menu already writes; the menu's first line becomes "Continue · the roof" when
+    it is there, and Begin still starts from the court. Today a crash or a quit on the roof costs a judge the whole
+    court and both fights again, on a preview engine whose package has failed twice; he will not sit through it.
+    With the same number: once the court has been seen, F runs a court line on (never on a first viewing). Theme:
+    scene selection is what a director's cut on a disc has; if there is time it is called that, "Scenes".
+
+## Told in sound only (no animation, cents)
+69. **The telephone nobody answers, and the stair that tells on her (30 min; two generated sounds, about $0.02).**
+    Axon says the office rang twice; Vee says "They rang before you were home." While he is at the washstand the
+    telephone rings a third time down in the hall, through the floor, and rings out: nobody picks it up, because
+    they are both already on their way up. Then one tread of the stair creaks, the same tread that creaked under
+    him on his way up, a second and a half before her blow. An attentive player turns round. The blow itself is
+    not changed. Theme: the court's cut has no telephone in it; the reason for the night is in what was left out.
+70. **The hall clock ticks (15-20 min; one loop, about $0.01).** `LongcaseClock` stands in the hall and makes no
+    sound. A tick placed at it, with the distance fall-off the voices got today: loud as he passes, faint in the
+    kitchen and on the landing. After the shot in the bedroom it is the only thing left to hear. In the fire it
+    stops. His note 20 ("an inherent lack of atmosphere") answered with one file.
+
+## Cinema terms, in places a player touches
+71. **The pointer is a grease-pencil mark (15 min).** On the menu the system arrow is hidden and a pencilled cross
+    is drawn where it was, in the prompt's own pencilled style: the mark a film editor makes on the frame where
+    the cut will go. The judge's eyes already follow it. Drawn by the HUD, not a cursor file, so the package
+    cannot lose it. Theme: the first thing he moves is the tool that cuts.
+72. **Cue marks (20 min).** Idea 33, still not built, and the cheapest cinema term there is: a small circle in the
+    top right corner as a scene's last line begins and again a second before the cut, in the night only.
+73. **The camera report (45 min).** After the title and the credit, his own night as the sheet a camera assistant
+    fills in: scene, takes, and the take that was printed circled in pencil ("P, print it" marked as such). The
+    numbers are `SceneTakes[]`. When a scene ends the same circle is drawn round the take in the corner for a
+    second: take one circled is the game's only medal. Replaces ideas 29 and 35 with one object. Theme: his
+    retakes were not failures, they were the film being shot; the report is what a judge screenshots.
+
+## Alive without lip-sync
+74. **Breath on the roof (30-40 min).** The night after rain: on the roof each spoken line leaves the speaker's
+    mouth as breath (`NS_Steam`, small and short, from the head bone), a puff on each word's start from the
+    loudness curves already measured (`voice_envelopes.json`, idea 36's half that was never wired), and a slow
+    one between lines. Who is speaking reads at once with still faces, and the roof is cold. After Axon is down
+    there is one breath on that roof instead of two.
+
+## Considered and dropped
+- **A hush after the shot that kills Vee:** the scene already cuts to black with her fall heard in it, and he
+  praised exactly that.
+- **Lines for a player who lingers or goes the wrong way:** each needs a new voiced take approved by him.
+- **Humming through the kitchen door:** generated humming will not hold the home tune's melody; one bad take
+  costs the scene more than silence does.
+- **A photograph on the stair wall made from the game's own frame:** good, but it is a prop pass in a house whose
+  windows and kitchen light are still open in `NOW.md`. After those, not before.
+- **A burn-through on death (idea 25's cousin):** not small; the slate already carries the retake.

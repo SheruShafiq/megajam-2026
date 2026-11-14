@@ -1,6 +1,8 @@
 ﻿#include "ACFighter.h"
 #include "ACExtra.h"
 #include "ACSoundBank.h"
+#include "ReferenceSkeleton.h"
+#include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 #include "ACAnim.h"
@@ -50,7 +52,7 @@ static TAutoConsoleVariable<FString> CVarClipSwap(TEXT("ac.ClipSwap"), TEXT(""),
 	TEXT("Any clip in any slot, for testing: 'Body:Slot=Clip;...' (Body: Clyde, Vee, Axon, Faceless, Judge), e.g. 'Judge:Preside=Vid_JudgeRead'. Play start."));
 static TAutoConsoleVariable<int32> CVarJudgeVid(TEXT("ac.JudgeVid"), 1,
 	TEXT("The judge from video: 1 the generated judge (three raps, the verdict strike, presiding); 0 the older clips. Play start."));
-static TAutoConsoleVariable<FString> CVarJudgeVidLift(TEXT("ac.JudgeVidLift"), TEXT("11 24"),
+static TAutoConsoleVariable<FString> CVarJudgeVidLift(TEXT("ac.JudgeVidLift"), TEXT("2 24"),   // forward 11 put him into his desk (his second play)
 	TEXT("With ac.JudgeVid 1: the judge raised to his bench, 'forward up' in cm (his head sat 24 cm low). Play start."));
 static TAutoConsoleVariable<int32> CVarCastVid(TEXT("ac.CastVid"), 1,
 	TEXT("Clyde's shot and Axon's aim, shot, hit and drag on the floor from generated video; 0 today's. Play start."));
@@ -602,7 +604,9 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 				break;
 			case EACPose::Idle: case EACPose::G_Ready:
 				// A pistol at rest: the arm carried clear of the thigh (in the plain idle the gun sinks into the leg).
-				Living = RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh ? TEXT("Pistol_Rest") : nullptr;
+				// (his grip notes, Nov 14: the rest clip carried the pistol barrel-up beside his face; for the player a drawn gun is
+				// an aimed gun now, so the rest clip is the gunmen's only)
+				Living = RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh && !IsPlayerControlled() ? TEXT("Pistol_Rest") : nullptr;
 				break;
 			case EACPose::Preside:
 				Living = TEXT("Preside");   // a body without it keeps the keyed stance
@@ -683,14 +687,14 @@ bool AACFighter::PlayClip(const TCHAR* Name, float BlendIn, float BlendOut, bool
 	return true;
 }
 
-static TAutoConsoleVariable<FString> CVarPistolTurn(TEXT("ac.PistolTurn"), TEXT("-90 0"),
-	TEXT("The pistol turned in the hand, degrees 'about-Y about-Z' (his notes 10, 24, 42: the fist held the barrel). Next Hold."));
+static TAutoConsoleVariable<FString> CVarPistolTurn(TEXT("ac.PistolTurn"), TEXT("0 0"),
+	TEXT("A last turn of the pistol in the hand, degrees 'about-Y about-Z', on top of the grip set from the hand's own bones. Next Hold."));
 
 static TAutoConsoleVariable<int32> CVarFigureLook(
 	TEXT("ac.FigureLook"), 1,
 	TEXT("1 (his note 19, Nov 13 night): every body matte, the ink outline, the eyes glowing faintly; 0: the bodies' own imported materials. Play start."));
 static TAutoConsoleVariable<float> CVarOutlineCm(
-	TEXT("ac.OutlineCm"), 0.6f,
+	TEXT("ac.OutlineCm"), 0.3f,   // 0.6 drew a thick rope round the hair (his second play)
 	TEXT("The figures' ink outline, cm thick (0: none). Play start."));
 static TAutoConsoleVariable<float> CVarEyeGlow(
 	TEXT("ac.EyeGlow"), 60.0f,   // his note 5, Nov 14: at 4 the film's exposure (mid grey at 5) swallowed it
@@ -711,13 +715,9 @@ void AACFighter::ApplyFigureLook()
 	{
 		return;
 	}
-	static UMaterialInterface* Matte = nullptr;
-	static UMaterialInterface* Ink = nullptr;
-	if (!Matte)
-	{
-		Matte = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureMatte.M_FigureMatte"), nullptr, LOAD_NoWarn | LOAD_Quiet);
-		Ink = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureOutline.M_FigureOutline"), nullptr, LOAD_NoWarn | LOAD_Quiet);
-	}
+	// found each time, never kept: a script that rebuilds these materials left a kept pointer dangling (a crash, Nov 14)
+	UMaterialInterface* Matte = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureMatte.M_FigureMatte"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UMaterialInterface* Ink = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/Figure/M_FigureOutline.M_FigureOutline"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (!Matte)
 	{
 		return;
@@ -746,6 +746,9 @@ void AACFighter::ApplyFigureLook()
 			Made->SetTextureParameterValue(TEXT("NormalTex"), Normal);
 		}
 		Made->SetScalarParameterValue(TEXT("EyeGlow"), CVarEyeGlow.GetValueOnGameThread());
+		// the judge's cloth lifted (his second play: "far too dark compared to the original"); everyone else's as painted
+		// (lifting them greyed Clyde's black hair)
+		Made->SetScalarParameterValue(TEXT("ClothLift"), Body == EACBody::Judge ? 3.5f : 0.0f);
 		BodyMesh->SetMaterial(Slot, Made);
 		FigureSlots.Add(Made);
 	}
@@ -1031,18 +1034,48 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 	{
 		RightItem->SetRelativeTransform(RightItemGrip);
 	}
-	if (Right == EACHeld::Pistol)
+	if (Right == EACHeld::Pistol && GetMesh() && GetMesh()->GetSkeletalMeshAsset())
 	{
-		// His notes 10, 24, 31 and 42 (Nov 14): "no idea how to hold a gun". Both pistols are built with the barrel along
-		// their Z and the grip along -X; the hand's grip frame is a sword's, whose handle is Z: the fist closed round the
-		// barrel and the grip stuck out of the side of the hand (close-up, devlog/look/nov14_day/clyde_hand_r.png).
-		// Turned about Y the grip goes down through the fist and the barrel forward.
-		TArray<FString> Turn;
-		CVarPistolTurn.GetValueOnGameThread().ParseIntoArray(Turn, TEXT(" "));
-		const float AboutY = Turn.Num() > 0 ? FCString::Atof(*Turn[0]) : -90.0f;
-		const float AboutZ = Turn.Num() > 1 ? FCString::Atof(*Turn[1]) : 0.0f;
-		const FQuat Offset = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(AboutZ)) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(AboutY));
-		RightItem->SetRelativeRotation(RightItemGrip.GetRotation() * Offset);
+		// His notes 10, 24, 31, 42 and his second play (Nov 14): "no idea how to hold a gun". Both pistols are built with
+		// the barrel along their Z and the grip along -X; the hand's grip frame is a sword's. Now the pistol is set from
+		// this hand's own bones: the barrel along the line from the wrist to the knuckles, the grip across the fist from
+		// the index knuckle toward the little finger's, its middle where the fist closes (the fitted grip point).
+		const FReferenceSkeleton& Ref = GetMesh()->GetSkeletalMeshAsset()->GetRefSkeleton();
+		const auto InModel = [&Ref](const TCHAR* Bone) -> TOptional<FTransform>
+		{
+			int32 Index = Ref.FindBoneIndex(Bone);
+			if (Index == INDEX_NONE)
+			{
+				return TOptional<FTransform>();
+			}
+			FTransform Out = Ref.GetRefBonePose()[Index];
+			for (Index = Ref.GetParentIndex(Index); Index != INDEX_NONE; Index = Ref.GetParentIndex(Index))
+			{
+				Out = Out * Ref.GetRefBonePose()[Index];
+			}
+			return Out;
+		};
+		const TOptional<FTransform> HandT = InModel(TEXT("hand_r"));
+		const TOptional<FTransform> IndexT = InModel(TEXT("index_01_r"));
+		const TOptional<FTransform> PinkyT = InModel(TEXT("pinky_01_r"));
+		if (HandT && IndexT && PinkyT)
+		{
+			const FVector Index = HandT->InverseTransformPosition(IndexT->GetLocation());
+			const FVector Pinky = HandT->InverseTransformPosition(PinkyT->GetLocation());
+			const FVector Along = ((Index + Pinky) * 0.5f).GetSafeNormal();                  // wrist to knuckles: the barrel
+			const FVector Across = (Pinky - Index - Along * FVector::DotProduct(Pinky - Index, Along)).GetSafeNormal();   // down the grip
+			FQuat Turn = FRotationMatrix::MakeFromXZ(-Across, Along).ToQuat();   // the mesh's -X down the grip, its Z out along the barrel
+			TArray<FString> Extra;
+			CVarPistolTurn.GetValueOnGameThread().ParseIntoArray(Extra, TEXT(" "));
+			if (Extra.Num() >= 2)
+			{
+				Turn = Turn * FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(FCString::Atof(*Extra[1]))) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(FCString::Atof(*Extra[0])));
+			}
+			const FVector GripMiddle(-5.0f, 0.0f, 0.5f);   // halfway down the grip, in the pistol's own space
+			RightItem->SetRelativeRotation(Turn);
+			RightItem->SetRelativeLocation(RightItemGrip.GetLocation() - Turn.RotateVector(GripMiddle));
+			PistolGripRel = RightItem->GetRelativeTransform();
+		}
 	}
 	if (Right == EACHeld::KnifeForward && CVarCandKnife.GetValueOnGameThread() != 0 && Clips.Contains(TEXT("Grip_Knife_R_V3")))
 	{
@@ -1154,31 +1187,14 @@ void AACFighter::RestRightThing(const FVector& HeadAt, const FVector& TowardHand
 		}
 		return;
 	}
-	const FTransform ItemNow = RightItem->GetComponentTransform();
 	const FTransform HandNow = GetMesh()->GetBoneTransform(Bone);
+	// the thing as the grip holds it (not as it was last rolled below: that fed back)
+	const FTransform ItemNow = (HeldRight == EACHeld::Gavel && !RightItemGrip.Equals(FTransform::Identity)) ? RightItemGrip * HandNow : RightItem->GetComponentTransform();
 	// The thing as it should lie: its far end on the point, its length back toward the hand, tipped up by Tilt.
 	FVector Back = TowardHand.GetSafeNormal2D();
 	Back = (Back * (1.0f - 0.85f * Tilt) - FVector::UpVector * Tilt).GetSafeNormal();   // the head rises: the handle points down from it
 	const FVector AxisNow = ItemNow.TransformVectorNoScale(-Axis).GetSafeNormal();        // from the far end back to the hand, now
 	FQuat Turn = FQuat::FindBetweenNormals(AxisNow, Back) * ItemNow.GetRotation();
-	// (Nov 14, his reply: the roll below turned the judge's whole arm over. The head is no longer rolled by the hand.)
-	if (HeldRight == EACHeld::Gavel && false)
-	{
-		// The head's own axis is the model's Z (Handoff/held/scripts/gavel_head_upright.py): rolled about the handle until
-		// it stands as near upright as the handle's tilt allows, so a face of the head meets the block, not its side
-		// (the human, Nov 13: "the gavel strikes sideways").
-		const FVector HeadAxis = Turn.RotateVector(FVector::UpVector);
-		FVector WantAxis = (FVector::UpVector - Back * FVector::DotProduct(FVector::UpVector, Back)).GetSafeNormal();
-		if (FVector::DotProduct(HeadAxis, WantAxis) < 0.0f)
-		{
-			WantAxis = -WantAxis;   // either face strikes: the smaller roll
-		}
-		const FVector HeadFlat = (HeadAxis - Back * FVector::DotProduct(HeadAxis, Back)).GetSafeNormal();
-		if (!HeadFlat.IsNearlyZero() && !WantAxis.IsNearlyZero())
-		{
-			Turn = FQuat::FindBetweenNormals(HeadFlat, WantAxis) * Turn;
-		}
-	}
 	FTransform ItemWanted(Turn, FVector::ZeroVector, ItemNow.GetScale3D());
 	ItemWanted.SetLocation(HeadAt - ItemWanted.TransformVector(Far));
 	// The hand that puts it there: the thing sits in the hand the same way wherever the hand is.
@@ -1186,6 +1202,27 @@ void AACFighter::RestRightThing(const FVector& HeadAt, const FVector& TowardHand
 	FTransform HandWanted = ItemInHand.Inverse() * ItemWanted;
 	HandWanted.SetScale3D(FVector::OneVector);
 	Arms->PinHand(true, HandWanted, Weight, true);
+	if (HeldRight == EACHeld::Gavel)
+	{
+		// His second play (Nov 14): "the gavel is still being struck from its side". The head is rolled about the handle
+		// until a face meets the block; the roll is the gavel's own, turning in the fist, never the hand's (rolling the
+		// hand turned his whole arm over).
+		const FVector HeadAxis = Turn.RotateVector(FVector::UpVector);   // the head's own axis is the model's Z
+		FVector WantAxis = (FVector::UpVector - Back * FVector::DotProduct(FVector::UpVector, Back)).GetSafeNormal();
+		if (FVector::DotProduct(HeadAxis, WantAxis) < 0.0f)
+		{
+			WantAxis = -WantAxis;   // either face strikes: the smaller roll
+		}
+		const FVector HeadFlat = (HeadAxis - Back * FVector::DotProduct(HeadAxis, Back)).GetSafeNormal();
+		FTransform Rolled = ItemWanted;
+		if (!HeadFlat.IsNearlyZero() && !WantAxis.IsNearlyZero())
+		{
+			const FQuat Roll = FQuat::FindBetweenNormals(HeadFlat, WantAxis);
+			Rolled.SetRotation(Roll * ItemWanted.GetRotation());
+			Rolled.SetLocation(HeadAt + Roll.RotateVector(ItemWanted.GetLocation() - HeadAt));
+		}
+		RightItem->SetRelativeTransform(Rolled.GetRelativeTransform(HandWanted));
+	}
 }
 
 void AACFighter::RestLeftHand(const FVector& At, float Weight)

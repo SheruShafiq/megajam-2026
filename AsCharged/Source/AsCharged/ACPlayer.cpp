@@ -1,4 +1,7 @@
 #include "ACPlayer.h"
+#include "NiagaraSystem.h"
+#include "NiagaraFunctionLibrary.h"
+#include "Engine/StaticMeshActor.h"
 
 #include "ACCombatSubsystem.h"
 #include "ACEnemy.h"
@@ -10,6 +13,8 @@
 #include "Components/PointLightComponent.h"
 #include "Components/LocalLightComponent.h"
 #include "Components/DecalComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "GameFramework/Character.h"
 #include "Materials/MaterialInterface.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
@@ -233,6 +238,50 @@ void AACPlayer::Tick(float DeltaSeconds)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const bool bInCut = Combat && Combat->IsInCut();
 	UCharacterMovementComponent* Move = GetCharacterMovement();
+	// The grip's last polish (Nov 14 evening): while he aims, the pistol turns in his fist (up to 35 degrees) to point
+	// where the reticle points; the aiming clip cocks his wrist up and the barrel used to point above the shot.
+	if (GetHeldRight() == EACHeld::Pistol && !PistolGripRel.Equals(FTransform::Identity) && RightItem && Camera)
+	{
+		RightItem->SetRelativeTransform(PistolGripRel);
+		if ((IsAiming() && !bForceAim) || (bForceAim && !ForcedAimAt.IsZero()))
+		{
+			const FTransform Item = RightItem->GetComponentTransform();
+			const FVector Barrel = Item.TransformVectorNoScale(FVector::UpVector).GetSafeNormal();   // the mesh's Z: the barrel
+			const FVector Grip = Item.GetLocation();
+			const FVector Target = bForceAim ? ForcedAimAt : Camera->GetComponentLocation() + Camera->GetForwardVector() * 3000.0f;
+			const FVector Want = (Target - Grip).GetSafeNormal();
+			FQuat Delta = FQuat::FindBetweenNormals(Barrel, Want);
+			FVector Axis;
+			float Angle = 0.0f;
+			Delta.ToAxisAndAngle(Axis, Angle);
+			Angle = FMath::Min(Angle, FMath::DegreesToRadians(bForceAim ? 30.0f : 35.0f));
+			Delta = FQuat(Axis, Angle);
+			FTransform Turned = Item;
+			Turned.SetRotation(Delta * Item.GetRotation());
+			RightItem->SetWorldTransform(Turned);
+		}
+	}
+	// His second play (Nov 14): "why does Clyde constantly have his gun out". It is under his coat until he aims, fires
+	// or reloads, and goes back a moment after; in the first fight, where he will not use it, it never comes out.
+	if (Agency == EACAgency::Fight && !bForceAim)
+	{
+		const bool bWantGun = bGunAllowed && (IsAiming() || T - LastFireStamp < 0.7 || ReloadStamp >= 0.0);
+		if (bWantGun)
+		{
+			LastWantGun = T;
+			if (GetHeldRight() == EACHeld::None && bHolstered)
+			{
+				Hold(EACHeld::Pistol, GetHeldLeft());
+				bHolstered = false;
+				UACSoundBank::Play(this, TEXT("holster"), 0.35f, 1.15f, 0.05f);
+			}
+		}
+		else if (GetHeldRight() == EACHeld::Pistol && T - LastWantGun > 0.45)
+		{
+			Hold(EACHeld::None, GetHeldLeft());
+			bHolstered = true;
+		}
+	}
 
 	// A timed mode has run out: he is his own again, and what he has been asking for meanwhile happens now.
 	const auto ComeFree = [this, T]()
@@ -478,7 +527,9 @@ void AACPlayer::Tick(float DeltaSeconds)
 		// wall test was always true and the shove still crossed the line. Now: never while he reels from a blow, and
 		// otherwise only with the camera truly inside his head.
 		const bool bReeling = Mode == EACPlayerMode::Stagger || Mode == EACPlayerMode::GuardHit || Now() - LastHitStamp < 1.2;
-		const bool bWanted = !bReeling && Boom->IsCollisionFixApplied() && (bUnseen ? Arm < 75.0f : Arm < 60.0f);
+		const APlayerController* Viewer = Cast<APlayerController>(Controller);
+		const bool bOwnView = Viewer && Viewer->GetViewTarget() == this;   // never hidden from a film camera's shot
+		const bool bWanted = bOwnView && !bReeling && Boom->IsCollisionFixApplied() && (bUnseen ? Arm < 75.0f : Arm < 60.0f);
 		if (bWanted != bUnseen)
 		{
 			TArray<USceneComponent*> Parts;
@@ -933,6 +984,12 @@ bool AACPlayer::Fire()
 	}
 	const UACCombatSubsystem* Cut = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const double T = Now();
+	if (bHolstered && GetHeldRight() == EACHeld::None)
+	{
+		Hold(EACHeld::Pistol, GetHeldLeft());   // drawn on the press: a shot from the hip
+		bHolstered = false;
+		LastWantGun = T;
+	}
 	if (!Controller || (Cut && Cut->IsInCut()))
 	{
 		return true;
@@ -1002,6 +1059,7 @@ bool AACPlayer::Fire()
 		}
 	}
 	LastFireStamp = T;
+	FireRealStamp = FPlatformTime::Seconds();
 	--Rounds;
 	ShotStamp = FPlatformTime::Seconds();
 	UACSoundBank::Play(this, TEXT("pistol"), 0.9f, 1.0f, 0.03f);
@@ -1030,6 +1088,7 @@ bool AACPlayer::Fire()
 		if (AACEnemy* Enemy = Cast<AACEnemy>(Hit.GetActor()))
 		{
 			Enemy->TakeShot(bSteady ? GunDamage * 2.0f : GunDamage, Target, (Target - Muzzle).GetSafeNormal());
+			HitConfirmRealStamp = FPlatformTime::Seconds();
 			if (UACCombatSubsystem* Landed = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 			{
 				Landed->Hitstop(bSteady ? 0.08f : 0.045f);   // A1: his own bullet landing is felt too
@@ -1268,6 +1327,9 @@ namespace
 {
 	// lamps shot out this take, and how bright they were (a retake lights them again)
 	TArray<TPair<TWeakObjectPtr<ULocalLightComponent>, float>> GShotLamps;
+	// things knocked off by a shot, and where they stood (a retake puts them back)
+	TArray<TPair<TWeakObjectPtr<UStaticMeshComponent>, FTransform>> GShotThings;
+	TArray<TWeakObjectPtr<AActor>> GShotShades;   // lamp shades and bulbs shattered this take
 }
 
 void AACPlayer::RoomTakesShot(const FHitResult& Hit)
@@ -1277,12 +1339,30 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	if (Combat)
 	{
-		Combat->Sparks(Hit.ImpactPoint, Hit.ImpactNormal, 7, 260.0f);
+		Combat->Sparks(Hit.ImpactPoint, Hit.ImpactNormal, 18, 340.0f);   // chips and sparks (his second play: "doesn't feel reactive at all")
+	}
+	// A small thing that is hit is knocked off its place: a frame, a clock, a bottle, a book, a lamp. (A wall, a floor,
+	// a wardrobe stay.) It falls for real and stays where it falls for this take.
+	if (UStaticMeshComponent* Thing = Cast<UStaticMeshComponent>(Hit.GetComponent()))
+	{
+		const FVector Size = Thing->Bounds.BoxExtent * 2.0f;
+		if (Size.GetMax() < 75.0f && Size.GetMax() > 4.0f && Thing->GetOwner() && !Cast<ACharacter>(Thing->GetOwner()) && Thing->GetBodySetup())
+		{
+			if (!Thing->IsSimulatingPhysics())
+			{
+				GShotThings.Add(TPair<TWeakObjectPtr<UStaticMeshComponent>, FTransform>(Thing, Thing->GetComponentTransform()));
+			}
+			Thing->SetMobility(EComponentMobility::Movable);
+			Thing->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+			Thing->SetSimulatePhysics(true);
+			Thing->AddImpulseAtLocation((Hit.ImpactPoint - Hit.TraceStart).GetSafeNormal() * 900.0f * FMath::Max(Thing->GetMass(), 0.5f), Hit.ImpactPoint);
+			UACSoundBank::Play(this, TEXT("thud_wood"), 0.6f, 1.3f, 0.1f);
+		}
 	}
 	static UMaterialInterface* Hole = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/M_FXBulletHole.M_FXBulletHole"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (Hole && Hit.GetComponent())
 	{
-		const float Size = FMath::FRandRange(2.2f, 3.0f);
+		const float Size = FMath::FRandRange(4.5f, 6.5f);
 		if (UDecalComponent* Mark = UGameplayStatics::SpawnDecalAttached(Hole, FVector(4.0f, Size, Size), Hit.GetComponent(), NAME_None,
 			Hit.ImpactPoint, (-Hit.ImpactNormal).Rotation() + FRotator(0, 0, FMath::FRandRange(0.0f, 360.0f)), EAttachLocation::KeepWorldPosition, 60.0f))
 		{
@@ -1318,6 +1398,23 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 		{
 			Combat->Sparks(Best->GetComponentLocation(), FVector::UpVector, 26, 380.0f);
 		}
+		// and the lamp itself shatters (his note, Nov 14 evening: "only wish it actually shattered too"): its shade and
+		// bulb are gone in a burst of glass
+		static UNiagaraSystem* Glass = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (Glass)
+		{
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Glass, Best->GetComponentLocation(), FRotator(90.0f, 0.0f, 0.0f));
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Glass, Best->GetComponentLocation(), FRotator(-30.0f, 0.0f, 0.0f));
+		}
+		for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+		{
+			const FBox Box = It->GetComponentsBoundingBox();
+			if (Box.GetSize().GetMax() < 70.0f && Box.ComputeSquaredDistanceToPoint(Best->GetComponentLocation()) < FMath::Square(30.0f) && !It->IsHidden())
+			{
+				It->SetActorHiddenInGame(true);
+				GShotShades.Add(*It);
+			}
+		}
 	}
 }
 
@@ -1331,6 +1428,23 @@ void AACPlayer::ResetForTake(const FTransform& Start)
 		}
 	}
 	GShotLamps.Reset();
+	for (const TPair<TWeakObjectPtr<UStaticMeshComponent>, FTransform>& Thing : GShotThings)
+	{
+		if (Thing.Key.IsValid())
+		{
+			Thing.Key->SetSimulatePhysics(false);
+			Thing.Key->SetWorldTransform(Thing.Value, false, nullptr, ETeleportType::ResetPhysics);
+		}
+	}
+	GShotThings.Reset();
+	for (const TWeakObjectPtr<AActor>& Shade : GShotShades)
+	{
+		if (Shade.IsValid())
+		{
+			Shade->SetActorHiddenInGame(false);
+		}
+	}
+	GShotShades.Reset();
 	++CasingGeneration;
 	Health = MaxHealth;
 	Meter = 0.0f;

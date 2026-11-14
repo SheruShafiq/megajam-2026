@@ -102,6 +102,7 @@ public:
 	 *  and he drags himself out by the door (CrawlTo). */
 	bool bLegsOnly = false;
 	FVector CrawlTo = FVector::ZeroVector;
+	FVector CrawlLastWay = FVector::ZeroVector;
 	bool IsCrawling() const { return bCrawling; }
 	/** Fights with a pistol from a distance instead of closing in. */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bRanged = false;

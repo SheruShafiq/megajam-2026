@@ -41,6 +41,8 @@ LINES = {
     # Count four as written ("...you murdered one hundred and fourteen persons", and again with "unlawfully killed") was
     # refused twice by the service's content checker (violence). The game keeps the court's Nov 12 line, vo_count4:
     # "Count four. The murder of one hundred and fourteen others."
+    # Nov 14 evening, his line, refined: the firm's good name said with a straight face
+    "vo_c_count4": (COURT, STEADY, "count four", "Count four. That on the same night you took the lives of one hundred and fourteen innocent men and women of the Metanoia Institute, an establishment of the highest repute."),
     # 3. The plea, deferred.
     "vo_c_plead1": (COURT, STEADY, "the plea asked", "You have heard the indictment and seen the exhibits. How do you plead?"),
     "vo_clyde_whole": (CLYDE, DIRECTED, "his request: the Director's Cut", "[quiet, certain, a man who has decided] Play the whole night first. [beat] Nothing cut."),
@@ -134,10 +136,10 @@ LINES = {
     "gr_clyde_hurt_1": (CLYDE, RAW, "Clyde struck", "[sharp pained grunt] Hngh!"),
     "gr_clyde_hurt_2": (CLYDE, RAW, "Clyde struck", "[winded, hit hard] Ugh!"),
     "gr_clyde_hurt_3": (CLYDE, RAW, "Clyde struck", "[pained gasp] Ah!"),
-    "gr_clyde_effort_1": (CLYDE, RAW, "Clyde's guard thrown open", "[strained effort grunt] Nngh!"),
-    "gr_clyde_effort_2": (CLYDE, RAW, "Clyde knocks a heavy blow away", "[short hard effort] Hah!"),
-    "gr_clyde_dodge_1": (CLYDE, RAW, "Clyde steps out of the line", "[quick sharp breath out] Hff."),
-    "gr_clyde_dodge_2": (CLYDE, RAW, "Clyde steps out of the line", "[short exhale through the nose] Hmph."),
+    "gr_clyde_effort_1": (CLYDE, RAW, "Clyde's guard thrown open", "[a choked sob as he strains, near tears] Nnh..."),
+    "gr_clyde_effort_2": (CLYDE, RAW, "Clyde knocks a heavy blow away", "[his breath catching, close to crying] Hhh..."),
+    "gr_clyde_dodge_1": (CLYDE, RAW, "Clyde steps out of the line", "[a shaky breath, almost a sob] Hhh."),
+    "gr_clyde_dodge_2": (CLYDE, RAW, "Clyde steps out of the line", "[a quiet broken whimper] Mm..."),
     "gr_clyde_down": (CLYDE, RAW, "Clyde falls: the take ends", "[falling, a long pained groan] Aagh..."),
     # The 114 (lane/charge, Nov 14, his note after playing it: "more violent and fun ... he's beyond enraged"). Wordless.
     "gr_clyde_rage_1": (CLYDE, RAW, "the 114: his cut", "[enraged, through clenched teeth, a short savage roar] Raagh!"),
@@ -148,8 +150,14 @@ LINES = {
     "gr_clyde_rage_6": (CLYDE, RAW, "the 114: his cut", "[spitting fury, one sharp shout] Hyah!"),
     "gr_clyde_cry_1": (CLYDE, RAW, "the 114: the flourish, the thrown sword", "[a long enraged scream, raw and hoarse] Aaaaaaagh!"),
     "gr_clyde_cry_2": (CLYDE, RAW, "the 114: the flourish, the thrown sword", "[roaring with everything he has left, long] Raaaaaagh!"),
-    "gr_vee_effort_1": (VEE, RAW, "Vee's blow", "[fierce effort, a short cry] Hah!"),
-    "gr_vee_effort_2": (VEE, RAW, "Vee's blow", "[through clenched teeth, effort] Nngh!"),
+    # Nov 14, his second play: "can we have Clyde whimper or something or lightly sob the whole time? Vee too?"
+    "gr_clyde_sob_1": (CLYDE, RAW, "Clyde, under the fight", "[a quiet, shaking breath, holding back tears] Hhh... hhh..."),
+    "gr_clyde_sob_2": (CLYDE, RAW, "Clyde, under the fight", "[a single soft sob, almost silent] Mm... hh."),
+    "gr_clyde_sob_3": (CLYDE, RAW, "Clyde, under the fight", "[a broken whisper of a breath, crying quietly] Hhh."),
+    "gr_vee_sob_1": (VEE, RAW, "Vee, under the fight", "[a quiet, wet sob through her breath] Hh... hhn..."),
+    "gr_vee_sob_2": (VEE, RAW, "Vee, under the fight", "[a soft sniff and a shaking breath, crying] Hhh..."),
+    "gr_vee_effort_1": (VEE, RAW, "Vee's blow", "[a sob forced out with the blow] Hhn!"),
+    "gr_vee_effort_2": (VEE, RAW, "Vee's blow", "[crying through clenched teeth] Nnh..."),
     "gr_vee_effort_3": (VEE, RAW, "Vee's blow, sobbing", "[a sobbing cry of effort] Hyah!"),
     "gr_vee_hurt_1": (VEE, RAW, "Vee struck", "[pained cry] Ah!"),
     "gr_vee_hurt_2": (VEE, RAW, "Vee struck", "[a hurt gasp] Hh, ah!"),
