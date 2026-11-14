@@ -1111,7 +1111,7 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 	Him->Kick(1.6f);
 	Him->Grunt(TEXT("hurt"), 0.85f, 1.0f);
 	UACSoundBank::Play(this, TEXT("hit"), 0.9f, 0.85f, 0.05f);
-	UACSoundBank::Music(this, TEXT("music_charge"), 0.5f, 0.3f);
+	SetMusic(0.5f, 0.3f);
 }
 
 void AACCharge::TickMove(float DeltaSeconds)
@@ -1436,12 +1436,12 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	}
 	// The bed climbs with the chain, but stays under his voice (measured: his rage takes are about 3 dB under the
 	// cue at full level, and the drums sit on top of both).
-	UACSoundBank::Music(this, TEXT("music_charge"), 0.5f + 0.02f * FMath::Min(Chain, 12), 0.4f);
+	SetMusic(0.5f + 0.02f * FMath::Min(Chain, 12), 0.4f);
 	if (Count == 1)
 	{
 		UACSoundBank::Play(this, TEXT("gallery_gasp"), 0.8f);   // they had no idea
 		UACSoundBank::Ambience(this, TEXT("amb_dream"), 0.32f, 0.05f);
-		UACSoundBank::Music(this, TEXT("music_charge"), 0.55f, 0.08f);
+		SetMusic(0.55f, 0.08f);
 		Alert(Chest, 1300.0f, 0.2f);
 	}
 	Alert(Chest, Kind == EKill::Shot ? 900.0f : 650.0f, 0.2f);
@@ -2147,8 +2147,20 @@ bool AACCharge::Bark()
 	const double Real = FPlatformTime::Seconds();
 	BarkAt = Real;
 	RageAt = Real + UACSoundBank::Duration(this, Line);   // no grunt over it
-	UACSoundBank::Play(this, Line, 1.0f, 1.0f, 0.0f, Him->GetRootComponent());
+	// Heard over the music and the drums (measured: the lines are mastered 3 dB under his grunts and sat under the bed):
+	// louder, and the bed steps back while he says it.
+	UACSoundBank::Play(this, Line, 1.4f, 1.0f, 0.0f, Him->GetRootComponent());
+	++BarksSaid;
+	DuckUntil = Real + UACSoundBank::Duration(this, Line) + 0.2;
+	SetMusic(MusicWant, 0.12f);
 	return true;
+}
+
+void AACCharge::SetMusic(float Level, float Fade)
+{
+	MusicWant = Level;
+	const bool bDucked = FPlatformTime::Seconds() < DuckUntil;
+	UACSoundBank::Music(this, TEXT("music_charge"), bDucked ? FMath::Min(Level, 0.28f) : Level, Fade);
 }
 
 void AACCharge::FirmShout(int32 Index)
@@ -2168,6 +2180,7 @@ void AACCharge::FirmShout(int32 Index)
 	const FString Voice = bWoman ? FString::Printf(TEXT("f%d"), 1 + Index % 2) : FString::Printf(TEXT("m%d"), 1 + Index % 3);
 	const FName Line(*FString::Printf(TEXT("gr_firm_%s_%d"), *Voice, FMath::RandRange(1, 4)));
 	UACSoundBank::Play(this, Line, 0.95f, FMath::FRandRange(0.97f, 1.03f), 0.0f, Body->GetRootComponent());
+	++ShoutsSaid;
 }
 
 void AACCharge::TickStrides(float DeltaSeconds)
@@ -2264,15 +2277,21 @@ void AACCharge::Rage(float Chance, bool bCry)
 	// each other, and not on every blow (a wall of shouting is noise).
 	AACPlayer* Him = Player.Get();
 	const double Real = FPlatformTime::Seconds();
-	if (!Him || Real - RageAt < (bCry ? 0.4 : 0.75) || FMath::FRand() > Chance)
+	if (!Him || Real - RageAt < (bCry ? 0.4 : 0.75))
+	{
+		return;
+	}
+	// His lines first, on any cut once a few seconds have passed (his play: "he should be screaming ... during the
+	// fight"); the snarls fill between them, on some cuts only.
+	if (!bCry && Real - BarkAt > 3.2 && FMath::FRand() < 0.75f && Bark())
+	{
+		return;
+	}
+	if (FMath::FRand() > Chance)
 	{
 		return;
 	}
 	RageAt = Real + (bCry ? 1.0 : 0.0);
-	if (!bCry && Real - BarkAt > 4.5 && FMath::FRand() < 0.55f && Bark())
-	{
-		return;
-	}
 	const FName Take = bCry ? FName(*FString::Printf(TEXT("gr_clyde_cry_%d"), FMath::RandRange(1, 2)))
 		: FName(*FString::Printf(TEXT("gr_clyde_rage_%d"), FMath::RandRange(1, 6)));
 	UACSoundBank::Play(this, Take, 1.0f, FMath::FRandRange(0.96f, 1.04f), 0.0f, Him->GetRootComponent());
@@ -2280,7 +2299,7 @@ void AACCharge::Rage(float Chance, bool bCry)
 
 void AACCharge::Report() const
 {
-	UE_LOG(LogTemp, Display, TEXT("ACCharge: heavies knocked back %d; dashes that cut %d"), HeaviesStaggered, DashCuts);
+	UE_LOG(LogTemp, Display, TEXT("ACCharge: heavies knocked back %d; dashes that cut %d; his lines %d; the firm's shouts %d"), HeaviesStaggered, DashCuts, BarksSaid, ShoutsSaid);
 	{
 		// Where the dead lie at the end (a check on the physics: none in the air, none out of the hall).
 		float Highest = -1.0f;
@@ -2562,7 +2581,7 @@ void AACCharge::Tick(float DeltaSeconds)
 	{
 		Chain = 0;
 		bFlourishReady = false;
-		UACSoundBank::Music(this, TEXT("music_charge"), 0.52f, 1.0f);
+		SetMusic(0.52f, 1.0f);
 	}
 	if (!bTaughtKeys && !Film->OwnsCamera())
 	{
@@ -2579,6 +2598,11 @@ void AACCharge::Tick(float DeltaSeconds)
 			HintUntil = FPlatformTime::Seconds() + 9.0;
 			ShowTip(TEXT("Nothing here can touch him. Forget the guard: cut, and dash through them."), 9.0f);
 		}
+	}
+	if (DuckUntil > 0.0 && FPlatformTime::Seconds() >= DuckUntil)
+	{
+		DuckUntil = 0.0;
+		SetMusic(MusicWant, 0.6f);   // his line said: the bed comes back
 	}
 	if (bBuffered && Move == EMove::None && Now() >= StepReadyAt && DoneAt < 0.0 && !Film->OwnsCamera())
 	{

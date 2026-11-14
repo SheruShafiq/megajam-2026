@@ -241,6 +241,12 @@ private:
 	void Bleed(const FVector& At, const FVector& Dir, int32 Drops, float Speed);
 	/** One of his screamed lines in the fight ("I loved her!"), never two near each other. */
 	bool Bark();
+	/** The music bed at a level, kept under his screamed lines while one plays. */
+	void SetMusic(float Level, float Fade);
+	float MusicWant = 0.5f;
+	double DuckUntil = 0.0;
+	int32 BarksSaid = 0;
+	int32 ShoutsSaid = 0;
 	double BarkAt = -100.0;
 	TArray<int32> BarkBag;
 	/** A shout from one of the firm, in a voice for its body. */
