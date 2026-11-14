@@ -101,6 +101,20 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
   state (still ones never tick their feet; bodies in physics stop animating); lamps were re-sent to the renderer
   every frame (fixed). Measured on a shared PC: the numbers move run to run; not yet on a quiet machine or packaged.
 
+## 6. Self-review rounds (18:20-18:40): what the frames showed, what changed
+- The horde closing round him hid him: the camera now rides back and up in a press (eased).
+- A flourish fired seven sets of sounds in one frame: cut, drum, fall spaced 50-90 ms (a roll, not a wall).
+- In the wide hall the lamps "dying behind him" darkened the whole floor by the twentieth: a lamp now goes out when
+  everyone in its light is dead (the hall empties into dark; the last ones stay lit).
+- Blood: a brief spray on a blade's kill, as the other fights have (stains gone in 3 s); `ac.ChargeBlood 0` off. On
+  the board as his to veto.
+- Variation: the kill flash in the weapon's colour, strokes at their own angles, a held breath every seventh.
+- **Frame cost, profiled again** (1080p, the charge's own csv capture): game thread 9.9 ms, render thread 8.1, GPU
+  6.9; the 20.6 ms frame equals the title's in the same session (held by the offscreen run on a shared PC, not by
+  the hall). Not measured packaged or on his laptop.
+- Main merged in again (18:20; one conflict in `gen_voices.py`, both kept). His word on main: the lane is not merged
+  tonight; the fallback (3316ae3) stands for the 19:30 package.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
