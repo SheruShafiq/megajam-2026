@@ -1046,7 +1046,7 @@ bool AACPlayer::Fire()
 	Controller->SetControlRotation(Rotation);
 	RecoilPitch += KickPitch;
 	Kick(0.3f);
-	MuzzleLight->SetIntensity(90000.0f);
+	MuzzleLight->SetIntensity(7000.0f);   // was 90000: a white-out of his whole body for a frame (close-up, Nov 14)
 	return true;
 }
 

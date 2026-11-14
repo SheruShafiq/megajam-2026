@@ -72,6 +72,7 @@ public:
 	bool HasClip(const TCHAR* Name) const { return Clips.Contains(Name); }
 	/** A clip of this body's own folder by name, loaded on first use (candidates the human picks from, Nov 13). */
 	bool EnsureClip(const FString& Name);
+	bool LoopClip(const FString& Name, float BlendSeconds = 0.4f);
 	/** Turn the head toward a place (its opponent's head) while fighting, or let go. */
 	void LookToward(bool bOn, const FVector& World);
 	FString ClipFolder;
@@ -105,6 +106,8 @@ public:
 	void RestLeftThing(const FTransform& Wanted, float Weight);
 	/** How far the far end of the right thing stands off its own axis (a gavel head's radius), in cm. */
 	float RightThingRadius() const;
+	/** Where the held thing's far end (a gavel's head) is now, in the world; zero with nothing held. */
+	FVector RightThingHead() const;
 
 	/** A flash on the blade just before a blow lands. */
 	void SetGlint(bool bOn);

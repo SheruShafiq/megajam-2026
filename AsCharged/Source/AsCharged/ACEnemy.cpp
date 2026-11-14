@@ -442,7 +442,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 		// Down on a shot leg, he drags himself to the door and out (his note 24). After a moment on his knees.
 		const float Down = static_cast<float>(Now() - CrawlStamp);
 		const FVector Toward = (CrawlTo - GetActorLocation()) * FVector(1, 1, 0);
-		GetCharacterMovement()->MaxWalkSpeed = 70.0f;
+		GetCharacterMovement()->MaxWalkSpeed = 95.0f;   // a limp, not a crawl (his note 32)
 		if (Down > 1.4f && Toward.Size() > 40.0f)
 		{
 			ShowPose(EACPose::Plead);

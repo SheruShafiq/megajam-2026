@@ -509,7 +509,7 @@ void AACFighter::SetBody(EACBody NewBody)
 		}
 		if (CVarCastVid.GetValueOnGameThread() != 0)
 		{
-			Spec += TEXT(";Clyde:Pistol_Fire=Vid_ClydeShot;Axon:Pistol_Aim=Vid_AxonAim;Axon:Pistol_Fire=Vid_AxonShot;Axon:Hit_Heavy=Vid_AxonHit;Axon:Hit_Front=Vid_AxonHit;Axon:Crawl=Vid_AxonDrag");
+			Spec += TEXT(";Clyde:Pistol_Fire=Vid_ClydeShot;Axon:Pistol_Aim=Vid_AxonAim;Axon:Pistol_Fire=Vid_AxonShot;Axon:Hit_Heavy=Vid_AxonHit;Axon:Hit_Front=Vid_AxonHit;Axon:Crawl=Vid_AxonLimp");
 		}
 		const FString Mine = (Index >= 0 && Index < UE_ARRAY_COUNT(BodyNames)) ? FString(BodyNames[Index]) : FString();
 		TArray<FString> Entries;
@@ -541,6 +541,18 @@ void AACFighter::LookToward(bool bOn, const FVector& World)
 	{
 		Motion->SetLookAt(bOn, World);
 	}
+}
+
+bool AACFighter::LoopClip(const FString& Name, float BlendSeconds)
+{
+	// A held pose that is a whole clip, looped (the kitchen's life, his note 17): until the next pose is asked for.
+	UACAnimInstance* Motion = Anim();
+	if (!Motion || !EnsureClip(Name))
+	{
+		return false;
+	}
+	Motion->SetPoseClip(Clips.FindRef(FName(*Name)), BlendSeconds);
+	return true;
 }
 
 bool AACFighter::EnsureClip(const FString& Name)
@@ -674,6 +686,9 @@ bool AACFighter::PlayClip(const TCHAR* Name, float BlendIn, float BlendOut, bool
 	Motion->PlayAction(*Found, BlendIn, BlendOut, bHold, bUpperOnly, StartTime);
 	return true;
 }
+
+static TAutoConsoleVariable<FString> CVarPistolTurn(TEXT("ac.PistolTurn"), TEXT("-90 0"),
+	TEXT("The pistol turned in the hand, degrees 'about-Y about-Z' (his notes 10, 24, 42: the fist held the barrel). Next Hold."));
 
 static TAutoConsoleVariable<int32> CVarFigureLook(
 	TEXT("ac.FigureLook"), 1,
@@ -1020,6 +1035,19 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 	{
 		RightItem->SetRelativeTransform(RightItemGrip);
 	}
+	if (Right == EACHeld::Pistol)
+	{
+		// His notes 10, 24, 31 and 42 (Nov 14): "no idea how to hold a gun". Both pistols are built with the barrel along
+		// their Z and the grip along -X; the hand's grip frame is a sword's, whose handle is Z: the fist closed round the
+		// barrel and the grip stuck out of the side of the hand (close-up, devlog/look/nov14_day/clyde_hand_r.png).
+		// Turned about Y the grip goes down through the fist and the barrel forward.
+		TArray<FString> Turn;
+		CVarPistolTurn.GetValueOnGameThread().ParseIntoArray(Turn, TEXT(" "));
+		const float AboutY = Turn.Num() > 0 ? FCString::Atof(*Turn[0]) : -90.0f;
+		const float AboutZ = Turn.Num() > 1 ? FCString::Atof(*Turn[1]) : 0.0f;
+		const FQuat Offset = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(AboutZ)) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(AboutY));
+		RightItem->SetRelativeRotation(RightItemGrip.GetRotation() * Offset);
+	}
 	if (Right == EACHeld::KnifeForward && CVarCandKnife.GetValueOnGameThread() != 0 && Clips.Contains(TEXT("Grip_Knife_R_V3")))
 	{
 		// the handle inside the loop the candidate curl makes (hand space, cm), not in the palm
@@ -1083,6 +1111,17 @@ float AACFighter::RightThingRadius() const
 	return Radius;
 }
 
+FVector AACFighter::RightThingHead() const
+{
+	FVector Far, Axis;
+	float Radius = 4.0f;
+	if (!RightItem || !HeldAxis(RightItem, GetMesh()->GetBoneLocation(TEXT("hand_r")), Far, Axis, Radius))
+	{
+		return FVector::ZeroVector;
+	}
+	return RightItem->GetComponentTransform().TransformPosition(Far);
+}
+
 void AACFighter::RestRightThing(const FVector& HeadAt, const FVector& TowardHand, float Tilt, float Weight)
 {
 	UACAnimInstance* Arms = Anim();
@@ -1104,7 +1143,8 @@ void AACFighter::RestRightThing(const FVector& HeadAt, const FVector& TowardHand
 	Back = (Back * (1.0f - 0.85f * Tilt) - FVector::UpVector * Tilt).GetSafeNormal();   // the head rises: the handle points down from it
 	const FVector AxisNow = ItemNow.TransformVectorNoScale(-Axis).GetSafeNormal();        // from the far end back to the hand, now
 	FQuat Turn = FQuat::FindBetweenNormals(AxisNow, Back) * ItemNow.GetRotation();
-	if (HeldRight == EACHeld::Gavel)
+	// (Nov 14, his reply: the roll below turned the judge's whole arm over. The head is no longer rolled by the hand.)
+	if (HeldRight == EACHeld::Gavel && false)
 	{
 		// The head's own axis is the model's Z (Handoff/held/scripts/gavel_head_upright.py): rolled about the handle until
 		// it stands as near upright as the handle's tilt allows, so a face of the head meets the block, not its side

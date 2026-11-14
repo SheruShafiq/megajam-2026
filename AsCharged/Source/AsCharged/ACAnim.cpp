@@ -155,8 +155,17 @@ namespace
 
 // ------------------------------------------------------------------------------------------------ the game's side
 
+// His note 29 (Nov 14): "transition from one animation to the other is very much snap into the next". Most calls asked
+// for 0.03-0.08 s, one or two frames. Every blend now takes at least this long (0 still means a cut). A feel number: his.
+static TAutoConsoleVariable<float> CVarACBlendFloor(TEXT("ac.BlendFloor"), 0.16f,
+	TEXT("The shortest blend into any clip or held pose, seconds (his note 29: moves snapped into each other). 0: as each call asks."));
+
 void UACAnimInstance::SetPose(UAnimSequence* NewLibrary, float Time, float BlendSeconds, bool bIsIdle)
 {
+	if (BlendSeconds > 0.0f)
+	{
+		BlendSeconds = FMath::Max(BlendSeconds, CVarACBlendFloor.GetValueOnGameThread() * 1.15f);
+	}
 	if (!PoseClip && NewLibrary == Library && FMath::IsNearlyEqual(Time, PoseTime, 0.001f) && bIsIdle == bPoseIsIdle)
 	{
 		return;
@@ -172,6 +181,10 @@ void UACAnimInstance::SetPose(UAnimSequence* NewLibrary, float Time, float Blend
 
 void UACAnimInstance::SetPoseClip(UAnimSequence* Clip, float BlendSeconds)
 {
+	if (BlendSeconds > 0.0f)
+	{
+		BlendSeconds = FMath::Max(BlendSeconds, CVarACBlendFloor.GetValueOnGameThread() * 1.15f);
+	}
 	if (Clip == PoseClip)
 	{
 		return;
@@ -231,7 +244,7 @@ void UACAnimInstance::PlayAction(UAnimSequence* Clip, float BlendIn, float Blend
 	ActionWeight = 1.0f;   // at once: the cross-fade from the picture as it was does the easing in
 	ActionClock = 0.0f;
 	++ActionSerial;
-	ActionIn = FMath::Max(BlendIn, 0.001f);
+	ActionIn = FMath::Max(BlendIn, FMath::Max(CVarACBlendFloor.GetValueOnGameThread(), 0.001f));
 	ActionOut = FMath::Max(BlendOut, 0.001f);
 	ActionLand = LandTime;
 	ActionPreRate = LandTime > StartTime && SecondsToLand > 0.01f ? FMath::Clamp((LandTime - StartTime) / SecondsToLand, 0.3f, 3.0f) : 1.0f;
