@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_sorry_w",
+ "place": "Axon flees up the stairs: sorry to the man he came to kill (younger voice)",
+ "text": "[panicked, running away, voice cracking, ashamed] I'm sorry, Clyde. I'm sorry!",
+ "voice": "Will",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

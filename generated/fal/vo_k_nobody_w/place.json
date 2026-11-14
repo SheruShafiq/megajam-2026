@@ -1,0 +1,7 @@
+{
+ "name": "vo_k_nobody_w",
+ "place": "kitchen (younger voice)",
+ "text": "[quiet, worried for him] They won't like that.",
+ "voice": "Will",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

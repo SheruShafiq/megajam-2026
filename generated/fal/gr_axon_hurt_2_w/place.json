@@ -1,0 +1,7 @@
+{
+ "name": "gr_axon_hurt_2_w",
+ "place": "Axon struck (younger voice)",
+ "text": "[hit, a choked gasp] Hk!",
+ "voice": "Will",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,0 +1,7 @@
+{
+ "name": "vo_r_leave_w",
+ "place": "he is down: his last words (younger voice)",
+ "text": "[dying, weakly, begging] So don't leave me... [breath] for them to send again.",
+ "voice": "Will",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

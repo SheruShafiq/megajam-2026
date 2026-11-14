@@ -1,0 +1,7 @@
+{
+ "name": "vo_x_axon_wait_w",
+ "place": "exhibit 2: backed to the edge (younger voice)",
+ "text": "[backing away, breathless, wheedling, talking fast] Clyde. Clyde, wait. [nervous laugh] I'll tell them you ran. I'll tell them anything you want.",
+ "voice": "Will",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

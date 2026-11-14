@@ -1,0 +1,7 @@
+{
+ "name": "vo_r_done_w",
+ "place": "he is down (younger voice)",
+ "text": "[in pain, breathless, defiant then breaking] I'd have done it. [gasps] You know I would.",
+ "voice": "Will",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

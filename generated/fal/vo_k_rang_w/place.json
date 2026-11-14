@@ -1,0 +1,7 @@
+{
+ "name": "vo_k_rang_w",
+ "place": "kitchen: at the table (younger voice)",
+ "text": "[the grin gone, low, careful] Your office rang. Twice. What did you tell them?",
+ "voice": "Will",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

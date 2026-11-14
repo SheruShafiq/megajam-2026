@@ -117,3 +117,13 @@ blender -b -P Handoff/characters_in/meshy_20261113/scripts/cast_hand_check.py --
 ```
 Hand joints were read from exact cross-sections of each left hand (`rig_slices.py`, 4 mm), the right mirrored (the
 sections agree to the millimetre). Working files: `D:/t/gen/cast1113/`.
+
+## Axon's upper chest evened, Nov 14 night (claude-side): `axonv3c_ue.glb`
+`axonv3b_ue.glb` (cast_slim_torso, 2d098ab) eases out over the top fifth of the torso, so the band under the collar
+(1.33-1.47 m) stayed 1.5-2 cm ahead of the slimmed chest below it: a shelf that reads as a puffed upper chest
+side-on. `scripts/cast_chest_profile.py` brings that band back to the chest's line, front half only (3,398 vertices;
+positions only, the same skeleton, weights and materials). Side-on, chest to collar is now one smooth line:
+-7.0 cm at 1.20 m, -7.4 at 1.35, -7.6 at 1.40, -8.0 at the collar (was -8.1/-8.5). Aim pose checked in Blender (the
+arms do not drag the chest forward). Proof: `devlog/look/review_nov14/axon_chest_profile.png`.
+**Install:** import as `SK_AxonV3c` on `SK_Brother_Skeleton` (the same way as V3b), point Axon at it. Not in the
+engine, not played.

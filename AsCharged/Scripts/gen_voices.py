@@ -154,6 +154,13 @@ LINES = {
     "gr_faceless_3": (FACELESS, RAW, "a figure of the last charge falls", "[a dying groan] Uhh."),
 }
 
+# Nov 14, 02:30 (claude-side; the human asleep, the lead's word: "fix Axon's at the cause"): every Axon line again in the
+# younger stock voice, same text and stability, as <name>_w. Candidates only; the old lines stay the game's default.
+AXON_NEW = "Will"
+for _name, (_voice, _stab, _place, _text) in list(LINES.items()):
+    if _voice == AXON and not _name.endswith(("_b", "_will")):
+        LINES[_name + "_w"] = (AXON_NEW, _stab, _place + " (younger voice)", _text)
+
 # The gallery's reactions: sound effects, not speech.
 GALLERY = {
     "gallery_gasp": ("count four: one hundred and fourteen", 3.0,

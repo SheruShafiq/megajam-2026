@@ -1,0 +1,7 @@
+{
+ "name": "gr_axon_break_w",
+ "place": "Axon goes down (younger voice)",
+ "text": "[falling, groaning] Ungh...",
+ "voice": "Will",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}
