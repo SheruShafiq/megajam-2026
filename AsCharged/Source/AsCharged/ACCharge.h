@@ -164,6 +164,7 @@ private:
 	TArray<TWeakObjectPtr<class AStaticMeshActor>> Pillars;
 	double CloseUntil = 0.0;
 	bool bClosing = false;
+	float PressEased = 0.0f;   // how hemmed in he is, eased: the camera rides back and up
 	int32 StartArm = 0;
 	double ReAimAt = 0.0;
 	/** A cut, drawn over the picture for a tenth of a second: the ink look's way of saying "cut" (no blood). */

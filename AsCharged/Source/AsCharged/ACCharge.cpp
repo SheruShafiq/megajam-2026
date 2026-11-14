@@ -1820,8 +1820,18 @@ void AACCharge::TickCamera()
 		Him->Camera->SetFieldOfView(Him->Camera->FieldOfView + Punch);
 		Punch *= FMath::Exp(-9.0f * static_cast<float>(FApp::GetDeltaTime()));
 	}
-	Him->Boom->TargetArmLength = CVarChargeArm.GetValueOnGameThread();
+	// In a press of them the camera rides back and up, to see over the heads into it (and settles as it thins).
+	int32 Close = 0;
+	for (const FMind& Mind : Minds)
+	{
+		const AACCrowd* Body = Mind.Body.Get();
+		Close += (Body && !Mind.bReserve && Mind.State != EMind::Dead && FVector::DistSquared2D(Body->GetActorLocation(), Him->GetActorLocation()) < 450.0f * 450.0f) ? 1 : 0;
+	}
+	const float Press = FMath::Clamp(Close / 8.0f, 0.0f, 1.0f);
+	PressEased = FMath::FInterpTo(PressEased, Press, static_cast<float>(FApp::GetDeltaTime()), 2.5f);
+	Him->Boom->TargetArmLength = CVarChargeArm.GetValueOnGameThread() + 170.0f * PressEased;
 	Him->Boom->SocketOffset.Y = CVarChargeSide.GetValueOnGameThread();
+	Him->Boom->SocketOffset.Z += 110.0f * PressEased;
 }
 
 void AACCharge::TickAuto(float DeltaSeconds)
