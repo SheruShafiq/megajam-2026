@@ -22,6 +22,8 @@ One command, from a terminal on this PC (it opens its own window; the main check
     it carries everyone in its line to the first pillar and sticks there; go and pull it out.
   - **Sawn-off:** left mouse blasts a short cone (up to five go down); two shells, then the next click (or F)
     throws the gun at the nearest.
+- **The heavies** (the big ones, further in) take two cuts or bullets; a blast, the flourish, the long step or a
+  thrown katana takes them at once.
 - **Space:** the knife's guard. A shot that meets it (when the line of light turns white) goes back down its line
   and kills the shooter; a blade that meets it is answered. Without a threat it is his sidestep.
 - Anything that would hit him he knocks aside by himself (a beat of time, never the chain). Nothing kills him.

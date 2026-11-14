@@ -119,6 +119,17 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
 - Main merged in again (18:20; one conflict in `gen_voices.py`, both kept). His word on main: the lane is not merged
   tonight; the fallback (3316ae3) stands for the 19:30 package.
 
+## 7. Round after his "keep going" (18:40-19:10)
+- **Regression:** all seven switches (`StartArm 1/2`, `Ragdoll 0`, `AutoParry 0`, `Arms 0`, `Alive 28`, `Dash 0`)
+  self-played to the end card, no ensure. Found: `Arms 0` still made one swordsman (fixed).
+- **Frames:** the camera was left behind on a long dash or step (him a speck down the hall): it follows tightly while
+  he moves fast now. The last one standing before the glowing bench reads as the brief asked.
+- **The take line** as the 114th falls ("114 in 0:33. Longest run 114."); the keys on the game's own pencilled key
+  line for nine seconds.
+- **The heavy:** two cuts or bullets (the first a clash, the step given back), one blast/flourish/long step/throw.
+- **A regression found by it:** since all 114 stand from the start, the roles chosen by kill count gave no sawn-offs
+  and no heavies; now chosen by depth in the hall. A sawn-off man no longer rushes in with a thrust after firing.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
