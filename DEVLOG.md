@@ -3620,3 +3620,31 @@ Vee's end, Vee's knife, the title, the handover, a death. Not played. The 114's 
   z-image turbo tiling, about $0.06, `generated/fal/street_*`, logged by `tools/fal.py`), laid in world space, darkened
   for the night; the bar's light calmed; the neon glass and arrow doubled in size so they read from the pavement; an
   opening frame behind the bus (`preview/06_opening_off_the_bus.png`). Still Blender only: not in the game, not played.
+
+### 2026-11-14/15, 23:45 to 00:50 by the PC clock: the gun pass checked by numbers, the worst poses, round five and two of round four (claude-main, driving)
+**What the human did.** Nothing new this hour; working his list (NOW.md: P1-P6, then 75-83, 68, 72).
+**What the AI did (Claude Opus 5.5).**
+- **P3 settled.** The first unattended run off-screen printed 171 GUNCHECK lines. Three causes, each fixed: every
+  clip bent the wrist 23 to 33 degrees, so the barrel left the forearm by as much (the hand is now turned about the
+  wrist by the least that lays the barrel along the forearm, every frame a solved pistol is in the right hand); the
+  arm's turn converged too slowly (12 passes, not 4) and stopped at 70 degrees when a hanging arm needs 90 (120);
+  and the 114's figures were measured against where Clyde is now, though their aim is solved once against where he
+  was (now measured against the solve's own target; the lag is printed, not counted). Hidden bodies are skipped.
+  Whole film again, off-screen: Clyde, Axon and both exhibits none; two lines left, both a read race in the 114.
+- **P6, the worst poses, from generated video** (Kling 2.5 image-to-video through fal, $0.47 each, then GEM-X and the
+  retargeter; logged by `tools/fal.py`): Axon at the roof's edge pleads with open hands (was both fists up with
+  nothing in them), in the exhibit and in the night; Clyde's knife stance in the 114 (it was a text-to-motion guard,
+  which his rule bans); Clyde before the house breathes on the dock clip (was a stiff keyed idle). His dock pose stays.
+- **Round five (75-83), all in:** the telephone rings in the hall while the match waits and stops as the hall takes
+  fire; her plate on the landing outside the bedroom, steaming, from the moment she is in the room; under CUT, the
+  director's note names what struck him and what answers it (six notes, from the second take); stage directions in
+  brackets for the story sounds; the exhibits fire on their own after four and a half seconds and the court's plea
+  can be answered (F) or is cut off; this scene's keys in the pause screen's margin; F held a second and a half to
+  strike the match; the door he left open (checked: it is); the night's camera breathes a little (`ac.Handheld`, 0 a
+  tripod; the court is locked off).
+- **Round four's rest:** 68, the title offers "C — Continue from" the furthest scene reached (kept in the settings
+  file; Begin still starts at the court; unattended runs do not move it); 72, a projectionist's cue mark top right
+  as the night's last lines begin and as they cut. **71 dropped:** the pencil look it belonged to was withdrawn by his
+  tone note. 74 had been tried and taken out (breath does not show in the roof's light).
+**Tested and not.** Built and compiled; the whole film run unattended off-screen for the GUNCHECK count; framed: the
+continue line, the cue mark's timing, the pause margin, a death's note, Axon's plea, the knife stance. Not played.

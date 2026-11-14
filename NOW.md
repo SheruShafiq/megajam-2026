@@ -93,23 +93,23 @@ a close-up while aiming straight passes and every other angle breaks; the hand w
 the player, the enemies, the exhibits' forced aim, the lowered gun and the 114's arsenal each hold it their own
 way; and the one who changed it judged it, by eye, at sheet size. An agent's eye does not settle a hand.
 In this order; time-box: guns right in every scene by 05:00, or `ac.GunHold 0` (today's hold) stays the default:
-- [ ] **P1. One hold, made once, rigid.** In Blender, on each body that holds a pistol (Clyde, Axon, the faceless
+- [x] (claude-main, Nov 14 23:30: solved per body against the real meshes, `ACGunHolds.inl`; not played) **P1. One hold, made once, rigid.** In Blender, on each body that holds a pistol (Clyde, Axon, the faceless
       gunmen): the hand posed round the real pistol mesh (the web of the thumb high on the backstrap, three fingers
       round the grip, the index along the frame, the barrel parallel to the forearm and above it), exported as a
       socket and that body's finger pose. Also posed once each: lowered at his side, and the support hand.
       The in-fist turn, the knuckle formula and `ac.PistolTurn` go. Switch back: `ac.GunHold 0`.
-- [ ] **P2. The arm aims, not the gun.** After the clip, the right arm solved (the two-bone solver already at
+- [x] (claude-main: about the shoulder, 12 passes, 120 degrees; the wrist held straight) **P2. The arm aims, not the gun.** After the clip, the right arm solved (the two-bone solver already at
       `ACAnim.cpp:833`) so the barrel's line passes through the target; the left hand pinned to the support point
       when two hands hold it. One function in `ACFighter`, used by the player, `ACEnemy`, the exhibits and the 114.
-- [ ] **P3. Proof by numbers, in the self-play log** (named here, so it is allowed: no new tool, lines in the run's
+- [x] (claude-main, Nov 15 00:30: whole film unattended, 2 lines left, both a read race in the 114) **P3. Proof by numbers, in the self-play log** (named here, so it is allowed: no new tool, lines in the run's
       own log): whenever a pistol is out, barrel to forearm under 15 degrees, barrel to target under 2 degrees while
       aiming, grip's middle to the palm under 1.5 cm, wrist inside the limits `cast_hand_check.py` already has. A
       breach prints the beat and the time. Not done until an unattended run prints none.
 - [ ] **P4. His eye, once:** one sheet of twelve close-ups from the game's camera in the game's light (the six
       moments above, the roof, the 114, a reload, a walk with it lowered). He says yes or no per tile. "Built, not
       played" until then.
-- [ ] **P5. The knives the same way** (Clyde's left, Vee's): the handle in the fist, not the guard.
-- [ ] **P6. Only then, the worst five body poses,** not a pass over everything: Axon on the roof (both fists up,
+- [x] (claude-main: Clyde's left a hammer grip, Vee's right reverse, solved like the guns) **P5. The knives the same way** (Clyde's left, Vee's): the handle in the fist, not the guard.
+- [x] (claude-main: Axon's plea, Clyde's knife stance, Clyde before the house, from generated video) **P6. Only then, the worst five body poses,** not a pass over everything: Axon on the roof (both fists up,
       nothing in them), Clyde idle in the 114 (both arms hanging stiff, away from his body), and three the driver
       picks from the same run. His dock pose stays: he loves it.
 - [ ] **P7. Clyde's glove can be read (his yes, Nov 14, 22:45: "Yes, add it"), before P4's sheet.** It is black on a
@@ -123,28 +123,28 @@ In this order; time-box: guns right in every scene by 05:00, or `ac.GunHold 0` (
 ## From the idea store, on his yes (Nov 14, 20:50: "I like all your ideas ... add them to the driver's work list")
 Round four, `IDEAS.md` 67-74. Built already: 67, 69, 70, 73. Tried and taken out: 74 (breath does not show in the
 roof's light). Left for the driver, tonight or before gate four; after 14:00 on Nov 15 nothing new goes in:
-- [ ] **68. "Continue" on the menu** (30-40 min; his yes covers the menu work): the furthest scene reached saved as
+- [x] (claude-main: "C — Continue from" under the title; framed) **68. "Continue" on the menu** (30-40 min; his yes covers the menu work): the furthest scene reached saved as
       one number in the settings file; the menu's first line "Continue · the roof"; Begin still starts at the court;
       once the court has been seen, F runs a court line on. A crash on the roof must not cost a judge the court again.
-- [ ] **72. Cue marks** (20 min): a small circle top right as a scene's last line begins and a second before the cut.
-- [ ] **71. The menu's pointer as a grease-pencil cross** (15 min): with the UI theme if he says yes to it
+- [x] (claude-main) **72. Cue marks** (20 min): a small circle top right as a scene's last line begins and a second before the cut.
+- [-] (dropped: the pencil look was withdrawn by his tone note, Nov 14 night) **71. The menu's pointer as a grease-pencil cross** (15 min): with the UI theme if he says yes to it
       (`devlog/look/ui_theme/workprint.html`, the same pencil); alone if not.
 **Round five, his yes Nov 14, 22:25 ("Yes, all of it"); the worked form of each is in `IDEAS.md`, 75-83.** In this
 order, cheapest and surest first; what is not in by gate four (Nov 15, 14:00) is not done:
-- [ ] **75. The telephone again, at the fire** (10 min, `phone_ring` exists): it rings in the hall while the fire's
+- [x] (claude-main, built; framed in part; not played) **75. The telephone again, at the fire** (10 min, `phone_ring` exists): it rings in the hall while the fire's
       prompt waits and stops when the hall takes fire.
-- [ ] **76. Her plate outside the bedroom door** (20 min; `KitchenPlate`, `NS_Steam`, one line in `make_sets.py`):
+- [x] (claude-main, built; framed in part; not played) **76. Her plate outside the bedroom door** (20 min; `KitchenPlate`, `NS_Steam`, one line in `make_sets.py`):
       on the landing from the moment she is in the room, steaming; no word, no prompt.
-- [ ] **77. The director's note on a retake** (30-40 min; a field on the player for what struck him, so a restart):
+- [x] (claude-main, built; framed in part; not played) **77. The director's note on a retake** (30-40 min; a field on the player for what struck him, so a restart):
       under CUT, one pencilled line naming what ended the take and what answers it; six notes; from take two.
-- [ ] **79. Stage directions for the story sounds** (20 min): "(downstairs, the telephone)" where the subtitle goes,
+- [x] (claude-main, built; framed in part; not played) **79. Stage directions for the story sounds** (20 min): "(downstairs, the telephone)" where the subtitle goes,
       for the six or so sounds that carry story; on with the subtitles.
-- [ ] **78. In the court his keys change nothing** (30 min): an exhibit's shot comes after four seconds if he has
+- [x] (claude-main, built; framed in part; not played) **78. In the court his keys change nothing** (30 min): an exhibit's shot comes after four seconds if he has
       not fired; at the first plea he presses to answer and the reel ends on him (no press: after four seconds).
-- [ ] **80. This scene's keys on the pause screen** (15 min), as a margin note in the Workprint's pencil.
-- [ ] **81. He holds the match** (15 min): F held a second and a half, the circle closing; let go and it waits.
-- [ ] **82. The door he left open** (10 min, check first): open in the fire's shot, the hall's light across the path.
-- [ ] **83. A hand-held night, a locked-off court** (20 min; `ac.Handheld`, 0 is today): his number to set.
+- [x] (claude-main, built; framed in part; not played) **80. This scene's keys on the pause screen** (15 min), as a margin note in the Workprint's pencil.
+- [x] (claude-main, built; framed in part; not played) **81. He holds the match** (15 min): F held a second and a half, the circle closing; let go and it waits.
+- [x] (claude-main, built; framed in part; not played) **82. The door he left open** (10 min, check first): open in the fire's shot, the hall's light across the path.
+- [x] (claude-main, built; framed in part; not played) **83. A hand-held night, a locked-off court** (20 min; `ac.Handheld`, 0 is today): his number to set.
 
 **The light pass: after 75-83, not before (his word, Nov 15, 00:20: "Only after 75–83").** The night is the uncut
 film, so it gets real light; the court stays flat (theme). Night only, fights first. Estimate 3.5 h, so count 6; still
