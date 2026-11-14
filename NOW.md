@@ -87,7 +87,8 @@ in Blender tore it, reverted; the fix is hair bones, a refit). **To ask him:** c
 - [x] **R3. The roof sends bullets back (30 min).** `ACPlayer.cpp:1132` still asks for the old sword
       (`bSwordOut && From && bShot`), so nothing is ever sent back in the beat named for it. A bullet cut late
       goes back down its line; three end Axon.
-- [ ] **R4. With 3 (26, 27) and 1 (5): the eyes are the tell.** They flare when a blow commits, for `ac.TellLead`,
+- [x] **R4. With 3 (26, 27) and 1 (5): the eyes are the tell.** (claude-main, evening: eyes flare to six times their
+      glow and settle; the blade's light a third as strong and half the reach, it had washed her white. Framed; not played.) They flare when a blow commits, for `ac.TellLead`,
       with one rising sound; damage on the frame the knife's tip arrives.
 - [x] **R5. No bar on Vee at all** (the "red line" of note 41 is hers): her state shows on her. (claude-main, evening:
       he asked for the bars on Nov 13, so they stay but show only while her guard or strength changes and 2.5 s after,
