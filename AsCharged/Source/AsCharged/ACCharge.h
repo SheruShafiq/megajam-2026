@@ -46,6 +46,8 @@ public:
 	static bool Guard(const UObject* WorldContext);
 	/** F (or the pad's top face): throw what he took off them. */
 	static bool Throw(const UObject* WorldContext);
+	/** Shift pressed: a dash. */
+	static void Dash(const UObject* WorldContext);
 	/** The line of fire, the hit and the chain: drawn over the picture by the HUD. */
 	static void DrawOverlay(UCanvas* Canvas, const APawn* Him);
 
@@ -58,7 +60,7 @@ private:
 	enum class EMind : uint8 { Idle, Turning, Backing, Drawing, Aiming, Recover, Rushing, Winding, Waiting, Dead };
 	enum class ERole : uint8 { Gun, Knife, Door, Sword, Shotgun };
 	enum class EKill : uint8 { Knife, Shot, Returned, Rank, Riposte, Blast, Skewer, Thrown, Count };
-	enum class EMove : uint8 { None, Step, Rank, Stagger, Recoil };
+	enum class EMove : uint8 { None, Step, Rank, Stagger, Recoil, Dash };
 	/** What is in his right hand: his pistol, or what he took off the firm. */
 	enum class EArm : uint8 { Pistol, SawnOff, Sword };
 
@@ -201,6 +203,7 @@ private:
 	int32 SavedMaxHealth = 5;
 	float SavedMinPhysicsStep = -1.0f;
 	int32 HitsTaken = 0;
+	int32 AutoParried = 0;
 	int32 KillsBy[static_cast<int32>(EKill::Count)] = {};
 	EArm Arm = EArm::Pistol;
 	int32 Shells = 0;
@@ -229,6 +232,9 @@ private:
 	double AutoNextAt = 0.0;
 	double AutoRankAt = 0.0;
 	double AutoThrowAt = 6.0;
+	double DashReadyAt = 0.0;
+	FVector LastHimAt = FVector::ZeroVector;
+	FVector HimHeading = FVector::ZeroVector;   // where his feet have been taking him (for the dash)
 	bool bAuto = false;
 	float KickedArm = 0.0f;
 };

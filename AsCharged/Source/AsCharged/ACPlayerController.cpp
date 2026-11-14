@@ -231,6 +231,7 @@ void AACPlayerController::OnAimEnd(const FInputActionValue& Value)
 
 void AACPlayerController::OnSprintStart(const FInputActionValue& Value)
 {
+	AACCharge::Dash(this);   // the last charge: a press of Shift is a dash; held, he runs as anywhere (lane/charge)
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
 		Body->InputSprint(true);

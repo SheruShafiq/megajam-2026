@@ -64,6 +64,10 @@ static TAutoConsoleVariable<int32> CVarChargeFlourish(TEXT("ac.ChargeFlourish"),
 	TEXT("Every this many kills without being hit, the knife is ready: the next step's kill becomes a flourish (time slows, he cuts all round him). 0: never."));
 static TAutoConsoleVariable<float> CVarChargeFlourishReach(TEXT("ac.ChargeFlourishReach"), 340.0f,
 	TEXT("How far round him the flourish cuts, cm."));
+static TAutoConsoleVariable<int32> CVarChargeAutoParry(TEXT("ac.ChargeAutoParry"), 1,
+	TEXT("1: anything that would hit him he knocks aside by himself (his note, Nov 14); a Space timed to the white line still sends a bullet back. 0: a hit costs the chain and a stagger."));
+static TAutoConsoleVariable<float> CVarChargeDash(TEXT("ac.ChargeDash"), 650.0f,
+	TEXT("How far a press of Shift dashes him, cm (held, he runs). 0: no dash."));
 static TAutoConsoleVariable<int32> CVarChargeRounds(TEXT("ac.ChargeRounds"), 6,
 	TEXT("Rounds in the pistol in the hall. Each knife kill puts one back."));
 
@@ -155,6 +159,11 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 	InPlayer->UseTool(EACTool::Knife);
 	InPlayer->bGunAllowed = false;   // the charge fires his pistol itself; the fight HUD's rounds give way to the scene's own
 	InPlayer->bMeterEnabled = false;
+	for (const TCHAR* Clip : { TEXT("Atk_Riposte"), TEXT("Atk_Sweep"), TEXT("Atk_Heavy"), TEXT("Atk_Cut"), TEXT("Atk_Thrust"), TEXT("Deflect_Knife"),
+		TEXT("Hit_Heavy"), TEXT("Pistol_Fire"), TEXT("Pistol_Aim"), TEXT("Dodge_L"), TEXT("Dodge_R"), TEXT("Dodge_B") })
+	{
+		InPlayer->EnsureClip(Clip);   // his hands in the hall: every clip the charge asks for, loaded before it does
+	}
 	SavedMaxHealth = InPlayer->MaxHealth;
 	InPlayer->MaxHealth = 0;         // no health marks: nothing here can kill him
 
@@ -474,6 +483,42 @@ bool AACCharge::Primary(const UObject* WorldContext)
 	return true;
 }
 
+void AACCharge::Dash(const UObject* WorldContext)
+{
+	AACCharge* Charge = Get(WorldContext);
+	AACPlayer* Him = Charge ? Charge->Player.Get() : nullptr;
+	const float Far = CVarChargeDash.GetValueOnGameThread();
+	if (!Him || Far <= 0.0f || Charge->bDone || Charge->DoneAt >= 0.0 || Charge->Move != EMove::None || Charge->Now() < Charge->DashReadyAt)
+	{
+		return;
+	}
+	if (const AACDirector* Film = Cast<AACDirector>(Charge->Director.Get()); Film && Film->OwnsCamera())
+	{
+		return;
+	}
+	// Where his feet are taking him; standing, where he looks.
+	FVector Dir = Charge->HimHeading;
+	if (Dir.IsNearlyZero() && Him->GetController())
+	{
+		Dir = FRotator(0, Him->GetController()->GetControlRotation().Yaw, 0).Vector();
+	}
+	Dir = Dir.GetSafeNormal2D();
+	Charge->MoveFrom = Him->GetActorLocation();
+	Charge->MoveTo = Charge->ClampToHall(Charge->MoveFrom + Dir * Far);
+	Charge->MoveTo.Z = Charge->MoveFrom.Z;
+	Charge->MoveTime = 0.17f;
+	Charge->MoveAt = Charge->Now();
+	Charge->Move = EMove::Dash;
+	Charge->MoveVictims.Reset();
+	Charge->DashReadyAt = Charge->Now() + 0.35;
+	Him->SetActorRotation(FRotator(0, Dir.Rotation().Yaw, 0));
+	Him->PlayClip(TEXT("Dodge_B"), 0.02f, 0.15f, false, false, 0.25f);
+	Him->Kick(0.5f);
+	Charge->Punch = FMath::Max(Charge->Punch, 5.0f * CVarF(TEXT("ac.ChargePunch"), 1.0f));
+	UACSoundBank::Play(Charge, TEXT("cloth"), 0.8f, 1.3f, 0.08f);
+	UACSoundBank::Play(Charge, TEXT("swing"), 0.55f, 0.7f, 0.05f);
+}
+
 bool AACCharge::Guard(const UObject* WorldContext)
 {
 	AACCharge* Charge = Get(WorldContext);
@@ -776,6 +821,31 @@ void AACCharge::Shoot(int32 Target)
 void AACCharge::Struck(const FVector& From, bool bHeavy)
 {
 	AACPlayer* Him = Player.Get();
+	if (Him && CVarChargeAutoParry.GetValueOnGameThread() != 0)
+	{
+		// He is past being hurt: whatever comes at him he knocks aside without looking. It costs him a beat (the
+		// guard comes up and his hands are busy), never the chain.
+		const FVector Toward = (From - Him->GetActorLocation()).GetSafeNormal2D();
+		const FVector Knife = Him->LeftItemPoint(10.0f, 0.0f);
+		Him->PlayClip(TEXT("Deflect_Knife"), 0.03f, 0.18f, false, true);
+		Him->SetActorRotation(FRotator(0, Toward.Rotation().Yaw, 0));
+		Him->Kick(bHeavy ? 1.0f : 0.6f);
+		if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+		{
+			Combat->Sparks(Knife, Toward + FVector(0, 0, 0.3f), bHeavy ? 14 : 9, 420.0f);
+			Combat->Hitstop(0.03f);
+		}
+		UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), 0.85f, 1.0f, 0.06f);
+		Him->Grunt(TEXT("effort"), 0.7f, 0.5f);
+		++AutoParried;
+		Burst(TEXT("parry"));
+		if (Move == EMove::None)
+		{
+			Recoil(-Toward, bHeavy ? 60.0f : 25.0f);
+			MoveTime = bHeavy ? 0.3f : 0.2f;   // the beat it costs
+		}
+		return;
+	}
 	const double Real = FPlatformTime::Seconds();
 	if (!Him || Real - HitAt < 1.0)
 	{
@@ -809,6 +879,18 @@ void AACCharge::TickMove(float DeltaSeconds)
 	}
 	const float A = static_cast<float>((Now() - MoveAt) / FMath::Max(MoveTime, 0.01f));
 	FVector At = FMath::Lerp(MoveFrom, MoveTo, (Move == EMove::Stagger || Move == EMove::Recoil) ? Ease(A * 2.0f) : Ease(A));
+	if (Move == EMove::Dash)
+	{
+		// The dash stops at a body rather than passing through it.
+		FHitResult Block;
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(ACChargeDash), false, Him);
+		if (GetWorld()->SweepSingleByChannel(Block, Him->GetActorLocation(), FVector(At.X, At.Y, Him->GetActorLocation().Z), FQuat::Identity, ECC_Pawn,
+			FCollisionShape::MakeSphere(30.0f), Query) && Block.GetActor() && Block.GetActor()->IsA<AACCrowd>())
+		{
+			MoveTo = Him->GetActorLocation();
+			At = MoveTo;
+		}
+	}
 	At.Z = Him->GetActorLocation().Z;
 	Him->SetActorLocation(At, false, nullptr, ETeleportType::TeleportPhysics);
 	Him->GetCharacterMovement()->Velocity = FVector::ZeroVector;
@@ -1031,7 +1113,8 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 	const int32 Shooters = 1 + Count / 38;           // the hall gets harder as it goes: one gun, then two, then three
 	const int32 Blades = 1 + Count / 50;
 	const float Tell = CVarChargeTell.GetValueOnGameThread() * (1.0f - 0.25f * Count / 114.0f);
-	const bool bUntouchable = Move == EMove::Step || Move == EMove::Rank || Him->IsSlipLive();
+	const bool bLastOnes = 114 - Count <= 6;   // the last of them stop hiding: they come for him
+	const bool bUntouchable = Move == EMove::Step || Move == EMove::Rank || Move == EMove::Dash || Him->IsSlipLive();
 
 	for (int32 Index = 0; Index < Minds.Num(); ++Index)
 	{
@@ -1183,6 +1266,10 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 		switch (Mind.State)
 		{
 		case EMind::Idle:
+			if (bLastOnes && Mind.AlertAt < 0.0)
+			{
+				Mind.AlertAt = T;
+			}
 			Face((Mind.Talk - At).GetSafeNormal2D(), 60.0f);
 			if (Mind.AlertAt >= 0.0 && T >= Mind.AlertAt)
 			{
@@ -1255,7 +1342,14 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			{
 				// Edge sideways while waiting a turn; take the shot when the hall has room for another.
 				const FVector Side = FVector::CrossProduct(FVector::UpVector, ToHim) * ((Index % 2) ? 1.0f : -1.0f);
-				Body->Steer(Side * 0.6f + Apart + (Dist < 450.0f ? -ToHim : FVector::ZeroVector), 90.0f, false);
+				if (bLastOnes && Dist > 700.0f)
+				{
+					Body->Steer(ToHim + Apart, 240.0f, false);   // closing in, gun up
+				}
+				else
+				{
+					Body->Steer(Side * 0.6f + Apart + (Dist < 450.0f ? -ToHim : FVector::ZeroVector), 90.0f, false);
+				}
 				if (Age >= Mind.Wait && Busy(EMind::Aiming) < Shooters && Dist < 2600.0f && Dist > 220.0f)
 				{
 					SetState(Mind, EMind::Aiming, Tell);
@@ -1488,8 +1582,8 @@ void AACCharge::Burst(const TCHAR* What)
 
 void AACCharge::Report() const
 {
-	UE_LOG(LogTemp, Display, TEXT("ACCharge: 114 in %.1f s; knife/sword %d, shot %d, returned %d, long step and flourish %d, answered %d, sawn-off %d, skewered %d, thrown gun %d; flourishes %d; best chain %d; hits taken %d"),
-		FPlatformTime::Seconds() - BeganReal, KillsBy[0], KillsBy[1], KillsBy[2], KillsBy[3], KillsBy[4], KillsBy[5], KillsBy[6], KillsBy[7], Flourishes, BestChain, HitsTaken);
+	UE_LOG(LogTemp, Display, TEXT("ACCharge: 114 in %.1f s; knife/sword %d, shot %d, returned %d, long step and flourish %d, answered %d, sawn-off %d, skewered %d, thrown gun %d; flourishes %d; best chain %d; hits taken %d; knocked aside %d"),
+		FPlatformTime::Seconds() - BeganReal, KillsBy[0], KillsBy[1], KillsBy[2], KillsBy[3], KillsBy[4], KillsBy[5], KillsBy[6], KillsBy[7], Flourishes, BestChain, HitsTaken, AutoParried);
 }
 
 void AACCharge::TickCamera()
@@ -1610,6 +1704,11 @@ void AACCharge::TickAuto(float DeltaSeconds)
 	if (To.Size2D() > CVarChargeStep.GetValueOnGameThread() * 0.85f)
 	{
 		Him->InputMove(FVector2D(0.0f, 1.0f));
+		if (To.Size2D() > 1400.0f)
+		{
+			HimHeading = To.GetSafeNormal2D();
+			Dash(this);   // far off: the dash, so that it is tested too
+		}
 	}
 	if (T >= AutoRankAt && Count > 6)
 	{
@@ -1680,6 +1779,19 @@ void AACCharge::Tick(float DeltaSeconds)
 	{
 		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s_%02d"), *BurstName, 16 - BurstLeft), true, false);
 		--BurstLeft;
+	}
+	{
+		const FVector HimAt = Player->GetActorLocation();
+		const FVector Moved = (HimAt - LastHimAt) * FVector(1, 1, 0);
+		if (Move == EMove::None && DeltaSeconds > 0.0f && Moved.Size() / DeltaSeconds > 60.0f)
+		{
+			HimHeading = Moved.GetSafeNormal();
+		}
+		else if (Move == EMove::None && Moved.Size() < 0.5f)
+		{
+			HimHeading = FVector::ZeroVector;
+		}
+		LastHimAt = HimAt;
 	}
 	TickMove(DeltaSeconds);
 	TickCrowd(DeltaSeconds);
@@ -1885,6 +1997,41 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 		FCanvasTileItem Centre(FVector2D(W * 0.5f - Dot * 0.5f, H * 0.5f - Dot * 0.5f), FVector2D(Dot, Dot), FLinearColor(1.0f, 0.97f, 0.9f, 0.75f));
 		Centre.BlendMode = SE_BLEND_Translucent;
 		Canvas->DrawItem(Centre);
+	}
+
+	// The last few: any out of the picture is marked at its edge, toward them.
+	if (114 - Charge->Count <= 6 && Charge->DoneAt < 0.0)
+	{
+		for (const FMind& Mind : Charge->Minds)
+		{
+			const AACCrowd* Body = Mind.Body.Get();
+			if (!Body || Mind.bReserve || Mind.State == EMind::Dead || (Mind.Role == ERole::Door && Charge->Count < 113))
+			{
+				continue;
+			}
+			FVector At = Canvas->Project(Body->GetActorLocation() + FVector(0, 0, 40.0f));
+			const bool bOn = At.Z > 0.0f && At.X > 0.0f && At.X < W && At.Y > 0.0f && At.Y < H;
+			if (bOn)
+			{
+				continue;
+			}
+			FVector2D Dir(At.X - W * 0.5f, At.Y - H * 0.5f);
+			if (At.Z <= 0.0f) { Dir = -Dir; }
+			if (Dir.IsNearlyZero()) { Dir = FVector2D(1, 0); }
+			Dir.Normalize();
+			const float Rx = W * 0.5f - 50.0f * S, Ry = H * 0.5f - 50.0f * S;
+			const float Scale = FMath::Min(Rx / FMath::Max(FMath::Abs(Dir.X), 0.001f), Ry / FMath::Max(FMath::Abs(Dir.Y), 0.001f));
+			const FVector2D Pin(W * 0.5f + Dir.X * Scale, H * 0.5f + Dir.Y * Scale);
+			const FVector2D Side(-Dir.Y, Dir.X);
+			const float L = 16.0f * S;
+			for (int32 Arm = -1; Arm <= 1; Arm += 2)
+			{
+				FCanvasLineItem Stroke(Pin, Pin - Dir * L + Side * (L * 0.7f * Arm));
+				Stroke.LineThickness = 3.0f * S;
+				Stroke.SetColor(FLinearColor(0.95f, 0.3f, 0.22f, 0.9f));
+				Canvas->DrawItem(Stroke);
+			}
+		}
 	}
 
 	// Struck: the edges of the picture go red for a moment.
