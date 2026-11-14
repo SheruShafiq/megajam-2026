@@ -112,6 +112,10 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
 - **Frame cost, profiled again** (1080p, the charge's own csv capture): game thread 9.9 ms, render thread 8.1, GPU
   6.9; the 20.6 ms frame equals the title's in the same session (held by the offscreen run on a shared PC, not by
   the hall). Not measured packaged or on his laptop.
+- The two new keys taught once in his first seconds ('LMB through them. SHIFT dash.'); F mid-step is kept (it was dead).
+- Checked for a packaged crash by reading: assets loaded by path are all in cooked folders (/Game/Charge added to
+  DirectoriesToAlwaysCook, /Game/Audio already); the physics setting is restored on EndPlay; no list is resized
+  while it is walked; test switches only run on their command line. Not packaged here (the driver's job).
 - Main merged in again (18:20; one conflict in `gen_voices.py`, both kept). His word on main: the lane is not merged
   tonight; the fallback (3316ae3) stands for the 19:30 package.
 
