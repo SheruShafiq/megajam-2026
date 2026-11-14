@@ -48,11 +48,9 @@ static TAutoConsoleVariable<FString> CVarVeeReverse(
 static TAutoConsoleVariable<FString> CVarClipSwap(TEXT("ac.ClipSwap"), TEXT(""),
 	TEXT("Any clip in any slot, for testing: 'Body:Slot=Clip;...' (Body: Clyde, Vee, Axon, Faceless, Judge), e.g. 'Judge:Preside=Vid_JudgeRead'. Play start."));
 static TAutoConsoleVariable<int32> CVarJudgeVid(TEXT("ac.JudgeVid"), 1,
-	TEXT("The judge from video: 1 the generated judge (three raps, the verdict strike, presiding), 2 the take the human's wife performed; 0 today's. Play start."));
+	TEXT("The judge from video: 1 the generated judge (three raps, the verdict strike, presiding); 0 the older clips. Play start."));
 static TAutoConsoleVariable<FString> CVarJudgeVidLift(TEXT("ac.JudgeVidLift"), TEXT("11 24"),
 	TEXT("With ac.JudgeVid 1: the judge raised to his bench, 'forward up' in cm (his head sat 24 cm low). Play start."));
-static TAutoConsoleVariable<FString> CVarJudgeHerLift(TEXT("ac.JudgeHerLift"), TEXT("17 38"),
-	TEXT("With ac.JudgeVid 2: the same for the take his wife performed (his head sat 38 cm low). Play start."));
 static TAutoConsoleVariable<int32> CVarCastVid(TEXT("ac.CastVid"), 1,
 	TEXT("Clyde's shot and Axon's aim, shot, hit and drag on the floor from generated video; 0 today's. Play start."));
 static TAutoConsoleVariable<FString> CVarVeeParried(TEXT("ac.VeeParried"), TEXT(""), TEXT("Vee's 'blow thrown off' by clip name (Vid_Parried); empty: today's. Play start."));
@@ -318,13 +316,13 @@ void AACFighter::SetBody(EACBody NewBody)
 	}
 	{
 		// The judge from video was solved on lower seats than his chair (head 122 and 108 cm against 146, Nov 14): raised
-		// and brought forward to the bench, in mesh space ("forward up" cm), by ac.JudgeVidLift / ac.JudgeHerLift.
+		// and brought forward to the bench, in mesh space ("forward up" cm), by ac.JudgeVidLift.
 		FVector Want = FVector::ZeroVector;
 		const int32 JudgeVid = CVarJudgeVid.GetValueOnGameThread();
 		if (Index == 4 && JudgeVid != 0)
 		{
 			TArray<FString> Parts;
-			(JudgeVid == 1 ? CVarJudgeVidLift : CVarJudgeHerLift).GetValueOnGameThread().ParseIntoArrayWS(Parts);
+			CVarJudgeVidLift.GetValueOnGameThread().ParseIntoArrayWS(Parts);
 			if (Parts.Num() >= 2)
 			{
 				Want = FVector(0.0f, FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]));
@@ -504,10 +502,7 @@ void AACFighter::SetBody(EACBody NewBody)
 		{
 			Spec += TEXT(";Judge:Preside=Vid_JudgePreside;Judge:Gavel_Strike=Vid_JudgeOrder;Judge:Gavel_Strike_Held=Vid_JudgeVerdict");
 		}
-		else if (JudgeVid == 2)
-		{
-			Spec += TEXT(";Judge:Preside=Vid_JudgeHer1;Judge:Gavel_Strike=Vid_JudgeHerStrike;Judge:Gavel_Strike_Held=Vid_JudgeHerStrike");
-		}
+		// (ac.JudgeVid 2, his wife's take, removed on his word, Nov 14: her capture is not used.)
 		if (CVarCastVid.GetValueOnGameThread() != 0)
 		{
 			Spec += TEXT(";Clyde:Pistol_Fire=Vid_ClydeShot;Axon:Pistol_Aim=Vid_AxonAim;Axon:Pistol_Fire=Vid_AxonShot;Axon:Hit_Heavy=Vid_AxonHit;Axon:Hit_Front=Vid_AxonHit;Axon:Crawl=Vid_AxonLimp");
