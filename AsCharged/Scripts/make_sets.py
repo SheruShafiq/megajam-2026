@@ -1229,33 +1229,45 @@ shot("Shot_Frag3", FRONT, (-820, 110, 118), (-60, 0, 125), 36.0)
 
 # ------------------------------------------------------------------------------------------------ the hall of the last charge: the court and the house, wrong
 DREAM = (0.0, 18000.0, 0.0)
-room("Dream", DREAM, 5600, 1500, 800, dream_red, black, black)
-for i in range(9):
-    box("Dream_Pillar_%d_L" % i, DREAM, (-2300 + i * 560, 600, 400), (60, 60, 800), black)
-    box("Dream_Pillar_%d_R" % i, DREAM, (-2300 + i * 560, -600, 400), (60, 60, 800), black)
-box("Dream_Bench", DREAM, (2500, 0, 112), (60, 420, 224), wood_dark)
-box("Dream_Platform", DREAM, (2650, 0, 75), (260, 520, 150), wood_dark)
-box("Dream_Bed", DREAM, (-900, 380, 240), (214, 164, 44), wood_dark, rot=(14, 30, 22))
-box("Dream_Table", DREAM, (300, -420, 360), (190, 95, 8), wood, rot=(-20, 50, 12))
-box("Dream_Door", DREAM, (1300, 300, 420), (104, 8, 216), wood_dark, rot=(0, 24, 16))
-box("Dream_Dock", DREAM, (-300, 250, 520), (150, 170, 104), wood_dark, rot=(30, 10, -18))
-for i in range(7):
-    lamp("Dream_Lamp_%d" % i, DREAM, (-2400 + i * 800, 0, 620), 1500.0, (1.0, 0.22, 0.16), 1400.0)
-for i in range(12):
-    kicker("Dream_Kicker_%d" % i, DREAM, (-2300 + i * 420, 0, 400), 260.0, (1.0, 0.62, 0.56), 640.0)
-mark("Mark_DreamStart", DREAM, (-2500, 0), 0)
-mark("Mark_DreamEnd", DREAM, (2330, 0), 0)
-shot("Shot_DreamWide", DREAM, (-2790, 60, 250), (-1200, 0, 120), 62.0)
-shot("Shot_DreamJudge", DREAM, (2400, 900, 150), (2440, 0, 170), 32.0)
-dream_judge = fighter("DreamJudge", "/Script/AsCharged.ACExtra", DREAM, (2560, 0), 180, unreal.ACBody.JUDGE, "DreamJudge")
-dream_judge.set_actor_location(V(DREAM, 2560, 0, 150 + 92), False, True)
-dream_judge.set_editor_property("StartPose", "Preside")
-dream_judge.set_editor_property("RightHeld", unreal.ACHeld.GAVEL)
-for row in range(8):
-    for col in range(3):
-        figure = fighter("Crowd_%d_%d" % (row, col), "/Script/AsCharged.ACExtra", DREAM,
-                         (-2000 + row * 420 + (col % 2) * 110, (col - 1) * 330), 180, unreal.ACBody.FACELESS, "Crowd")
-        figure.set_editor_property("StartPose", "Watch")
+
+
+def build_dream_hall():
+    """The hall of the last charge, the 114 (lane/charge owns this function, Nov 14)."""
+    room("Dream", DREAM, 5600, 1500, 800, dream_red, black, black)
+    for i in range(9):
+        box("Dream_Pillar_%d_L" % i, DREAM, (-2300 + i * 560, 600, 400), (60, 60, 800), black)
+        box("Dream_Pillar_%d_R" % i, DREAM, (-2300 + i * 560, -600, 400), (60, 60, 800), black)
+    box("Dream_Bench", DREAM, (2500, 0, 112), (60, 420, 224), wood_dark)
+    box("Dream_Platform", DREAM, (2650, 0, 75), (260, 520, 150), wood_dark)
+    box("Dream_Bed", DREAM, (-900, 380, 240), (214, 164, 44), wood_dark, rot=(14, 30, 22))
+    box("Dream_Table", DREAM, (300, -420, 360), (190, 95, 8), wood, rot=(-20, 50, 12))
+    box("Dream_Door", DREAM, (1300, 300, 420), (104, 8, 216), wood_dark, rot=(0, 24, 16))
+    box("Dream_Dock", DREAM, (-300, 250, 520), (150, 170, 104), wood_dark, rot=(30, 10, -18))
+    for i in range(7):
+        lamp("Dream_Lamp_%d" % i, DREAM, (-2400 + i * 800, 0, 620), 1500.0, (1.0, 0.22, 0.16), 1400.0)
+    for i in range(12):
+        kicker("Dream_Kicker_%d" % i, DREAM, (-2300 + i * 420, 0, 400), 260.0, (1.0, 0.62, 0.56), 640.0)
+    mark("Mark_DreamStart", DREAM, (-2500, 0), 0)
+    mark("Mark_DreamEnd", DREAM, (2330, 0), 0)
+    shot("Shot_DreamWide", DREAM, (-2790, 60, 250), (-1200, 0, 120), 62.0)
+    shot("Shot_DreamJudge", DREAM, (1820, 300, 165), (2500, 0, 252), 36.0)
+    dream_judge = fighter("DreamJudge", "/Script/AsCharged.ACExtra", DREAM, (2560, 0), 180, unreal.ACBody.JUDGE, "DreamJudge")
+    dream_judge.set_actor_location(V(DREAM, 2560, 0, 150 + 92), False, True)
+    dream_judge.set_editor_property("StartPose", "Preside")
+    dream_judge.set_editor_property("RightHeld", unreal.ACHeld.GAVEL)
+    for row in range(8):
+        for col in range(3):
+            figure = fighter("Crowd_%d_%d" % (row, col), "/Script/AsCharged.ACExtra", DREAM,
+                             (-2000 + row * 420 + (col % 2) * 110, (col - 1) * 330), 180, unreal.ACBody.FACELESS, "Crowd")
+            figure.set_editor_property("StartPose", "Watch")
+    # The last shot reads (his note 45, Nov 14): a cold key from high in front on the bench, a rim on Clyde at the end
+    # mark, and the camera low behind his shoulder looking up at the gavel (it was a red-black smear).
+    spot("Dream_BenchKey", DREAM, (1900, -260, 760), (2560, 0, 260), 9000.0, (0.86, 0.90, 1.0), 26.0)
+    kicker("Dream_EndRim", DREAM, (2430, 0, 300), 900.0, (1.0, 0.86, 0.80), 380.0)
+    kicker("Dream_JudgeRim", DREAM, (2700, 0, 420), 900.0, (1.0, 0.70, 0.60), 380.0)
+
+
+build_dream_hall()
 
 # ------------------------------------------------------------------------------------------------ the exhibit room: what the settings are shown on
 # The settings cut to a scene that shows the chosen line. Those scenes were the film's own (bedroom, roof, the

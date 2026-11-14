@@ -1202,8 +1202,8 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		if (Player)
 		{
 			Place(Player, TEXT("Mark_DreamStart"));
-			Player->DrawSword();
-			Pose(Player, EACPose::Draw);
+			Player->UseTool(EACTool::Knife);   // the sword is gone (his ban, day one): the pistol and the knife, as in every fight
+			Pose(Player, EACPose::Ready);
 		}
 		break;
 
@@ -1747,10 +1747,12 @@ void AACDirector::NextKill()
 	Kills = FMath::Min(Kills + Stride, 114);
 	CountShown = Kills;
 
-	// Each figure is caught in the act: mid-swing, mid-aim, already thrown. They came armed.
-	static const EACPose Blows[] = { EACPose::E_Strike, EACPose::E_SweepStrike, EACPose::E_ThrustStrike, EACPose::E_HeavyStrike, EACPose::Riposte, EACPose::Riposte, EACPose::E_SweepStrike };
-	static const EACPose Falls[] = { EACPose::Reel, EACPose::E_Thrown, EACPose::E_Broken, EACPose::Reel, EACPose::E_Windup, EACPose::Aim, EACPose::E_HeavyWindup };
-	static const EACHeld Arms[] = { EACHeld::Sword, EACHeld::Sword, EACHeld::Sword, EACHeld::Pistol, EACHeld::Sword, EACHeld::Pistol, EACHeld::Sword };
+	// Each figure is caught in the act: drawing, aiming, already thrown. They came armed (the firm): pistols and knives.
+	// His hands are his own: the knife in the left (the riposte, the thrust), the pistol in the right (the shot).
+	static const EACPose Blows[] = { EACPose::Riposte, EACPose::Fire, EACPose::E_ThrustStrike, EACPose::Fire, EACPose::Riposte, EACPose::Aim, EACPose::E_HeavyStrike };
+	static const EACPose Falls[] = { EACPose::Reel, EACPose::E_Thrown, EACPose::E_Broken, EACPose::Reel, EACPose::E_Windup, EACPose::E_Thrown, EACPose::E_HeavyWindup };
+	static const EACHeld Arms[] = { EACHeld::KnifeForward, EACHeld::Pistol, EACHeld::KnifeForward, EACHeld::Pistol, EACHeld::None, EACHeld::Pistol, EACHeld::KnifeForward };
+	static const bool Shot[] = { false, true, false, true, false, true, false };
 	const int32 Pick = FMath::RandRange(0, UE_ARRAY_COUNT(Blows) - 1);
 
 	// Walk the hall: each kill a few steps further in, a little to one side or the other.
@@ -1773,11 +1775,11 @@ void AACDirector::NextKill()
 		Victim->Hold(Arms[Pick], EACHeld::None);
 		Victim->LockPose(Falls[Pick]);
 		Combat->CutToPair(Player, Victim, FMath::RandBool() ? 1.0f : -1.0f, FMath::FRandRange(0.62f, 1.25f));
-		Combat->Clash((Spot + There) * 0.5f + FVector(0, 0, 30.0f), Pick == 3);
+		Combat->Clash((Spot + There) * 0.5f + FVector(0, 0, 30.0f), Shot[Pick]);
 		UACSoundBank::Play(this, TEXT("hit"), 0.8f, 1.0f, 0.08f);
-		if (Arms[Pick] == EACHeld::Pistol)
+		if (Shot[Pick])
 		{
-			UACSoundBank::Play(this, TEXT("pistol"), 0.65f, 1.0f, 0.04f);
+			UACSoundBank::Play(this, TEXT("pistol"), 0.65f, 1.0f, 0.04f);   // his shot
 		}
 	}
 	Combat->Hitstop(0.05f);

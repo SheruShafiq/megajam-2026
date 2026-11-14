@@ -1,4 +1,5 @@
 ﻿#include "ACFighter.h"
+#include "ACExtra.h"
 #include "ACSoundBank.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -154,10 +155,10 @@ void AACFighter::SetBody(EACBody NewBody)
 	// curls (the judge and the old man: the faceless; the old woman: the wife). Without the cast, the donor stands in.
 	static const int32 Donors[] = { 0, 1, 2, 3, 3, 3, 1 };
 	// His background figures (claude-cast, Nov 14 night; fitted against the clip donors) in the court's gallery: the
-	// seats (extras with no tag) wear them, mixed by seat; the dream hall's crowd stays faceless (NOW.md A7's caution).
+	// seats (extras with no tag) and the 114's crowd (the firm: lane/charge, Nov 14) wear them, mixed by seat.
 	const TCHAR* NpcMesh = nullptr;
 	const TCHAR* NpcFolder = nullptr;
-	if (CVarNpcCast.GetValueOnGameThread() != 0 && Tags.Num() == 0 && GetClass()->GetName() == TEXT("ACExtra")
+	if (CVarNpcCast.GetValueOnGameThread() != 0 && (Tags.Num() == 0 || ActorHasTag(TEXT("Crowd"))) && IsA<AACExtra>()   // the 114 (lane/charge): the firm wears them too
 		&& (NewBody == EACBody::Faceless || NewBody == EACBody::ElderMan || NewBody == EACBody::ElderWoman))
 	{
 		const uint32 Seat = GetTypeHash(GetFName());
