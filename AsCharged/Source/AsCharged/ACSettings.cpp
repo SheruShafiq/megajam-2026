@@ -92,6 +92,9 @@ FString FACSetting::Shown() const
 	}
 }
 
+bool FACSettings::bDisplayWaiting = false;
+double FACSettings::DisplayQuietUntil = 0.0;
+
 FACSettings& FACSettings::Get()
 {
 	static FACSettings Instance;
@@ -224,7 +227,9 @@ void FACSettings::Build()
 	// ------------------------------------------------------------------ display
 	FACSetting& Window = AddChoice(PageDisplay, TEXT("window"), TEXT("Window"), { TEXT("Fullscreen"), TEXT("Borderless"), TEXT("Windowed") }, 1,
 		TEXT("Borderless fills the screen and lets you switch to other programs at once. Fullscreen can be a little faster and is what HDR and variable refresh like best."));
-	Window.Apply = [this](float) { ApplyDisplay(true); };
+	// His blind-play night (Nov 14): his wife tried sizes one after another; each one froze the screen while it was made and
+	// her clicks queued more. A change of window or size now waits for "Apply window and size", which makes it once.
+	Window.Apply = [](float) { bDisplayWaiting = true; };
 	Window.Blocked = InEditor;
 
 	FACSetting& Size = Add(PageDisplay, TEXT("resolution"), TEXT("Resolution"), TEXT("The size of the picture sent to the display. Desktop keeps what Windows uses. To gain speed, lower Render scale on the Picture page before lowering this."));
@@ -235,8 +240,22 @@ void FACSettings::Build()
 		Size.Choices.Add(FString::Printf(TEXT("%d x %d"), Entry.X, Entry.Y));
 	}
 	Size.Max = static_cast<float>(Size.Choices.Num() - 1);
-	Size.Apply = [this](float) { ApplyDisplay(true); };
+	Size.Apply = [](float) { bDisplayWaiting = true; };
 	Size.Blocked = InEditor;
+
+	FACSetting& Make = Add(PageDisplay, TEXT("applydisplay"), TEXT("Apply window and size"),
+		TEXT("Window and resolution wait for this, so the screen changes once, when you are ready. It takes a moment; the game holds while it does."));
+	Make.Kind = EACSettingKind::Action;
+	Make.Blocked = InEditor;
+	Make.Apply = [this](float)
+	{
+		if (bDisplayWaiting && FPlatformTime::Seconds() >= DisplayQuietUntil)
+		{
+			bDisplayWaiting = false;
+			DisplayQuietUntil = FPlatformTime::Seconds() + 3.0;   // one change at a time: further presses are ignored while it settles
+			ApplyDisplay(true);
+		}
+	};
 
 	FACSetting& Sync = AddChoice(PageDisplay, TEXT("vsync"), TEXT("Vertical sync"), OffOn, 1,
 		TEXT("On: no tearing, at the cost of a little delay between hand and picture. Off: the least delay; pair it with a frame limit, or with a variable refresh display."));

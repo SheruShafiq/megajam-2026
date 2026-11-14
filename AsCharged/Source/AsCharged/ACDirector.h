@@ -54,6 +54,9 @@ class ASCHARGED_API AACDirector : public AActor
 	GENERATED_BODY()
 
 public:
+	/** Count four: how many the court says he killed, how many stand in the hall, how far the counter runs. His word,
+	 *  Nov 14 night (his note that evening and again after the blind play): 141. */
+	static constexpr int32 CountFour = 141;
 	AACDirector();
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;

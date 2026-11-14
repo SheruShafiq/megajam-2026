@@ -82,6 +82,8 @@ SOUNDS = {
                    "An old mechanical bell telephone ringing three times in a hallway downstairs, heard through a closed door and a wooden floor, muffled, then silence, no voices"),
     "stair_creak": ("sfx", "one tread of the stair taking a weight", 1.5,
                     "A single creak of an old wooden stair tread under a slow careful footstep, close, quiet house, no voices"),
+    "roof_fall": ("sfx", "Axon going over the roof's edge, heard in the dark", 3.0,
+                  "A man falling from a rooftop at night: a short sharp gasp, the rush of air as he drops away, then a single dull impact far below on a wet street, distant, no screaming"),
     "stamp_thud": ("sfx", "the court's rubber stamp on paper", 1.2,
                    "A single heavy rubber stamp pressed hard onto paper on a wooden desk, one dull thud, close, no voices"),
     "wax_squeak": ("sfx", "a grease pencil marking film", 1.0,

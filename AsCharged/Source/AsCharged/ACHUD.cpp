@@ -1030,12 +1030,15 @@ void AACHUD::DrawHUD()
 			Type(TEXT("EXACT"), W * 0.5f, H * 0.752f, 30.0f, FLinearColor(1.0f, 0.82f, 0.42f, 1.0f - SinceParry / 0.7f), TEXT("CarvedBold"), 420);
 		}
 
-		if (RealNow - Player->RefuseStamp < 1.2)
+		if (RealNow - Player->RefuseStamp < 2.0)
 		{
 			if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
 			{
 				const float Age = static_cast<float>(RealNow - Player->RefuseStamp);
-				Pencil(TEXT("HE WILL NOT."), W * 0.5f, H * 0.60f, 44.0f, FLinearColor(0.965f, 0.949f, 0.902f, 1.0f), 0, Age / 0.4f, 83, FMath::Clamp((Age - 0.85f) / 0.35f, 0.0f, 1.0f));
+				// why he will not (his blind-play night: "it isn't conveyed clearly that he won't shoot coz he's in disbelief")
+				const float Rub = FMath::Clamp((Age - 1.6f) / 0.35f, 0.0f, 1.0f);
+				Pencil(TEXT("HE CAN'T. NOT VEE."), W * 0.5f, H * 0.58f, 44.0f, FLinearColor(0.965f, 0.949f, 0.902f, 1.0f), 0, Age / 0.4f, 83, Rub);
+				Pencil(TEXT("HE CAN'T BRING HIMSELF TO HURT HER"), W * 0.5f, H * 0.64f, 26.0f, FLinearColor(0.949f, 0.761f, 0.188f, 1.0f), 0, (Age - 0.35f) / 0.6f, 84, Rub);
 			}
 			else
 			{
@@ -1299,8 +1302,11 @@ void AACHUD::DrawHUD()
 					PromptSeen = Director->Prompt;
 					PromptAt = FPlatformTime::Seconds();
 				}
-				const FString Note = Key.ToUpper() + TEXT(" - ") + Verb.TrimStartAndEnd().ToUpper();
-				Pencil(Note, W * 0.5f, H * (bBars ? 0.935f : 0.915f), 28.0f, FLinearColor(0.949f, 0.761f, 0.188f, 1.0f), 0, static_cast<float>(FPlatformTime::Seconds() - PromptAt) / (0.045f * Note.Len()), 82);
+				FString Button = Key.ToUpper();
+				Button.ReplaceInline(TEXT("LMB"), TEXT("LEFT MOUSE"));   // his wife did not know LMB meant the left mouse button
+				Button.ReplaceInline(TEXT("RMB"), TEXT("RIGHT MOUSE"));
+				const FString Note = Button + TEXT(" \u2014 ") + Verb.TrimStartAndEnd().ToUpper();
+				Pencil(Note, W * 0.5f, H * (bBars ? 0.93f : 0.91f), 34.0f, FLinearColor(0.949f, 0.761f, 0.188f, 1.0f), 0, static_cast<float>(FPlatformTime::Seconds() - PromptAt) / (0.045f * Note.Len()), 82);
 			}
 			else
 			{
@@ -1349,7 +1355,7 @@ void AACHUD::DrawHUD()
 		if (Director->CountShown >= 0)
 		{
 			// The fourth count, counted. Top right, large, where a film's timecode would sit.
-			const FString Count = FString::Printf(TEXT("%03d / 114"), Director->CountShown);
+			const FString Count = FString::Printf(TEXT("%03d / %d"), Director->CountShown, AACDirector::CountFour);
 			Type(TEXT("COUNT FOUR"), W * 0.86f, H * 0.132f, 20.0f, Label, TEXT("CarvedBold"), 380);
 			Type(Count, W * 0.86f, H * 0.165f, 54.0f, Paper, TEXT("Typed"), 0);
 		}

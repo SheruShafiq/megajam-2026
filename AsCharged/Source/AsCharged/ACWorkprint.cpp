@@ -318,7 +318,7 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 			if (Verb == TEXT("aim")) { return Player->IsAiming(); }
 			if (Verb == TEXT("fire")) { return Player->SinceFireReal() < 0.4f; }
 			if (Verb == TEXT("cut")) { return Now - Player->PrimaryRealStamp < 0.4; }
-			if (Verb == TEXT("knife")) { return Now - Player->ParryInputReal < 0.4; }
+			if (Verb == TEXT("knife") || Verb == TEXT("parry")) { return Now - Player->ParryInputReal < 0.4; }
 			if (Verb == TEXT("reload")) { return Player->GetReload01() > 0.0f; }
 			return false;
 		};

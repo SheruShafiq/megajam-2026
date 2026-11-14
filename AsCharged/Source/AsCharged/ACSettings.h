@@ -85,6 +85,9 @@ private:
 	void ApplyQuality();
 	void ApplyUpscale();
 	void ApplyDisplay(bool bResolution, bool bNow = false);
+	/** A window or size chosen and not yet applied ("Apply window and size" makes it). */
+	static bool bDisplayWaiting;
+	static double DisplayQuietUntil;
 	void ApplyPreset(int32 Index);
 	void MarkCustom();
 	FACSetting& Add(int32 Page, FName Id, const TCHAR* Label, const TCHAR* Help);
