@@ -1,0 +1,377 @@
+{
+ "StTerraceA": {
+  "prompt": "a short terrace of three joined two-storey Victorian houses seen from the front, dark red brick, each with a panelled front door under a small stone porch hood and two tall sash windows above, a few windows glowing warm yellow and the rest dark, a slate pitched roof with two chimney stacks, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   1100,
+   380,
+   780
+  ],
+  "yaw": 0,
+  "tris": 8000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StTerraceB": {
+  "prompt": "a short terrace of three joined two-storey houses seen from the front, pale grey painted render walls with a dark plinth, each with a front door, a ground floor window and an upper window, a few windows glowing warm yellow and the rest dark, slate roof with chimney stacks, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   1100,
+   380,
+   760
+  ],
+  "yaw": 0,
+  "tris": 8000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StTerraceC": {
+  "prompt": "a short terrace of two joined two-storey Victorian houses seen from the front, brown brick with a bay window on the ground floor of each, panelled front doors, sash windows above, one upstairs window glowing warm yellow, slate roof and three chimney pots, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   900,
+   420,
+   780
+  ],
+  "yaw": 0,
+  "tris": 8000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StHomeEnd": {
+  "prompt": "the last house at the end of a terrace seen from the front, a two-storey red brick house with a panelled front door and a small porch lamp glowing, a bay window and one lit upstairs window glowing warm yellow behind curtains, slate roof and a chimney, homely and quiet, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   520,
+   520,
+   800
+  ],
+  "yaw": 0,
+  "tris": 8000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StBarBuilding": {
+  "prompt": "a small old corner pub building seen from the front, ground floor of dark green painted wood with big frosted windows glowing warm amber and a recessed corner door, an empty iron bracket jutting out over the pavement, brick upper storey with two lit windows, slate roof and chimney, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   900,
+   600,
+   820
+  ],
+  "yaw": 0,
+  "tris": 9000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StShopShut": {
+  "prompt": "a small closed corner shop front seen from the front, a roller shutter pulled down over the window, a rolled-up cloth awning, a door with a dark glass panel, a flat above with one dark window, brick walls, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   600,
+   380,
+   720
+  ],
+  "yaw": 0,
+  "tris": 6000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StNeonGlass": {
+  "prompt": "a hanging pub sign made of glowing pink and blue neon tubes bent into the shape of a cocktail glass with an olive and a little star, on a black iron wall bracket, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   90,
+   20,
+   130
+  ],
+  "yaw": 0,
+  "tris": 3000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StNeonMoon": {
+  "prompt": "a neon sign of a glowing yellow crescent moon with three small stars, made of bent neon glass tubes on a thin black backing frame, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   120,
+   15,
+   100
+  ],
+  "yaw": 0,
+  "tris": 3000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StNeonArrow": {
+  "prompt": "a long neon arrow sign made of glowing red and orange neon tubes with a looping tail, on a thin black mounting frame, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   160,
+   15,
+   70
+  ],
+  "yaw": 0,
+  "tris": 3000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StBus": {
+  "prompt": "a single-decker city bus from about fifty years ago, rounded boxy body, cream upper half and dark maroon lower half with a thin stripe between, large windows, round headlights, black tyres, the destination window left plain and blank, the interior lit warm, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   1050,
+   260,
+   320
+  ],
+  "yaw": -90,
+  "tris": 9000,
+  "front": "+X",
+  "note": "front after yaw: +X",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StBusShelter": {
+  "prompt": "a bus stop shelter with a black steel frame, glass back and side panels, a slatted wooden bench inside and an empty poster frame, beside it a tall black pole with a plain round blank disc on top, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   320,
+   150,
+   270
+  ],
+  "yaw": 0,
+  "tris": 4000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StVan": {
+  "prompt": "a plain small boxy delivery van from about fifty years ago, dull grey-blue paint, round headlights, blank flat sides, black tyres, no badges, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   520,
+   200,
+   230
+  ],
+  "yaw": -90,
+  "tris": 5000,
+  "front": "+X",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StCarB": {
+  "prompt": "a plain two-door coupe car from about fifty years ago, long bonnet and sloping rear, dark maroon paint, chrome bumpers, round headlights, no badges, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   440,
+   175,
+   135
+  ],
+  "yaw": -90,
+  "tris": 5000,
+  "front": "+X",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StPillarBox": {
+  "prompt": "a freestanding cylindrical red cast-iron pillar post box with a domed cap and a plain slot, standing on a small round plinth, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   60,
+   60,
+   150
+  ],
+  "yaw": 0,
+  "tris": 2000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StHydrant": {
+  "prompt": "a short cast-iron street fire hydrant post, dark green, with a round cap and two side nozzles, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   40,
+   40,
+   85
+  ],
+  "yaw": 0,
+  "tris": 1500,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StPole": {
+  "prompt": "a tall wooden utility pole with a horizontal crossbar near the top carrying ceramic insulators, weathered dark wood, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   60,
+   120,
+   800
+  ],
+  "yaw": 0,
+  "tris": 2000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StLampB": {
+  "prompt": "a tall slim black steel street lamp with a long curved arm bending over at the top and a lantern hood hanging from the arm end, on a plain round base, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   160,
+   50,
+   520
+  ],
+  "yaw": 0,
+  "tris": 3000,
+  "front": "-Y",
+  "note": "arm points one way: check the yaw",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StBollard": {
+  "prompt": "a short black cast-iron bollard with a rounded top and one white band, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   28,
+   28,
+   90
+  ],
+  "yaw": 0,
+  "tris": 1000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StBinBags": {
+  "prompt": "a heap of black rubbish bags and a flattened cardboard box piled against a wall, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   130,
+   90,
+   80
+  ],
+  "yaw": 0,
+  "tris": 2000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StCrates": {
+  "prompt": "a stack of empty wooden bottle crates beside two metal beer kegs, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   150,
+   100,
+   110
+  ],
+  "yaw": 0,
+  "tris": 3000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StBarTable": {
+  "prompt": "a small round outdoor pub table of black iron with two round wooden stools, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   110,
+   110,
+   95
+  ],
+  "yaw": 0,
+  "tris": 2500,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StChalkboard": {
+  "prompt": "an A-frame pavement sign with a plain blank black board in a wooden frame, nothing written on it, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   60,
+   50,
+   100
+  ],
+  "yaw": 0,
+  "tris": 1500,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StTreeStreet": {
+  "prompt": "a street tree with a thick straight trunk and a big round dense crown of dark green leaves in clumps, standing in a square iron tree guard in the pavement, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   360,
+   360,
+   680
+  ],
+  "yaw": 0,
+  "tris": 5000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StWall": {
+  "prompt": "a low red brick garden wall segment with stone coping on top and a black wrought-iron railing set into it with spear tips, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   400,
+   40,
+   150
+  ],
+  "yaw": 0,
+  "tris": 3000,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ },
+ "StCat": {
+  "prompt": "a small black and white cat sitting upright on the ground seen from the side, tail curled round its feet, watching, no lettering, no text, no logos, no signs with writing, simple clean shapes, flat hand-painted colours, low detail",
+  "size": [
+   30,
+   50,
+   40
+  ],
+  "yaw": 0,
+  "tris": 1500,
+  "front": "-Y",
+  "note": "",
+  "set": "Street",
+  "replaces": [],
+  "place": null
+ }
+}

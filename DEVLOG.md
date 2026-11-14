@@ -3569,3 +3569,23 @@ hall's figures (ACCharge, the 141 lane told and merging). Sounds and voice about
 **Tested and not.** Framed: the dock, Vee's fall (lines, aim, prompt), death. Package: unattended to the end card through
 141, no crash; the hall at 18.7 ms with 141 figures (other sessions' editors were loading the card). The settings apply,
 the stair mark, the kitchen overlap and the levels are built and not heard or seen by a person.
+
+### 2026-11-14 (night), the street: Rodin pieces assembled in Blender (claude-street; on the human's word, off NOW.md's page)
+His brief: the game opens with Clyde stepping off a bus at the end of his street, on a call from the agency, refusing;
+he cuts it and walks home. Dark street, lamps lit, a small bar with neon, moonlight, stars.
+- **Generated:** 25 pieces with Hyper3D Rodin Gen-2.5-Medium (raw, 8,000 faces, then fitted to size by
+  `Handoff/props/scripts/fit_generated.py`), one attempt each, none retried: three terrace blocks, his house, the corner
+  bar, a shut shop, three neon signs (no lettering), bus, bus shelter, van, coupe, pillar box, hydrant, pole, curved
+  lamp, bollard, bags, crates, bar table, chalkboard, street tree, railing wall, cat. Prompts: `Handoff/street/pieces.json`;
+  calls: `Handoff/props/rodin_log.jsonl`. **12.5 credits; balance 385 before, 372.5 after.** Reused from Nov 12: street
+  lamp, car, bicycle, dustbin, bench.
+- **Assembled** by `Handoff/street/build_street.py` (Blender 5.1, background): 161 placements on a 120 m street, bus stop
+  at x = 0, the bar and its neon at about x = 50, his house closing the far end; placements in Unreal cm and yaw in
+  `street_layout.json`; frames from eye height in `Handoff/street/preview/`. Lit windows and neon glow are made in
+  Blender by letting the yellow (windows) or brightest (neon) parts of each piece's own texture emit.
+- **Stand-ins, not finished:** the road, pavements, gardens, wires, moon disc and the star sky are Blender stand-ins.
+  The neon glow and window glow need an emissive material in Unreal. `street.blend` and `street_assembled.glb` (about
+  175 MB each) are not committed; `python`-free to rebuild: run the script.
+- **Not tested:** nothing is in the game; not played; no collision, no lights in Unreal, no audio. The bar's windows
+  read too bright; the pole's crossbar was stretched; the second rows of houses and trees are copies, there to hide the
+  horizon.
