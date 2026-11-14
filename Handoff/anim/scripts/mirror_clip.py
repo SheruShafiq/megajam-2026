@@ -51,6 +51,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--body", required=True)
     ap.add_argument("--mesh", default="", help="the body's mesh when it does not sit at /Game/Characters/<Body>/<body>_ue (VeeV3: in Wife)")
+    ap.add_argument("--skel", default="", help="the AsCharged/Poses/<skel>_skeleton.json to read the bone hierarchy from (default: the body); a v3 body shares its donor's (AxonV3: brotherv2)")
     ap.add_argument("--src", required=True)
     ap.add_argument("--dst", required=True)
     ap.add_argument("--no-mirror", action="store_true", help="copy the clip instead of mirroring it (use with --root-floor)")
@@ -66,7 +67,7 @@ def main():
     c = uemcp.Client(timeout=900)
     d = c.python(os.path.join(HERE, "ue_pose_dump.py"), {"anim": "/Game/Anim/%s/A_%s" % (a.body, a.src), "fps": 30})
     names = d["names"]
-    dumped = __import__("json").load(open(os.path.join(REPO, "AsCharged", "Poses", "%s_skeleton.json" % a.body.lower()), encoding="utf-8"))
+    dumped = __import__("json").load(open(os.path.join(REPO, "AsCharged", "Poses", "%s_skeleton.json" % (a.skel or a.body).lower()), encoding="utf-8"))
     parent_of = {b["name"]: b["parent"] for b in dumped["bones"]}
     parents = [parent_of.get(n, "None") for n in names]
     idx = {n: i for i, n in enumerate(names)}

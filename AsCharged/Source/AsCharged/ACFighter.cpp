@@ -44,6 +44,13 @@ static TAutoConsoleVariable<int32> CVarVeeVid(
 static TAutoConsoleVariable<FString> CVarVeeReverse(
 	TEXT("ac.VeeReverse"), TEXT("0 1 0"),
 	TEXT("With ac.VeeVid 1: the axis in hand space the knife is turned half round about for the reverse grip. When the knife is taken."));
+// Generated-video clips for the rest of the cast (claude-vidmo, Nov 14, Handoff/anim/vidmo), behind switches, today's the default.
+static TAutoConsoleVariable<FString> CVarClipSwap(TEXT("ac.ClipSwap"), TEXT(""),
+	TEXT("Any clip in any slot, for testing: 'Body:Slot=Clip;...' (Body: Clyde, Vee, Axon, Faceless, Judge), e.g. 'Judge:Preside=Vid_JudgeRead'. Play start."));
+static TAutoConsoleVariable<int32> CVarJudgeVid(TEXT("ac.JudgeVid"), 0,
+	TEXT("The judge from video: 1 the generated judge (three raps, the verdict strike, presiding), 2 the take the human's wife performed; 0 today's. Play start."));
+static TAutoConsoleVariable<int32> CVarCastVid(TEXT("ac.CastVid"), 0,
+	TEXT("Clyde's shot and Axon's aim, shot, hit and drag on the floor from generated video; 0 today's. Play start."));
 static TAutoConsoleVariable<FString> CVarVeeParried(TEXT("ac.VeeParried"), TEXT(""), TEXT("Vee's 'blow thrown off' by clip name (Vid_Parried); empty: today's. Play start."));
 static TAutoConsoleVariable<FString> CVarVeeHitLight(TEXT("ac.VeeHitLight"), TEXT(""), TEXT("Vee's light hit taken (Vid_HitLight). Play start."));
 static TAutoConsoleVariable<FString> CVarVeeHitHard(TEXT("ac.VeeHitHard"), TEXT(""), TEXT("Vee's hard hit taken, Hit_Front and Hit_Hard (Vid_HitHard). Play start."));
@@ -460,6 +467,37 @@ void AACFighter::SetBody(EACBody NewBody)
 			Clips.Remove(Name);
 		}
 	}
+	// Generated-video clips by switch (ac.JudgeVid, ac.CastVid) or any clip in any slot (ac.ClipSwap), read at play start.
+	{
+		static const TCHAR* BodyNames[] = { TEXT("Clyde"), TEXT("Vee"), TEXT("Axon"), TEXT("Faceless"), TEXT("Judge"), TEXT("ElderMan"), TEXT("ElderWoman") };
+		FString Spec = CVarClipSwap.GetValueOnGameThread();
+		const int32 JudgeVid = CVarJudgeVid.GetValueOnGameThread();
+		if (JudgeVid == 1)
+		{
+			Spec += TEXT(";Judge:Preside=Vid_JudgePreside;Judge:Gavel_Strike=Vid_JudgeOrder;Judge:Gavel_Strike_Held=Vid_JudgeVerdict");
+		}
+		else if (JudgeVid == 2)
+		{
+			Spec += TEXT(";Judge:Preside=Vid_JudgeHer1;Judge:Gavel_Strike=Vid_JudgeHerStrike;Judge:Gavel_Strike_Held=Vid_JudgeHerStrike");
+		}
+		if (CVarCastVid.GetValueOnGameThread() != 0)
+		{
+			Spec += TEXT(";Clyde:Pistol_Fire=Vid_ClydeShot;Axon:Pistol_Aim=Vid_AxonAim;Axon:Pistol_Fire=Vid_AxonShot;Axon:Hit_Heavy=Vid_AxonHit;Axon:Hit_Front=Vid_AxonHit;Axon:Crawl=Vid_AxonDrag");
+		}
+		const FString Mine = (Index >= 0 && Index < UE_ARRAY_COUNT(BodyNames)) ? FString(BodyNames[Index]) : FString();
+		TArray<FString> Entries;
+		Spec.ParseIntoArray(Entries, TEXT(";"), true);
+		for (const FString& Entry : Entries)
+		{
+			FString Who, Rest, Slot, Pick;
+			if (Entry.TrimStartAndEnd().Split(TEXT(":"), &Who, &Rest) && Rest.Split(TEXT("="), &Slot, &Pick)
+				&& Who.Equals(Mine, ESearchCase::IgnoreCase) && EnsureClip(Pick.TrimStartAndEnd()))
+			{
+				Clips.Add(FName(*Slot.TrimStartAndEnd()), Clips.FindRef(FName(*Pick.TrimStartAndEnd())));
+				UE_LOG(LogTemp, Display, TEXT("ACClipSwap: %s %s <- %s"), *Mine, *Slot, *Pick);
+			}
+		}
+	}
 	ApplyGait();
 	RefreshGrip();
 	const EACPose Shown = ShownPose;
@@ -533,6 +571,10 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 				break;
 			case EACPose::Preside:
 				Living = TEXT("Preside");   // a body without it keeps the keyed stance
+				break;
+			case EACPose::Plead:
+				// down on a shot leg, dragging himself away (Axon, ac.CastVid 1); a body without the clip keeps the keyed pose
+				Living = Clips.Contains(TEXT("Crawl")) ? TEXT("Crawl") : nullptr;
 				break;
 			case EACPose::Parry: case EACPose::ParryLow: case EACPose::ParrySide: case EACPose::ParryHigh:
 				// The drawn blade; or the knife in the left hand, raised across the body; or the sheath in both hands.
