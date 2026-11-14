@@ -235,11 +235,34 @@ void AACPlayer::Tick(float DeltaSeconds)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const bool bInCut = Combat && Combat->IsInCut();
 	UCharacterMovementComponent* Move = GetCharacterMovement();
+	// The grip's last polish (Nov 14 evening): while he aims, the pistol turns in his fist (up to 35 degrees) to point
+	// where the reticle points; the aiming clip cocks his wrist up and the barrel used to point above the shot.
+	if (GetHeldRight() == EACHeld::Pistol && !PistolGripRel.Equals(FTransform::Identity) && RightItem && Camera)
+	{
+		RightItem->SetRelativeTransform(PistolGripRel);
+		if (IsAiming() && !bForceAim)
+		{
+			const FTransform Item = RightItem->GetComponentTransform();
+			const FVector Barrel = Item.TransformVectorNoScale(FVector::UpVector).GetSafeNormal();   // the mesh's Z: the barrel
+			const FVector Grip = Item.GetLocation();
+			const FVector Target = Camera->GetComponentLocation() + Camera->GetForwardVector() * 3000.0f;
+			const FVector Want = (Target - Grip).GetSafeNormal();
+			FQuat Delta = FQuat::FindBetweenNormals(Barrel, Want);
+			FVector Axis;
+			float Angle = 0.0f;
+			Delta.ToAxisAndAngle(Axis, Angle);
+			Angle = FMath::Min(Angle, FMath::DegreesToRadians(35.0f));
+			Delta = FQuat(Axis, Angle);
+			FTransform Turned = Item;
+			Turned.SetRotation(Delta * Item.GetRotation());
+			RightItem->SetWorldTransform(Turned);
+		}
+	}
 	// His second play (Nov 14): "why does Clyde constantly have his gun out". It is under his coat until he aims, fires
 	// or reloads, and goes back a moment after; in the first fight, where he will not use it, it never comes out.
 	if (Agency == EACAgency::Fight && !bForceAim)
 	{
-		const bool bWantGun = bGunAllowed && (IsAiming() || T - LastFireStamp < 1.4 || ReloadStamp >= 0.0);
+		const bool bWantGun = bGunAllowed && (IsAiming() || T - LastFireStamp < 0.7 || ReloadStamp >= 0.0);
 		if (bWantGun)
 		{
 			LastWantGun = T;
@@ -250,7 +273,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 				UACSoundBank::Play(this, TEXT("holster"), 0.35f, 1.15f, 0.05f);
 			}
 		}
-		else if (GetHeldRight() == EACHeld::Pistol && T - LastWantGun > 0.9)
+		else if (GetHeldRight() == EACHeld::Pistol && T - LastWantGun > 0.45)
 		{
 			Hold(EACHeld::None, GetHeldLeft());
 			bHolstered = true;
@@ -1062,6 +1085,7 @@ bool AACPlayer::Fire()
 		if (AACEnemy* Enemy = Cast<AACEnemy>(Hit.GetActor()))
 		{
 			Enemy->TakeShot(bSteady ? GunDamage * 2.0f : GunDamage, Target, (Target - Muzzle).GetSafeNormal());
+			HitConfirmRealStamp = FPlatformTime::Seconds();
 			if (UACCombatSubsystem* Landed = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 			{
 				Landed->Hitstop(bSteady ? 0.08f : 0.045f);   // A1: his own bullet landing is felt too

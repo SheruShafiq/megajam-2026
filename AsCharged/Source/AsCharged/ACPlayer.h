@@ -116,6 +116,8 @@ public:
 	float SinceHitReal() const { return static_cast<float>(FPlatformTime::Seconds() - HitRealStamp); }
 	float SinceFireReal() const { return static_cast<float>(FPlatformTime::Seconds() - FireRealStamp); }
 	double FireRealStamp = -100.0;
+	double HitConfirmRealStamp = -100.0;   // his shot found someone
+	float SinceHitConfirmReal() const { return static_cast<float>(FPlatformTime::Seconds() - HitConfirmRealStamp); }
 	bool IsDead() const { return Mode == EACPlayerMode::Dead; }
 	int32 GetHealth() const { return Health; }
 	int32 GetMaxHealth() const { return MaxHealth; }

@@ -730,42 +730,64 @@ void AACHUD::DrawHUD()
 				// Where a shot will go: bright with the pistol raised, faint when it would be fired from the hip.
 				// A dot and four ticks, each on a dark edge so it reads on a lit wall and in the dark (A0: a crosshair
 				// he can see; the old 5 px dot at 40% was lost on every set).
-				// His second play (Nov 14): "just give me a dot that's reactive". One dot; a shot kicks it open into a ring that
-				// closes again; the rounds show round it only while reloading (the turn he liked) or when two or fewer are left.
-				const float Alpha = Player->IsAiming() ? 0.95f : 0.6f;
-				const float Cx = W * 0.5f, Cy = H * 0.5f, Edge = 1.0f * S;
+				// The reticle (his notes, Nov 14 evening: "a dot that's reactive ... needs a lot more polish"): the film camera's
+				// focus mark. A dot, and four small corner brackets round it that close in while he holds his aim, kick open
+				// on a shot, flush red for a beat when the shot finds someone, and turn as the rounds come back. The rounds
+				// themselves only when two or fewer are left: small marks under the lower brackets. Nothing else.
+				const float Cx = W * 0.5f, Cy = H * 0.5f;
+				const bool bAim = Player->IsAiming();
+				const float Alpha = bAim ? 0.92f : 0.55f;
+				static float Hold = 0.0f;
+				Hold = FMath::FInterpTo(Hold, bAim ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), 7.0f);
 				const float SinceShot = Player->SinceFireReal();
-				const float Kick = SinceShot < 0.22f ? 1.0f - SinceShot / 0.22f : 0.0f;
-				const float Dot = (Player->IsAiming() ? 4.0f : 3.0f) * S;
-				DrawRect(FLinearColor(0, 0, 0, Alpha * 0.7f), Cx - Dot * 0.5f - Edge, Cy - Dot * 0.5f - Edge, Dot + 2 * Edge, Dot + 2 * Edge);
-				DrawRect(FLinearColor(1, 0.97f, 0.9f, Alpha), Cx - Dot * 0.5f, Cy - Dot * 0.5f, Dot, Dot);
-				if (Kick > 0.0f)
+				const float Kick = SinceShot < 0.25f ? FMath::Square(1.0f - SinceShot / 0.25f) : 0.0f;
+				const float SinceHit = Player->SinceHitConfirmReal();
+				const float Hit = SinceHit < 0.35f ? 1.0f - SinceHit / 0.35f : 0.0f;
+				const float Back = (Player->bGunAllowed && Player->GetTool() != EACTool::Sword) ? Player->GetReload01() : 0.0f;
+				const FLinearColor Ink(FMath::Lerp(1.0f, 0.95f, Hit), FMath::Lerp(0.97f, 0.32f, Hit), FMath::Lerp(0.9f, 0.25f, Hit), Alpha);
+				const FLinearColor Edge(0, 0, 0, Alpha * 0.6f);
+				const float Th = FMath::Max(1.0f, 1.5f * S);
+				// the dot
+				const float Dot = (bAim ? 3.0f : 2.5f) * S;
+				DrawRect(Edge, Cx - Dot * 0.5f - S, Cy - Dot * 0.5f - S, Dot + 2.0f * S, Dot + 2.0f * S);
+				DrawRect(Ink, Cx - Dot * 0.5f, Cy - Dot * 0.5f, Dot, Dot);
+				// the brackets: half-size from 16 (hip) to 11 (aimed), opened by a shot, turned by a reload
+				const float Half = (FMath::Lerp(16.0f, 11.0f, Hold) + 9.0f * Kick + 2.0f * FMath::Sin(Back * PI)) * S;
+				const float Arm = 5.0f * S;
+				const float Turn = Back * 0.5f * PI;
+				const auto Point = [&](float X, float Y) { return FVector2D(Cx + X * FMath::Cos(Turn) - Y * FMath::Sin(Turn), Cy + X * FMath::Sin(Turn) + Y * FMath::Cos(Turn)); };
+				for (int32 Corner = 0; Corner < 4; ++Corner)
 				{
-					const float Ring = (6.0f + 14.0f * (1.0f - Kick)) * S;
-					for (int32 Index = 0; Index < 16; ++Index)
+					const float SX = (Corner % 2 == 0) ? -1.0f : 1.0f;
+					const float SY = (Corner < 2) ? -1.0f : 1.0f;
+					const FVector2D C0 = Point(SX * Half, SY * Half);
+					const FVector2D CA = Point(SX * (Half - Arm), SY * Half);
+					const FVector2D CB = Point(SX * Half, SY * (Half - Arm));
+					for (const TPair<FVector2D, FVector2D>& Seg : { TPair<FVector2D, FVector2D>(C0, CA), TPair<FVector2D, FVector2D>(C0, CB) })
 					{
-						const float A = Index * 2.0f * PI / 16.0f;
-						DrawRect(FLinearColor(1, 0.97f, 0.9f, Alpha * Kick), Cx + Ring * FMath::Cos(A) - S, Cy + Ring * FMath::Sin(A) - S, 2.0f * S, 2.0f * S);
+						FCanvasLineItem Shadow(Seg.Key + FVector2D(S, S), Seg.Value + FVector2D(S, S));
+						Shadow.SetColor(Edge);
+						Shadow.LineThickness = Th;
+						Canvas->DrawItem(Shadow);
+						FCanvasLineItem Stroke2(Seg.Key, Seg.Value);
+						Stroke2.SetColor(Ink);
+						Stroke2.LineThickness = Th;
+						Canvas->DrawItem(Stroke2);
 					}
 				}
 				if (Player->bGunAllowed && Player->GetTool() != EACTool::Sword)
 				{
 					const int32 Full = FMath::Max(Player->GetMaxRounds(), 1);
-					const float Back = Player->GetReload01();
 					const int32 Shown = Back > 0.0f ? FMath::FloorToInt(Back * Full) : Player->GetRounds();
-					if (Back > 0.0f || Shown <= 2)
+					if (Back <= 0.0f && Shown <= 2)
 					{
-						const float Turn = Back > 0.0f ? Back * 2.0f * PI : 0.0f;
-						const float Ring = 26.0f * S, Pip = 3.0f * S;
-						for (int32 Index = 0; Index < Full; ++Index)
+						for (int32 Index = 0; Index < Shown; ++Index)
 						{
-							const float A = Turn - 0.5f * PI + Index * 2.0f * PI / Full;
-							DrawRect(Index < Shown ? FLinearColor(1, 0.97f, 0.9f, Alpha * 0.9f) : FLinearColor(0.5f, 0.48f, 0.45f, Alpha * 0.3f),
-								Cx + Ring * FMath::Cos(A) - Pip * 0.5f, Cy + Ring * FMath::Sin(A) - Pip * 0.5f, Pip, Pip);
+							DrawRect(Ink, Cx - (Shown - 1) * 3.5f * S + Index * 7.0f * S - 1.5f * S, Cy + Half + 6.0f * S, 3.0f * S, 3.0f * S);
 						}
-						if (Shown <= 0 && Back <= 0.0f)
+						if (Shown <= 0)
 						{
-							TypeAt(TEXT("r  reload"), Cx, Cy + Ring + 10.0f * S, 18.0f, FLinearColor(0.93f, 0.91f, 0.86f, 0.75f), TEXT("TypedItalic"), 60, 0);
+							TypeAt(TEXT("r  reload"), Cx, Cy + Half + 8.0f * S, 18.0f, FLinearColor(0.93f, 0.91f, 0.86f, 0.75f), TEXT("TypedItalic"), 60, 0);
 						}
 					}
 				}

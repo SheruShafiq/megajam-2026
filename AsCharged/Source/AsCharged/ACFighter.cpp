@@ -604,7 +604,9 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 				break;
 			case EACPose::Idle: case EACPose::G_Ready:
 				// A pistol at rest: the arm carried clear of the thigh (in the plain idle the gun sinks into the leg).
-				Living = RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh ? TEXT("Pistol_Rest") : nullptr;
+				// (his grip notes, Nov 14: the rest clip carried the pistol barrel-up beside his face; for the player a drawn gun is
+				// an aimed gun now, so the rest clip is the gunmen's only)
+				Living = RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh && !IsPlayerControlled() ? TEXT("Pistol_Rest") : nullptr;
 				break;
 			case EACPose::Preside:
 				Living = TEXT("Preside");   // a body without it keeps the keyed stance
@@ -1072,6 +1074,7 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 			const FVector GripMiddle(-5.0f, 0.0f, 0.5f);   // halfway down the grip, in the pistol's own space
 			RightItem->SetRelativeRotation(Turn);
 			RightItem->SetRelativeLocation(RightItemGrip.GetLocation() - Turn.RotateVector(GripMiddle));
+			PistolGripRel = RightItem->GetRelativeTransform();
 		}
 	}
 	if (Right == EACHeld::KnifeForward && CVarCandKnife.GetValueOnGameThread() != 0 && Clips.Contains(TEXT("Grip_Knife_R_V3")))

@@ -111,6 +111,7 @@ public:
 	/** The lower foot kept on the floor (his note 23): the body settles by up to 10 cm. */
 	void PlantFeet(float DeltaSeconds);
 	float PlantSunk = 0.0f;
+	FTransform PistolGripRel = FTransform::Identity;   // the pistol as the hand's bones set it, before the aim's turn
 
 	/** A flash on the blade just before a blow lands. */
 	void SetGlint(bool bOn);
