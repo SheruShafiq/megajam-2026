@@ -65,6 +65,9 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargeDashCut` | 1 | the dash cuts up to four in its line (0: it only moves him, stopping at a body) |
 | `ac.ChargeHisLight` | 700 | the small light that rides with him, figures only, cd (0: none) |
 | `ac.ChargeNudge` | 1 | how hard the dead are thrown aside by his dash, step and blasts (0: they lie still) |
+| `ac.ChargeMono` | 1 | black and white, only the blood red (0: colour; read when the scene begins) |
+| `ac.ChargePress` | 0.25 | how far the camera rides back and up in a crowd (1: the old) |
+| `ac.ChargeBleed` | 1 | how much blood a kill throws (0.35: the old amount) |
 | `ac.ChargeKillBeat` | 0.3 | seconds after a kill before the next cut (a press in it waits) |
 | `ac.ChargeTellLines` | 0 | 1: the old line of light from each drawn gun; 0: a glint at the muzzle |
 | `ac.ChargeEndShot` | 1 | the low shot on the 114th, held until the cut to the judge (0: his camera stays) |

@@ -219,6 +219,34 @@ light of his own, no closing shot). Main has since made the count 141 (`AACDirec
 - Two lane editors were found open at once (a stop reported success and left it running); both closed, the level
   rebuilt in one. Check the count after a stop.
 
+## 12. His play of the 141 (Nov 14, 23:20): ten notes, all taken (23:20-00:20)
+- **"You put her in my house" twice:** the take itself was two takes back to back (two bursts of voice, measured).
+  Now screamed once ("You put her in my house!", over the opening picture); the handler line gone ("he doesn't wanna
+  know"); as he takes control the whole hall turns on him (`AACCharge::Roar`), the talk stops, the nearest shout.
+- **The camera went high on every melee hit:** it rode back 170 cm and up 110 in a press; now a quarter of that
+  (`ac.ChargePress` 0.25).
+- **His screams in the fight:** ten lines in his voice ("I loved her!", "You animals!", "What haven't I done for you?!",
+  "Why me?!", "Eleven years!", "She was my wife!", "Look at me!", "Who's next?!", "You took everything!", "He was my
+  brother!"), one every 4.5 s at most, each once before any repeats. Three were trimmed by their shape (a long breath
+  before one, one said twice). Not heard.
+- **The sword's parries:** with the katana, what comes at him is cut aside with one fast stroke (cut or sweep in turn),
+  sparks off the blade, the steel ringing; the knife keeps its deflect.
+- **The firm walked without walking:** the walking clips under whatever pose each holds (a gun stays up).
+- **The firm speaks:** twenty shouts in five stock voices no one else in the film has, a woman's for the women's
+  bodies ("Call security!", "Who is this?!", "Not me, not me, not me!", "He's got a blade!", "Run!" ...), one each
+  at most, more in the seconds after his scream. "Not me" is a plea: the brief said nobody pleads; his word now.
+  One line ("Shoot him!") was refused by the voice service's content filter; "Somebody grab him!" instead.
+- **"A lot more blood":** every blade kill throws two sprays (about three times the drops), shots and blasts too, red
+  where white sparks were (`ac.ChargeBleed`). Still brief and nothing stays (Teen, CLAUDE.md rule 4).
+- **Black and white, only the blood red:** see `make_charge_look.py`: the scene's blood in a key green, a post-process
+  that turns everything grey but that green, which becomes red. The first grey was nearly black (the hall is lit in
+  red); the grey now leans on each pixel's brightest channel. On through the dream judge; the court is in colour.
+- **The judge standing, no background, the side view breaking the illusion:** seated (set 30 cm lower behind the
+  bench, as the court's judge is), seen from low behind Clyde's left shoulder with the red wall and the bench light
+  behind; Clyde's own cut paced across the shot to land a beat after the gavel. Fixed on the way: a step still
+  running at the end pulled him out of the shot; his light lit the bench behind him.
+- Voices: fal ElevenLabs, about $0.05 for 31 lines.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
@@ -229,7 +257,8 @@ light of his own, no closing shot). Main has since made the count 141 (`AACDirec
 | Nov 14 17:00 | Rodin Gen-2.5-High via `gen_held.py` | Katana | 0.5 credit (400.5 -> 400.0) |
 | Nov 14 17:50 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_rage_1..6, gr_clyde_cry_1..2 (his voice) | about $0.03 |
 | Nov 14 20:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sheath | about $0.002 |
-| Nov 14 22:20 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_handler, vo_hall_house (Clyde's voice) | about $0.012 |
+| Nov 14 22:20 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_handler, vo_hall_house (Clyde's voice; retired 23:30) | about $0.012 |
+| Nov 14 23:25 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_scream, gr_clyde_bark_1..10, gr_firm_*_1..4 (31 lines; one refused and rewritten) | about $0.05 |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.
