@@ -1242,7 +1242,9 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	{
 		UACSoundBank::Play(this, TEXT("charge_boom"), Count >= 114 ? 1.0f : 0.75f, 1.0f, 0.02f);
 	}
-	UACSoundBank::Music(this, TEXT("music_charge"), 0.52f + 0.03f * FMath::Min(Chain, 14), 0.4f);
+	// The bed climbs with the chain, but stays under his voice (measured: his rage takes are about 3 dB under the
+	// cue at full level, and the drums sit on top of both).
+	UACSoundBank::Music(this, TEXT("music_charge"), 0.5f + 0.02f * FMath::Min(Chain, 12), 0.4f);
 	if (Count == 1)
 	{
 		UACSoundBank::Play(this, TEXT("gallery_gasp"), 0.8f);   // they had no idea
@@ -1730,6 +1732,15 @@ void AACCharge::TickHall(float DeltaSeconds)
 		{
 			SetLit(Light->GetLightComponent(), Lamp.Base * (1.0f + Flare));   // the flare and the pulse
 		}
+		if (DoneAt >= 0.0)
+		{
+			// The 114th is down: the house lights come up, as on a set after "cut", and the hall shows what he did
+			// (it was a black frame: the lamps had died with their people and the spot went out).
+			const float Up = FMath::Clamp(static_cast<float>(FPlatformTime::Seconds() - DoneAt - 0.12) / 0.55f, 0.0f, 1.0f);
+			const float From = Lamp.DieAt >= 0.0 && T >= Lamp.DieAt ? 0.12f : 1.0f;
+			SetLit(Light->GetLightComponent(), Lamp.Base * FMath::Lerp(From, 1.0f, Up * Up * (3.0f - 2.0f * Up)));
+			continue;
+		}
 		if (Lamp.DieAt >= 0.0 && T >= Lamp.DieAt)
 		{
 			if (!Lamp.bHeard)
@@ -1874,7 +1885,7 @@ void AACCharge::Rage(float Chance, bool bCry)
 	RageAt = Real + (bCry ? 1.0 : 0.0);
 	const FName Take = bCry ? FName(*FString::Printf(TEXT("gr_clyde_cry_%d"), FMath::RandRange(1, 2)))
 		: FName(*FString::Printf(TEXT("gr_clyde_rage_%d"), FMath::RandRange(1, 6)));
-	UACSoundBank::Play(this, Take, bCry ? 0.95f : 0.8f, FMath::FRandRange(0.96f, 1.04f), 0.0f, Him->GetRootComponent());
+	UACSoundBank::Play(this, Take, 1.0f, FMath::FRandRange(0.96f, 1.04f), 0.0f, Him->GetRootComponent());
 }
 
 void AACCharge::Report() const
@@ -1894,7 +1905,7 @@ void AACCharge::TickCamera()
 		const float Real = static_cast<float>(FApp::GetDeltaTime());
 		FollowSpot->SetWorldLocation(FMath::VInterpTo(FollowSpot->GetComponentLocation(), Want, Real, 10.0f));
 		FollowSpot->SetWorldRotation(((Him->GetActorLocation() + FVector(0, 0, 60.0f)) - FollowSpot->GetComponentLocation()).Rotation());
-		SetLit(FollowSpot, DoneAt >= 0.0 ? 0.0f : CVarChargeSpot.GetValueOnGameThread());
+		SetLit(FollowSpot, bDone ? 0.0f : CVarChargeSpot.GetValueOnGameThread());   // on him until the cut to the judge
 	}
 	if (!Him || !Him->Boom || Him->IsAiming())
 	{

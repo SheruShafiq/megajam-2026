@@ -142,6 +142,24 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
   `ac.ChargeKnifeRight`; seen at a distance only, not yet in close-up.
 - The test hand gives up on a weapon it cannot reach (a run took 189 s).
 
+## 9. Close-ups and the floating furniture (20:00-20:15)
+- His knife in his right hand, now seen close (`-ACChargeClose` puts the camera beside the hand through each burst):
+  the handle sits in the fist, the blade forward. The close-up test had never run: `FParse::Value` stops at a comma,
+  so `-ACChargeBurst=step,close` read as `step` (and `blast,heavy` matched `last` inside `blast`). The list is now
+  split into whole names.
+- The dream hall's floating bed, table, door and dock hung at 3-6 m: the bed stood in his camera over the crowd and
+  the dock sat in the follow spot's beam, so he went dark in some frames. Lifted to 7-8 m (still in the wide shot,
+  over his lens and the spot) and they cast nothing. Framed again from the player's camera: lit through the dash.
+- **Packaged Shipping (20:10):** `tools/package.ps1`, 2.5 min, 660 MB zip; run offscreen from `Packaged/AsCharged/Windows`
+  with `-ACBeat=21 -ACAutoPlay -ACAutoShots -ACAutoQuit`: the 114 to the end card, no crash, bodies fall and rest by
+  physics as in the editor. Beat 21 at 1080p on this PC: mean 10.8 ms (92 fps), worst 33.9 ms, 1 frame over 33 ms
+  in 2,776. His RTX 4060 laptop: not measured.
+- The packaged run's last frame of the 114 was black: the lamps had died with their people and the follow spot went
+  out with the 114th. Now the house lights come up as the 114th falls (a set after "cut"; lamps back to full in
+  0.7 s) and the spot stays on him until the cut to the judge.
+- The mix, by numbers (no ears here): his rage takes measured about 3 dB under the charge music at its old top level
+  (0.94). The music now climbs only to 0.74 with the chain, and the rage takes play at full volume. Not heard.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
