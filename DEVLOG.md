@@ -3503,7 +3503,7 @@ then left for two hours with "test the game rigorously until you find a flaw to 
   struck and the next written; at the court's turn the court stamps AS CHARGED and the pencil crosses it out for
   "the night, uncut"; the rounds are the strip's perforations; the reticle a dot that opens into a ring on a target.
   Four generated sounds ($0.01). `ac.Workprint 0` restores the old HUD; `ac.WorkprintShow 1|2` shows the parry marks.
-  Framed as sequences: title, handover, death, notes, parry; the ring on a target not seen. Package at 23:15:
+  Framed as sequences: title, handover, death, notes, parry; the ring on a target not seen. Package at 21:45:
   unattended to the end card, 9.3 ms mean.
 **Tested and not.** Each fix framed from the player's camera at full size; the clock's hand measured (6 degrees a
 second, clockwise); two packages with unattended runs. Not played by him since his third notes.
@@ -3552,7 +3552,7 @@ the arm aims by the solver the game already has, numbers in the self-play log, h
 **Cost.** Nothing spent. **Tested.** Nothing built or changed in the game; the diagnosis is from frames and source.
 At sheet size this session passed one of the six holds as well: the reason the proof is numbers and his eye.
 
-### 2026-11-14, 23:45 to 00:40 by the PC clock: his wife's and brother's blind play, fixed (claude-main, driving)
+### 2026-11-14, 22:00 to 22:40 by the PC clock: his wife's and brother's blind play, fixed (claude-main, driving)
 **What the human did.** Had his wife and brother play the full build blind and wrote down what they hit: the game
 follows the happy path and breaks when a player experiments.
 **What the AI did (Claude Opus 5.5).** Dialogue lifted 4.6 dB with gentler fall-off, room tone and effects ducked under a
