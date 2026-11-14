@@ -163,6 +163,10 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
   the point lamps light the ceiling about twelve times more than the floor). Framed: the red walls and ceiling went
   black and the pools were faint; the hall lost its look. Reverted in `make_sets.py`; the charge still accepts either
   kind of lamp (a point light, or a cone pointing straight down).
+- Repackaged at 20:27 (`Packaged/AsCharged/Lane114_AsCharged.zip`, current code): ran to the end card again, no
+  crash. Its frame times are not valid: the driver's packaged self-play ran at the same minute, and both games write
+  `%LOCALAPPDATA%\AsCharged\Saved` (my files removed from it, the driver told on the board). Before a packaged run:
+  check no `AsCharged*` process is running.
 
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
