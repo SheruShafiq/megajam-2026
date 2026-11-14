@@ -112,8 +112,12 @@ In this order; time-box: guns right in every scene by 05:00, or `ac.GunHold 0` (
 - [ ] **P6. Only then, the worst five body poses,** not a pass over everything: Axon on the roof (both fists up,
       nothing in them), Clyde idle in the 114 (both arms hanging stiff, away from his body), and three the driver
       picks from the same run. His dock pose stays: he loves it.
-**To ask him (his character):** Clyde's glove is black on a black coat and cannot be read lowered or in the dark;
-a grey knuckle line like the coat's seams would let the hand be seen. Not done without his yes.
+- [ ] **P7. Clyde's glove can be read (his yes, Nov 14, 22:45: "Yes, add it"), before P4's sheet.** It is black on a
+      black coat and cannot be seen lowered or in the dark. A grey knuckle line like the coat's seams: the edges of
+      the fingers and the knuckles, in the ink the coat already has, no more than that; his model is not
+      regenerated or reshaped. In the material first (the glove's own edge light, tuned at the film's grey of 5);
+      if it has to be in the texture, through the image tool on his own map, never drawn by hand. Axon's gloves
+      already read (frame 5 of the sheet): that is the level. Switch back: `ac.GloveInk 0`.
 **What waits for this:** 75 to 83 and 68, 72, 71 below. Hands are in every scene a judge sees.
 
 ## From the idea store, on his yes (Nov 14, 20:50: "I like all your ideas ... add them to the driver's work list")
