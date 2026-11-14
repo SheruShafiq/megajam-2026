@@ -32,6 +32,10 @@ NEW = {
     "clydev3": ("Handoff/characters_in/meshy_20261113/fitted/clydev3_ue.glb", "Accused", "SK_ClydeV3"),
     "judgev3": ("Handoff/characters_in/meshy_20261113/fitted/judgev3_ue.glb", "Faceless", "SK_JudgeV3"),
     "axonv3": ("Handoff/characters_in/meshy_20261113/fitted/axonv3_ue.glb", "Brother", "SK_AxonV3"),
+    # his background figures (claude-cast, Nov 14 night; fitted against the clip donors): the court's gallery
+    "npc_ponytail": ("Handoff/characters_in/meshy_20261113/fitted/npc/npc_ponytail_ue.glb", "Wife", "SK_NpcPonytail"),
+    "npc_suitm": ("Handoff/characters_in/meshy_20261113/fitted/npc/npc_suitm_ue.glb", "Faceless", "SK_NpcSuitM"),
+    "npc_casual": ("Handoff/characters_in/meshy_20261113/fitted/npc/npc_casual_ue.glb", "Faceless", "SK_NpcCasual"),
 }
 SHARE = r'''
 import unreal

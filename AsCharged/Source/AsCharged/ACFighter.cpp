@@ -22,6 +22,9 @@ static TAutoConsoleVariable<int32> CVarOldBodies(
 static TAutoConsoleVariable<int32> CVarCastV3(
 	TEXT("ac.CastV3"), 1,
 	TEXT("1: the human's second cast (Clyde, the judge and Axon v3, Nov 13 evening); 0: the v2 bodies. Play start."));
+static TAutoConsoleVariable<int32> CVarNpcCast(
+	TEXT("ac.NpcCast"), 1,
+	TEXT("1: the court's gallery wears his background figures (ponytail woman, suit man, casual man); 0: the elders and the faceless. Play start."));
 static TAutoConsoleVariable<int32> CVarJudgeV3(
 	TEXT("ac.JudgeV3"), 0,
 	TEXT("1: the judge on his v3 body; 0 (default, his note 5, Nov 13 night): his previous body. Play start."));
@@ -126,6 +129,34 @@ void AACFighter::SetBody(EACBody NewBody)
 	// A body with no first-day body of its own wears a donor's skeleton and plays the donor's clips, pose library and
 	// curls (the judge and the old man: the faceless; the old woman: the wife). Without the cast, the donor stands in.
 	static const int32 Donors[] = { 0, 1, 2, 3, 3, 3, 1 };
+	// His background figures (claude-cast, Nov 14 night; fitted against the clip donors) in the court's gallery: the
+	// seats (extras with no tag) wear them, mixed by seat; the dream hall's crowd stays faceless (NOW.md A7's caution).
+	const TCHAR* NpcMesh = nullptr;
+	const TCHAR* NpcFolder = nullptr;
+	if (CVarNpcCast.GetValueOnGameThread() != 0 && Tags.Num() == 0 && GetClass()->GetName() == TEXT("ACExtra")
+		&& (NewBody == EACBody::Faceless || NewBody == EACBody::ElderMan || NewBody == EACBody::ElderWoman))
+	{
+		const uint32 Seat = GetTypeHash(GetFName());
+		if (NewBody == EACBody::Faceless)
+		{
+			NewBody = Seat % 3 == 0 ? EACBody::ElderWoman : EACBody::ElderMan;
+		}
+		if (NewBody == EACBody::ElderWoman)
+		{
+			NpcMesh = TEXT("/Game/Characters/Wife/npc_ponytail_ue/SkeletalMeshes/SK_NpcPonytail.SK_NpcPonytail");
+			NpcFolder = TEXT("NpcPonytail");
+		}
+		else if ((Seat / 3) % 2 == 0)
+		{
+			NpcMesh = TEXT("/Game/Characters/Faceless/npc_suitm_ue/SkeletalMeshes/SK_NpcSuitM.SK_NpcSuitM");
+			NpcFolder = TEXT("NpcSuitM");
+		}
+		else
+		{
+			NpcMesh = TEXT("/Game/Characters/Faceless/npc_casual_ue/SkeletalMeshes/SK_NpcCasual.SK_NpcCasual");
+			NpcFolder = TEXT("NpcCasual");
+		}
+	}
 	int32 Index = static_cast<int32>(NewBody);
 	int32 Donor = Donors[Index];
 	USkeletalMesh* NewMesh = nullptr;
@@ -155,6 +186,15 @@ void AACFighter::SetBody(EACBody NewBody)
 	{
 		NewMesh = LoadObject<USkeletalMesh>(nullptr, V3Mesh, nullptr, LOAD_NoWarn | LOAD_Quiet);
 		bV3 = bCast = NewMesh != nullptr;
+	}
+	if (!NewMesh && NpcMesh)
+	{
+		NewMesh = LoadObject<USkeletalMesh>(nullptr, NpcMesh, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		bCast = NewMesh != nullptr;
+		if (!NewMesh)
+		{
+			NpcFolder = nullptr;
+		}
 	}
 	if (!NewMesh && CVarOldBodies.GetValueOnGameThread() == 0 && CastMeshes[Index])
 	{
@@ -255,6 +295,10 @@ void AACFighter::SetBody(EACBody NewBody)
 	if (bV3 && CastV3Folders[Index])
 	{
 		Search.Add(CastV3Folders[Index]);   // the v3 body's own finger curls
+	}
+	if (NpcFolder)
+	{
+		Search.Add(NpcFolder);   // a background figure's own relaxed hands
 	}
 	if (Own != Donor)
 	{
