@@ -1123,8 +1123,11 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	else
 	{
 		// The knife: the heaviest stop in the game, a little heavier as the chain grows.
-		UACSoundBank::Play(this, Arm == EArm::Sword || Kind == EKill::Skewer ? TEXT("charge_slice") : TEXT("cut"), 0.95f, 1.0f + Rise, 0.06f);
-		UACSoundBank::Play(this, TEXT("hit"), 0.7f, 0.9f + Rise, 0.06f);
+		if (Spaced(TEXT("cut"), 0.05))
+		{
+			UACSoundBank::Play(this, Arm == EArm::Sword || Kind == EKill::Skewer ? TEXT("charge_slice") : TEXT("cut"), 0.95f, 1.0f + Rise, 0.06f);
+			UACSoundBank::Play(this, TEXT("hit"), 0.7f, 0.9f + Rise, 0.06f);
+		}
 		if (Combat)
 		{
 			const float Stop = CVarChargeHitstop.GetValueOnGameThread() * (Kind == EKill::Rank ? 0.55f : 1.0f) * (1.0f + 0.012f * FMath::Min(Chain, 25));
@@ -1161,7 +1164,10 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		Rage(Count >= 114 ? 1.0f : 0.4f, Count >= 114);
 	}
 	// The percussion is the chain: a drum on every kill, climbing with it, and a boom on every tenth (and the last).
-	UACSoundBank::Play(this, TEXT("charge_drum"), FMath::Min(0.45f + 0.018f * Chain, 0.95f), 0.86f + 0.009f * FMath::Min(Chain, 30), 0.03f);
+	if (Spaced(TEXT("drum"), 0.06))   // many at once: a fast roll, not one clipped wall
+	{
+		UACSoundBank::Play(this, TEXT("charge_drum"), FMath::Min(0.45f + 0.018f * Chain, 0.95f), 0.86f + 0.009f * FMath::Min(Chain, 30), 0.03f);
+	}
 	if (Chain % 10 == 0 || Count >= 114)
 	{
 		UACSoundBank::Play(this, TEXT("charge_boom"), Count >= 114 ? 1.0f : 0.75f, 1.0f, 0.02f);
@@ -1283,7 +1289,10 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			if (!Mind.bFallHeard && Age > 0.6f)
 			{
 				Mind.bFallHeard = true;
-				UACSoundBank::Play(this, TEXT("fall"), 0.45f, 1.0f, 0.12f);
+				if (Spaced(TEXT("fall"), 0.09))
+				{
+					UACSoundBank::Play(this, TEXT("fall"), 0.45f, 1.0f, 0.12f, Body->GetRootComponent());
+				}
 			}
 			if (!Mind.bPaused && Age > 2.5f)
 			{
@@ -1706,6 +1715,19 @@ void AACCharge::Burst(const TCHAR* What)
 	}
 	BurstName = FString::Printf(TEXT("burst_%s%d"), What, Taken);
 	BurstLeft = 16;
+}
+
+bool AACCharge::Spaced(const TCHAR* Kind, double Gap)
+{
+	// One sound of a kind at a time, at least this far apart (real seconds).
+	double& Last = SoundAt.FindOrAdd(Kind, -100.0);
+	const double Real = FPlatformTime::Seconds();
+	if (Real - Last < Gap)
+	{
+		return false;
+	}
+	Last = Real;
+	return true;
 }
 
 void AACCharge::React(const FVector& At, float Radius, float Push, bool bHeavy)

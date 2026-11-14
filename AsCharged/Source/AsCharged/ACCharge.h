@@ -214,6 +214,8 @@ private:
 	double FlareAt = -100.0;               // the hall's lamps flare (the flourish) or pulse (every tenth of a chain)
 	float FlareStrength = 0.0f;
 	void React(const FVector& At, float Radius, float Push, bool bHeavy);
+	bool Spaced(const TCHAR* Kind, double Gap);
+	TMap<FString, double> SoundAt;
 	int32 KillsBy[static_cast<int32>(EKill::Count)] = {};
 	EArm Arm = EArm::Pistol;
 	int32 Shells = 0;
