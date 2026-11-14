@@ -6,6 +6,7 @@
 #include "Animation/AnimationPoseData.h"
 #include "Animation/Skeleton.h"
 #include "GameFramework/Pawn.h"
+#include "Kismet/GameplayStatics.h"
 #include "TwoBoneIK.h"
 
 namespace
@@ -281,10 +282,22 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	if (AACFighter* Wearer = Cast<AACFighter>(TryGetPawnOwner()))
 	{
 		Wearer->UpdateEyes();   // the eyes' glow follows the head (his note 19)
+		Wearer->CheckGunHold(DeltaSeconds);   // P3: the hold measured while a pistol is out
 	}
 	PoseClock += DeltaSeconds;
 	IdleTime += DeltaSeconds;
 	PoseClipTime += DeltaSeconds;
+	if (bAimArmAtPlayer)
+	{
+		if (const APawn* Him = UGameplayStatics::GetPlayerPawn(this, 0); Him && Him != TryGetPawnOwner())
+		{
+			AimArmAt = Him->GetActorLocation() + FVector(0.0f, 0.0f, 35.0f);   // his chest
+		}
+		else
+		{
+			bAimArm = false;
+		}
+	}
 
 	if (const APawn* Body = TryGetPawnOwner())
 	{
@@ -325,6 +338,7 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		AimHold = FMath::FInterpConstantTo(AimHold, Want, DeltaSeconds, Want > AimHold ? 5.0f : 12.0f);
 	}
 	Recoil = FMath::Max(0.0f, Recoil - DeltaSeconds * 7.0f);
+	AimArm = FMath::FInterpConstantTo(AimArm, bAimArm ? 1.0f : 0.0f, DeltaSeconds, 7.0f);
 	HeadUp = FMath::FInterpConstantTo(HeadUp, bHeadUp && CVarACTwoHands.GetValueOnGameThread() != 0 ? 1.0f : 0.0f, DeltaSeconds, 3.0f);
 	Look = FMath::FInterpConstantTo(Look, bLook && CVarACLookAt.GetValueOnGameThread() > 0.0f ? FMath::Min(CVarACLookAt.GetValueOnGameThread(), 1.0f) : 0.0f, DeltaSeconds, 3.0f);
 	ActionClock += DeltaSeconds;   // always: a body that never played a clip must not wait in a cross-fade for ever
@@ -423,6 +437,9 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	Frame.bPinLeftTurn = Body->bPinLeftTurn;
 	Frame.AimHold = Body->AimHold;
 	Frame.Recoil = Body->Recoil;
+	Frame.AimArm = Body->AimArm;
+	Frame.bGunWrist = Body->bGunWrist;
+	Frame.AimArmAt = Body->AimArmAt;
 	Frame.HeadUp = Body->HeadUp;
 	Frame.Look = Body->Look;
 	Frame.LookAt = Body->LookAt;
@@ -789,7 +806,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 
 	// Hands put on things, last of all: the arm is solved from the shoulder to where the game says the hand is (the
 	// engine's own two-bone solver). The elbow keeps the side it was already on.
-	if (Frame.PinRightWeight > 0.001f || Frame.PinLeftWeight > 0.001f || Frame.AimHold > 0.001f || Frame.HeadUp > 0.001f || Frame.Look > 0.001f || Frame.Recoil > 0.001f)
+	if (Frame.PinRightWeight > 0.001f || Frame.PinLeftWeight > 0.001f || Frame.AimHold > 0.001f || Frame.HeadUp > 0.001f || Frame.Look > 0.001f || Frame.Recoil > 0.001f || Frame.AimArm > 0.001f || Frame.bGunWrist)
 	{
 		const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
 		FCSPose<FCompactPose> Whole;
@@ -841,6 +858,77 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 		};
 		Pin(TEXT("hand_r"), Frame.PinRight, Frame.PinRightWeight, Frame.bPinRightTurn);
 		Pin(TEXT("hand_l"), Frame.PinLeft, Frame.PinLeftWeight, Frame.bPinLeftTurn);
+		if (Frame.bGunWrist)
+		{
+			// The wrist held straight on a pistol (P3 found every clip bending it 23 to 33 degrees, so the barrel left the
+			// forearm by as much): the hand turned about the wrist by the least that lays the barrel along the forearm.
+			const int32 HandMesh = Bones.GetPoseBoneIndexForBoneName(TEXT("hand_r"));
+			const FCompactPoseBoneIndex Hand = HandMesh == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(HandMesh));
+			const FCompactPoseBoneIndex Lower = Hand.IsValid() && !Hand.IsRootBone() ? Bones.GetParentBoneIndex(Hand) : FCompactPoseBoneIndex(INDEX_NONE);
+			if (Hand.IsValid() && Lower.IsValid())
+			{
+				FTransform Wrist = Whole.GetComponentSpaceTransform(Hand);
+				const FVector Fore = (Wrist.GetLocation() - Whole.GetComponentSpaceTransform(Lower).GetLocation()).GetSafeNormal();
+				const FTransform Gun = Frame.GunInHand * Wrist;
+				const FVector Barrel = Gun.GetRotation().RotateVector(FVector::ZAxisVector).GetSafeNormal();
+				if (!Fore.IsNearlyZero() && !Barrel.IsNearlyZero())
+				{
+					Wrist.SetRotation((FQuat::FindBetweenNormals(Barrel, Fore) * Wrist.GetRotation()).GetNormalized());
+					Whole.SetComponentSpaceTransform(Hand, Wrist);
+				}
+			}
+		}
+		if (Frame.AimArm > 0.001f)
+		{
+			// P2: the arm aims. The pistol stays as the hand holds it; the whole right arm (upper arm, forearm, hand)
+			// turns about the shoulder until the barrel's line passes through the target. Three passes: each turn
+			// moves the gun, and with it the line to the target. At most 70 degrees from the clip's own arm.
+			const int32 HandMesh = Bones.GetPoseBoneIndexForBoneName(TEXT("hand_r"));
+			const FCompactPoseBoneIndex Hand = HandMesh == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(HandMesh));
+			const FCompactPoseBoneIndex Lower = Hand.IsValid() && !Hand.IsRootBone() ? Bones.GetParentBoneIndex(Hand) : FCompactPoseBoneIndex(INDEX_NONE);
+			const FCompactPoseBoneIndex UpperArm = Lower.IsValid() && !Lower.IsRootBone() ? Bones.GetParentBoneIndex(Lower) : FCompactPoseBoneIndex(INDEX_NONE);
+			if (Hand.IsValid() && Lower.IsValid() && UpperArm.IsValid())
+			{
+				const FVector Target = ToWorld.InverseTransformPosition(Frame.AimArmAt);
+				float Spent = 0.0f;
+				for (int32 Pass = 0; Pass < 12; ++Pass)   // close targets converge slowly: each turn moves the gun too
+				{
+					FTransform U = Whole.GetComponentSpaceTransform(UpperArm);
+					FTransform Lo = Whole.GetComponentSpaceTransform(Lower);
+					FTransform Ha = Whole.GetComponentSpaceTransform(Hand);
+					const FTransform Gun = Frame.GunInHand * Ha;
+					const FVector Barrel = Gun.GetRotation().RotateVector(FVector::ZAxisVector).GetSafeNormal();
+					const FVector Want = (Target - Gun.GetLocation()).GetSafeNormal();
+					if (Want.IsNearlyZero())
+					{
+						break;
+					}
+					FQuat Delta = FQuat::FindBetweenNormals(Barrel, Want);
+					FVector Axis;
+					float Angle = 0.0f;
+					Delta.ToAxisAndAngle(Axis, Angle);
+					Angle = FMath::Min(Angle, FMath::DegreesToRadians(120.0f) - Spent);   // a hanging arm raised to the aim is 90
+					if (Angle <= 0.0005f)   // under 0.03 degrees
+					{
+						break;
+					}
+					Spent += Angle;
+					Delta = FQuat(Axis, Angle * Frame.AimArm);
+					const FVector Pivot = U.GetLocation();
+					const auto Spin = [&Delta, &Pivot](FTransform& T)
+					{
+						T.SetLocation(Pivot + Delta.RotateVector(T.GetLocation() - Pivot));
+						T.SetRotation((Delta * T.GetRotation()).GetNormalized());
+					};
+					Spin(U);
+					Spin(Lo);
+					Spin(Ha);
+					Whole.SetComponentSpaceTransform(UpperArm, U);
+					Whole.SetComponentSpaceTransform(Lower, Lo);
+					Whole.SetComponentSpaceTransform(Hand, Ha);
+				}
+			}
+		}
 		if (Frame.Recoil > 0.001f)
 		{
 			// The shot's kick: the forearm turns up about the elbow and the hand about the wrist, across the barrel; a

@@ -1038,7 +1038,7 @@ void AACHUD::DrawHUD()
 				// why he will not (his blind-play night: "it isn't conveyed clearly that he won't shoot coz he's in disbelief")
 				const float Rub = FMath::Clamp((Age - 1.6f) / 0.35f, 0.0f, 1.0f);
 				Pencil(TEXT("HE CAN'T. NOT VEE."), W * 0.5f, H * 0.58f, 44.0f, FLinearColor(0.965f, 0.949f, 0.902f, 1.0f), 0, Age / 0.4f, 83, Rub);
-				Pencil(TEXT("HE CAN'T BRING HIMSELF TO HURT HER"), W * 0.5f, H * 0.64f, 26.0f, FLinearColor(0.949f, 0.761f, 0.188f, 1.0f), 0, (Age - 0.35f) / 0.6f, 84, Rub);
+				Pencil(TEXT("HE CAN'T BRING HIMSELF TO HURT HER"), W * 0.5f, H * 0.64f, 26.0f, FLinearColor(0.93f, 0.91f, 0.86f, 0.8f), 0, (Age - 0.35f) / 0.6f, 84, Rub);
 			}
 			else
 			{
@@ -1306,7 +1306,7 @@ void AACHUD::DrawHUD()
 				Button.ReplaceInline(TEXT("LMB"), TEXT("LEFT MOUSE"));   // his wife did not know LMB meant the left mouse button
 				Button.ReplaceInline(TEXT("RMB"), TEXT("RIGHT MOUSE"));
 				const FString Note = Button + TEXT(" \u2014 ") + Verb.TrimStartAndEnd().ToUpper();
-				Pencil(Note, W * 0.5f, H * (bBars ? 0.93f : 0.91f), 34.0f, FLinearColor(0.949f, 0.761f, 0.188f, 1.0f), 0, static_cast<float>(FPlatformTime::Seconds() - PromptAt) / (0.045f * Note.Len()), 82);
+				Pencil(Note, W * 0.5f, H * (bBars ? 0.93f : 0.91f), 30.0f, FLinearColor(0.93f, 0.91f, 0.86f, 1.0f), 0, static_cast<float>(FPlatformTime::Seconds() - PromptAt) / (0.045f * Note.Len()), 82);
 			}
 			else
 			{
@@ -1434,7 +1434,7 @@ void AACHUD::DrawHUD()
 				{
 					if (bSpoiled)
 					{
-						Pencil(TEXT("P - PRINT IT"), W * 0.5f, H * 0.75f, 30.0f, FLinearColor(0.949f, 0.761f, 0.188f, Fade), 0, (Dead - 2.6f) / 0.5f, 75);   // the print is the director's call: his pencil
+						Pencil(TEXT("P - PRINT IT"), W * 0.5f, H * 0.75f, 30.0f, FLinearColor(0.85f, 0.2f, 0.16f, Fade), 0, (Dead - 2.6f) / 0.5f, 75);   // the print is the director's call: his pencil
 					}
 					else
 					{

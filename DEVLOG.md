@@ -3589,3 +3589,30 @@ he cuts it and walks home. Dark street, lamps lit, a small bar with neon, moonli
 - **Not tested:** nothing is in the game; not played; no collision, no lights in Unreal, no audio. The bar's windows
   read too bright; the pole's crossbar was stretched; the second rows of houses and trees are copies, there to hide the
   horizon.
+
+### 2026-11-14, 22:45 to 23:45 by the PC clock: the gun and pose pass, and the UI made serious (claude-main, driving)
+**What the human did.** Put the gun and pose pass on the driver ("5 sessions were told many times to fix how Clyde holds
+his guns ... I really want the human motion to look and feel good"); after seeing the Workprint: "That new font is not as
+official and serious as the vibe we are going for, I also saw god awful wiggling animation".
+**What the AI did (Claude Opus 5.5).**
+- **Why every earlier grip failed** (NOW.md's diagnosis, confirmed in the code): the pistol was placed by a formula from
+  the knuckles and then turned inside the fist every frame toward the aim point, and the fingers were curls made for
+  other things. **P1:** a solver (off the editor, numpy and scipy) that, for each body's own rest skeleton, sets the
+  real pistol mesh (sampled densely, both of them) in the hand as a hand holds one: barrel along the forearm, grip
+  panel on the palm, trigger guard over the middle finger; then closes every finger joint by joint until it meets the
+  gun's surface, lays the index along the frame, and searches a sphere of directions for the thumb along the far side.
+  How deep and how close the grip sits is searched; any placement that puts a finger inside the gun is refused.
+  Solved for Clyde, Axon and the four kinds of the 114's figures; the knives the same way (Clyde's left, a hammer grip;
+  Vee's right, the reverse grip her clips were performed with), the handle in the fist and the guard clear of it.
+  Installed as a fixed transform per body (`ACGunHolds.inl`) and one finger clip per body (`A_GunHold_R`,
+  `A_KnifeHold_L/R`). The turn in the fist is gone for these holds. **P2:** the arm aims, not the gun: after the clips,
+  the whole right arm turns about the shoulder until the barrel's line meets the target (the reticle's point; the
+  exhibit's target; the player's chest for every other gunman), at most 70 degrees. **P3:** while a pistol is out, its
+  angle to the forearm, the wrist's bend and (when aiming) the barrel's error to the target are checked once a second
+  and any breach is logged as GUNCHECK. The 114's sawn-off is another gun: it keeps its own handling.
+  `ac.GunHold 0` restores the hold as it was.
+- **The UI made serious:** the felt-marker face and the 8-a-second "boil" are gone. The director's marks are the game's
+  own faces (carved capitals for the large ones, the typewriter for notes), paper white; corrections in court red;
+  everything still once written, leaving in one eased movement.
+**Tested and not.** Framed from the game's cameras: both exhibits, Axon at the door and on the roof, Clyde lowered at
+Vee's end, Vee's knife, the title, the handover, a death. Not played. The 114's figures' holds not seen close.

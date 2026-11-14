@@ -248,10 +248,32 @@ void AACPlayer::Tick(float DeltaSeconds)
 	}
 	// The grip's last polish (Nov 14 evening): while he aims, the pistol turns in his fist (up to 35 degrees) to point
 	// where the reticle points; the aiming clip cocks his wrist up and the barrel used to point above the shot.
+	extern TAutoConsoleVariable<int32> CVarACGunHold;
+	if (UACAnimInstance* Arms = Cast<UACAnimInstance>(GetMesh()->GetAnimInstance()))
+	{
+		// P2: with a solved hold the arm aims, at the reticle's point (or the exhibit's target); the gun never turns in the fist
+		// only for the pistol the hold was solved on (the 114's sawn-off is another gun: it keeps its own way)
+		const bool bSolvedHold = CVarACGunHold.GetValueOnGameThread() != 0 && HasClip(TEXT("GunHold_R")) && RightItem && RightItem->GetStaticMesh() == MeshFor(EACHeld::Pistol);
+		const bool bUp = GetHeldRight() == EACHeld::Pistol && bSolvedHold && Camera && ((IsAiming() && !bForceAim) || (bForceAim && !ForcedAimAt.IsZero()));
+		FVector Point = ForcedAimAt;
+		if (bUp && !bForceAim)
+		{
+			const FVector From = Camera->GetComponentLocation();
+			const FVector To = From + Camera->GetForwardVector() * 5000.0f;
+			FHitResult Hit;
+			FCollisionQueryParams Ask(SCENE_QUERY_STAT(ACArmAim), false, this);
+			Point = GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Ask) ? Hit.ImpactPoint : To;
+		}
+		Arms->SetAimArm(bUp, Point);
+	}
 	if (GetHeldRight() == EACHeld::Pistol && !PistolGripRel.Equals(FTransform::Identity) && RightItem && Camera)
 	{
 		RightItem->SetRelativeTransform(PistolGripRel);
-		if ((IsAiming() && !bForceAim) || (bForceAim && !ForcedAimAt.IsZero()))
+		if (CVarACGunHold.GetValueOnGameThread() != 0 && HasClip(TEXT("GunHold_R")) && RightItem->GetStaticMesh() == MeshFor(EACHeld::Pistol))
+		{
+			// a solved hold: fixed in the hand
+		}
+		else if ((IsAiming() && !bForceAim) || (bForceAim && !ForcedAimAt.IsZero()))
 		{
 			const FTransform Item = RightItem->GetComponentTransform();
 			const FVector Barrel = Item.TransformVectorNoScale(FVector::UpVector).GetSafeNormal();   // the mesh's Z: the barrel

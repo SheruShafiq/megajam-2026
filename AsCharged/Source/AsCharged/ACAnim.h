@@ -92,6 +92,11 @@ struct FACAnimFrame
 	float Look = 0.0f;
 	FVector LookAt = FVector::ZeroVector;   // world
 	float Recoil = 0.0f;   // a shot's kick in the right arm, 1 at the shot, gone in about a seventh of a second
+	// The gun and pose pass, P2 (NOW.md): the arm aims, not the gun. The whole right arm turns about the shoulder until
+	// the barrel's line passes through AimArmAt (world); the hold in the hand never changes.
+	float AimArm = 0.0f;
+	FVector AimArmAt = FVector::ZeroVector;
+	bool bGunWrist = false;   // a solved pistol in the right hand: the wrist held straight, the barrel along the forearm
 };
 
 struct FACAnimProxy : public FAnimInstanceProxy
@@ -178,6 +183,17 @@ public:
 	/** A shot: the right forearm and hand kick up and come back (his note 26, Nov 13 night: "Clyde shows no shooting
 	 *  animation"; the fire clip was there, too small to read under the aim). Applied with the hand solver, last. */
 	void KickRecoil(float Amount = 1.0f) { Recoil = FMath::Max(Recoil, Amount); }
+	/** The arm aims the pistol (P2): the right arm turned about the shoulder so the barrel's line meets World; off when
+	 *  bOn is false. Blended in and out over about a seventh of a second. */
+	void SetAimArm(bool bOn, const FVector& World = FVector::ZeroVector) { bAimArm = bOn; bAimArmAtPlayer = false; if (bOn) { AimArmAt = World; } }
+	/** The same, at the player's chest, followed every frame (a gunman with nothing else to aim his arm). */
+	void SetAimArmAtPlayer(bool bOn) { bAimArmAtPlayer = bOn; bAimArm = bOn; }
+	/** A solved pistol in the right hand (the gun and pose pass): the wrist is held straight, so the barrel continues the
+	 *  forearm whatever the clip does with the hand. GunInHand: the pistol in hand_r. */
+	void SetGunWrist(bool bOn, const FTransform& InGunInHand) { bGunWrist = bOn; if (bOn) { GunInHand = InGunInHand; } }
+	/** The arm is aimed in full (blended all the way in), and at what. */
+	bool IsArmAiming() const { return bAimArm && AimArm > 0.95f; }
+	FVector ArmAimTarget() const { return AimArmAt; }
 	/** Turn the head toward a place in the world (the opponent's head), or let go. */
 	void SetLookAt(bool bOn, const FVector& World = FVector::ZeroVector) { bLook = bOn; LookAt = World; }
 	/** A knife in the right hand: its wrist turned by ac.KnifeWrist (the knuckles forward, not cocked up; Nov 13). */
@@ -207,6 +223,11 @@ private:
 	bool bPinLeftTurn = false;
 
 	float Recoil = 0.0f;
+	bool bAimArm = false;
+	bool bAimArmAtPlayer = false;
+	bool bGunWrist = false;
+	float AimArm = 0.0f;
+	FVector AimArmAt = FVector::ZeroVector;
 	bool bAimHold = false;
 	float AimHold = 0.0f;
 	bool bHeadUp = false;
