@@ -891,6 +891,7 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 			{
 				const FVector Target = ToWorld.InverseTransformPosition(Frame.AimArmAt);
 				float Spent = 0.0f;
+				float StartDeg = -1.0f, EndDeg = 0.0f;
 				for (int32 Pass = 0; Pass < 12; ++Pass)   // close targets converge slowly: each turn moves the gun too
 				{
 					FTransform U = Whole.GetComponentSpaceTransform(UpperArm);
@@ -907,6 +908,8 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 					FVector Axis;
 					float Angle = 0.0f;
 					Delta.ToAxisAndAngle(Axis, Angle);
+					if (StartDeg < 0.0f) { StartDeg = FMath::RadiansToDegrees(Angle); }
+					EndDeg = FMath::RadiansToDegrees(Angle);
 					Angle = FMath::Min(Angle, FMath::DegreesToRadians(120.0f) - Spent);   // a hanging arm raised to the aim is 90
 					if (Angle <= 0.0005f)   // under 0.03 degrees
 					{
@@ -926,6 +929,15 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 					Whole.SetComponentSpaceTransform(UpperArm, U);
 					Whole.SetComponentSpaceTransform(Lower, Lo);
 					Whole.SetComponentSpaceTransform(Hand, Ha);
+				}
+				if (const UACAnimInstance* Inst = Cast<UACAnimInstance>(GetAnimInstanceObject()))
+				{
+					Inst->DbgSolveStartDeg = StartDeg;
+					Inst->DbgTargetCS = Target;
+					Inst->DbgToWorld = ToWorld;
+					Inst->DbgSolveEndDeg = EndDeg;
+					Inst->DbgUpper = Bones.GetReferenceSkeleton().GetBoneName(Bones.MakeMeshPoseIndex(UpperArm).GetInt());
+					Inst->DbgLower = Bones.GetReferenceSkeleton().GetBoneName(Bones.MakeMeshPoseIndex(Lower).GetInt());
 				}
 			}
 		}

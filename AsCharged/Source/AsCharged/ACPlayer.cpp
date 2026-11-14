@@ -539,10 +539,18 @@ void AACPlayer::Tick(float DeltaSeconds)
 		KickAmount = FMath::Max(0.0f, KickAmount - RealDelta * 6.0f);
 		const float K = KickAmount * KickAmount;
 		const double RealT = FPlatformTime::Seconds();
+		// Idea 83: a hand-held night, a locked-off court. In the night his camera breathes a little (slow noise, a
+		// fraction of a degree), more as he is hurt; the court's cameras are other cameras and stay still, and so does
+		// the court's own exhibit shot over his shoulder. ac.Handheld 0: a tripod.
+		static IConsoleVariable* Handheld = IConsoleManager::Get().RegisterConsoleVariable(TEXT("ac.Handheld"), 1.0f,
+			TEXT("How much the night's camera breathes (idea 83): 1 a fraction of a degree, more when he is hurt; 0 a tripod."), ECVF_Default);
+		const float Hold = bForceAim ? 0.0f : Handheld->GetFloat();
+		const float Hurt = 1.0f + 1.5f * FMath::Clamp(1.0f - static_cast<float>(Health) / FMath::Max(1.0f, static_cast<float>(GetMaxHealth())), 0.0f, 1.0f);
+		const float Breath = Hold * Hurt;
 		Camera->SetRelativeRotation(FRotator(
-			K * (KickDirection.X + 0.35f * FMath::Sin(RealT * 61.0)),
-			K * (KickDirection.Y + 0.35f * FMath::Sin(RealT * 47.0 + 1.3)),
-			K * 0.6f * FMath::Sin(RealT * 53.0 + 0.7)));
+			K * (KickDirection.X + 0.35f * FMath::Sin(RealT * 61.0)) + Breath * 0.22f * FMath::PerlinNoise1D(static_cast<float>(RealT) * 0.31f),
+			K * (KickDirection.Y + 0.35f * FMath::Sin(RealT * 47.0 + 1.3)) + Breath * 0.30f * FMath::PerlinNoise1D(static_cast<float>(RealT) * 0.27f + 5.1f),
+			K * 0.6f * FMath::Sin(RealT * 53.0 + 0.7) + Breath * 0.12f * FMath::PerlinNoise1D(static_cast<float>(RealT) * 0.23f + 11.3f)));
 	}
 
 	// With his back to a wall the arm has nowhere to go, and the back of his own head was half the picture
@@ -1317,6 +1325,9 @@ void AACPlayer::TakeHit(AACEnemy* From, const FACAttack& Attack)
 	const double T = Now();
 	Health -= Attack.Damage;
 	++StruckTotal;
+	LastStruckKind = Attack.Kind;
+	bLastStruckByShot = Attack.Kind == EACAttackKind::Shot;
+	bLastStruckBehind = From && FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(), (From->GetActorLocation() - GetActorLocation()).GetSafeNormal2D()) < -0.35f;
 	LastHitStamp = T;
 	HitRealStamp = FPlatformTime::Seconds();
 	InvulnerableUntil = T + MercyTime;

@@ -807,6 +807,12 @@ if HOUSE_IN:
     mark("Mark_HomeStairFoot", HOUSE, tuple(_w["stair_foot"]), -90)
     mark("Mark_HomeStairTop", HOUSE, tuple(_w["stair_top"]), -90)
     mark("Mark_HomeBedroomDoor", HOUSE, tuple(_w["bedroom_door_landing_side"]), 0)
+    # idea 76 (his yes, Nov 14 22:25): her plate, on the landing beside the bedroom door, out of the door's swing; the director
+    # shows it (and its steam) from when she is in the room
+    _bd = _w["bedroom_door_landing_side"]
+    _pl = prop("Landing_Plate", HOUSE, (_bd[0] - 25, _bd[1] + 70, (_bd[2] if len(_bd) > 2 else 0) + 1), 15, "KitchenPlate", solid=False)
+    if _pl:
+        _pl.set_editor_property("tags", list(_pl.tags) + [unreal.Name("LandingPlate")])
     # the hall's own light: a warm lantern over the stair foot, a cold spill at the landing window
     # his note 20 (Nov 13 night: "the house is too dark"): the hall, the landing and both rooms roughly doubled, and a warm
     # light on the landing so the way to the bedroom door reads

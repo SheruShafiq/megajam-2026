@@ -303,6 +303,23 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 	}
 }
 
+UAudioComponent* UACSoundBank::PlayHeld(const UObject* WorldContext, FName Name, float Volume)
+{
+	UACSoundBank* Bank = Get(WorldContext);
+	USoundBase* Sound = Bank ? Bank->Find(Name) : nullptr;
+	if (!Sound || FaderMaster * FaderEffects <= 0.001f)
+	{
+		return nullptr;
+	}
+	UAudioComponent* Held = UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain * FaderMaster * FaderEffects, 1.0f, 0.0f, nullptr, false, true);
+	if (Held)
+	{
+		Held->bIsUISound = false;
+		Held->Play();
+	}
+	return Held;
+}
+
 void UACSoundBank::Duck(const UObject* WorldContext, float Seconds)
 {
 	UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;

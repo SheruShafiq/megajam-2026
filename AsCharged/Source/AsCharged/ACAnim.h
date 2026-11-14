@@ -194,6 +194,11 @@ public:
 	/** The arm is aimed in full (blended all the way in), and at what. */
 	bool IsArmAiming() const { return bAimArm && AimArm > 0.95f; }
 	FVector ArmAimTarget() const { return AimArmAt; }
+	/** The last solve, for the GUNCHECK line (written by the evaluation, read on the game thread). */
+	mutable float DbgSolveStartDeg = -1.0f, DbgSolveEndDeg = -1.0f;
+	mutable FName DbgUpper, DbgLower;
+	mutable FVector DbgTargetCS = FVector::ZeroVector;
+	mutable FTransform DbgToWorld = FTransform::Identity;
 	/** Turn the head toward a place in the world (the opponent's head), or let go. */
 	void SetLookAt(bool bOn, const FVector& World = FVector::ZeroVector) { bLook = bOn; LookAt = World; }
 	/** A knife in the right hand: its wrist turned by ac.KnifeWrist (the knuckles forward, not cocked up; Nov 13). */

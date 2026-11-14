@@ -107,6 +107,20 @@ public:
 	double ReportAt = 0.0;
 	/** The handover (the Workprint): the court stamps AS CHARGED on its last picture and the pencil crosses it out. */
 	double HandoverAt = -100.0;
+	/** Idea 79: a story sound's stage direction, where the subtitle goes: "(downstairs, the telephone)". */
+	FString Direction;
+	double DirectionAt = -100.0;
+	void StageDirection(const TCHAR* Words) { Direction = Words; DirectionAt = FPlatformTime::Seconds(); }
+	/** Idea 78: a prompt that went by without him (the exhibit fired anyway), struck through for a moment. */
+	FString StruckPrompt;
+	double StruckAt = -100.0;
+	/** Idea 81: how far the match's hold has got (0..1), drawn under its prompt. */
+	float PromptHold01 = 0.0f;
+	float MatchHeld = 0.0f;
+	TWeakObjectPtr<class UAudioComponent> FireRing;
+	void StrikeMatch(class AACPlayer* Player);
+	/** Idea 80: this scene's keys, for the pause screen (the last key line shown in it). */
+	FString SceneKeys;
 	/** Takes of a scene of the night (1 HOME, 2 THE BEDROOM, 3 THE ROOF, 4 THE FIRE): one when it was never retaken. */
 	int32 TakesOf(int32 Scene) const { return Scene >= 0 && Scene < 8 ? FMath::Max(1, SceneTakes[Scene]) : 1; }
 	/** "P, print it": the scene was printed from the slate after a third fall, not played to its end. */

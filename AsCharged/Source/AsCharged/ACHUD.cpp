@@ -1278,6 +1278,37 @@ void AACHUD::DrawHUD()
 			Type(Director->CardSmall, W * 0.5f, H * 0.736f, 22.0f, Label, TEXT("CarvedBold"), 420);
 			Type(Director->CardLarge, W * 0.5f, H * 0.774f, 44.0f * FMath::Min(Sub, 1.2f), Paper, TEXT("Typed"));
 		}
+		// idea 79: a story sound's stage direction where the subtitle goes, in a script's brackets and italics
+		if (!Director->Direction.IsEmpty())
+		{
+			const float Age = static_cast<float>(FPlatformTime::Seconds() - Director->DirectionAt);
+			if (Age < 3.2f)
+			{
+				const float A = FMath::Clamp(Age / 0.25f, 0.0f, 1.0f) * FMath::Clamp((3.2f - Age) / 0.5f, 0.0f, 1.0f);
+				// in the subtitle's place, or just above a line that is up
+				const float DirY = Director->Line.IsEmpty() ? (bBars ? 0.875f : 0.83f) : (bBars ? 0.82f : 0.775f);
+				TypeAt(Director->Direction, W * 0.5f, H * DirY, 30.0f * Sub, FLinearColor(0.93f, 0.91f, 0.86f, 0.85f * A), TEXT("TypedItalic"), 0, 0);
+			}
+		}
+		if (!Director->Prompt.IsEmpty() && Director->PromptHold01 > 0.0f)
+		{
+			// idea 81: the match's hold, a line filling under the prompt
+			const float LineW = 260.0f * S;
+			DrawRect(FLinearColor(0.93f, 0.91f, 0.86f, 0.25f), W * 0.5f - LineW * 0.5f, H * (bBars ? 0.975f : 0.955f), LineW, FMath::Max(1.0f, 2.0f * S));
+			DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f), W * 0.5f - LineW * 0.5f, H * (bBars ? 0.975f : 0.955f), LineW * Director->PromptHold01, FMath::Max(1.0f, 2.0f * S));
+		}
+		if (!Director->StruckPrompt.IsEmpty() && FPlatformTime::Seconds() - Director->StruckAt < 0.7)
+		{
+			// idea 78: the exhibit fired without him: his prompt, struck through, then gone
+			FString Key, Verb;
+			Director->StruckPrompt.Split(TEXT(" "), &Key, &Verb);
+			Key.ReplaceInline(TEXT("LMB"), TEXT("LEFT MOUSE"));
+			const FString Note = Key.ToUpper() + TEXT(" \u2014 ") + Verb.TrimStartAndEnd().ToUpper();
+			const float Age = static_cast<float>(FPlatformTime::Seconds() - Director->StruckAt);
+			const float Y = H * (bBars ? 0.93f : 0.91f);
+			const float Wd = Pencil(Note, W * 0.5f, Y, 30.0f, FLinearColor(0.93f, 0.91f, 0.86f, 1.0f - Age / 0.7f), 0, 1.0f, 82);
+			DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 1.0f - Age / 0.7f), W * 0.5f - Wd * 0.5f, Y + 18.0f * S, Wd * FMath::Clamp(Age / 0.15f, 0.0f, 1.0f), FMath::Max(1.0f, 2.5f * S));
+		}
 		if (!Director->Line.IsEmpty())
 		{
 			Subtitle(Director->Speaker, Director->Line, Director->SpeakerActor(), W, H, 40.0f * Sub, H * (bBars ? 0.875f : 0.83f));   // one place, whatever else is up (his note: the F prompt moved the words)   // in the lower bar when there is one
@@ -1397,6 +1428,21 @@ void AACHUD::DrawHUD()
 				TypeAt(HeldWords[Index], Column, H * (0.525f + 0.055f * Index), 26.0f, bHere ? Ink : FLinearColor(Ink.R, Ink.G, Ink.B, 0.5f), bHere ? TEXT("TypedBold") : TEXT("Typed"), 0, -1);
 			}
 			DrawRect(RedInk, Column, H * (0.525f + 0.055f * SlipRule) + 38.0f * S, 300.0f * S, FMath::Max(2.0f, 2.5f * S));
+			// idea 80: this scene's keys, as a margin note beside the slip (a judge back from his notes has forgotten them)
+			if (Director && !Director->SceneKeys.IsEmpty())
+			{
+				TArray<FString> Parts;
+				FString Keys = Director->SceneKeys;
+				Keys.ReplaceInline(TEXT("LMB"), TEXT("LEFT MOUSE"));
+				Keys.ReplaceInline(TEXT("RMB"), TEXT("RIGHT MOUSE"));
+				Keys.ParseIntoArray(Parts, TEXT("   "), true);
+				const float NoteX = SlipLeft - 28.0f * S;
+				TypeAt(TEXT("in this scene"), NoteX, SlipTop + 30.0f * S, 16.0f, FLinearColor(0.93f, 0.91f, 0.86f, 0.6f), TEXT("TypedItalic"), 0, 1);
+				for (int32 Row = 0; Row < Parts.Num(); ++Row)
+				{
+					TypeAt(Parts[Row].TrimStartAndEnd().ToUpper(), NoteX, SlipTop + (62.0f + 34.0f * Row) * S, 20.0f, FLinearColor(0.93f, 0.91f, 0.86f, 0.9f), TEXT("TypedBold"), 40, 1);
+				}
+			}
 		}
 	}
 

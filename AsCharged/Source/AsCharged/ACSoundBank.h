@@ -24,6 +24,8 @@ public:
 	/** Plays a sound flat (not placed in the room): the picture cuts between cameras, the sound should not jump. */
 	/** From: a spoken line comes from this body, placed in the room (his note 33, Nov 14); none: everywhere at once. */
 	static void Play(const UObject* WorldContext, FName Name, float Volume = 1.0f, float Pitch = 1.0f, float PitchSpread = 0.0f, class USceneComponent* From = nullptr);
+	/** A sound that may need stopping (the telephone at the fire, idea 75): flat, an effect, the component returned. */
+	static class UAudioComponent* PlayHeld(const UObject* WorldContext, FName Name, float Volume = 1.0f);
 	/** Whether a sound by this name was made (no warning when it was not). */
 	static bool Exists(const UObject* WorldContext, FName Name);
 	/** The recording of a spoken line, by its exact words (SCRIPT.md draft two), or NAME_None. */

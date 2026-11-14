@@ -436,11 +436,13 @@ void AACDirector::TickAmbush(float Step)
 		if (const AActor* Hall = Find(TEXT("Mark_HomeHall")))
 		{
 			UACSoundBank::Play(this, TEXT("phone_ring"), 0.6f, 1.0f, 0.0f, Hall->GetRootComponent());
+			StageDirection(TEXT("(downstairs, the telephone)"));
 		}
 	}
 	if (StepIndex == 1 && StepTime >= 1.9f && StepTime - Step < 1.9f)
 	{
 		UACSoundBank::Play(this, TEXT("stair_creak"), 0.4f, 1.0f, 0.04f);   // close behind him: the room's door is 9 m off
+		StageDirection(TEXT("(a board, behind him)"));
 
 	}
 	if (StepIndex == 0)
@@ -1157,6 +1159,8 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		FMemory::Memzero(ScenePrinted);
 	}
 	bReport = false;
+	SceneKeys.Reset();
+	PromptHold01 = 0.0f;
 	if (Beat == EACBeat::Home || Beat == EACBeat::CourtOpen || Beat == EACBeat::Title)
 	{
 		bAmbushDone = false;
@@ -1926,6 +1930,26 @@ bool AACDirector::After(float Seconds) const
 	return StepTime >= Seconds && FPlatformTime::Seconds() >= VoiceEndsAt && (Beat == EACBeat::Title || !UACSoundBank::IsSpeaking(this));
 }
 
+void AACDirector::StrikeMatch(AACPlayer* Player)
+{
+	// His notes 13, 35 and 43 (Nov 14): no more snap to a walking key. He kneels and strikes a match (the
+	// generated-video clip, claude-vidmo's batch two); the flame catches as the match falls.
+	if (Player)
+	{
+		// he faces the house he is lighting (his second play); the house and its fire lie this way from his mark
+		Player->SetActorRotation(FRotator(0.0f, FVector(260.0f, 60.0f, 0.0f).Rotation().Yaw, 0.0f));
+	}
+	if (Player && Player->EnsureClip(TEXT("Vid_ClydeMatch")))
+	{
+		Player->PlayClip(TEXT("Vid_ClydeMatch"), 0.25f, 0.4f, true);
+	}
+	else
+	{
+		Pose(Player, EACPose::Walk0);
+	}
+	UACSoundBank::Play(this, TEXT("cloth"), 0.5f);
+}
+
 void AACDirector::ShowSlate(bool bRetake)
 {
 	// The scenes of the night, as a script numbers them.
@@ -2023,6 +2047,10 @@ void AACDirector::Tick(float DeltaSeconds)
 		}
 		Him->LookToward(!Look.IsZero(), Look);
 	}
+	if (!Hint.IsEmpty())
+	{
+		SceneKeys = Hint;   // idea 80: the pause screen shows this scene's keys
+	}
 	// Small things that go on whatever he does (his third play: "Need more small details like this!").
 	// The kitchen's wall clock ticks and its second hand steps once a second; the bedroom's window lets the street in:
 	// drips off the gutter, and now and then a car passing on the wet road below.
@@ -2056,6 +2084,23 @@ void AACDirector::Tick(float DeltaSeconds)
 					const FVector Axis = FVector::XAxisVector;   // the clock hangs on the kitchen's east wall, its face to -X
 					const FQuat Turn(Axis, FMath::DegreesToRadians(-6.0f * FMath::Fmod(FMath::FloorToDouble(NowSmall), 60.0)));
 					Hand->SetActorLocationAndRotation(Pivot + Turn.RotateVector(Offset0), Turn * Rot0);
+				}
+			}
+		}
+		// Idea 76: "Go up and wash. I'll bring your plate." She did: from when she is in the room, a plate stands on the
+		// landing by the door, still steaming. No word, no prompt.
+		if (AActor* Plate = Find(TEXT("LandingPlate")))
+		{
+			const bool bThere = Beat >= EACBeat::DuelOne && Beat <= EACBeat::WifeFalls;
+			Plate->SetActorHiddenInGame(!bThere);
+			static double NextPlateSteam = 0.0;
+			if (bThere && (NowSmall >= NextPlateSteam || NextPlateSteam - NowSmall > 3.0))
+			{
+				NextPlateSteam = NowSmall + 0.7;
+				static UNiagaraSystem* PlateSteam = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Steam.NS_Steam"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+				if (PlateSteam)
+				{
+					UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), PlateSteam, Plate->GetActorLocation() + FVector(0, 0, 6.0f), FRotator(90.0f, 0.0f, 0.0f), FVector(0.6f));
 				}
 			}
 		}
@@ -2537,6 +2582,13 @@ void AACDirector::TickBeat(float Step)
 				Prompt = TEXT("LMB  fire");
 				bWaitingForButton = true;
 			}   // held on her while the shot settles (the camera's own reset came after the first aim)
+			if (After(4.6f))
+			{
+				// idea 78: a recording does not wait; the shot comes at the exhibit's own time, the prompt struck through
+				StruckPrompt = Prompt;
+				StruckAt = FPlatformTime::Seconds();
+				bPressed = true;
+			}
 		}
 		else if (StepIndex == 1 && After(0.6f) && Pressed(TEXT("LMB  fire")))
 		{
@@ -2564,6 +2616,7 @@ void AACDirector::TickBeat(float Step)
 				Place(Brother, TEXT("Mark_Frag2_Brother"));
 				Brother->Hold(EACHeld::None, EACHeld::None);
 				Pose(Brother, EACPose::Edge);
+				Brother->LoopClip(TEXT("Vid_AxonPlead"), 0.3f);   // P6: open hands pleading, a glance back at the drop (from video; his empty fists up read as a boxer)
 			}
 			if (Player)
 			{
@@ -2591,6 +2644,12 @@ void AACDirector::TickBeat(float Step)
 				Prompt = TEXT("LMB  fire");
 				bWaitingForButton = true;
 			}
+			if (After(4.6f))
+			{
+				StruckPrompt = Prompt;   // idea 78: the exhibit fires at its own time
+				StruckAt = FPlatformTime::Seconds();
+				bPressed = true;
+			}
 		}
 		else if (StepIndex == 1 && After(0.6f) && Pressed(TEXT("LMB  fire")))
 		{
@@ -2614,6 +2673,9 @@ void AACDirector::TickBeat(float Step)
 				Place(Player, TEXT("Mark_Frag3_Accused"));
 				Player->Hold(EACHeld::None, EACHeld::None);
 				Pose(Player, EACPose::Idle);
+				// P6 (the gun and pose pass): the keyed idle hung his arms stiff and away from him; the dock's clip instead
+				// (breath, a weight shift, his eyes down: the lament he likes)
+				Player->LoopClip(TEXT("Vid_ClydeDock"), 0.4f);
 			}
 			Cut(TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused"));
 			NextStep();
@@ -2649,9 +2711,21 @@ void AACDirector::TickBeat(float Step)
 			ClearText();   // he does not answer (the court has played its cut; he has nothing it would hear)
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0 ? 0.8f : 2.2f))
+		else if (StepIndex == 2)
 		{
-			NextStep();
+			// Idea 78: the answer's prompt comes up as it will at the end; if he presses he draws breath to answer and
+			// the reel cuts him off; if not, it ends after four seconds anyway. The court's cut never waits for him.
+			if (Pressed(TEXT("F  answer")))
+			{
+				UACSoundBank::Play(this, TEXT("vo_b_breathe"), 0.7f, 0.95f);
+				NextStep();
+			}
+			else if (StepTime > 4.0f)
+			{
+				Prompt.Reset();
+				bWaitingForButton = false;
+				NextStep();
+			}
 		}
 		else if (StepIndex == 3)
 		{
@@ -2951,6 +3025,7 @@ void AACDirector::TickBeat(float Step)
 			Hush();
 			Black = 1.0f;      // no gavel here: nobody is watching
 			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);   // in the dark, the one shot
+			StageDirection(TEXT("(one shot)"));
 			NextStep();
 		}
 		else if (StepIndex == 5)
@@ -3019,6 +3094,7 @@ void AACDirector::TickBeat(float Step)
 				Place(Brother, TEXT("Mark_Frag2_Brother"));
 				Brother->Hold(EACHeld::None, EACHeld::None);
 				Pose(Brother, EACPose::Edge);
+				Brother->LoopClip(TEXT("Vid_AxonPlead"), 0.3f);   // P6: open hands pleading, a glance back at the drop (from video; his empty fists up read as a boxer)
 			}
 			if (Player)
 			{
@@ -3084,33 +3160,69 @@ void AACDirector::TickBeat(float Step)
 				Place(Player, TEXT("Mark_Frag3_Accused"));
 				Player->Hold(EACHeld::None, EACHeld::None);
 				Pose(Player, EACPose::Idle);
+				// P6 (the gun and pose pass): the keyed idle hung his arms stiff and away from him; the dock's clip instead
+				// (breath, a weight shift, his eyes down: the lament he likes)
+				Player->LoopClip(TEXT("Vid_ClydeDock"), 0.4f);
 			}
 			Cut(TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused"));
 			Say(TEXT(""), TEXT("He laid them side by side. He left the door open."));
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(3.0f) && Pressed())
+		else if (StepIndex == 1)
+		{
+			// Idea 75: while he stands there, the telephone in the hall starts again (the office, asking whether it is
+			// done); it rings for as long as he waits and stops when the hall takes fire.
+			static TWeakObjectPtr<UAudioComponent> Ring;
+			static double NextRing = 0.0;
+			const double NowRing = FPlatformTime::Seconds();
+			if (StepTime < 0.05f)
+			{
+				NextRing = NowRing + 1.2;
+			}
+			if (NowRing >= NextRing && (!Ring.IsValid() || !Ring->IsPlaying()))
+			{
+				Ring = UACSoundBank::PlayHeld(this, TEXT("phone_ring"), 0.42f);
+				NextRing = NowRing + 7.4;
+				if (StepTime < 3.0f)
+				{
+					StageDirection(TEXT("(inside, the telephone)"));
+				}
+			}
+			FireRing = Ring;
+			// Idea 81: he holds the match (F held a second and a half, the line under the prompt filling); let go and
+			// it waits. The test hand presses as before.
+			if (After(3.0f))
+			{
+				const APlayerController* Hands = UGameplayStatics::GetPlayerController(this, 0);
+				const bool bHeld = Hands && (Hands->IsInputKeyDown(EKeys::F) || Hands->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left));
+				Prompt = TEXT("F  hold to strike the match");
+				bWaitingForButton = true;
+				MatchHeld = bHeld ? MatchHeld + Step : 0.0f;
+				PromptHold01 = FMath::Clamp(MatchHeld / 1.5f, 0.0f, 1.0f);
+				const bool bTestHand = bAutoPlay || CVarACAutoPlay.GetValueOnGameThread() != 0;
+				if ((bTestHand && bPressed) || MatchHeld >= 1.5f)
+				{
+					bPressed = false;
+					Prompt.Reset();
+					bWaitingForButton = false;
+					PromptHold01 = 0.0f;
+					MatchHeld = 0.0f;
+					StrikeMatch(Player);
+					NextStep();
+				}
+			}
+		}
+		else if (false)
 		{
 			// His notes 13, 35 and 43 (Nov 14): no more snap to a walking key. He kneels and strikes a match (the
 			// generated-video clip, claude-vidmo's batch two); the flame catches as the match falls.
-			if (Player)
-			{
-				// he faces the house he is lighting (his second play); the house and its fire lie this way from his mark
-				Player->SetActorRotation(FRotator(0.0f, FVector(260.0f, 60.0f, 0.0f).Rotation().Yaw, 0.0f));
-			}
-			if (Player && Player->EnsureClip(TEXT("Vid_ClydeMatch")))
-			{
-				Player->PlayClip(TEXT("Vid_ClydeMatch"), 0.25f, 0.4f, true);
-			}
-			else
-			{
-				Pose(Player, EACPose::Walk0);
-			}
-			UACSoundBank::Play(this, TEXT("cloth"), 0.5f);
-			NextStep();
 		}
 		else if (StepIndex == 2 && StepTime >= 2.4f)
 		{
+			if (UAudioComponent* Ring = FireRing.Get())
+			{
+				Ring->FadeOut(0.25f, 0.0f);   // the hall takes fire: the telephone stops
+			}
 			SetFire(true);
 			UACSoundBank::Play(this, TEXT("ignite"), 0.7f);
 			UACSoundBank::Ambience(this, TEXT("amb_fire"), 0.8f, 0.6f);   // the fire is heard from when it is lit (his note 43)

@@ -478,6 +478,17 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 			Pencil(Next, Left + HeadW - 14.0f * S + StrikeW + 8.0f * S, Y - 10.0f * S, Px * 1.25f, Wax, -1, (Age - 0.65f) / 0.2f, 74);
 		}
 	}
+	if (Dead >= 2.0f && Player && Director)
+	{
+		// Idea 77: one line from director to actor naming what ended the take and what answers it.
+		const TCHAR* Note = TEXT("Her eyes flare before every blow. SPACE as it lands.");
+		if (Player->bLastStruckBehind) { Note = TEXT("From behind. Keep her in front of you; the board gives before she does."); }
+		else if (Player->bLastStruckByShot) { Note = TEXT("The bullet. SPACE as the line of fire turns white."); }
+		else if (Player->LastStruckKind == EACAttackKind::Thrust) { Note = TEXT("Her low thrust. The knife, when her eyes flare."); }
+		else if (Player->LastStruckKind == EACAttackKind::Heavy) { Note = TEXT("Her heavy blow. Wait for it: SPACE as it comes down."); }
+		else if (Player->LastStruckKind == EACAttackKind::Sweep) { Note = TEXT("Her sweep, from the hip. SPACE as it reaches you."); }
+		Pencil(Note, W * 0.5f, H * 0.43f, 24.0f, Alpha(WaxWhite, 0.85f), 0, (Dead - 2.0f) / 0.9f, 76);
+	}
 	if (Dead >= 2.6f && Director)
 	{
 		// what he can do about it, in the director's hand, one line after another; a printed take is a circled take

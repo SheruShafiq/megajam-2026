@@ -646,12 +646,21 @@ void AACFighter::PutPose(EACPose Pose, float BlendSeconds, bool bLiving)
 			case EACPose::Ready: case EACPose::E_Guard:
 				// a knife in the right hand: her generated guard (Vee, Kimodo, Nov 13)
 				Living = bSwordInHand ? TEXT("Stance") : (HeldRight == EACHeld::KnifeForward ? TEXT("Idle_K") : nullptr);
+				// P6: Clyde's own knife stance, from video (the 114: his arms hung stiff away from him on the text-to-motion guard)
+				if (HeldRight == EACHeld::KnifeForward && IsPlayerControlled() && EnsureClip(TEXT("Vid_ClydeKnife")))
+				{
+					Living = TEXT("Vid_ClydeKnife");
+				}
 				break;
 			case EACPose::Idle: case EACPose::G_Ready:
 				// A pistol at rest: the arm carried clear of the thigh (in the plain idle the gun sinks into the leg).
 				// (his grip notes, Nov 14: the rest clip carried the pistol barrel-up beside his face; for the player a drawn gun is
 				// an aimed gun now, so the rest clip is the gunmen's only)
 				Living = RightItem && PistolMesh && RightItem->GetStaticMesh() == PistolMesh && !IsPlayerControlled() ? TEXT("Pistol_Rest") : nullptr;
+				if (HeldRight == EACHeld::KnifeForward && IsPlayerControlled() && EnsureClip(TEXT("Vid_ClydeKnife")))
+				{
+					Living = TEXT("Vid_ClydeKnife");   // standing with the knife: the same stance, never the stiff keyed idle
+				}
 				break;
 			case EACPose::Preside:
 				Living = TEXT("Preside");   // a body without it keeps the keyed stance
@@ -753,16 +762,8 @@ void AACFighter::CheckGunHold(float DeltaSeconds)
 	{
 		return;
 	}
-	// a body turning fast is measured against a target from a frame later: wait for it to be still
-	const float Yaw = GetActorRotation().Yaw;
-	const float Turning = FMath::Abs(FRotator::NormalizeAxis(Yaw - GunCheckYaw)) / FMath::Max(DeltaSeconds, 0.001f);
-	GunCheckYaw = Yaw;
 	GunCheckClock += DeltaSeconds;
-	// and only a body that was drawn (off the picture the 114 does not evaluate its figures' poses, so the gun is a frame
-	// or more old), aiming at a Clyde who is not dashing (his dash moves the target 50 cm between the pose and this check)
-	const APawn* Him = UGameplayStatics::GetPlayerPawn(this, 0);
-	const bool bTargetStill = IsPlayerControlled() || !Him || Him->GetVelocity().Size() < 120.0f;
-	if (GunCheckClock < 1.0f || Turning > 20.0f || GetVelocity().Size2D() > 30.0f || !GetMesh()->WasRecentlyRendered(0.2f) || !bTargetStill)
+	if (GunCheckClock < 1.0f)
 	{
 		return;
 	}
@@ -778,10 +779,24 @@ void AACFighter::CheckGunHold(float DeltaSeconds)
 	const auto Deg = [](const FVector& A, const FVector& B) { return FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(A, B), -1.0f, 1.0f))); };
 	const float BarrelForearm = Deg(Barrel, Forearm);
 	const float Wrist = Deg(Forearm, Palm);
-	float BarrelTarget = -1.0f;
-	if (const UACAnimInstance* Motion = Anim(); Motion && Motion->IsArmAiming())
+	// The aim, measured against the target the arm was solved for in this pose (the solve's own record): a body whose pose is
+	// not re-evaluated every frame (the 114's figures) lags behind a moving Clyde, and that lag is reported, not counted.
+	float BarrelTarget = -1.0f, Lag = -1.0f;
+	const UACAnimInstance* Motion = Anim();
+	if (Motion && Motion->IsArmAiming())
 	{
-		BarrelTarget = Deg(Barrel, (Motion->ArmAimTarget() - Gun.GetLocation()).GetSafeNormal());
+		Lag = Deg(Barrel, (Motion->ArmAimTarget() - Gun.GetLocation()).GetSafeNormal());
+		const int32 HandIndex = Skin->GetBoneIndex(TEXT("hand_r"));
+		if (HandIndex != INDEX_NONE && Motion->DbgSolveStartDeg >= 0.0f)
+		{
+			const FTransform GunCS = RightItem->GetRelativeTransform() * Skin->GetBoneTransform(HandIndex, FTransform::Identity);
+			const FVector BarrelCS = GunCS.GetRotation().RotateVector(FVector::ZAxisVector).GetSafeNormal();
+			BarrelTarget = Deg(BarrelCS, (Motion->DbgTargetCS - GunCS.GetLocation()).GetSafeNormal());
+		}
+		else
+		{
+			BarrelTarget = Lag;
+		}
 	}
 	if (BarrelForearm > 15.0f || Wrist > 75.0f || BarrelTarget > 2.0f)
 	{
@@ -790,8 +805,9 @@ void AACFighter::CheckGunHold(float DeltaSeconds)
 		{
 			Beat = static_cast<int32>(Mode->GetDirector()->GetBeat());
 		}
-		UE_LOG(LogTemp, Warning, TEXT("GUNCHECK %s beat=%d t=%.1f barrel_forearm=%.1f wrist=%.1f barrel_target=%.1f"),
-			*GetName(), Beat, GetWorld()->GetTimeSeconds(), BarrelForearm, Wrist, BarrelTarget);
+		UE_LOG(LogTemp, Warning, TEXT("GUNCHECK %s beat=%d t=%.1f barrel_forearm=%.1f wrist=%.1f barrel_target=%.1f lag=%.1f mesh=%s"),
+			*GetName(), Beat, GetWorld()->GetTimeSeconds(), BarrelForearm, Wrist, BarrelTarget, Lag,
+			GetMesh()->GetSkeletalMeshAsset() ? *GetMesh()->GetSkeletalMeshAsset()->GetName() : TEXT("?"));
 	}
 }
 

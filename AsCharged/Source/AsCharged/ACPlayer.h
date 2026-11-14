@@ -119,6 +119,10 @@ public:
 	/** Real seconds of his last primary press (a shot, a cut): the Workprint's notes rub out a verb once it is done. */
 	double PrimaryRealStamp = -100.0;
 	double ParryInputReal = -100.0;   // his last press of the knife key
+	/** What struck him last (idea 77: the director's note on a retake names it). */
+	EACAttackKind LastStruckKind = EACAttackKind::Cut;
+	bool bLastStruckBehind = false;
+	bool bLastStruckByShot = false;
 	double FireRealStamp = -100.0;
 	double HitConfirmRealStamp = -100.0;   // his shot found someone
 	FVector ForcedAimAt = FVector::ZeroVector;   // an exhibit: the pistol turns toward this (the one on their knees)
