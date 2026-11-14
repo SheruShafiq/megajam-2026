@@ -1,4 +1,5 @@
 #include "ACPlayer.h"
+#include "ACAnim.h"
 #include "NiagaraSystem.h"
 #include "NiagaraFunctionLibrary.h"
 #include "Engine/StaticMeshActor.h"
@@ -229,6 +230,9 @@ AACEnemy* AACPlayer::FindTarget(float Within, float HalfAngleDegrees) const
 	return Best;
 }
 
+static TAutoConsoleVariable<float> CVarACPlayerPace(TEXT("ac.PlayerPace"), 1.3f,
+	TEXT("How fast Clyde's own one-off moves play: parries, hits taken, the reload's hands (his note, Nov 14 evening: everything at 0.5x). 1: the clips' own speed."));
+
 void AACPlayer::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -238,6 +242,10 @@ void AACPlayer::Tick(float DeltaSeconds)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	const bool bInCut = Combat && Combat->IsInCut();
 	UCharacterMovementComponent* Move = GetCharacterMovement();
+	if (UACAnimInstance* Moves = Cast<UACAnimInstance>(GetMesh()->GetAnimInstance()))
+	{
+		Moves->ActionRate = FMath::Clamp(CVarACPlayerPace.GetValueOnGameThread(), 0.5f, 2.0f);   // his own moves quicker (his to set)
+	}
 	// The grip's last polish (Nov 14 evening): while he aims, the pistol turns in his fist (up to 35 degrees) to point
 	// where the reticle points; the aiming clip cocks his wrist up and the barrel used to point above the shot.
 	if (GetHeldRight() == EACHeld::Pistol && !PistolGripRel.Equals(FTransform::Identity) && RightItem && Camera)
@@ -771,6 +779,7 @@ void AACPlayer::InputSecondary(bool bDown)
 
 void AACPlayer::InputParry()
 {
+	ParryInputReal = FPlatformTime::Seconds();
 	// A test hand answering a tell: the timed defence of whatever he holds. With the pistol that is his feet.
 	if (Agency != EACAgency::Fight)
 	{
@@ -829,6 +838,7 @@ void AACPlayer::InputFire()
 
 void AACPlayer::InputPrimary()
 {
+	PrimaryRealStamp = FPlatformTime::Seconds();
 	if (Agency != EACAgency::Fight || Mode == EACPlayerMode::Dead)
 	{
 		return;

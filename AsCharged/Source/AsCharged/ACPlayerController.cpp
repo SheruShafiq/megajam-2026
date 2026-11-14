@@ -589,6 +589,20 @@ void AACPlayerController::OnParryEnd(const FInputActionValue& Value)
 void AACPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
+	// A judge who turns to his score sheet mid-fight comes back to a held film, not a dead man (idea 67): when the
+	// window loses the front the film holds, once, on the edge. Not in the editor (its own windows take the front all
+	// the time) and not on an unattended run (its window is never in front).
+	{
+		static const bool bHoldOnBlur = !GIsEditor && !FParse::Param(FCommandLine::Get(), TEXT("ACAutoPlay"));
+		static bool bWasActive = false;   // armed only once the window has been in front (a launch can start behind)
+		const bool bActive = !FSlateApplication::IsInitialized() || FSlateApplication::Get().IsActive();
+		if (bHoldOnBlur && bWasActive && !bActive && !IsPaused())
+		{
+			SetPause(true);
+			UE_LOG(LogTemp, Log, TEXT("AC: the window lost the front; the film is held"));
+		}
+		bWasActive = bActive;
+	}
 	// His notes 12 and 16 (Nov 14, over Moonlight): the turn sometimes stopped at the screen's edge. The engine reads raw
 	// mouse movement (no edge) only while its viewport holds the mouse with the cursor hidden; when that hold drops (a
 	// focus change, a menu closing), it reads the cursor's position, which stops at the edge. While he plays (no menu,

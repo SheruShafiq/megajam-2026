@@ -31,6 +31,8 @@ private:
 	/** The clapperboard (his note 14, Nov 14): up from below, the clapper snaps shut at the director's SlateClap, then
 	 *  it drops away. Age: seconds since it was called up. */
 	void DrawSlate(float W, float H, float S, float Age, const class AACDirector* Director);
+	/** The camera report after the end title (idea 73): his night, scene by scene, the printed take circled. */
+	void DrawReport(float W, float H, float S, const class AACDirector* Director);
 	/** A filled four-cornered shape (two triangles), corners in order round it. */
 	void Quad(const FVector2D& A, const FVector2D& B, const FVector2D& C, const FVector2D& D, const FLinearColor& Color);
 	/** Type drawn scaled as one picture (not re-set at each size): a smooth push-in (his note 48). 1: off. */
@@ -48,6 +50,18 @@ private:
 	/** The title. Progress under 0: the red rule (Wide 0: short .. 1: the full line). From 0 to 1: the rule is a
 	 *  line that fills, the launch's progress. bSlow adds a sentence saying what is being waited for. */
 	void DrawTitle(float W, float H, float S, float Alpha, float Progress, bool bSlow, float Wide = 0.0f);
+	// ---- The Workprint (his yes, Nov 14 21:10; devlog/look/ui_theme/BRIEF.md): the court types and stamps, the
+	// director marks the print in grease pencil, the film burns and splices. ac.Workprint 0: the HUD as it was.
+	/** Pencil words drawn on left to right (Reveal 0..1 of the letters), boiling while they stand. Returns the width. */
+	float Pencil(const FString& Text, float X, float Y, float Px, const FLinearColor& Color, int32 Align, float Reveal, int32 Seed, float Smear = 0.0f);
+	/** A grease-pencil stroke from A to B (bowed by Bow px), drawn on to Draw01 of its length, its width jittered. */
+	void PencilStroke(const FVector2D& A, const FVector2D& B, float Width, const FLinearColor& Color, float Draw01, int32 Seed, float Bow = 0.0f, float Lift01 = 0.0f);
+	/** A burn in the film: white core, yellow, orange, a brown rim, a ragged edge; Radius in pixels. */
+	void Burn(const FVector2D& Centre, float Radius, float Alpha, int32 Seed);
+	/** The pencil and the court in play: scene and take, the verb notes, the parry's cut, the handover, the title's hand. */
+	void DrawWorkprint(float W, float H, float S, const class AACPlayer* Player, const class AACDirector* Director, bool bFilm, bool bInCut);
+	/** A spoiled take: NG, the burn, white, black, the take rewritten. Returns false when the Workprint is off. */
+	bool DrawSpoiledTake(float W, float H, float S, float Dead, const class AACPlayer* Player, const class AACDirector* Director);
 	/** The boot map: the cards, then the title. */
 	void DrawBoot(const class AACBootMode& Boot, float W, float H, float S);
 

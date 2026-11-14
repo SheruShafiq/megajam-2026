@@ -54,6 +54,9 @@ class ASCHARGED_API AACDirector : public AActor
 	GENERATED_BODY()
 
 public:
+	/** Count four: how many the court says he killed, how many stand in the hall, how far the counter runs. His word,
+	 *  Nov 14 night (his note that evening and again after the blind play): 141. */
+	static constexpr int32 CountFour = 141;
 	AACDirector();
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -99,6 +102,17 @@ public:
 	FString SlateName;            // the scene: HOME, THE BEDROOM, THE ROOF ...
 	int32 SlateScene = 1;
 	int32 SlateTake = 1;
+	// The camera report (idea 73): after the end title, his night as the sheet a camera assistant fills in.
+	bool bReport = false;
+	double ReportAt = 0.0;
+	/** The handover (the Workprint): the court stamps AS CHARGED on its last picture and the pencil crosses it out. */
+	double HandoverAt = -100.0;
+	/** Takes of a scene of the night (1 HOME, 2 THE BEDROOM, 3 THE ROOF, 4 THE FIRE): one when it was never retaken. */
+	int32 TakesOf(int32 Scene) const { return Scene >= 0 && Scene < 8 ? FMath::Max(1, SceneTakes[Scene]) : 1; }
+	/** "P, print it": the scene was printed from the slate after a third fall, not played to its end. */
+	bool PrintedOf(int32 Scene) const { return Scene >= 0 && Scene < 8 && ScenePrinted[Scene] != 0; }
+	/** Called after the retake that the choice passes through, which counted one take too many. */
+	void MarkPrinted() { if (SlateScene >= 0 && SlateScene < 8) { ScenePrinted[SlateScene] = 1; SceneTakes[SlateScene] = FMath::Max(1, SceneTakes[SlateScene] - 1); } }
 	static constexpr float SlateClap = 0.55f;   // seconds from the slate's rise to the clap
 	/** Up comes the slate for the scene this beat belongs to; bRetake counts the next take of it. */
 	void ShowSlate(bool bRetake);
@@ -138,6 +152,7 @@ private:
 	double VoiceEndsAt = 0.0;
 	bool bSlateClapped = true;
 	int32 SceneTakes[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+	uint8 ScenePrinted[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 	float BlendBackSeconds = 0.0f;   // the next CutToPlayer glides back over this long
 	double FledShownUntil = 0.0;
 	bool bVeePleaded = false;

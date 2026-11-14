@@ -642,7 +642,7 @@ mark("Mark_Dock", COURT, (-205, 0), 0)
 mark("Mark_Judge", COURT, (668, 0, 150), 180)
 shot("Shot_CourtWide", COURT, (-700, 70, 118), (640, 0, 300), 40.0)
 shot("Shot_CourtBench", COURT, (-100, -150, 170), (668, 0, 272), 17.0)    # from the dock, up at the bench: a long lens
-shot("Shot_CourtDock", COURT, (520, 130, 380), (-205, 0, 120), 24.0)
+shot("Shot_CourtDock", COURT, (520, 130, 380), (-205, 0, 138), 30.0)   # wider and aimed at his chest: with the bars his head was cut (his blind-play night)
 # The game's menu is the top of the judge's bench, seen from above (a first sketch, Nov 12 night, after the human
 # called the plain title menu "godawful" and asked for a UI in the court's own terms): three papers, the sound
 # block, one lamp. The HUD writes on the papers; each carries a tag the game finds it by.
@@ -796,6 +796,8 @@ if HOUSE_IN:
         _a = prop("House_" + _name, HOUSE, tuple(_c["at"]), _c["yaw"], _name, solid=_solid)
         if _a:
             _a.static_mesh_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
+        if _a and _name == "LongcaseClock":   # the director ticks it (idea 70)
+            _a.set_editor_property("tags", list(_a.tags) + [unreal.Name("House_LongcaseClock")])
         if _a and not _solid:   # slippers and books do not trip him
             _a.static_mesh_component.set_editor_property("use_default_collision", False)
             _a.static_mesh_component.set_collision_profile_name("NoCollision")
@@ -849,8 +851,10 @@ if not prop("Kitchen_Stove", KIT, (230, 277), 0, "KitchenRange"):   # cream and 
         box("Kitchen_Stove", KIT, (230, 282, 46), (90, 56, 92), black)
     box("Kitchen_StoveGlow", KIT, (230, 252, 50), (50, 3, 22), glow_warm, shadow=False)
 # a pot on the stove, for what she is stirring (his second play: "nothing on the stove")
-prop("Kitchen_StovePot", KIT, (212, 266, 89), 25, "KitchenPot", solid=False)   # on the hob (at 93 it hung 4 cm above)
-box("Kitchen_Burner", KIT, (212, 266, 88.6), (24, 24, 0.8), glow_warm, mesh=CYLINDER, shadow=False)   # the flame under it
+_pot = prop("Kitchen_StovePot", KIT, (214, 258, 77), 25, "KitchenPot", solid=False)   # on the grates: traced at 70-77 under it (at 89 it hung 12 cm above, Nov 14 evening)
+if _pot:   # the director finds it by tag for its steam and simmer (untagged, neither ever ran: found Nov 14 evening)
+    _pot.set_editor_property("tags", list(_pot.tags) + [unreal.Name("Kitchen_StovePot")])
+box("Kitchen_Burner", KIT, (214, 258, 76.4), (24, 24, 0.8), glow_warm, mesh=CYLINDER, shadow=False)   # the flame under it
 box("Kitchen_Shelf", KIT, (-120, 298, 180), (360, 22, 5), wood_dark)
 for i in range(7):
     # stoneware crocks and painted tins on the shelf, three heights
@@ -882,7 +886,15 @@ if not prop("Kitchen_Hooks", KIT, (430, 20, 172), 0, "KitchenHookRail", solid=Fa
     box("Kitchen_Coat", KIT, (421, -8, 122), (12, 46, 96), dark)
     box("Kitchen_Scarf", KIT, (423, 50, 140), (8, 14, 62), rug)
 picture("Kitchen_Picture_A", KIT, (430, 190, 165), 72, 54, "x", wood_dark, linen, brass)
-if not prop("Kitchen_Clock", KIT, (430, -150, 256), 0, "KitchenClock", solid=False):
+_clock = prop("Kitchen_Clock", KIT, (430, -150, 270), 0, "KitchenClock", solid=False)
+if _clock:
+    # its second hand, stepped by the director once a second; the face is at x 425, the hand's foot 1.5 cm past the pivot
+    _clock.set_editor_property("tags", list(_clock.tags) + [unreal.Name("Kitchen_Clock")])
+    _sec = box("Kitchen_ClockSecond", KIT, (424.6, -150, 275), (0.4, 0.8, 13), black, shadow=False)
+    _sec.set_editor_property("tags", [unreal.Name("Kitchen_ClockSecond")])
+    _sec.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    _sec.static_mesh_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
+else:
     box("Kitchen_Clock", KIT, (427, -150, 256), (30, 30, 4), linen, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
     box("Kitchen_ClockRim", KIT, (428.5, -150, 256), (34, 34, 2), wood_dark, rot=(90, 0, 0), mesh=CYLINDER, shadow=False)
     box("Kitchen_ClockHand_A", KIT, (424.5, -150, 261), (1.5, 1.5, 11), black, shadow=False)
@@ -904,7 +916,7 @@ mark("Mark_HomeEnter", KIT, (-330, -40), 0)
 mark("Mark_HomeTable", KIT, (40, 0), 0)
 # Nov 14, his note 17: she cooks at the stove, he leans on the back wall; from the door they no longer stand one
 # behind the other (frames: devlog/look/nov14_day/kitchen_sheet.png)
-mark("Mark_HomeWife", KIT, (230, 200), 90)
+mark("Mark_HomeWife", KIT, (220, 230), 90)   # at the hob, her hands over the pot (at 200 she stirred the air: frame, Nov 14 evening)
 mark("Mark_HomeBrother", KIT, (60, 236), -90)
 mark("Mark_HomeStairs", KIT, (370, -150), 0)
 
@@ -946,6 +958,7 @@ if not bedroom_door:
 # (Bedroom_Rack, a bare plank on the wall by the window, read as nothing and is gone, Nov 13)
 lamp("Bedroom_Lamp", BED, (BHX - 50, -BHY + 230, 100), 900.0, (1.0, 0.76, 0.46), 1000.0)   # was 520 (his note 20)
 lamp("Bedroom_Moon", BED, (-40, -BHY + 70, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
+mark("Mark_BedroomWindow", BED, (-40, -BHY + 10, 172), 90)   # where the street is heard from: drips, a passing car
 # The soft top light used to be a bare point just under the lid and burnt a white patch into it.
 # Now it is a ceiling light that can be seen, shining down: no patch, and a rim on heads and shoulders.
 if not HOUSE_IN:   # the house hangs its own pendant at (0, 120), its shade 262 to 288 above the floor

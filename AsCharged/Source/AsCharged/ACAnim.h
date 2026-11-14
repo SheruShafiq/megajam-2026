@@ -159,6 +159,8 @@ public:
 	void PlayAction(UAnimSequence* Clip, float BlendIn = 0.08f, float BlendOut = 0.2f, bool bHold = false, bool bUpperOnly = false,
 		float StartTime = 0.0f, float LandTime = -1.0f, float SecondsToLand = 0.0f);
 	void StopAction(float BlendOut = 0.2f);
+	/** How fast this body's one-off clips run (his note, Nov 14 evening: "it all feels like it's playing at 0.5x"). */
+	float ActionRate = 1.0f;
 	/** The fingers of a hand that holds something: a one-frame clip of the curl for that thing, or null for an open hand.
 	 *  Every clip drives the fingers open, so the curl is laid over all of them, last. */
 	void SetGrip(UAnimSequence* Right, UAnimSequence* Left) { GripRight = Right; GripLeft = Left; }

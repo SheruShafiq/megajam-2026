@@ -65,6 +65,46 @@ hand in his side; Axon's exhibit hides Clyde; the kitchen's loops jump, nobody l
 footsteps and splashes too loud, a tap and running water; Axon limps too fast and vanishes in the doorway; Clyde
 faces the house to light it; grief, not "hiyaa", in the fight; the take slate less jolly.
 
+## The blind-play build, Nov 14 ~21:15 (his ask, 20:40: "a full game test run including the 114 scene and all your work so far, my wife will be doing a blind play through")
+`lane/charge` merged into main (conflicts: the eye glow, both kept; the fal log). Level rebuilt. Shipping zip
+`Packaged/AsCharged/Dev_AsCharged.zip` (660.5 MB): from a clean folder, unattended, to the end card through the 114
+(114 / 114), no crash, 16.6 ms mean with the editor closed. Unzip anywhere on the other PC and run `AsCharged.exe`.
+
+## While he was away, Nov 14 18:00-20:00 (claude-main; built and framed, not played)
+His third notes all built (`DEVLOG.md`, 17:00-19:30). Then, his "test it rigorously ... come up with new ideas":
+flaws found by looking (the stove's steam had never run, the pot hung 12 cm up, Vee stirred the air, the clock on the
+architrave, the first unattended run stuck at the kitchen door) fixed; small things: the kitchen clock's tick and
+second hand, the street through the bedroom window, the hall clock by distance (idea 70), the telephone and the
+creak (69), the film holds when the window loses the front (67, tested), the camera report after the end title (73).
+**Known, not fixed:** Vee's long hair swings out stiffly when she bows her head (skinned to the head; two re-weights
+in Blender tore it, reverted; the fix is hair bones, a refit). **To ask him:** count four says 114 (his note said 141).
+
+## From the idea store, on his yes (Nov 14, 20:50: "I like all your ideas ... add them to the driver's work list")
+Round four, `IDEAS.md` 67-74. Built already: 67, 69, 70, 73. Tried and taken out: 74 (breath does not show in the
+roof's light). Left for the driver, tonight or before gate four; after 14:00 on Nov 15 nothing new goes in:
+- [ ] **68. "Continue" on the menu** (30-40 min; his yes covers the menu work): the furthest scene reached saved as
+      one number in the settings file; the menu's first line "Continue · the roof"; Begin still starts at the court;
+      once the court has been seen, F runs a court line on. A crash on the roof must not cost a judge the court again.
+- [ ] **72. Cue marks** (20 min): a small circle top right as a scene's last line begins and a second before the cut.
+- [ ] **71. The menu's pointer as a grease-pencil cross** (15 min): with the UI theme if he says yes to it
+      (`devlog/look/ui_theme/workprint.html`, the same pencil); alone if not.
+**Round five, his yes Nov 14, 22:25 ("Yes, all of it"); the worked form of each is in `IDEAS.md`, 75-83.** In this
+order, cheapest and surest first; what is not in by gate four (Nov 15, 14:00) is not done:
+- [ ] **75. The telephone again, at the fire** (10 min, `phone_ring` exists): it rings in the hall while the fire's
+      prompt waits and stops when the hall takes fire.
+- [ ] **76. Her plate outside the bedroom door** (20 min; `KitchenPlate`, `NS_Steam`, one line in `make_sets.py`):
+      on the landing from the moment she is in the room, steaming; no word, no prompt.
+- [ ] **77. The director's note on a retake** (30-40 min; a field on the player for what struck him, so a restart):
+      under CUT, one pencilled line naming what ended the take and what answers it; six notes; from take two.
+- [ ] **79. Stage directions for the story sounds** (20 min): "(downstairs, the telephone)" where the subtitle goes,
+      for the six or so sounds that carry story; on with the subtitles.
+- [ ] **78. In the court his keys change nothing** (30 min): an exhibit's shot comes after four seconds if he has
+      not fired; at the first plea he presses to answer and the reel ends on him (no press: after four seconds).
+- [ ] **80. This scene's keys on the pause screen** (15 min), as a margin note in the Workprint's pencil.
+- [ ] **81. He holds the match** (15 min): F held a second and a half, the circle closing; let go and it waits.
+- [ ] **82. The door he left open** (10 min, check first): open in the fire's shot, the hall's light across the path.
+- [ ] **83. A hand-held night, a locked-off court** (20 min; `ac.Handheld`, 0 is today): his number to set.
+
 ## Added by review three: things that are missing, so they never become a note (driver; why: `REVIEW.md` A and B)
 - [x] **R1. A way past a fight, on the slate, before any other fight work (30 min). Decided by him, 14:45:** "if u
       die thrice the game offers to skip forward. Not ease the fight silently or just skip forward." So: after the
@@ -78,18 +118,25 @@ faces the house to light it; grief, not "hiyaa", in the fight; the take slate le
 - [x] **R3. The roof sends bullets back (30 min).** `ACPlayer.cpp:1132` still asks for the old sword
       (`bSwordOut && From && bShot`), so nothing is ever sent back in the beat named for it. A bullet cut late
       goes back down its line; three end Axon.
-- [ ] **R4. With 3 (26, 27) and 1 (5): the eyes are the tell.** They flare when a blow commits, for `ac.TellLead`,
+- [x] **R4. With 3 (26, 27) and 1 (5): the eyes are the tell.** (claude-main, evening: eyes flare to six times their
+      glow and settle; the blade's light a third as strong and half the reach, it had washed her white. Framed; not played.) They flare when a blow commits, for `ac.TellLead`,
       with one rising sound; damage on the frame the knife's tip arrives.
-- [ ] **R5. No bar on Vee at all** (the "red line" of note 41 is hers): her state shows on her.
-- [ ] **R6. The HUD as the camera's** (note 11): five frames of film that burn, six punched holes, scene and take
+- [x] **R5. No bar on Vee at all** (the "red line" of note 41 is hers): her state shows on her. (claude-main, evening:
+      he asked for the bars on Nov 13, so they stay but show only while her guard or strength changes and 2.5 s after,
+      then fade; none for Axon in the bedroom. Built, framed; not played.)
+- [x] **R6. The HUD as the camera's** (claude-main, Nov 14 night: the Workprint, his yes 21:10; built and framed, not played) (note 11): five frames of film that burn, six punched holes, scene and take
       small in a corner, a prompt as a pencilled note only until he has done it once. No key-caps, no sentences.
 - [x] **R7. With the exhibit lines: the exhibit's frame comes back at the same moment** (old step C4, idea 24).
-- [ ] **R8. Check before the package:** switching to fullscreen inside the game (it crashed on Nov 13).
-- [ ] **R10. Seen in the morning build's frames (`devlog/look/nov14_day/review3/`, `REVIEW.md` B0):** note 8 before
+- [x] **R8. Check before the package:** switching to fullscreen inside the game (it crashed on Nov 13). (claude-main,
+      evening: every window change crashed the package; the cause found and fixed, see `DEVLOG.md`.)
+- [x] **R10. Seen in the morning build's frames (`devlog/look/nov14_day/review3/`, `REVIEW.md` B0):** note 8 before
       any tell work (black on black: she cannot be seen behind him); in a duel the camera sits to the side she is
       not on; Axon's exhibit and "He laid them side by side" are nearly black frames; the kitchen's lines are
       spoken to a door while he climbs (the scene ends before he can leave it; what follows comes from below).
-- [ ] **R9. 19:30: merge what the lanes have, package, unattended run.** A second package before he sleeps.
+      (claude-main, evening, all re-framed: Clyde's coat reads, Axon's exhibit and the house front are lit, the
+      kitchen door is shut until the scene is said.)
+- [x] **R9. 19:30: merge what the lanes have, package, unattended run.** (claude-main: no lane merged, his word; packages
+      at 18:20, 19:05 and 19:35 each reached the end card unattended.) A second package before he sleeps.
 
 ## Candidates and switches (changed today, his words: "How am I supposed to choose if they are ... off by default")
 What you believe is better goes **on** for his next play, and the line that says so names the switch that goes back.

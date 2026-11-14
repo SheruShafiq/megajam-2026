@@ -490,7 +490,7 @@ void AACCharge::SpawnTableau()
 		DoorIndex = Minds.Num() - 1;
 	}
 	// The rest are made now, under the opening shot (a body made mid-fight cost a 90 ms hitch), and wait out of sight.
-	while (Spawned < 114)
+	while (Spawned < AACDirector::CountFour)
 	{
 		if (!Spawn(HallPoint(-300.0f, 0.0f) - FVector(0, 0, 3000.0f), 0.0f, ERole::Gun, true, true))
 		{
@@ -555,7 +555,7 @@ void AACCharge::Reinforce()
 	FMind& Mind = Minds[Next];
 	const FVector At = HallPoint(Along, Across);
 	Mind.bReserve = false;
-	Mind.Role = PickRole(FMath::Clamp(Count / 114.0f + 0.3f, 0.0f, 1.0f));   // chosen as they come in: the later, the heavier
+	Mind.Role = PickRole(FMath::Clamp(Count / static_cast<float>(AACDirector::CountFour) + 0.3f, 0.0f, 1.0f));   // chosen as they come in: the later, the heavier
 	Mind.Health = Mind.Role == ERole::Heavy ? 2 : 1;
 	Body->SetActorScale3D(FVector(Mind.Role == ERole::Heavy ? 1.18f : 1.0f));
 	Mind.AlertAt = Now() + FMath::FRandRange(0.05f, 0.3f);
@@ -1241,7 +1241,7 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		UACSoundBank::Play(this, TEXT("knife_draw"), 0.7f, 1.25f, 0.02f);
 	}
 	LastKillAt = T;
-	Count = FMath::Min(Count + 1, 114);
+	Count = FMath::Min(Count + 1, AACDirector::CountFour);
 	if (Count == 10 && DashCuts == 0 && Arm == EArm::Pistol && CVarChargeDashCut.GetValueOnGameThread() != 0)
 	{
 		ShowTip(TEXT("SHIFT  through a line of them."), 3.5f);   // the pass is not on the key line: told once, if it has not been found
@@ -1341,16 +1341,16 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	React(Chest, Kind == EKill::Blast ? 480.0f : 260.0f, Kind == EKill::Blast ? 160.0f : 70.0f, Kind == EKill::Blast);
 	if (Kind != EKill::Shot && Kind != EKill::Returned)
 	{
-		Rage(Count >= 114 ? 1.0f : 0.4f, Count >= 114);
+		Rage(Count >= AACDirector::CountFour ? 1.0f : 0.4f, Count >= AACDirector::CountFour);
 	}
 	// The percussion is the chain: a drum on every kill, climbing with it, and a boom on every tenth (and the last).
 	if (Spaced(TEXT("drum"), 0.06))   // many at once: a fast roll, not one clipped wall
 	{
 		UACSoundBank::Play(this, TEXT("charge_drum"), FMath::Min(0.45f + 0.018f * Chain, 0.95f), 0.86f + 0.009f * FMath::Min(Chain, 30), 0.03f);
 	}
-	if (Chain % 10 == 0 || Count >= 114)
+	if (Chain % 10 == 0 || Count >= AACDirector::CountFour)
 	{
-		UACSoundBank::Play(this, TEXT("charge_boom"), Count >= 114 ? 1.0f : 0.75f, 1.0f, 0.02f);
+		UACSoundBank::Play(this, TEXT("charge_boom"), Count >= AACDirector::CountFour ? 1.0f : 0.75f, 1.0f, 0.02f);
 	}
 	// The bed climbs with the chain, but stays under his voice (measured: his rage takes are about 3 dB under the
 	// cue at full level, and the drums sit on top of both).
@@ -1363,14 +1363,14 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		Alert(Chest, 1300.0f, 0.2f);
 	}
 	Alert(Chest, Kind == EKill::Shot ? 900.0f : 650.0f, 0.2f);
-	if (Count >= 114 && DoneAt < 0.0)
+	if (Count >= AACDirector::CountFour && DoneAt < 0.0)
 	{
 		DoneAt = FPlatformTime::Seconds();
 		Burst(TEXT("end"));
 		{
 			// The take, in a line, under the judge's shot: something to beat the next time.
 			const int32 Seconds = FMath::RoundToInt(static_cast<float>(DoneAt - (HisFrom > 0.0 ? HisFrom : BeganReal)));
-			TakeLine = FString::Printf(TEXT("114 in %d:%02d.     Longest run %d."), Seconds / 60, Seconds % 60, BestChain);
+			TakeLine = FString::Printf(TEXT("%d in %d:%02d.     Longest run %d."), AACDirector::CountFour, Seconds / 60, Seconds % 60, BestChain);
 			ShowTip(*TakeLine, 4.5f);
 		}
 		Report();
@@ -1392,8 +1392,8 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 	const FVector HimAt = Him->GetActorLocation();
 	const int32 Shooters = 1 + Count / 38;           // the hall gets harder as it goes: one gun, then two, then three
 	const int32 Blades = 1 + Count / 50;
-	const float Tell = CVarChargeTell.GetValueOnGameThread() * (1.0f - 0.25f * Count / 114.0f);
-	const bool bLastOnes = 114 - Count <= 6;   // the last of them stop hiding: they come for him
+	const float Tell = CVarChargeTell.GetValueOnGameThread() * (1.0f - 0.25f * Count / static_cast<float>(AACDirector::CountFour));
+	const bool bLastOnes = AACDirector::CountFour - Count <= 6;   // the last of them stop hiding: they come for him
 	const bool bUntouchable = Move == EMove::Step || Move == EMove::Rank || Move == EMove::Dash || Him->IsSlipLive();
 
 	for (int32 Index = 0; Index < Minds.Num(); ++Index)
@@ -2087,7 +2087,7 @@ void AACCharge::Report() const
 		}
 		UE_LOG(LogTemp, Display, TEXT("ACCharge: %d dead on the floor; highest pelvis %.0f cm over the floor; furthest past a side wall %.0f cm"), Lying, Highest, FarOut);
 	}
-	UE_LOG(LogTemp, Display, TEXT("ACCharge: 114 in %.1f s; knife/sword %d, shot %d, returned %d, long step and flourish %d, answered %d, sawn-off %d, skewered %d, thrown gun %d; flourishes %d; best chain %d; hits taken %d; knocked aside %d"),
+	UE_LOG(LogTemp, Display, TEXT("ACCharge: %d in %.1f s; knife/sword %d, shot %d, returned %d, long step and flourish %d, answered %d, sawn-off %d, skewered %d, thrown gun %d; flourishes %d; best chain %d; hits taken %d; knocked aside %d"), AACDirector::CountFour,
 		FPlatformTime::Seconds() - BeganReal, KillsBy[0], KillsBy[1], KillsBy[2], KillsBy[3], KillsBy[4], KillsBy[5], KillsBy[6], KillsBy[7], Flourishes, BestChain, HitsTaken, AutoParried);
 }
 
@@ -2605,7 +2605,7 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 	}
 
 	// The last few: any out of the picture is marked at its edge, toward them.
-	if (114 - Charge->Count <= 6 && Charge->DoneAt < 0.0)
+	if (AACDirector::CountFour - Charge->Count <= 6 && Charge->DoneAt < 0.0)
 	{
 		for (const FMind& Mind : Charge->Minds)
 		{

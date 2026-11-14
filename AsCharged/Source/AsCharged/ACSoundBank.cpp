@@ -20,6 +20,12 @@
 namespace
 {
 	const float DuckLevel = 0.32f;   // the music under a spoken line: about 10 dB down
+	// His blind-play night (Nov 14, his wife and brother): "the sfx and environment were so loud you couldn't make any
+	// dialogue out". So a spoken line is lifted, falls off more gently, and the room tone and the effects step down
+	// under it as the music does.
+	const float VoiceLift = 1.7f;          // +4.6 dB on every line
+	const float BedDuck = 0.45f;           // the room tone under a line: about 7 dB down
+	const float EffectsDuck = 0.6f;        // effects under a line: about 4.5 dB down
 	// The whole mix, recorded from the engine and measured (Scripts/listen.py), came out at -24.6 LUFS with
 	// its highest peak at -5.0 dBFS: quiet, with room to spare. Everything is lifted by 3.5 dB.
 	// Nov 13, about 16:45, measured from the speakers (WASAPI loopback of the running game): the whole game peaked at -13 dBFS
@@ -75,7 +81,7 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("Count one. That on the night in question you murdered your wife, Venetia Halloran."), TEXT("vo_c_count1") },
 		{ TEXT("Count two. That on the same night you murdered Axon Wray, nineteen years of age."), TEXT("vo_c_count2") },
 		{ TEXT("Count three. That you set fire to the house you shared with them, the said Venetia and Axon lying within."), TEXT("vo_c_count3") },
-		{ TEXT("Count four. That on the same night you took the lives of one hundred and fourteen innocent men and women of the Metanoia Institute, an establishment of the highest repute."), TEXT("vo_c_count4") },
+		{ TEXT("Count four. That on the same night you took the lives of one hundred and forty-one innocent men and women of the Metanoia Institute, an establishment of the highest repute."), TEXT("vo_c_count4") },
 		{ TEXT("You have heard the indictment and seen the exhibits. How do you plead?"), TEXT("vo_c_plead1") },
 		{ TEXT("Play the whole night first. Nothing cut."), TEXT("vo_clyde_whole") },
 		{ TEXT("Let the record show that the recording is played in full."), TEXT("vo_c_record") },
@@ -266,17 +272,17 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 					Room.bSpatialize = true;
 					Room.AttenuationShape = EAttenuationShape::Sphere;
 					// (his note: "can't tell how far someone is based off of their audio": nearer, steeper)
-					Room.AttenuationShapeExtents = FVector(180.0f, 0.0f, 0.0f);
-					Room.FalloffDistance = 2200.0f;
-					Room.dBAttenuationAtMax = -22.0f;
+					Room.AttenuationShapeExtents = FVector(400.0f, 0.0f, 0.0f);   // full level across a room (was 180: a line 3 m away was already quieter than the room)
+					Room.FalloffDistance = 2600.0f;
+					Room.dBAttenuationAtMax = -12.0f;
 					Room.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
 					Room.NonSpatializedRadiusStart = 60.0f;
 					Room.NonSpatializedRadiusEnd = 20.0f;
 					Room.NonSpatializedRadiusMode = ENonSpatializedRadiusSpeakerMapMode::OmniDirectional;
 				}
 				UAudioComponent* Line = From
-					? UGameplayStatics::SpawnSoundAttached(Sound, From, NAME_None, FVector(0, 0, 60.0f), EAttachLocation::KeepRelativeOffset, true, Volume * MasterGain * Fader, FinalPitch, 0.0f, InRoom, nullptr, true)
-					: UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain * Fader, FinalPitch, 0.0f, nullptr, false, true);
+					? UGameplayStatics::SpawnSoundAttached(Sound, From, NAME_None, FVector(0, 0, 60.0f), EAttachLocation::KeepRelativeOffset, true, Volume * MasterGain * Fader * VoiceLift, FinalPitch, 0.0f, InRoom, nullptr, true)
+					: UGameplayStatics::CreateSound2D(WorldContext, Sound, Volume * MasterGain * Fader * VoiceLift, FinalPitch, 0.0f, nullptr, false, true);
 				if (Line)
 				{
 					Line->bIsUISound = false;
@@ -288,7 +294,7 @@ void UACSoundBank::Play(const UObject* WorldContext, FName Name, float Volume, f
 				}
 			}
 			else
-			UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain * Fader * (bVoice ? 1.0f : EffectsLift), FinalPitch, 0.0f, nullptr, nullptr, Name.ToString().StartsWith(TEXT("ui_")));
+			UGameplayStatics::PlaySound2D(WorldContext, Sound, Volume * MasterGain * Fader * (bVoice ? 1.0f : EffectsLift) * (Bank->bDucked && !Name.ToString().StartsWith(TEXT("ui_")) ? EffectsDuck : 1.0f), FinalPitch, 0.0f, nullptr, nullptr, Name.ToString().StartsWith(TEXT("ui_")));
 		}
 		if (bVoice && Fader * Volume > 0.001f)
 		{
@@ -311,12 +317,20 @@ void UACSoundBank::Duck(const UObject* WorldContext, float Seconds)
 	{
 		MusicPlayer->AdjustVolume(0.15f, DuckLevel);
 	}
+	if (AmbiencePlayer && AmbiencePlayer->IsPlaying())
+	{
+		AmbiencePlayer->AdjustVolume(0.2f, BedDuck);
+	}
 	World->GetTimerManager().SetTimer(DuckTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
 	{
 		bDucked = false;
 		if (MusicPlayer && MusicPlayer->IsPlaying())
 		{
 			MusicPlayer->AdjustVolume(0.6f, 1.0f);
+		}
+		if (AmbiencePlayer && AmbiencePlayer->IsPlaying())
+		{
+			AmbiencePlayer->AdjustVolume(0.8f, 1.0f);
 		}
 	}), Seconds, false);
 }

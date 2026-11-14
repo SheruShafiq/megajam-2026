@@ -12,7 +12,10 @@
 
 #include "ACCombatSubsystem.h"
 #include "ACDirector.h"
+#include "HAL/IConsoleManager.h"
 #include "ACEnemy.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
 #include "ACPlayerController.h"
@@ -58,7 +61,7 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	// Content/Fonts (SIL Open Font License, see DEVLOG): "Carved", Roman inscriptional capitals, what is cut over a
 	// courthouse door and what a title card wears; and "Typed", a typewriter, the face of both a charge sheet and a
 	// shooting script. If the files are not there the engine's font stands in.
-	static TSharedPtr<const FCompositeFont> Carved, Typed, Broadcast;
+	static TSharedPtr<const FCompositeFont> Carved, Typed, Broadcast, Hand;
 	static bool bLooked = false;
 	if (!bLooked)
 	{
@@ -81,6 +84,8 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 		Carved = Family({ MakeTuple(TEXT("Regular"), TEXT("Cinzel-Regular.ttf")), MakeTuple(TEXT("Bold"), TEXT("Cinzel-Bold.ttf")) });
 		// the subtitles' face (his note 1, Nov 14: a broadcast look): Lato, SIL Open Font License (DEVLOG, sourced assets)
 		Broadcast = Family({ MakeTuple(TEXT("Regular"), TEXT("Lato-Regular.ttf")), MakeTuple(TEXT("Bold"), TEXT("Lato-Bold.ttf")) });
+		// the director's grease pencil (the Workprint, his yes Nov 14 21:10): Permanent Marker, Apache 2.0 (DEVLOG, sourced assets)
+		Hand = Family({ MakeTuple(TEXT("Regular"), TEXT("PermanentMarker-Regular.ttf")) });
 		Typed = Family({ MakeTuple(TEXT("Regular"), TEXT("CourierPrime-Regular.ttf")), MakeTuple(TEXT("Bold"), TEXT("CourierPrime-Bold.ttf")),
 			MakeTuple(TEXT("Italic"), TEXT("CourierPrime-Italic.ttf")) });
 	}
@@ -89,7 +94,11 @@ float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLin
 	FSlateFontInfo Info(Font, Points, FName(Face));
 	if (Cut == TEXT("Sub")) { Info = Broadcast ? FSlateFontInfo(Broadcast, Points, FName(TEXT("Bold"))) : FSlateFontInfo(Font, Points, FName(TEXT("Regular"))); }
 	else if (Cut == TEXT("SubName")) { Info = Broadcast ? FSlateFontInfo(Broadcast, Points, FName(TEXT("Regular"))) : FSlateFontInfo(Font, Points, FName(TEXT("Bold"))); }
-	if (Cut.StartsWith(TEXT("Carved")))
+	if (Cut == TEXT("Hand"))
+	{
+		Info = Hand ? FSlateFontInfo(Hand, Points, FName(TEXT("Regular"))) : FSlateFontInfo(Font, Points, FName(TEXT("Bold")));
+	}
+	else if (Cut.StartsWith(TEXT("Carved")))
 	{
 		Info = Carved ? FSlateFontInfo(Carved, Points, FName(Cut == TEXT("CarvedBold") ? TEXT("Bold") : TEXT("Regular"))) : FSlateFontInfo(Font, Points, FName(Cut == TEXT("CarvedBold") ? TEXT("Bold") : TEXT("Light")));
 	}
@@ -233,6 +242,107 @@ bool AACHUD::IsOnScreen(const AActor* Body) const
 	const FVector Head = Person && Person->GetMesh() ? Person->GetMesh()->Bounds.Origin + FVector(0, 0, Person->GetMesh()->Bounds.BoxExtent.Z * 0.6f) : Body->GetActorLocation();
 	const FVector At = Canvas->Project(Head);
 	return At.Z > 0.0f && At.X > Canvas->ClipX * 0.03f && At.X < Canvas->ClipX * 0.97f && At.Y > Canvas->ClipY * 0.02f && At.Y < Canvas->ClipY * 0.98f;
+}
+
+void AACHUD::DrawReport(float W, float H, float S, const AACDirector* Director)
+{
+	// The sheet a camera assistant fills in on a shoot: scene, takes, the take that was printed circled in grease
+	// pencil. His retakes were not failures; they were the film being shot. Each line types in after the one before.
+	const float Age = static_cast<float>(FPlatformTime::Seconds() - Director->ReportAt);
+	const auto Faded = [](const FLinearColor& Color, float Alpha) { return FLinearColor(Color.R, Color.G, Color.B, Color.A * Alpha); };
+	const auto In = [Age](float At) { return FMath::Clamp((Age - At) / 0.35f, 0.0f, 1.0f); };
+	const FLinearColor Paper(0.93f, 0.91f, 0.86f, 1.0f);
+	const FLinearColor Grease(0.80f, 0.13f, 0.11f, 1.0f);
+	const float Left = W * 0.5f - 340.0f * S;
+	const float Right = W * 0.5f + 340.0f * S;
+	const float TakesX = Left + 360.0f * S;
+	Type(TEXT("CAMERA REPORT"), W * 0.5f, H * 0.18f, 44.0f, Faded(Paper, In(0.0f)), TEXT("Carved"), 300);
+	Type(TEXT("as charged - the night - the director's cut"), W * 0.5f, H * 0.245f, 19.0f, Faded(Paper, 0.6f * In(0.2f)), TEXT("TypedItalic"), 0);
+	DrawRect(Faded(Paper, 0.35f * In(0.3f)), Left, H * 0.30f, (Right - Left) * In(0.3f), FMath::Max(1.0f, S));
+	const FLinearColor Head = Faded(Paper, 0.5f * In(0.4f));
+	TypeAt(TEXT("SC."), Left, H * 0.315f, 15.0f, Head, TEXT("TypedBold"), 100, -1);
+	TypeAt(TEXT("SCENE"), Left + 70.0f * S, H * 0.315f, 15.0f, Head, TEXT("TypedBold"), 100, -1);
+	TypeAt(TEXT("TAKES"), TakesX, H * 0.315f, 15.0f, Head, TEXT("TypedBold"), 100, -1);
+	TypeAt(TEXT("REMARKS"), Right, H * 0.315f, 15.0f, Head, TEXT("TypedBold"), 100, 1);
+	static const TCHAR* Names[] = { TEXT(""), TEXT("HOME"), TEXT("THE BEDROOM"), TEXT("THE ROOF"), TEXT("THE FIRE") };
+	int32 All = 0;
+	for (int32 Scene = 1; Scene <= 4; ++Scene)
+	{
+		const float RowAt = 0.6f + 0.45f * Scene;
+		const float A = In(RowAt);
+		if (A <= 0.0f)
+		{
+			continue;
+		}
+		const float Y = H * (0.37f + 0.072f * (Scene - 1));
+		const int32 Takes = Director->TakesOf(Scene);
+		const bool bPrinted = Director->PrintedOf(Scene);
+		All += Takes;
+		TypeAt(FString::FromInt(Scene), Left, Y, 26.0f, Faded(Paper, A), TEXT("TypedBold"), 0, -1);
+		TypeAt(Names[Scene], Left + 70.0f * S, Y + 2.0f * S, 23.0f, Faded(Paper, A), TEXT("Typed"), 60, -1);
+		// the takes in a row; a long night shows its first, a gap, and its last three
+		TArray<int32> Shown;
+		for (int32 T = 1; T <= Takes; ++T)
+		{
+			if (Takes <= 6 || T == 1 || T > Takes - 3)
+			{
+				Shown.Add(T);
+			}
+		}
+		float X = TakesX;
+		float PrintedX = TakesX;
+		for (int32 I = 0; I < Shown.Num(); ++I)
+		{
+			if (I > 0 && Shown[I] != Shown[I - 1] + 1)
+			{
+				TypeAt(TEXT("..."), X, Y + 2.0f * S, 20.0f, Faded(Paper, 0.4f * A), TEXT("Typed"), 0, -1);
+				X += 36.0f * S;
+			}
+			const bool bLast = Shown[I] == Takes;
+			const FString Num = FString::FromInt(Shown[I]);
+			const float Wd = TypeAt(Num, X, Y + 2.0f * S, 23.0f, Faded(Paper, (bLast ? 1.0f : 0.45f) * A), TEXT("Typed"), 0, -1);
+			if (!bLast)
+			{
+				// no good: a pencil stroke through it
+				DrawLine(X - 3.0f * S, Y + 24.0f * S, X + Wd + 3.0f * S, Y + 8.0f * S, Faded(Paper, 0.5f * A), FMath::Max(1.0f, 1.5f * S));
+			}
+			else
+			{
+				PrintedX = X + Wd * 0.5f;
+			}
+			X += Wd + 22.0f * S;
+		}
+		// the circle round the printed take, drawn by hand: a little more than a turn, a little out of round
+		const float Draw = FMath::Clamp((Age - RowAt - 0.3f) / 0.5f, 0.0f, 1.0f);
+		if (Draw > 0.0f)
+		{
+			const FVector2D C(PrintedX, Y + 16.0f * S);
+			const int32 Segs = 36;
+			const float Sweep = 2.0f * PI * 1.12f * Draw;
+			FVector2D Prev;
+			for (int32 K = 0; K <= Segs; ++K)
+			{
+				const float T = Sweep * K / Segs;
+				const float Th = -1.9f + T;
+				const float R = 1.0f + 0.07f * FMath::Sin(3.0f * Th + Scene) + 0.05f * T / (2.0f * PI);
+				const FVector2D P = C + FVector2D(FMath::Cos(Th) * 21.0f * S * R, FMath::Sin(Th) * 17.0f * S * R);
+				if (K > 0)
+				{
+					DrawLine(Prev.X, Prev.Y, P.X, P.Y, Faded(Grease, 0.9f * A), FMath::Max(1.5f, 2.2f * S));
+				}
+				Prev = P;
+			}
+		}
+		const FString Remark = bPrinted ? FString(TEXT("P - printed unfinished")) : (Takes == 1 ? FString(TEXT("first take")) : FString::Printf(TEXT("printed take %d"), Takes));
+		TypeAt(Remark, Right, Y + 5.0f * S, 17.0f, Faded(bPrinted ? Grease : Paper, 0.75f * A), TEXT("TypedItalic"), 0, 1);
+	}
+	const float Foot = In(3.2f);
+	if (Foot > 0.0f)
+	{
+		DrawRect(Faded(Paper, 0.35f * Foot), Left, H * 0.665f, Right - Left, FMath::Max(1.0f, S));
+		TypeAt(FString::Printf(TEXT("%d takes in all"), All), Left, H * 0.68f, 19.0f, Faded(Paper, 0.8f * Foot), TEXT("Typed"), 0, -1);
+		Type(TEXT("The court was shown one cut of this night. This one was yours."), W * 0.5f, H * 0.74f, 22.0f, Faded(Paper, 0.85f * In(3.8f)), TEXT("TypedItalic"), 0);
+	}
 }
 
 void AACHUD::Subtitle(const FString& Who, const FString& Words, const AActor* Body, float W, float H, float Px, float Bottom)
@@ -691,11 +801,44 @@ void AACHUD::DrawHUD()
 			// the strip's edge, with its sprocket holes
 			const float StripW = Player->GetMaxHealth() * (FrameW + Gap) + Gap;
 			DrawRect(FLinearColor(0.02f, 0.02f, 0.02f, 0.55f * Show), Left - Gap, Bottom - 9.0f * S, StripW, FrameH + 18.0f * S);
+			const bool bWorkprint = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0;
+			const bool bGun = bWorkprint && Player->bGunAllowed && Player->GetTool() != EACTool::Sword;
 			for (int32 Hole = 0; Hole < Player->GetMaxHealth() * 2 + 1; ++Hole)
 			{
 				const float HX = Left - Gap + 4.0f * S + Hole * (StripW - 8.0f * S) / (Player->GetMaxHealth() * 2);
-				DrawRect(FLinearColor(0.9f, 0.88f, 0.82f, 0.35f * Show), HX, Bottom - 6.5f * S, 3.0f * S, 3.0f * S);
+				if (!bGun)
+				{
+					DrawRect(FLinearColor(0.9f, 0.88f, 0.82f, 0.35f * Show), HX, Bottom - 6.5f * S, 3.0f * S, 3.0f * S);
+				}
 				DrawRect(FLinearColor(0.9f, 0.88f, 0.82f, 0.35f * Show), HX, Bottom + FrameH + 3.5f * S, 3.0f * S, 3.0f * S);
+			}
+			if (bGun)
+			{
+				// The Workprint: the top edge's perforations are the rounds, lit; a shot blows one out (a white flash going
+				// dark); a reload runs the strip on, the spent holes leaving to the left and lit ones coming in, with a
+				// little overshoot as it stops.
+				const int32 Full = FMath::Max(Player->GetMaxRounds(), 1);
+				const float Pitch = (StripW - 8.0f * S) / Full;
+				const float Back = Player->GetReload01();
+				const float Run = Back > 0.0f ? (1.0f - FMath::Pow(1.0f - Back, 3.0f)) + 0.08f * FMath::Sin(Back * PI) : 0.0f;
+				const float SinceShot = Player->SinceFireReal();
+				for (int32 Set = 0; Set < (Back > 0.0f ? 2 : 1); ++Set)
+				{
+					for (int32 Hole = 0; Hole < Full; ++Hole)
+					{
+						const float HX = Left - Gap + 4.0f * S + Pitch * (Hole + 0.5f) + (Set - Run) * Full * Pitch;
+						if (HX < Left - Gap || HX > Left - Gap + StripW - 3.0f * S)
+						{
+							continue;
+						}
+						const bool bLit = Set == 1 || (Back <= 0.0f && Hole < Player->GetRounds());
+						const bool bBlown = Set == 0 && Back <= 0.0f && Hole == Player->GetRounds() && SinceShot < 0.25f;
+						const FLinearColor Ink = bBlown ? FLinearColor(1, 1, 1, (1.0f - SinceShot / 0.25f) * Show)
+							: (bLit ? FLinearColor(0.96f, 0.94f, 0.88f, 0.95f * Show) : FLinearColor(0.25f, 0.24f, 0.22f, 0.7f * Show));
+						const float Size = (bBlown ? 6.0f * (1.0f - SinceShot / 0.25f) + 4.0f : 4.0f) * S;
+						DrawRect(Ink, HX - Size * 0.5f, Bottom - 4.5f * S - Size * 0.5f, Size, Size);
+					}
+				}
 			}
 			for (int32 Index = 0; Index < Player->GetMaxHealth(); ++Index)
 			{
@@ -708,9 +851,20 @@ void AACHUD::DrawHUD()
 				}
 				else if (bJustLost)
 				{
-					// the frame burns: red, then out
+					// the frame burns: white, an orange glow, brown, then hollow (the Workprint); red then out before it
 					const float Burn = SinceHealth / 0.7f;
-					DrawRect(FLinearColor(0.95f, 0.25f * (1.0f - Burn), 0.1f, (1.0f - Burn) * Show), X, Bottom, FrameW, FrameH);
+					if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
+					{
+						const FLinearColor Stage = Burn < 0.2f ? FLinearColor(1, 1, 0.95f, 1) : (Burn < 0.5f ? FLinearColor(1.0f, 0.55f, 0.12f, 1) : FLinearColor(0.35f, 0.16f, 0.05f, 1.0f - (Burn - 0.5f) / 0.5f));
+						DrawRect(FLinearColor(Stage.R, Stage.G, Stage.B, Stage.A * Show), X, Bottom, FrameW, FrameH);
+						// and a burn blooms in from that corner of the picture
+						const float Bloom = 1.0f - FMath::Pow(1.0f - FMath::Clamp(SinceHealth / 0.5f, 0.0f, 1.0f), 3.0f);
+						this->Burn(FVector2D(0.0f, H), 300.0f * S * Bloom + 4.0f * S, 0.55f * (1.0f - Burn), 91);
+					}
+					else
+					{
+						DrawRect(FLinearColor(0.95f, 0.25f * (1.0f - Burn), 0.1f, (1.0f - Burn) * Show), X, Bottom, FrameW, FrameH);
+					}
 				}
 				else
 				{
@@ -758,7 +912,56 @@ void AACHUD::DrawHUD()
 				const float Arm = 5.0f * S;
 				const float Turn = Back * 0.5f * PI;
 				const auto Point = [&](float X, float Y) { return FVector2D(Cx + X * FMath::Cos(Turn) - Y * FMath::Sin(Turn), Cy + X * FMath::Sin(Turn) + Y * FMath::Cos(Turn)); };
-				for (int32 Corner = 0; Corner < 4; ++Corner)
+				// The Workprint: no brackets; the dot springs open into a cue-mark ring when it is on someone (0.18 s, a
+				// little overshoot), and a shot kicks the ring out 1.4 times.
+				const bool bRing = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0;
+				if (bRing)
+				{
+					bool bOnTarget = false;
+					if (const APlayerController* Eye = GetOwningPlayerController())
+					{
+						if (Eye->PlayerCameraManager)
+						{
+							const FVector From = Eye->PlayerCameraManager->GetCameraLocation();
+							const FVector To = From + Eye->PlayerCameraManager->GetCameraRotation().Vector() * 6000.0f;
+							FHitResult Aimed;
+							FCollisionQueryParams Ask(SCENE_QUERY_STAT(ACReticle), false, Player);
+							if (GetWorld()->LineTraceSingleByChannel(Aimed, From, To, ECC_Visibility, Ask) || GetWorld()->LineTraceSingleByChannel(Aimed, From, To, ECC_Pawn, Ask))
+							{
+								const AACEnemy* Them = Cast<AACEnemy>(Aimed.GetActor());
+								bOnTarget = Them && !Them->IsDown() && !Them->IsDormant();
+							}
+						}
+					}
+					static float Open = 0.0f, Speed = 0.0f;
+					const float Dt = FMath::Min(static_cast<float>(FApp::GetDeltaTime()), 0.05f);
+					// a stiff spring: about 0.18 s to open, with a small overshoot
+					Speed += ((bOnTarget ? 1.0f : 0.0f) - Open) * 900.0f * Dt - Speed * 38.0f * Dt;
+					Open += Speed * Dt;
+					const float Radius = (13.0f * FMath::Max(Open, 0.0f) * (1.0f + 0.4f * Kick) + 6.0f * Kick) * S;
+					if (Radius > 1.5f * S)
+					{
+						FVector2D Prev;
+						for (int32 K = 0; K <= 28; ++K)
+						{
+							const float Angle = 2.0f * PI * K / 28;
+							const FVector2D P(Cx + FMath::Cos(Angle) * Radius, Cy + FMath::Sin(Angle) * Radius);
+							if (K > 0)
+							{
+								FCanvasLineItem Shade(Prev + FVector2D(S, S), P + FVector2D(S, S));
+								Shade.SetColor(Edge);
+								Shade.LineThickness = FMath::Max(1.0f, 1.5f * S);
+								Canvas->DrawItem(Shade);
+								FCanvasLineItem Ring(Prev, P);
+								Ring.SetColor(Ink);
+								Ring.LineThickness = FMath::Max(1.0f, 1.6f * S);
+								Canvas->DrawItem(Ring);
+							}
+							Prev = P;
+						}
+					}
+				}
+				for (int32 Corner = 0; Corner < (bRing ? 0 : 4); ++Corner)
 				{
 					const float SX = (Corner % 2 == 0) ? -1.0f : 1.0f;
 					const float SY = (Corner < 2) ? -1.0f : 1.0f;
@@ -822,14 +1025,25 @@ void AACHUD::DrawHUD()
 			Type(Readout, W * 0.5f, H * 0.80f, 21.0f, Color, TEXT("TypedBold"), 80);
 		}
 
-		if (Player->bLastParryGood && Player->bLastParryPerfect && SinceParry < 0.7f)
+		if (Player->bLastParryGood && Player->bLastParryPerfect && SinceParry < 0.7f && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() == 0)
 		{
 			Type(TEXT("EXACT"), W * 0.5f, H * 0.752f, 30.0f, FLinearColor(1.0f, 0.82f, 0.42f, 1.0f - SinceParry / 0.7f), TEXT("CarvedBold"), 420);
 		}
 
-		if (RealNow - Player->RefuseStamp < 1.2)
+		if (RealNow - Player->RefuseStamp < 2.0)
 		{
-			Type(TEXT("He will not."), W * 0.5f, H * 0.62f, 38.0f, FLinearColor(0.9f, 0.9f, 0.9f, 1), TEXT("Italic"));
+			if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
+			{
+				const float Age = static_cast<float>(RealNow - Player->RefuseStamp);
+				// why he will not (his blind-play night: "it isn't conveyed clearly that he won't shoot coz he's in disbelief")
+				const float Rub = FMath::Clamp((Age - 1.6f) / 0.35f, 0.0f, 1.0f);
+				Pencil(TEXT("HE CAN'T. NOT VEE."), W * 0.5f, H * 0.58f, 44.0f, FLinearColor(0.965f, 0.949f, 0.902f, 1.0f), 0, Age / 0.4f, 83, Rub);
+				Pencil(TEXT("HE CAN'T BRING HIMSELF TO HURT HER"), W * 0.5f, H * 0.64f, 26.0f, FLinearColor(0.949f, 0.761f, 0.188f, 1.0f), 0, (Age - 0.35f) / 0.6f, 84, Rub);
+			}
+			else
+			{
+				Type(TEXT("He will not."), W * 0.5f, H * 0.62f, 38.0f, FLinearColor(0.9f, 0.9f, 0.9f, 1), TEXT("Italic"));
+			}
 		}
 
 		// The nearest fighter's guard, top centre, and the line they are saying.
@@ -858,19 +1072,42 @@ void AACHUD::DrawHUD()
 					{
 						continue;
 					}
+					if (Foe->bLegsOnly)
+					{
+						continue;   // Axon in the bedroom: one shot to the legs drops him, so a bar says nothing
+					}
+					// Review three's R5 and his HUD note ("minimalist, very animated"): the bar he asked for on Nov 13 is up
+					// while something changes (a blow taken, her guard worn) and for 2.5 s after, then it fades; her state is
+					// on her the rest of the time. The same rule as his own strip of film.
+					struct FSeen { float Health = -1.0f; float Posture = -1.0f; double Changed = -100.0; };
+					static TMap<TWeakObjectPtr<const AACEnemy>, FSeen> Seen;
+					FSeen& Was = Seen.FindOrAdd(Foe);
+					const float HealthNow = Foe->GetHealth01();
+					const float PostureNow = Foe->GetPosture01();
+					if (!FMath::IsNearlyEqual(HealthNow, Was.Health, 0.001f) || !FMath::IsNearlyEqual(PostureNow, Was.Posture, 0.001f))
+					{
+						Was.Changed = Was.Health < 0.0f ? -100.0 : RealNow;   // the first sight is not a change
+						Was.Health = HealthNow;
+						Was.Posture = PostureNow;
+					}
+					const float Shown = 1.0f - FMath::Clamp(static_cast<float>(RealNow - Was.Changed - 2.5) / 0.8f, 0.0f, 1.0f);
+					if (Shown <= 0.0f)
+					{
+						continue;
+					}
 					const float BarWidth = 360.0f * S;
 					const float Top = (72.0f + 58.0f * Row) * S;
 					++Row;
 					const TCHAR* Name = Foe->Body == EACBody::Wife ? TEXT("VEE") : (Foe->Body == EACBody::Brother ? TEXT("AXON") : TEXT(""));
-					Type(Name, W * 0.5f, Top - 32.0f * S, 15.0f * S, FLinearColor(0.85f, 0.8f, 0.72f, 0.85f), TEXT("CarvedBold"), 380);
-					if (Foe->MaxPosture > 0.0f && Foe->GetPosture01() > 0.001f)
+					Type(Name, W * 0.5f, Top - 32.0f * S, 15.0f * S, FLinearColor(0.85f, 0.8f, 0.72f, 0.85f * Shown), TEXT("CarvedBold"), 380);
+					if (Foe->MaxPosture > 0.0f && PostureNow > 0.001f)
 					{
-						const float Fill = BarWidth * FMath::Clamp(Foe->GetPosture01(), 0.0f, 1.0f);
-						DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f), W * 0.5f - Fill * 0.5f, Top - 6.0f * S, Fill, 4.0f * S);
+						const float Fill = BarWidth * FMath::Clamp(PostureNow, 0.0f, 1.0f);
+						DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f * Shown), W * 0.5f - Fill * 0.5f, Top - 6.0f * S, Fill, 4.0f * S);
 					}
-					const float Left01 = FMath::Clamp(Foe->GetHealth01(), 0.0f, 1.0f);
-					DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
-					DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f), W * 0.5f - BarWidth * 0.5f, Top, BarWidth * Left01, 6.0f * S);
+					const float Left01 = FMath::Clamp(HealthNow, 0.0f, 1.0f);
+					DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f * Shown), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
+					DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f * Shown), W * 0.5f - BarWidth * 0.5f, Top, BarWidth * Left01, 6.0f * S);
 				}
 			}
 			if (RealNow - Nearest->GetLineStamp() < Nearest->GetLineSeconds() && !Nearest->GetCurrentLine().IsEmpty())
@@ -980,6 +1217,7 @@ void AACHUD::DrawHUD()
 			UACSoundBank::Play(this, TEXT("ui_key"), 0.15f, 1.0f, 0.12f);   // his note 4: a little too loud at 0.26
 		}
 		KeysTyped = Typed;
+		DrawWorkprint(W, H, S, Player, Director, false, false);   // the title's lockup: "director's cut" by hand under the name
 	}
 	else if (!Director || !Director->bMenu)
 	{
@@ -1054,7 +1292,26 @@ void AACHUD::DrawHUD()
 				Key = Director->Prompt;
 			}
 			// the pencilled style of the key row (his note: "I still hate the way our buttons look"), below the words
-			TypeAt(Key.ToLower() + TEXT("  ") + Verb.TrimStartAndEnd(), W * 0.5f, H * (bBars ? 0.94f : 0.92f), 24.0f, FLinearColor(0.95f, 0.93f, 0.88f, 0.55f + 0.4f * Pulse), TEXT("TypedItalic"), 60, 0);
+			if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
+			{
+				// the pencil's note for what he can do here: written on as it appears, boiling while it waits
+				static FString PromptSeen;
+				static double PromptAt = 0.0;
+				if (Director->Prompt != PromptSeen)
+				{
+					PromptSeen = Director->Prompt;
+					PromptAt = FPlatformTime::Seconds();
+				}
+				FString Button = Key.ToUpper();
+				Button.ReplaceInline(TEXT("LMB"), TEXT("LEFT MOUSE"));   // his wife did not know LMB meant the left mouse button
+				Button.ReplaceInline(TEXT("RMB"), TEXT("RIGHT MOUSE"));
+				const FString Note = Button + TEXT(" \u2014 ") + Verb.TrimStartAndEnd().ToUpper();
+				Pencil(Note, W * 0.5f, H * (bBars ? 0.93f : 0.91f), 34.0f, FLinearColor(0.949f, 0.761f, 0.188f, 1.0f), 0, static_cast<float>(FPlatformTime::Seconds() - PromptAt) / (0.045f * Note.Len()), 82);
+			}
+			else
+			{
+				TypeAt(Key.ToLower() + TEXT("  ") + Verb.TrimStartAndEnd(), W * 0.5f, H * (bBars ? 0.94f : 0.92f), 24.0f, FLinearColor(0.95f, 0.93f, 0.88f, 0.55f + 0.4f * Pulse), TEXT("TypedItalic"), 60, 0);
+			}
 		}
 		if (!Director->Credit.IsEmpty())
 		{
@@ -1065,18 +1322,40 @@ void AACHUD::DrawHUD()
 			}
 			Type(Director->Credit, W * 0.5f, H * 0.60f, Px, Faded(Paper, 0.8f), TEXT("Typed"), 0);
 		}
-		if (!Director->Hint.IsEmpty() && bHints)
+		if (Director->bReport)
+		{
+			DrawReport(W, H, S, Director);
+		}
+		if (!Director->Hint.IsEmpty() && bHints && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() == 0)
 		{
 			Keys(Director->Hint, W * 0.5f, H * 0.945f, 21.0f, Faded(Paper, 0.95f));
 		}
+		{
+			DrawWorkprint(W, H, S, Player, Director, bFilm, bInCut);   // the pencil's notes, the parry's cut, the handover (ac.Workprint)
+		}
 		if (!Director->Tip.IsEmpty() && bHints)
 		{
-			Type(Director->Tip, W * 0.5f, H * 0.902f, 24.0f, Faded(Paper, 0.92f), TEXT("TypedItalic"));
+			if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
+			{
+				// the director's note to him, pencilled on as it comes (the Workprint: no text stands stiff)
+				static FString TipSeen;
+				static double TipAt = 0.0;
+				if (Director->Tip != TipSeen)
+				{
+					TipSeen = Director->Tip;
+					TipAt = FPlatformTime::Seconds();
+				}
+				Pencil(Director->Tip, W * 0.5f, H * 0.888f, 26.0f, FLinearColor(0.965f, 0.949f, 0.902f, 0.9f), 0, static_cast<float>(FPlatformTime::Seconds() - TipAt) / (0.03f * Director->Tip.Len()), 81);
+			}
+			else
+			{
+				Type(Director->Tip, W * 0.5f, H * 0.902f, 24.0f, Faded(Paper, 0.92f), TEXT("TypedItalic"));
+			}
 		}
 		if (Director->CountShown >= 0)
 		{
 			// The fourth count, counted. Top right, large, where a film's timecode would sit.
-			const FString Count = FString::Printf(TEXT("%03d / 114"), Director->CountShown);
+			const FString Count = FString::Printf(TEXT("%03d / %d"), Director->CountShown, AACDirector::CountFour);
 			Type(TEXT("COUNT FOUR"), W * 0.86f, H * 0.132f, 20.0f, Label, TEXT("CarvedBold"), 380);
 			Type(Count, W * 0.86f, H * 0.165f, 54.0f, Paper, TEXT("Typed"), 0);
 		}
@@ -1134,21 +1413,33 @@ void AACHUD::DrawHUD()
 		const float Dead = GameMode->DeadAge();
 		if (Dead >= 0.0f)
 		{
-			DrawRect(FLinearColor(0, 0, 0, FMath::Clamp(Dead / 0.12f, 0.0f, 1.0f)), 0, 0, W, H);
-			if (Dead > 0.35f)
+			// the Workprint: NG, the burn, the take rewritten (ac.Workprint 0: a cut to black and CUT)
+			const bool bSpoiled = DrawSpoiledTake(W, H, S, Dead, Player, Director);
+			if (!bSpoiled)
 			{
-				Type(TEXT("CUT"), W * 0.5f, H * 0.40f, 150.0f, Paper, TEXT("CarvedBold"), 240);
+				DrawRect(FLinearColor(0, 0, 0, FMath::Clamp(Dead / 0.12f, 0.0f, 1.0f)), 0, 0, W, H);
+				if (Dead > 0.35f)
+				{
+					Type(TEXT("CUT"), W * 0.5f, H * 0.40f, 150.0f, Paper, TEXT("CarvedBold"), 240);
+				}
 			}
-			if (GameMode->IsAwaitingChoice())
+			if (GameMode->IsAwaitingChoice() && !bSpoiled)
 			{
-				const float Fade = FMath::Clamp((Dead - 1.5f) / 0.3f, 0.0f, 1.0f);
+				const float Fade = FMath::Clamp((Dead - (bSpoiled ? 2.6f : 1.5f)) / 0.3f, 0.0f, 1.0f);
 				const FLinearColor Ink(Paper.R, Paper.G, Paper.B, Fade);
 				Type(TEXT("CLICK   another take"), W * 0.5f, H * 0.60f, 30.0f, Ink, TEXT("TypedBold"), 200);
 				Type(TEXT("B   the scene from the top"), W * 0.5f, H * 0.65f, 26.0f, Ink, TEXT("Typed"), 160);
 				Type(TEXT("Q   back to the title"), W * 0.5f, H * 0.70f, 26.0f, Ink, TEXT("Typed"), 160);
 				if (GameMode->CanPrint())
 				{
-					Type(TEXT("P   print it and move on"), W * 0.5f, H * 0.75f, 26.0f, FLinearColor(0.85f, 0.2f, 0.16f, Fade), TEXT("TypedBold"), 160);
+					if (bSpoiled)
+					{
+						Pencil(TEXT("P - PRINT IT"), W * 0.5f, H * 0.75f, 30.0f, FLinearColor(0.949f, 0.761f, 0.188f, Fade), 0, (Dead - 2.6f) / 0.5f, 75);   // the print is the director's call: his pencil
+					}
+					else
+					{
+						Type(TEXT("P   print it and move on"), W * 0.5f, H * 0.75f, 26.0f, FLinearColor(0.85f, 0.2f, 0.16f, Fade), TEXT("TypedBold"), 160);
+					}
 				}
 			}
 		}
@@ -1259,7 +1550,7 @@ void AACHUD::DrawHUD()
 
 	// Someone fighting him and out of the picture (his notes 6 and 10, Nov 14: two against one with a close camera):
 	// a small mark at the picture's edge, toward them, brighter as they wind up.
-	if (Player && !bFilm && Player->GetAgency() == EACAgency::Fight)
+	if (Player && !bFilm && !Player->IsDead() && Player->GetAgency() == EACAgency::Fight)
 	{
 		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
 		{

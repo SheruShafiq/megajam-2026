@@ -120,7 +120,7 @@ AACFighter::AACFighter()
 	Glint->SetRelativeLocation(FVector(55, 0, 0));
 	Glint->SetIntensityUnits(ELightUnits::Candelas);
 	Glint->SetIntensity(0.0f);
-	Glint->SetAttenuationRadius(260.0f);
+	Glint->SetAttenuationRadius(120.0f);   // the blade and her hand; at 260 the flare washed her hair and clothes white (frame, Nov 14 evening)
 	Glint->SetLightColor(FLinearColor(1.0f, 0.86f, 0.62f));
 	Glint->SetCastShadows(false);
 }
@@ -795,7 +795,10 @@ void AACFighter::UpdateEyes()
 	}
 	const FVector L = HeadNow.TransformPosition(EyeInHeadL);
 	const FVector R = HeadNow.TransformPosition(EyeInHeadR);
-	const float Glow = CVarEyeGlow.GetValueOnGameThread() * EyesLit;
+	// Review three's R4: the eyes are the tell. As a blow commits they flare to six times their glow and settle back
+	// over a quarter of a second, still bright until it lands. (EyesLit: the 114 lane's own dimming.)
+	const float TellAge = GlintAt > 0.0 ? static_cast<float>(FPlatformTime::Seconds() - GlintAt) : -1.0f;
+	const float Glow = CVarEyeGlow.GetValueOnGameThread() * EyesLit * (TellAge >= 0.0f ? 2.0f + 4.0f * FMath::Exp(-TellAge / 0.25f) : 1.0f);
 	for (UMaterialInstanceDynamic* Slot : FigureSlots)
 	{
 		if (Slot)
@@ -1338,7 +1341,7 @@ void AACFighter::SetGlint(bool bOn)
 	// her hand and face for an instant, then a low glow until the blow lands.
 	GlintAt = bOn ? FPlatformTime::Seconds() : -100.0;
 	Glint->SetRelativeLocation(FVector(GetHeldRight() == EACHeld::KnifeForward ? 20.0f : 55.0f, 0, 0));
-	Glint->SetIntensity(bOn ? 900.0f : 0.0f);
+	Glint->SetIntensity(bOn ? 300.0f : 0.0f);
 }
 
 void AACFighter::TickGlint()
@@ -1346,6 +1349,6 @@ void AACFighter::TickGlint()
 	if (GlintAt > 0.0)
 	{
 		const float Age = static_cast<float>(FPlatformTime::Seconds() - GlintAt);
-		Glint->SetIntensity(70.0f + 830.0f * FMath::Exp(-Age / 0.09f));
+		Glint->SetIntensity(50.0f + 250.0f * FMath::Exp(-Age / 0.09f));
 	}
 }

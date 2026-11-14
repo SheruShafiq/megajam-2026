@@ -259,6 +259,7 @@ void AACGameMode::ChooseAfterFall(int32 Choice)
 	else if (Choice == 3)
 	{
 		// Print it: the scene as it ends (the bedroom: her fall; the roof: his)
+		Director->MarkPrinted();   // the camera report marks it "P"
 		const bool bBedroom = Was == EACBeat::DuelOne || Was == EACBeat::BrotherEnters || Was == EACBeat::DuelTwo || Was == EACBeat::Draws || Was == EACBeat::DuelThree;
 		Director->GoTo(bBedroom ? EACBeat::WifeFalls : EACBeat::BrotherFalls);
 	}

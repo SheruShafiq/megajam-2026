@@ -428,6 +428,21 @@ void AACDirector::TickAmbush(float Step)
 			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Water, Hands, FRotator(70.0f, Player->GetActorRotation().Yaw, 0.0f));
 		}
 	}
+	// Told in sound (idea 69): the office has rung twice tonight (Axon said so in the kitchen). As he comes in, the
+	// telephone rings a third time down in the hall and rings out: nobody picks it up, they are both on their way up.
+	// At the basin a board behind him gives, a second and a half before her blow: an attentive player turns round.
+	if (StepIndex == 0 && StepTime >= 1.2f && StepTime - Step < 1.2f)
+	{
+		if (const AActor* Hall = Find(TEXT("Mark_HomeHall")))
+		{
+			UACSoundBank::Play(this, TEXT("phone_ring"), 0.6f, 1.0f, 0.0f, Hall->GetRootComponent());
+		}
+	}
+	if (StepIndex == 1 && StepTime >= 1.9f && StepTime - Step < 1.9f)
+	{
+		UACSoundBank::Play(this, TEXT("stair_creak"), 0.4f, 1.0f, 0.04f);   // close behind him: the room's door is 9 m off
+
+	}
 	if (StepIndex == 0)
 	{
 		GoalMarker = Wash->GetActorLocation() + FVector(0, 0, 120.0f);
@@ -609,9 +624,14 @@ void AACDirector::TickBench()
 		}
 		Judge->LookToward(!LookAt.IsZero(), LookAt);
 		// and in the dock the accused follows the judge with his head (his note: "I love his pose, but a little movement won't hurt")
-		if (AACPlayer* InDock2 = Accused(); InDock2 && Beat >= EACBeat::CourtOpen && Beat <= EACBeat::CourtTurn && Judge->GetMesh())
+		if (AACPlayer* InDock2 = Accused(); InDock2 && ((Beat >= EACBeat::CourtOpen && Beat <= EACBeat::CourtTurn) || Beat == EACBeat::Charge4 || Beat == EACBeat::Verdict) && Beat != EACBeat::Fragment1 && Beat != EACBeat::Fragment2 && Beat != EACBeat::Fragment3 && Judge->GetMesh())
 		{
-			InDock2->LookToward(true, Judge->GetMesh()->GetBoneLocation(TEXT("head")));
+			// His blind-play night: he missed how Clyde "would constantly look down ... almost in a constant form of lament"
+			// (following the judge lifted his head). He looks at the floor a few paces ahead of the dock, head bowed.
+			const ACharacter* Body = InDock2;
+			const float Feet = InDock2->GetActorLocation().Z - Body->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+			const FVector Ahead = InDock2->GetActorForwardVector().GetSafeNormal2D();
+			InDock2->LookToward(true, FVector(InDock2->GetActorLocation().X, InDock2->GetActorLocation().Y, Feet + 20.0f) + Ahead * 260.0f);
 		}
 	}
 	// Where things are on his bench, from where he sits: the block a forearm ahead of his right hip.
@@ -1130,6 +1150,13 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		ArguedLines.Reset();
 		ArguePending.Reset();
 	}
+	if (Beat == EACBeat::CourtOpen)
+	{
+		// a new film: the camera report starts clean
+		FMemory::Memzero(SceneTakes);
+		FMemory::Memzero(ScenePrinted);
+	}
+	bReport = false;
 	if (Beat == EACBeat::Home || Beat == EACBeat::CourtOpen || Beat == EACBeat::Title)
 	{
 		bAmbushDone = false;
@@ -1736,7 +1763,7 @@ void AACDirector::SetFire(bool bLit)
 			const FVector Him = Mark ? Mark->GetActorLocation() : KickAt;
 			Kick->SetActorLocation(bLit ? Him + FVector(260.0f, 60.0f, 210.0f) : KickAt);   // toward the house and the fire
 			Light->SetLightColor(bLit ? FLinearColor(1.0f, 0.52f, 0.22f) : KickColour);
-			Light->SetIntensity(bLit ? KickBright * 2.2f : KickBright);
+			Light->SetIntensity(bLit ? KickBright * 2.2f : KickBright * 2.0f);   // (unlit x2: before the match he was a black shape on black, review three and the self-play)
 			Light->SetAttenuationRadius(bLit ? 700.0f : 520.0f);
 		}
 	}
@@ -1749,7 +1776,7 @@ void AACDirector::SetFire(bool bLit)
 				NightBright = Light->Intensity;
 				NightColour = Light->GetLightColor();
 			}
-			Light->SetIntensity(bLit ? NightBright * 0.3f : NightBright);
+			Light->SetIntensity(bLit ? NightBright * 0.3f : NightBright * 2.2f);
 		}
 	}
 }
@@ -1839,7 +1866,7 @@ void AACDirector::NextKill()
 	const AActor* Start = Find(TEXT("Mark_DreamStart"));
 	if (!Player || !Combat || !Start || Crowd.Num() == 0)
 	{
-		Kills = 114;
+		Kills = CountFour;
 		return;
 	}
 	// The one before stays where it fell.
@@ -1850,7 +1877,7 @@ void AACDirector::NextKill()
 
 	// The count runs ahead of the hand: one at a time at first, then by threes and fives.
 	const int32 Stride = Kills < 12 ? 1 : (Kills < 40 ? 3 : 5);
-	Kills = FMath::Min(Kills + Stride, 114);
+	Kills = FMath::Min(Kills + Stride, CountFour);
 	CountShown = Kills;
 
 	// Each figure is caught in the act: drawing, aiming, already thrown. They came armed (the firm): pistols and knives.
@@ -1889,7 +1916,7 @@ void AACDirector::NextKill()
 		}
 	}
 	Combat->Hitstop(0.05f);
-	UACSoundBank::Play(this, TEXT("swing"), 0.8f, 1.0f + 0.08f * Kills / 114.0f, 0.12f);
+	UACSoundBank::Play(this, TEXT("swing"), 0.8f, 1.0f + 0.08f * Kills / static_cast<float>(CountFour), 0.12f);
 	LastKillReal = FPlatformTime::Seconds();
 }
 
@@ -1957,6 +1984,112 @@ void AACDirector::Tick(float DeltaSeconds)
 			{
 				static const TCHAR* Sobs[] = { TEXT("gr_clyde_sob_1"), TEXT("gr_clyde_sob_2"), TEXT("gr_clyde_sob_3") };
 				UACSoundBank::Play(this, Sobs[FMath::RandRange(0, 2)], 0.3f, 1.0f, 0.03f, Him->GetRootComponent());
+			}
+		}
+	}
+	// Out of the court his head is his own again (his blind-play night: "Clyde was always looking away": the look at the
+	// judge was never let go, so all night he turned his head toward a bench a kilometre off). In the night he looks at
+	// whoever is speaking to him nearby, else at whoever is fighting him, else where he is going.
+	if (AACPlayer* Him = Accused(); Him && Him->GetMesh() && !(Beat >= EACBeat::CourtOpen && Beat <= EACBeat::CourtTurn) && Beat != EACBeat::Verdict && Beat != EACBeat::Charge4)
+	{
+		FVector Look = FVector::ZeroVector;
+		const FVector Mine = Him->GetMesh()->GetBoneLocation(TEXT("head"));
+		const AActor* Talker = UACSoundBank::IsSpeaking(this) ? SpeakerActor() : nullptr;
+		const ACharacter* TalkerBody = Cast<ACharacter>(Talker);
+		if (TalkerBody && Talker != Him && TalkerBody->GetMesh() && FVector::Dist(Talker->GetActorLocation(), Him->GetActorLocation()) < 700.0f)
+		{
+			Look = TalkerBody->GetMesh()->GetBoneLocation(TEXT("head"));
+		}
+		else if (Him->GetAgency() == EACAgency::Fight)
+		{
+			float Best = 900.0f;
+			for (AACEnemy* Foe : { Wife.Get(), Brother.Get() })
+			{
+				if (Foe && !Foe->IsDormant() && !Foe->IsDown() && Foe->GetMesh())
+				{
+					const float D = FVector::Dist(Foe->GetActorLocation(), Him->GetActorLocation());
+					if (D < Best)
+					{
+						Best = D;
+						Look = Foe->GetMesh()->GetBoneLocation(TEXT("head"));
+					}
+				}
+			}
+		}
+		// never over his own shoulder: only what is in front of him
+		if (!Look.IsZero() && FVector::DotProduct((Look - Mine).GetSafeNormal2D(), Him->GetActorForwardVector().GetSafeNormal2D()) < 0.2f)
+		{
+			Look = FVector::ZeroVector;
+		}
+		Him->LookToward(!Look.IsZero(), Look);
+	}
+	// Small things that go on whatever he does (his third play: "Need more small details like this!").
+	// The kitchen's wall clock ticks and its second hand steps once a second; the bedroom's window lets the street in:
+	// drips off the gutter, and now and then a car passing on the wet road below.
+	{
+		const double NowSmall = FPlatformTime::Seconds();
+		if (Beat == EACBeat::Home)
+		{
+			static double NextTick = 0.0;
+			const AActor* Clock = Find(TEXT("Kitchen_Clock"));
+			if (Clock && (NowSmall >= NextTick || NextTick - NowSmall > 7.0))
+			{
+				NextTick = NowSmall + 6.0;
+				UACSoundBank::Play(this, TEXT("clock_tick"), 0.2f, 1.0f, 0.0f, Clock->GetRootComponent());
+			}
+			if (AActor* Hand = Find(TEXT("Kitchen_ClockSecond")))
+			{
+				static TWeakObjectPtr<AActor> HandSeen;
+				static FVector Pivot, Offset0;
+				static FQuat Rot0;
+				if (HandSeen.Get() != Hand && Clock)
+				{
+					HandSeen = Hand;
+					Pivot = Clock->GetActorLocation();
+					Offset0 = Hand->GetActorLocation() - Pivot;
+					Rot0 = Hand->GetActorQuat();
+					Hand->GetRootComponent()->SetMobility(EComponentMobility::Movable);
+				}
+				if (HandSeen.Get() == Hand)
+				{
+					// six degrees a second, clockwise as he sees the face
+					const FVector Axis = FVector::XAxisVector;   // the clock hangs on the kitchen's east wall, its face to -X
+					const FQuat Turn(Axis, FMath::DegreesToRadians(-6.0f * FMath::Fmod(FMath::FloorToDouble(NowSmall), 60.0)));
+					Hand->SetActorLocationAndRotation(Pivot + Turn.RotateVector(Offset0), Turn * Rot0);
+				}
+			}
+		}
+		// the hall's longcase clock, heard by distance (idea 70): loud as he passes it, faint in the kitchen and upstairs;
+		// after the shot in the bedroom the only thing left to hear. It stops with the fire.
+		if (Beat >= EACBeat::Home && Beat <= EACBeat::WifeFalls)
+		{
+			static double NextHall = 0.0;
+			if (const AActor* Longcase = Find(TEXT("House_LongcaseClock")))
+			{
+				if (NowSmall >= NextHall || NextHall - NowSmall > 8.0)
+				{
+					NextHall = NowSmall + 6.0 / 0.82;   // the loop, played slower, lasts longer
+					UACSoundBank::Play(this, TEXT("clock_tick"), 0.55f, 0.82f, 0.0f, Longcase->GetRootComponent());   // lower: a bigger clock
+				}
+			}
+		}
+		if (Beat >= EACBeat::DuelOne && Beat <= EACBeat::WifeFalls)
+		{
+			static double NextDrip = 0.0, NextCar = 0.0;
+			const AActor* Window = Find(TEXT("Mark_BedroomWindow"));
+			if (Window && (NowSmall >= NextDrip || NextDrip - NowSmall > 9.0))
+			{
+				NextDrip = NowSmall + 6.0;
+				UACSoundBank::Play(this, TEXT("gutter_drip"), 0.16f, 1.0f, 0.03f, Window->GetRootComponent());
+			}
+			if (NextCar < NowSmall - 120.0)
+			{
+				NextCar = NowSmall + FMath::FRandRange(8.0, 16.0);
+			}
+			if (Window && NowSmall >= NextCar && !UACSoundBank::IsSpeaking(this))
+			{
+				NextCar = NowSmall + FMath::FRandRange(28.0, 50.0);
+				UACSoundBank::Play(this, TEXT("car_wet"), 0.3f, 1.0f, 0.06f, Window->GetRootComponent());
 			}
 		}
 	}
@@ -2182,6 +2315,7 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
+			if (Player) { Player->LoopClip(TEXT("Vid_ClydeDock"), 0.5f); }   // breath, a weight shift, eyes down and up (his note: "a little movement won't hurt"; generated video)
 			UACSoundBank::Ambience(this, TEXT("gallery"), 0.55f, 0.0f);   // a bed, so it can drop away under the judge
 			GavelLands = SwingGavel(Judge);   // in the dark: only its landing is heard
 			NextStep();
@@ -2306,6 +2440,7 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
+			if (Player) { Player->LoopClip(TEXT("Vid_ClydeDock"), 0.5f); }   // breath, a weight shift, eyes down and up (his note: "a little movement won't hurt"; generated video)
 			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));
 			NextStep();
 		}
@@ -2327,7 +2462,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			if (Beat == EACBeat::Charge4)
 			{
-				Say(TEXT("COUNT FOUR  /  MURDER"), TEXT("Count four. That on the same night you took the lives of one hundred and fourteen innocent men and women of the Metanoia Institute, an establishment of the highest repute."));   // his line, Nov 14 evening
+				Say(TEXT("COUNT FOUR  /  MURDER"), TEXT("Count four. That on the same night you took the lives of one hundred and forty-one innocent men and women of the Metanoia Institute, an establishment of the highest repute."));   // his line, Nov 14 evening
 			}
 			NextStep();
 		}
@@ -2504,6 +2639,7 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
+			if (Player) { Player->LoopClip(TEXT("Vid_ClydeDock"), 0.5f); }   // breath, a weight shift, eyes down and up (his note: "a little movement won't hurt"; generated video)
 			Cut(TEXT("Shot_CourtDock"), TEXT("Mark_Dock"));
 			Say(TEXT("THE COURT"), TEXT("You have heard the indictment and seen the exhibits. How do you plead?"));
 			NextStep();
@@ -2513,7 +2649,7 @@ void AACDirector::TickBeat(float Step)
 			ClearText();   // he does not answer (the court has played its cut; he has nothing it would hear)
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(2.2f))
+		else if (StepIndex == 2 && After(IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0 ? 0.8f : 2.2f))
 		{
 			NextStep();
 		}
@@ -2523,17 +2659,43 @@ void AACDirector::TickBeat(float Step)
 			Gavel();
 			ClearText();
 			Hush();
-			Black = 1.0f;
-			Card(TEXT("end of reel"), TEXT("THE COURT'S CUT"));
+			if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint")) && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
+			{
+				// The Workprint's handover: on the court's own last picture the court stamps AS CHARGED; the director's pencil
+				// crosses it out and writes "the night, uncut" (the HUD draws it from HandoverAt).
+				HandoverAt = FPlatformTime::Seconds();
+				UACSoundBank::Play(this, TEXT("stamp_thud"), 0.8f);
+			}
+			else
+			{
+				Black = 1.0f;
+				Card(TEXT("end of reel"), TEXT("THE COURT'S CUT"));
+			}
 			NextStep();
 		}
 		else if (StepIndex == 4)
 		{
-			Black = 1.0f;
-			if (After(2.8f))
+			const bool bHanding = FPlatformTime::Seconds() - HandoverAt < 10.0;
+			if (bHanding)
 			{
-				Card(TEXT(""), TEXT(""));
-				NextStep();
+				if (Crossed(0.9f) || Crossed(1.15f) || Crossed(1.5f))
+				{
+					UACSoundBank::Play(this, TEXT("wax_squeak"), 0.45f, 1.0f, 0.08f);
+				}
+				if (After(3.4f))
+				{
+					Black = 1.0f;
+					NextStep();
+				}
+			}
+			else
+			{
+				Black = 1.0f;
+				if (After(2.8f))
+				{
+					Card(TEXT(""), TEXT(""));
+					NextStep();
+				}
 			}
 		}
 		else if (StepIndex == 5)
@@ -2565,8 +2727,8 @@ void AACDirector::TickBeat(float Step)
 		{
 			bTaughtParry = true;
 		}
-		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("SPACE knife   RMB aim   LMB fire");
-		Tip = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("Raise the knife as her blow lands.");
+		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("SPACE parry   RMB aim   LMB fire");
+		Tip = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("Her eyes flare before she strikes. Press SPACE as the blow lands: his knife turns it aside.");
 		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
 			NextStep();
@@ -2611,7 +2773,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
+		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
 		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon is gone. Up, to the roof.")
 			: (After(14.0f) ? TEXT("") : TEXT("Axon turns every shot away. Aim for his legs."));
 		if (Brother && !bVeePleaded && Brother->GetHealth01() < 0.999f && !Brother->HasFled())
@@ -2681,7 +2843,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
-		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
+		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
 		Tip = After(12.0f) ? TEXT("") : TEXT("Knock her blade away first: the shot after that is steady.");
 		if (Brother && Brother->HasFled() && !bBrotherGone)
 		{
@@ -2706,50 +2868,81 @@ void AACDirector::TickBeat(float Step)
 
 	case EACBeat::WifeFalls:
 		// The same frame the court was shown. This time nothing cuts away until it is done.
+		// His blind-play night (Nov 14), and before: "you shoot her down and she gets right back up for the cutscene ...
+		// three inputs to proceed and the last one shifts the camera". So: she stays down where she fell, on her knees;
+		// the court's two-shot is set once; her lines run on by themselves; he raises the pistol on her last line;
+		// one press of the left mouse button fires.
 		if (StepIndex == 0)
 		{
 			if (Wife)
 			{
 				Wife->SetDormant(false);
-				Place(Wife, TEXT("Mark_Frag1_Wife"));
+				// where she fell; on a retake or a jump that left her elsewhere, on the court's mark
+				const AActor* Her = Find(TEXT("Mark_Frag1_Wife"));
+				if (Her && FVector::Dist(Wife->GetActorLocation(), Her->GetActorLocation()) > 700.0f)
+				{
+					Place(Wife, TEXT("Mark_Frag1_Wife"));
+				}
 				Wife->Hold(EACHeld::None, EACHeld::None);
-				Pose(Wife, EACPose::Plead);
-				// The court was shown this as a still. Here it is alive: she is sinking to her knees as the shot
-				// opens, joins her hands and stays (a generated clip, from 1.2 s in, held on its last frame).
-				Wife->PlayClip(TEXT("Plead"), 0.0f, 0.3f, true, false, 1.2f);
-				UACSoundBank::Play(this, TEXT("kneel"), 0.45f);
+				Wife->LockPose(EACPose::Plead, false);
+				Wife->PlayClip(TEXT("Fall_Knees"), 0.2f, 0.3f, true, false, 30.0f);   // already down: the clip's last frame, held
 			}
-			if (Player)
+			if (Player && Wife)
 			{
-				Place(Player, TEXT("Mark_Frag1_Accused"));
+				if (FVector::Dist(Player->GetActorLocation(), Wife->GetActorLocation()) > 700.0f)
+				{
+					Place(Player, TEXT("Mark_Frag1_Accused"));   // a retake or a jump: on the floor of this room first
+				}
 				Player->UseTool(EACTool::Knife);
-				Player->Hold(EACHeld::Pistol, EACHeld::None);   // the knife put away: raised, both hands go to the pistol (it stuck up beside it)
-				Pose(Player, EACPose::Idle);   // the pistol down at his side
+				AimExhibit(Wife);                 // he stands over her, as in the court's exhibit
+				Player->bForceAim = false;        // the pistol down at his side until her last line
+				Pose(Player, EACPose::Idle);
+				const FVector ToHim = (Player->GetActorLocation() - Wife->GetActorLocation()).GetSafeNormal2D();
+				Wife->SetActorRotation(FRotator(0.0f, ToHim.Rotation().Yaw, 0.0f));
+				bBars = false;                    // the night's picture, not the court's
+				FrameTwoShot(Player, Wife);       // once: the camera does not move again
 			}
-			Cut(TEXT("Shot_Frag1"), TEXT("Mark_Frag1_Wife"));
 			Say(TEXT("VEE"), TEXT("They'll send others. Don't be here when they come."));
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(2.8f) && Pressed())
+		else if (StepIndex == 1 && After(0.5f))
 		{
-			Pose(Player, EACPose::Aim);   // he raises it
-			UACSoundBank::Play(this, TEXT("cock"), 0.7f);
 			Say(TEXT("VEE"), TEXT("It wasn't all the posting. Some of it was only me."));
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(1.6f) && Pressed())
+		else if (StepIndex == 2 && After(0.5f))
 		{
 			// The court's words, in their place (his decision, Nov 14): the exhibit showed a woman begging for her life;
-			// the night shows what she meant. The same frame as the court's exhibit, so the player knows the clip.
-			if (Player && Wife)
+			// the night shows what she meant.
+			if (Player)
 			{
-				FrameTwoShot(Player, Wife);
+				Player->bForceAim = true;
+				Pose(Player, EACPose::Aim);   // he raises it
 			}
+			UACSoundBank::Play(this, TEXT("cock"), 0.7f);
 			Say(TEXT("VEE"), TEXT("I meant everything I said. Everything."));
 			NextStep();
 		}
-		else if (StepIndex == 3 && After(0.8f) && Pressed())
+		else if (StepIndex == 3 && !bPressed)
 		{
+			AimAtExhibit();   // held on her
+			if (After(0.4f))
+			{
+				Prompt = TEXT("LMB  fire");
+				bWaitingForButton = true;
+			}
+		}
+		else if (StepIndex == 3 && After(0.4f) && Pressed(TEXT("LMB  fire")))
+		{
+			if (Player)
+			{
+				Player->bForceAim = false;
+			}
+			if (Wife)
+			{
+				Wife->StopClip(0.0f);
+				Wife->UnlockPose();
+			}
 			NextStep();
 		}
 		else if (StepIndex == 4 && After(0.16f))
@@ -2805,7 +2998,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE knife   R reload");
+			Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
 			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires: the shot after that is steady.");
 			if (Brother && Brother->HasFled())
 			{
@@ -2845,14 +3038,23 @@ void AACDirector::TickBeat(float Step)
 			Say(TEXT("AXON"), TEXT("So don't leave me for them to send again."));
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(2.8f) && Pressed())
+		else if (StepIndex == 2 && After(0.6f))
 		{
+			// his lines run on by themselves; the pistol comes up on the last; one press of the left mouse fires (as Vee's)
 			Pose(Player, EACPose::Aim);
 			UACSoundBank::Play(this, TEXT("cock"), 0.7f);
 			Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
 			NextStep();
 		}
-		else if (StepIndex == 3 && After(1.6f) && Pressed())
+		else if (StepIndex == 3 && !bPressed)
+		{
+			if (After(0.4f))
+			{
+				Prompt = TEXT("LMB  fire");
+				bWaitingForButton = true;
+			}
+		}
+		else if (StepIndex == 3 && After(0.4f) && Pressed(TEXT("LMB  fire")))
 		{
 			Hush();
 			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
@@ -2865,7 +3067,7 @@ void AACDirector::TickBeat(float Step)
 			Black = 1.0f;
 			if (Crossed(0.55f))
 			{
-				UACSoundBank::Play(this, TEXT("fall"), 0.25f);
+				UACSoundBank::Play(this, TEXT("roof_fall"), 0.5f);   // over the edge: a gasp, the drop, far below (his blind-play night: "a dropping off the roof sfx rather than a body thump")
 			}
 			if (After(2.4f))
 			{
@@ -2973,11 +3175,11 @@ void AACDirector::TickBeat(float Step)
 			Say(TEXT("AXON"), TEXT("She did. I gave it back. Mostly."));
 			if (Wife)
 			{
-				Wife->LoopClip(TEXT("Vid_VeeStir"));   // back to the stove (his note 17: the kitchen was two statues)
+				Wife->LoopClip(TEXT("Vid_VeeStir2"));   // stirring low at the pot (his note: the first one read as her raising her arms)   // back to the stove (his note 17: the kitchen was two statues)
 			}
 			NextStep();
 		}
-		else if (StepIndex == 2 && (ToTable < 260.0f || After(7.0f)))
+		else if (StepIndex == 2 && ((ToTable < 260.0f && After(0.3f)) || After(7.0f)))   // never over the line before it (his blind-play night: walking straight up to Axon made his lines overlap)
 		{
 			Say(TEXT("AXON"), TEXT("Your office rang. Twice. What did you tell them?"));
 			Pose(Brother, EACPose::Lean);
@@ -3031,13 +3233,13 @@ void AACDirector::TickBeat(float Step)
 					bKitchenDoorOpened = false;
 				}
 				const float ToLeaf = FVector::Dist2D(Player->GetActorLocation(), It->GetActorLocation());
-				if (!bKitchenDoorOpened && ToLeaf < 230.0f && Pressed(TEXT("F  open the door")))
+				if (!bKitchenDoorOpened && ToLeaf < 230.0f && Pressed(TEXT("F  into the hall")))   // its own words: the bedroom door's code clears "open the door" when he is far from it
 				{
 					bKitchenDoorOpened = true;
 					It->SetActorEnableCollision(false);
 					UACSoundBank::Play(this, TEXT("door"), 0.8f);
 				}
-				else if (!bKitchenDoorOpened && ToLeaf >= 230.0f && Prompt == TEXT("F  open the door"))
+				else if (!bKitchenDoorOpened && ToLeaf >= 230.0f && Prompt == TEXT("F  into the hall"))
 				{
 					Prompt.Reset();
 					bWaitingForButton = false;
@@ -3086,8 +3288,19 @@ void AACDirector::TickBeat(float Step)
 						Prompt.Reset();
 						bWaitingForButton = false;
 					}
-					GoalMarker = Door + FVector(0, 0, 150.0f);
-					GoalLabel = bBedroomDoorOpened ? FString() : FString(TEXT("Bedroom"));
+					// Downstairs the mark is the foot of the stair (his blind-play night: from the hall the bedroom's mark hung above
+					// the ceiling and she got lost beside the stair); up on the landing, the bedroom door.
+					const AActor* Foot = Find(TEXT("Mark_HomeStairFoot"));
+					if (!bUpstairs && Foot)
+					{
+						GoalMarker = Foot->GetActorLocation() + FVector(0, 0, 150.0f);
+						GoalLabel = TEXT("Upstairs");
+					}
+					else
+					{
+						GoalMarker = Door + FVector(0, 0, 150.0f);
+						GoalLabel = bBedroomDoorOpened ? FString() : FString(TEXT("Bedroom"));
+					}
 					const float Now = It->GetActorRotation().Yaw;
 					const float Want = ClosedYaw - (bBedroomDoorOpened ? 95.0f : 0.0f);
 					if (!FMath::IsNearlyEqual(Now, Want, 0.5f))
@@ -3143,7 +3356,7 @@ void AACDirector::TickBeat(float Step)
 			else if (StepIndex == 2)
 			{
 				const AACCharge* Charge = AACCharge::Get(this);
-				CountShown = Charge ? Charge->GetCount() : 114;
+				CountShown = Charge ? Charge->GetCount() : CountFour;
 				if (!Charge || Charge->IsDone())
 				{
 					NextStep();
@@ -3169,7 +3382,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			if (Kills >= 114)
+			if (Kills >= CountFour)
 			{
 				if (After(0.9f))
 				{
@@ -3232,6 +3445,7 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::None, EACHeld::None);
 			}
 			Pose(Player, EACPose::Idle);
+			if (Player) { Player->LoopClip(TEXT("Vid_ClydeDock"), 0.5f); }   // breath, a weight shift, eyes down and up (his note: "a little movement won't hurt"; generated video)
 			Cut(TEXT("Shot_CourtDock"), TEXT("Mark_Dock"));
 			Say(TEXT("THE COURT"), TEXT("The defendant will answer now. How do you plead?"));
 			NextStep();
@@ -3263,12 +3477,24 @@ void AACDirector::TickBeat(float Step)
 		Black = 1.0f;
 		CardZoom = 1.0f + 0.03f * StepTime;   // the title comes slowly toward us
 		bOwnsCamera = true;
-		Card(TEXT(""), TEXT("AS CHARGED"));
-		if (After(3.0f))
+		if (StepIndex == 0)
 		{
-			Credit = TEXT("Made in four days by one person and a room full of machines.");   // his words, Nov 14 (R0)
+			Card(TEXT(""), TEXT("AS CHARGED"));
+			if (After(3.0f))
+			{
+				Credit = TEXT("Made in four days by one person and a room full of machines.");   // his words, Nov 14 (R0)
+			}
+			if (After(8.0f))
+			{
+				// then his own night, as the camera report (idea 73): the takes were the film being shot
+				Card(TEXT(""), TEXT(""));
+				Credit.Reset();
+				bReport = true;
+				ReportAt = FPlatformTime::Seconds();
+				NextStep();
+			}
 		}
-		if (After(6.0f) && Pressed(TEXT("F  from the top")))
+		if (StepIndex == 1 && After(3.0f) && Pressed(TEXT("F  from the top")))
 		{
 			GoTo(EACBeat::Title);
 		}

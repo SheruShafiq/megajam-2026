@@ -42,7 +42,7 @@ LINES = {
     # refused twice by the service's content checker (violence). The game keeps the court's Nov 12 line, vo_count4:
     # "Count four. The murder of one hundred and fourteen others."
     # Nov 14 evening, his line, refined: the firm's good name said with a straight face
-    "vo_c_count4": (COURT, STEADY, "count four", "Count four. That on the same night you took the lives of one hundred and fourteen innocent men and women of the Metanoia Institute, an establishment of the highest repute."),
+    "vo_c_count4": (COURT, STEADY, "count four", "Count four. That on the same night you took the lives of one hundred and forty-one innocent men and women of the Metanoia Institute, an establishment of the highest repute."),
     # 3. The plea, deferred.
     "vo_c_plead1": (COURT, STEADY, "the plea asked", "You have heard the indictment and seen the exhibits. How do you plead?"),
     "vo_clyde_whole": (CLYDE, DIRECTED, "his request: the Director's Cut", "[quiet, certain, a man who has decided] Play the whole night first. [beat] Nothing cut."),

@@ -134,6 +134,7 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 | Roboto (Light, Regular, Italic, Bold) | Ships with Unreal Engine 5.9 (`Engine/Content/EngineFonts`, `Engine/Content/Slate/Fonts`); nothing was downloaded | Apache License 2.0 (`Engine/Source/ThirdParty/Licenses/ROBOTO_License.txt`) | All on-screen lettering; the start-up picture |
 | NVIDIA DLSS Unreal Engine plugin 8.7.2 (`Plugins/DLSS`, `Plugins/StreamlineNGXCommon`; ships `nvngx_dlss.dll`, `nvngx_dlssd.dll`) | NVIDIA, `2026.07.21_UE5.8_DLSS4.5Plugin_v8.7.2.zip` from developer.nvidia.com (URL in `tools/dlss59-port.ps1`); added 2026-11-12 | NVIDIA RTX SDK License (`Documentation/NVIDIA RTX SDK EULA.pdf` in the zip) | Renders the picture at two thirds size and upscales it on RTX cards. Not in git: restored from the zip |
 | Lato (Regular, Bold), by Łukasz Dziedzic | Downloaded 2026-11-14 from github.com/google/fonts (`ofl/lato`); added by claude-notes | SIL Open Font License 1.1; ships as `Content/Fonts/OFL-Lato.txt` | The subtitles, since Nov 14 |
+| Permanent Marker (Regular), by Font Diner | Downloaded 2026-11-14 from github.com/google/fonts (`apache/permanentmarker`); added by claude-ui | Apache License 2.0; ships as `Content/Fonts/Apache-PermanentMarker.txt` | Staged for the UI theme's pencil hand (the director's marks); not yet drawn by the game |
 
 
 **A performer who is not on the team (audit, Nov 14).** The human's wife performed on a phone camera at home during the jam (two knife takes, two takes as the judge), solved to motion with NVIDIA GEM-X. **Not used (the human, Nov 14):** her takes came out worse than the generated-performer videos, so the generated clips are the ones in the game. Her videos never entered the repo; her three solved clips (`A_Cap_Guard`, `A_Cap_Slash`, `A_Cap_Stab`) are to be deleted by the driver, since `/Game/Anim` is always cooked and they would otherwise ride along in the zip unused.
@@ -3450,3 +3451,87 @@ and a stair that creaks before Vee's blow, the hall clock's tick, a grease-penci
 of his takes on the end card, breath on the roof. Five more were considered and dropped, with the reason.
 **Cost.** Nothing spent. **Tested.** Nothing: none of it is built. The order in `NOW.md` is not changed; 68 waits for
 his yes because it is menu work.
+
+### 2026-11-14, 17:00-19:30 by the PC clock: his third notes, then working alone while he was away (claude-main, driving)
+**What the human did.** Watched an unattended run and wrote his third notes (the gun on Vee, the judge's pause, the
+pan, the kitchen door, the lamp, Axon's line, the pace "at 0.5x", count four's wording, Clyde's stillness in the dock),
+then left for two hours with "test the game rigorously until you find a flaw to fix ... you own everything".
+**What the AI did (Claude Opus 5.5, one session in the editor).**
+- **His notes:** exhibits held in the aim pose; the judge strikes 0.1 s after the line; sobs only while the fight is
+  his; Axon's line cut by the leg shot; reload 0.9 s and Clyde's own moves 30% quicker (`ac.PlayerPace`); voices fall
+  off with distance; the prompt below a subtitle that no longer moves; the kitchen door shut until the scene is said,
+  and a door into the kitchen; a shot lamp shatters; count four in his words, refined and voiced; Vee's stirring
+  re-made from a new video (Kling via fal, $0.47, then GEM-X).
+- **Small things, his "need more small details":** the kitchen clock ticks and its second hand steps each second; in
+  the bedroom, drips off the gutter and now and then a car on the wet road (three generated sound effects, $0.034).
+- **Flaws found by looking, not by notes:** the stove's steam and simmer had never run (the pot had no tag, so the
+  code never found it); the pot hung 12 cm above the grates (traced: they are at 70-77 cm); Vee stirred the air 40 cm
+  from the pot; the clock sat on the door's architrave; the steam, once running, was too dim for the film's exposure
+  (tested with a red value, then set white). The first unattended run stopped at the kitchen door (its prompt had the
+  bedroom door's words): fixed, the rerun reached the end card.
+- **Tried and taken out:** Vee's long hair swings out behind her like a board whenever she bows her head (it is part
+  of the body mesh, skinned to the head). Two re-weightings in Blender: moving the shoulders' share changed nothing;
+  handing the low hair to the neck and spine tore the hair cards into spikes. Reverted to the original body. The real
+  fix is hair bones with their own motion: a refit, which `NOW.md` does not allow tonight.
+- **From the idea store (`IDEAS.md`):** the film holds when its window loses the front (67; tested with Notepad
+  opened over the game: the log says held); the hall's longcase clock ticks by distance until the fire (70); the
+  telephone rings out downstairs as he comes into the bedroom, and a board creaks behind him 1.5 s before her blow
+  (69; two generated sounds, $0.017); after the end title, the camera report: scene, takes, the printed take circled
+  in grease pencil, "P" where a scene was printed from the slate (73). Breath on the roof (74) was built and taken out
+  again: the puffs were at the speakers' mouths (measured) but the smoke takes the scene's light, and in the roof's
+  blue night it showed nothing in two tries (30 minutes, the time-box). It needs an unlit material of its own.
+- **R8, the fullscreen crash, found and fixed:** driven through the packaged game's own settings (keys sent to its
+  window), every window change crashed it: Fullscreen, Windowed, with the upscaler on and off. It is the crash of
+  Nov 13; the HDR change made then was not the cause. In the development build the log showed why: the window
+  resized while the HUD was drawing the settings, and it drew on into a canvas the resize had freed. The new window
+  is now made at the start of the next frame. Development build: four switches in a row, no crash. Packaged (the
+  20:05 build, which also reached the end card unattended): to Windowed and, from a fresh start, to Fullscreen, each
+  saved, the game alive and answering, no crash report (before the fix both crashed within a second). This PC's
+  game settings were backed up before the tests and put back after.
+- **After 20:00 (he asked to keep going):** Clyde in the dock moves a little, his own ask ("I love his pose, but a
+  little movement won't hurt"): a 10 s clip from generated video (Kling via fal, $0.94, then GEM-X), looped wherever he
+  stands in the dock: breath, a weight shift, eyes down and up. Review three's R4: the eyes are the tell (they flare to
+  six times their glow as a blow commits); the blade's flare, which had washed Vee white, cut to a third. R5: the
+  fighters' bars he asked for on Nov 13 now show only while something changes and 2.5 s after; none for Axon in the
+  bedroom, where one leg shot ends it. R10 re-framed: all four of its frames read now.
+- **The blind-play build (his ask, 20:40):** `lane/charge` merged (the eye glow kept from both sides), the level
+  rebuilt with the 114's hall, packaged, unattended to the end card through all 114.
+- **The Workprint (claude-ui's design, his yes 21:10; built here, Claude Opus 5.5):** the director's grease pencil
+  (Permanent Marker, Apache 2.0) writes "director's cut" under the title, scene and take in the corner, each key's
+  note until he has used it (then a tick and it is rubbed out), the Tip and the prompts; an exact parry is a white
+  slash with a splicing tape across the frame; a death is NG and a burn opening from where he was hit, then the take
+  struck and the next written; at the court's turn the court stamps AS CHARGED and the pencil crosses it out for
+  "the night, uncut"; the rounds are the strip's perforations; the reticle a dot that opens into a ring on a target.
+  Four generated sounds ($0.01). `ac.Workprint 0` restores the old HUD; `ac.WorkprintShow 1|2` shows the parry marks.
+  Framed as sequences: title, handover, death, notes, parry; the ring on a target not seen. Package at 23:15:
+  unattended to the end card, 9.3 ms mean.
+**Tested and not.** Each fix framed from the player's camera at full size; the clock's hand measured (6 degrees a
+second, clockwise); two packages with unattended runs. Not played by him since his third notes.
+
+### Nov 14, 21:00: a UI theme, "The Workprint" (a design session, his ask; mock-up only, nothing built in the game)
+- **Why.** He asked for one theme for everything on screen ("our game SUCKS at that particularly"). Looking at the
+  20:40 package's frames: pale grey typewriter text, thin bars and a key row, in three unrelated styles.
+- **The idea.** Two hands write on this film and nothing else is on screen. The court types and stamps (carved caps,
+  typewriter, red ink). The director marks the print with a grease pencil (yellow wax, by hand, never still). The
+  film itself answers: perforations, burnt frames, splices. It grows out of what is already there: the slate, the
+  film-strip health, and the camera report's take circled in grease pencil.
+- **Five moments, mocked as an animated page:** `devlog/look/ui_theme/workprint.html` (sheet:
+  `workprint_sheet.jpg`). The name with the director's caret; the HUD (five frames, six lit perforations, a cue-mark
+  reticle, a key as a pencilled note that is ticked and rubbed out); an exact parry as a cut (a slash, a frame jump,
+  splicing tape); death as a spoiled take (NG, the film burns in the gate, the take number struck and rewritten);
+  the handover (the court's stamp crossed out by the pencil).
+- **Tool and cost.** Hand-written HTML and CSS over two frames of the 20:40 package, screenshots by headless browser.
+  No credits. The marker face in the mock is Permanent Marker (Apache 2.0); it is not in the game and is logged under
+  Sourced assets only if it is imported.
+- **Tested and not.** Each moment looked at as a still at full size. Not in the engine, not played, not yet seen by him.
+
+### 2026-11-14 (day 3), 20:50-21:15 by the PC clock: round five of ideas; round four's rest onto the work list (claude-ideas, no editor)
+**What the human did.** Read round four: "I like all your ideas, and agree with your push back on some of them too, add
+them to the driver's work list and cook up some more."
+**What the AI did (Claude Fable 5.2, reading only).** Found that the driver had already built four of the eight in the
+evening (67, 69, 70, 73) and taken one out (74), so only what was left went onto `NOW.md` (68 "Continue", 72 cue marks,
+71 the pencil pointer, tied to the UI theme). Read the source again for what a player does, hears and is told, and
+wrote round five into `IDEAS.md` (75 to 84): the telephone ringing again at the fire, her plate outside the bedroom
+door, a director's note on each retake, a court in which his keys change nothing, stage directions for the sounds that
+carry story, the keys on the pause screen, a held match, the open door, a hand-held night. Four dropped, with reasons.
+**Cost.** Nothing spent. **Tested.** Nothing: none of round five is built, and it is not on `NOW.md` until he says so.

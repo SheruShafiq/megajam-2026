@@ -339,7 +339,7 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		else
 		{
 			const bool bBefore = ActionLand >= 0.0f && ActionTime < ActionLand;
-			ActionTime += DeltaSeconds * (bBefore ? ActionPreRate : (ActionLand >= 0.0f ? FMath::Max(CVarACRecoverRate.GetValueOnGameThread(), 0.2f) : 1.0f));   // only a blow's recovery
+			ActionTime += DeltaSeconds * ActionRate * (bBefore ? ActionPreRate : (ActionLand >= 0.0f ? FMath::Max(CVarACRecoverRate.GetValueOnGameThread(), 0.2f) : 1.0f));   // only a blow's recovery
 		}
 		if (!bActionEnding)
 		{

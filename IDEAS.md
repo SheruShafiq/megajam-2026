@@ -356,3 +356,66 @@ and none into tonight's 19:30 package.** A budget of three driver hours in all; 
 - **A photograph on the stair wall made from the game's own frame:** good, but it is a prop pass in a house whose
   windows and kitchen light are still open in `NOW.md`. After those, not before.
 - **A burn-through on death (idea 25's cousin):** not small; the slate already carries the retake.
+
+---
+
+# Round five (Nov 14, 21:10 local): ten more small things
+
+The human, on round four: "I like all your ideas ... add them to the driver's work list and cook up some more."
+By 20:50 the driver had built 67, 69, 70 and 73 and taken 74 out again (the breath took the roof's light and did
+not show); 68, 71 and 72 are on `NOW.md` on his yes. A design session's UI theme ("The Workprint",
+`devlog/look/ui_theme/workprint.html`) now covers how the screen looks, so nothing below is about look: these are
+about what the player does, hears and is told. Checked against the source at 21:00. Nothing here is built or
+played; all **D**; in order of what each gives for its minutes. Nothing new after gate four on Nov 15.
+
+75. **The telephone again, at the fire (10 min; no new file).** Round four's ring has no end yet. He stands in
+    front of the house with both of them inside, the prompt waiting, and in the hall the telephone starts again:
+    the office, asking whether it is done. It rings for as long as he waits. The match is his answer; the ring
+    stops when the hall takes fire. It is also why the nine days follow: they were still calling. Theme: the
+    court's cut of the fire has no telephone in it.
+76. **Her plate, outside the bedroom door (20 min; `KitchenPlate` and `NS_Steam` exist; one line in
+    `make_sets.py`).** "Go up and wash. I'll bring your plate." She did. From the moment she is in the room, a
+    plate stands on the landing floor by the door, still steaming, and he walks past it on his way to the roof.
+    No word, no prompt, no camera. Theme: the exhibit of the bedroom shows a woman on her knees and a pistol; the
+    uncut night has a supper in it.
+77. **The director's note on a retake (30-40 min; one new field on the player for what struck him, so a
+    restart).** After a fall, under CUT, one pencilled line from director to actor naming what ended the take and
+    what answers it: "Her low thrust. The knife, when her eyes flare." "The bullet. The knife, as the line goes
+    white." "From behind. The board gives before she does." Six notes, by the kind of blow; from take two on;
+    text only. He kept dying to Vee without knowing why, and so will a judge; "print it" stays the way out.
+    Theme: a take with a note is how a director gets the next one.
+78. **In the court his keys change nothing (30 min for both halves).** (a) The exhibits wait for his LMB for
+    ever today. A recording does not wait: if he has not fired after four seconds the shot comes anyway, at the
+    exhibit's own timecode, and the prompt is struck through. If he does press, it is on his press, as now.
+    (b) At the first "How do you plead?" the answer's prompt comes up as it does in the last scene; he presses,
+    draws breath, and the gavel and "end of reel" cut him off (no press: the reel ends after four seconds). At
+    the end the same prompt comes up and this time the words are his. In the night nothing moves until he moves
+    it. Theme: the whole game in two keypresses; a cut is a film that goes on without you.
+79. **Story sounds get a stage direction (20 min).** The night now leans on things heard: the telephone, the
+    board, the clock stopping. A judge with the sound low loses all of it. Each of those six or so sounds puts
+    one line where the subtitle goes, in a script's brackets and italics: "(downstairs, the telephone)",
+    "(a board, behind him)", "(the clock has stopped)". Only sounds that carry story, never a footstep. On with
+    the subtitles; no new setting.
+80. **The keys, on the pause screen (15 min).** A prompt shows until he has done the thing once; a judge who
+    comes back from his notes has forgotten what Space does. The pause screen ("the court is in recess") carries
+    this scene's keys as a margin note. It is where anyone looks first.
+81. **He holds the match (15 min).** The fire is one press today. Make it a hold of a second and a half, the
+    prompt's circle closing while F is down; let go early and it waits, the telephone still ringing (75). If the
+    player hesitates, Clyde hesitates. His note 43, "the fire as something he does", by the cheapest means.
+82. **The door he left open (10 min, a check first).** The record says "He left the door open." In the fire's
+    shot the front door should stand open, the hall's light lying across the path and the clock heard through it
+    until the flame. If it is shut today, that is a flaw, not an idea.
+83. **A hand-held night, a locked-off court (20 min, and `ac.Handheld` for his hand).** There is no camera sway
+    anywhere. The court is shot from a tripod; in the night the player's camera breathes a very little (the
+    engine's own Perlin shake, a fraction of a degree), more when he is hurt and while Vee argues. Felt, not
+    seen, and it stops stills from looking like stills. His number to set; 0 is today.
+84. **Tonight's blind play is the best list there is (his ten minutes).** Not an idea: when someone plays who
+    has never seen it, nobody helps and somebody writes down every place they stop for more than five seconds or
+    press a key that does nothing. Those places outrank everything in rounds four and five.
+
+## Considered and dropped
+- **Every prompt in the script's voice** ("F — He washes."): `NOW.md` R6 says no sentences, and it is right.
+- **A deleted scene on the menu after the end** (the walk home, as a disc's extra): fits the theme exactly and is
+  not small; the street was cut on Nov 13.
+- **The wireless** (idea 40): still the best unbuilt sound idea, but an hour and "his ears"; not a small thing.
+- **The menu changed once the film has been finished:** the UI theme's "handover" stamp is the same thought.
