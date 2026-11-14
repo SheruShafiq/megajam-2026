@@ -3440,3 +3440,13 @@ wife's captures out of the game.
 **Tested and not.** Every change built and framed from the game (sheets in `devlog/look/nov14_day/`); the first fight
 self-played; the grip checked in close-up while aiming. Not played by him since the 16:15 notes. Not reproduced: his
 cut-scene bars mid-fight and objects vanishing with ray tracing on (the bedroom shows none).
+
+### 2026-11-14 (day 3), 18:05-18:25 by the PC clock: round four of ideas, small things for the player (claude-ideas, no editor)
+**What the human did.** Asked a creativity session for "little things that may add alot to the user experience".
+**What the AI did (Claude Fable 5.2, reading only).** Read `NOW.md`, the script, his 48 notes and the source for what
+exists, then wrote eight small things into `IDEAS.md` (67 to 74) with what each costs: a pause when the window loses
+focus, "Continue" on the menu (nothing is saved today and the court cannot be skipped), a telephone that rings out
+and a stair that creaks before Vee's blow, the hall clock's tick, a grease-pencil pointer, cue marks, a camera report
+of his takes on the end card, breath on the roof. Five more were considered and dropped, with the reason.
+**Cost.** Nothing spent. **Tested.** Nothing: none of it is built. The order in `NOW.md` is not changed; 68 waits for
+his yes because it is menu work.
