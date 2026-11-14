@@ -273,7 +273,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 	// or reloads, and goes back a moment after; in the first fight, where he will not use it, it never comes out.
 	if (Agency == EACAgency::Fight && !bForceAim)
 	{
-		const bool bWantGun = bGunAllowed && (IsAiming() || T - LastFireStamp < 0.7 || ReloadStamp >= 0.0);
+		const bool bWantGun = bGunInHand || (bGunAllowed && (IsAiming() || T - LastFireStamp < 0.7 || ReloadStamp >= 0.0));
 		if (bWantGun)
 		{
 			LastWantGun = T;
@@ -581,7 +581,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 	case EACPlayerMode::Attack: ShowPose(EACPose::Ready); break;
 	case EACPlayerMode::Dodge: ShowStride(EACPose::Walk0, 8, 27.0f, DeltaSeconds); break;
 	default:
-		if (bAiming || bForceAim)
+		if (bAiming || bForceAim || bCarryAim)
 		{
 			if (Speed > 15.0f) { ShowStride(EACPose::Aim, 4, 12.0f, DeltaSeconds); }
 			else { ShowPose(EACPose::Aim); }

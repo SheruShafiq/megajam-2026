@@ -1,0 +1,7 @@
+{
+ "name": "charge_drum",
+ "kind": "sfx",
+ "place": "the 114: a drum on every kill, pitched up as the chain grows",
+ "prompt": "One single huge deep cinematic war drum hit in a big dark hall, a hard punchy low attack and a short booming room tail, no music, no voices",
+ "seconds": 1.0
+}

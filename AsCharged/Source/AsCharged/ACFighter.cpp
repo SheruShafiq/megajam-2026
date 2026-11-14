@@ -1,4 +1,5 @@
 ﻿#include "ACFighter.h"
+#include "ACExtra.h"
 #include "ACSoundBank.h"
 #include "ReferenceSkeleton.h"
 #include "Engine/SkeletalMesh.h"
@@ -154,11 +155,10 @@ void AACFighter::SetBody(EACBody NewBody)
 	// curls (the judge and the old man: the faceless; the old woman: the wife). Without the cast, the donor stands in.
 	static const int32 Donors[] = { 0, 1, 2, 3, 3, 3, 1 };
 	// His background figures (claude-cast, Nov 14 night; fitted against the clip donors) in the court's gallery: the
-	// seats (extras with no tag) wear them, mixed by seat; the dream hall's crowd stays faceless (NOW.md A7's caution).
+	// seats (extras with no tag) and the 114's crowd (the firm: lane/charge, Nov 14) wear them, mixed by seat.
 	const TCHAR* NpcMesh = nullptr;
 	const TCHAR* NpcFolder = nullptr;
-	if (CVarNpcCast.GetValueOnGameThread() != 0 && (Tags.Num() == 0 || Tags.Contains(TEXT("Crowd"))) && GetClass()->GetName() == TEXT("ACExtra")   // the 114 too (his note 44)
-		
+	if (CVarNpcCast.GetValueOnGameThread() != 0 && (Tags.Num() == 0 || Tags.Contains(TEXT("Crowd"))) && IsA<AACExtra>()   // the 114 too (his note 44; the vent's ACCrowd is an ACExtra)
 		&& (NewBody == EACBody::Faceless || NewBody == EACBody::ElderMan || NewBody == EACBody::ElderWoman))
 	{
 		const uint32 Seat = GetTypeHash(GetFName());
@@ -796,9 +796,9 @@ void AACFighter::UpdateEyes()
 	const FVector L = HeadNow.TransformPosition(EyeInHeadL);
 	const FVector R = HeadNow.TransformPosition(EyeInHeadR);
 	// Review three's R4: the eyes are the tell. As a blow commits they flare to six times their glow and settle back
-	// over a quarter of a second, still bright until it lands.
+	// over a quarter of a second, still bright until it lands. (EyesLit: the 114 lane's own dimming.)
 	const float TellAge = GlintAt > 0.0 ? static_cast<float>(FPlatformTime::Seconds() - GlintAt) : -1.0f;
-	const float Glow = CVarEyeGlow.GetValueOnGameThread() * (TellAge >= 0.0f ? 2.0f + 4.0f * FMath::Exp(-TellAge / 0.25f) : 1.0f);
+	const float Glow = CVarEyeGlow.GetValueOnGameThread() * EyesLit * (TellAge >= 0.0f ? 2.0f + 4.0f * FMath::Exp(-TellAge / 0.25f) : 1.0f);
 	for (UMaterialInstanceDynamic* Slot : FigureSlots)
 	{
 		if (Slot)

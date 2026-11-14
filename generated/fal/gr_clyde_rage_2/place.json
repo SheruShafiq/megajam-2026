@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_rage_2",
+ "place": "the 114: his cut",
+ "text": "[furious snarl, short and hard] Hrrah!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

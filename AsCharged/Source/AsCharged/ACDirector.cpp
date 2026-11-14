@@ -1,4 +1,5 @@
 ﻿#include "ACDirector.h"
+#include "ACCharge.h"
 
 #include "ACLaunch.h"
 #include "ACMenuSurface.h"
@@ -1320,8 +1321,8 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		if (Player)
 		{
 			Place(Player, TEXT("Mark_DreamStart"));
-			Player->DrawSword();
-			Pose(Player, EACPose::Draw);
+			Player->UseTool(EACTool::Knife);   // the sword is gone (his ban, day one): the pistol and the knife, as in every fight
+			Pose(Player, EACPose::Ready);
 		}
 		break;
 
@@ -1874,10 +1875,12 @@ void AACDirector::NextKill()
 	Kills = FMath::Min(Kills + Stride, 114);
 	CountShown = Kills;
 
-	// Each figure is caught in the act: mid-swing, mid-aim, already thrown. They came armed.
-	static const EACPose Blows[] = { EACPose::E_Strike, EACPose::E_SweepStrike, EACPose::E_ThrustStrike, EACPose::E_HeavyStrike, EACPose::Riposte, EACPose::Riposte, EACPose::E_SweepStrike };
-	static const EACPose Falls[] = { EACPose::Reel, EACPose::E_Thrown, EACPose::E_Broken, EACPose::Reel, EACPose::E_Windup, EACPose::Aim, EACPose::E_HeavyWindup };
-	static const EACHeld Arms[] = { EACHeld::Sword, EACHeld::Sword, EACHeld::Sword, EACHeld::Pistol, EACHeld::Sword, EACHeld::Pistol, EACHeld::Sword };
+	// Each figure is caught in the act: drawing, aiming, already thrown. They came armed (the firm): pistols and knives.
+	// His hands are his own: the knife in the left (the riposte, the thrust), the pistol in the right (the shot).
+	static const EACPose Blows[] = { EACPose::Riposte, EACPose::Fire, EACPose::E_ThrustStrike, EACPose::Fire, EACPose::Riposte, EACPose::Aim, EACPose::E_HeavyStrike };
+	static const EACPose Falls[] = { EACPose::Reel, EACPose::E_Thrown, EACPose::E_Broken, EACPose::Reel, EACPose::E_Windup, EACPose::E_Thrown, EACPose::E_HeavyWindup };
+	static const EACHeld Arms[] = { EACHeld::KnifeForward, EACHeld::Pistol, EACHeld::KnifeForward, EACHeld::Pistol, EACHeld::None, EACHeld::Pistol, EACHeld::KnifeForward };
+	static const bool Shot[] = { false, true, false, true, false, true, false };
 	const int32 Pick = FMath::RandRange(0, UE_ARRAY_COUNT(Blows) - 1);
 
 	// Walk the hall: each kill a few steps further in, a little to one side or the other.
@@ -1900,11 +1903,11 @@ void AACDirector::NextKill()
 		Victim->Hold(Arms[Pick], EACHeld::None);
 		Victim->LockPose(Falls[Pick]);
 		Combat->CutToPair(Player, Victim, FMath::RandBool() ? 1.0f : -1.0f, FMath::FRandRange(0.62f, 1.25f));
-		Combat->Clash((Spot + There) * 0.5f + FVector(0, 0, 30.0f), Pick == 3);
+		Combat->Clash((Spot + There) * 0.5f + FVector(0, 0, 30.0f), Shot[Pick]);
 		UACSoundBank::Play(this, TEXT("hit"), 0.8f, 1.0f, 0.08f);
-		if (Arms[Pick] == EACHeld::Pistol)
+		if (Shot[Pick])
 		{
-			UACSoundBank::Play(this, TEXT("pistol"), 0.65f, 1.0f, 0.04f);
+			UACSoundBank::Play(this, TEXT("pistol"), 0.65f, 1.0f, 0.04f);   // his shot
 		}
 	}
 	Combat->Hitstop(0.05f);
@@ -3215,6 +3218,34 @@ void AACDirector::TickBeat(float Step)
 	}
 
 	case EACBeat::Rampage:
+		// The vent (lane/charge, ACCharge.h): he moves and kills freely, his camera, no way to fail; the count is the
+		// figures. The scene opens on the hall, gives him the camera, and ends on the gavel below. ac.ChargeVent 0: the montage.
+		if (AACCharge::IsVent() && StepIndex <= 2)
+		{
+			if (StepIndex == 0)
+			{
+				Cut(TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart"));
+				CountShown = 0;
+				AACCharge::Begin(this, Accused(), Find(TEXT("Mark_DreamStart")), Find(TEXT("Mark_DreamEnd")));
+				NextStep();
+			}
+			else if (StepIndex == 1 && StepTime >= 1.8f)
+			{
+				CountShown = AACCharge::Get(this) ? AACCharge::Get(this)->GetCount() : CountShown;
+				CutToPlayer();
+				NextStep();
+			}
+			else if (StepIndex == 2)
+			{
+				const AACCharge* Charge = AACCharge::Get(this);
+				CountShown = Charge ? Charge->GetCount() : 114;
+				if (!Charge || Charge->IsDone())
+				{
+					NextStep();
+				}
+			}
+			break;
+		}
 		// The last charge. He is the one who cuts now: every press is a kill, and every kill is a cut.
 		if (StepIndex == 0)
 		{
@@ -3262,7 +3293,7 @@ void AACDirector::TickBeat(float Step)
 			Cut(TEXT("Shot_DreamJudge"), TEXT("Mark_DreamEnd"));
 			NextStep();
 		}
-		else if (StepIndex == 4 && After(1.4f) && Pressed())
+		else if (StepIndex == 4 && (AACCharge::IsVent() ? After(1.1f) : (After(1.4f) && Pressed())))   // the vent: no press, the gavel falls
 		{
 			Pose(Player, EACPose::E_HeavyTell);
 			GavelLands = SwingGavel(DreamJudge, 0.86f);   // from the top of the swing: it is already raised

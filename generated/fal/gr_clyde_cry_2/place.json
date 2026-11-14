@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_cry_2",
+ "place": "the 114: the flourish, the thrown sword",
+ "text": "[roaring with everything he has left, long] Raaaaaagh!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

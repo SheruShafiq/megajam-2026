@@ -1,0 +1,7 @@
+{
+ "name": "charge_sawnoff_take",
+ "kind": "sfx",
+ "place": "the 114: he takes a sawn-off off the floor",
+ "prompt": "A double barrel shotgun snapped shut: a heavy metallic break-action clack and two shells clicking home, close and dry, no voices",
+ "seconds": 1.0
+}

@@ -1,4 +1,4 @@
-"""Generate the game's sound, one attempt per named place, and make it engine-ready.
+﻿"""Generate the game's sound, one attempt per named place, and make it engine-ready.
 
   python AsCharged/Scripts/gen_sounds.py [--only parry,court] [--kind sfx|loop|music|voice] [--dry-run]
 
@@ -178,6 +178,46 @@ SOUNDS = {
              "One man running away fast across a flat gritty rooftop, quick footsteps fading into the distance, outdoors at night, no voices, no music"),
     "chair": ("sfx", "the brother leaning back in his kitchen chair", 1.0,
               "A wooden kitchen chair creaks as a man leans back in it, one short scrape of a chair leg on a wooden floor, close and dry, no voices"),
+
+    # The last charge, the 114 (lane/charge, Nov 14): the percussion that answers the chain, one hit a kill.
+    "charge_drum": ("sfx", "the 114: a drum on every kill, pitched up as the chain grows", 1.0,
+                    "One single huge deep cinematic war drum hit in a big dark hall, a hard punchy low attack and a short booming room tail, no music, no voices"),
+    "charge_drum_2": ("sfx", "the 114: a drum on every kill (take two)", 1.0,
+                      "One single huge deep cinematic war drum hit in a big dark hall, a hard punchy low attack and a short booming room tail, no music, no voices"),
+    "charge_drum_3": ("sfx", "the 114: a drum on every kill (take three)", 1.0,
+                      "One single huge deep cinematic war drum hit in a big dark hall, a hard punchy low attack and a short booming room tail, no music, no voices"),
+    "charge_boom": ("sfx", "the 114: every tenth kill of a chain, and the last of the hundred and fourteen", 2.5,
+                    "One enormous cinematic trailer impact: a sub-bass boom with a metallic slam and a long dark rumbling tail, no music, no voices"),
+    "charge_lamp": ("sfx", "the 114: a hall lamp dying behind him", 1.5,
+                    "A big old theatre stage light switched off: an electrical crackle and fizz, a heavy relay clunk, the hum cutting out, in a large empty hall, no voices"),
+    "charge_lamp_2": ("sfx", "the 114: a hall lamp dying behind him (take two)", 1.5,
+                      "A big old theatre stage light switched off: an electrical crackle and fizz, a heavy relay clunk, the hum cutting out, in a large empty hall, no voices"),
+    "charge_firm": ("loop", "the 114: the firm talking among themselves before he comes in (cut dead by the first kill)", 15.0,
+                    "A large dark hall full of men and women in suits talking low among themselves after hours, many indistinct voices, one short laugh, a glass set down, slow footsteps, smoke and murmur, reverberant stone room, no music, no clear words"),
+    "charge_sawnoff": ("sfx", "the 114: a sawn-off shotgun fired, his or the firm's", 1.6,
+                       "One single sawn-off double barrel shotgun blast fired indoors in a big stone hall: an enormous booming roar with a hard punch, a scatter of pellets and a long rolling echo, cinematic, no voices"),
+    "charge_sawnoff_2": ("sfx", "the 114: a sawn-off shotgun fired (take two)", 1.6,
+                         "One single sawn-off double barrel shotgun blast fired indoors in a big stone hall: an enormous booming roar with a hard punch, a scatter of pellets and a long rolling echo, cinematic, no voices"),
+    "charge_sawnoff_take": ("sfx", "the 114: he takes a sawn-off off the floor", 1.0,
+                            "A double barrel shotgun snapped shut: a heavy metallic break-action clack and two shells clicking home, close and dry, no voices"),
+    "charge_sword_take": ("sfx", "the 114: he takes a sword off the floor", 1.2,
+                          "A steel sword lifted from a stone floor and turned in the hand: a bright ringing metallic shing with a long shimmer, close, cinematic, no voices"),
+    "charge_swing": ("sfx", "the 114: his sword cutting the air", 0.8,
+                     "A heavy sword swung very fast through the air once: a deep powerful whoosh with a sharp edge whistle, close, cinematic, no impact, no voices"),
+    "charge_swing_2": ("sfx", "the 114: his sword cutting the air (take two)", 0.8,
+                       "A heavy sword swung very fast through the air once: a deep powerful whoosh with a sharp edge whistle, close, cinematic, no impact, no voices"),
+    "charge_slice": ("sfx", "the 114: his sword landing on a body", 0.8,
+                     "A sword slash landing on a man in a heavy coat: a sharp fast cloth tear with a heavy dull thump under it and a short metallic ring, close and dry, cinematic, no gore, no voices"),
+    "charge_slice_2": ("sfx", "the 114: his sword landing on a body (take two)", 0.8,
+                       "A sword slash landing on a man in a heavy coat: a sharp fast cloth tear with a heavy dull thump under it and a short metallic ring, close and dry, cinematic, no gore, no voices"),
+    "charge_skewer": ("sfx", "the 114: the thrown sword takes a body with it", 0.8,
+                      "A thrown sword punching through a heavy wool coat: a fast hard thud with a cloth rip and a metallic scrape, close, cinematic, no gore, no voices"),
+    "charge_thunk": ("sfx", "the 114: the thrown sword sticks in a pillar", 1.4,
+                     "A thrown sword slamming point first into a thick wooden pillar: a huge hard thunk, the blade quivering with a ringing metallic twang that fades, big hall, no voices"),
+    "charge_clonk": ("sfx", "the 114: an empty shotgun thrown into a man", 0.8,
+                     "A heavy empty shotgun thrown hard into a man: a solid wooden and metal clonk on a body, a grunt-free dull thud, then the gun clattering on a stone floor, close, no voices"),
+    "charge_return": ("sfx", "the 114: a bullet cut out of the air and sent back down its line", 1.2,
+                      "A bullet struck by a steel blade: a sharp bright metallic ping and a fast whip crack zipping away, then a dull distant thud, close, cinematic, no voices"),
 
     "amb_court": ("loop", "the court's room tone, under every court scene", 15.0,
                   "Room tone of a large quiet stone courtroom: a faint air hum, a distant cough, one chair creak, a page turned, hushed and still, no speech"),

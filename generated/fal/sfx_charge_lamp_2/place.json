@@ -1,0 +1,7 @@
+{
+ "name": "charge_lamp_2",
+ "kind": "sfx",
+ "place": "the 114: a hall lamp dying behind him (take two)",
+ "prompt": "A big old theatre stage light switched off: an electrical crackle and fizz, a heavy relay clunk, the hum cutting out, in a large empty hall, no voices",
+ "seconds": 1.5
+}

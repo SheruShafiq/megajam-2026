@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_rage_4",
+ "place": "the 114: his cut",
+ "text": "[growling, a ragged furious breath] Grrhh!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -1,4 +1,5 @@
 #include "ACPlayerController.h"
+#include "ACCharge.h"
 #include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
 #include "UnrealClient.h"
@@ -230,6 +231,7 @@ void AACPlayerController::OnAimEnd(const FInputActionValue& Value)
 
 void AACPlayerController::OnSprintStart(const FInputActionValue& Value)
 {
+	AACCharge::Dash(this);   // the last charge: a press of Shift is a dash; held, he runs as anywhere (lane/charge)
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
 		Body->InputSprint(true);
@@ -254,6 +256,10 @@ void AACPlayerController::OnFire(const FInputActionValue& Value)
 	{
 		Mode->ChooseAfterFall(0);   // a click after a fall: this take again
 		return;
+	}
+	if (AACCharge::Primary(this))
+	{
+		return;   // the last charge has its own hands (lane/charge)
 	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
@@ -562,6 +568,10 @@ void AACPlayerController::OnParry(const FInputActionValue& Value)
 	{
 		return;
 	}
+	if (AACCharge::Guard(this))
+	{
+		return;   // the last charge: the knife's guard and his sidestep (lane/charge)
+	}
 	if (AACPlayer* Body = Cast<AACPlayer>(GetPawn()))
 	{
 		Body->InputGuard(true);   // Space: the knife's parry, a tap holds it for its window (his note 26)
@@ -632,6 +642,10 @@ void AACPlayerController::OnInteractKey()
 	if (FilmTakesButton())
 	{
 		return;
+	}
+	if (AACCharge::Throw(this))
+	{
+		return;   // the last charge: F throws what he took off them (lane/charge)
 	}
 	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
 	{

@@ -1,0 +1,267 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "ACCharge.generated.h"
+
+class AACCrowd;
+class AACPlayer;
+class ALight;
+class UCanvas;
+class USpotLightComponent;
+
+/**
+ * The last charge, "the murder of one hundred and fourteen others" (beat 21), as the vent (lane/charge, Nov 14).
+ * After three fights in which he would not strike, he strikes. Free movement, his camera, no way to fail.
+ *
+ *   left mouse, close    the step is the kill: he goes through the nearest figure in front and cuts it; a kill
+ *                        gives the step straight back, so kills chain. The heaviest hit-stop in the game.
+ *   left mouse, far      the pistol: one bullet, one figure, any range (right mouse held: always the pistol).
+ *                        A knife kill puts a round back.
+ *   hold and let go      the long step: through a whole rank, every figure on the line.
+ *   Space                the knife's guard, as in every fight: a shot that meets it goes back down its line; a
+ *                        blow that meets it is answered. Without one coming it is his sidestep.
+ *
+ * A hit costs the chain and a stagger, never a life. The count to 114 is the figures; the chain is the run of
+ * kills without being hit, and the music, the hall's lamps and the hit-stop answer it.
+ * Feel numbers are ac.Charge* (his to set). ac.ChargeVent 0: the montage (the fallback) instead.
+ */
+UCLASS()
+class ASCHARGED_API AACCharge : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AACCharge();
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+
+	/** ac.ChargeVent: the vent (1, default) or the montage (0). */
+	static bool IsVent();
+	static AACCharge* Get(const UObject* WorldContext);
+	/** The scene begins: he stands at Start facing End; the firm is put in the hall. */
+	static AACCharge* Begin(AActor* Director, AACPlayer* Player, const AActor* Start, const AActor* End);
+	/** Input, from the controller: true when the charge took the press. */
+	static bool Primary(const UObject* WorldContext);
+	static bool Guard(const UObject* WorldContext);
+	/** F (or the pad's top face): throw what he took off them. */
+	static bool Throw(const UObject* WorldContext);
+	/** Shift pressed: a dash. */
+	static void Dash(const UObject* WorldContext);
+	/** The line of fire, the hit and the chain: drawn over the picture by the HUD. */
+	static void DrawOverlay(UCanvas* Canvas, const APawn* Him);
+
+	int32 GetCount() const { return Count; }
+	int32 GetChain() const { return Chain; }
+	/** The 114th is down and its moment has been held. */
+	bool IsDone() const { return bDone; }
+
+private:
+	enum class EMind : uint8 { Idle, Turning, Backing, Drawing, Aiming, Recover, Rushing, Winding, Waiting, Dead };
+	enum class ERole : uint8 { Gun, Knife, Door, Sword, Shotgun, Heavy };
+	enum class EKill : uint8 { Knife, Shot, Returned, Rank, Riposte, Blast, Skewer, Thrown, Count };
+	enum class EMove : uint8 { None, Step, Rank, Stagger, Recoil, Dash };
+	/** What is in his right hand: his pistol, or what he took off the firm. */
+	enum class EArm : uint8 { Pistol, SawnOff, Sword };
+
+	/** A weapon on the floor, glinting, his for walking over it. */
+	struct FPickup
+	{
+		TWeakObjectPtr<class UStaticMeshComponent> Mesh;
+		TWeakObjectPtr<class UPointLightComponent> Glint;
+		EArm Kind = EArm::Sword;
+		double At = 0.0;
+	};
+	/** A thrown weapon in flight: the sword carries whoever it meets to the first wall and sticks there. */
+	struct FThrown
+	{
+		TWeakObjectPtr<class UStaticMeshComponent> Mesh;
+		EArm Kind = EArm::Sword;
+		FVector Dir = FVector::ForwardVector;
+		float Left = 3000.0f;
+		bool bFlying = true;
+		double StuckAt = -1.0;
+		TArray<int32> Carried;
+		int32 Target = -1;   // the thrown shotgun flies at one figure
+	};
+
+	struct FMind
+	{
+		TWeakObjectPtr<AACCrowd> Body;
+		ERole Role = ERole::Gun;
+		EMind State = EMind::Idle;
+		double StateAt = 0.0;     // game seconds the state began
+		double AlertAt = -1.0;    // when it notices him (negative: not yet)
+		float Wait = 0.0f;        // the state's length, chosen as it begins
+		FVector Slide = FVector::ZeroVector;   // a body thrown by the blow slides on along it
+		FVector Talk = FVector::ZeroVector;    // where its group stands (it faces in, talking)
+		bool bFallHeard = false;
+		bool bPaused = false;
+		bool bReserve = false;    // spawned under the opening shot, waiting out of sight to come in
+		bool bPutAway = false;    // a body long down and out of the picture, hidden
+		bool bRagdoll = false;    // gone to physics (or settled on its fall clip)
+		FVector Thrown = FVector::ZeroVector;
+		bool bCarried = false;
+		bool bLogged = false;
+		bool bFar = false;
+		int32 Health = 1;         // a heavy takes two        // far from him: animated at a low rate, feet still (the crowd's cost, measured)
+		FVector Shove = FVector::ZeroVector;   // a living body knocked back by a kill beside it    // on a thrown sword, then dropped where it stuck
+		float Eyes = 1.0f;
+	};
+
+	void Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Start, const AActor* End);
+	AACCrowd* Spawn(const FVector& At, float Yaw, ERole InRole, bool bAlerted, bool bReserve = false);
+	void Report() const;
+	void Rage(float Chance, bool bCry);
+	void Burst(const TCHAR* What);
+	// The firm's weapons, taken (ACChargeArms.cpp).
+	ERole PickRole(float Depth) const;
+	void DoThrow();
+	void Blast();
+	void FireBlast();
+	void TakeUp(EArm Kind);
+	void PutDown();
+	void DropPickup(EArm Kind, const FVector& At);
+	void TickArms(float DeltaSeconds);
+	void Recoil(const FVector& Back, float Distance);
+	class UStaticMesh* MeshOf(EArm Kind) const;
+	void ShowTip(const TCHAR* Words, float Seconds);
+	void Flourish(const FVector& Dir);
+	void SpawnTableau();
+	void Reinforce();
+	FVector HallPoint(float Along, float Across) const;
+	float AlongOf(const FVector& At) const;
+	FVector ClampToHall(const FVector& At) const;
+
+	// His verbs.
+	void DoPrimary();
+	void DoGuard();
+	int32 FindStepTarget(float Within, float HalfAngle) const;
+	int32 FindShotTarget(float HalfAngle) const;
+	void BeginStep(int32 Target, float Length, bool bRank);
+	void Shoot(int32 Target);
+	void TickMove(float DeltaSeconds);
+	void Struck(const FVector& From, bool bHeavy);
+
+	// Theirs.
+	void TickCrowd(float DeltaSeconds);
+	void Kill(int32 Index, const FVector& Along, EKill Kind);
+	void Alert(const FVector& Around, float Radius, float Delay);
+	void SetState(FMind& Mind, EMind State, float Wait = 0.0f);
+	int32 Busy(EMind State) const;
+	FVector Muzzle(const AACCrowd* Body) const;
+
+	void TickHall(float DeltaSeconds);
+	void TickAuto(float DeltaSeconds);
+	void TickCamera();
+	double Now() const;
+
+	TWeakObjectPtr<AActor> Director;
+	TWeakObjectPtr<AACPlayer> Player;
+	TArray<FMind> Minds;
+	UPROPERTY() TObjectPtr<USpotLightComponent> FollowSpot;
+	UPROPERTY() TObjectPtr<class UPhysicsAsset> CrowdPhysics[4];
+	UPROPERTY() TArray<TObjectPtr<AACCrowd>> Bodies;   // kept alive while the scene lasts
+	TArray<TWeakObjectPtr<AActor>> HiddenExtras;
+	TArray<TWeakObjectPtr<class AStaticMeshActor>> Pillars;
+	double CloseUntil = 0.0;
+	bool bClosing = false;
+	float PressEased = 0.0f;
+	float TightEased = 0.0f;   // the camera held close while he moves fast   // how hemmed in he is, eased: the camera rides back and up
+	int32 StartArm = 0;
+	double ReAimAt = 0.0;
+	/** A cut, drawn over the picture for a tenth of a second: the ink look's way of saying "cut" (no blood). */
+	struct FSlash { FVector At = FVector::ZeroVector; FVector Dir = FVector::ForwardVector; double When = 0.0; bool bSword = false; };
+	TArray<FSlash> Slashes;
+	double CountPulseAt = -100.0;          // real seconds of the last kill: the count flashes
+	TArray<double> RecentKills;            // real seconds, for the tally of a many-at-once
+	int32 TallyShown = 0;
+	double TallyAt = -100.0;       // the montage's crowd, put away while the vent plays
+
+	struct FLamp { TWeakObjectPtr<ALight> Light; float Base = 0.0f; float Along = 0.0f; double DieAt = -1.0; bool bHeard = false; bool bShadows = true; };
+	TArray<FLamp> Lamps;
+
+	FVector Origin = FVector::ZeroVector;   // the hall's start mark
+	FVector Forward = FVector::ForwardVector;
+	FVector Right = FVector::RightVector;
+	float Length = 5000.0f;                 // start mark to end mark
+	float HalfWidth = 520.0f;
+	float FloorZ = 0.0f;
+
+	int32 Count = 0;
+	int32 Chain = 0;
+	int32 BestChain = 0;
+	int32 Spawned = 0;
+	int32 Rounds = 6;
+	int32 DoorIndex = -1;
+	bool bDone = false;
+	double DoneAt = -1.0;
+	double LastKillAt = -100.0;
+	double StepReadyAt = 0.0;
+	double ParryUntil = -100.0;
+	double ParryLockUntil = -100.0;
+	double HitAt = -100.0;                  // real seconds, for the HUD's flash
+	double PressAt = -100.0;                // the left button went down (real seconds)
+	bool bHolding = false;
+	bool bFlourishReady = false;            // the chain has earned the flourish: the next step's kill turns through all round him
+	int32 Flourishes = 0;
+	bool bBuffered = false;
+	bool bThrowBuffered = false;                 // a press made mid-step, obeyed as he comes out of it
+	double ReinforceAt = -10.0;
+	int32 SavedMaxHealth = 5;
+	float SavedMinPhysicsStep = -1.0f;
+	int32 HitsTaken = 0;
+	int32 AutoParried = 0;
+	int32 HeaviesStaggered = 0;
+	double RageAt = -100.0;
+	UPROPERTY() TObjectPtr<class UPointLightComponent> KillLight;   // a flash where a body is cut
+	double KillLightAt = -100.0;
+	double FlareAt = -100.0;               // the hall's lamps flare (the flourish) or pulse (every tenth of a chain)
+	float FlareStrength = 0.0f;
+	void React(const FVector& At, float Radius, float Push, bool bHeavy);
+	bool Spaced(const TCHAR* Kind, double Gap);
+	TMap<FString, double> SoundAt;
+	int32 KillsBy[static_cast<int32>(EKill::Count)] = {};
+	EArm Arm = EArm::Pistol;
+	int32 Shells = 0;
+	TArray<FPickup> Pickups;
+	TArray<FThrown> Throws;
+	UPROPERTY() TObjectPtr<class UStaticMesh> SawnOffMesh;
+	UPROPERTY() TObjectPtr<class UStaticMesh> SwordMesh;
+	float Punch = 0.0f;                     // the lens kicks wide on a kill and settles (degrees)
+	double TipUntil = 0.0;
+	bool bTaughtSword = false;
+	bool bTaughtSawnOff = false;
+	bool bTaughtKeys = false;
+	double HisFrom = 0.0;
+	double HintUntil = 0.0;
+	double GunOutUntil = -100.0;
+	double BlastAt = 0.0;
+	double AimHeldAt = 0.0;   // a blast on its way: the gun up first      // real seconds the camera became his
+	FString TakeLine;
+	int32 SwordTurn = 0;
+	double BeganReal = 0.0;
+	int32 BurstLeft = 0;
+	FString BurstName;
+	TMap<FString, int32> BurstsOf;
+
+	EMove Move = EMove::None;
+	double MoveAt = 0.0;
+	float MoveTime = 0.1f;
+	FVector MoveFrom = FVector::ZeroVector;
+	FVector MoveTo = FVector::ZeroVector;
+	TArray<int32> MoveVictims;              // cut as he passes them
+	int32 MoveTarget = -1;
+
+	double AutoNextAt = 0.0;
+	double AutoRankAt = 0.0;
+	double AutoThrowAt = 6.0;
+	double AutoPickupSince = 0.0;
+	double AutoPickupGiveUpUntil = 0.0;
+	const void* AutoPickupFor = nullptr;
+	double DashReadyAt = 0.0;
+	FVector LastHimAt = FVector::ZeroVector;
+	FVector HimHeading = FVector::ZeroVector;   // where his feet have been taking him (for the dash)
+	bool bAuto = false;
+	float KickedArm = 0.0f;
+};

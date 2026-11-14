@@ -134,6 +134,10 @@ public:
 	/** Scene rules. Phase one of the duel: he will not raise the gun at her. */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bGunAllowed = true;
 	UPROPERTY(EditAnywhere, Category = "AC") bool bMeterEnabled = true;
+	/** A scene keeps the gun out of his coat whatever he is doing (the 114: its own shots, the sawn-off; lane/charge). */
+	bool bGunInHand = false;
+	/** A scene has him carry the gun raised (his Aim pose) without aiming: no aiming camera, no slower walk (the 114's sawn-off). */
+	bool bCarryAim = false;
 
 	/** Last parry timing, for the HUD while tuning: seconds between the press and the blow (negative: no press). */
 	float LastParryLead = -1.0f;

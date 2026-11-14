@@ -1,0 +1,182 @@
+# The 114 — lane/charge notes (claude-charge)
+
+Checkout `D:/code/UGJ-lane-114`, branch `lane/charge`, editor port 18061 (proven 14:55: answers with this
+checkout's uproject). The lead folds this into `DEVLOG.md` at merge.
+
+## 1. The fallback (Nov 14, 14:55–15:10 local) — built, self-played windowless, not played by him
+Today's montage, minus what he banned or called unreadable:
+- **No sword.** Beat 21 starts him with the knife and the pistol (`UseTool(Knife)`), as in every fight. The kill
+  poses are his: the riposte and thrust (knife), the shot and the aim (pistol, with its sound and the light of the
+  shot). The firm holds pistols and knives, never swords.
+- **The four background figures** (the human's Meshy models, fitted by claude-cast) replace the red-headed
+  mannequins: the crowd's `Crowd` tag now gets the same body mix as the court's gallery (`ACFighter.cpp`, one
+  condition in `SetBody`).
+- **The last frame reads** (his note 45): `Shot_DreamJudge` moved low behind Clyde's shoulder, looking up at the
+  judge with the gavel raised; a cold key on the bench and two rims (`make_sets.py`, the hall now in its own function
+  `build_dream_hall()`).
+- Tested: windowless self-play from `-ACBeat=21` to the end card, no error. Frames: `devlog/look/charge/fallback_1530.jpg`.
+- Files: `ACDirector.cpp` (Rampage enter + `NextKill` only), `ACFighter.cpp` (one condition), `make_sets.py`
+  (`build_dream_hall`). The driver merges it and rebuilds `L_Main` with `make_sets.py`.
+
+## 2. The vent, first playable (Nov 14, 15:10–15:40 local) — built, self-played, NOT played by him
+How to play it: `Handoff/charge/PLAY.md` (one command; the keys; the `ac.Charge*` numbers).
+- **Code:** `ACCharge.h/.cpp` (the scene: his verbs, the firm's minds, the hall, the overlay), `ACCrowd.h/.cpp` (a
+  figure of the firm: an `ACExtra` that walks). Hooks: `ACDirector.cpp` Rampage case (opens on the hall's wide shot
+  for 1.8 s, gives him the camera, ends on today's gavel cut with no press), `ACPlayerController.cpp` (left button
+  and Space go to the charge while it runs), `ACHUD.cpp` (one call: lines of fire, the hit, the chain, the rounds),
+  `ACFighter.h/.cpp` (`EyesLit`: the eyes go out on a kill).
+- **His verbs:** the step through a figure (a kill gives the step back), the pistol far (one bullet one figure; a
+  knife kill puts a round back), the long step through a rank (hold, let go), Space: a shot sent back down its
+  line / a blade answered / else his sidestep. A hit: the chain and a stagger, a second of grace. No way to fail.
+- **The firm:** made at the start (all 114, under the opening shot), 28 standing at once, the rest coming in out of
+  the dark ahead, behind and from between the pillars. In twos and threes, talking; heads turn first; the near ones
+  give ground; guns draw with a line of light (faint, then white in its last 28%); knives rush and flare before they
+  strike. One to three guns aim at once as the count rises. The last figure waits at the court's doors and can only
+  be reached as the 114th.
+- **The hall answers:** the drum on every kill climbs with the chain, a boom every tenth; music level rides the
+  chain and drops on a hit; lamps stutter and die to an ember behind him; the film's follow spot keeps him lit.
+- **Measured** (windowless self-play, 1280x720, this PC with the driver's editor running): 114 in 43–44 s by the
+  test hand; hall 15.5 ms mean / 21 ms worst vs the court 11.8 ms in the same run. Before the fixes it was 33 ms:
+  the skinned bodies were in ray tracing (over the RT geometry budget) and bodies made mid-fight hitched 90 ms.
+- **Not tested:** the long step (the test hand never holds), a human's hands, sound by ear (measured only),
+  1080p, his laptop.
+- Frames: `devlog/look/charge/vent_v1_sheet.jpg`, a returned shot frame by frame `vent_v1_return_sequence.jpg`.
+
+## 3. After the first playable (15:40–16:05 local) — built, self-played, not played
+- **The opening:** the firm gathers in the pools under the hall's lamps; the hall opens on their talk (`charge_firm`,
+  a generated loop) and no music; the first kill cuts it to a gasp and the music.
+- **The flourish** (`ac.ChargeFlourish` 15): the chain's reward; the HUD rule turns white while it is ready.
+- **Physics falls:** physics assets made with the engine's PhysicsAssetToolset (`/Game/Charge/PA_Crowd*`, the meshes
+  untouched). Bodies float up in some falls (not found inside the time-box): behind `ac.ChargeRagdoll 1`, off. Fall
+  clips and a slide along the blow stand; no body falls to its knees (it read as pleading).
+- **Frame rate:** hall lamps without shadows while the charge runs (VSM overflow warning gone), off-screen bodies do
+  not animate, far ones less often. 1080p: hall 13.3 ms vs the court 11.2 in one run (before merging main).
+- **Merged main into lane/charge** (16:00): one conflict (the figures' condition in `ACFighter::SetBody`, both had
+  made the 114 wear his figures), resolved to cover the vent's `ACCrowd`. Main's own end of the 114 (the match cut
+  onto the real gavel at the verdict's start) follows the vent's end unchanged. Self-played to the end card after it.
+
+- **The last of them** draws when he is alone at the doors (the hall goes quiet): the end is an exchange.
+- **The switch back:** `ac.ChargeVent 0` self-played to the end card on the merged head (16:05).
+- **Weakest, as of 16:05 (for the next pass):** nothing has been played by a person; the step's motion is a lerp under
+  a knife clip (not judged frame by frame at full size yet); physics falls off; the crowd walks silently (no feet).
+
+## 4. The arsenal (his ask at 16:10: shotgun, katana, sword thrown through a few) — 16:10–17:10, built, self-played, not played
+- **Rule note:** his Nov 12 ban ("no katanas", "the sword goes") was lifted by his own message for this scene. Clyde
+  still starts with the knife and pistol; the blades and sawn-offs are the firm's, taken off the dead. `ac.ChargeArms 0`
+  takes them all out.
+- **Built** (`ACChargeArms.cpp`, hooks in `ACCharge.cpp`, F in `ACPlayerController::OnInteractKey`): pickups that
+  glint; the sawn-off (two shells, a cone throwing up to five back, a cone of sparks, the lens punches, he is shoved
+  back; empty, the gun is thrown); the katana (a longer step cleaving up to four more, its own swings and sounds);
+  the throw (the katana carries everyone on its line to the first pillar, slow motion on the first, sticks, the
+  carried slide down, it is a pickup again). Swordsmen (flare wide, longer reach, heavier hit) and sawn-off men (walk
+  in, a fan of three lines, a sidestep lets it pass). A white stroke over each cut body (ink, no blood); the count
+  flashes per kill; a many-at-once is counted beside it as a tally.
+- **Made:** sawn-off and katana by Rodin (0.5 credit each, balance 400.0), fitted with `fit_held.py` into the pistol's
+  and the sword's grip frames (the katana's blade narrowed in the fit: Rodin made it broad); 11 sounds (fal, $0.02).
+- **Looked at frame by frame** (bursts from his camera, `-ACChargeBurst=<moments>`): the katana and sawn-off in his
+  fist (close-ups from the side and behind), a skewer, a blast. Fixed on the way: bind-pose bodies (reinforcements
+  that had never animated), the camera inside a body or behind a pillar (both lifted out now), the hit's red block
+  (now a soft edge), the parry fan filling the lens, weapon glints spotlighting the floor.
+- **Frame rate with the arsenal** (17:11, 1080p windowless, this PC shared with the driver): hall 15.7 ms mean, 33.5
+  worst, one frame of 3,333 over 33 ms; the title 15.3 and the court 13.3 in the same run.
+- **Not right yet:** physics falls (bodies float, off).
+
+## 5. His first play (Nov 14, about 17:15): "that was fun, really cool ideas" — his five notes, all taken (17:20-18:20)
+His words, in order: the space bigger so all 114 can be in one place; he should auto parry if he gets hit by
+anything; a dash (finding the 114th across the room "wasn't great"); grunts more violent, he is beyond enraged; "slightly
+improve fx work and animation work and maybe some cool lighting effects and more reactive enemy bodies and varying
+effects". Then: "you fully own this task and are supposed to perfect this experience" (he checks in at random).
+- **1. The hall:** 56 m by 36 m, colonnades along the walls, three rows of lamps, all 114 standing from the first
+  frame (`make_sets.py`; the charge measures the width from the walls).
+- **2. Auto parry:** whatever would hit him he knocks aside (guard clip, sparks, a beat), the chain kept; a Space
+  timed to the white line still sends the bullet back. `ac.ChargeAutoParry`.
+- **3. Dash:** a press of Shift, 6.5 m, untouchable, stops at a body; the last six come for him, edge markers.
+- **4. Rage:** six snarls and roars and two long cries in his voice (ElevenLabs speech, $0.03), cut to the strongest burst.
+- **5.** Physics falls on: the floating was the hit-stop's microsecond physics steps (measured: bodies thrown up to
+  20 km); physics now takes no step under a millisecond while the charge runs; 113 of 113 at rest on the floor. A
+  flash of warm light at each body; lamps flare on the flourish, pulse each tenth of a chain; neighbours flinch and
+  are shoved; a blast lifts and staggers; the step's cut chosen by the line (thrust straight through).
+- **Frame cost, profiled** (`-ACChargeProfile` starts the engine's csv profiler from the charge): game-thread bound
+  (GPU 7.5 ms); the crowd's animation and feet were ~6 ms; cut by distance (far bodies 8 Hz, feet still) and by
+  state (still ones never tick their feet; bodies in physics stop animating); lamps were re-sent to the renderer
+  every frame (fixed). Measured on a shared PC: the numbers move run to run; not yet on a quiet machine or packaged.
+
+## 6. Self-review rounds (18:20-18:40): what the frames showed, what changed
+- The horde closing round him hid him: the camera now rides back and up in a press (eased).
+- A flourish fired seven sets of sounds in one frame: cut, drum, fall spaced 50-90 ms (a roll, not a wall).
+- In the wide hall the lamps "dying behind him" darkened the whole floor by the twentieth: a lamp now goes out when
+  everyone in its light is dead (the hall empties into dark; the last ones stay lit).
+- Blood: a brief spray on a blade's kill, as the other fights have (stains gone in 3 s); `ac.ChargeBlood 0` off. On
+  the board as his to veto.
+- Variation: the kill flash in the weapon's colour, strokes at their own angles, a held breath every seventh.
+- **Frame cost, profiled again** (1080p, the charge's own csv capture): game thread 9.9 ms, render thread 8.1, GPU
+  6.9; the 20.6 ms frame equals the title's in the same session (held by the offscreen run on a shared PC, not by
+  the hall). Not measured packaged or on his laptop.
+- The two new keys taught once in his first seconds ('LMB through them. SHIFT dash.'); F mid-step is kept (it was dead).
+- Checked for a packaged crash by reading: assets loaded by path are all in cooked folders (/Game/Charge added to
+  DirectoriesToAlwaysCook, /Game/Audio already); the physics setting is restored on EndPlay; no list is resized
+  while it is walked; test switches only run on their command line. Not packaged here (the driver's job).
+- Main merged in again (18:20; one conflict in `gen_voices.py`, both kept). His word on main: the lane is not merged
+  tonight; the fallback (3316ae3) stands for the 19:30 package.
+
+## 7. Round after his "keep going" (18:40-19:10)
+- **Regression:** all seven switches (`StartArm 1/2`, `Ragdoll 0`, `AutoParry 0`, `Arms 0`, `Alive 28`, `Dash 0`)
+  self-played to the end card, no ensure. Found: `Arms 0` still made one swordsman (fixed).
+- **Frames:** the camera was left behind on a long dash or step (him a speck down the hall): it follows tightly while
+  he moves fast now. The last one standing before the glowing bench reads as the brief asked.
+- **The take line** as the 114th falls ("114 in 0:33. Longest run 114."); the keys on the game's own pencilled key
+  line for nine seconds.
+- **The heavy:** two cuts or bullets (the first a clash, the step given back), one blast/flourish/long step/throw.
+- **A regression found by it:** since all 114 stand from the start, the roles chosen by kill count gave no sawn-offs
+  and no heavies; now chosen by depth in the hall. A sawn-off man no longer rushes in with a thrust after firing.
+
+## 8. His guns and hands after the merge of main (19:15-20:00)
+- Main now keeps his pistol under his coat until he wants it; in the charge (which fires the gun itself) the sawn-off
+  vanished from his hand and every shot left an empty hand. Two public flags on `ACPlayer` (`bGunInHand`,
+  `bCarryAim`; the driver's file, told on the board) keep the gun out and show his Aim pose while he carries the
+  sawn-off.
+- Frame by frame on the way: `Pistol_Aim` on his body is a 9 s low ready that starts at rest; every blend in has a
+  0.16 s floor. The blast snaps the arm out first (a zero blend is a cut) and fires 40 ms later from the muzzle:
+  framed, the sawn-off fired from the arm, level. The firm's gunmen show their Aim pose too.
+- His knife in his right hand in the hall (his cuts swing the right arm, an empty fist since the coat):
+  `ac.ChargeKnifeRight`; seen at a distance only, not yet in close-up.
+- The test hand gives up on a weapon it cannot reach (a run took 189 s).
+
+## 9. Close-ups and the floating furniture (20:00-20:15)
+- His knife in his right hand, now seen close (`-ACChargeClose` puts the camera beside the hand through each burst):
+  the handle sits in the fist, the blade forward. The close-up test had never run: `FParse::Value` stops at a comma,
+  so `-ACChargeBurst=step,close` read as `step` (and `blast,heavy` matched `last` inside `blast`). The list is now
+  split into whole names.
+- The dream hall's floating bed, table, door and dock hung at 3-6 m: the bed stood in his camera over the crowd and
+  the dock sat in the follow spot's beam, so he went dark in some frames. Lifted to 7-8 m (still in the wide shot,
+  over his lens and the spot) and they cast nothing. Framed again from the player's camera: lit through the dash.
+- **Packaged Shipping (20:10):** `tools/package.ps1`, 2.5 min, 660 MB zip; run offscreen from `Packaged/AsCharged/Windows`
+  with `-ACBeat=21 -ACAutoPlay -ACAutoShots -ACAutoQuit`: the 114 to the end card, no crash, bodies fall and rest by
+  physics as in the editor. Beat 21 at 1080p on this PC: mean 10.8 ms (92 fps), worst 33.9 ms, 1 frame over 33 ms
+  in 2,776. His RTX 4060 laptop: not measured.
+- The packaged run's last frame of the 114 was black: the lamps had died with their people and the follow spot went
+  out with the 114th. Now the house lights come up as the 114th falls (a set after "cut"; lamps back to full in
+  0.7 s) and the spot stays on him until the cut to the judge.
+- The mix, by numbers (no ears here): his rage takes measured about 3 dB under the charge music at its old top level
+  (0.94). The music now climbs only to 0.74 with the chain, and the rage takes play at full volume. Not heard.
+- Tried and taken out (20:20): the hall's lamps as cones straight down, for a pool of light round each group (7 m up,
+  the point lamps light the ceiling about twelve times more than the floor). Framed: the red walls and ceiling went
+  black and the pools were faint; the hall lost its look. Reverted in `make_sets.py`; the charge still accepts either
+  kind of lamp (a point light, or a cone pointing straight down).
+- Repackaged at 20:27 (`Packaged/AsCharged/Lane114_AsCharged.zip`, current code): ran to the end card again, no
+  crash. Its frame times are not valid: the driver's packaged self-play ran at the same minute, and both games write
+  `%LOCALAPPDATA%\AsCharged\Saved` (my files removed from it, the driver told on the board). Before a packaged run:
+  check no `AsCharged*` process is running.
+
+## Ledger (paid calls)
+| When | Tool | What | Cost |
+|---|---|---|---|
+| Nov 14 15:30 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_drum x3, charge_boom, charge_lamp x2, charge_return (prompts in `gen_sounds.py`) | about $0.02 |
+| Nov 14 15:55 | fal, ElevenLabs SFX loop via `gen_sounds.py` | charge_firm (the firm talking, 15 s) | about $0.03 |
+| Nov 14 16:25 | Rodin Gen-2.5-High via `Handoff/held/scripts/gen_held.py` | SawnOff (prompt in `Handoff/held/pieces.json`) | 0.5 credit (401.0 -> 400.5) |
+| Nov 14 16:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sawnoff x2, takes, swings, slices, skewer, thunk, clonk | about $0.02 |
+| Nov 14 17:00 | Rodin Gen-2.5-High via `gen_held.py` | Katana | 0.5 credit (400.5 -> 400.0) |
+| Nov 14 17:50 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_rage_1..6, gr_clyde_cry_1..2 (his voice) | about $0.03 |
+
+Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
+and later commits say so.
