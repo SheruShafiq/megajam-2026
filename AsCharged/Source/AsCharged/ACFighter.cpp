@@ -684,7 +684,7 @@ static TAutoConsoleVariable<float> CVarOutlineCm(
 static TAutoConsoleVariable<float> CVarEyeGlow(
 	TEXT("ac.EyeGlow"), 4.0f,
 	TEXT("How brightly the eyes glow (base colour x this, in a 1.4 cm sphere round each eye; 0: not at all)."));
-static TAutoConsoleVariable<float> CVarEyeRadius(TEXT("ac.EyeRadius"), 3.0f, TEXT("The eyes' glow, cm round each eye: only the white of the eye lights (the glow is the base colour times ac.EyeGlow), so a wide sphere is safe on the black masks."));
+static TAutoConsoleVariable<float> CVarEyeRadius(TEXT("ac.EyeRadius"), 2.2f, TEXT("The eyes' glow, cm round each eye: only the white of the eye lights (the glow is the base colour times ac.EyeGlow), so a wide sphere is safe on the black masks."));
 static TAutoConsoleVariable<float> CVarFigureCrush(TEXT("ac.FigureCrush"), 2.4f, TEXT("How far the figures' darks are crushed toward black (a power on the base colour; 1: as painted)."));
 static TAutoConsoleVariable<float> CVarEyeUp(TEXT("ac.EyeUp"), 7.5f, TEXT("The eyes, cm above the head bone (the body standing)."));
 static TAutoConsoleVariable<float> CVarEyeFwd(TEXT("ac.EyeFwd"), 9.0f, TEXT("The eyes, cm in front of the head bone."));

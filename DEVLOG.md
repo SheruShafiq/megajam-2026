@@ -3348,3 +3348,15 @@ as fast as u can"; he would review within the hour.
   control port; the editor had to be restarted again. Record only while the editor is up and settled.
 - **Tested and not.** Built, filmed by self-play, the swaps confirmed in the log (`ACClipSwap:`). Joint limits and hand
   close-ups on the judge, Clyde and Axon not done. **Not played.**
+
+### 2026-11-14, 02:51-03:40 by the PC clock: the night's installs, two switches that did not work, the eyes, the clips measured (claude-notes)
+Installed from the other sessions: his two picked takes (default); claude-side's argument set (`ac.ClydeTakes`), Axon's
+open voice (`ac.AxonVoice`), the court on the menu stamps (`ac.MenuVoice`), the roof stairhead (`ac.Stairhead`, framed:
+`switches_night.png`), the extra sound takes; claude-cast's four background figures (fresh imports: a reimport over an
+existing body had kept the old geometry earlier tonight); Axon on claude-side's chest refinement (`SK_AxonV3c`).
+**Did not work:** `ac.HousePaint` (flat paint per surface, two tries: pale, the grain gone) and `ac.DeepShadows` (the
+post-process bounce and then the sky light turned down: the shadows barely move). Left off, frames kept
+(`house_paint_try2.png`). **Eyes** in the game's light: they glow clearly; at 3 cm the sphere caught a pale spot in
+Vee's hair, now 2.2 cm (`eyes_lit.png`). **Clips measured** (`joint_limits_clip.py`, twenty): no joint past its limit;
+arms overlap in four (listed in NOW.md). A FACTS lesson: a `-game` run started while the editor is down takes its
+MCP port. **Built, framed; not played.**

@@ -256,6 +256,26 @@ A sixth set. Anything in `PLAN.md` "Open" that is not on this page.
 - Added without a switch (variety only): second and third takes of the stone and roof footsteps, near miss,
   ricochet, casing and fall; the court's voice on the menu stamps and the pause (idea 41).
 
+**claude-notes (the driver, the night of Nov 14; all built and pushed; switches default off unless said):**
+- [ ] **In by default (fixes or his picks):** his two takes ("Eleven years" B, "Not you too" B); the four background
+      figures in the gallery (the suit woman added; `ac.NpcCast 0` for the old); Axon on claude-side's chest
+      refinement (`SK_AxonV3c`: 30% less deep, the collar shelf evened; side-on in `devlog/look/review_nov14/`); the
+      eyes' glow in a 2.2 cm sphere (it caught her hair at 3; `eyes_lit.png`); the extra sound takes.
+- [ ] **Switches to compare, each one line on the command line (`-DPCVars=ac.X=1`) or the console in the editor:**
+      `ac.ClydeTakes 1` (claude-side's whole argument in your style), `ac.AxonVoice 1` (his younger open voice),
+      `ac.MenuVoice 1` (the court answers the menu's stamps), `ac.Stairhead 1` (the squat stairhead on the roof;
+      framed: it reads as a stair housing, not a cottage), `ac.VeeVid 1` (Vee's ten clips, reverse grip),
+      claude-vidmo's `ac.JudgeVid 1|2` and `ac.CastVid 1`.
+- [ ] **Tried and not good enough yet (left off, said plainly):** `ac.HousePaint 1` (the house in flat paint, each
+      surface its own average colour) reads pale and loses the floor's grain; `ac.DeepShadows 0.7` barely darkens
+      (neither the bounce nor the sky light is what fills these shadows). Frames: `house_paint_try2.png`. The next
+      honest step is a grade per set, with you looking.
+- [ ] **Measured:** all twenty generated-video clips against joint limits (each body's skeleton): no elbow, knee or
+      wrist past its limit; arms pass through each other 2-7 cm in Vee's parried, stagger and sweep wind-ups, and
+      Axon's sleeves touch (<1 cm) in his two-handed aim and shot.
+- [ ] **Not proved:** the mouse over Moonlight (the game now re-takes the hold whenever it drops, logged `ACMouse:`);
+      only your full circles prove it.
+
 ## Truth about the other design files
 `PLAN.md` is the Nov 11 plan with later notes; its day table and score table are history. `SCRIPT.md` draft two is
 the words (its "order of the film" is superseded: the court opens). `STORYBOARD.md`'s first block overrides its
