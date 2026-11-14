@@ -3495,3 +3495,20 @@ then left for two hours with "test the game rigorously until you find a flaw to 
   bedroom, where one leg shot ends it. R10 re-framed: all four of its frames read now.
 **Tested and not.** Each fix framed from the player's camera at full size; the clock's hand measured (6 degrees a
 second, clockwise); two packages with unattended runs. Not played by him since his third notes.
+
+### Nov 14, 21:00: a UI theme, "The Workprint" (a design session, his ask; mock-up only, nothing built in the game)
+- **Why.** He asked for one theme for everything on screen ("our game SUCKS at that particularly"). Looking at the
+  20:40 package's frames: pale grey typewriter text, thin bars and a key row, in three unrelated styles.
+- **The idea.** Two hands write on this film and nothing else is on screen. The court types and stamps (carved caps,
+  typewriter, red ink). The director marks the print with a grease pencil (yellow wax, by hand, never still). The
+  film itself answers: perforations, burnt frames, splices. It grows out of what is already there: the slate, the
+  film-strip health, and the camera report's take circled in grease pencil.
+- **Five moments, mocked as an animated page:** `devlog/look/ui_theme/workprint.html` (sheet:
+  `workprint_sheet.jpg`). The name with the director's caret; the HUD (five frames, six lit perforations, a cue-mark
+  reticle, a key as a pencilled note that is ticked and rubbed out); an exact parry as a cut (a slash, a frame jump,
+  splicing tape); death as a spoiled take (NG, the film burns in the gate, the take number struck and rewritten);
+  the handover (the court's stamp crossed out by the pencil).
+- **Tool and cost.** Hand-written HTML and CSS over two frames of the 20:40 package, screenshots by headless browser.
+  No credits. The marker face in the mock is Permanent Marker (Apache 2.0); it is not in the game and is logged under
+  Sourced assets only if it is imported.
+- **Tested and not.** Each moment looked at as a still at full size. Not in the engine, not played, not yet seen by him.
