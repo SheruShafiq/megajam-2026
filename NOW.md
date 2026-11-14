@@ -14,15 +14,14 @@ was cut from 308 lines to this; the Nov 13 queue, the ideas' order and the morni
 
 ## Who works where
 - **The driver, claude-main: this checkout and its editor (port 18059).** Nobody else builds, saves or plays here.
-- **Lanes (proposed by review three; each starts on the human's yes):** a lane is one session in its **own
-  checkout** with its own editor, on its own branch, owning its own files. Rules in `CLAUDE.md`, "Lanes".
-  - [ ] **Lane one, the 114** (`lane/charge`, port 18061): from "Count four" to the court's door. `REVIEW.md`,
-        review three, part D. Until it starts, this stays the driver's (item 5 below).
-  - [ ] **Lane two, the house** (`lane/house`, port 18062): his notes 15, 19, 20, 25 and the set half of 43.
-  - A third lane (hands on the grips and the held shots: 9, 24, 42) only if the 19:30 merge is clean.
-- **Usage is no longer the limit** (14:20: five-hour window 11% with three sessions, weekly 2%). Watch the card:
-  lanes take no new work when the five-hour window passes 60% with more than 90 minutes to its reset. The driver
-  never stops for usage. "One session at a time" (Nov 13, midnight) was for a shortage that has ended.
+- **Lanes in general: no** (the human, 14:45, on hearing each agent needs a checkout of its own: "it doesnt work
+  as well as I was hoping. So nevermind that"). No house lane: the house stays the driver's (item 5).
+- **One exception waits for his word: an agent for the 114 alone.** In the same message he asked for it ("Ideally
+  I need an agent to just sit there and put together the most fun combat experience just for that piece"). The
+  checkout for it is built (`D:/code/UGJ-lane-114`, branch `lane/charge`, port 18061; rules in `CLAUDE.md`,
+  "Lanes"). What it builds: "The 114" below. Until he says yes, the 114 stays on the driver's list (item 5).
+- **Usage is no longer the limit** (14:20: five-hour window 11% with three sessions, weekly 2%). The driver never
+  stops for usage; background jobs and sub-agents for work off the editor are fine again.
 
 ## Today, Nov 14 from 13:30: his play of the night build (48 notes), the queue. Driver: claude-main, in its own session
 His verdicts: **Axon's new voice yes, Clyde's argument yes** (both default now); his wife's judge take shakes: the
@@ -51,9 +50,13 @@ Done = ticked here; a line not reached by 23:00 says so. Numbers are his notes.
 6. [ ] Package and unattended run.
 
 ## Added by review three: things that are missing, so they never become a note (driver; why: `REVIEW.md` A and B)
-- [ ] **R1. A way past a fight, on the slate, before any other fight work (45 min).** Take 3 of a scene: ease it
-      silently (her strings about 15% slower, the parry window a third wider). Take 4: the slate offers a third
-      choice, "Print it", and the film moves on to the scene's end. A judge who cannot win never sees the ending.
+- [ ] **R1. A way past a fight, on the slate, before any other fight work (30 min). Decided by him, 14:45:** "if u
+      die thrice the game offers to skip forward. Not ease the fight silently or just skip forward." So: after the
+      third death in a scene the slate carries a third choice (in his cinema terms: "Print it") and the film moves
+      on to the scene's end. An offer, never automatic; the fight itself is never made easier behind his back.
+- [ ] **R0. The end card, decided by him, 14:45:** "Made in four days by one person and a room full of machines."
+      (`ACDirector.cpp`, the `Credit` line; the launch card's "ONE PERSON AND AN AI" in `ACLaunch.cpp` to match:
+      "ONE PERSON AND A ROOM FULL OF MACHINES"). No jam's name on screen.
 - [ ] **R2. Commit or restore the 231 house assets and seven rigs re-imported at 02:54** (uncommitted since): a
       lane that branches from the last commit does not have them.
 - [ ] **R3. The roof sends bullets back (30 min).** `ACPlayer.cpp:1132` still asks for the old sword
@@ -82,9 +85,11 @@ kills and he is the one man who can cut a bullet out of the air.**
 
 ## Decided by the human (still standing)
 - **Fights:** every rule of `COMBAT.md` except the crowd, which does not fight (Nov 13).
-- **The 114:** "they had no idea he was coming ... surprised at his arrival, and we more or less blender through
-  them." No fight, no way to fail, he moves freely, the sword goes. Review three's form and one push-back (they are
-  armed and too slow, not bystanders): `REVIEW.md` part D; his to overrule.
+- **The 114 (Nov 13 and Nov 14, 14:45):** "they had no idea he was coming ... surprised at his arrival, and we more
+  or less blender through them"; "a much more freeier combat/vent session experience, with more mechanics, more
+  movement, heck maybe even a whole brutal melee combat for Clyde"; "they are not innocents either, they run this
+  corrupt underground mafia." So: **the vent.** After three fights in which he would not strike, he strikes. Free
+  movement, his camera, no way to fail, the sword goes. The worked form: `REVIEW.md`, review three, part D.
 - **The house:** door, stair, room, as one shell; stylised, keeps its shapes; the night after rain.
 - **Story:** Axon is Vee's brother; Halloran and Wray; the court never sees the night; the exhibits' lines return
   in the night (Nov 14).
@@ -97,8 +102,8 @@ New settings or menu work. New bodies or refits. Sets of takes to choose from. T
 Cloth. A sixth set. New tools or probes. Anything in `PLAN.md`, `IDEAS.md` or the old queue that is not on this page.
 
 ## The human's own list (nobody else can do these)
-- [ ] The end card's line (today's names a jam and says "one AI": `REVIEW.md` A4 has a candidate).
-- [ ] Yes or no to the lanes; yes or no to "armed and too slow" in the 114.
+- [x] The end card's line (14:45: "sure yeah why not" to the review's candidate; R0 above).
+- [ ] Yes or no to one agent on the 114 in its own checkout (everything else about lanes: no).
 - [ ] 20:00: play the package on the laptop. Say "enough" when it is.
 - [ ] Tonight: team name, the itch.io page, the Epic account email.
 - [ ] Read and correct `devlog/HOW_IT_WAS_MADE_draft.md`, `ENTRY_FORM_draft.md`, `VIDEO_SHOTLIST_draft.md`; one line
