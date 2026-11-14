@@ -99,7 +99,8 @@ private:
 		bool bPutAway = false;    // a body long down and out of the picture, hidden
 		bool bRagdoll = false;    // gone to physics (or settled on its fall clip)
 		FVector Thrown = FVector::ZeroVector;
-		bool bCarried = false;    // on a thrown sword, then dropped where it stuck
+		bool bCarried = false;
+		bool bLogged = false;    // on a thrown sword, then dropped where it stuck
 		float Eyes = 1.0f;
 	};
 
@@ -152,7 +153,7 @@ private:
 	TWeakObjectPtr<AACPlayer> Player;
 	TArray<FMind> Minds;
 	UPROPERTY() TObjectPtr<USpotLightComponent> FollowSpot;
-	UPROPERTY() TObjectPtr<class UPhysicsAsset> CrowdPhysics[2];
+	UPROPERTY() TObjectPtr<class UPhysicsAsset> CrowdPhysics[4];
 	UPROPERTY() TArray<TObjectPtr<AACCrowd>> Bodies;   // kept alive while the scene lasts
 	TArray<TWeakObjectPtr<AActor>> HiddenExtras;
 	TArray<TWeakObjectPtr<class AStaticMeshActor>> Pillars;
@@ -198,6 +199,7 @@ private:
 	bool bBuffered = false;                 // a press made mid-step, obeyed as he comes out of it
 	double ReinforceAt = -10.0;
 	int32 SavedMaxHealth = 5;
+	float SavedMinPhysicsStep = -1.0f;
 	int32 HitsTaken = 0;
 	int32 KillsBy[static_cast<int32>(EKill::Count)] = {};
 	EArm Arm = EArm::Pistol;

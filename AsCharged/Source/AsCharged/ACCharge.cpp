@@ -16,6 +16,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "PhysicsEngine/PhysicsAsset.h"
+#include "PhysicsEngine/PhysicsSettings.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -57,8 +58,8 @@ static TAutoConsoleVariable<int32> CVarChargeAlive(TEXT("ac.ChargeAlive"), 28,
 	TEXT("Most of the firm standing at once (the rest come in as they fall). Lower it if the frame rate drops."));
 static TAutoConsoleVariable<float> CVarChargeSpot(TEXT("ac.ChargeSpot"), 2600.0f,
 	TEXT("The follow spot on him in the hall, candelas (0: off). The hall is dark between its lamps; the film keeps its star lit."));
-static TAutoConsoleVariable<int32> CVarChargeRagdoll(TEXT("ac.ChargeRagdoll"), 0,
-	TEXT("1: a body killed in the hall falls by physics, thrown along the blow (TRIAL: the auto-made physics assets float some bodies up; off until fixed). 0: a fall clip and a slide along the blow."));
+static TAutoConsoleVariable<int32> CVarChargeRagdoll(TEXT("ac.ChargeRagdoll"), 1,
+	TEXT("1: a body killed in the hall falls by physics, thrown along the blow. 0: a fall clip and a slide along the blow."));
 static TAutoConsoleVariable<int32> CVarChargeFlourish(TEXT("ac.ChargeFlourish"), 15,
 	TEXT("Every this many kills without being hit, the knife is ready: the next step's kill becomes a flourish (time slows, he cuts all round him). 0: never."));
 static TAutoConsoleVariable<float> CVarChargeFlourishReach(TEXT("ac.ChargeFlourishReach"), 340.0f,
@@ -232,8 +233,19 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 	{
 		SwordMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Sword/StaticMeshes/SM_Sword.SM_Sword"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	}
-	CrowdPhysics[0] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdMen.PA_CrowdMen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
-	CrowdPhysics[1] = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Charge/PA_CrowdWomen.PA_CrowdWomen"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	// The hit-stop slows the world to nearly nothing; the solver turned each corrected millimetre over a microsecond step
+	// into hundreds of metres a second (bodies thrown kilometres up: measured). While the charge runs a step under a
+	// millisecond is not taken: physics holds still in a held frame, as everything else does.
+	SavedMinPhysicsStep = GetMutableDefault<UPhysicsSettings>()->MinPhysicsDeltaTime;
+	GetMutableDefault<UPhysicsSettings>()->MinPhysicsDeltaTime = 0.001f;
+	// One physics asset per figure, made from that figure's own mesh (one body's joints on another's proportions tore
+	// the bodies apart and threw them hundreds of metres up: measured).
+	static const TCHAR* const Physics[] = { TEXT("/Game/Charge/PA_CrowdMen.PA_CrowdMen"), TEXT("/Game/Charge/PA_CrowdCasual.PA_CrowdCasual"),
+		TEXT("/Game/Charge/PA_CrowdWomen.PA_CrowdWomen"), TEXT("/Game/Charge/PA_CrowdPonytail.PA_CrowdPonytail") };
+	for (int32 Index = 0; Index < 4; ++Index)
+	{
+		CrowdPhysics[Index] = LoadObject<UPhysicsAsset>(nullptr, Physics[Index], nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
 
 	// Testing, and for him to try each at once: start with a weapon of theirs in hand (ac.ChargeStartArm 1 sword, 2 sawn-off).
 	if (const IConsoleVariable* Start = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.ChargeStartArm")); Start && Start->GetInt() > 0)
@@ -1037,8 +1049,9 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 				// The blow lands, then the body goes, by physics, along it.
 				USkeletalMeshComponent* Mesh = Body->GetMesh();
 				const USkeletalMesh* Asset = Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr;
-				const bool bWoman = Asset && Asset->GetSkeleton() && Asset->GetSkeleton()->GetName().Contains(TEXT("Wife"));
-				if (UPhysicsAsset* Physics = CrowdPhysics[bWoman ? 1 : 0])
+				const FString Name = Asset ? Asset->GetName() : FString();
+				const int32 Which = Name.Contains(TEXT("SuitM")) ? 0 : Name.Contains(TEXT("Casual")) ? 1 : Name.Contains(TEXT("SuitW")) ? 2 : Name.Contains(TEXT("Ponytail")) ? 3 : -1;
+				if (UPhysicsAsset* Physics = Which >= 0 ? CrowdPhysics[Which].Get() : nullptr)
 				{
 					Mind.bRagdoll = true;
 					Mind.Slide = FVector::ZeroVector;
@@ -1056,8 +1069,10 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 							Part->SetMaxDepenetrationVelocity(25.0f);   // started inside a hit-stop, the solver threw them at the ceiling
 						}
 					}
+					Mesh->SetEnableGravity(true);   // a character's mesh comes without it: the bodies floated up to the ceiling
 					Mesh->SetAllBodiesSimulatePhysics(true);
 					Mesh->SetSimulatePhysics(true);
+					Mesh->SetEnableGravity(true);
 					Mesh->WakeAllRigidBodies();
 					Mesh->SetAllPhysicsLinearVelocity(Mind.Thrown * 0.6f + FVector(0, 0, 30.0f));
 					Mesh->AddImpulseToAllBodiesBelow(Mind.Thrown * 0.25f, TEXT("spine_02"), true, true);
@@ -1089,6 +1104,12 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			{
 				Mind.Eyes = FMath::Max(0.0f, Mind.Eyes - DeltaSeconds / 0.22f);   // the eyes go out
 				Body->SetEyes(Mind.Eyes);
+			}
+			if (Mind.bRagdoll && !Mind.bLogged && Age > 2.0f && Body->GetMesh()->IsSimulatingPhysics() && Count < 30)
+			{
+				Mind.bLogged = true;
+				UE_LOG(LogTemp, Display, TEXT("ACCharge ragdoll: pelvis %.0f cm above the floor 2 s after the kill, gravity %d, speed %.0f"),
+					Body->GetMesh()->GetBoneLocation(TEXT("pelvis")).Z - FloorZ, Body->GetMesh()->IsGravityEnabled() ? 1 : 0, Body->GetMesh()->GetPhysicsLinearVelocity(TEXT("pelvis")).Size());
 			}
 			if (!Mind.bFallHeard && Age > 0.6f)
 			{
@@ -1714,6 +1735,10 @@ void AACCharge::EndPlay(const EEndPlayReason::Type Reason)
 	{
 		Him->MaxHealth = SavedMaxHealth;
 		Him->bGunAllowed = true;
+	}
+	if (SavedMinPhysicsStep >= 0.0f)
+	{
+		GetMutableDefault<UPhysicsSettings>()->MinPhysicsDeltaTime = SavedMinPhysicsStep;
 	}
 	if (GCurrent.Get() == this)
 	{
