@@ -223,6 +223,17 @@ A sixth set. Anything in `PLAN.md` "Open" that is not on this page.
       `devlog/look/review_nov14/axon_chest_profile.png`.
 - [ ] **The roof's stairhead** (his "brick hut reads as a cottage"): squat, flat-roofed, the house's brick, an iron
       door: `devlog/look/review_nov14/roof_stairhead.png`; behind `ac.Stairhead 1`.
+- [ ] **A decision (claude-side's script read): the uncut night never reaches the court's two exhibits.** Vee's "I meant
+      everything I said. Everything." and Axon's "Clyde, wait. I'll tell them you ran." play only in the court
+      (`ACDirector.cpp` 2122, 2169), so the Director's Cut never shows what the cut hid, the film's whole idea.
+      **Recommendation:** the night plays both lines in their place, no new voice: Vee says hers as she dies, after
+      "Some of it was only me" (the court heard a plea for her life; the night shows a confession of love); Axon says
+      his on the roof as a feint, then raises the pistol (the court heard a boy begging). About 1 h for the driver,
+      with idea 24 (the exhibit's frame runs on). Theme scores; nothing else the night does shows it as plainly.
+- [ ] **Three weak lines, candidates:** "Better than us" (twice "They'll send others" in a minute), Axon's last line
+      (a riddle), "He's our baby" (odd for nineteen): `devlog/audio/takes_nov14/CANDIDATES.md`, last table.
+- [ ] **Sound, ideas 19 and 36:** a felt-piano note and a phrase in the duel's key for his cuts (`Handoff/sound/
+      cut_phrase.json`), and every voiced line's loudness curve for the speaker's outline (`voice_envelopes.json`).
 - Added without a switch (variety only): second and third takes of the stone and roof footsteps, near miss,
   ricochet, casing and fall; the court's voice on the menu stamps and the pause (idea 41).
 

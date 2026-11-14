@@ -30,3 +30,11 @@ vo_b_quietly_w ("They told me, they told me...") stammer once; both stay inside 
 | vo_f_real, vo_f_notyou | his picks: vo_f_real_b, vo_f_notyou_b (the driver's) |
 Every one says the subtitle's words once (whisper check). Sources and settings: `AsCharged/Scripts/gen_voices.py`.
 The same WAVs are in `AsCharged/SourceAudio/` under these names.
+
+## Three weak lines (script read, Nov 14 night): candidates, old stay default
+| game line (text) | candidate | why |
+|---|---|---|
+| vo_b_better "They'll send others. Better than us." | vo_b_better_c "We were the kind ones, Clyde." | "They'll send others" came twice in a minute (again as she dies) |
+| vo_r_leave "So don't leave me for them to send again." | vo_r_leave_c "Finish it. Or they'll only send me again." (younger voice) | read as a riddle; now he asks, and says why |
+| vo_b_baby "Clyde, no. He's my brother. He's our baby." | vo_b_baby_c "...He's only a boy." | "our baby" read oddly for a man of nineteen |
+The subtitle text changes with each (the bank maps text to file: `ACSoundBank.cpp` ~84-108, and the `Say` calls).

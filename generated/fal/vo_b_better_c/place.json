@@ -1,0 +1,7 @@
+{
+ "name": "vo_b_better_c",
+ "place": "the third fight (candidate)",
+ "text": "[breathless, warning him, afraid for him] We were the kind ones, Clyde.",
+ "voice": "Sarah",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

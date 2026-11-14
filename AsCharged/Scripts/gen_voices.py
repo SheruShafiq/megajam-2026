@@ -164,6 +164,16 @@ LINES.update({
     "vo_m_resume": (COURT, STEADY, "the film runs on (unpause)", "We will continue."),
 })
 
+# Script read, Nov 14 night (claude-side): three weak lines, candidates only (the old stay until he chooses).
+# better: "They'll send others" came twice in a minute (here and as she dies); this one now says what she was.
+# leave: "So don't leave me for them to send again" read as a riddle; he asks to be finished, and says why.
+# baby: "He's our baby" read oddly for a man of nineteen.
+LINES.update({
+    "vo_b_better_c": (VEE, DIRECTED, "the third fight (candidate)", "[breathless, warning him, afraid for him] We were the kind ones, Clyde."),
+    "vo_r_leave_c": ("Will", DIRECTED, "he is down: his last words (candidate, the younger voice)", "[dying, weakly, begging] Finish it. [breath] Or they'll only send me again."),
+    "vo_b_baby_c": (VEE, DIRECTED, "Axon at the door: she pleads for him (candidate)", "[terrified, pleading, breaking] Clyde, no. He's my brother. [sob] He's only a boy."),
+})
+
 # Nov 14, 02:30 (claude-side; the human asleep, the lead's word: "fix Axon's at the cause"): every Axon line again in the
 # younger stock voice, same text and stability, as <name>_w. Candidates only; the old lines stay the game's default.
 AXON_NEW = "Will"
