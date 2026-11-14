@@ -3181,3 +3181,21 @@ Shipping package with waves A and B: **zip 621.8 MB**. The first unattended run 
 bedroom fight. Cause, mine: the washstand ambush counts the beat's steps and the fight that follows never reset them,
 so the fight could not end (b093476). Fixed, packaged again, run again from a clean folder: **reached the end card**,
 31,093 frames at a mean of 8.36 ms. A run of the test hand, not a person: built, not played.
+
+### 2026-11-14, 01:00-01:20 by the PC clock: Axon's refit, the gallery's figures, Vee's hands and her ten video clips (claude-notes)
+**Axon** (the cast session's 622b97d): reimported over `SK_AxonV3`, grips rewritten; framed at the door: no square
+belly, shoes flat (`devlog/look/review_nov14/axon_refit.png`). **The gallery:** three of his four background figures
+(the suit woman's file was not handed over) installed on the old wife's and faceless' skeletons with their own relaxed
+hands; the court's seats wear them, mixed by seat; the dream hall's crowd stays faceless (`ac.NpcCast 0`: the old
+gallery). **Vee's hands:** her curls folded toward the back of the hand (`grip_curls.json` veev3; seen by him on her left
+hand). Rewritten from `grip_curls_v2_fixed.json`, the knife's handle moved inside the new curl (`ac.KnifeGrip` -0.4 2.5
+8.5, was -2.5 in y), the candidate rest curl off (`ac.CandRest 0`): `vee_hands_before_after.png`. **Her ten clips**
+(`Handoff/anim/vidmo/INSTALL.md`): imported, retargeted onto her own bones into `/Game/Anim/VeeV3`, roots floored.
+Not mirrored: the probe film shows the right arm slashing (`set_vee.json`'s "L blade" is the free hand's shape). All
+behind switches, today's clips the default: `ac.VeeVid 1` turns all ten on with the reverse grip (knife turned half
+round about the palm's normal, `ac.VeeReverse`), blows landing at 0.45 / 0.75 / 0.55 s (slash, sweep, thrust); or one
+at a time: `ac.VeeCut Vid_Slash1`, `ac.VeeSweep Vid_Sweep`, `ac.VeeThrust Vid_Thrust`, `ac.VeeGuard Vid_Guard`,
+`ac.VeeParried Vid_Parried`, `ac.VeeHitLight Vid_HitLight`, `ac.VeeHitHard Vid_HitHard`, `ac.VeeStagger Vid_Stagger`,
+`ac.VeePlead Vid_Plead`, `ac.VeeKnees Vid_Knees`. `mirror_clip.py` takes `--mesh` (Vee's mesh sits in Wife). Not
+checked: joint limits per clip, land times at the knife's tip (first guesses), the known forearm overlap in four
+wind-ups. Time-box 3 h; used about 20 min. **Built, framed; not played.**

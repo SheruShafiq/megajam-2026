@@ -50,6 +50,7 @@ def opposite(name, names):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--body", required=True)
+    ap.add_argument("--mesh", default="", help="the body's mesh when it does not sit at /Game/Characters/<Body>/<body>_ue (VeeV3: in Wife)")
     ap.add_argument("--src", required=True)
     ap.add_argument("--dst", required=True)
     ap.add_argument("--no-mirror", action="store_true", help="copy the clip instead of mirroring it (use with --root-floor)")
@@ -117,7 +118,7 @@ def main():
             out_rot[n].append([float(v) for v in lq / np.linalg.norm(lq)])
             out_pos[n].append([float(v) for v in lp])
     bones = {n: {"pos": out_pos[n], "rot": out_rot[n]} for n in names}
-    mesh = "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s.SK_%s" % (a.body, a.body.lower(), a.body, a.body)
+    mesh = a.mesh or "/Game/Characters/%s/%s_ue/SkeletalMeshes/SK_%s.SK_%s" % (a.body, a.body.lower(), a.body, a.body)
     w = c.python(os.path.join(REPO, "tools", "pose", "ue_write_anim.py"),
                  {"mesh": mesh, "folder": "/Game/Anim/" + a.body, "name": "A_" + a.dst, "fps": 30, "bones": bones, "save": True})
     print("mirrored %s -> %s: %s" % (a.src, a.dst, w))

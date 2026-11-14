@@ -35,10 +35,22 @@ static TAutoConsoleVariable<int32> CVarCandKnife(
 	TEXT("ac.CandKnife"), 1,
 	TEXT("1: Vee's candidate knife curl (solved on her own bones) with the handle at ac.KnifeGrip, for the human to pick. When the knife is taken."));
 static TAutoConsoleVariable<FString> CVarKnifeGrip(
-	TEXT("ac.KnifeGrip"), TEXT("-0.4 -2.5 9.0"),
+	TEXT("ac.KnifeGrip"), TEXT("-0.4 2.5 8.5"),   // Nov 14: on the palm side, inside her curls now that they fold toward the palm (were -2.5, in the old backwards loop)
 	TEXT("Where the knife's handle sits in the hand with ac.CandKnife 1 (hand space, cm: x across the knuckles, y toward the palm side, z along the fingers)."));
+static TAutoConsoleVariable<int32> CVarVeeVid(
+	TEXT("ac.VeeVid"), 0,
+	TEXT("1: all ten of Vee's generated-video clips at once (slash, sweep, thrust, guard, parried, two hits, stagger, plead, knees) with the reverse grip; 0: today's. Play start (the blows: next blow)."));
+static TAutoConsoleVariable<FString> CVarVeeReverse(
+	TEXT("ac.VeeReverse"), TEXT("0 1 0"),
+	TEXT("With ac.VeeVid 1: the axis in hand space the knife is turned half round about for the reverse grip. When the knife is taken."));
+static TAutoConsoleVariable<FString> CVarVeeParried(TEXT("ac.VeeParried"), TEXT(""), TEXT("Vee's 'blow thrown off' by clip name (Vid_Parried); empty: today's. Play start."));
+static TAutoConsoleVariable<FString> CVarVeeHitLight(TEXT("ac.VeeHitLight"), TEXT(""), TEXT("Vee's light hit taken (Vid_HitLight). Play start."));
+static TAutoConsoleVariable<FString> CVarVeeHitHard(TEXT("ac.VeeHitHard"), TEXT(""), TEXT("Vee's hard hit taken, Hit_Front and Hit_Hard (Vid_HitHard). Play start."));
+static TAutoConsoleVariable<FString> CVarVeeStagger(TEXT("ac.VeeStagger"), TEXT(""), TEXT("Vee's stagger (Vid_Stagger). Play start."));
+static TAutoConsoleVariable<FString> CVarVeePlead(TEXT("ac.VeePlead"), TEXT(""), TEXT("Vee's plea (Vid_Plead). Play start."));
+static TAutoConsoleVariable<FString> CVarVeeKnees(TEXT("ac.VeeKnees"), TEXT(""), TEXT("Vee's fall to her knees (Vid_Knees). Play start."));
 static TAutoConsoleVariable<int32> CVarCandRest(
-	TEXT("ac.CandRest"), 1,
+	TEXT("ac.CandRest"), 0,   // Nov 14: her rest curls fold to the palm now (grip_curls_v2_fixed.json); the candidate is off
 	TEXT("1: show the candidate rest curl for an empty hand (Cand_Grip_Rest_*), for the human to pick."));
 static TAutoConsoleVariable<FString> CVarVeeGuard(TEXT("ac.VeeGuard"), TEXT("Mx_KnifeIdleB"), TEXT("A candidate guard for Vee by clip name (Cand_Guard4); empty: the one in the game. Play start."));
 static TAutoConsoleVariable<FString> CVarVeeWalkF(TEXT("ac.VeeWalkF"), TEXT("Cand_WalkF0"), TEXT("A candidate walk forward for Vee by clip name; empty: the one in the game. Play start."));
@@ -387,7 +399,32 @@ void AACFighter::SetBody(EACBody NewBody)
 			bAll = bAll && Knife.Walk[Way];
 		}
 		// candidates by name (ac.VeeGuard, ac.VeeWalkF/B/L/R; the human picks, Nov 13), read at play start
-		const FString GuardPick = CVarVeeGuard.GetValueOnGameThread();
+		const bool bVid = CVarVeeVid.GetValueOnGameThread() != 0;
+		const FString GuardPick = bVid ? FString(TEXT("Vid_Guard")) : CVarVeeGuard.GetValueOnGameThread();
+		// her generated-video clips in today's slots (Handoff/anim/vidmo/INSTALL.md), each by its switch or all with ac.VeeVid 1
+		{
+			const struct { TAutoConsoleVariable<FString>* Var; const TCHAR* Vid; const TCHAR* Slots[2]; } Swaps[] = {
+				{ &CVarVeeParried, TEXT("Vid_Parried"), { TEXT("Atk_Parried"), nullptr } },
+				{ &CVarVeeHitLight, TEXT("Vid_HitLight"), { TEXT("Hit_Light"), nullptr } },
+				{ &CVarVeeHitHard, TEXT("Vid_HitHard"), { TEXT("Hit_Front"), TEXT("Hit_Hard") } },
+				{ &CVarVeeStagger, TEXT("Vid_Stagger"), { TEXT("Stagger"), nullptr } },
+				{ &CVarVeePlead, TEXT("Vid_Plead"), { TEXT("Plead"), nullptr } },
+				{ &CVarVeeKnees, TEXT("Vid_Knees"), { TEXT("Fall_Knees"), nullptr } } };
+			for (const auto& Swap : Swaps)
+			{
+				const FString Pick = bVid ? FString(Swap.Vid) : Swap.Var->GetValueOnGameThread();
+				if (!Pick.IsEmpty() && EnsureClip(Pick))
+				{
+					for (const TCHAR* Slot : Swap.Slots)
+					{
+						if (Slot)
+						{
+							Clips.Add(Slot, Clips.FindRef(FName(*Pick)));
+						}
+					}
+				}
+			}
+		}
 		if (!GuardPick.IsEmpty() && EnsureClip(GuardPick))
 		{
 			Knife.Idle = Clips.FindRef(FName(*GuardPick));
@@ -911,6 +948,15 @@ void AACFighter::Hold(EACHeld Right, EACHeld Left)
 		if (Parts.Num() == 3)
 		{
 			RightItem->SetRelativeLocation(FVector(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FCString::Atof(*Parts[2])));
+		}
+		// Her generated-video clips were performed with a reverse grip (blade out of the bottom of the fist,
+		// Handoff/anim/vidmo/INSTALL.md): with ac.VeeVid 1 the knife is turned half round about the palm's normal.
+		if (CVarVeeVid.GetValueOnGameThread() != 0)
+		{
+			TArray<FString> Turn;
+			CVarVeeReverse.GetValueOnGameThread().ParseIntoArray(Turn, TEXT(" "));
+			const FVector Axis = Turn.Num() == 3 ? FVector(FCString::Atof(*Turn[0]), FCString::Atof(*Turn[1]), FCString::Atof(*Turn[2])).GetSafeNormal() : FVector::YAxisVector;
+			RightItem->SetRelativeRotation(FQuat(Axis, PI) * RightItem->GetRelativeRotation().Quaternion());
 		}
 	}
 	LeftItem->SetStaticMesh(MeshFor(Left));

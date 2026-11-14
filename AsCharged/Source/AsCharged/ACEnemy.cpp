@@ -396,11 +396,16 @@ void AACEnemy::BeginAttack()
 		bool bPlayed = false;
 		for (const auto& Entry : Knife)
 		{
-			const FString Pick = (Entry.Kind == K::Cut ? CVarVeeCut : Entry.Kind == K::Sweep ? CVarVeeSweep : CVarVeeThrust).GetValueOnGameThread();
+			// her generated-video blows (ac.VeeVid 1): land at the knife tip's nearest moment, first guesses from the solved hand
+			static const IConsoleVariable* VeeVid = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.VeeVid"));
+			const bool bVid = VeeVid && VeeVid->GetInt() != 0;
+			const FString Pick = bVid ? FString(Entry.Kind == K::Cut ? TEXT("Vid_Slash1") : Entry.Kind == K::Sweep ? TEXT("Vid_Sweep") : TEXT("Vid_Thrust"))
+				: (Entry.Kind == K::Cut ? CVarVeeCut : Entry.Kind == K::Sweep ? CVarVeeSweep : CVarVeeThrust).GetValueOnGameThread();
 			const bool bPick = !Pick.IsEmpty() && EnsureClip(Pick);
 			const FString Name = bPick ? Pick : FString(Entry.Clip);
 			const bool bFirstRound = Pick == TEXT("Cand_Cut1") || Pick == TEXT("Cand_Cut2") || Pick == TEXT("Cand_Cut3");
-			const float Land = !bPick ? Entry.Land : (bFirstRound || Pick == TEXT("Mx_AltB") ? 0.63f : (Pick == TEXT("Cand_Thrust4") ? 0.52f : 0.75f));
+			const float VidLand = Pick == TEXT("Vid_Slash1") ? 0.45f : (Pick == TEXT("Vid_Sweep") ? 0.75f : (Pick == TEXT("Vid_Thrust") ? 0.55f : -1.0f));
+			const float Land = !bPick ? Entry.Land : (VidLand > 0.0f ? VidLand : (bFirstRound || Pick == TEXT("Mx_AltB") ? 0.63f : (Pick == TEXT("Cand_Thrust4") ? 0.52f : 0.75f)));
 			if (Entry.Kind == Blow->Kind && GetHeldRight() == EACHeld::KnifeForward && HasClip(*Name))
 			{
 				bPlayed = PlayBlow(*Name, Land, Blow->Windup);
