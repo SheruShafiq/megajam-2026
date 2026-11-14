@@ -1,4 +1,4 @@
-"""Generate the game's sound, one attempt per named place, and make it engine-ready.
+﻿"""Generate the game's sound, one attempt per named place, and make it engine-ready.
 
   python AsCharged/Scripts/gen_sounds.py [--only parry,court] [--kind sfx|loop|music|voice] [--dry-run]
 
@@ -157,6 +157,22 @@ SOUNDS = {
              "One man running away fast across a flat gritty rooftop, quick footsteps fading into the distance, outdoors at night, no voices, no music"),
     "chair": ("sfx", "the brother leaning back in his kitchen chair", 1.0,
               "A wooden kitchen chair creaks as a man leans back in it, one short scrape of a chair leg on a wooden floor, close and dry, no voices"),
+
+    # The last charge, the 114 (lane/charge, Nov 14): the percussion that answers the chain, one hit a kill.
+    "charge_drum": ("sfx", "the 114: a drum on every kill, pitched up as the chain grows", 1.0,
+                    "One single huge deep cinematic war drum hit in a big dark hall, a hard punchy low attack and a short booming room tail, no music, no voices"),
+    "charge_drum_2": ("sfx", "the 114: a drum on every kill (take two)", 1.0,
+                      "One single huge deep cinematic war drum hit in a big dark hall, a hard punchy low attack and a short booming room tail, no music, no voices"),
+    "charge_drum_3": ("sfx", "the 114: a drum on every kill (take three)", 1.0,
+                      "One single huge deep cinematic war drum hit in a big dark hall, a hard punchy low attack and a short booming room tail, no music, no voices"),
+    "charge_boom": ("sfx", "the 114: every tenth kill of a chain, and the last of the hundred and fourteen", 2.5,
+                    "One enormous cinematic trailer impact: a sub-bass boom with a metallic slam and a long dark rumbling tail, no music, no voices"),
+    "charge_lamp": ("sfx", "the 114: a hall lamp dying behind him", 1.5,
+                    "A big old theatre stage light switched off: an electrical crackle and fizz, a heavy relay clunk, the hum cutting out, in a large empty hall, no voices"),
+    "charge_lamp_2": ("sfx", "the 114: a hall lamp dying behind him (take two)", 1.5,
+                      "A big old theatre stage light switched off: an electrical crackle and fizz, a heavy relay clunk, the hum cutting out, in a large empty hall, no voices"),
+    "charge_return": ("sfx", "the 114: a bullet cut out of the air and sent back down its line", 1.2,
+                      "A bullet struck by a steel blade: a sharp bright metallic ping and a fast whip crack zipping away, then a dull distant thud, close, cinematic, no voices"),
 
     "amb_court": ("loop", "the court's room tone, under every court scene", 15.0,
                   "Room tone of a large quiet stone courtroom: a faint air hum, a distant cough, one chair creak, a page turned, hushed and still, no speech"),

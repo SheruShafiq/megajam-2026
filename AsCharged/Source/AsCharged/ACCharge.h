@@ -8,6 +8,7 @@ class AACCrowd;
 class AACPlayer;
 class APointLight;
 class UCanvas;
+class USpotLightComponent;
 
 /**
  * The last charge, "the murder of one hundred and fourteen others" (beat 21), as the vent (lane/charge, Nov 14).
@@ -77,6 +78,7 @@ private:
 	void Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Start, const AActor* End);
 	AACCrowd* Spawn(const FVector& At, float Yaw, ERole InRole, bool bAlerted, bool bReserve = false);
 	void Report() const;
+	void Burst(const TCHAR* What);
 	void SpawnTableau();
 	void Reinforce();
 	FVector HallPoint(float Along, float Across) const;
@@ -109,10 +111,11 @@ private:
 	TWeakObjectPtr<AActor> Director;
 	TWeakObjectPtr<AACPlayer> Player;
 	TArray<FMind> Minds;
+	UPROPERTY() TObjectPtr<USpotLightComponent> FollowSpot;
 	UPROPERTY() TArray<TObjectPtr<AACCrowd>> Bodies;   // kept alive while the scene lasts
 	TArray<TWeakObjectPtr<AActor>> HiddenExtras;       // the montage's crowd, put away while the vent plays
 
-	struct FLamp { TWeakObjectPtr<APointLight> Light; float Base = 0.0f; float Along = 0.0f; double DieAt = -1.0; };
+	struct FLamp { TWeakObjectPtr<APointLight> Light; float Base = 0.0f; float Along = 0.0f; double DieAt = -1.0; bool bHeard = false; };
 	TArray<FLamp> Lamps;
 
 	FVector Origin = FVector::ZeroVector;   // the hall's start mark
@@ -143,6 +146,9 @@ private:
 	int32 HitsTaken = 0;
 	int32 KillsBy[5] = { 0, 0, 0, 0, 0 };
 	double BeganReal = 0.0;
+	int32 BurstLeft = 0;
+	FString BurstName;
+	TMap<FString, int32> BurstsOf;
 
 	EMove Move = EMove::None;
 	double MoveAt = 0.0;

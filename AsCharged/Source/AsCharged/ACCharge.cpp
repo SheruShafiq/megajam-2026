@@ -10,6 +10,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/PointLight.h"
 #include "Engine/World.h"
@@ -20,6 +21,7 @@
 #include "HAL/IConsoleManager.h"
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
+#include "UnrealClient.h"
 
 // The feel numbers are his (CLAUDE.md: "give him console variables, not your guess"). Defaults are the lane's best.
 static TAutoConsoleVariable<int32> CVarChargeVent(TEXT("ac.ChargeVent"), 1,
@@ -50,6 +52,8 @@ static TAutoConsoleVariable<float> CVarChargeParry(TEXT("ac.ChargeParry"), 0.3f,
 	TEXT("Seconds the knife's guard (Space) stays live: a shot or blow that meets it goes back to its owner."));
 static TAutoConsoleVariable<int32> CVarChargeAlive(TEXT("ac.ChargeAlive"), 28,
 	TEXT("Most of the firm standing at once (the rest come in as they fall). Lower it if the frame rate drops."));
+static TAutoConsoleVariable<float> CVarChargeSpot(TEXT("ac.ChargeSpot"), 2600.0f,
+	TEXT("The follow spot on him in the hall, candelas (0: off). The hall is dark between its lamps; the film keeps its star lit."));
 static TAutoConsoleVariable<int32> CVarChargeRounds(TEXT("ac.ChargeRounds"), 6,
 	TEXT("Rounds in the pistol in the hall. Each knife kill puts one back."));
 
@@ -63,6 +67,7 @@ namespace
 
 AACCharge::AACCharge()
 {
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickGroup = TG_PostPhysics;   // after his own tick: the hall's camera arm is set over his
 	SetActorTickEnabled(true);
@@ -166,6 +171,25 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 			}
 		}
 	}
+
+	// The film's follow spot: a top light that keeps its star lit wherever he goes in the dark hall (and whoever is
+	// close enough to him to die).
+	FollowSpot = NewObject<USpotLightComponent>(this, TEXT("FollowSpot"));
+	FollowSpot->SetMobility(EComponentMobility::Movable);
+	FollowSpot->SetupAttachment(GetRootComponent());
+	FollowSpot->SetUsingAbsoluteLocation(true);
+	FollowSpot->SetUsingAbsoluteRotation(true);
+	FollowSpot->RegisterComponent();
+	FollowSpot->SetIntensityUnits(ELightUnits::Candelas);
+	FollowSpot->SetIntensity(CVarChargeSpot.GetValueOnGameThread());
+	FollowSpot->SetLightColor(FLinearColor(1.0f, 0.92f, 0.82f));
+	FollowSpot->SetOuterConeAngle(30.0f);
+	FollowSpot->SetInnerConeAngle(16.0f);
+	FollowSpot->SetAttenuationRadius(1500.0f);
+	FollowSpot->SetCastShadows(true);
+	FollowSpot->SetVolumetricScatteringIntensity(0.6f);
+	FollowSpot->SetLightingChannels(true, true, false);
+	FollowSpot->SetWorldLocationAndRotation(InPlayer->GetActorLocation() + FVector(0, 0, 560.0f), FRotator(-90.0f, 0, 0));
 
 	SpawnTableau();
 }
@@ -562,6 +586,7 @@ void AACCharge::BeginStep(int32 Target, float Reach, bool bRank)
 	MoveTime = FMath::Max(0.06f, Full * FMath::Clamp(Travel / FMath::Max(Reach, 1.0f), 0.55f, 1.0f));
 	MoveAt = Now();
 	Move = bRank ? EMove::Rank : EMove::Step;
+	Burst(TEXT("step"));
 	Him->SetActorRotation(FRotator(0, Dir.Rotation().Yaw, 0));
 	Him->GetCharacterMovement()->StopMovementImmediately();
 
@@ -620,6 +645,7 @@ void AACCharge::Struck(const FVector& From)
 		return;   // a moment's grace after a hit: a hall of guns never pins him
 	}
 	HitAt = Real;
+	Burst(TEXT("struck"));
 	Chain = 0;
 	++HitsTaken;
 	Move = EMove::Stagger;
@@ -789,6 +815,12 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		StepReadyAt = T;
 	}
 	Body->Grunt(TEXT("hurt"), 0.7f, 0.45f);
+	// The percussion is the chain: a drum on every kill, climbing with it, and a boom on every tenth (and the last).
+	UACSoundBank::Play(this, TEXT("charge_drum"), FMath::Min(0.45f + 0.018f * Chain, 0.95f), 0.86f + 0.009f * FMath::Min(Chain, 30), 0.03f);
+	if (Chain % 10 == 0 || Count >= 114)
+	{
+		UACSoundBank::Play(this, TEXT("charge_boom"), Count >= 114 ? 1.0f : 0.75f, 1.0f, 0.02f);
+	}
 	UACSoundBank::Music(this, TEXT("music_charge"), 0.52f + 0.03f * FMath::Min(Chain, 14), 0.4f);
 	if (Count == 1)
 	{
@@ -987,11 +1019,12 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 					if (Combat)
 					{
 						Combat->Tracer(From, Chest);
-						Combat->Clash(Chest + ToHim * -30.0f, true, -ToHim);
+						Combat->Clash(Chest + ToHim * -30.0f, false, -ToHim);
 						Combat->Tracer(Him->LeftItemPoint(10.0f, 0.0f), Body->GetActorLocation() + FVector(0, 0, 50.0f));
 						Combat->SlowBeat(0.45f, 0.25f);
 					}
-					UACSoundBank::Play(this, TEXT("ricochet"), 0.8f, 1.0f, 0.06f);
+					UACSoundBank::Play(this, TEXT("charge_return"), 0.95f, 1.0f, 0.06f);
+					Burst(TEXT("return"));
 					Him->Kick(1.0f);
 					Kill(Index, -ToHim, EKill::Returned);   // down its own line
 					break;
@@ -1082,17 +1115,39 @@ void AACCharge::TickHall(float DeltaSeconds)
 		{
 			continue;
 		}
-		if (Lamp.DieAt < 0.0 && Count >= 4 && Lamp.Along < HimAlong - 650.0f)
+		if (Lamp.DieAt < 0.0 && Count >= 4 && Lamp.Along < HimAlong - 1100.0f)
 		{
 			Lamp.DieAt = T + FMath::FRandRange(0.0f, 0.5f);
 		}
 		if (Lamp.DieAt >= 0.0 && T >= Lamp.DieAt)
 		{
+			if (!Lamp.bHeard)
+			{
+				Lamp.bHeard = true;
+				UACSoundBank::Play(this, TEXT("charge_lamp"), 0.55f, FMath::FRandRange(0.85f, 1.05f), 0.0f, Light->GetRootComponent());
+			}
 			const float Age = static_cast<float>(T - Lamp.DieAt);
-			const float Left = Age < 0.35f ? (FMath::FRand() < 0.5f ? 0.15f : 1.0f) : 0.0f;   // a stutter, then dark
+			// A stutter, then down to an ember: the hall goes dark behind him, but never where he stands.
+			const float Ember = FMath::Abs(Lamp.Along - HimAlong) < 900.0f ? 0.55f : 0.12f;
+			const float Left = Age < 0.35f ? (FMath::FRand() < 0.5f ? 0.15f : 1.0f) : Ember;
 			Light->GetLightComponent()->SetIntensity(Lamp.Base * Left);
 		}
 	}
+}
+
+void AACCharge::Burst(const TCHAR* What)
+{
+	// Testing (-ACChargeBurst): every frame for a moment from the player's camera, at the first few of each kind of
+	// moment, so motion is judged on a sequence and not one still.
+	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("ACChargeBurst"));
+	int32& Taken = BurstsOf.FindOrAdd(What);
+	if (!bOn || BurstLeft > 0 || Taken >= 2 || (FCString::Strcmp(What, TEXT("step")) == 0 && Count < 3))
+	{
+		return;
+	}
+	++Taken;
+	BurstName = FString::Printf(TEXT("burst_%s%d"), What, Taken);
+	BurstLeft = 16;
 }
 
 void AACCharge::Report() const
@@ -1104,6 +1159,15 @@ void AACCharge::Report() const
 void AACCharge::TickCamera()
 {
 	AACPlayer* Him = Player.Get();
+	if (Him && FollowSpot)
+	{
+		// The operator follows a beat behind (real time: it keeps moving through a held frame).
+		const FVector Want = Him->GetActorLocation() + FVector(0, 0, 560.0f) - Forward * 90.0f;
+		const float Real = static_cast<float>(FApp::GetDeltaTime());
+		FollowSpot->SetWorldLocation(FMath::VInterpTo(FollowSpot->GetComponentLocation(), Want, Real, 10.0f));
+		FollowSpot->SetWorldRotation(((Him->GetActorLocation() + FVector(0, 0, 60.0f)) - FollowSpot->GetComponentLocation()).Rotation());
+		FollowSpot->SetIntensity(DoneAt >= 0.0 ? 0.0f : CVarChargeSpot.GetValueOnGameThread());
+	}
 	if (!Him || !Him->Boom || Him->IsAiming())
 	{
 		return;
@@ -1185,6 +1249,11 @@ void AACCharge::Tick(float DeltaSeconds)
 	{
 		Chain = 0;
 		UACSoundBank::Music(this, TEXT("music_charge"), 0.52f, 1.0f);
+	}
+	if (BurstLeft > 0)
+	{
+		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s_%02d"), *BurstName, 16 - BurstLeft), true, false);
+		--BurstLeft;
 	}
 	TickMove(DeltaSeconds);
 	TickCrowd(DeltaSeconds);
