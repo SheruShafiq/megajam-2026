@@ -37,6 +37,15 @@ namespace
 	/** Cheap repeatable noise, -1..1. */
 	float Hash(int32 A, int32 B) { uint32 H = static_cast<uint32>(A * 73856093) ^ static_cast<uint32>(B * 19349663); H = (H ^ (H >> 13)) * 1274126177u; return static_cast<float>(H & 0xFFFF) / 32767.5f - 1.0f; }
 	bool On() { return CVarACWorkprint.GetValueOnGameThread() != 0; }
+	/** The scene of the night a beat belongs to, as the slate numbers them (0: not a scene of the night). */
+	int32 SceneOf(EACBeat Beat)
+	{
+		if (Beat == EACBeat::Home) { return 1; }
+		if (Beat >= EACBeat::DuelOne && Beat <= EACBeat::WifeFalls) { return 2; }
+		if (Beat == EACBeat::RoofDuel || Beat == EACBeat::BrotherFalls) { return 3; }
+		if (Beat == EACBeat::Fire) { return 4; }
+		return 0;
+	}
 }
 
 float AACHUD::Pencil(const FString& Text, float X, float Y, float Px, const FLinearColor& Color, int32 Align, float Reveal, int32 Seed, float Smear)
@@ -191,12 +200,23 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 	}
 
 	// ---- Scene and take, top right, in white pencil: drawn on as each scene starts, boiling after.
-	if (bNight && !bInCut && Director->SlateScene > 0)
+	const int32 Scene = SceneOf(Beat);
+	if (bNight && !bInCut && Scene > 0)
 	{
-		const float Since = static_cast<float>(Now - Director->SlateAt) - 1.2f;   // after the slate has dropped away
+		// drawn on when the scene or its take changes (the bedroom has no slate of its own on its first take)
+		static int32 MarkScene = -1, MarkTake = -1;
+		static double MarkAt = 0.0;
+		const int32 Take = Director->TakesOf(Scene);
+		if (Scene != MarkScene || Take != MarkTake)
+		{
+			MarkScene = Scene;
+			MarkTake = Take;
+			MarkAt = FMath::Max(Now, Director->SlateAt + 1.2);
+		}
+		const float Since = static_cast<float>(Now - MarkAt);
 		if (Since > 0.0f)
 		{
-			const FString Mark = FString::Printf(TEXT("SC %d   TK %d"), Director->SlateScene, Director->SlateTake);
+			const FString Mark = FString::Printf(TEXT("SC %d   TK %d"), Scene, Take);
 			Pencil(Mark, W - 44.0f * S, 58.0f * S, 26.0f, Alpha(WaxWhite, 0.85f), 1, Since / (0.045f * Mark.Len()), 31);
 		}
 	}
@@ -390,12 +410,14 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 	{
 		DrawRect(FLinearColor(0, 0, 0, 1), 0, 0, W, H);
 		// on the black: the take, struck, and the next one written
-		if (Director && Director->SlateScene > 0)
+		const int32 Scene = Director ? SceneOf(Director->GetBeat()) : 0;
+		if (Scene > 0)
 		{
 			const float Age = Dead - 1.55f;
-			const FString Head = FString::Printf(TEXT("SC %d   TK "), Director->SlateScene);
-			const FString Was = FString::FromInt(Director->SlateTake);
-			const FString Next = FString::FromInt(Director->SlateTake + 1);
+			const int32 Take = Director->TakesOf(Scene);
+			const FString Head = FString::Printf(TEXT("SC %d   TK "), Scene);
+			const FString Was = FString::FromInt(Take);
+			const FString Next = FString::FromInt(Take + 1);
 			const float Px = 64.0f;
 			const float HeadW = TypeAt(Head, 0, 0, Px, WaxWhite, TEXT("Hand"), 30, -1, false);
 			const float WasW = TypeAt(Was, 0, 0, Px, WaxWhite, TEXT("Hand"), 30, -1, false);
