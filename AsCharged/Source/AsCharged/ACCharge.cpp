@@ -72,6 +72,8 @@ static TAutoConsoleVariable<int32> CVarChargeAutoParry(TEXT("ac.ChargeAutoParry"
 	TEXT("1: anything that would hit him he knocks aside by himself (his note, Nov 14); a Space timed to the white line still sends a bullet back. 0: a hit costs the chain and a stagger."));
 static TAutoConsoleVariable<float> CVarChargeNudge(TEXT("ac.ChargeNudge"), 1.0f,
 	TEXT("The 114: how hard the dead on the floor are thrown aside when he dashes or steps through them, or a blast passes (0: they lie still)."));
+static TAutoConsoleVariable<float> CVarChargeLampSparks(TEXT("ac.ChargeLampSparks"), 1.0f,
+	TEXT("The 114: a dying lamp pops and rains sparks to the floor (0: it only stutters out)."));
 static TAutoConsoleVariable<float> CVarChargeHisLight(TEXT("ac.ChargeHisLight"), 700.0f,
 	TEXT("The 114: the small light that rides with him on the lens side, figures only, candelas (0: none)."));
 static TAutoConsoleVariable<int32> CVarChargeDashCut(TEXT("ac.ChargeDashCut"), 1,
@@ -1870,12 +1872,18 @@ void AACCharge::TickHall(float DeltaSeconds)
 			if (!Lamp.bHeard)
 			{
 				Lamp.bHeard = true;
+				Burst(TEXT("lamp"));
 				UACSoundBank::Play(this, TEXT("charge_lamp"), 0.55f, FMath::FRandRange(0.85f, 1.05f), 0.0f, Light->GetRootComponent());
+				// The bulb pops: sparks rain from it to the floor while it stutters out.
+				if (UACCombatSubsystem* Clang = GetWorld()->GetSubsystem<UACCombatSubsystem>(); Clang && CVarF(TEXT("ac.ChargeLampSparks"), 1.0f) > 0.0f)
+				{
+					Clang->Sparks(Light->GetActorLocation() - FVector(0, 0, 30.0f), FVector(FMath::FRandRange(-0.3f, 0.3f), FMath::FRandRange(-0.3f, 0.3f), -1.0f), 46, 260.0f);
+				}
 			}
 			const float Age = static_cast<float>(T - Lamp.DieAt);
-			// A stutter, then down to an ember: the hall goes dark behind him, but never where he stands.
+			// A pop, a stutter, then down to an ember: the hall goes dark behind him, but never where he stands.
 			const float Ember = FMath::Abs(Lamp.Along - HimAlong) < 900.0f ? 0.55f : 0.12f;
-			const float Left = Age < 0.35f ? (FMath::FRand() < 0.5f ? 0.15f : 1.0f) : Ember;
+			const float Left = Age < 0.06f ? 2.5f : Age < 0.35f ? (FMath::FRand() < 0.5f ? 0.15f : 1.0f) : Ember;
 			SetLit(Light->GetLightComponent(), Lamp.Base * Left);
 		}
 	}
