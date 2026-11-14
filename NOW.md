@@ -65,6 +65,15 @@ hand in his side; Axon's exhibit hides Clyde; the kitchen's loops jump, nobody l
 footsteps and splashes too loud, a tap and running water; Axon limps too fast and vanishes in the doorway; Clyde
 faces the house to light it; grief, not "hiyaa", in the fight; the take slate less jolly.
 
+## While he was away, Nov 14 18:00-20:00 (claude-main; built and framed, not played)
+His third notes all built (`DEVLOG.md`, 17:00-19:30). Then, his "test it rigorously ... come up with new ideas":
+flaws found by looking (the stove's steam had never run, the pot hung 12 cm up, Vee stirred the air, the clock on the
+architrave, the first unattended run stuck at the kitchen door) fixed; small things: the kitchen clock's tick and
+second hand, the street through the bedroom window, the hall clock by distance (idea 70), the telephone and the
+creak (69), the film holds when the window loses the front (67, tested), the camera report after the end title (73).
+**Known, not fixed:** Vee's long hair swings out stiffly when she bows her head (skinned to the head; two re-weights
+in Blender tore it, reverted; the fix is hair bones, a refit). **To ask him:** count four says 114 (his note said 141).
+
 ## Added by review three: things that are missing, so they never become a note (driver; why: `REVIEW.md` A and B)
 - [x] **R1. A way past a fight, on the slate, before any other fight work (30 min). Decided by him, 14:45:** "if u
       die thrice the game offers to skip forward. Not ease the fight silently or just skip forward." So: after the
@@ -89,7 +98,8 @@ faces the house to light it; grief, not "hiyaa", in the fight; the take slate le
       any tell work (black on black: she cannot be seen behind him); in a duel the camera sits to the side she is
       not on; Axon's exhibit and "He laid them side by side" are nearly black frames; the kitchen's lines are
       spoken to a door while he climbs (the scene ends before he can leave it; what follows comes from below).
-- [ ] **R9. 19:30: merge what the lanes have, package, unattended run.** A second package before he sleeps.
+- [x] **R9. 19:30: merge what the lanes have, package, unattended run.** (claude-main: no lane merged, his word; packages
+      at 18:20, 19:05 and 19:35 each reached the end card unattended.) A second package before he sleeps.
 
 ## Candidates and switches (changed today, his words: "How am I supposed to choose if they are ... off by default")
 What you believe is better goes **on** for his next play, and the line that says so names the switch that goes back.

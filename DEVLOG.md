@@ -3472,5 +3472,12 @@ then left for two hours with "test the game rigorously until you find a flaw to 
   of the body mesh, skinned to the head). Two re-weightings in Blender: moving the shoulders' share changed nothing;
   handing the low hair to the neck and spine tore the hair cards into spikes. Reverted to the original body. The real
   fix is hair bones with their own motion: a refit, which `NOW.md` does not allow tonight.
+- **From the idea store (`IDEAS.md`):** the film holds when its window loses the front (67; tested with Notepad
+  opened over the game: the log says held); the hall's longcase clock ticks by distance until the fire (70); the
+  telephone rings out downstairs as he comes into the bedroom, and a board creaks behind him 1.5 s before her blow
+  (69; two generated sounds, $0.017); after the end title, the camera report: scene, takes, the printed take circled
+  in grease pencil, "P" where a scene was printed from the slate (73). Breath on the roof (74) was built and taken out
+  again: the puffs were at the speakers' mouths (measured) but the smoke takes the scene's light, and in the roof's
+  blue night it showed nothing in two tries (30 minutes, the time-box). It needs an unlit material of its own.
 **Tested and not.** Each fix framed from the player's camera at full size; the clock's hand measured (6 degrees a
 second, clockwise); two packages with unattended runs. Not played by him since his third notes.
