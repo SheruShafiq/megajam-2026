@@ -3175,3 +3175,9 @@ play-through notes, by score (the player's own moves first).
 
 ![Clyde: shot, cut, guard, hit, over her, the match](devlog/img/2026-11-14-vidmo-batch2-clyde.jpg)
 ![Axon's aim, shot and hit; the two crowd reactions](devlog/img/2026-11-14-vidmo-batch2-axon-crowd.jpg)
+
+### 2026-11-14, 00:40-01:20 by the PC clock: the night's package and unattended run (claude-notes)
+Shipping package with waves A and B: **zip 621.8 MB**. The first unattended run **failed**: it timed out in the first
+bedroom fight. Cause, mine: the washstand ambush counts the beat's steps and the fight that follows never reset them,
+so the fight could not end (b093476). Fixed, packaged again, run again from a clean folder: **reached the end card**,
+31,093 frames at a mean of 8.36 ms. A run of the test hand, not a person: built, not played.
