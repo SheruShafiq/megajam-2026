@@ -16,6 +16,11 @@ One command, from a terminal on this PC (it opens its own window; the main check
 - **Right mouse held:** the pistol raised; left mouse then always shoots.
 - **Every 15 kills without being hit** the knife is ready (it glints; the red rule under the count turns white):
   the next step's kill becomes a flourish: time slows and he cuts everyone round him.
+- **Their weapons are yours:** the firm carries katanas and sawn-offs. Kill one and it drops, glinting: walk over it.
+  - **Katana:** left mouse is a longer step that cuts everyone along it. **F** (or right mouse + left) throws it:
+    it carries everyone in its line to the first pillar and sticks there; go and pull it out.
+  - **Sawn-off:** left mouse blasts a short cone (up to five go down); two shells, then the next click (or F)
+    throws the gun at the nearest.
 - **Space:** the knife's guard. A shot that meets it (when the line of light turns white) goes back down its line
   and kills the shooter; a blade that meets it is answered. Without a threat it is his sidestep.
 - A hit costs the chain (the red rule under the count) and a stagger. Nothing kills him.
@@ -41,4 +46,12 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargeRounds` | 6 | rounds in the pistol |
 | `ac.ChargeFlourish` | 15 | kills unhit for the flourish (0 never) |
 | `ac.ChargeFlourishReach` | 340 | how far round him the flourish cuts, cm |
+| `ac.ChargeArms` | 1 | 0 = knives and pistols only (no katanas, no sawn-offs) |
+| `ac.ChargeStartArm` | 0 | start holding 1 a katana, 2 a sawn-off (to try each at once) |
+| `ac.ChargeSwordReach` | 900 | the katana's step, cm |
+| `ac.ChargeCleave` | 170 | how wide the katana's step cuts, cm |
+| `ac.ChargeBlastRange` | 950 | the sawn-off's reach, cm |
+| `ac.ChargeBlastCone` | 30 | half its spread, degrees |
+| `ac.ChargeThrowSpeed` | 4200 | a thrown katana, cm/s |
+| `ac.ChargePunch` | 1 | the lens kicking wide on a kill (0 off) |
 | `ac.ChargeRagdoll` | 0 | 1 = bodies fall by physics (trial: some float; off) |

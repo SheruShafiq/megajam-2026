@@ -60,11 +60,34 @@ How to play it: `Handoff/charge/PLAY.md` (one command; the keys; the `ac.Charge*
 - **Weakest, as of 16:05 (for the next pass):** nothing has been played by a person; the step's motion is a lerp under
   a knife clip (not judged frame by frame at full size yet); physics falls off; the crowd walks silently (no feet).
 
+## 4. The arsenal (his ask at 16:10: shotgun, katana, sword thrown through a few) — 16:10–17:10, built, self-played, not played
+- **Rule note:** his Nov 12 ban ("no katanas", "the sword goes") was lifted by his own message for this scene. Clyde
+  still starts with the knife and pistol; the blades and sawn-offs are the firm's, taken off the dead. `ac.ChargeArms 0`
+  takes them all out.
+- **Built** (`ACChargeArms.cpp`, hooks in `ACCharge.cpp`, F in `ACPlayerController::OnInteractKey`): pickups that
+  glint; the sawn-off (two shells, a cone throwing up to five back, a cone of sparks, the lens punches, he is shoved
+  back; empty, the gun is thrown); the katana (a longer step cleaving up to four more, its own swings and sounds);
+  the throw (the katana carries everyone on its line to the first pillar, slow motion on the first, sticks, the
+  carried slide down, it is a pickup again). Swordsmen (flare wide, longer reach, heavier hit) and sawn-off men (walk
+  in, a fan of three lines, a sidestep lets it pass). A white stroke over each cut body (ink, no blood); the count
+  flashes per kill; a many-at-once is counted beside it as a tally.
+- **Made:** sawn-off and katana by Rodin (0.5 credit each, balance 400.0), fitted with `fit_held.py` into the pistol's
+  and the sword's grip frames (the katana's blade narrowed in the fit: Rodin made it broad); 11 sounds (fal, $0.02).
+- **Looked at frame by frame** (bursts from his camera, `-ACChargeBurst=<moments>`): the katana and sawn-off in his
+  fist (close-ups from the side and behind), a skewer, a blast. Fixed on the way: bind-pose bodies (reinforcements
+  that had never animated), the camera inside a body or behind a pillar (both lifted out now), the hit's red block
+  (now a soft edge), the parry fan filling the lens, weapon glints spotlighting the floor.
+- **Not right yet:** physics falls (bodies float, off); frame rate not re-measured on a quiet PC since the arsenal
+  (the last clean measure was before it: hall 13.3 ms vs court 11.2 at 1080p; standing bodies now always animate).
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
 | Nov 14 15:30 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_drum x3, charge_boom, charge_lamp x2, charge_return (prompts in `gen_sounds.py`) | about $0.02 |
 | Nov 14 15:55 | fal, ElevenLabs SFX loop via `gen_sounds.py` | charge_firm (the firm talking, 15 s) | about $0.03 |
+| Nov 14 16:25 | Rodin Gen-2.5-High via `Handoff/held/scripts/gen_held.py` | SawnOff (prompt in `Handoff/held/pieces.json`) | 0.5 credit (401.0 -> 400.5) |
+| Nov 14 16:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sawnoff x2, takes, swings, slices, skewer, thunk, clonk | about $0.02 |
+| Nov 14 17:00 | Rodin Gen-2.5-High via `gen_held.py` | Katana | 0.5 credit (400.5 -> 400.0) |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.
