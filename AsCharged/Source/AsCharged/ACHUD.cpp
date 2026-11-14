@@ -818,8 +818,10 @@ void AACHUD::DrawHUD()
 				}
 				else if (bName)
 				{
-					Type(Director->CardLarge, W * 0.5f, H * 0.415f, 100.0f, Paper, TEXT("Carved"), 300);
-					Rule(W * 0.5f, H * 0.555f, 64.0f * S, Red);
+					// the end title comes slowly toward us (CardZoom, his note 17); the words stay centred on their middle
+					const float Z = Director->CardZoom;
+					Type(Director->CardLarge, W * 0.5f, H * 0.47f - H * 0.055f * Z, 100.0f * Z, Paper, TEXT("Carved"), 300);
+					Rule(W * 0.5f, H * 0.47f + H * 0.085f * Z, 64.0f * S * Z, Red);
 				}
 				else
 				{

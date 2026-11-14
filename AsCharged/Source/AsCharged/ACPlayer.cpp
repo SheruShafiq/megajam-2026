@@ -441,6 +441,15 @@ void AACPlayer::Tick(float DeltaSeconds)
 	Boom->ProbeSize = CVarACCamProbe.GetValueOnGameThread();
 	Boom->bEnableCameraLag = Boom->CameraLagSpeed > 0.0f;
 	Camera->SetFieldOfView(FMath::Lerp(CVarACLens.GetValueOnGameThread(), CVarACAimLens.GetValueOnGameThread(), FMath::SmoothStep(0.0f, 1.0f, AimBlend)));
+	if (bForceAim)
+	{
+		// The court's exhibit (his note 2, Nov 14: "badly framed"): a composed shot from his shoulder, a long lens, the
+		// camera a little higher and further back, his gun shoulder in the foreground, her at the crosshair.
+		Boom->TargetArmLength = 165.0f;
+		Boom->SocketOffset.Y = 58.0f;
+		Boom->SocketOffset.Z = 34.0f;
+		Camera->SetFieldOfView(38.0f);
+	}
 
 	// The camera kick: a jolt that dies in about a fifth of a second (real time, so a held frame holds it too).
 	{

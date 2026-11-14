@@ -181,7 +181,7 @@ void AACDirector::EndPreview()
 
 namespace
 {
-	const float StrikeLands = 0.62f;   // seconds from the judge beginning to raise the gavel to its head meeting the block
+	const float StrikeLands = 0.50f;   // was 0.62 (his note 1, Nov 14: the three strikes a little faster)   // seconds from the judge beginning to raise the gavel to its head meeting the block
 	// The gavel is heard when its head meets the block (the human, Nov 13: "the gavel still has no sfx": a strike seen
 	// off the story's own cue landed silent). The story's cue (AACDirector::Gavel) and the landing are one sound:
 	// whichever comes second within this window is not played again.
@@ -241,9 +241,48 @@ void AACDirector::AimAtExhibit()
 		const FVector Chest(Target->GetActorLocation().X, Target->GetActorLocation().Y, Feet + (Target == Wife.Get() ? 72.0f : 128.0f));
 		// from the camera (over his right shoulder with the pistol up, about half a metre out), so the crosshair is on her
 		const FVector Flat = (Chest - Player->GetActorLocation()).GetSafeNormal2D();
-		const FVector Eye = Player->GetActorLocation() + FVector(0, 0, 92.0f) + FVector::CrossProduct(FVector::UpVector, Flat) * 52.0f - Flat * 120.0f;
+		const FVector Eye = Player->GetActorLocation() + FVector(0, 0, 106.0f) + FVector::CrossProduct(FVector::UpVector, Flat) * 58.0f - Flat * 165.0f;
 		Player->SetActorRotation(FRotator(0, (Chest - Eye).Rotation().Yaw, 0));
 		Hands->SetControlRotation((Chest - Eye).Rotation());
+	}
+}
+
+void AACDirector::CloseOnGavel()
+{
+	// The opening's shot (CourtOpen): from the public's side of the bench, low, a little to his left: the block, the
+	// gavel's head on it, his hand behind.
+	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+	if (!PC || !Judge)
+	{
+		return;
+	}
+	if (!PreviewCam)
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		PreviewCam = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, Params);
+	}
+	if (!PreviewCam)
+	{
+		return;
+	}
+	const FVector Ahead = Judge->GetActorForwardVector().GetSafeNormal2D();
+	const FVector Right = FVector::CrossProduct(FVector::UpVector, Ahead);
+	PreviewCam->GetCameraComponent()->SetFieldOfView(36.0f);
+	PreviewCam->GetCameraComponent()->SetConstraintAspectRatio(false);
+	// a touch wider and higher than the opening, so the gavel's rise stays in the frame
+	const FVector From = BenchBlockTop + Ahead * 110.0f - Right * 50.0f + FVector(0, 0, 32.0f);
+	PreviewCam->SetActorLocationAndRotation(From, (BenchBlockTop + FVector(0, 0, 22.0f) - Ahead * 8.0f - From).Rotation());
+	bOwnsCamera = true;
+	bBars = true;
+	if (UACCombatSubsystem* Walls = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+	{
+		Walls->SetFilmHoldsCamera(true);
+	}
+	PC->SetViewTarget(PreviewCam);
+	if (PC->PlayerCameraManager)
+	{
+		PC->PlayerCameraManager->SetGameCameraCutThisFrame();
 	}
 }
 
@@ -462,7 +501,7 @@ void AACDirector::TickBench()
 	float Lift = 0.0f, Tilt = 0.0f;
 	if (Since >= 0.0f && Since < StrikeLands)
 	{
-		const float Up = 0.46f;   // the raise, eased; then a short hang; then the fall, which speeds up
+		const float Up = 0.36f;   // the raise, eased; then a short hang; then the fall, which speeds up
 		if (Since < Up)
 		{
 			const float A = Since / Up;
@@ -914,6 +953,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	AutoHold = 0.0f;
 	GoalLabel.Reset();
 	bBedroomDoorOpened = false;
+	CardZoom = 1.0f;
 	if (AACPlayer* Him = Accused(); Him && Beat != EACBeat::Fragment1 && Beat != EACBeat::Fragment2)
 	{
 		Him->bForceAim = false;
@@ -1932,30 +1972,30 @@ void AACDirector::TickBeat(float Step)
 			Black = FMath::Clamp(1.0f - StepTime / 0.5f, 0.0f, 1.0f);   // the dark lifts after the blow, over half a second
 			// Three strikes to silence the gallery (his note 1, Nov 13 night): the one in the dark, then two more on the
 			// block in the picture, the murmur thinning after each; then his words into the hush.
-			if (Crossed(0.35f))
+			if (Crossed(0.15f))
 			{
-				SwingGavel(Judge);   // lands about 1.0 s in (TickBench plays it as the head meets the block)
+				SwingGavel(Judge);   // lands about 0.65 s in (TickBench plays it as the head meets the block)
 			}
-			if (Crossed(1.05f))
+			if (Crossed(0.7f))
 			{
 				UACSoundBank::Ambience(this, TEXT("gallery"), 0.32f, 0.4f);
 			}
-			if (Crossed(1.25f))
+			if (Crossed(0.8f))
 			{
-				SwingGavel(Judge);   // the third lands about 1.9 s in
+				SwingGavel(Judge);   // the third lands about 1.3 s in
 			}
-			if (Crossed(1.95f))
+			if (Crossed(1.35f))
 			{
 				// The murmur drops away (the human, Nov 13: it "doesn't quite down naturally when the judge asks"):
 				// a stir, then the room's own hush.
 				UACSoundBank::Play(this, TEXT("gallery_stir"), 0.35f);
 				UACSoundBank::Ambience(this, TEXT("amb_court"), 0.5f, 2.0f);
 			}
-			if (StepTime >= 2.3f)
+			if (StepTime >= 1.7f)
 			{
 				Say(TEXT("THE COURT"), TEXT("...and if the gallery cannot be quiet, the gallery will be cleared."));
 			}
-			if (After(2.6f))
+			if (After(2.0f))
 			{
 				NextStep();
 			}
@@ -2715,10 +2755,6 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::Verdict:
-		if (StepIndex == 2 && Crossed(1.2f))
-		{
-			UACSoundBank::Play(this, TEXT("gallery_react"), 0.25f);
-		}
 		if (StepIndex == 0)
 		{
 			Place(Player, TEXT("Mark_Dock"));
@@ -2733,29 +2769,30 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 1 && After(2.4f) && Pressed())
 		{
+			// His note 17 (Nov 14): the last gavel, close, going up and coming down as "As charged" is said; on the
+			// blow a hard cut to the title, which slowly comes toward us (a trailer's cut).
+			CloseOnGavel();
 			Say(TEXT("THE ACCUSED"), TEXT("As charged."));
+			const float Words = UACSoundBank::Duration(this, TEXT("vo_ascharged2"));
+			VerdictSwingAt = FMath::Max(0.1f, Words - StrikeLands + 0.05f);   // the head meets the block as the words end
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(2.6f))
+		else if (StepIndex == 2 && StepTime >= VerdictSwingAt)
 		{
-			Cut(TEXT("Shot_CourtBench"), TEXT("Mark_Judge"));
 			GavelLands = SwingGavel(Judge);
-			ClearText();
 			NextStep();
 		}
-		else if (StepIndex == 3 && After(GavelLands))
+		else if (StepIndex == 3 && StepTime >= GavelLands)
 		{
 			Gavel();
-			NextStep();
-		}
-		else if (StepIndex == 4 && After(0.6f))
-		{
+			ClearText();
 			GoTo(EACBeat::End);
 		}
 		break;
 
 	case EACBeat::End:
 		Black = 1.0f;
+		CardZoom = 1.0f + 0.03f * StepTime;   // the title comes slowly toward us
 		bOwnsCamera = true;
 		Card(TEXT(""), TEXT("AS CHARGED"));
 		if (After(3.0f))

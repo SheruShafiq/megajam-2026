@@ -603,11 +603,13 @@ static TAutoConsoleVariable<int32> CVarFigureLook(
 	TEXT("ac.FigureLook"), 1,
 	TEXT("1 (his note 19, Nov 13 night): every body matte, the ink outline, the eyes glowing faintly; 0: the bodies' own imported materials. Play start."));
 static TAutoConsoleVariable<float> CVarOutlineCm(
-	TEXT("ac.OutlineCm"), 0.45f,
+	TEXT("ac.OutlineCm"), 0.6f,
 	TEXT("The figures' ink outline, cm thick (0: none). Play start."));
 static TAutoConsoleVariable<float> CVarEyeGlow(
-	TEXT("ac.EyeGlow"), 0.6f,
+	TEXT("ac.EyeGlow"), 4.0f,
 	TEXT("How brightly the eyes glow (base colour x this, in a 1.4 cm sphere round each eye; 0: not at all)."));
+static TAutoConsoleVariable<float> CVarEyeRadius(TEXT("ac.EyeRadius"), 3.0f, TEXT("The eyes' glow, cm round each eye: only the white of the eye lights (the glow is the base colour times ac.EyeGlow), so a wide sphere is safe on the black masks."));
+static TAutoConsoleVariable<float> CVarFigureCrush(TEXT("ac.FigureCrush"), 2.4f, TEXT("How far the figures' darks are crushed toward black (a power on the base colour; 1: as painted)."));
 static TAutoConsoleVariable<float> CVarEyeUp(TEXT("ac.EyeUp"), 7.5f, TEXT("The eyes, cm above the head bone (the body standing)."));
 static TAutoConsoleVariable<float> CVarEyeFwd(TEXT("ac.EyeFwd"), 9.0f, TEXT("The eyes, cm in front of the head bone."));
 static TAutoConsoleVariable<float> CVarEyeSide(TEXT("ac.EyeSide"), 3.2f, TEXT("Each eye, cm to the side of the middle."));
@@ -711,6 +713,8 @@ void AACFighter::UpdateEyes()
 			Slot->SetVectorParameterValue(TEXT("EyeL"), FLinearColor(L.X, L.Y, L.Z, 1.0f));
 			Slot->SetVectorParameterValue(TEXT("EyeR"), FLinearColor(R.X, R.Y, R.Z, 1.0f));
 			Slot->SetScalarParameterValue(TEXT("EyeGlow"), Glow);
+			Slot->SetScalarParameterValue(TEXT("EyeRadius"), CVarEyeRadius.GetValueOnGameThread());
+			Slot->SetScalarParameterValue(TEXT("Crush"), CVarFigureCrush.GetValueOnGameThread());
 		}
 	}
 }

@@ -83,7 +83,8 @@ public:
 	FString Line;
 	FString Prompt;
 	FVector GoalMarker = FVector::ZeroVector;   // a small mark over where he should go (the bedroom door), with its word
-	FString GoalLabel;      // empty: no mark
+	FString GoalLabel;
+	float CardZoom = 1.0f;   // the end title's slow push in (his note 17)      // empty: no mark
 	bool bBedroomDoorOpened = false;
 	const AActor* SpeakerActor() const;   // the body whose line is up (by the speaker's name), or nothing (the clerk, a card)
 	FString Hint;           // the keys, as a row of caps: "LMB fire   RMB knife"
@@ -129,6 +130,8 @@ private:
 	void Argue(const TCHAR* Words);
 	void LegsOnly(class AACEnemy* Who);
 	void StartDuelOne();
+	void CloseOnGavel();
+	float VerdictSwingAt = 0.0f;
 	void AimExhibit(const AActor* Target);
 	void AimAtExhibit();
 	TWeakObjectPtr<const AActor> ExhibitTarget;

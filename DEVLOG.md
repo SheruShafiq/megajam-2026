@@ -3199,3 +3199,20 @@ at a time: `ac.VeeCut Vid_Slash1`, `ac.VeeSweep Vid_Sweep`, `ac.VeeThrust Vid_Th
 `ac.VeePlead Vid_Plead`, `ac.VeeKnees Vid_Knees`. `mirror_clip.py` takes `--mesh` (Vee's mesh sits in Wife). Not
 checked: joint limits per clip, land times at the knife's tip (first guesses), the known forearm overlap in four
 wind-ups. Time-box 3 h; used about 20 min. **Built, framed; not played.**
+
+### 2026-11-14, 01:30-02:10 by the PC clock: his notes from playing the build, items 1-9 (claude-notes)
+1 [8] Lines on a retake: Clyde's argument and Vee's own lines may come again in a new take, never twice in one.
+2 [12, 16] The mouse: the controller checks four times a second during play that the viewport holds the mouse with the
+cursor hidden and raw movement on, and takes it back if not (logged as `ACMouse:`). Not proved over Moonlight: no
+streamed client here; his full circles are the test.
+3 [15] Point-blank shots: the muzzle-to-aim line ran beside a target in his face; a shot with the crosshair on someone
+within 6 m now finds them (tested on the roof at 90 cm: Axon hit; `pointblank_shot.png`).
+4 [6, 10] Camera: walking arm 190, side 66, lift 16, lens 78; aiming arm 110, side 48, lens 55 (`ac.AimArm/AimSide/
+AimLens`, blend `ac.AimBlend`), eased; small marks at the picture's edge toward an opponent out of frame.
+5 [9, 11] Two takes each of "Eleven years..." and "Not you too", and Axon's "Get clear", at stability 0.05 with
+stronger directions ($0.044; one take said the line three times and was replaced); sent to him to pick.
+6 [3] The look: the figures' darks crushed toward black (`ac.FigureCrush` 2.4), no specular, the line 0.6 cm, the eyes
+at `ac.EyeGlow` 4 in a 3 cm sphere (only the eye's white lights). Pitch-black shadows in the sets: not attempted.
+7 [1] The opening's three strikes faster (each 0.5 s, all three in 1.3 s). 8 [2] Vee's exhibit framed from his shoulder
+on a long lens (38). 9 [17] The ending: the gavel close as "As charged" is said, landing as it ends, a hard cut to
+the title, which slowly grows. Frames: `items_6_9.png`. **Built, framed; not played.**
