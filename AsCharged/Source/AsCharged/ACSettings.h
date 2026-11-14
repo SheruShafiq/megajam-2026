@@ -84,7 +84,7 @@ private:
 	void ApplySound();
 	void ApplyQuality();
 	void ApplyUpscale();
-	void ApplyDisplay(bool bResolution);
+	void ApplyDisplay(bool bResolution, bool bNow = false);
 	void ApplyPreset(int32 Index);
 	void MarkCustom();
 	FACSetting& Add(int32 Page, FName Id, const TCHAR* Label, const TCHAR* Help);

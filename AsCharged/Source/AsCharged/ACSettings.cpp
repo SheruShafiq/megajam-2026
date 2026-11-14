@@ -6,6 +6,7 @@
 #include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "ACUpscale.h"
+#include "Containers/Ticker.h"
 #include "Engine/Engine.h"
 #include "Engine/PostProcessVolume.h"
 #include "Engine/World.h"
@@ -698,11 +699,31 @@ void FACSettings::ApplyUpscale()
 	ACUpscale::Set(Choice(TEXT("upscaler")) > 0, Percent);
 }
 
-void FACSettings::ApplyDisplay(bool bResolution)
+void FACSettings::ApplyDisplay(bool bResolution, bool bNow)
 {
 	UGameUserSettings* User = UGameUserSettings::GetGameUserSettings();
 	if (bLoading || GIsEditor || !User)
 	{
+		return;
+	}
+	if (bResolution && !bNow)
+	{
+		// R8, found Nov 14 evening: any change of window mode or size from the settings crashed the packaged game (the
+		// Nov 13 crash; HDR was not it). The window resized while the HUD was in the middle of drawing the settings, and
+		// the HUD went on drawing into a canvas the resize had freed (the log: 38 "Canvas Draw functions may only be
+		// called during the handling of the DrawHUD event" in the frame of the crash). So the new window is made at the
+		// start of the next frame, outside input and drawing.
+		static bool bPending = false;
+		if (!bPending)
+		{
+			bPending = true;
+			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([](float)
+			{
+				bPending = false;
+				FACSettings::Get().ApplyDisplay(true, true);
+				return false;   // once
+			}), 0.0f);
+		}
 		return;
 	}
 	User->SetVSyncEnabled(Choice(TEXT("vsync")) > 0);
