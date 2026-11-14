@@ -116,6 +116,25 @@ SOUNDS = {
                    "A single leather shoe footstep on old wooden floorboards, a soft knock and a faint creak of the board, close and dry, no voices"),
     "casing_stone": ("sfx", "his spent shell landing on the roof's tar and stone", 1.2,
                      "A single small brass pistol shell casing drops and bounces twice on a concrete floor, bright metallic tinkle, close and dry, outdoors, no gunshot, no voices"),
+    # Nov 14 night (claude-side): more takes of the sounds heard most often that had one (the bank picks name, name_2,
+    # name_3 at random, never the same twice running): footsteps on stone and the roof, the bullet's near miss and
+    # ricochet, the casing, the fall. Same places, the prompt varied a little so each take is its own.
+    "step_stone_2": ("sfx", "a leather shoe on stone (take two)", 0.6,
+                     "A single leather dress shoe footstep on a polished marble floor in a large hall, a softer heel and sole, close, a little room, no voices"),
+    "step_stone_3": ("sfx", "a leather shoe on stone (take three)", 0.6,
+                     "A single leather shoe footstep on a stone floor in a large quiet hall, a firm heel tap with a faint scuff, close, a little room, no voices"),
+    "step_roof_2": ("sfx", "a shoe on the roof (take two)", 0.5,
+                    "A single soft leather shoe footstep on a wet flat tar rooftop with a little grit, a gentle low crunch, quiet and close, no echo, no voices"),
+    "step_roof_3": ("sfx", "a shoe on the roof (take three)", 0.5,
+                    "A single quiet leather shoe step on a gravel rooftop, a short soft gritty scrape, close, outdoors, no echo, no voices"),
+    "ricochet_2": ("sfx", "a bullet turned aside by his guard (take two)", 1.0,
+                   "A bullet ricocheting off a heavy steel blade: a full, solid metallic clang-ping with weight and a short falling whine, close and dry, no gunshot, no voices"),
+    "whizz_2": ("sfx", "a bullet that misses him (take two)", 1.0,
+                "A single bullet flying past very close to the head: a fast crack and a short whistling whine that falls away, close and dry, no gunshot, no voices"),
+    "casing_2": ("sfx", "a spent shell landing after each of his shots (take two)", 1.2,
+                 "A single small brass pistol shell casing falls onto a wooden floor, one bright clink and a quick rolling rattle, close and dry, no gunshot, no voices"),
+    "fall_2": ("sfx", "a body falling to the floor (take two)", 1.2,
+               "A man falling heavily onto old floorboards: a deep dull body thump, an elbow knocking the boards, cloth settling, close and dry, no voice, no music"),
     "cock": ("sfx", "the pistol's hammer drawn back: the court's first fragment, and both endings", 0.8,
              "A pistol hammer cocked back slowly: one firm mechanical double click of steel, very close and dry, no gunshot, no voices"),
     "holster": ("sfx", "the pistol drawn from leather: he raises it", 1.0,
@@ -176,7 +195,7 @@ VOICES = {"vo_ascharged": "Brian"}
 VOICE_LUFS = -19.0
 # Sounds that came back as one spike over a thin body are pushed into a limiter by this many dB,
 # which lifts the body and leaves the peak where it was. Measured before: ricochet -27.7 LUFS, fire -32.2.
-LIFT_DB = {"ricochet": 8.0, "pistol": 5.0, "pistol_2": 5.0, "pistol_3": 8.0, "hit": 3.0, "gavel": 3.0, "amb_fire": 10.0}
+LIFT_DB = {"ricochet": 8.0, "ricochet_2": 8.0, "pistol": 5.0, "pistol_2": 5.0, "pistol_3": 8.0, "hit": 3.0, "gavel": 3.0, "amb_fire": 10.0}
 CEILING_DB = -1.0
 # Seconds cut from the front of a sound that answers a key: a press heard 140 ms late feels late (the guard's
 # click came at 0.14 s after a rustle). A 15 ms fade-in keeps the cut from clicking.
@@ -187,7 +206,7 @@ TRIM_START = {"guard": 0.10, "step": 0.055, "step_roof": 0.020}   # step and roo
 # already paid for (python gen_sounds.py --remaster --only ...): no generator call, no cost. Judged by measurement only.
 # 16. Every one-shot starts on its transient: the first sample within ONSET_DB of the file's own peak, less 5 ms.
 ONSET_DB = 40.0
-ONSET_DB_IMPACT = {"casing": 30.0, "chair": 24.0, "cloth": 30.0, "cut": 30.0, "cut_2": 30.0, "cut_3": 30.0, "fall": 30.0}
+ONSET_DB_IMPACT = {"casing": 30.0, "chair": 24.0, "cloth": 30.0, "cut": 30.0, "cut_2": 30.0, "cut_3": 30.0, "fall": 30.0, "fall_2": 30.0, "casing_2": 30.0}
 # Left alone: loops, music, speech lines, and sounds that are meant to build or run on (the crowd, a fire taking, a run).
 NO_ONSET_TRIM = {"gallery", "gallery_gasp", "gallery_react", "gallery_stir", "flee", "slow", "ignite", "knife_draw", "reload"}
 ONSET_LEAD = 0.005      # kept before the transient
@@ -380,9 +399,44 @@ def master_levels(name, kind, wav):
     return gain
 
 
+def body_db(wav):
+    """The loudest 20 ms of a sound (RMS, dB): what the ear compares between two takes of one short sound."""
+    data, sr = read_wav(wav)
+    if data.ndim > 1:
+        data = data.mean(axis=1)
+    hop = max(1, int(0.02 * sr))
+    return max(20 * np.log10(np.sqrt(np.mean(data[i:i + hop] ** 2)) + 1e-9) for i in range(0, max(1, len(data) - hop), hop))
+
+
+# Nov 14 night (claude-side): takes added later are matched to the first take's body, not its peak; peak-normalised
+# footsteps came out 4-5 dB softer than the take they alternate with.
+MATCH_TAKES = ("step_stone_2", "step_stone_3", "step_roof_2", "step_roof_3", "ricochet_2", "whizz_2", "casing_2", "fall_2")
+
+
+def match_take(name, wav):
+    if name not in MATCH_TAKES:
+        return 0.0
+    first = os.path.join(os.path.dirname(wav), name.rsplit("_", 1)[0] + ".wav")
+    if not os.path.exists(first):
+        return 0.0
+    ceiling = 10 ** (CEILING_DB / 20.0)
+    total = 0.0
+    for _ in range(4):   # the limiter takes back part of each step on a spiky sound: go again until within 0.7 dB
+        gain = body_db(first) - body_db(wav)
+        if abs(gain) < 0.7:
+            break
+        temp = wav + ".tmp.wav"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af",
+                        f"volume={gain:.2f}dB,alimiter=limit={ceiling:.3f}:attack=1:release=60:level=disabled", "-c:a", "pcm_s16le", temp], check=True)
+        os.replace(temp, wav)
+        total += gain
+    return total
+
+
 def master(name, kind, wav):
     """master_levels, then the hall on last, so the dry sound keeps the level it was given; the peak stays under -1 dB."""
     gain = master_levels(name, kind, wav)
+    gain += match_take(name, wav)
     if kind in ("sfx", "voice"):
         grew = add_hall(name, wav)
         if grew:

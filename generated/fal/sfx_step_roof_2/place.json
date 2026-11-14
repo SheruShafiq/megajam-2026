@@ -1,0 +1,7 @@
+{
+ "name": "step_roof_2",
+ "kind": "sfx",
+ "place": "a shoe on the roof (take two)",
+ "prompt": "A single soft leather shoe footstep on a wet flat tar rooftop with a little grit, a gentle low crunch, quiet and close, no echo, no voices",
+ "seconds": 0.5
+}

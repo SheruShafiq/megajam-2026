@@ -1,0 +1,7 @@
+{
+ "name": "step_roof_3",
+ "kind": "sfx",
+ "place": "a shoe on the roof (take three)",
+ "prompt": "A single quiet leather shoe step on a gravel rooftop, a short soft gritty scrape, close, outdoors, no echo, no voices",
+ "seconds": 0.5
+}

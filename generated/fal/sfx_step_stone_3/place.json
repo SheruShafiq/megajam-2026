@@ -1,0 +1,7 @@
+{
+ "name": "step_stone_3",
+ "kind": "sfx",
+ "place": "a leather shoe on stone (take three)",
+ "prompt": "A single leather shoe footstep on a stone floor in a large quiet hall, a firm heel tap with a faint scuff, close, a little room, no voices",
+ "seconds": 0.6
+}
