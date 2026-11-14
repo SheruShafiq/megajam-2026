@@ -3479,5 +3479,13 @@ then left for two hours with "test the game rigorously until you find a flaw to 
   in grease pencil, "P" where a scene was printed from the slate (73). Breath on the roof (74) was built and taken out
   again: the puffs were at the speakers' mouths (measured) but the smoke takes the scene's light, and in the roof's
   blue night it showed nothing in two tries (30 minutes, the time-box). It needs an unlit material of its own.
+- **R8, the fullscreen crash, found and fixed:** driven through the packaged game's own settings (keys sent to its
+  window), every window change crashed it: Fullscreen, Windowed, with the upscaler on and off. It is the crash of
+  Nov 13; the HDR change made then was not the cause. In the development build the log showed why: the window
+  resized while the HUD was drawing the settings, and it drew on into a canvas the resize had freed. The new window
+  is now made at the start of the next frame. Development build: four switches in a row, no crash. Packaged (the
+  20:05 build, which also reached the end card unattended): to Windowed and, from a fresh start, to Fullscreen, each
+  saved, the game alive and answering, no crash report (before the fix both crashed within a second). This PC's
+  game settings were backed up before the tests and put back after.
 **Tested and not.** Each fix framed from the player's camera at full size; the clock's hand measured (6 degrees a
 second, clockwise); two packages with unattended runs. Not played by him since his third notes.

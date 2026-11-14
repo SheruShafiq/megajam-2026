@@ -93,7 +93,8 @@ in Blender tore it, reverted; the fix is hair bones, a refit). **To ask him:** c
 - [ ] **R6. The HUD as the camera's** (note 11): five frames of film that burn, six punched holes, scene and take
       small in a corner, a prompt as a pencilled note only until he has done it once. No key-caps, no sentences.
 - [x] **R7. With the exhibit lines: the exhibit's frame comes back at the same moment** (old step C4, idea 24).
-- [ ] **R8. Check before the package:** switching to fullscreen inside the game (it crashed on Nov 13).
+- [x] **R8. Check before the package:** switching to fullscreen inside the game (it crashed on Nov 13). (claude-main,
+      evening: every window change crashed the package; the cause found and fixed, see `DEVLOG.md`.)
 - [ ] **R10. Seen in the morning build's frames (`devlog/look/nov14_day/review3/`, `REVIEW.md` B0):** note 8 before
       any tell work (black on black: she cannot be seen behind him); in a duel the camera sits to the side she is
       not on; Axon's exhibit and "He laid them side by side" are nearly black frames; the kitchen's lines are
