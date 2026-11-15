@@ -888,6 +888,9 @@ if HOUSE_IN:
     # the walk up, for the director and the test hand
     _w = HOUSE_PLAN["walk"]
     mark("Mark_HomeHall", HOUSE, tuple(_w["kitchen_door_hall_side"]), 90)
+    # Nov 15, his play: "got to open the door and make my way to the kitchen": he comes in here from the street, facing
+    # down the hall to the kitchen's door (front_door_inside to kitchen_door_hall_side: about -98 degrees)
+    mark("Mark_HomeFront", HOUSE, tuple(_w["front_door_inside"]), -98)
     mark("Mark_HomeStairFoot", HOUSE, tuple(_w["stair_foot"]), -90)
     mark("Mark_HomeStairTop", HOUSE, tuple(_w["stair_top"]), -90)
     mark("Mark_HomeBedroomDoor", HOUSE, tuple(_w["bedroom_door_landing_side"]), 0)
@@ -972,7 +975,9 @@ lamp("Kitchen_Fill", KIT, (-200, 0, 280), 45.0, (1.0, 0.82, 0.62), 900.0, shadow
 # end, and the air in its path is seen (the light pass's L2). The window is in the south wall at (-150, -320), 130 cm square.
 # (from the yard, 10 m out, it lit nothing inside: the hotel's backdrop starts at the house. Just inside the glass, aimed
 # down into the room; the tree and the rain are the light function's, so the sash need not cast them.)
-_moon = spot("Kitchen_Moonlight", KIT, (-150, -295, 228), (-150, 260, 0), 5000.0, (0.55, 0.68, 1.0), 30.0, 900.0)
+# Nov 15, his play: "pretty but a bit much ... you would only see that if there's no other light source in the
+# kitchen": the moon at half (5000 cd before), so the sash and the branches lie under the pendant's pool, not over it.
+_moon = spot("Kitchen_Moonlight", KIT, (-150, -295, 228), (-150, 260, 0), 2500.0, (0.55, 0.68, 1.0), 30.0, 900.0)
 _mc = _moon.get_component_by_class(unreal.LocalLightComponent)
 _mc.set_editor_property("light_function_material", MOON_LIGHT)   # L3: branches swaying, rain on the pane (ac.MoonMotion 0: none)
 _mc.set_editor_property("light_function_scale", unreal.Vector(160.0, 160.0, 160.0))

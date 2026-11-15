@@ -478,7 +478,12 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	// right and center". ac.StageWalls 1 brings that back.) A wall lifted for a story shot goes back when play resumes.
 	if (CVarACStageWalls.GetValueOnGameThread() == 0)
 	{
-		if (LiftedWalls.Num() > 0 && !bInCut && !bFilmHoldsCamera && !FACMenu::Get().IsOpen())
+		// In play nothing stays lifted. The film's flag is not trusted alone: a story shot that gave the camera back
+		// without clearing it left the bedroom's painted wall lifted for a whole retake (his play, Nov 15: "one of my
+		// bedroom walls is gone"). Seeing through his own camera is proof enough that no shot needs the wall.
+		const APlayerController* Viewer = UGameplayStatics::GetPlayerController(World, 0);
+		const bool bOwnView = Viewer && Viewer->GetPawn() && Viewer->GetViewTarget() == Viewer->GetPawn();
+		if (LiftedWalls.Num() > 0 && !bInCut && (!bFilmHoldsCamera || bOwnView) && !FACMenu::Get().IsOpen())
 		{
 			RestoreWalls();
 		}
@@ -868,7 +873,9 @@ void UACCombatSubsystem::PlaceCutCamera()
 		LiftWallsBetween(Best, To);
 		for (TActorIterator<AStaticMeshActor> It(World); It; ++It)
 		{
-			if (It->IsHidden() || It->ActorHasTag(TEXT("Cutaway")))
+			// doors, stairs and glass (make_sets.py's no_column) are things he passes through: lifting one leaves a hole
+			// in the house (his play, Nov 15: the bedroom door vanished as Axon limped out through it)
+			if (It->IsHidden() || It->ActorHasTag(TEXT("Cutaway")) || It->ActorHasTag(TEXT("NoColumn")))
 			{
 				continue;
 			}

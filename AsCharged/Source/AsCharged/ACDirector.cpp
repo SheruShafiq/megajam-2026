@@ -438,9 +438,15 @@ void AACDirector::TickAmbush(float Step)
 	// At the basin a board behind him gives, a second and a half before her blow: an attentive player turns round.
 	if (StepIndex == 0 && StepTime >= 1.2f && StepTime - Step < 1.2f)
 	{
-		if (const AActor* Hall = Find(TEXT("Mark_HomeHall")))
+		if (Find(TEXT("Mark_HomeHall")))
 		{
-			UACSoundBank::Play(this, TEXT("phone_ring"), 0.6f, 1.0f, 0.0f, Hall->GetRootComponent());
+			// heard through a floor: low and muffled. The file's bell is at 1.3-1.6 kHz and most of its energy at 8-12 kHz;
+			// played flat in his ear at x1.9 it was the "bizarre screeching" at the basin (his play, Nov 15)
+			if (UAudioComponent* Downstairs = UACSoundBank::PlayHeld(this, TEXT("phone_ring"), 0.16f))
+			{
+				Downstairs->SetLowPassFilterEnabled(true);
+				Downstairs->SetLowPassFilterFrequency(2600.0f);
+			}
 			StageDirection(TEXT("(downstairs, the telephone)"));
 		}
 	}
@@ -499,7 +505,7 @@ void AACDirector::TickAmbush(float Step)
 		Wife->SetActorLocationAndRotation(FVector(Behind.X, Behind.Y, Here.Z), Ahead.Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
 		Wife->Hold(EACHeld::KnifeForward, EACHeld::None);
 		UACSoundBank::Play(this, TEXT("step_wood2"), 0.55f, 0.9f);   // the board the comment always promised (his note 22)
-		UACSoundBank::Play(this, TEXT("knife_draw"), 0.7f);
+		UACSoundBank::Play(this, TEXT("knife_draw"), 0.22f);   // was 0.7: with its level gain it rang out at x7, a scrape at 8 kHz (Nov 15)
 		Wife->PlayClip(TEXT("Atk_Thrust_K"), 0.08f, 0.2f, true) || Wife->PlayClip(TEXT("Atk_Thrust"), 0.08f, 0.2f, true);
 		NextStep();
 	}
@@ -1288,6 +1294,8 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		break;
 
 	case EACBeat::Home:
+		bHomeEntering = false;
+		bHomeDoorShutting = false;
 		if (!Find(TEXT("Mark_HomeEnter")))
 		{
 			GoTo(EACBeat::DuelOne);   // a map without the kitchen
@@ -3481,7 +3489,12 @@ void AACDirector::TickBeat(float Step)
 			}
 			if (NowRing >= NextRing && (!Ring.IsValid() || !Ring->IsPlaying()))
 			{
-				Ring = UACSoundBank::PlayHeld(this, TEXT("phone_ring"), 0.42f);
+				Ring = UACSoundBank::PlayHeld(this, TEXT("phone_ring"), 0.2f);   // inside the house, through the open door: muffled
+				if (Ring.IsValid())
+				{
+					Ring->SetLowPassFilterEnabled(true);
+					Ring->SetLowPassFilterFrequency(3200.0f);
+				}
 				NextRing = NowRing + 7.4;
 				if (StepTime < 3.0f)
 				{
@@ -3594,7 +3607,78 @@ void AACDirector::TickBeat(float Step)
 				}
 			}
 		}
-		if (StepIndex == 0 && After(1.0f))
+		// talking to Axon (his play, Nov 15): F within reach of him; the prompt goes when Clyde walks off; after eight
+		// seconds of not going to him, a mark over Axon says where the scene is waiting
+		const auto TalkToAxon = [this, Player](float Waited) -> bool
+		{
+			const AACEnemy* Him = Brother.Get();
+			if (!Player || !Him)
+			{
+				return true;   // nobody to talk to: go on
+			}
+			const bool bNear = FVector::Dist2D(Player->GetActorLocation(), Him->GetActorLocation()) < 240.0f;
+			if (Waited > 8.0f && !bNear)
+			{
+				GoalMarker = Him->GetActorLocation() + FVector(0, 0, 210.0f);
+				GoalLabel = TEXT("Axon");
+			}
+			if (bNear)
+			{
+				return Pressed(TEXT("F  talk to Axon"));
+			}
+			if (Prompt == TEXT("F  talk to Axon"))
+			{
+				Prompt.Reset();
+				bWaitingForButton = false;
+			}
+			return false;
+		};
+		// his play, Nov 15 ("I wish I didn't teleport inside the house, but got to open the door and make my way to the
+		// kitchen"): in from the street at the front door (ACStreet.cpp), he walks the hall; the kitchen's door stands open
+		// for him, swings shut behind him once he is in, and the scene's first line waits for him
+		if (bHomeEntering || bHomeDoorShutting)
+		{
+			for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+			{
+				if (!It->ActorHasTag(TEXT("KitchenDoorLeaf")))
+				{
+					continue;
+				}
+				static TWeakObjectPtr<AActor> EntryLeaf;
+				static float EntryClosedYaw = 0.0f;
+				if (EntryLeaf.Get() != *It)
+				{
+					EntryLeaf = *It;
+					EntryClosedYaw = It->GetActorRotation().Yaw;   // first sight: as built, shut
+				}
+				if (bHomeEntering && Player && Table && ToTable < 330.0f)
+				{
+					bHomeEntering = false;
+					bHomeDoorShutting = true;
+					GoalLabel.Reset();
+					UACSoundBank::Play(this, TEXT("door"), 0.5f);
+				}
+				const float Want = EntryClosedYaw + (bHomeEntering ? 80.0f : 0.0f);
+				It->SetActorEnableCollision(!bHomeEntering && !bHomeDoorShutting);   // solid again only once it is shut
+				It->SetActorRotation(FRotator(0.0f, FMath::FixedTurn(It->GetActorRotation().Yaw, Want, (bHomeEntering ? 400.0f : 120.0f) * Step), 0.0f));
+				if (bHomeEntering)
+				{
+					GoalMarker = It->GetActorLocation() + FVector(0, 0, 150.0f);
+					GoalLabel = TEXT("Kitchen");
+				}
+				else if (FMath::IsNearlyEqual(FRotator::NormalizeAxis(It->GetActorRotation().Yaw - Want), 0.0f, 0.5f))
+				{
+					bHomeDoorShutting = false;
+					It->SetActorEnableCollision(true);
+				}
+				break;
+			}
+			if (bHomeEntering)
+			{
+				StepTime = 0.0f;   // the first line counts from his coming in
+			}
+		}
+		if (StepIndex == 0 && !bHomeEntering && After(1.0f))
 		{
 			Say(TEXT("VEE"), TEXT("There you are. I'd nearly given your plate to Axon."));
 			Pose(Wife, EACPose::Greet);
@@ -3609,8 +3693,14 @@ void AACDirector::TickBeat(float Step)
 			}
 			NextStep();
 		}
-		else if (StepIndex == 2 && ((ToTable < 260.0f && After(0.3f)) || After(7.0f)))   // never over the line before it (his blind-play night: walking straight up to Axon made his lines overlap)
+		// his play, Nov 15: "I want to be able to interact with Axon rather than he just proceeds to his next line": he
+		// goes on when Clyde goes to him and asks (TalkToAxon: F within reach; after a while a mark over him). The test
+		// hand waits seven seconds, as before. Never over the line before it (his blind-play night).
+		else if (StepIndex == 2 && After(0.3f) && (bAutoPlay ? After(7.0f) : TalkToAxon(StepTime)))
 		{
+			Prompt.Reset();
+			bWaitingForButton = false;
+			GoalLabel.Reset();
 			Say(TEXT("AXON"), TEXT("Your office rang. Twice. What did you tell them?"));
 			Pose(Brother, EACPose::Lean);
 			if (Brother)

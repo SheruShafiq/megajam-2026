@@ -249,13 +249,15 @@ void AACPlayerController::OnSprintEnd(const FInputActionValue& Value)
 
 void AACPlayerController::OnFire(const FInputActionValue& Value)
 {
-	if (FilmTakesButton())
-	{
-		return;
-	}
+	// A click on a fall's slate is always "another take", before the film can claim the press: a fall inside a story
+	// shot left the film owning the button, and the click was swallowed (Nov 15).
 	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
 	{
 		Mode->ChooseAfterFall(0);   // a click after a fall: this take again
+		return;
+	}
+	if (FilmTakesButton())
+	{
 		return;
 	}
 	if (AACCharge::Primary(this))
@@ -612,7 +614,9 @@ void AACPlayerController::PlayerTick(float DeltaTime)
 		static const bool bHoldOnBlur = !GIsEditor && !FParse::Param(FCommandLine::Get(), TEXT("ACAutoPlay"));
 		static bool bWasActive = false;   // armed only once the window has been in front (a launch can start behind)
 		const bool bActive = !FSlateApplication::IsInitialized() || FSlateApplication::Get().IsActive();
-		if (bHoldOnBlur && bWasActive && !bActive && !IsPaused())
+		// a fallen take is already waiting on its slate: holding it as well only hid the slate's keys (Nov 15)
+		const AACGameMode* Fallen = GetWorld() ? GetWorld()->GetAuthGameMode<AACGameMode>() : nullptr;
+		if (bHoldOnBlur && bWasActive && !bActive && !IsPaused() && !(Fallen && Fallen->DeadAge() >= 0.0f))
 		{
 			SetPause(true);
 			UE_LOG(LogTemp, Log, TEXT("AC: the window lost the front; the film is held"));
@@ -655,6 +659,11 @@ void AACPlayerController::PlayerTick(float DeltaTime)
 
 void AACPlayerController::OnInteractKey()
 {
+	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
+	{
+		Mode->ChooseAfterFall(0);   // after a fall: this take again (before the film can claim the press, as a click)
+		return;
+	}
 	if (FilmTakesButton())
 	{
 		return;
@@ -662,9 +671,5 @@ void AACPlayerController::OnInteractKey()
 	if (AACCharge::Throw(this))
 	{
 		return;   // the last charge: F throws what he took off them (lane/charge)
-	}
-	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
-	{
-		Mode->ChooseAfterFall(0);   // after a fall: this take again
 	}
 }

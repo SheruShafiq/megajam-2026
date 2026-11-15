@@ -107,6 +107,10 @@ bool AACDirector::TickStreet(float Step)
 	}
 	StreetClock += Step;
 	Hint = StreetClock < 9.0f ? TEXT("W A S D walk   MOUSE look   SHIFT hurry") : TEXT("");
+	// his play, Nov 15: "in the street I need to know where my house is, so that I don't get distracted into other
+	// places or lose my way": the mark the hall uses for the stair, over his own door, all the way there
+	GoalMarker = Door->GetActorLocation() + FVector(0, 0, 230.0f);
+	GoalLabel = TEXT("Home");
 
 	// the call: one line at a time, never over itself; a line with no recording yet is shown for its reading time
 	if (StreetLine <= StreetLines && StreetClock >= StreetNextAt && !UACSoundBank::IsSpeaking(this) && FPlatformTime::Seconds() >= VoiceEndsAt)
@@ -154,12 +158,27 @@ bool AACDirector::TickStreet(float Step)
 	// early, at a run, waits for the refusal; the self-play goes in once the call is over)
 	const bool bCallDone = StreetLine > StreetLines && StreetClock >= StreetNextAt + CVarACStreetDoorHold.GetValueOnGameThread();
 	const bool bAtDoor = FVector::Dist2D(Player->GetActorLocation(), Door->GetActorLocation()) < CVarACStreetDoor.GetValueOnGameThread();
-	if (bCallDone && (bAtDoor || bAutoPlay))
+	// his play, Nov 15: he opens his own door (F), and comes in by the front door to walk the hall to the kitchen,
+	// not set down inside it. The test hand goes straight in, as before.
+	bool bOpens = false;
+	if (bCallDone && bAtDoor && !bAutoPlay)
+	{
+		bOpens = Pressed(TEXT("F  open the door"));
+	}
+	else if (Prompt == TEXT("F  open the door"))
+	{
+		Prompt.Reset();
+		bWaitingForButton = false;
+	}
+	if (bCallDone && (bOpens || bAutoPlay))
 	{
 		bStreet = false;
 		ClearText();
 		Hint.Reset();
-		Place(Player, TEXT("Mark_HomeEnter"));
+		GoalLabel.Reset();
+		const bool bFront = !bAutoPlay && Find(TEXT("Mark_HomeFront")) != nullptr;
+		Place(Player, bFront ? TEXT("Mark_HomeFront") : TEXT("Mark_HomeEnter"));
+		bHomeEntering = bFront;
 		Player->ResetForTake(Player->GetActorTransform());
 		if (AACGameMode* GameMode = GetWorld()->GetAuthGameMode<AACGameMode>())
 		{

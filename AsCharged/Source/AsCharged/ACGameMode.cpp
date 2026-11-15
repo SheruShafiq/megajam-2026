@@ -305,6 +305,7 @@ void AACGameMode::Retake()
 	if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 	{
 		Combat->CancelExchange();
+		Combat->RestoreWalls();   // a take starts in a whole room, whatever the fall's last shot had lifted (Nov 15)
 	}
 	for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
 	{

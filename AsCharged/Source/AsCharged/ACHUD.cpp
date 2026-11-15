@@ -860,11 +860,20 @@ void AACHUD::DrawHUD()
 					const float Burn = SinceHealth / 0.7f;
 					if (IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() != 0)
 					{
-						const FLinearColor Stage = Burn < 0.2f ? FLinearColor(1, 1, 0.95f, 1) : (Burn < 0.5f ? FLinearColor(1.0f, 0.55f, 0.12f, 1) : FLinearColor(0.35f, 0.16f, 0.05f, 1.0f - (Burn - 0.5f) / 0.5f));
+						static const IConsoleVariable* FilmBurn = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FilmBurn"));
+						const bool bFlame = FilmBurn && FilmBurn->GetInt() != 0;
+						// ac.FilmBurn 0 (his play, Nov 15: "that explosion on my health bar looks very bad"): the frame flashes
+						// paper-white and dims out, smoothly, to its hollow outline; no flame over the corner of the picture
+						const FLinearColor Stage = !bFlame
+							? (Burn < 0.12f ? FLinearColor(1, 1, 0.95f, 1) : FLinearColor(0.93f, 0.91f, 0.86f, 0.9f * (1.0f - FMath::SmoothStep(0.12f, 1.0f, Burn))))
+							: (Burn < 0.2f ? FLinearColor(1, 1, 0.95f, 1) : (Burn < 0.5f ? FLinearColor(1.0f, 0.55f, 0.12f, 1) : FLinearColor(0.35f, 0.16f, 0.05f, 1.0f - (Burn - 0.5f) / 0.5f)));
 						DrawRect(FLinearColor(Stage.R, Stage.G, Stage.B, Stage.A * Show), X, Bottom, FrameW, FrameH);
-						// and a burn blooms in from that corner of the picture
-						const float Bloom = 1.0f - FMath::Pow(1.0f - FMath::Clamp(SinceHealth / 0.5f, 0.0f, 1.0f), 3.0f);
-						this->Burn(FVector2D(0.0f, H), 300.0f * S * Bloom + 4.0f * S, 0.55f * (1.0f - Burn), 91);
+						if (bFlame)
+						{
+							// and a burn blooms in from that corner of the picture
+							const float Bloom = 1.0f - FMath::Pow(1.0f - FMath::Clamp(SinceHealth / 0.5f, 0.0f, 1.0f), 3.0f);
+							this->Burn(FVector2D(0.0f, H), 300.0f * S * Bloom + 4.0f * S, 0.55f * (1.0f - Burn), 91);
+						}
 					}
 					else
 					{
@@ -1483,9 +1492,12 @@ void AACHUD::DrawHUD()
 
 	if (GameMode)
 	{
-		// Falling is a cut to black, then the slate for the next take.
+		// Falling is a cut to black, then the slate for the next take. A held film draws on top: the slate used to
+		// cover the held screen, whose menu then took every key and click unseen (his play, Nov 15: "none of the keys
+		// do anything ... they worked after I pressed esc").
 		const float Dead = GameMode->DeadAge();
-		if (Dead >= 0.0f)
+		const APlayerController* Holder = GetOwningPlayerController();
+		if (Dead >= 0.0f && !(Holder && Holder->IsPaused()))
 		{
 			// the Workprint: NG, the burn, the take rewritten (ac.Workprint 0: a cut to black and CUT)
 			const bool bSpoiled = DrawSpoiledTake(W, H, S, Dead, Player, Director);

@@ -18,6 +18,10 @@ static TAutoConsoleVariable<int32> CVarACWorkprintShow(TEXT("ac.WorkprintShow"),
 	TEXT("Test: 1 shows the exact parry's cut, 2 a missed parry's stroke, once, then sets itself back to 0 (a parry is never exact under the test hand)."));
 static TAutoConsoleVariable<int32> CVarACWorkprint(TEXT("ac.Workprint"), 1,
 	TEXT("1: the Workprint HUD (grease-pencil notes, the parry's cut, a spoiled take burns, the court's stamp crossed out); 0: the HUD as it was."));
+static TAutoConsoleVariable<int32> CVarACFilmBurn(TEXT("ac.FilmBurn"), 0,
+	TEXT("1: a fall and a lost frame of the strip burn open as flame (before Nov 15). 0: his play, Nov 15 (\"that explosion on my health bar looks very bad\", \"a sad looking explosion across the whole screen\"): the fallen frame goes down to black under its NG, and a lost frame flashes and dims out."));
+static TAutoConsoleVariable<int32> CVarACParryMarks(TEXT("ac.ParryMarks"), 0,
+	TEXT("1: an exact parry is struck through with a pencil cut and a splice, a missed one with a short red stroke (before Nov 15). 0: his play, Nov 15 (\"a big straight line got drawn\", \"a red line ... like a long flat rectangle out of nowhere\"): no marks; a parry is told by its sound, its sparks and the lens."));
 
 namespace
 {
@@ -358,6 +362,8 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 
 	// ---- The parry's cut: on an exact parry a wax-white slash through the frame, held boiling, then cut away;
 	// a pale splicing tape crosses the picture for a moment. A parry that misses: one short stroke that misses.
+	// (ac.ParryMarks 0, his play Nov 15: unexplained on screen, they read as glitches; the parry keeps its sound and sparks)
+	if (CVarACParryMarks.GetValueOnGameThread() != 0)
 	{
 		// The mark is copied when the parry lands: the next press of the knife resets the player's own record, and the
 		// cut must stay its whole 0.67 s however he mashes (claude-ui's note).
@@ -436,8 +442,14 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 			From = FVector2D(FMath::Clamp(P.X, W * 0.15f, W * 0.85f), FMath::Clamp(P.Y, H * 0.2f, H * 0.8f));
 		}
 	}
+	const bool bFlame = CVarACFilmBurn.GetValueOnGameThread() != 0;
 	const float BurnAge = Dead - 0.25f;
-	if (BurnAge > 0.0f && BurnAge < 1.2f)
+	if (!bFlame && BurnAge > 0.0f && Dead < 1.45f)
+	{
+		// his play, Nov 15: the held frame goes down to black, smoothly, under its NG; no flame across the picture
+		DrawRect(FLinearColor(0, 0, 0, EaseIn(FMath::Clamp(BurnAge / 1.0f, 0.0f, 1.0f))), 0, 0, W, H);
+	}
+	if (bFlame && BurnAge > 0.0f && BurnAge < 1.2f)
 	{
 		if (!bSizzled)
 		{
@@ -451,9 +463,9 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 	{
 		Pencil(TEXT("NG"), W * 0.66f, H * 0.36f, 150.0f, Wax, 0, Dead / 0.3f, 70);   // on top of the burn
 	}
-	if (Dead >= 1.2f && Dead < 1.45f)
+	if (bFlame && Dead >= 1.2f && Dead < 1.45f)
 	{
-		DrawRect(FLinearColor(1.0f, 0.98f, 0.94f, 1.0f), 0, 0, W, H);
+		DrawRect(FLinearColor(1.0f, 0.98f, 0.94f, 1.0f), 0, 0, W, H);   // the burn through to white
 	}
 	if (Dead >= 1.45f)
 	{

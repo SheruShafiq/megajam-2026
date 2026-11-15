@@ -186,6 +186,8 @@ private:
 	bool bShotOnPress = false;      // P8: the shot heard and seen in his arm on the press, the black a few frames after
 	bool bHomeMusicOut = false;
 	bool bKitchenDoorOpened = false;   // the kitchen's door, opened by him once the scene is said
+	bool bHomeEntering = false;        // in from the street by the front door, walking the hall: the scene waits (Nov 15)
+	bool bHomeDoorShutting = false;    // the kitchen's door swinging shut behind him as he comes in
 	/** The street the night opens on (claude-street2, ACStreet.cpp): Home begins off the bus when the map has it. */
 	bool EnterStreet();
 	bool TickStreet(float Step);
