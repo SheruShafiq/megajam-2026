@@ -37,6 +37,20 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 - [ ] A13. Seen in the frames: "F —" with no word in the court's fire exhibit; "Axon is gone. Up." while he is at the door.
 - [ ] A14. The light pass: the embers' own light (L1), L4, L2, L3 (below).
 - [ ] A15. The street opening S1-S5 (below), time-boxed.
+- [ ] N1. (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
+      Award. NVIDIA's zip (`D:\t\dl\plugin.zip`) has `StreamlineCore`, `StreamlineDLSSG`, `StreamlineReflex`; the
+      Nov 11 probe compiled them on 5.9 after `tools/dlss59-port.ps1` and they reported supported and loaded. Copy
+      them into `AsCharged/Plugins`, enable in the `.uproject`, on by default where the card supports frame generation
+      (RTX 40/50), a switch beside the DLSS one, Reflex on with it. **Time-box 3 h; fallback: off, today's DLSS
+      alone.** Proof: a packaged run's log showing frame generation active. Also, free: the next package's log must
+      show `Creating NGX DLSS Feature` (DLSS Super Resolution has never been proven in this game's package).
+- [ ] N2. (same yes) RTX Mega Geometry through the stock engine: `r.RayTracing.Nanite.Mode 2` (cluster acceleration
+      structures, NVIDIA's NVAPI cluster ops; see `NaniteResources.cpp`, `WindowsD3D12Device.cpp`) with
+      `Scripts/nanite_props.py` run on the dense generated props (written, never run). Judge on frames from the
+      player's camera and a package (zip size, frame time); may bear on A5. **Time-box 2 h; fallback: Nanite.Mode 0,
+      props as today.** On the entry form describe it exactly so: the engine's cluster ray tracing, not NvRTX.
+      Not reachable on 5.9 (checked): RTXDI, RTX GI, RTX path tracing, LSS Hair (NvRTX stops at 5.8), ACE (plugin
+      stops at 5.7; our bodies have no face shapes for Audio2Face).
 - [ ] His: P4's sheet (`devlog/look/nov15/p4_gun_sheet.jpg`), yes or no per tile; the lane's newer 141 (merge is his call).
 - [x] A1 done 02:10 (the pendant a pool, the fill cut, the sky lifted, moonlight in): framed, not played.
 **His question, Nov 15 02:05: are we using every trick of action games and films (camera, lens, post, UE features)?**
