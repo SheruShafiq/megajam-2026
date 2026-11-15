@@ -2736,6 +2736,7 @@ void AACDirector::TickBeat(float Step)
 				// A7 (his second play: "Vee seen standing then snapping to her knees"): the cut's first frame drew her last pose
 				// before the clip took hold; she is shown once it has
 				Wife->SetActorHiddenInGame(true);
+				Black = 1.0f;   // from the cut's own first frame
 				// (the video clip of him over her held the gun at his side, "not the posture of someone about to shoot":
 				// his aim, the one he praised in her fall, held on her instead)
 				FrameTwoShot(Player, Wife);
@@ -2746,9 +2747,12 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 1 && !bPressed)
 		{
-			if (Wife && Wife->IsHidden() && After(0.08f))
+			// A7: the cut opens on a splice's black, and lifts with her already down (the held clip takes a tenth of a second to
+			// hold: shown at 0.08 she was still standing). The step's own clock: After() waits out her line.
+			Black = StepTime < 0.22f ? 1.0f : FMath::Clamp(1.0f - (StepTime - 0.22f) / 0.12f, 0.0f, 1.0f);
+			if (Wife && Wife->IsHidden() && StepTime >= 0.22f)
 			{
-				Wife->SetActorHiddenInGame(false);   // A7: on her knees from the first frame she is seen
+				Wife->SetActorHiddenInGame(false);
 			}
 			AimAtExhibit();   // held on her every frame: the mouse no longer turns him (his second play)
 			if (After(0.6f))

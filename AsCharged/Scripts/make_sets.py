@@ -10,6 +10,7 @@
 #
 # The look: every set has one colour of light and is mostly dark. Shapes are plain boxes painted
 # with one flat, slightly uneven colour. Nothing here is a downloaded asset.
+import os as _os_local
 import math
 import random
 
@@ -175,6 +176,70 @@ def sky_material():
 PAINT = paint_material()
 GLOW = glow_material()
 SKY = sky_material()
+
+
+MOON_CODE = """
+// L3 (his word, Nov 15): the moon comes in through a window with a tree outside it and rain on the glass. The branches
+// (a generated silhouette, fal z-image) sway a little in the wind; their shadow is soft, as from far off (a blurred mip);
+// rain runs down the pane as dark threads drifting slowly. Never black: a shadow in moonlight is only less light.
+float2 sway = float2(sin(T * 0.55) * 0.012 + sin(T * 1.31) * 0.004, sin(T * 0.47 + 1.7) * 0.007);
+float branches = Texture2DSampleBias(Gobo, GoboSampler, UV * 0.9 + float2(0.05, 0.02) + sway, 2.2).r;
+float2 r = float2(UV.x * 7.0, UV.y * 1.6 - T * 0.11);
+float rain = Texture2DSample(Noise, NoiseSampler, r).g;
+rain = smoothstep(0.62, 0.80, rain) * (0.6 + 0.4 * sin(UV.x * 90.0));
+float lit = lerp(0.30, 1.0, branches) * (1.0 - 0.28 * rain);
+return lit.xxx;
+"""
+
+
+def moon_light_function():
+    """L3: the light function on the moonlight that comes in at the bedroom's and the kitchen's windows."""
+    tex_path = MAT_DIR + "/T_MoonBranches"
+    src = _os_local.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "SourceArt", "Look", "T_MoonBranches.png")
+    task = unreal.AssetImportTask()
+    task.set_editor_property("filename", src)
+    task.set_editor_property("destination_path", MAT_DIR)
+    task.set_editor_property("destination_name", "T_MoonBranches")
+    task.set_editor_property("replace_existing", True)
+    task.set_editor_property("automated", True)
+    task.set_editor_property("save", True)
+    tools.import_asset_tasks([task])
+    gobo = eal.load_asset(tex_path)
+    gobo.set_editor_property("srgb", False)
+    gobo.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_GRAYSCALE)
+    eal.save_asset(tex_path)
+    path = MAT_DIR + "/M_MoonLight"
+    mat = eal.load_asset(path) if eal.does_asset_exist(path) else tools.create_asset("M_MoonLight", MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(mat)
+    mat.set_editor_property("material_domain", unreal.MaterialDomain.MD_LIGHT_FUNCTION)
+    node = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -400, 0)
+    node.set_editor_property("code", MOON_CODE.strip())
+    node.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    pins = []
+    for pin in ("UV", "T", "Gobo", "Noise"):
+        item = unreal.CustomInput()
+        item.set_editor_property("input_name", pin)
+        pins.append(item)
+    node.set_editor_property("inputs", pins)
+    uv = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -800, -120)
+    clock = mel.create_material_expression(mat, unreal.MaterialExpressionTime, -800, 0)
+    g = mel.create_material_expression(mat, unreal.MaterialExpressionTextureObject, -800, 120)
+    g.set_editor_property("texture", gobo)
+    g.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_GRAYSCALE)
+    n = mel.create_material_expression(mat, unreal.MaterialExpressionTextureObject, -800, 260)
+    n.set_editor_property("texture", eal.load_asset("/Game/FX/T_FXNoise"))
+    n.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    mel.connect_material_expressions(uv, "", node, "UV")
+    mel.connect_material_expressions(clock, "", node, "T")
+    mel.connect_material_expressions(g, "", node, "Gobo")
+    mel.connect_material_expressions(n, "", node, "Noise")
+    mel.connect_material_property(node, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.recompile_material(mat)
+    eal.save_asset(path)
+    return mat
+
+
+MOON_LIGHT = moon_light_function()
 
 
 def _instance(name, parent):
@@ -905,7 +970,13 @@ lamp("Kitchen_LampSpill", KIT, (40, 0, 200), 160.0, (1.0, 0.76, 0.46), 700.0, sh
 lamp("Kitchen_Fill", KIT, (-200, 0, 280), 45.0, (1.0, 0.82, 0.62), 900.0, shadows=False)   # was 300: it flattened the room (his note 19: the stair's light is prettier)
 # his note 15 (the window's light): the moon comes in at the window, the sash's shadow across the floor and the table's
 # end, and the air in its path is seen (the light pass's L2). The window is in the south wall at (-150, -320), 130 cm square.
-spot("Kitchen_Moonlight", KIT, (-150, -1000, 470), (-150, 80, 0), 4200.0, (0.55, 0.68, 1.0), 9.0, 1800.0)
+# (from the yard, 10 m out, it lit nothing inside: the hotel's backdrop starts at the house. Just inside the glass, aimed
+# down into the room; the tree and the rain are the light function's, so the sash need not cast them.)
+_moon = spot("Kitchen_Moonlight", KIT, (-150, -295, 228), (-150, 260, 0), 5000.0, (0.55, 0.68, 1.0), 30.0, 900.0)
+_mc = _moon.get_component_by_class(unreal.LocalLightComponent)
+_mc.set_editor_property("light_function_material", MOON_LIGHT)   # L3: branches swaying, rain on the pane (ac.MoonMotion 0: none)
+_mc.set_editor_property("light_function_scale", unreal.Vector(160.0, 160.0, 160.0))
+_moon.set_editor_property("tags", [unreal.Name("MoonMotion")])
 lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0, shadows=False)
 lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
 # A home is in its small things: this is the minute the film asks the player to lose.
@@ -992,7 +1063,11 @@ lamp("Bedroom_Lamp", BED, (BHX - 50, -BHY + 230, 100), 900.0, (1.0, 0.76, 0.46),
 lamp("Bedroom_Moon", BED, (-40, -BHY + 70, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
 # the light pass, L2 (his word, Nov 15): the moon comes in at the window as a shaft the air shows, the sash across the
 # floor (the house's window is at (90, -460, 172) in the room's terms; the light stands in the yard, short of the hotel)
-spot("Bedroom_Moonlight", BED, (90, -1100, 520), (90, 40, 0), 4200.0, (0.55, 0.68, 1.0), 9.0, 1800.0)
+_moon = spot("Bedroom_Moonlight", BED, (90, -435, 232), (90, 200, 0), 5000.0, (0.55, 0.68, 1.0), 30.0, 900.0)
+_mc = _moon.get_component_by_class(unreal.LocalLightComponent)
+_mc.set_editor_property("light_function_material", MOON_LIGHT)   # L3: branches swaying, rain on the pane (ac.MoonMotion 0: none)
+_mc.set_editor_property("light_function_scale", unreal.Vector(160.0, 160.0, 160.0))
+_moon.set_editor_property("tags", [unreal.Name("MoonMotion")])
 mark("Mark_BedroomWindow", BED, (-40, -BHY + 10, 172), 90)   # where the street is heard from: drips, a passing car
 # The soft top light used to be a bare point just under the lid and burnt a white patch into it.
 # Now it is a ceiling light that can be seen, shining down: no patch, and a rim on heads and shoulders.

@@ -92,6 +92,11 @@ private:
 	UPROPERTY() TObjectPtr<ACameraActor> CutCamera;
 	UPROPERTY() TObjectPtr<APointLight> ClashLight;
 	float ClashGlow = 0.0f;
+	/** L1 (Nov 15): the embers of a bullet cut, each a small light thrown with them that falls, lands and dies (the engine's
+	 *  particle light drew nothing in three tests). Four, reused. */
+	struct FEmber { FVector At = FVector::ZeroVector; FVector Velocity = FVector::ZeroVector; float Age = -1.0f; float Life = 1.0f; float FloorZ = 0.0f; };
+	FEmber Embers[4];
+	UPROPERTY() TArray<TObjectPtr<APointLight>> EmberLights;
 	TWeakObjectPtr<AActor> TurnHolder;
 	/** Particle systems, built by Scripts/make_fx.py and loaded at play start. */
 	UPROPERTY() TObjectPtr<UNiagaraSystem> SparksFx;

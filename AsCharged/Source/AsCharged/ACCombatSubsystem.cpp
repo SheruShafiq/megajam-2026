@@ -13,6 +13,7 @@
 #include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
 #include "Components/PointLightComponent.h"
+#include "Components/LightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/PointLight.h"
 #include "Engine/StaticMesh.h"
@@ -115,6 +116,25 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		}
 	}
 
+	// L3 (his word, Nov 15): the moonlight at the bedroom's and the kitchen's windows carries a tree's swaying shadow and
+	// rain running down the pane (make_sets.py's M_MoonLight). ac.MoonMotion 0: plain moonlight.
+	{
+		static IConsoleVariable* MoonMotion = IConsoleManager::Get().RegisterConsoleVariable(TEXT("ac.MoonMotion"), 1,
+			TEXT("L3: the moonlight at the windows carries swaying branches and rain on the pane (1); 0: plain moonlight. Play start."), ECVF_Default);
+		if (MoonMotion->GetInt() == 0)
+		{
+			for (TActorIterator<AActor> It(&InWorld); It; ++It)
+			{
+				if (It->ActorHasTag(TEXT("MoonMotion")))
+				{
+					if (ULightComponent* Light = It->FindComponentByClass<ULightComponent>())
+					{
+						Light->SetLightFunctionMaterial(nullptr);
+					}
+				}
+			}
+		}
+	}
 	FActorSpawnParameters ColumnParams;
 	ColumnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor* Columns = InWorld.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, ColumnParams);
@@ -229,6 +249,8 @@ void UACCombatSubsystem::Sparks(const FVector& At, const FVector& Toward, int32 
 	}
 }
 
+static TAutoConsoleVariable<float> CVarACEmberLight(TEXT("ac.EmberLight"), 60.0f,
+	TEXT("L1: the candelas of each of a bullet cut's four embers as they are thrown (dying as they cool; 0: no light)."));
 static TAutoConsoleVariable<int32> CVarACBulletCut(TEXT("ac.BulletCut"), 1,
 	TEXT("L1 (Nov 15): a bullet cut out of the air throws bent air, sparks that skitter on the floor and embers that light it (1); 0: the old spray of sparks."));
 
@@ -252,6 +274,39 @@ void UACCombatSubsystem::BulletCut(const FVector& At, const FVector& Toward)
 	{
 		ClashLight->SetActorLocation(At);
 		ClashGlow = FMath::Max(ClashGlow, 1.3f);
+	}
+	// L1: four embers' lights, thrown back down the line with the sparks, low and a little wide; each finds the floor under it
+	if (EmberLights.Num() == 0)
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			if (APointLight* Lamp = GetWorld()->SpawnActor<APointLight>(APointLight::StaticClass(), FTransform::Identity, Params))
+			{
+				UPointLightComponent* Light = Lamp->PointLightComponent;
+				Light->SetMobility(EComponentMobility::Movable);
+				Light->SetIntensityUnits(ELightUnits::Candelas);
+				Light->SetIntensity(0.0f);
+				Light->SetAttenuationRadius(110.0f);
+				Light->SetSourceRadius(1.0f);
+				Light->SetLightColor(FLinearColor(1.0f, 0.55f, 0.18f));
+				Light->SetCastShadows(false);
+				EmberLights.Add(Lamp);
+			}
+		}
+	}
+	for (int32 Index = 0; Index < 4 && Index < EmberLights.Num(); ++Index)
+	{
+		FEmber& Ember = Embers[Index];
+		const FVector Out = Axis.RotateAngleAxis(FMath::FRandRange(-40.0f, 40.0f), FVector::UpVector).RotateAngleAxis(FMath::FRandRange(-25.0f, 10.0f), FVector::CrossProduct(Axis, FVector::UpVector).GetSafeNormal());
+		Ember.At = At;
+		Ember.Velocity = Out * FMath::FRandRange(90.0f, 240.0f);
+		Ember.Age = 0.0f;
+		Ember.Life = FMath::FRandRange(0.9f, 1.3f);
+		FHitResult Floor;
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(ACEmberFloor), false);
+		Ember.FloorZ = GetWorld()->LineTraceSingleByChannel(Floor, At, At - FVector(0.0, 0.0, 400.0), ECC_Visibility, Query) ? Floor.ImpactPoint.Z + 2.0f : At.Z - 140.0f;
 	}
 }
 
@@ -438,6 +493,33 @@ void UACCombatSubsystem::Tick(float DeltaTime)
 	const float Step = FMath::Min(static_cast<float>(FApp::GetDeltaTime()), 0.25f) * Base;
 	LastRealSeconds = Now;
 
+	// L1: the embers fly, fall, land and skid a little, and go out (the clash lamp's clock: a held frame holds them)
+	for (int32 Index = 0; Index < 4 && Index < EmberLights.Num(); ++Index)
+	{
+		FEmber& Ember = Embers[Index];
+		APointLight* Lamp = EmberLights[Index];
+		if (!Lamp || Ember.Age < 0.0f)
+		{
+			continue;
+		}
+		Ember.Age += Step;
+		if (Ember.Age >= Ember.Life)
+		{
+			Ember.Age = -1.0f;
+			Lamp->PointLightComponent->SetIntensity(0.0f);
+			continue;
+		}
+		Ember.Velocity.Z -= 980.0f * Step;
+		Ember.At += Ember.Velocity * Step;
+		if (Ember.At.Z < Ember.FloorZ)
+		{
+			Ember.At.Z = Ember.FloorZ;
+			Ember.Velocity = FVector(Ember.Velocity.X * 0.45f, Ember.Velocity.Y * 0.45f, -Ember.Velocity.Z * 0.25f);   // a small bounce, a skid
+		}
+		const float Left = 1.0f - Ember.Age / Ember.Life;
+		Lamp->SetActorLocation(Ember.At);
+		Lamp->PointLightComponent->SetIntensity(CVarACEmberLight.GetValueOnGameThread() * Left * Left);
+	}
 	if (ClashLight && ClashGlow > 0.0f)
 	{
 		ClashGlow = FMath::Max(0.0f, ClashGlow - Step / 0.16f);
