@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_bark_2",
+ "place": "the 114: in the fight",
+ "text": "[roaring in fury] You animals!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

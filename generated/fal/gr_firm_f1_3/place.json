@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_f1_3",
+ "place": "the 114: the firm",
+ "text": "[panicked] Not me, not me, not me!",
+ "voice": "Jessica",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

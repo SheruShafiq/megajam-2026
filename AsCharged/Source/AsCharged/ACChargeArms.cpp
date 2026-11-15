@@ -100,10 +100,11 @@ void AACCharge::TakeUp(EArm Kind)
 		return;
 	}
 	Arm = Kind;
+	ArmAt = FPlatformTime::Seconds();
 	Burst(Kind == EArm::Sword ? TEXT("takesword") : TEXT("takegun"));
 	if (Kind == EArm::Sword)
 	{
-		Him->Hold(EACHeld::Sword, EACHeld::Knife);
+		Him->Hold(EACHeld::Sword, EACHeld::None);   // the katana alone (his play: the knife hung in the other hand, doing nothing)
 		if (SwordMesh)
 		{
 			Him->RightItem->SetStaticMesh(SwordMesh);
@@ -117,7 +118,7 @@ void AACCharge::TakeUp(EArm Kind)
 	}
 	else
 	{
-		Him->Hold(EACHeld::Pistol, EACHeld::Knife);
+		Him->Hold(EACHeld::Pistol, EACHeld::None);   // the sawn-off alone
 		if (SawnOffMesh)
 		{
 			Him->RightItem->SetStaticMesh(SawnOffMesh);
@@ -251,7 +252,7 @@ void AACCharge::FireBlast()
 	{
 		const FMind& Mind = Minds[Index];
 		const AACCrowd* Body = Mind.Body.Get();
-		if (!Body || Mind.bReserve || Mind.State == EMind::Dead || (Mind.Role == ERole::Door && Count < 113))
+		if (!Body || Mind.bReserve || Mind.State == EMind::Dead || (Mind.Role == ERole::Door && Count < AACDirector::CountFour - 1))
 		{
 			continue;
 		}
@@ -263,6 +264,8 @@ void AACCharge::FireBlast()
 		}
 	}
 	Hit.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) { return A.Key < B.Key; });
+	// The dead in the cone go too: the floor in front of him is swept.
+	NudgeDead(Him->GetActorLocation() + Aim * Range * 0.45f, Range * 0.55f, Aim, 650.0f);
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	if (Combat)
 	{
@@ -290,9 +293,9 @@ void AACCharge::FireBlast()
 	Punch = FMath::Max(Punch, 9.0f * CVarChargePunch.GetValueOnGameThread());
 	if (!UACSoundBank::Exists(this, TEXT("charge_sawnoff")))
 	{
-		UACSoundBank::Play(this, TEXT("pistol"), 1.0f, 0.62f, 0.03f);
+		UACSoundBank::Play(this, TEXT("pistol"), 0.75f, 0.62f, 0.03f);
 	}
-	UACSoundBank::Play(this, TEXT("charge_sawnoff"), 1.0f, 1.0f, 0.04f);
+	UACSoundBank::Play(this, TEXT("charge_sawnoff"), 0.8f, 1.0f, 0.04f);
 	if (Combat)
 	{
 		Combat->Hitstop(0.06f);
@@ -332,7 +335,9 @@ void AACCharge::DoThrow()
 	Him->SetActorRotation(FRotator(0.0f, Dir.Rotation().Yaw, 0.0f));
 	Him->PlayBlow(TEXT("Atk_Heavy"), 0.98f, 0.1f);
 	Rage(1.0f, Arm == EArm::Sword);
-	UACSoundBank::Play(this, TEXT("swing"), 1.0f, 0.7f, 0.03f);
+	UACSoundBank::Play(this, TEXT("swing"), 0.7f, 0.7f, 0.03f);
+	Punch = FMath::Max(Punch, 6.0f);
+	Him->Kick(0.5f);
 
 	FThrown Flight;
 	Flight.Kind = Arm;
@@ -354,6 +359,9 @@ void AACCharge::DoThrow()
 		// The sword point first (its blade runs along +X); the gun tumbling.
 		Item->SetWorldLocationAndRotation(Start, Arm == EArm::Sword ? Dir.Rotation() : FRotator(0.0f, Dir.Rotation().Yaw, 0.0f));
 		Flight.Mesh = Item;
+		Flight.Trail.Add(Start);
+		// his play: the throw's sound "needs to be much better": the blade whirring away, from the blade
+		UACSoundBank::Play(this, UACSoundBank::Exists(this, TEXT("charge_throw")) ? TEXT("charge_throw") : TEXT("swing"), 0.9f, 1.0f, 0.04f, Item);
 	}
 	Throws.Add(Flight);
 	PutDown();
@@ -450,6 +458,24 @@ void AACCharge::TickArms(float DeltaSeconds)
 		const float Step = CVarChargeThrowSpeed.GetValueOnGameThread() * (Flight.Kind == EArm::Sword ? 1.0f : 0.7f) * DeltaSeconds;
 		const FVector From = Item->GetComponentLocation();
 		FVector To = From + Flight.Dir * Step;
+		if (Flight.Kind == EArm::Sword)
+		{
+			Item->AddLocalRotation(FRotator(0.0f, 0.0f, 1440.0f * DeltaSeconds));   // spinning about its own length as it goes
+			// The streak was nine steps long, red edged: a laser (the guns' red lines were cut for the same read). Now a
+			// short white tail, and every few hundredths a ring of torn air left where it passed, widening and fading.
+			Flight.Trail.Add(To);
+			if (Flight.Trail.Num() > 4)
+			{
+				Flight.Trail.RemoveAt(0);
+			}
+			const double Real = GetWorld()->GetTimeSeconds();   // the world's clock: the rings hold still in a hitstop, as the blade does
+			if (Real - Flight.WakeAt > 0.04)
+			{
+				Flight.WakeAt = Real;
+				Flight.Wake.Add(FVector4(To.X, To.Y, To.Z, Real));
+			}
+			Flight.Wake.RemoveAll([Real](const FVector4& Ring) { return Real - Ring.W > 0.3; });
+		}
 		if (Flight.Kind == EArm::SawnOff)
 		{
 			// The empty gun, end over end, at one of them.
@@ -463,7 +489,7 @@ void AACCharge::TickArms(float DeltaSeconds)
 				if (FVector::Dist(To, Head) < 70.0f)
 				{
 					Kill(Flight.Target, Flight.Dir.GetSafeNormal2D(), EKill::Thrown);
-					UACSoundBank::Play(this, TEXT("charge_clonk"), 1.0f, 1.0f, 0.05f);
+					UACSoundBank::Play(this, TEXT("charge_clonk"), 0.7f, 1.0f, 0.05f);
 					Item->DestroyComponent();
 					Throws.RemoveAt(Index);
 					continue;
@@ -477,7 +503,7 @@ void AACCharge::TickArms(float DeltaSeconds)
 			{
 				FMind& Mind = Minds[Other];
 				AACCrowd* Body = Mind.Body.Get();
-				if (!Body || Mind.bReserve || Mind.State == EMind::Dead || (Mind.Role == ERole::Door && Count < 113))
+				if (!Body || Mind.bReserve || Mind.State == EMind::Dead || (Mind.Role == ERole::Door && Count < AACDirector::CountFour - 1))
 				{
 					continue;
 				}
@@ -497,7 +523,14 @@ void AACCharge::TickArms(float DeltaSeconds)
 							Combat->SlowBeat(0.4f, 0.3f);
 						}
 					}
-					UACSoundBank::Play(this, TEXT("charge_skewer"), 0.9f, 1.0f + 0.06f * Flight.Carried.Num(), 0.03f);
+					UACSoundBank::Play(this, TEXT("charge_skewer"), 0.6f, 1.0f + 0.06f * Flight.Carried.Num(), 0.03f);
+					// each one taken: a burst, a catch in time, the lens kicked
+					Bleed(Chest, Flight.Dir + FVector(0, 0, 0.2f), 24, 520.0f);
+					if (UACCombatSubsystem* Catch = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+					{
+						Catch->Hitstop(0.05f);
+					}
+					Punch = FMath::Max(Punch, 6.0f);
 				}
 			}
 		}
@@ -519,8 +552,17 @@ void AACCharge::TickArms(float DeltaSeconds)
 			UACSoundBank::Play(this, Flight.Kind == EArm::Sword ? TEXT("charge_thunk") : TEXT("charge_clonk"), 0.9f, 1.0f, 0.05f);
 			if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 			{
-				Combat->Sparks(Item->GetComponentLocation(), -Flight.Dir, 10, 380.0f);
+				// it lands: a spray of sparks off the stone, a second up, the lens kicked, a beat held
+				Combat->Sparks(Item->GetComponentLocation(), -Flight.Dir, 34, 620.0f);
+				Combat->Sparks(Item->GetComponentLocation(), FVector(0, 0, 1.0f) - Flight.Dir * 0.3f, 14, 420.0f);
+				if (Flight.Kind == EArm::Sword)
+				{
+					Combat->Hitstop(0.06f);
+					UACSoundBank::Play(this, TEXT("charge_boom"), 0.35f, 1.3f, 0.03f);
+				}
 			}
+			Punch = FMath::Max(Punch, Flight.Kind == EArm::Sword ? 9.0f : 4.0f);
+			Flight.Trail.Reset();
 			if (Flight.Kind == EArm::SawnOff)
 			{
 				Flight.StuckAt = T - 0.4;   // nothing to carry: it simply drops

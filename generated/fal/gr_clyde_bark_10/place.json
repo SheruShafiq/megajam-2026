@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_bark_10",
+ "place": "the 114: in the fight",
+ "text": "[sobbing with rage] He was my brother!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

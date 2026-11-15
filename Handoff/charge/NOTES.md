@@ -168,6 +168,161 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
   `%LOCALAPPDATA%\AsCharged\Saved` (my files removed from it, the driver told on the board). Before a packaged run:
   check no `AsCharged*` process is running.
 
+## 10. "Nothing to improve left?" (his challenge, 20:35-21:15)
+Three things a player would feel, in order of fun bought:
+- **The pass:** Shift at a line of them goes through up to four; their eyes go out as he passes, sparks at each, they
+  stand held (time on them nearly stopped) and fall together 0.4 s later, his blade going home (`charge_sheath`,
+  fal $0.002). A cutting dash waits 0.8 s for the next (0.35 s otherwise). The test hand dashes through now and then:
+  3-5 passes a run, no error. Seen in frames: the held group and the sparks; the fall reads; the hold is short.
+- **His own light** (`ac.ChargeHisLight`, 700 cd, 3 m, figures only, close on the lens side): the follow spot casts
+  shadows, so in a press he stood in theirs and at the hall's dark end he was a silhouette. Tried 260 (too dim), 800
+  at 4.2 m (the press round him went chalk white); 700 at 3 m, 0.9 m from him, reads in every frame checked.
+- **The dead react** (`ac.ChargeNudge`): bodies on the floor are thrown aside by his dash and step and swept by a
+  blast, once a moment each (stacked shoves once threw bodies across the hall). The end report now says where the
+  dead lie: in four runs all settled bodies within 61 cm of the floor (34 in three of them) and none outside the hall.
+- **Dying lamps** pop and rain sparks. Not caught from his camera (a lamp dies over or behind him); the pop shows as
+  the floor brightening.
+- Paused 20:45-21:00 at his word (he was testing): nothing of the lane ran on the PC.
+- **The 114th gets a closing shot** (the scene's one cut, a major beat; `ac.ChargeEndShot`): as the last falls the
+  camera drops low beside him, looking up, pushing in slowly, held until the film cuts to the judge. Five runs framed:
+  his last shot, his knife, the sword across his shoulders. Fixed on the way: his camera flashed back for a frame before
+  the judge's cut; his last step once carried him onto the lens (closer than a metre he is not drawn), so the shot now
+  places itself again.
+
+- **Packaged again (21:52), measured clean** (nothing else running; the driver's frame file put back after): beat 21 at
+  1080p mean 12.4 ms (81 fps), worst 63 ms, 4 of 3,488 frames over 33 ms. Tonight's additions (his light, the shoves,
+  the pass) cost about 1.6 ms against the 10.8 ms of the first package. His RTX 4060 laptop: not measured.
+- A one-time tip at the tenth kill if the pass has not been found: "SHIFT through a line of them."
+
+## 11. His wife's and brother's play (Nov 14 night): five notes, all taken (22:00-23:15)
+They "loved the finale scene". The build they played was main at 3435ea5 (the lane merged at 20:20: no pass, no
+light of his own, no closing shot). Main has since made the count 141 (`AACDirector::CountFour`, his word); merged in.
+1. **The gun lines** were distracting with every shot knocked aside: off; a gun's tell is a glint at its muzzle in the
+   moment before it fires (Space still sends that bullet back). `ac.ChargeTellLines 1` restores the lines.
+2. **They spam-clicked and the hall went by too fast:** a kill gave the cut back at once and an early press became a
+   pistol shot. Now a 0.3 s beat after each kill (`ac.ChargeKillBeat`), a press in it waits for it, and the hit-stop is
+   0.11 s (was 0.085). The test hand: 141 in 40-46 s (114 in 30-35 before).
+3. **Clyde's words on entering** (voiced in his voice, $0.012): "Which one of you is the handler?" over the opening
+   picture, the firm goes quiet, then "You put her in my house." as he begins (from the script: the office placed Vee
+   and Axon with him; "They all wore the same face").
+4. **What is different here:** one sentence over the keys for nine seconds, "Nothing here can touch him. Forget the
+   guard: cut, and dash through them."; the key line is LMB cut / SHIFT dash / F throw (one verb a key: the Workprint
+   reads the last word as the verb).
+5. **The judge's end** ("not posed correctly or angled correctly"; his "also an animation/posing issue"): from behind
+   his shoulder he held both blades up, which read as giving up, and his head was out of the picture. Tried: a
+   three-quarter low view (the bench stood in front of him) and his heavy clip (it begins in a crouch). Now square from
+   the side: the judge over the bench on the left, Clyde under it on the right with one blade raised over his head,
+   the strike pose starting 0.2 s before the gavel lands, his light on through the shot. Framed; the gavel's own swing
+   is small at this size.
+- **141 packaged, measured** (23:10, alone on the PC): beat 21 mean 13.7 ms at 1080p, worst 32.4 ms, none over 33 ms.
+  The PC was busier than at 21:52 (beat 22 at 11.6 ms against 6.6), so 141 costs about what 114 did.
+- Two lane editors were found open at once (a stop reported success and left it running); both closed, the level
+  rebuilt in one. Check the count after a stop.
+
+## 12. His play of the 141 (Nov 14, 23:20): ten notes, all taken (23:20-00:20)
+- **"You put her in my house" twice:** the take itself was two takes back to back (two bursts of voice, measured).
+  Now screamed once ("You put her in my house!", over the opening picture); the handler line gone ("he doesn't wanna
+  know"); as he takes control the whole hall turns on him (`AACCharge::Roar`), the talk stops, the nearest shout.
+- **The camera went high on every melee hit:** it rode back 170 cm and up 110 in a press; now a quarter of that
+  (`ac.ChargePress` 0.25).
+- **His screams in the fight:** ten lines in his voice ("I loved her!", "You animals!", "What haven't I done for you?!",
+  "Why me?!", "Eleven years!", "She was my wife!", "Look at me!", "Who's next?!", "You took everything!", "He was my
+  brother!"), one every 4.5 s at most, each once before any repeats. Three were trimmed by their shape (a long breath
+  before one, one said twice). Not heard.
+- **The sword's parries:** with the katana, what comes at him is cut aside with one fast stroke (cut or sweep in turn),
+  sparks off the blade, the steel ringing; the knife keeps its deflect.
+- **The firm walked without walking:** the walking clips under whatever pose each holds (a gun stays up).
+- **The firm speaks:** twenty shouts in five stock voices no one else in the film has, a woman's for the women's
+  bodies ("Call security!", "Who is this?!", "Not me, not me, not me!", "He's got a blade!", "Run!" ...), one each
+  at most, more in the seconds after his scream. "Not me" is a plea: the brief said nobody pleads; his word now.
+  One line ("Shoot him!") was refused by the voice service's content filter; "Somebody grab him!" instead.
+- **"A lot more blood":** every blade kill throws two sprays (about three times the drops), shots and blasts too, red
+  where white sparks were (`ac.ChargeBleed`). Still brief and nothing stays (Teen, CLAUDE.md rule 4).
+- **Black and white, only the blood red:** see `make_charge_look.py`: the scene's blood in a key green, a post-process
+  that turns everything grey but that green, which becomes red. The first grey was nearly black (the hall is lit in
+  red); the grey now leans on each pixel's brightest channel. On through the dream judge; the court is in colour.
+- **The judge standing, no background, the side view breaking the illusion:** seated (set 30 cm lower behind the
+  bench, as the court's judge is), seen from low behind Clyde's left shoulder with the red wall and the bench light
+  behind; Clyde's own cut paced across the shot to land a beat after the gavel. Fixed on the way: a step still
+  running at the end pulled him out of the shot; his light lit the bench behind him.
+- Voices: fal ElevenLabs, about $0.05 for 31 lines.
+
+## 13. After his ten notes (00:20-01:40, Nov 15)
+- **The driver's gun pass merged** (every pistol body's arm aims at Clyde by itself). Their check flagged the 141's
+  gunmen 20-45 times a run. Measured from my side: gunmen edging sideways while they wait walked with the aimed pose
+  above walking legs (23-30 degrees off); they now carry the gun down while they walk and raise it when they stand
+  (68-88 flags a run, then 12). The 12 left are still bodies facing Clyde with nothing of the charge acting on them;
+  sent to the driver with names and the command. Tried and taken out: every frame for gun-out bodies (no better).
+- **Packaged Shipping** with the black and white: to the end card, no crash; the green-keyed blood and the grey both
+  survive cooking; beat 21 mean 13.6 ms at 1080p (the PC busy: the other beats as slow).
+- **His lines heard:** mastered 3 dB under his grunts and under the music bed; now louder, the music steps back under
+  each, and one about every 4 s (was every 12). A run: 11 of his lines, 26 shouts from the firm.
+
+- **Checked in frames (01:40-02:00):** the katana's parry (a cut through what came at him, sparks off the blade;
+  the burst made a notch smaller, it hid him for a frame); the hall turning on him at his scream (within a second the
+  firm comes from all sides); dead lamps keep a little more glow in black and white (the far hall went black). New: the
+  last of them goes down in the scene's biggest spray under the low closing shot. Test switch -ACChargeKeepSword.
+
+## 14. His second play of the 141 (Nov 15, 02:10): "a delight to play ... I LOVE IT!"
+His notes: the dialogue a little hard to make out (and, his word, an audio balancing issue: some effects a tad loud);
+death sounds; the blood to drop on the ground, stay and bleed around; Clyde laughing now and then for the madness.
+- **Hearing him:** his fight lines are subtitled as he screams them (the director's Speaker/Line, cleared after);
+  the per-kill drum (it was the loudest thing in the scene, 4-5 dB over the voices), the boom, the cut and the hit
+  come down, and down again under each of his lines with the music; the firm's shouts up a little.
+- **Death cries:** ten in the firm's five voices, cut short, one a beat in a multi-kill (one refused by the voice
+  service's filter, "a gasp and a moan", rewritten).
+- **Laughs:** three takes in his voice, after a run of three or more at once or after a pass falls, one a 7 s at most.
+- **Blood on the floor:** drops where the spray lands, a pool spreading under each body once it lies still (over 3 to
+  4.5 s, to 55-80 cm). His word was "stay": CLAUDE.md rule 4 (Teen) says blood is brief and leaves nothing behind, and
+  pools under 141 bodies in a grey picture could read as more than a Teen rating's limited blood. So every stain fades
+  after 10 s (`ac.ChargeStainLife`); told him plainly, his call if he wants them to stay.
+- Voices: fal ElevenLabs about $0.02 (13 lines).
+
+## 15. His third play of the 141 (Nov 15, ~01:40): F is "SICK"; seven notes
+- **Stuck at 116 in an auto-parry loop** (mine): each knocked-aside shot turned him to the shooter and pushed him back,
+  a move that held his next cut; late in the hall four guns kept him in it. Now an auto-parry costs nothing (no push,
+  no turn), one deflect a quarter second, at most three guns at once, the katana's parry upper-body only.
+- **"Crashed" after N:** not a crash. His log ends "Closing by request" (UGameEngine::HandleExitCommand), no crash
+  report. Told the driver (theirs: N stops at the end card, the end returns to the title, NOW.md C0).
+- **The knife in his other hand:** one thing in his hands at a time (katana or sawn-off alone; the pistol alone for a
+  shot; the knife moved to his left for a knife parry, whose deflect is the left arm's).
+- **The cut "a white rectangular bar":** first a crescent (then "a bunch of hills from a distance": one size, bowed
+  up); now a blade's swing measured in the world at the body, diagonal high to low, a comet's shape, red inner edge.
+- **The counter "visually sucks":** redrawn as one block in the HUD's own type and grease pencil (ACHUD friends the
+  charge; the director's count hidden in the vent): COUNT FOUR, the number large and kicking, a ledger of tally marks
+  in fives, the chain as a pencil line, what is in his hand under it.
+- **The mix:** every sound the 141 plays measured (loudest 400 ms) against its volume; the frequent ones that sat 4-8
+  dB over his voice brought to about -19 to -22. The game-wide balance is the driver's (NOW.md C1, a gain table).
+- **The camera "doesn't feel dynamic or intelligent":** it reads the fight now: closer and lower when he chases, back
+  and higher when they press round him, the frame led toward where he goes and where they stand, a 70 degree lens.
+
+## 16. His fourth play of the 141 (Nov 15, ~02:30): "very fun ... We are making something really fun here"
+His notes and what was done (commit `dead1b8c`; framed offscreen, not played):
+- **The dash "is subpar"; "auto zoom straight to them regardless of distance".** SHIFT is a flash step to whoever is in
+  front of him at any range. It cuts everyone on the line (up to six), with a thrust, two tracers, sparks, its own sound
+  (`charge_flash`) and the lens punching in. 0.55 s between steps (`ac.ChargeFlashStep 0`: the old dash).
+- **"A cool down based little super attack".** Q is his fury: up to eight of the nearest within 16 m, one step each in a
+  tenth of a second, all held cut, then falling together. It darkens the picture's edges and has its own sound
+  (`charge_super`). It comes back in 15 s (`ac.ChargeSuperCooldown`). The HUD shows "Q  FURY" when it is ready. The hook
+  is in `ACPlayerController::OnQuitKey`, after the menu and choice checks (the driver's file).
+- **"Hard to tell why I have the katana sometimes".** The HUD names what he holds and what it does ("KATANA  F throws
+  it", "SAWN-OFF  2 shells", "KNIFE  PISTOL 6"), red for a moment after a pickup. Weapons on the floor within 26 m get a
+  red pencil ring.
+- **"I don't see any blood spilled on the floor".** Each kill leaves a splash, then a pool spreads under the body from
+  0.6 s (85 to 125 cm over two seconds).
+- **The throw's effects and sound.** It has its own sound on the blade (`charge_throw`) and spins on its length. It has a
+  short white tail and leaves rings of torn air that widen and fade, on the world's clock, so they freeze in a hitstop. A
+  first, red-edged streak nine steps long read as a laser; it is gone. A skewer bleeds and stops time for 0.05 s; hitting
+  the wall gives 48 sparks and a camera kick. The rings could not be told apart in offscreen frames (0.4 s apart): his
+  play judges them.
+- **The dream judge "doesn't match the one in the court"; "the hammer orientation is completely wrong".** The standing
+  swing clip is gone. From the last kill he presides seated, the gavel's head on a sound block (the court's mesh). The
+  blow is the court's routine (`AACCharge::TickDreamGavel`, after `ACDirector::TickBench`): his arm is solved to the
+  block, and the head is raised face down and brought down flat, slowed to 0.8 s. It rests on the block afterwards. The
+  dead near his bench are hidden for the shot (a corpse's legs stood up over it).
+- Still open: in the judge shot Clyde shows only as the top of his head under the bench (the camera is
+  `Shot_DreamJudge` in `make_sets.py`). Lowering it needs a level rebuild.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
@@ -177,6 +332,11 @@ effects". Then: "you fully own this task and are supposed to perfect this experi
 | Nov 14 16:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sawnoff x2, takes, swings, slices, skewer, thunk, clonk | about $0.02 |
 | Nov 14 17:00 | Rodin Gen-2.5-High via `gen_held.py` | Katana | 0.5 credit (400.5 -> 400.0) |
 | Nov 14 17:50 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_rage_1..6, gr_clyde_cry_1..2 (his voice) | about $0.03 |
+| Nov 14 20:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sheath | about $0.002 |
+| Nov 14 22:20 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_handler, vo_hall_house (Clyde's voice; retired 23:30) | about $0.012 |
+| Nov 14 23:25 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_scream, gr_clyde_bark_1..10, gr_firm_*_1..4 (31 lines; one refused and rewritten) | about $0.05 |
+| Nov 15 02:15 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_laugh_1..3, gr_firm_*_die_1..2 (13 lines; one refused and rewritten) | about $0.02 |
+| Nov 15 02:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_flash, charge_super, charge_throw | about $0.01 |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.

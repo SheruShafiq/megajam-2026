@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_f2_2",
+ "place": "the 114: the firm",
+ "text": "[screaming] He's got a blade!",
+ "voice": "Alice",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

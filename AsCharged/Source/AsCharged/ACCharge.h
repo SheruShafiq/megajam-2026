@@ -48,8 +48,15 @@ public:
 	static bool Throw(const UObject* WorldContext);
 	/** Shift pressed: a dash. */
 	static void Dash(const UObject* WorldContext);
+	/** His scream on walking in: the whole hall turns on him at once. */
+	static void Roar(const UObject* WorldContext);
+	/** Q (his play: "a cool down based little super attack"): time slows and he goes through the nearest eight. */
+	static bool Fury(const UObject* WorldContext);
+	/** The dream judge's blow, the court's own (no clip: his arm solved to a block, the head raised and brought down
+	 *  flat): starts it and returns the seconds to the block. */
+	static float StrikeDream(const UObject* WorldContext);
 	/** The line of fire, the hit and the chain: drawn over the picture by the HUD. */
-	static void DrawOverlay(UCanvas* Canvas, const APawn* Him);
+	static void DrawOverlay(UCanvas* Canvas, const APawn* Him, class AACHUD* Hud = nullptr);
 
 	int32 GetCount() const { return Count; }
 	int32 GetChain() const { return Chain; }
@@ -83,6 +90,9 @@ private:
 		double StuckAt = -1.0;
 		TArray<int32> Carried;
 		int32 Target = -1;   // the thrown shotgun flies at one figure
+		TArray<FVector> Trail;   // where the blade has been, for its streak
+		TArray<FVector4> Wake;   // rings of torn air it leaves behind it: where (xyz) and when (w, real seconds)
+		double WakeAt = 0.0;
 	};
 
 	struct FMind
@@ -107,6 +117,12 @@ private:
 		int32 Health = 1;         // a heavy takes two        // far from him: animated at a low rate, feet still (the crowd's cost, measured)
 		FVector Shove = FVector::ZeroVector;   // a living body knocked back by a kill beside it    // on a thrown sword, then dropped where it stuck
 		float Eyes = 1.0f;
+		double NudgedAt = -10.0;  // real seconds: a body on the floor is shoved once a moment, never stacked
+		bool bSpoke = false;      // one shout each, at most
+		bool bStriding = false;   // walking now (the legs on the walking clips, the pose held above the hips)
+		uint8 StrideFrom = 0;     // the pose (EACPose) kept above the hips while it walks, and shown again when it stops
+		double CutAt = -1.0;      // cut by his dash as he passed: it stands, held, until then, and falls with the rest of the line
+		FVector CutDir = FVector::ForwardVector;
 	};
 
 	void Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Start, const AActor* End);
@@ -166,13 +182,20 @@ private:
 	TArray<TWeakObjectPtr<class AStaticMeshActor>> Pillars;
 	double CloseUntil = 0.0;
 	bool bClosing = false;
+	FVector EndLens = FVector::ZeroVector;   // the low shot on the 114th, fixed when it begins
 	float PressEased = 0.0f;
+	// The camera that reads the fight (his play: "the camera doesn't feel dynamic or intelligent"), eased values.
+	float CamCrowd = 0.5f;         // 0: chasing loose ones, 1: packed round him
+	FVector CamLead = FVector::ZeroVector;   // the camera's centre led ahead of him (world, cm)
 	float TightEased = 0.0f;   // the camera held close while he moves fast   // how hemmed in he is, eased: the camera rides back and up
 	int32 StartArm = 0;
 	double ReAimAt = 0.0;
 	/** A cut, drawn over the picture for a tenth of a second: the ink look's way of saying "cut" (no blood). */
 	struct FSlash { FVector At = FVector::ZeroVector; FVector Dir = FVector::ForwardVector; double When = 0.0; bool bSword = false; };
 	TArray<FSlash> Slashes;
+	bool bDashCut = false;     // this dash passes through a line of them
+	int32 DashCuts = 0;
+	double AutoDashCutAt = 0.0;   // the test hand
 	double CountPulseAt = -100.0;          // real seconds of the last kill: the count flashes
 	TArray<double> RecentKills;            // real seconds, for the tally of a many-at-once
 	int32 TallyShown = 0;
@@ -215,11 +238,73 @@ private:
 	int32 HeaviesStaggered = 0;
 	double RageAt = -100.0;
 	UPROPERTY() TObjectPtr<class UPointLightComponent> KillLight;   // a flash where a body is cut
+	/** His play: the scene in black and white, only the blood red (ac.ChargeMono). The blood in a key green that the
+	 *  post-process turns red (Handoff/charge/make_charge_look.py makes both). */
+	UPROPERTY() TObjectPtr<class UNiagaraSystem> MonoBlood;
+	UPROPERTY() TObjectPtr<class APostProcessVolume> Mono;
 	double KillLightAt = -100.0;
+	UPROPERTY() TObjectPtr<class UPointLightComponent> HisLight;   // rides with him on the lens side: figures only, so he is never a silhouette in a press
 	double FlareAt = -100.0;               // the hall's lamps flare (the flourish) or pulse (every tenth of a chain)
 	float FlareStrength = 0.0f;
 	void React(const FVector& At, float Radius, float Push, bool bHeavy);
 	bool Spaced(const TCHAR* Kind, double Gap);
+	/** Blood where a blade or a bullet lands (his play: "a lot more blood"; brief, nothing stays). */
+	void Bleed(const FVector& At, const FVector& Dir, int32 Drops, float Speed);
+	/** One of his screamed lines in the fight ("I loved her!"), never two near each other. */
+	bool Bark();
+	/** The music bed at a level, kept under his screamed lines while one plays. */
+	void SetMusic(float Level, float Fade);
+	float MusicWant = 0.5f;
+	double DuckUntil = 0.0;
+	int32 BarksSaid = 0;
+	/** Sound effects under one of his lines step back (his play: "some sound effects feel a tad too loud"). */
+	float SfxLevel() const;
+	double SubtitleUntil = 0.0;
+	FString SubtitleShown;
+	double LaughAt = -100.0;
+	double AutoParryAt = -100.0;
+	int32 LedgerFrom = 0;
+	void DoSuper();
+	void TickSuper();
+	TArray<int32> SuperQueue;
+	TArray<int32> SuperMarked;
+	double SuperStepAt = 0.0;
+	double SuperReadyAt = 0.0;
+	double SuperAt = -100.0;
+	bool bSuper = false;
+	int32 Supers = 0;
+	int32 FlashSteps = 0;
+	double ArmAt = -100.0;
+	/** The dream judge's gavel struck as the court's is (his play: "the hammer orientation is completely wrong in the
+	 *  dream sequence"): the head held to a block on his bench, raised and brought down, a face meeting it. */
+	TWeakObjectPtr<class AACFighter> DreamJudge;
+	TWeakObjectPtr<AActor> DreamBlock;
+	bool bDreamResting = false;
+	double DreamStrikeAt = -1.0;   // real seconds: when the dream judge began to raise the gavel (-1: not yet)
+	void TickDreamGavel();
+	double KnifeLeftUntil = -100.0;   // game seconds: the knife in his left hand for a parry (its deflect is the left arm's)
+	bool Laugh();
+	/** A cry from one of the firm as it is cut down, in its own voice (his play: "sounds of people dying"). */
+	void FirmDies(int32 Index);
+	/** Blood on the floor (his play: "drop on the ground and stay and bleed around"): drops where the spray lands, a pool
+	 *  that spreads under each body once it lies still; every stain fades after ac.ChargeStainLife (rated for teens). */
+	struct FStain { TWeakObjectPtr<class UDecalComponent> Decal; double Born = 0.0; float Grow = 0.2f; float From = 0.2f; };
+	TArray<FStain> Stains;
+	struct FPoolDue { int32 Index = -1; double At = 0.0; };
+	TArray<FPoolDue> PoolsDue;
+	UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> StainMat;
+	void Stain(const FVector& At, float Radius, float Delay, float Grow, float From);
+	void TickStains();
+	int32 ShoutsSaid = 0;
+	double BarkAt = -100.0;
+	TArray<int32> BarkBag;
+	/** A shout from one of the firm, in a voice for its body. */
+	void FirmShout(int32 Index);
+	double RoarAt = -100.0;
+	/** The firm walks when it moves (the walking clips under the pose it holds). */
+	void TickStrides(float DeltaSeconds);
+	/** The dead on the floor are moved by what he does among them: shoved along Dir, stronger nearer At. */
+	void NudgeDead(const FVector& At, float Radius, const FVector& Dir, float Speed);
 	TMap<FString, double> SoundAt;
 	int32 KillsBy[static_cast<int32>(EKill::Count)] = {};
 	EArm Arm = EArm::Pistol;

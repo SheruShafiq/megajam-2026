@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_m3_3",
+ "place": "the 114: the firm",
+ "text": "[terrified] Run!",
+ "voice": "Daniel",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

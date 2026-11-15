@@ -186,6 +186,7 @@ void AACDirector::EndPreview()
 	}
 }
 
+
 namespace
 {
 	const float StrikeLands = 0.50f;   // was 0.62 (his note 1, Nov 14: the three strikes a little faster)   // seconds from the judge beginning to raise the gavel to its head meeting the block
@@ -3772,20 +3773,25 @@ void AACDirector::TickBeat(float Step)
 			if (StepIndex == 0)
 			{
 				Cut(TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart"));
-				CountShown = 0;
+				CountShown = -1;
 				AACCharge::Begin(this, Accused(), Find(TEXT("Mark_DreamStart")), Find(TEXT("Mark_DreamEnd")));
+				// His family's play: "we need some Clyde dialogue, like he's here to take revenge"; his own play: screamed,
+				// once, and everyone is hostile at once (he does not ask for the handler: he does not want to know).
+				Say(TEXT("CLYDE"), TEXT("You put her in my house!"));
+				UACSoundBank::Ambience(this, TEXT("charge_firm"), 0.0f, 0.25f);   // the talk stops dead
 				NextStep();
 			}
-			else if (StepIndex == 1 && StepTime >= 1.8f)
+			else if (StepIndex == 1 && StepTime >= 2.4f)
 			{
-				CountShown = AACCharge::Get(this) ? AACCharge::Get(this)->GetCount() : CountShown;
+				AACCharge::Roar(this);   // the whole hall turns on him
+				CountShown = -1;   // the 141 draws its own count (his play: "the counter on the top right visually sucks")
 				CutToPlayer();
 				NextStep();
 			}
 			else if (StepIndex == 2)
 			{
 				const AACCharge* Charge = AACCharge::Get(this);
-				CountShown = Charge ? Charge->GetCount() : CountFour;
+				CountShown = -1;
 				if (!Charge || Charge->IsDone())
 				{
 					NextStep();
@@ -3831,6 +3837,39 @@ void AACDirector::TickBeat(float Step)
 			{
 				Combat->CancelExchange();
 			}
+			if (AACCharge::IsVent())
+			{
+				// His family's play: the end "isn't posed correctly or angled correctly ... a bit confusing" (from behind him,
+				// both blades held up read as giving up). Now seen square from the side: Clyde close under the bench, one
+				// blade raised over his head; the judge swings the gavel down from rest; Clyde's blade starts down a moment
+				// before the gavel lands, and the gavel wins (Shot_DreamJudge).
+				if (Player)
+				{
+					Place(Player, TEXT("Mark_DreamEnd"));
+					Player->AddActorWorldOffset(Player->GetActorForwardVector().GetSafeNormal2D() * 60.0f);   // under the bench
+					Player->Hold(Player->GetHeldRight() == EACHeld::Sword ? EACHeld::Sword : EACHeld::KnifeForward, EACHeld::None);
+					Pose(Player, EACPose::Ready);
+				}
+				// He sits (his play: "the judge is standing for some reason...? He's supposed to be sat"): set a seat's height
+				// lower behind the bench, as the court's judge is; the bench's front hides his legs from this side.
+				if (DreamJudge && DreamJudge->GetMesh() && !DreamJudge->Tags.Contains(TEXT("Seated")))
+				{
+					DreamJudge->Tags.Add(TEXT("Seated"));
+					DreamJudge->GetMesh()->AddRelativeLocation(FVector(0.0f, 0.0f, -30.0f));   // shoulders and gavel over the bench
+				}
+				Cut(TEXT("Shot_DreamJudge"), TEXT("Mark_DreamEnd"));
+				// His play: the dream judge's blow "doesn't match the one in the court", the hammer's orientation "completely
+				// wrong". He presides as the court's judge does, and the blow is the court's (AACCharge::TickDreamGavel).
+				Pose(DreamJudge, EACPose::Preside);
+				GavelLands = AACCharge::StrikeDream(this);
+				if (Player)
+				{
+					// His own cut, paced across the shot: the blade rises over his shoulder and would land a beat after the gavel.
+					Player->PlayBlow(TEXT("Atk_Cut"), 0.52f, GavelLands + 0.14f);
+				}
+				NextStep();
+				break;
+			}
 			if (Player)
 			{
 				Place(Player, TEXT("Mark_DreamEnd"));
@@ -3840,7 +3879,12 @@ void AACDirector::TickBeat(float Step)
 			Cut(TEXT("Shot_DreamJudge"), TEXT("Mark_DreamEnd"));
 			NextStep();
 		}
-		else if (StepIndex == 4 && (AACCharge::IsVent() ? After(1.1f) : (After(1.4f) && Pressed())))   // the vent: no press, the gavel falls
+		else if (StepIndex == 4 && AACCharge::IsVent())
+		{
+			GavelLands = FMath::Max(0.0f, GavelLands - StepTime);   // the cut is already on its way (step 3)
+			NextStep();
+		}
+		else if (StepIndex == 4 && (After(1.4f) && Pressed()))
 		{
 			Pose(Player, EACPose::E_HeavyTell);
 			GavelLands = SwingGavel(DreamJudge, 0.86f);   // from the top of the swing: it is already raised

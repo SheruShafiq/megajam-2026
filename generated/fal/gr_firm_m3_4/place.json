@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_m3_4",
+ "place": "the 114: the firm",
+ "text": "[shouting, outraged] Who let him in?!",
+ "voice": "Daniel",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

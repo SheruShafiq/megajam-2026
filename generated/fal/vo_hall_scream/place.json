@@ -1,0 +1,7 @@
+{
+ "name": "vo_hall_scream",
+ "place": "the 114: he walks in and the whole hall turns",
+ "text": "[screaming with rage, voice tearing, said once] YOU PUT HER IN MY HOUSE!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -9,6 +9,7 @@ UCLASS()
 class ASCHARGED_API AACHUD : public AHUD
 {
 	GENERATED_BODY()
+	friend class AACCharge;   // the 141 draws its count in the HUD's own type and grease pencil (lane/charge)
 
 public:
 	virtual void DrawHUD() override;

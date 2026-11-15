@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_m1_3",
+ "place": "the 114: the firm",
+ "text": "[angry, commanding] Take him down!",
+ "voice": "Callum",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

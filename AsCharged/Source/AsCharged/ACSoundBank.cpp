@@ -108,6 +108,7 @@ FName UACSoundBank::VoiceFor(const FString& Words)
 		{ TEXT("Count four. That on the same night you took the lives of one hundred and forty-one innocent men and women of the Metanoia Institute, an establishment of the highest repute."), TEXT("vo_c_count4") },
 		{ TEXT("You have heard the indictment and seen the exhibits. How do you plead?"), TEXT("vo_c_plead1") },
 		{ TEXT("Play the whole night first. Nothing cut."), TEXT("vo_clyde_whole") },
+		{ TEXT("You put her in my house!"), TEXT("vo_hall_scream") },   // the 114: he walks into the hall, screamed (lane/charge)
 		{ TEXT("Let the record show that the recording is played in full."), TEXT("vo_c_record") },
 		{ TEXT("There you are. I'd nearly given your plate to Axon."), TEXT("vo_k_there") },
 		{ TEXT("She did. I gave it back. Mostly."), TEXT("vo_k_mostly") },

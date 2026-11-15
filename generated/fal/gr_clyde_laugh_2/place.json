@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_laugh_2",
+ "place": "the 141: after a run of them",
+ "text": "[a low broken laugh that turns into a snarl] Heh... heh heh...",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

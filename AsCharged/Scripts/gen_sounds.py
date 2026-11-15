@@ -226,6 +226,16 @@ SOUNDS = {
                      "A thrown sword slamming point first into a thick wooden pillar: a huge hard thunk, the blade quivering with a ringing metallic twang that fades, big hall, no voices"),
     "charge_clonk": ("sfx", "the 114: an empty shotgun thrown into a man", 0.8,
                      "A heavy empty shotgun thrown hard into a man: a solid wooden and metal clonk on a body, a grunt-free dull thud, then the gun clattering on a stone floor, close, no voices"),
+    # His play (Nov 15, 02:40): the dash should "auto zoom straight to them regardless of distance" with "cool sfx";
+    # "a cool down based little super attack"; and the throw's sound "needs to be much better".
+    "charge_flash": ("sfx", "the 141: he crosses the hall to one of them in an instant", 1.2,
+                     "A sudden razor-sharp whoosh as a figure crosses a room in an instant, a blade ringing as it is drawn mid-air, a hard air-tear at the end, cinematic action, no music, no voices"),
+    "charge_super": ("sfx", "the 141: time slows and he goes through eight of them", 2.0,
+                     "Time slowing down: a deep sub-bass swell that sucks the air out, a heartbeat thump, a long reversed whoosh, cinematic slow motion, no music, no voices"),
+    "charge_throw": ("sfx", "the 141: the katana thrown, spinning through the air", 1.4,
+                     "A sword thrown hard and spinning end over end through the air, a fast rhythmic whirring whoosh that passes by, metallic hum, no music, no voices"),
+    "charge_sheath": ("sfx", "the 114: the line his dash cut falls, and his blade goes home", 1.0,
+                      "A sword blade sliding fast into a wooden scabbard and locking home with one sharp hard click, close and dry, no music, no voices"),
     "charge_return": ("sfx", "the 114: a bullet cut out of the air and sent back down its line", 1.2,
                       "A bullet struck by a steel blade: a sharp bright metallic ping and a fast whip crack zipping away, then a dull distant thud, close, cinematic, no voices"),
 

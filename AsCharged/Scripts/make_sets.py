@@ -1401,7 +1401,13 @@ def build_dream_hall():
     mark("Mark_DreamEnd", DREAM, (2330, 0), 0)
     # the opening picture: high over his shoulder, the whole firm on the floor below, the bench far off
     shot("Shot_DreamWide", DREAM, (-2950, 0, 520), (-400, 0, 40), 68.0)
-    shot("Shot_DreamJudge", DREAM, (1820, 300, 165), (2500, 0, 252), 36.0)
+    # His family's play (Nov 14 night): the end "isn't posed correctly or angled correctly, it's a bit confusing" (behind
+    # his shoulder at 36 degrees his head left the picture). Now low and to his side, wide: all of him lunging at the
+    # bench and the judge above it bringing the gavel down, in one frame.
+    # His play: from the side "the entire judge illusion falls apart" (a man standing on a box, nothing behind him). Now
+    # from low behind Clyde's left shoulder: Clyde from the hips up, his blade raised, the judge seated over the bench
+    # beyond him with the red wall and the bench's light behind; the bench hides the judge's legs.
+    shot("Shot_DreamJudge", DREAM, (1900, -300, 140), (2480, 0, 200), 50.0)
     dream_judge = fighter("DreamJudge", "/Script/AsCharged.ACExtra", DREAM, (2560, 0), 180, unreal.ACBody.JUDGE, "DreamJudge")
     dream_judge.set_actor_location(V(DREAM, 2560, 0, 150 + 92), False, True)
     dream_judge.set_editor_property("StartPose", "Preside")

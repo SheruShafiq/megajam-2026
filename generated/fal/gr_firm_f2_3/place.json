@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_f2_3",
+ "place": "the 114: the firm",
+ "text": "[shouting] Get away from him!",
+ "voice": "Alice",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

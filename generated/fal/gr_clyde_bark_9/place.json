@@ -1,0 +1,7 @@
+{
+ "name": "gr_clyde_bark_9",
+ "place": "the 114: in the fight",
+ "text": "[screaming, voice cracking] You took everything!",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}
