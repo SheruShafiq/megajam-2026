@@ -22,6 +22,9 @@ gavel's face, judge's outline and gaze, grief not battle cries, the slate seriou
 `DEVLOG.md` lists them (141, the dock's framing and bowed head, stairs marker, court prompt, roof fall, apply button,
 Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 **Open, in this order (driver):**
+- [ ] P8. **Performance before alignment** (his yes, Nov 15 02:53; driver: `claude-main`): next gun/pose task.
+      Finish Clyde's lowered -> raise -> aim -> fire -> settle sequence toward kneeling Vee, then show him the
+      before/after in motion before widening the fix. Full brief and acceptance gate under the gun pass below.
 - [x] A1. The kitchen's window sky and light, the kitchen lit like the stair (15, 19): never checked.
 - [x] A2. The bedroom's sky through the window (25): the hotel across the yard painted as a moonlit backcloth (it was a void).
 - [x] A3. The camera at walls (31): three bedroom corners, the camera stays in.
@@ -201,7 +204,29 @@ In this order; time-box: guns right in every scene by 05:00, or `ac.GunHold 0` (
       regenerated or reshaped. In the material first (the glove's own edge light, tuned at the film's grey of 5);
       if it has to be in the texture, through the image tool on his own map, never drawn by hand. Axon's gloves
       already read (frame 5 of the sheet): that is the level. Switch back: `ac.GloveInk 0`.
-**What waits for this:** 75 to 83 and 68, 72, 71 below. Hands are in every scene a judge sees.
+- [ ] **P8. Performance before alignment** (his yes, Nov 15 02:53, after the reviewer council).
+      **Owner: `claude-main`, end to end:** base animation, retargeting, procedural correction, weapon contact and
+      camera. Others may supply assets, not independently patch the same performance. P1-P7's numeric and still
+      checks do not establish that the motion is finished.
+      - First slice only: Clyde facing kneeling Vee, lowered -> raise -> aim -> fire -> settle, with both bodies
+        present. Use a suitable existing clip first; if none works, make or obtain this specific performance,
+        not another generic pack. Inspect it retargeted to Clyde, in the game's own light.
+      - Keep the fitted rigid grip. The base performance establishes shoulders, elbows, torso and support-hand
+        contact; procedural aiming makes small corrections, not a hanging arm swung up by as much as 120 degrees.
+        Larger gameplay aim changes recruit torso/body facing. Downward story aim needs an appropriate base pose.
+      - Treat framing separately: read the threat and both reactions in story shots; check roof movement and cover
+        from the real player camera so props cannot hide Axon. Fix blocking/camera/placement, not anatomy to suit a shot.
+      - **Acceptance:** contact/alignment checks reject geometric faults; close-up motion proves stable contacts
+        and plausible movement; the player-camera sequence proves readability; the human approves the performance
+        and tone. A clean log or one still cannot replace any gate. Use existing capture tools; no new harness.
+      - **First handover:** a short before/after of that complete Vee sequence for his approval, not a full-game
+        playthrough. Only after his yes apply the approach to standing aim, walking with the gun and Axon.
+      - **Time-box:** two hours for the first slice, then show the result and reassess with him; no automatic
+        widening. Keep the current implementation recoverable; unapproved work is not called finished or propagated.
+      - **Theme:** the complete night must make the act and its hesitation legible, not merely point the barrel.
+      Added by Codex; documentation only, uncommitted. Board unavailable (sandbox local-network restriction);
+      the human explicitly permitted this narrow update without a claim. No game code or editor changes.
+**What waits for this:** widening P8 beyond its first approved performance. Hands are in every scene a judge sees.
 
 ## The street opening: the driver's, after the gun pass's P1-P4 (his word, Nov 15 small hours: "Yes, hand it over")
 Built by `claude-street` in Blender only (commits a718678c, ac5c4849): 25 new Rodin pieces plus five from Nov 12,

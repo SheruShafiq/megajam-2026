@@ -3715,3 +3715,40 @@ script and looked at in play, in the fragment's own shot and from four places in
 The open door leaf is a plain painted box over the model's own shut door (left as is: the environment session planned
 to replace this house's front with the scripted house). Neighbours and trees are near-black silhouettes under a black
 sky; the path is a pale slab. A person had not looked yet.
+
+### 2026-11-15, 01:40 to 03:10 by the PC clock: every note he has given, checked; his camera and post question; the light pass; the street (claude-main, driving)
+**What the human did.** "Keep working, no tests from me until every single feedback point I already gave has been
+addressed." Then asked whether the game uses every trick of action games and films (camera, lens, distance, a camera
+that adjusts to the moment, post processing, UE features). Through claude-charge: "our audio suite across the board
+needs better balancing", and that N past the end card closed the game (he took it for a crash).
+**What the AI did (Claude Opus 5.5).**
+- **The audit:** every note of his (the 48 of Nov 14, his second and third plays, the blind play, the gun pass, the
+  tone note, the light pass, the street) set against the packaged run's frames of 01:23 (a screenshot a scene) and the
+  code, written into NOW.md with its status. What was open, fixed: the kitchen (a shaded pendant's pool, the flat fill
+  cut, moonlight in at the window: the stair's kind of light, notes 15, 19); the night through the windows (the sky had
+  been pure black from indoors at the film's exposure; the hotel across the yard a void, now painted as a moonlit
+  backcloth, notes 15, 25); bars and a lost HUD mid-fight after a fall (story-shot flags outliving the shot: the HUD
+  follows the real camera, a fight's retake and the roof start in his hands); the mouse turning him in an exhibit; Vee
+  seen standing before her knees (a splice's black at the cut); his crouch held through "He did not run." (he rises and
+  watches it burn); the court's fire exhibit's bare "F" prompt (now "F walk away", on by itself) and the verdict's;
+  "Axon is gone" before he was. Checked and already right: the camera in three bedroom corners, their eyes on him in the
+  kitchen, the wash's water, Axon's limp, the end card (N stops there; the quit he saw was the menu's exit line).
+  Not reproduced: things vanishing with ray tracing on (two rooms with ray-traced shadows and hit lighting).
+- **His camera and post question, answered from the code and built:** the mix (every sound measured once and set to
+  its kind's level, `ac.SoundLevels`); the fight camera (a punch-in on an exact parry and a bullet cut, a little wider at
+  a run, the camera easing to keep a committed attacker in frame while he leaves the mouse alone, the pad's rumble:
+  `ac.Punch`, `ac.RunWiden`, `ac.CamAssist`); focus in every composed shot and while aiming (`ac.Focus`); a grade per
+  reel for the theme, the court's cut and its exhibits cool, flat and pale as a record, the night deep and warm against
+  cold (`ac.Grade`). The tell's flare on a blade reached 120 cm and burnt Clyde white: 70 cm, softer (`ac.TellFlare`).
+  Not done: room reverb.
+- **The light pass, all four:** L1 the bullet cut's embers light the floor as they die (four small falling lights;
+  the engine's particle light drew nothing); L2 the moon's shafts in the air with dust in them (`ac.Volumetric`); L3 a
+  tree's swaying shadow and rain on the pane in the moonlight (a branch silhouette by fal z-image turbo, $0.006;
+  `ac.MoonMotion`); L4 the knife's trail on a committed blow (`ac.BladeTrail`).
+- **The street (S1-S5):** claude-street's Blender street in the game: 30 Rodin pieces imported, 161 placed from its
+  layout, the ground on its generated tiling pictures, lamps, lit windows and neon from their own pictures, a moon; the
+  night opens on it after the court's slate; he walks home free and takes the agency's call (his side only, four lines
+  in his voice, ElevenLabs via fal, $0.018), which the kitchen's "I said no." answers; his door goes in to the kitchen.
+**Tested and not.** Each change built and framed from the game's cameras (the kitchen, the bedroom's windows, a
+bedroom parry, seven scenes for focus and grade, the roof's cut with its embers, the moonlight in both rooms, the
+street walked with the call); the street's door and the fire's rise left to the night's unattended run. Not played.
