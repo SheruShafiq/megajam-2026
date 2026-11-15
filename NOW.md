@@ -37,7 +37,7 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 - [ ] A13. Seen in the frames: "F —" with no word in the court's fire exhibit; "Axon is gone. Up." while he is at the door.
 - [ ] A14. The light pass: the embers' own light (L1), L4, L2, L3 (below).
 - [ ] A15. The street opening S1-S5 (below), time-boxed.
-- [ ] N1. (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
+- [ ] N1. (lane `claude-fg`, not the driver) (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
       Award. NVIDIA's zip (`D:\t\dl\plugin.zip`) has `StreamlineCore`, `StreamlineDLSSG`, `StreamlineReflex`; the
       Nov 11 probe compiled them on 5.9 after `tools/dlss59-port.ps1` and they reported supported and loaded. Copy
       them into `AsCharged/Plugins`, enable in the `.uproject`, on by default where the card supports frame generation
@@ -51,7 +51,7 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
       props as today.** On the entry form describe it exactly so: the engine's cluster ray tracing, not NvRTX.
       Not reachable on 5.9 (checked): RTXDI, RTX GI, RTX path tracing, LSS Hair (NvRTX stops at 5.8), ACE (plugin
       stops at 5.7; our bodies have no face shapes for Audio2Face).
-- [ ] N3. (his ask, Nov 15 02:45) The settings' upscaler text plainer, no vendor names (rule 15d): "AI upscaling renders
+- [ ] N3. (lane `claude-fg`, not the driver) (his ask, Nov 15 02:45) The settings' upscaler text plainer, no vendor names (rule 15d): "AI upscaling renders
       fewer pixels and rebuilds the full picture with a neural network on your graphics card's AI cores" plus "On this
       machine: running / not available, the engine's upscaler is used" from `ACUpscale`. Frame generation the same
       way if N1 ships. 20 min. The award answers that name NVIDIA: `devlog/ENTRY_FORM_draft.md`.
@@ -93,6 +93,15 @@ opening); the decision is his.
   says its fallback is pushed (the montage with no sword and the new figures), merge `lane/charge` before the 19:30
   package; (2) the full scene is merged only after he has played it from that checkout and said yes, at the latest
   Nov 15, 12:00; otherwise the fallback ships. Its hooks in shared files are small and inside the Rampage code.
+- **Three more lanes, his word Nov 15 ~03:00: "start parallel lanes that won't conflict or wait on each other".**
+  (1) `claude-fg`: N1 and N3 (frame generation + Reflex, the settings' upscaler text), its own checkout
+  `D:/code/UGJ-lane-fg`, branch `lane/fg`, port 18062; files: `AsCharged/Plugins/Streamline*`, the `.uproject`'s
+  plugin list, `ACUpscale.*`, the upscaler lines of `ACSettings.cpp`. **N1 and N3 are off the driver's list;** the
+  driver merges `lane/fg` before the package if its board line says proven. (2) `claude-sound`: files only, no
+  editor: the street's call (S4: lines for his yes, then voice), the street's air, A10's tap and running water, A12's
+  fire before the flame, into `Handoff/sound/lane/` with a wiring list; the driver imports and wires. (3)
+  `claude-writeup`: `devlog/HOW_IT_WAS_MADE_draft.md` into the Glass Box page and `devlog/VIDEO_SHOTLIST_draft.md`
+  into a cut list, from `DEVLOG.md` and `devlog/look/`; no editor, no game files.
 - **Usage is no longer the limit** (14:20: five-hour window 11% with three sessions, weekly 2%). The driver never
   stops for usage; background jobs and sub-agents for work off the editor are fine again.
 
