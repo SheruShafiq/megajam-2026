@@ -121,7 +121,7 @@ public:
 	int32 HurtKind = 0;
 	/** The roof (his play, Nov 15 evening: "he dies way too quick, the fight is too easy"): a plain shot that finds him
 	 *  braced in his stance counts this much of itself; a steady shot, his bullet sent back, or one that catches him
-	 *  reloading or reeling counts whole. 1: every shot whole (the bedroom, and ac.FightV1 1). */
+	 *  reloading counts whole. 1: every shot whole (the bedroom, and ac.FightV1 1). */
 	float PlainShotScale = 1.0f;
 	/** The roof's duel: he reloads between strings and quickens past half (ac.FightV1 1: never). */
 	bool bRoofRules = false;
@@ -183,6 +183,7 @@ private:
 	int32 CrawlLeg = 0;
 	FVector CrawlStart = FVector::ZeroVector;
 	float CrawlStuckFor = 0.0f;
+	bool bCrawlDoorOpened = false;
 	double ReloadUntil = -100.0;
 	bool bQuickened = false;
 	/** The roof's quicker strings, past half (BeginGunman's, at a faster pace). */

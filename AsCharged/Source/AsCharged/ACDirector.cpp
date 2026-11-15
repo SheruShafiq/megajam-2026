@@ -1587,6 +1587,12 @@ void AACDirector::EnterBeat(bool bKeepStage)
 				static const IConsoleVariable* FightV1 = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FightV1"));
 				static const IConsoleVariable* RoofPlain = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.RoofPlain"));
 				const bool bOld = FightV1 && FightV1->GetInt() != 0;
+				if (!bOld)
+				{
+					// (a perfect test hand still had him in five seconds: every bullet met goes back for two and the steady
+					// shot after it is two more, so he carries four more points under these rules)
+					Brother->BeginGunman(2.0f, CVarACRoofAxon.GetValueOnGameThread() + 4.0f);
+				}
 				Brother->bRoofRules = !bOld;
 				Brother->PlainShotScale = bOld ? 1.0f : FMath::Clamp(RoofPlain ? RoofPlain->GetFloat() : 0.5f, 0.0f, 1.0f);
 			}
@@ -3321,22 +3327,7 @@ void AACDirector::TickBeat(float Step)
 			bVeePleaded = true;
 			Say(TEXT("VEE"), TEXT("Clyde, no. He's my brother. He's only a boy."));
 		}
-		if (Brother && Brother->IsCrawling() && !bBedroomDoorOpened && Brother->CrawlTo.IsZero() == false
-			&& FVector::Dist2D(Brother->GetActorLocation(), Brother->CrawlTo) < 175.0f)   // (his way now comes square to the door: open it as he reaches it)
-		{
-			// a shut door: he opens it to go (his watch of the package: he stood against it)
-			for (TActorIterator<AActor> It(GetWorld()); It; ++It)
-			{
-				if (It->ActorHasTag(TEXT("BedroomDoorLeaf")))
-				{
-					It->SetActorRotation(It->GetActorRotation() + FRotator(0.0f, -95.0f, 0.0f));
-					It->SetActorEnableCollision(false);
-					bBedroomDoorOpened = true;
-					UACSoundBank::Play(this, TEXT("door"), 0.8f);
-					break;
-				}
-			}
-		}
+		// (the shut door is opened by Axon himself as he reaches it, in whichever phase that is: ACEnemy's crawl)
 		if (Brother && (Brother->IsCrawling() || Brother->HasFled()) && !bSorrySaid)
 		{
 			// Said as he goes, while he can still be seen (his note 33, Nov 14: he was long gone when he said it).

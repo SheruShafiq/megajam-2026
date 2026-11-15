@@ -8,6 +8,7 @@
 #include "AIController.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
@@ -35,6 +36,8 @@ namespace
 	TAutoConsoleVariable<int32> CVarACFightV1(TEXT("ac.FightV1"), 0,
 		TEXT("1: the fights as before the Nov 15 night pass: the roof's Axon takes every shot whole and never reloads or "
 			 "quickens; the foes' bars small at the top of the screen; Axon's legs not marked. Next take."));
+	TAutoConsoleVariable<float> CVarACVeeStrength(TEXT("ac.VeeStrength"), 24.0f,
+		TEXT("Vee's strength in the last bedroom fight (a shot is 1, a steady one 2, the knife into a broken guard about 4 and its run about 8). Was 14. Next take."));
 	TAutoConsoleVariable<float> CVarACRoofReload(TEXT("ac.RoofReload"), 1.25f,
 		TEXT("The roof: seconds Axon spends reloading after a string, open to plain shots (0: he never reloads). Next string."));
 
@@ -218,7 +221,9 @@ void AACEnemy::BeginPhaseThree()
 	bImmuneToShots = false;  // he has raised it: she is no longer spared
 	MaxPosture = 5.0f;       // her guard: it breaks for a moment, and then he finds her
 	BrokenTime = 2.6f;
-	MaxHealth = 14.0f;       // her strength: when it is gone she sinks to her knees and the scene takes over
+	// her strength: when it is gone she sinks to her knees and the scene takes over. (14 until Nov 15 night: with the
+	// pistol at 0.34 s a shot and the knife's run into a broken guard, a test hand had her down in seven seconds.)
+	MaxHealth = CVarACFightV1.GetValueOnGameThread() != 0 ? 14.0f : FMath::Max(CVarACVeeStrength.GetValueOnGameThread(), 4.0f);
 	bSpentBreaks = true;
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
@@ -542,6 +547,26 @@ void AACEnemy::Tick(float DeltaSeconds)
 					break;
 				}
 				++CrawlLeg;
+			}
+			if (!bCrawlDoorOpened && CrawlPath.IsValidIndex(CrawlDoorLeg) && FVector::Dist2D(Here, CrawlPath[CrawlDoorLeg]) < 185.0f)
+			{
+				// A shut door: he opens it to go (his watch of the package: he stood against it). Here, not in the second
+				// fight's own steps: when the fight had moved on to the next phase before he reached the door, nobody opened
+				// it and he walked into it until he was taken away (seen in the editor, Nov 15 night).
+				bCrawlDoorOpened = true;
+				for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+				{
+					if (It->ActorHasTag(TEXT("BedroomDoorLeaf")))
+					{
+						if (It->GetActorEnableCollision())
+						{
+							It->SetActorRotation(It->GetActorRotation() + FRotator(0.0f, -95.0f, 0.0f));
+							It->SetActorEnableCollision(false);
+							UACSoundBank::Play(this, TEXT("door"), 0.8f);
+						}
+						break;
+					}
+				}
 			}
 			if (Down > 1.4f)
 			{
@@ -1205,6 +1230,7 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		CrawlStart = GetActorLocation();
 		CrawlLeg = 0;
 		CrawlStuckFor = 0.0f;
+		bCrawlDoorOpened = false;
 		CrawlLastWay = FVector::ZeroVector;
 		// already nearer the next point than the first is (shot in the doorway): he does not go back into the room for it
 		while (CrawlLeg + 1 < CrawlPath.Num()
@@ -1256,9 +1282,9 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		return;
 	}
 	// The roof (his play, Nov 15 evening: "he dies way too quick, the fight is too easy": the trigger held won it). Braced in
-	// his stance a plain shot only grazes him; a steady shot, his own bullet sent back, or one that finds him reloading or
-	// reeling counts whole. So the fight is won as its tip says: knock his bullet away, then answer it.
-	const bool bOpenToPlain = Mode == EACEnemyMode::Flinch || Mode == EACEnemyMode::Broken || IsReloading();
+	// his stance a plain shot only grazes him; a steady shot, his own bullet sent back, or one that finds him reloading
+	// counts whole. So the fight is won as its tip says: knock his bullet away, then answer it.
+	const bool bOpenToPlain = Mode == EACEnemyMode::Broken || IsReloading();   // (not while he reels: the test hand kept him reeling to the end, five seconds)
 	const bool bWhole = Damage >= 1.5f || bOpenToPlain || PlainShotScale >= 0.999f;
 	Health -= (Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage) * (bWhole ? 1.0f : FMath::Clamp(PlainShotScale, 0.0f, 1.0f));
 	HurtReal = FPlatformTime::Seconds();

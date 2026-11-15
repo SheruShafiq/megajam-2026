@@ -356,12 +356,12 @@ void UACCombatSubsystem::Blood(const FVector& At, const FVector& Toward, int32 C
 	// happened to that??". The stains were laid by a visibility trace that gave the stain up when a body stood under it
 	// (the one struck, the one striking), and those laid were 9 to 20 cm wide, 6 cm deep and gone in three seconds. Now
 	// the floor is found past bodies (static and moving things only, their own triangles), the drops come in a scatter
-	// ahead of the blow and a few fall straight down where it landed, larger, and they stay four seconds before they
+	// ahead of the blow and one or two fall straight down where it landed, and they stay under four seconds before they
 	// fade (brief: nothing remains). ac.FightV1 1: as before.
 	const FVector Flat = Toward.GetSafeNormal2D();
 	const bool bOld = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FightV1")) && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FightV1"))->GetInt() != 0;
-	const int32 Stains = bOld ? (Count >= 12 ? 3 : 2) : (Count >= 12 ? 5 : 3);
-	const int32 Drips = bOld ? 0 : (Count >= 12 ? 4 : 2);
+	const int32 Stains = Count >= 12 ? 3 : 2;
+	const int32 Drips = bOld ? 0 : (Count >= 12 ? 2 : 1);   // (five and four of them, larger, pooled on the rug in a quick exchange: too much for the rating)
 	FCollisionObjectQueryParams Solid;
 	Solid.AddObjectTypesToQuery(ECC_WorldStatic);
 	Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
@@ -382,8 +382,8 @@ void UACCombatSubsystem::Blood(const FVector& At, const FVector& Toward, int32 C
 		}
 		const FVector Spot = Floor.ImpactPoint;
 		const FRotator Facing = (-Floor.ImpactNormal).Rotation() + FRotator(0, 0, FMath::FRandRange(0.0f, 360.0f));
-		const float Radius = bOld ? FMath::FRandRange(9.0f, 20.0f) : (bDrip ? FMath::FRandRange(7.0f, 11.0f) : FMath::FRandRange(14.0f, 26.0f));
-		const float Life = bOld ? 3.2f : 4.4f;
+		const float Radius = bOld ? FMath::FRandRange(9.0f, 20.0f) : (bDrip ? FMath::FRandRange(5.0f, 8.0f) : FMath::FRandRange(10.0f, 19.0f));
+		const float Life = bOld ? 3.2f : 3.8f;
 		FTimerHandle Later;
 		GetWorld()->GetTimerManager().SetTimer(Later, FTimerDelegate::CreateWeakLambda(this, [this, Spot, Facing, Radius, Life, bOld]()
 		{
