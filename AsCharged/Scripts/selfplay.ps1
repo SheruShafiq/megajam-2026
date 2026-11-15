@@ -28,12 +28,27 @@ $exe = Get-ChildItem $CleanRoot -Recurse -Filter '*.exe' | Where-Object { $_.Dir
 if (-not $exe) { $exe = Get-ChildItem $CleanRoot -Recurse -Filter '*.exe' | Where-Object { $_.Name -notmatch 'Crash|Prereq' } | Sort-Object { $_.FullName.Length } | Select-Object -First 1 }
 $name = [IO.Path]::GetFileNameWithoutExtension($exe.Name)
 $shots = Join-Path $env:LOCALAPPDATA "$name\Saved\Screenshots"
-if (Test-Path $shots) { Remove-Item $shots -Recurse -Force }
+# The packaged game's Saved folder is also his (settings, Continue progress, pictures): what a run clears is set aside
+# and put back at the end (Codex's review, Nov 15). An aside left by an interrupted run is his: kept, never overwritten.
+function Set-Aside([string]$Path) {
+    $kept = "$Path.selfplay-kept"
+    if (Test-Path $Path) {
+        if (Test-Path $kept) { Remove-Item $Path -Recurse -Force } else { Move-Item $Path $kept }
+    }
+}
+function Restore-Aside([string]$Path) {
+    $kept = "$Path.selfplay-kept"
+    if (Test-Path $kept) {
+        if (Test-Path $Path) { Remove-Item $Path -Recurse -Force }
+        Move-Item $kept $Path
+    }
+}
+Set-Aside $shots
 $crashes = Join-Path $env:LOCALAPPDATA "$name\Saved\Crashes"
 # A judge's machine has never run the game: remove the settings a previous run saved, so this is a first launch
 # (the game then measures the machine and picks its picture quality, as it will for them).
 $config = Join-Path $env:LOCALAPPDATA "$name\Saved\Config"
-if (Test-Path $config) { Remove-Item $config -Recurse -Force }
+Set-Aside $config
 $frames = Join-Path $env:LOCALAPPDATA "$name\Saved\selfplay_frames.txt"
 if (Test-Path $frames) { Remove-Item $frames -Force }
 $crashesBefore = if (Test-Path $crashes) { (Get-ChildItem $crashes).Count } else { 0 }
@@ -68,6 +83,8 @@ foreach ($file in $files) { Copy-Item $file.FullName (Join-Path $out $file.Name)
 $last = if ($files.Count) { $files[-1].Name } else { '(none)' }
 Write-Host "game seen: $seen; ran $seconds s; timed out: $timedOut; new crash reports: $($crashesAfter - $crashesBefore); pictures: $($files.Count); last: $last"
 Write-Host "pictures in $out"
+Restore-Aside $config
+Restore-Aside $shots
 if (Test-Path $frames) {
     Copy-Item $frames (Join-Path $out 'selfplay_frames.txt')
     Write-Host '--- frame times (ms), beat by beat ---'

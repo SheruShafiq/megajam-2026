@@ -3849,3 +3849,52 @@ raise the base rate; not tried.
 **Tested and not.** Built (editor and Shipping); three packaged self-plays to the end card; the settings framed. Not
 tested: a non-NVIDIA or pre-RTX 40 card (the plugin answers "not supported" in code), RTX 50 multi-frame generation
 (this card allows one generated frame), a person playing with it on. Not played.
+### 2026-11-15, 03:15 to 06:20 by the PC clock: the lanes in, the crash, the stray "L", P8's first slice (claude-main, driving)
+**What the human asked.** Nothing new to test until every note he had given was addressed; P8 (performance before
+alignment, his yes at 02:53 after the reviewer council, written into `NOW.md` by Codex) is one of them.
+**What the AI did** (Claude Opus 5.5, in the driver's editor; one fal call).
+- **Merged** `lane/fg` (frame generation, claude-fg) and `lane/street` (the street opening, claude-street2); built;
+  `L_Main` rebuilt with the street.
+- **claude-fg's crash** (a `-game` run died in the kitchen): five raw `static` asset pointers (the water, the steam
+  twice, the bullet hole, the glass) dangled after a garbage collection. Each is rooted once. Checked: the wash replayed
+  after `obj gc` in play, no crash.
+- **claude-sound's deliveries wired** (`Handoff/sound/lane/WIRING.md`): 19 sounds in; the washstand's water runs while
+  he washes and stops at the creak (A10); at the lighting the house takes and the fire climbs its walls, the roar
+  rising over 8 s (A12); the street's lines and beds. Levels measured (`sound_levels.py`, 133 sounds). The audio
+  re-import rewrote all 252 existing sound assets with identical audio: restored, not committed (118 MB of LFS saved).
+- **His "stray L before the bedroom's key row"**: the off-screen foe chevron. Pointing down and aside at the bottom left
+  its two arms read as an L beside the keys, and it stayed over black (a review saw it on the death screen). Now a
+  solid arrowhead on a ring round the middle of the picture, never over black, a cut or the menu (`ac.FoeMarker 0`: old).
+- **Found in the film:** "Vee? Vee, what are you doing?" could be said at the washstand on a second night (her parried
+  count was the last take's until the fight reset it). The fight's lines wait for the fight.
+- **Codex's review:** his ruling "no silent easing" (Nov 14, 14:45) was still broken: every retake widened the parry
+  window by 35 ms and the warning by 30 ms, for the rest of the film. Off (`ac.RetakeEase 1` restores). Kept on purpose:
+  a shot finds the foe the crosshair is on within 6 m (his note 15). `selfplay.ps1` no longer deletes his settings,
+  progress and pictures in the packaged game's Saved folder: it sets them aside and puts them back.
+- **P8, first slice** (the end of the bedroom: Clyde over kneeling Vee). The over-her clip from batch two hung the arm
+  at 45 degrees ("not the posture of someone about to shoot"), so one new take: fal Kling 4.0 Flash, image to video,
+  5 s, **$0.47**, from batch two's own generated performer and start frame; prompt: side-on, the pistol low at his
+  side, raised slowly to a locked arm on the head of someone kneeling a metre and a half away, held, one shot. It came
+  back level (not 20 degrees down) and without the lowering. NVIDIA GEM-X solved it locally (151 frames, hips steady
+  within 4 cm); `vid_to_body.sh` put it on Clyde (`Vid_ClydeRaise`, measured on his skeleton within 3 to 8 degrees of
+  the solved motion). In the game the take raises the arm (1.2 s, `ac.ClydeRaisePace` 0.85; his fights' 1.3x pace no
+  longer applies to a story take) and the aim solve comes in only for the last 20 degrees, bending the level aim onto
+  her head; his eyes on her; he stands 1.4 m from her (at 95 cm a straight arm put the muzzle in her face), and the
+  court's exhibit with him so the two frames stay one picture. The shot kicks in his arm as it is heard; the black falls
+  0.1 s after (killing implied); she stays down until the black (today she stood up in the last frames).
+  `ac.ClydeRaise 0` restores today's. **Waits for his yes before it widens** (standing aim, walking, Axon).
+- **Two engine faults found on the way:** the aim solve's "seventh of a second" blend was a snap (twelve passes each
+  stepping by weight x what was left reach the whole turn at any weight over a fifth): the full turn is now solved and
+  the blend's share applied, so every aim comes up over 1/7 s as its comment always said. And in a fixed-step recording
+  the director's clock and the voice waits ran on the wall clock while the frames took a fifth of a second each to
+  write: the director ran five times ahead of the animation (and earlier films of the game will have shown the same).
+  In such runs both now follow the frames; play is unchanged.
+**Proof.** Arm pitch recorded every frame in play: -80, -55 (0.6 s), -41 (0.8 s), the solve in, -25, settling at -30
+on her head by 1.4 s; the same numbers in the fixed-rate recording after the clock fix. Close-up of the hand through the
+raise: the pistol seated in the fist, wrist straight, no slip. Film from the game's camera, today against the new:
+`devlog/video/p8_vee_before_after.mp4`.
+**Not done.** Room reverb (C1): one reverb under every sound, the court's voice he praised included, cannot be judged
+without listening; it waits for an ear. The settle after the shot is under the black, not seen. The muzzle flash does
+not read at 30 fps (the light is gone in a frame); at 60 it shows for a frame or two.
+**Tested and not.** Built; played in the editor muted (the editor's own "game sound" switch: the engine holds the
+volume at 0); recorded off-screen and silent. Not played by him.

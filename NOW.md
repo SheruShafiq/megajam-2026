@@ -22,9 +22,11 @@ gavel's face, judge's outline and gaze, grief not battle cries, the slate seriou
 `DEVLOG.md` lists them (141, the dock's framing and bowed head, stairs marker, court prompt, roof fall, apply button,
 Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 **Open, in this order (driver):**
-- [ ] P8. **Performance before alignment** (his yes, Nov 15 02:53; driver: `claude-main`): next gun/pose task.
-      Finish Clyde's lowered -> raise -> aim -> fire -> settle sequence toward kneeling Vee, then show him the
-      before/after in motion before widening the fix. Full brief and acceptance gate under the gun pass below.
+- [~] P8. **Performance before alignment** (his yes, Nov 15 02:53; driver: `claude-main`; first slice built 06:10,
+      **waits for his yes before it widens**): the end of the bedroom, his raise on kneeling Vee is one generated take
+      on his body (`Vid_ClydeRaise`), the solve only bending its last 20 degrees onto her; the shot kicks in his arm
+      before the black. Film for his yes: `devlog/video/p8_vee_before_after.mp4`. Switch back: `ac.ClydeRaise 0`.
+      Settle: not shown (the black falls 0.1 s after the shot, killing implied); the take ends aimed.
 - [x] A1. The kitchen's window sky and light, the kitchen lit like the stair (15, 19): never checked.
 - [x] A2. The bedroom's sky through the window (25): the hotel across the yard painted as a moonlit backcloth (it was a void).
 - [x] A3. The camera at walls (31): three bedroom corners, the camera stays in.
@@ -37,7 +39,7 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 - [x] A10. Steps and splashes down (C1), water from the jug at the washstand.
 - [x] A11. Axon's limp at its own pace, gone only out of sight (in the code since Nov 14).
 - [x] A12. The fire: he rises from the match's crouch and stands watching it burn; the fire heard from the flame (to be seen in the package's run).
-- [x] A13. "F — walk away" in the court's fire exhibit (and on by itself), "F — answer" at the verdict, "Axon is gone" once he is. (A stray "L" before the bedroom's key row once: not found.)
+- [x] A13. "F — walk away" in the court's fire exhibit (and on by itself), "F — answer" at the verdict, "Axon is gone" once he is. The stray "L" before the bedroom's key row: found (Nov 15, 03:45): the off-screen foe chevron, pointing down and aside at the bottom left, read as an L; now a solid arrowhead on a ring round the middle, never over black (`ac.FoeMarker 0`: the old mark).
 - [x] A14. The light pass: L1's embers light the floor, L2, L3, L4 (below).
 - [x] A15. (lane `claude-street2`, his yes ~03:10; merged into main 27162120, L_Main rebuilt by the driver) The street opening S1-S5 (below).
 - [x] N1. (lane `claude-fg`, not the driver; proven on `lane/fg` 03:20: packaged run presented generated frames, on by default, his feel call, DEVLOG Nov 15 02:27) (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
@@ -59,6 +61,10 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
       machine: running / not available, the engine's upscaler is used" from `ACUpscale`. Frame generation the same
       way if N1 ships. 20 min. The award answers that name NVIDIA: `devlog/ENTRY_FORM_draft.md`.
 - [ ] His: P4's sheet (`devlog/look/nov15/p4_gun_sheet.jpg`), yes or no per tile; the lane's newer 141 (merge is his call).
+- [x] Codex's review (02:53): silent easing removed (his ruling Nov 14 14:45; `ac.RetakeEase 1` restores); claude-fg's
+      crash (five raw static assets) rooted; shots finding the marked foe within 6 m kept on purpose (his note 15: shots
+      must land where he aims with Vee close; a muzzle-blocked check brought that back at doorframes). The package's
+      self-play now saves and restores his saved settings and progress around itself.
 - [x] A1 done 02:10 (the pendant a pool, the fill cut, the sky lifted, moonlight in): framed, not played.
 **His question, Nov 15 02:05: are we using every trick of action games and films (camera, lens, post, UE features)?**
 The driver's answer, from the code: no. In: fixed exposure, grain, vignette, bloom, letterboxed story shots on long
@@ -66,7 +72,7 @@ lenses, an aim lens, a hand-held night, hitstop and slow beats, Lumen with hardw
 fog, Niagara, the upscaler. Missing, built in this order with A4 to A13 between them where they are fights:
 - [x] C0 (checked: N stops at the end card, the end waits for F; the quit he saw was the exit command, a menu line) The end: the film returns to the title, never quits; N stops at the end card (his play, relayed by
       claude-charge: he took the quit for a crash). Also A6.
-- [x] C1 (the levels done, `ac.SoundLevels`; room reverb NOT done) The mix (his: "our audio suite across the board needs better balancing"): every sound measured once
+- [x] C1 (the levels done, `ac.SoundLevels`; room reverb NOT done, by choice: one reverb under every sound, the court's voice he praised included, could not be judged without listening; it waits for an ear) The mix (his: "our audio suite across the board needs better balancing"): every sound measured once
       (loudest 400 ms) and given a gain so each lands at its kind's level (speech -16, impacts -20, gunfire -18, beds
       -24 dBFS); and each room its own reverb (small rooms, the hall, the court, open air).
 - [x] C2 (`ac.Punch`, `ac.RunWiden`, `ac.CamAssist`, rumble) The fight camera: the one attacking him kept in frame (the camera eases its turn so both read), a punch-in
@@ -204,7 +210,7 @@ In this order; time-box: guns right in every scene by 05:00, or `ac.GunHold 0` (
       regenerated or reshaped. In the material first (the glove's own edge light, tuned at the film's grey of 5);
       if it has to be in the texture, through the image tool on his own map, never drawn by hand. Axon's gloves
       already read (frame 5 of the sheet): that is the level. Switch back: `ac.GloveInk 0`.
-- [ ] **P8. Performance before alignment** (his yes, Nov 15 02:53, after the reviewer council).
+- [~] (claude-main, Nov 15 06:10: the first slice built, measured in play and filmed, `devlog/video/p8_vee_before_after.mp4`; waits for his yes) **P8. Performance before alignment** (his yes, Nov 15 02:53, after the reviewer council).
       **Owner: `claude-main`, end to end:** base animation, retargeting, procedural correction, weapon contact and
       camera. Others may supply assets, not independently patch the same performance. P1-P7's numeric and still
       checks do not establish that the motion is finished.
