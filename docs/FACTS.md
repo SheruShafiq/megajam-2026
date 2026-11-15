@@ -225,7 +225,8 @@ Read `PLAN.md` for the design and the status block at the top of today's entry i
   giveaway section only): "Submissions may not feature any trademarks (including logos), except ... the Unreal
   Engine logo". The engine's logo additionally needs Epic's Trademark License Agreement accepted in the Dev
   Portal by the human and examples of use submitted (brand.epicgames.com). Tool makers are named in the entry
-  form and the dev log, never on screen.
+  form and the dev log, never on screen. Re-read Nov 15, 02:40, when he asked whether partners and the event's
+  own makers are exempt: they are not; 15(d) has two exceptions only (the Unreal Engine logo, and UEFN's).
 - **No brand names on screen** (Official Rules 15d: no trademarks in a submission, logos or words). The settings say
   "AI upscaling" and "variable refresh", never the vendors' names; the same goes for the submission video's text.
   The names belong in the entry form (Tools used) and the dev log.
