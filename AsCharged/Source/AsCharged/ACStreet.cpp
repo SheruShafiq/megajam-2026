@@ -17,19 +17,29 @@
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "Components/SpotLightComponent.h"
+#include "Components/PointLightComponent.h"
 
 // His play, Nov 15 evening: "Clyde's phone is inside his hand facing me, rather than his ear; it's also below his wrist".
 // In the hand bone's frame the palm faces -Y and the fingers run along +Z; the phone's screen faced +X (the thumb side,
 // toward the camera) through his palm, its middle 4.6 cm up. Now its back lies on the palm, screen to his ear, its foot
 // at the heel of the hand. (Before: "0.9 -3.2 4.6" and "0 0 0".)
-static TAutoConsoleVariable<FString> CVarACPhoneAt(TEXT("ac.PhoneAt"), TEXT("1.0 -2.6 11.0"),   // 8.5: "still inside his wrist" (Nov 15 evening)
+// (his play, Nov 15 evening, again: "the screen side is facing outwards and the phone is still not positioned inside his
+// hands": the v3 body's palms face +Y, not -Y (ACFighter: "the v3 hands' palms face +Y"), so it sat on the back of his
+// hand with its screen out. Now in the palm, screen to his ear.)
+static TAutoConsoleVariable<FString> CVarACPhoneAt(TEXT("ac.PhoneAt"), TEXT("1.0 2.6 10.0"),
 	TEXT("The phone in his right hand for the street's call: cm from the hand's bone, x y z (Nov 15)."));
-static TAutoConsoleVariable<FString> CVarACPhoneTurn(TEXT("ac.PhoneTurn"), TEXT("0 -90 0"),
+static TAutoConsoleVariable<FString> CVarACPhoneTurn(TEXT("ac.PhoneTurn"), TEXT("0 90 0"),
 	TEXT("The phone's turn in his right hand: degrees, pitch yaw roll (Nov 15)."));
 // His play, Nov 15 evening: the cut from the court to the street "is a little abrupt": the street is heard first (the bus
 // pulling away, the rain) on black, then the picture comes up. Seconds of black, then of the fade.
 static TAutoConsoleVariable<float> CVarACStreetFadeIn(TEXT("ac.StreetFadeIn"), 1.3f, TEXT("Seconds the street takes to come up out of black after the court (0: a hard cut)."));
 static double GStreetDoorAt = -1.0;   // when he opened his door (he walks in himself)
+// His play, Nov 15 evening: "the bus that dropped me off is just kinda standing there, I wish it left and had some sound
+// and lights too". It pulls away the way it came, lit, once the street has come up.
+static FTransform GBusHome;
+static bool GBusHomeKnown = false;
+static TWeakObjectPtr<AActor> GBusLit;   // the bus actor its lamps were hung on (a new world has a new bus)
 static double GStreetDoorShutAt = -1.0;   // when it began to swing shut behind him
 static double GHomeFadeAt = -1.0;     // when the hall's picture comes up, the door shut behind him
 
@@ -111,6 +121,42 @@ bool AACDirector::EnterStreet()
 	GStreetDoorAt = -1.0;
 	GStreetDoorShutAt = -1.0;
 	GHomeFadeAt = -1.0;
+	if (AActor* Bus = Find(TEXT("StreetBus")))
+	{
+		if (GBusLit.Get() != Bus)
+		{
+			GBusLit = Bus;
+			GBusHome = Bus->GetActorTransform();
+			GBusHomeKnown = true;
+			// its lamps: two headlamps ahead, two red ones behind (its nose is its +X)
+			for (const float Side : { -1.0f, 1.0f })
+			{
+				USpotLightComponent* Head = NewObject<USpotLightComponent>(Bus);
+				Head->SetMobility(EComponentMobility::Movable);
+				Head->RegisterComponent();
+				Head->AttachToComponent(Bus->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform);
+				Head->SetRelativeLocationAndRotation(FVector(560.0f, 85.0f * Side, 90.0f), FRotator(-6.0f, 0.0f, 0.0f));
+				Head->SetIntensityUnits(ELightUnits::Candelas);
+				Head->SetIntensity(2600.0f);
+				Head->SetLightColor(FLinearColor(1.0f, 0.9f, 0.75f));
+				Head->SetOuterConeAngle(32.0f);
+				Head->SetAttenuationRadius(2600.0f);
+				Head->SetCastShadows(false);
+				UPointLightComponent* Tail = NewObject<UPointLightComponent>(Bus);
+				Tail->SetMobility(EComponentMobility::Movable);
+				Tail->RegisterComponent();
+				Tail->AttachToComponent(Bus->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform);
+				Tail->SetRelativeLocation(FVector(-560.0f, 90.0f * Side, 95.0f));
+				Tail->SetIntensityUnits(ELightUnits::Candelas);
+				Tail->SetIntensity(140.0f);
+				Tail->SetLightColor(FLinearColor(1.0f, 0.08f, 0.04f));
+				Tail->SetAttenuationRadius(420.0f);
+				Tail->SetCastShadows(false);
+			}
+		}
+		Bus->SetActorTransform(GBusHome);
+		Bus->SetActorHiddenInGame(false);
+	}
 	// a street begun again: his door shut and the house solid as it stood
 	if (AActor* Leaf = Find(TEXT("StreetDoorLeaf")))
 	{
@@ -214,6 +260,31 @@ bool AACDirector::TickStreet(float Step)
 		return false;
 	}
 	StreetClock += Step;
+	// the bus pulls away once the street has come up out of the dark, and is gone into the night at the street's mouth
+	if (AActor* Bus = Find(TEXT("StreetBus")); Bus && GBusHomeKnown && !Bus->IsHidden())
+	{
+		const float Going = FMath::Max(0.0f, StreetClock - 1.6f);
+		static bool bTyres = false;
+		if (Going <= 0.0f)
+		{
+			bTyres = false;
+		}
+		else if (!bTyres)
+		{
+			bTyres = true;
+			const FName Wet = FirstSound(this, { TEXT("car_wet") });
+			if (!Wet.IsNone())
+			{
+				UACSoundBank::Play(this, Wet, 0.55f, 0.8f);   // its tyres on the wet road as it moves off
+			}
+		}
+		const float Along = 0.5f * 190.0f * Going * Going;   // pulling away: a gentle start, then gone
+		Bus->SetActorLocation(GBusHome.GetLocation() + GBusHome.GetRotation().GetForwardVector() * Along);
+		if (Along > 4200.0f)
+		{
+			Bus->SetActorHiddenInGame(true);
+		}
+	}
 	Hint = StreetClock < 9.0f ? TEXT("W A S D walk   MOUSE look   SHIFT hurry") : TEXT("");
 	// his play, Nov 15: "in the street I need to know where my house is, so that I don't get distracted into other
 	// places or lose my way": the mark the hall uses for the stair, over his own door, all the way there

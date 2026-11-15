@@ -4064,3 +4064,28 @@ with the console from now on; framing in the editor before each build is to stay
 **Tested and not.** Built; framed in the editor: the court's opening and the wide over the gallery, Vee's exhibit played
 through from count one, Axon's exhibit, the verdict's gavel and title, the street's lamps, the door driven by script (F,
 walk, cut). Packaged as Development (the console), 921.8 MB, running for his play. Not played by him yet. No paid calls.
+
+### 2026-11-15, 21:50 to 22:50 by the PC clock: his third play, two sessions of his own, 30 notes (claude-main, driving)
+**What the human asked.** After the 21:41 console build: 30 notes, and "we need a whole dedicated session just for the main
+menu and settings", then "a dedicated session to improving the fight with Vee and Axon ... it's kinda the only main
+gameplay". Both started as he asked: the settings and title menu in a worktree of their own (branch merged at 22:50:
+one APPLY, the frame limit kept, the upscaler's plugins packaged for Development builds, larger type, a plain line per
+setting); the fights in the 141 lane's old checkout (`lane/fight`, due 00:20), handed the fight notes and the driver's
+read of four of them (Axon's stammer is in the recording; the floor's blood is a dark lit decal on dark boards; a lamp
+goes out only if its own mesh stops the bullet; Axon's straight line from deep in the room meets the wall).
+**What the driver did** (Claude Opus 5.5; two read-only sub-agents mapped the court, the 141 and the audio):
+- Vee's exhibit on the keyed kneel: the kneeling clip's last frame turned her off him in the package and not in the
+  editor; the pose is code and the same everywhere. Her raised hand on the candidate rest curl (fingers no longer bent back).
+- The phone: the v3 body's palms face +Y, so it sat on the back of his hand with its screen out; now in the palm.
+- The court: the gallery faces the bench, one in three the dock, each breathing on its own clock (all 48 sampled one
+  idle from the same frame); the court's shots focus shallow (f/1.2 on a full-frame lens, `ac.CourtFocus`).
+- The street: the bus pulls away the way it came with head and tail lamps and wet tyres; lamps warm and cold by turns
+  and two more signs (he loved the bar's coloured reflections); guardrails at the gardens and the house fronts.
+- The 141: its walk-in eased in and out; the two long, tonal death cries (the "wolf's howl") no longer used.
+- Axon's plead in the exhibits once, slowed to his line; the run-to-stop blend back as it was (it made the legs skate);
+  leaving the game waits for the court's "adjourned"; CUT where NG was.
+**Not done, and why.** A walkable house behind the street's door (the street and the house are separate sets, 210 m
+apart and turned differently: joining them is a rebuild of the street, not an evening's change); the mirror and puddles
+without hardware ray tracing (a planar reflection needs a renderer setting that recompiles every shader).
+**Tested and not.** Built; framed in the editor: Vee's kneel and hand, the phone at four turns, the plea with the gallery,
+the street with the bus and lamps. Development package at 22:40 running for his play. No paid calls.

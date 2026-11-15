@@ -7,6 +7,7 @@
 #include "ACCombatSubsystem.h"
 #include "ACCrowd.h"
 #include "ACDirector.h"
+#include "ACAnim.h"
 #include "ACFighter.h"
 #include "ACPlayer.h"
 #include "ACPoses.h"
@@ -275,6 +276,13 @@ void AACCharge::TickEntrance()
 	const float T = static_cast<float>(Real - EnterAt);
 	if (bEntered)
 	{
+		if (T - EnteredT > 0.5f && Him->GetMesh())
+		{
+			if (UACAnimInstance* Settled = Cast<UACAnimInstance>(Him->GetMesh()->GetAnimInstance()))
+			{
+				Settled->StrideBlend = 0.0f;   // the fight's own quick blend again
+			}
+		}
 		// His play, Nov 15 evening: the entrance's "camera work needs improvement": three hard cuts in five seconds, and
 		// his line said over a wide in which he was below the frame. Now the line is a slow push in from behind his right
 		// shoulder that ends where his own camera sits, and blends into it (ACDirector: BlendBackSeconds).
@@ -339,18 +347,25 @@ void AACCharge::TickEntrance()
 	}
 	// he stands in the light a moment, then walks in at his own pace, until he is on his mark
 	const float Walked = AlongOf(Him->GetActorLocation());
+	// (his play, Nov 15 evening: "you see him in combat stance, switch to a cool walk pose abruptly, walk in, and then
+	// abruptly switch back to combat stance": the walk now comes in over 0.35 s as his pace rises, and settles out over
+	// 0.4 s as he slows onto his mark)
+	UACAnimInstance* Gait = Him->GetMesh() ? Cast<UACAnimInstance>(Him->GetMesh()->GetAnimInstance()) : nullptr;
 	if (T >= WalkFrom && Walked < -30.0f && T < 6.0f)
 	{
 		if (AController* Hands = Him->GetController())
 		{
 			Hands->SetControlRotation(Forward.Rotation());
 		}
-		Him->InputMove(FVector2D(0.0f, 1.0f));
+		if (Gait) { Gait->StrideBlend = 0.35f; }
+		const float Pace = FMath::Min(FMath::SmoothStep(0.0f, 0.35f, T - static_cast<float>(WalkFrom)), FMath::Clamp((-Walked - 30.0f) / 60.0f, 0.35f, 1.0f));
+		Him->InputMove(FVector2D(0.0f, Pace));
 	}
 	else if (T >= WalkFrom)
 	{
 		bEntered = true;
 		EnteredT = T;
+		if (Gait) { Gait->StrideBlend = 0.4f; }
 		Him->InputMove(FVector2D::ZeroVector);
 	}
 	// The film's picture: low in the hall facing the doors, drawing back as he comes (he keeps his size in it).

@@ -83,6 +83,8 @@ static FVector Frag3Away = FVector::ZeroVector;
 // His play, Nov 15 evening: the roof's fight with Axon was over in two moves. His strength there (he gives up at 2).
 static TAutoConsoleVariable<float> CVarACRoofAxon(TEXT("ac.RoofAxon"), 10.0f, TEXT("Axon's strength on the roof (he gives up at 2; a shot is 1, a bullet knocked back 2). Was 5."));
 
+static TAutoConsoleVariable<int32> CVarACVeeKneelClip(TEXT("ac.VeeKneelClip"), 0, TEXT("1: Vee's exhibit holds the kneeling clip's last frame (it turned her off him in the package). 0: the keyed Plead pose."));
+
 // His play, Nov 15 evening (the roof "too bland"): 0 takes the drizzle off the roof again.
 static TAutoConsoleVariable<int32> CVarACRoofRain(TEXT("ac.RoofRain"), 1, TEXT("1: the street's drizzle over the roof's fight and Axon's fall. 0: dry, as before."));
 
@@ -1293,6 +1295,14 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Paper->SetActorHiddenInGame(Beat != EACBeat::Title);
 		}
 	}
+	// Axon's plead in the exhibits plays slowed (0.72); every other beat his clips run at their own speed
+	if (Brother && Beat != EACBeat::Fragment2 && Beat != EACBeat::BrotherFalls && Brother->GetMesh())
+	{
+		if (UACAnimInstance* Rate = Cast<UACAnimInstance>(Brother->GetMesh()->GetAnimInstance()))
+		{
+			Rate->ActionRate = 1.0f;
+		}
+	}
 	// ... and "Clyde is standing outside of the little holding area": the dock's own collision (from its import) pushed
 	// him out of its open back when he was placed inside it. Nobody walks into the dock; it holds nothing out.
 	if (AActor* Dock = Find(TEXT("CourtDock")))
@@ -2248,6 +2258,10 @@ static TAutoConsoleVariable<float> CVarACClydeRaisePace(TEXT("ac.ClydeRaisePace"
 
 static TAutoConsoleVariable<float> CVarACFocus(TEXT("ac.Focus"), 2.2f,
 	TEXT("C3: the f-stop of a composed shot's focus on who speaks or on the one in the middle of the picture (smaller: softer behind; 0: no focus effect)."));
+// His play, Nov 15 evening: "we should also leverage depth of field, have them a little blurred; we haven't been using a
+// lot of those cinematography techniques": in the court's composed shots the focus is shallow, the gallery soft behind.
+static TAutoConsoleVariable<float> CVarACCourtFocus(TEXT("ac.CourtFocus"), 1.2f,
+	TEXT("The f-stop of the court's composed shots (on a full-frame lens; smaller: the gallery softer; 0: as every other shot, ac.Focus)."));
 static TAutoConsoleVariable<float> CVarACGrade(TEXT("ac.Grade"), 1.0f,
 	TEXT("C4: how strongly each reel wears its own grade over the global look (the court cool and flat, the night deep, the fire warm; 0: none)."));
 
@@ -2301,6 +2315,15 @@ void AACDirector::TickFocus()
 	Look.DepthOfFieldFocalDistance = FMath::Max(Distance, 50.0f);
 	Look.bOverride_DepthOfFieldFstop = true;
 	Look.DepthOfFieldFstop = Stop;
+	const bool bCourt = Beat == EACBeat::CourtOpen || Beat == EACBeat::Charge1 || Beat == EACBeat::Charge2 || Beat == EACBeat::Charge3
+		|| Beat == EACBeat::Charge4 || Beat == EACBeat::CourtTurn || Beat == EACBeat::Verdict;
+	const float CourtStop = CVarACCourtFocus.GetValueOnGameThread();
+	Look.bOverride_DepthOfFieldSensorWidth = bCourt && CourtStop > 0.0f;
+	if (bCourt && CourtStop > 0.0f)
+	{
+		Look.DepthOfFieldFstop = CourtStop;
+		Look.DepthOfFieldSensorWidth = 36.0f;   // a full-frame lens at the same angle: a longer lens, a shallower field
+	}
 	Shot->GetCameraComponent()->PostProcessBlendWeight = 1.0f;
 }
 
@@ -2965,7 +2988,13 @@ void AACDirector::TickBeat(float Step)
 				Wife->SetActorRotation(FRotator(0.0f, ToHim.Rotation().Yaw + CVarACVeeKneelTurn.GetValueOnGameThread(), 0.0f));
 				Wife->LockPose(EACPose::Plead, false);
 				GExhibitAskedAt = 0.0;   // his shot's window starts when the prompt shows
-				Wife->PlayClip(TEXT("Fall_Knees"), 0.0f, 0.3f, true, false, 30.0f);   // already down: the clip's last frame, held
+				// (his play, Nov 15 evening, three times: "Vee is still looking at the camera instead of looking at Clyde": the
+				// kneeling clip's last frame turned her a quarter turn in the package and not in the editor; the keyed Plead
+				// pose is the same everywhere. ac.VeeKneelClip 1: the clip again)
+				if (CVarACVeeKneelClip.GetValueOnGameThread() != 0)
+				{
+					Wife->PlayClip(TEXT("Fall_Knees"), 0.0f, 0.3f, true, false, 30.0f);   // already down: the clip's last frame, held
+				}
 				// A7 (his second play: "Vee seen standing then snapping to her knees"): the cut's first frame drew her last pose
 				// before the clip took hold; she is shown once it has
 				Wife->SetActorHiddenInGame(true);
@@ -3046,7 +3075,15 @@ void AACDirector::TickBeat(float Step)
 				Place(Brother, TEXT("Mark_Frag2_Brother"));
 				Brother->Hold(EACHeld::None, EACHeld::None);
 				Pose(Brother, EACPose::Edge);
-				Brother->LoopClip(TEXT("Vid_AxonPlead"), 0.3f);   // P6: open hands pleading, a glance back at the drop (from video; his empty fists up read as a boxer)
+				// P6: open hands pleading, a glance back at the drop (from video; his empty fists up read as a boxer). Once, slowed
+				// to the length of his line, and held (his play, Nov 15 evening: looped, "Axon's animations loop twice mid
+				// dialogue"; the 3.5 s clip restarted at 2.9 s and 5.8 s under a 5 s line)
+				Brother->EnsureClip(TEXT("Vid_AxonPlead"));
+				Brother->PlayClip(TEXT("Vid_AxonPlead"), 0.3f, 0.2f, true);
+				if (UACAnimInstance* Slow = Brother->GetMesh() ? Cast<UACAnimInstance>(Brother->GetMesh()->GetAnimInstance()) : nullptr)
+				{
+					Slow->ActionRate = 0.72f;
+				}
 			}
 			if (Player)
 			{
@@ -3095,6 +3132,11 @@ void AACDirector::TickBeat(float Step)
 			if (Brother)
 			{
 				Brother->UnlockPose();
+				Brother->StopClip(0.0f);
+				if (UACAnimInstance* Rate = Brother->GetMesh() ? Cast<UACAnimInstance>(Brother->GetMesh()->GetAnimInstance()) : nullptr)
+				{
+					Rate->ActionRate = 1.0f;   // his fights' blows at their own speed
+				}
 			}
 			FlashStamp = FPlatformTime::Seconds();   // the shot is the cut; the gavel belongs to the counts (his note 12)
 			GoTo(EACBeat::Charge3);
@@ -3642,7 +3684,15 @@ void AACDirector::TickBeat(float Step)
 				Place(Brother, TEXT("Mark_Frag2_Brother"));
 				Brother->Hold(EACHeld::None, EACHeld::None);
 				Pose(Brother, EACPose::Edge);
-				Brother->LoopClip(TEXT("Vid_AxonPlead"), 0.3f);   // P6: open hands pleading, a glance back at the drop (from video; his empty fists up read as a boxer)
+				// P6: open hands pleading, a glance back at the drop (from video; his empty fists up read as a boxer). Once, slowed
+				// to the length of his line, and held (his play, Nov 15 evening: looped, "Axon's animations loop twice mid
+				// dialogue"; the 3.5 s clip restarted at 2.9 s and 5.8 s under a 5 s line)
+				Brother->EnsureClip(TEXT("Vid_AxonPlead"));
+				Brother->PlayClip(TEXT("Vid_AxonPlead"), 0.3f, 0.2f, true);
+				if (UACAnimInstance* Slow = Brother->GetMesh() ? Cast<UACAnimInstance>(Brother->GetMesh()->GetAnimInstance()) : nullptr)
+				{
+					Slow->ActionRate = 0.72f;
+				}
 			}
 			if (Player)
 			{

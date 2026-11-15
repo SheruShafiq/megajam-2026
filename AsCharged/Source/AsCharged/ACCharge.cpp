@@ -2338,7 +2338,10 @@ void AACCharge::FirmDies(int32 Index)
 	const FString Mesh = Asset ? Asset->GetName() : FString();
 	const bool bWoman = Mesh.Contains(TEXT("SuitW")) || Mesh.Contains(TEXT("Ponytail")) || Mesh.Contains(TEXT("Women"));
 	const FString Voice = bWoman ? FString::Printf(TEXT("f%d"), 1 + Index % 2) : FString::Printf(TEXT("m%d"), 1 + Index % 3);
-	const FName Cry(*FString::Printf(TEXT("gr_firm_%s_die_%d"), *Voice, FMath::RandRange(1, 2)));
+	// (his play, Nov 15 evening: "one of the people's dying voice sounds like a wolf's howl, it's very goofy": m2's and m1's
+	// second cries are long, pure-toned and falling; the short first ones only for those two voices)
+	const int32 Take = (Voice == TEXT("m1") || Voice == TEXT("m2")) ? 1 : FMath::RandRange(1, 2);
+	const FName Cry(*FString::Printf(TEXT("gr_firm_%s_die_%d"), *Voice, Take));
 	if (UACSoundBank::Exists(this, Cry))
 	{
 		UACSoundBank::Play(this, Cry, 1.1f * SfxLevel(), FMath::FRandRange(0.96f, 1.04f), 0.0f, Body->GetRootComponent());
