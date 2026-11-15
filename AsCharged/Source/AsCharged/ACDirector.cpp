@@ -3346,14 +3346,26 @@ void AACDirector::TickBeat(float Step)
 				Cut(TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart"));
 				CountShown = -1;
 				AACCharge::Begin(this, Accused(), Find(TEXT("Mark_DreamStart")), Find(TEXT("Mark_DreamEnd")));
-				// His family's play: "we need some Clyde dialogue, like he's here to take revenge"; his own play: screamed,
-				// once, and everyone is hostile at once (he does not ask for the handler: he does not want to know).
-				Say(TEXT("CLYDE"), TEXT("You put her in my house!"));
-				UACSoundBank::Ambience(this, TEXT("charge_firm"), 0.0f, 0.25f);   // the talk stops dead
+				// His play (Nov 15): "you just kinda summon in". The hall's doors are kicked open and he walks in out of the
+				// light (AACCharge::Enter; ac.ChargeEntrance 0: he stands in the hall from the first frame).
+				AACCharge::Enter(this);
+				bLineSaid = false;
 				NextStep();
 			}
-			else if (StepIndex == 1 && StepTime >= 2.4f)
+			else if (StepIndex == 1 && AACCharge::TakeEntranceEnd(this))
 			{
+				// On his mark: the hall from over his shoulder, and his line.
+				// His family's play: "we need some Clyde dialogue, like he's here to take revenge"; his own play: screamed,
+				// once, and everyone is hostile at once (he does not ask for the handler: he does not want to know).
+				Cut(TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart"));
+				Say(TEXT("CLYDE"), TEXT("You put her in my house!"));
+				UACSoundBank::Ambience(this, TEXT("charge_firm"), 0.0f, 0.25f);   // the talk stops dead
+				StepTime = 0.0f;
+				bLineSaid = true;
+			}
+			else if (StepIndex == 1 && bLineSaid && StepTime >= 2.4f)
+			{
+				bLineSaid = false;
 				AACCharge::Roar(this);   // the whole hall turns on him
 				CountShown = -1;   // the 141 draws its own count (his play: "the counter on the top right visually sucks")
 				CutToPlayer();
@@ -3407,6 +3419,17 @@ void AACDirector::TickBeat(float Step)
 			if (Combat)
 			{
 				Combat->CancelExchange();
+			}
+			if (AACCharge::IsVent() && AACCharge::EndEditOn())
+			{
+				// His play (Nov 15): "our camera work and or cut timing or edit ... isn't quite right". The end is cut as a
+				// film: he turns to the bench, the judge seen from where he stands, his blade going up under the bench, the
+				// gavel close; on its blow the cut to the real one, framed the same (AACCharge::EndEdit).
+				Cut(TEXT("Shot_DreamJudge"), TEXT("Mark_DreamEnd"));   // the film holds the camera; the shots are the charge's
+				Pose(DreamJudge, EACPose::Preside);
+				GavelLands = AACCharge::EndEdit(this);
+				NextStep();
+				break;
 			}
 			if (AACCharge::IsVent())
 			{

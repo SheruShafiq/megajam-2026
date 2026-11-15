@@ -323,6 +323,34 @@ His notes and what was done (commit `dead1b8c`; framed offscreen, not played):
 - Still open: in the judge shot Clyde shows only as the top of his head under the bench (the camera is
   `Shot_DreamJudge` in `make_sets.py`). Lowering it needs a level rebuild.
 
+## 17. His fifth play of the 141 (Nov 15, ~15:10): "Awesome work though, I am in love!"
+The judge's sync and the throw were good. His notes and what was done (framed offscreen, not played):
+- **Q "isn't as grand as I was hoping for, visually, SFX or animation".** The fury is a held breath now
+  (`ACChargeFilm.cpp`). Time stops with a white flash, a deep hit and a high ringing tone (`charge_fury_in`), and film
+  bars close in. He gathers into the heavy wind-up while up to ten of the nearest get red corner marks one by one, each with a
+  rising steel tick (`charge_fury_mark`). Then he cuts through them at about 15 a second; a white brush stroke traces his way
+  and each mark is struck through. He stands past the last one, back to them; his blade goes home (`charge_sheath`).
+  They all fall at once (`charge_fury_fall`, a flash, every one bleeding) and the bars open. Heavies die too.
+  `ac.ChargeFury 0`: the quick run; `ac.ChargeFuryCount` (10).
+- **The last kill with a handgun: "Clyde's arms didn't quite look right".** The slow beat started on the shot's first
+  frame and held the arm in its blend (folded, the pistol flat at his hip). A shot's slow beat now waits 0.17 s for the arm,
+  and the end shot looks over his right shoulder down his arm at the one falling (the far one was not in the old side
+  shot at all).
+- **"Our camera work and or cut timing or edit ... isn't quite right".** The end is cut as four shots
+  (`AACCharge::TickEdit`): close on him turning to the bench; the judge from where he stands, the lens rushing in as the
+  gavel rises; him under the bench from behind, blade going up, the gavel held high; the gavel close, framed as the court's
+  `CloseOnGavel`, so the blow cuts to the real gavel in the same frame. A sawn-off is put down at the turn (its carry put
+  the barrel through his head in the close). This also answers "Clyde shows only as the top of his head" (section 16).
+  `ac.ChargeEndEdit 0`: the one shot.
+- **"The way we enter that scene needs to be better, you just kinda summon in".** Doors in the hall's back wall, closed,
+  the firm talking; they are kicked open with a bang, white light floods in, he stands in the doorway in silhouette with
+  his shadow down the floor, then walks to his mark (his own walk, about 1.5 s); then the wide shot and his line. The
+  doorway stays lit behind the fight, its light fading. The count and keys are not drawn until the camera is his.
+  `ac.ChargeEntrance 0`: the old opening.
+- **"Spawn more people ... I just feel like the fight ends too soon."** 197 in the hall (`ac.ChargeMore` 1.4); the count
+  runs to 141 over all of them and the 141st is the last body. "Longest run" is in the count's numbers.
+- Tested: built, three bot runs to the end (67 to 82 s, no errors), frames of each part. Not played.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
@@ -337,6 +365,7 @@ His notes and what was done (commit `dead1b8c`; framed offscreen, not played):
 | Nov 14 23:25 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_scream, gr_clyde_bark_1..10, gr_firm_*_1..4 (31 lines; one refused and rewritten) | about $0.05 |
 | Nov 15 02:15 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_laugh_1..3, gr_firm_*_die_1..2 (13 lines; one refused and rewritten) | about $0.02 |
 | Nov 15 02:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_flash, charge_super, charge_throw | about $0.01 |
+| Nov 15 ~15:20 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_fury_in, charge_fury_mark (first take silent, asked again), charge_fury_fall (first prompt refused by the checker, rewritten) | about $0.012 |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.

@@ -232,6 +232,7 @@ private:
 	bool bAutoPlay = false;
 	bool bAutoShots = false;
 	bool bAutoQuit = false;
+	bool bLineSaid = false;   // the 141: his line said over the hall, after his entrance
 	float GavelLands = 0.9f;   // seconds from the judge's swing beginning to the gavel landing
 	int32 StatBlocked = 0;
 	int32 StatDodged = 0;

@@ -55,6 +55,15 @@ public:
 	/** The dream judge's blow, the court's own (no clip: his arm solved to a block, the head raised and brought down
 	 *  flat): starts it and returns the seconds to the block. */
 	static float StrikeDream(const UObject* WorldContext);
+	/** The scene's first moments (his play: "you just kinda summon in"): the hall's doors kicked open, he walks in out of
+	 *  the light (ACChargeFilm.cpp). False with ac.ChargeEntrance 0. */
+	static bool Enter(const UObject* WorldContext);
+	/** True once: on the first frame after the entrance (at once without one). The film says his line then. */
+	static bool TakeEntranceEnd(const UObject* WorldContext);
+	/** The cut from the last of them to the gavel, shot by shot (his play: "our camera work and or cut timing or edit ...
+	 *  isn't quite right"): returns the seconds to the gavel's blow. ac.ChargeEndEdit 0: the one shot of the judge. */
+	static float EndEdit(const UObject* WorldContext);
+	static bool EndEditOn();
 	/** The line of fire, the hit and the chain: drawn over the picture by the HUD. */
 	static void DrawOverlay(UCanvas* Canvas, const APawn* Him, class AACHUD* Hud = nullptr);
 
@@ -349,4 +358,48 @@ private:
 	FVector HimHeading = FVector::ZeroVector;   // where his feet have been taking him (for the dash)
 	bool bAuto = false;
 	float KickedArm = 0.0f;
+
+	// The film's own pictures (ACChargeFilm.cpp).
+	UPROPERTY() TObjectPtr<class ACameraActor> FilmCam;
+	int32 FilmShot = -1;
+	void FilmCut(const FVector& From, const FVector& At, float Fov, int32 Shot);
+	void HideNearLens(const FVector& Lens, const FVector& Subject);
+	void DrawFilm(UCanvas* Canvas, float S) const;
+	// his entrance
+	UPROPERTY() TObjectPtr<class AStaticMeshActor> DoorL;
+	UPROPERTY() TObjectPtr<class AStaticMeshActor> DoorR;
+	UPROPERTY() TObjectPtr<class AStaticMeshActor> DoorGlow;
+	UPROPERTY() TObjectPtr<USpotLightComponent> DoorLight;
+	double EnterAt = -1.0;
+	double ToldAt = 0.0;
+	double DoorFlashAt = -100.0;
+	float EnteredT = 0.0f;
+	bool bEntered = false;
+	bool bEntranceTold = false;
+	bool bDoorBanged = false;
+	void TickEntrance();
+	// the fury as a held breath: 1 marking, 2 cutting, 3 still, 4 falling
+	int32 FuryPhase = 0;
+	double FuryPhaseAt = 0.0;
+	int32 FuryNext = 0;
+	bool bFurySheathed = false;
+	TArray<int32> FuryOrder;
+	TArray<double> FuryMarkAt;
+	TArray<double> FuryCutAt;
+	TArray<FVector> FuryPath;
+	void DoFury();
+	void TickFury();
+	// the end
+	double EditAt = -1.0;
+	FVector EditFrom = FVector::ZeroVector;
+	bool bEditPlaced = false;
+	bool bEditStepped = false;
+	float DreamHangNow = 0.10f;   // the dream gavel held high: short in the old one shot, long in the edit
+	void TickEdit();
+	// more of them than the count (his play: "I just feel like the fight ends too soon"): ac.ChargeMore
+	int32 Felled = 0;
+	bool bEndByGun = false;          // the last of them was shot: the end shot looks down his arm at it
+	FVector EndTarget = FVector::ZeroVector;
+	double EndSlowAt = 0.0;          // real seconds: the shot's slow beat, once his arm is out
+	int32 Total = 141;
 };
