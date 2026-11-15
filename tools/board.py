@@ -93,7 +93,7 @@ def recent_changes(minutes=15):
                     found.append((stamp, os.path.relpath(path, REPO).replace("\\", "/")))
     for name in ("DEVLOG.md", "PLAN.md", "CLAUDE.md"):
         path = os.path.join(REPO, name)
-        if os.path.getmtime(path) >= cutoff:
+        if os.path.exists(path) and os.path.getmtime(path) >= cutoff:   # PLAN.md is in archive/ since Nov 15
             found.append((os.path.getmtime(path), name))
     found.sort(reverse=True)
     return found
