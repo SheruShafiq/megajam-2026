@@ -1,4 +1,4 @@
-﻿"""Generate the game's sound, one attempt per named place, and make it engine-ready.
+"""Generate the game's sound, one attempt per named place, and make it engine-ready.
 
   python AsCharged/Scripts/gen_sounds.py [--only parry,court] [--kind sfx|loop|music|voice] [--dry-run]
 
@@ -234,6 +234,16 @@ SOUNDS = {
                      "Time slowing down: a deep sub-bass swell that sucks the air out, a heartbeat thump, a long reversed whoosh, cinematic slow motion, no music, no voices"),
     "charge_throw": ("sfx", "the 141: the katana thrown, spinning through the air", 1.4,
                      "A sword thrown hard and spinning end over end through the air, a fast rhythmic whirring whoosh that passes by, metallic hum, no music, no voices"),
+    # His play (Nov 15, ~15:10): the Q fury "isn't as grand as I was hoping for, visually, SFX or animation". Now a held
+    # breath: time stops, each of them is marked, he goes through them all, his blade goes home, and they fall at once.
+    "charge_fury_in": ("sfx", "the 141: Q, time stops dead in the hall", 2.0,
+                       "A cinematic time-freeze hit: a massive deep sub-bass boom with a sharp glassy crack on top, then a thin high ringing tone hanging in a sudden vacuum of silence, no music, no voices"),
+    # first take (0.5 s) came back silent; kept in generated/fal/sfx_charge_fury_mark_silent. Asked again, longer.
+    "charge_fury_mark": ("sfx", "the 141: Q, each of them marked in turn while time stands still", 1.0,
+                         "A single crisp bright metallic ting, a steel sword blade struck once lightly, short clear ring that fades fast, close, no voices"),
+    "charge_fury_fall": ("sfx", "the 141: Q, his blade goes home and every one he passed falls at once", 2.5,
+                         # first prompt (with the falls in it) was refused by the content checker; the falls are the game's own
+                         "A huge cinematic sword release: one long bright blade ring that bursts open into a deep heavy boom and a rolling low rumble, no music, no voices"),
     "charge_sheath": ("sfx", "the 114: the line his dash cut falls, and his blade goes home", 1.0,
                       "A sword blade sliding fast into a wooden scabbard and locking home with one sharp hard click, close and dry, no music, no voices"),
     "charge_return": ("sfx", "the 114: a bullet cut out of the air and sent back down its line", 1.2,

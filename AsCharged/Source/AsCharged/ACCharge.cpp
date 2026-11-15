@@ -121,6 +121,8 @@ static TAutoConsoleVariable<int32> CVarChargeBlood(TEXT("ac.ChargeBlood"), 1,
 	TEXT("1: a brief spray on a blade's kill, as in the other fights (the drops on the floor gone in three seconds: nothing stays). 0: none (the white stroke only)."));
 static TAutoConsoleVariable<int32> CVarChargeKnifeRight(TEXT("ac.ChargeKnifeRight"), 1,
 	TEXT("1: in the hall his knife is in his right hand, point first, the hand his cuts swing (the pistol takes it for a shot). 0: as in the other fights, the knife in his left."));
+static TAutoConsoleVariable<float> CVarChargeMore(TEXT("ac.ChargeMore"), 1.4f,
+	TEXT("The 141: bodies in the hall for each one on the count (his play: the fight ends too soon). The count still ends at 141 on the last of them."));
 static TAutoConsoleVariable<int32> CVarChargeRounds(TEXT("ac.ChargeRounds"), 6,
 	TEXT("Rounds in the pistol in the hall. Each knife kill puts one back."));
 
@@ -554,7 +556,8 @@ void AACCharge::SpawnTableau()
 		DoorIndex = Minds.Num() - 1;
 	}
 	// The rest are made now, under the opening shot (a body made mid-fight cost a 90 ms hitch), and wait out of sight.
-	while (Spawned < AACDirector::CountFour)
+	Total = FMath::Max(AACDirector::CountFour, FMath::RoundToInt(AACDirector::CountFour * FMath::Max(CVarChargeMore.GetValueOnGameThread(), 1.0f)));
+	while (Spawned < Total)
 	{
 		if (!Spawn(HallPoint(-300.0f, 0.0f) - FVector(0, 0, 3000.0f), 0.0f, ERole::Gun, true, true))
 		{
@@ -1398,7 +1401,9 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		UACSoundBank::Play(this, TEXT("knife_draw"), 0.7f, 1.25f, 0.02f);
 	}
 	LastKillAt = T;
-	Count = FMath::Min(Count + 1, AACDirector::CountFour);
+	// The count runs to 141 over all of them (more of them than the count: ac.ChargeMore); the last one is the 141st.
+	++Felled;
+	Count = Felled >= Total ? AACDirector::CountFour : FMath::Min(static_cast<int32>(static_cast<int64>(Felled) * AACDirector::CountFour / FMath::Max(Total, 1)), AACDirector::CountFour - 1);
 	if (Count == 10 && DashCuts == 0 && Arm == EArm::Pistol && CVarChargeDashCut.GetValueOnGameThread() != 0)
 	{
 		ShowTip(TEXT("SHIFT  through a line of them."), 3.5f);   // the pass is not on the key line: told once, if it has not been found
@@ -1566,13 +1571,23 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		{
 			// The take, in a line, under the judge's shot: something to beat the next time.
 			const int32 Seconds = FMath::RoundToInt(static_cast<float>(DoneAt - (HisFrom > 0.0 ? HisFrom : BeganReal)));
-			TakeLine = FString::Printf(TEXT("%d in %d:%02d.     Longest run %d."), AACDirector::CountFour, Seconds / 60, Seconds % 60, BestChain);
+			const int32 Run = FMath::Min(AACDirector::CountFour, FMath::RoundToInt(static_cast<float>(BestChain) * AACDirector::CountFour / FMath::Max(Total, 1)));   // in the count's own numbers
+			TakeLine = FString::Printf(TEXT("%d in %d:%02d.     Longest run %d."), AACDirector::CountFour, Seconds / 60, Seconds % 60, Run);
 			ShowTip(*TakeLine, 4.5f);
 		}
 		Report();
-		if (Combat)
+		// His play (Nov 15): the last of them shot from across the hall, "Clyde's arms didn't quite look right" in the slow
+		// close-up: the slow beat began on the shot's first frame and held the arm in its blend, folded, the pistol flat
+		// at his hip. A shot's slow beat waits until the arm is out, and its shot looks down his arm at the one falling.
+		bEndByGun = Kind == EKill::Shot || Kind == EKill::Returned;
+		EndTarget = Chest;
+		if (Combat && !bEndByGun)
 		{
 			Combat->SlowBeat(0.9f, 0.18f);
+		}
+		else
+		{
+			EndSlowAt = FPlatformTime::Seconds() + 0.17;
 		}
 	}
 }
@@ -2489,6 +2504,11 @@ bool AACCharge::Fury(const UObject* WorldContext)
 
 void AACCharge::DoSuper()
 {
+	if (CVarF(TEXT("ac.ChargeFury"), 1.0f) > 0.0f)
+	{
+		DoFury();   // the held breath (ACChargeFilm.cpp)
+		return;
+	}
 	// His fury (his play: "maybe give him like a cool down based little super attack"): time slows, he goes from one to
 	// the next to the next through the nearest eight, each held where the blade found them, and they all fall together
 	// as his blade goes home. Every ac.ChargeSuperCooldown seconds.
@@ -2554,6 +2574,11 @@ void AACCharge::DoSuper()
 
 void AACCharge::TickSuper()
 {
+	if (FuryPhase > 0)
+	{
+		TickFury();
+		return;
+	}
 	AACPlayer* Him = Player.Get();
 	const double Real = FPlatformTime::Seconds();
 	if (!bSuper || !Him || Real < SuperStepAt)
@@ -2634,6 +2659,7 @@ float AACCharge::StrikeDream(const UObject* WorldContext)
 		return DreamLands;
 	}
 	Charge->DreamStrikeAt = FPlatformTime::Seconds();
+	Charge->DreamHangNow = DreamHang;
 	// The shot is the judge, the gavel and Clyde's blade: the dead who fell by the bench (a pair of legs stood up over
 	// it in the frames) are taken out of it. The film leaves the hall after the blow; nothing comes back to them.
 	if (const AActor* Bench = Charge->DreamJudge.Get())
@@ -2745,29 +2771,30 @@ void AACCharge::TickDreamGavel()
 		Block->SetActorLocation(BlockAt);
 	}
 	const FVector BlockTop = BlockAt + FVector(0, 0, BlockTall * 0.5f);
+	const float Lands = DreamUp + DreamHangNow + (DreamLands - DreamUp - DreamHang);   // the hang is the edit's to set
 	float Lift = 0.0f, Tilt = 0.0f;
-	if (Since >= 0.0f && Since < DreamLands)
+	if (Since >= 0.0f && Since < Lands)
 	{
 		if (Since < DreamUp)
 		{
 			const float A = Since / DreamUp;
 			Lift = 1.0f - FMath::Square(1.0f - A);
 		}
-		else if (Since < DreamUp + DreamHang)
+		else if (Since < DreamUp + DreamHangNow)
 		{
 			Lift = 1.0f;
 		}
 		else
 		{
-			const float A = (Since - DreamUp - DreamHang) / (DreamLands - DreamUp - DreamHang);
+			const float A = (Since - DreamUp - DreamHangNow) / (Lands - DreamUp - DreamHangNow);
 			Lift = 1.0f - A * A;
 		}
 		Tilt = 0.55f * Lift;
 	}
-	else if (Since >= DreamLands && Since < DreamLands + 0.22f)
+	else if (Since >= Lands && Since < Lands + 0.22f)
 	{
 		// it lands, jumps a finger's width, and settles (as the court's)
-		const float A = (Since - DreamLands) / 0.22f;
+		const float A = (Since - Lands) / 0.22f;
 		Lift = 0.05f * FMath::Sin(A * PI) * (1.0f - A);
 	}
 	const float Radius = Bench->RightThingRadius();
@@ -2904,7 +2931,7 @@ void AACCharge::TickCamera()
 		const bool bFilmShot = DoneAt >= 0.0 && bDone;   // the judge's shot: in front of him, short, so the bench behind him stays dark
 		HisLight->SetWorldLocation(Him->GetActorLocation() + Toward * (bFilmShot ? 100.0f : 90.0f) + FVector(0, 0, 120.0f));   // close: its short reach lands on him, not on the press round him
 		HisLight->SetAttenuationRadius(bFilmShot ? 160.0f : 300.0f);
-		const bool bJudgeShot = DoneAt >= 0.0 && FPlatformTime::Seconds() - DoneAt < 3.4;   // on through the gavel, off for the court
+		const bool bJudgeShot = DoneAt >= 0.0 && (FPlatformTime::Seconds() - DoneAt < 3.4 || EditAt >= 0.0);   // on through the gavel, off for the court
 		SetLit(HisLight, (!bDone || bJudgeShot) ? CVarF(TEXT("ac.ChargeHisLight"), 700.0f) : 0.0f);
 	}
 	if (!Him || !Him->Boom || Him->IsAiming())
@@ -2958,6 +2985,19 @@ void AACCharge::TickCamera()
 		if (!EndLens.IsZero() && FVector::Dist2D(EndLens, Him->GetActorLocation()) < 200.0f)
 		{
 			EndLens = FVector::ZeroVector;   // his last step carried him onto the lens (and closer than a metre he is not drawn): placed again
+		}
+		if (bEndByGun)
+		{
+			// Down his arm at the one falling: over his right shoulder, the lens long enough for the far one to read.
+			const FVector Toward = (EndTarget - Him->GetActorLocation()).GetSafeNormal2D();
+			const FVector Gun = FVector::CrossProduct(FVector::UpVector, Toward);
+			const float Far = FVector::Dist2D(EndTarget, Him->GetActorLocation());
+			const float Since = static_cast<float>(FPlatformTime::Seconds() - DoneAt);
+			const FVector Lens = Him->GetActorLocation() - Toward * (165.0f - 20.0f * FMath::Min(Since, 1.2f)) + Gun * 62.0f + FVector(0, 0, 68.0f);
+			Him->Camera->SetWorldLocationAndRotation(Lens, (FMath::Lerp(Him->GetActorLocation() + FVector(0, 0, 50.0f), EndTarget, 0.75f) - Lens).Rotation());
+			Him->Camera->SetFieldOfView(FMath::Clamp(FMath::RadiansToDegrees(2.0f * FMath::Atan(330.0f / FMath::Max(Far, 300.0f))), 18.0f, 52.0f));
+			bClosing = true;
+			return;
 		}
 		if (EndLens.IsZero())
 		{
@@ -3086,6 +3126,29 @@ void AACCharge::TickAuto(float DeltaSeconds)
 	if (bSuper)
 	{
 		return;
+	}
+	// Testing (-ACChargeLastShot): the last of them taken with the pistol from across the hall, as in his fifth play.
+	static const bool bLastShot = FParse::Param(FCommandLine::Get(), TEXT("ACChargeLastShot"));
+	if (bLastShot && Count == AACDirector::CountFour - 1)
+	{
+		int32 Far = -1;
+		float FarDist = 0.0f;
+		for (int32 Index = 0; Index < Minds.Num(); ++Index)
+		{
+			const AACCrowd* Body = Minds[Index].Body.Get();
+			if (Body && !Minds[Index].bReserve && Minds[Index].State != EMind::Dead && Minds[Index].CutAt < 0.0)
+			{
+				const float D = FVector::Dist2D(Body->GetActorLocation(), Him->GetActorLocation());
+				if (D > FarDist) { FarDist = D; Far = Index; }
+			}
+		}
+		if (Far >= 0)
+		{
+			if (Arm != EArm::Pistol) { PutDown(); }
+			Rounds = FMath::Max(Rounds, 1);
+			Shoot(Far);
+			return;
+		}
 	}
 	for (const FMind& Mind : Minds)
 	{
@@ -3238,9 +3301,19 @@ void AACCharge::Tick(float DeltaSeconds)
 			Film2->Speaker.Reset();
 		}
 	}
+	if (EndSlowAt > 0.0 && FPlatformTime::Seconds() >= EndSlowAt)
+	{
+		EndSlowAt = 0.0;
+		if (UACCombatSubsystem* Slow = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+		{
+			Slow->SlowBeat(0.9f, 0.18f);
+		}
+	}
 	TickStains();
 	TickSuper();
 	TickDreamGavel();
+	TickEntrance();
+	TickEdit();
 	if (DuckUntil > 0.0 && FPlatformTime::Seconds() >= DuckUntil)
 	{
 		DuckUntil = 0.0;
@@ -3397,6 +3470,11 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him, AACHUD* Hud)
 	const float H = Canvas->ClipY;
 	const float S = H / 1080.0f;
 	const double T = Charge->Now();
+	if (!Charge->bTaughtKeys && Charge->DoneAt < 0.0)
+	{
+		Charge->DrawFilm(Canvas, S);   // the film's opening (the doors, the hall, his line): no count, no keys over it yet
+		return;
+	}
 
 	// The line of light from a drawn gun: faint as the aim begins, solid and white-hot in its last moment.
 	for (const FMind& Mind : Charge->Minds)
@@ -3792,8 +3870,9 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him, AACHUD* Hud)
 			}
 		}
 	}
-	// The fury: the picture's edges darkened while it runs.
-	if (Charge->bSuper || FPlatformTime::Seconds() - Charge->SuperAt < 0.25)
+	Charge->DrawFilm(Canvas, S);   // the doors' flash, the fury's marks and its stroke (ACChargeFilm.cpp)
+	// The fury: the picture's edges darkened while it runs (the quick one, ac.ChargeFury 0).
+	if (Charge->FuryPhase == 0 && (Charge->bSuper || FPlatformTime::Seconds() - Charge->SuperAt < 0.25))
 	{
 		const float Edge = 140.0f * S;
 		for (const FVector4f& R : { FVector4f(0, 0, W, Edge), FVector4f(0, H - Edge, W, Edge) })

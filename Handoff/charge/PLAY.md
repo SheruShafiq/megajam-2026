@@ -79,3 +79,8 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargeLampSparks` | 1 | a dying lamp pops and rains sparks (0: it only stutters out) |
 | `ac.ChargeFlashStep` | 1 | SHIFT steps to whoever is ahead at any range, cutting the line (0: the old short dash) |
 | `ac.ChargeSuperCooldown` | 15 | seconds before Q (his fury) is ready again |
+| `ac.ChargeEntrance` | 1 | the doors kicked open and Clyde walking in out of the light (0: he stands in the hall from the first frame) |
+| `ac.ChargeFury` | 1 | Q: time stops, they are marked, he goes through them, his blade goes home, they fall at once (0: the quick run through eight) |
+| `ac.ChargeFuryCount` | 10 | how many the fury takes at most |
+| `ac.ChargeEndEdit` | 1 | the end cut as a film: he turns, the judge from where he stands, under the bench, the gavel close (0: one shot of the judge) |
+| `ac.ChargeMore` | 1.4 | bodies in the hall for each one on the count (the count still ends at 141 on the last of them) |
