@@ -35,6 +35,22 @@ for folder in FOLDERS:
 saved
 """
 
+STREET_TEXTURES = """
+import unreal
+tasks = []
+for name, src in PICS:
+    task = unreal.AssetImportTask()
+    task.set_editor_property("filename", src)
+    task.set_editor_property("destination_path", "/Game/Street/Ground")
+    task.set_editor_property("destination_name", "T_Street_" + name)
+    task.set_editor_property("replace_existing", True)
+    task.set_editor_property("automated", True)
+    task.set_editor_property("save", True)
+    tasks.append(task)
+unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+[list(t.get_editor_property("imported_object_paths")) for t in tasks]
+"""
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -98,6 +114,27 @@ def main():
                 "folderPath": "/Game/Props/House", "assetName": name, "sourceFile": source.replace("\\", "/"), "bReplaceExisting": True})
             print("house", name, "->", [r["refPath"] for r in result if "StaticMeshes" in r["refPath"]])
         folders.append("/Game/Props/House")
+    if "street" in wanted:
+        # the street opening (claude-street2, Nov 15): every piece Handoff/street/street_layout.json places, fitted in
+        # Blender by claude-street, into /Game/Street only; make_sets.py build_street_lane() places them
+        import json
+        layout = json.load(open(os.path.join(REPO, "Handoff", "street", "street_layout.json"), encoding="utf8"))
+        for piece in sorted({e["piece"] for e in layout}):
+            if opts.pieces and piece not in opts.pieces.split(","):
+                continue
+            source = os.path.join(REPO, "Handoff", "props", "generated", "SM_" + piece + ".glb").replace("\\", "/")
+            result = client.tool("EditorToolset.StaticMeshToolset.ImportFile", {
+                "folderPath": "/Game/Street", "assetName": "SM_" + piece, "sourceFile": source, "bReplaceExisting": True})
+            print("street", piece, "->", [r["refPath"] for r in result if "StaticMeshes" in r["refPath"]])
+        # the ground: three tiling pictures (fal, z-image tiling, Nov 14): road, paving, garden soil
+        import glob
+        pics = [(name, glob.glob(os.path.join(REPO, "generated", "fal", "street_" + name, "00_*.png"))[0].replace("\\", "/"))
+                for name in ("asphalt", "paving", "garden")]
+        code = os.path.join(os.environ.get("TEMP", "."), "ac_street_textures.py")
+        with open(code, "w", encoding="utf-8") as handle:
+            handle.write("PICS = " + repr(pics) + "\n" + STREET_TEXTURES)
+        print("street ground:", client.python(code, {}))
+        folders.append("/Game/Street")
     path = os.path.join(os.environ.get("TEMP", "."), "ac_save_folders.py")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("FOLDERS = " + repr(folders) + "\n" + SAVE)

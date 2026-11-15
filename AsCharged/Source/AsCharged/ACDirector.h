@@ -183,6 +183,13 @@ private:
 	bool bSorrySaid = false;   // Axon's apology, once a night, as he goes
 	bool bHomeMusicOut = false;
 	bool bKitchenDoorOpened = false;   // the kitchen's door, opened by him once the scene is said
+	/** The street the night opens on (claude-street2, ACStreet.cpp): Home begins off the bus when the map has it. */
+	bool EnterStreet();
+	bool TickStreet(float Step);
+	bool bStreet = false;
+	int32 StreetLine = 0;
+	float StreetClock = 0.0f;
+	float StreetNextAt = 0.0f;
 	uint8 WashHeldLeft = 0, WashHeldRight = 0;   // what he held before the basin (EACHeld)   // the kitchen's music has gone on the stair
 	/** The bedroom fight as an argument (his note 24, Nov 13 night): Clyde says a line once a night, when nobody else is
 	 *  speaking; a line asked for while someone speaks waits its turn. */

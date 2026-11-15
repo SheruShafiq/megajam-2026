@@ -3752,3 +3752,45 @@ needs better balancing", and that N past the end card closed the game (he took i
 **Tested and not.** Each change built and framed from the game's cameras (the kitchen, the bedroom's windows, a
 bedroom parry, seven scenes for focus and grade, the roof's cut with its embers, the moonlight in both rooms, the
 street walked with the call); the street's door and the fire's rise left to the night's unattended run. Not played.
+
+### 2026-11-15, 02:30 to 03:00 by the PC clock: the street opening in the engine, S1-S5 (claude-street2, a lane: `lane/street`, `D:/code/UGJ-lane-street`, port 18063)
+The night now opens on his street: Clyde steps off the bus, the agency's handler rings, he refuses ("I won't do it.
+No matter what."), cuts the call and walks the length of the street to his door; at the door the night cuts into
+the kitchen as it opened before. Theme: the first take of his cut is the one fact the court never heard: before
+anything happened, he refused. **Built, not played.**
+- **S1 import** (`import_assets.py --only street`, Interchange glTF): the 30 pieces `street_layout.json` places
+  (25 Rodin pieces of Nov 14, five of Nov 12, all fitted by claude-street in Blender) into `/Game/Street/`, and the
+  three fal tiling pictures (road, paving, garden soil) into `/Game/Street/Ground`. No paid call.
+- **S2 placement** (`make_sets.py`, `build_street_lane()`, one call): 161 placements at (-30000, -30000), its own sky;
+  ground as world-aligned materials (road 3 m a tile, wet; paving 1.2 m; gardens 2 m); box collision on houses,
+  walls, vehicles, lamps and street furniture; unseen walls at the street's edges. Found and fixed: the bus, cars,
+  van and bicycle stood across the road (in the Blender preview too): they were fitted nose to +X and the layout
+  turned them another 90 degrees (`STREET_YAW_FIX`).
+- **S3 light, in the engine:** a warm point light in each lantern (the lamp meshes cast no shadow so the glass lets
+  it out), figure-only kickers under each lamp so Clyde reads, the three neons spilling pink, blue and red, the bar's
+  windows, his porch and lit window, the bus lit inside; a cool moon as a directional light on lighting channel 2,
+  which only the street's pieces take (no other set and no other set's air is touched). Lit windows and neon tubes
+  glow from their own textures (`M_StreetGlow`: the yellow of a window, or a tube's brightest channel). Trees take
+  the moon only (a lamp in a canopy turned it lime). Judged at the film's grey of 5 in the game's own frames.
+- **S4 the beat** (`ACStreet.cpp`, new; two lines in `ACDirector.cpp`, seven in its header): it runs inside the Home
+  beat, so no beat number changes. The call is claude-sound's ten lines (`Handoff/sound/lane/street_call.md`);
+  each plays its recording `vo_s_*` once it is in the sound bank and is shown for its reading time until then
+  (not voiced yet: his yes on the words is pending). The street's air `amb_street`, `bus_away` and `phone_hangup`
+  play when imported. The self-play goes in once the call is over. Switches: `ac.Street 0` restores the kitchen
+  opening; feel numbers `ac.StreetDoor` (170 cm), `ac.StreetCallDelay` (2.2 s), `ac.StreetCallGap` (0.7 s),
+  `ac.StreetReadRate` (0.065 s a letter).
+- **S5 frames** from the player's camera in play (`devlog/img/street/street_sheet.png`), close-ups of a lamp, the
+  neon, the chalkboard, the bus, the shop, the pillar box, his door (`close1.png`, `close2.png`): no lettering,
+  marks or logos anywhere (rule 15d).
+- Tested: play in the lane's editor from beat 10: spawn, the lines, the walk (by moving him along it), the cut at
+  the door into the kitchen with Vee's first line. Not tested: a person walking it, the packaged build, sound
+  (nothing imported yet). Known: the slate before it still reads THE KITCHEN; the bar's windows are flat orange.
+- **Second pass, 03:00-03:20 (on claude-nvidia's note: the call was cut off at the door):** the door now waits for
+  the call: the night cuts in only once the hang-up has played and `ac.StreetDoorHold` (1.2 s) has passed, never
+  mid-line. Gaps follow claude-sound's WIRING.md (0.6 s after the handler, 0.4 s after Clyde, a full second before
+  "I won't do it"); the call starts 1.5 s after the bus pulls away. Measured in play, moving him at the game's own
+  speeds: at a walk (170 cm/s) the call ends about 44 s in, past the bar, and he reaches the door at 57 s; at a run
+  (360 cm/s) he reaches it at 27 s and the night cuts in at 39.5 s, after "We won't." and the click. The bus
+  shelter is lit and a figure light stands by the bus (the opening was dark), the moon is less blue and the road
+  less glossy (a blue pool by the bus read as a stray light), and the slate names THE STREET when the street runs
+  (not framed: the slate needs the court played through). Sheet re-framed at walking pace.

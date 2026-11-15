@@ -1285,6 +1285,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Pose(Brother, EACPose::Idle);
 		}
 		CutToPlayer();
+		EnterStreet();   // the street first, when the map has it (ACStreet.cpp)
 		break;
 
 	case EACBeat::DuelOne:
@@ -2002,6 +2003,8 @@ void AACDirector::StrikeMatch(AACPlayer* Player)
 	UACSoundBank::Play(this, TEXT("cloth"), 0.5f);
 }
 
+bool ACStreetOn();   // ACStreet.cpp
+
 void AACDirector::ShowSlate(bool bRetake)
 {
 	// The scenes of the night, as a script numbers them.
@@ -2009,7 +2012,7 @@ void AACDirector::ShowSlate(bool bRetake)
 	const TCHAR* Name = TEXT("");
 	switch (Beat)
 	{
-	case EACBeat::Home: Scene = 1; Name = TEXT("HOME"); break;
+	case EACBeat::Home: Scene = 1; Name = ACStreetOn() && Find(TEXT("Mark_StreetBus")) ? TEXT("THE STREET") : TEXT("HOME"); break;   // the night opens on the street (ACStreet.cpp)
 	case EACBeat::DuelOne: case EACBeat::BrotherEnters: case EACBeat::DuelTwo: case EACBeat::Draws: case EACBeat::DuelThree:
 	case EACBeat::WifeFalls: Scene = 2; Name = TEXT("THE BEDROOM"); break;
 	case EACBeat::RoofDuel: case EACBeat::BrotherFalls: Scene = 3; Name = TEXT("THE ROOF"); break;
@@ -3437,6 +3440,7 @@ void AACDirector::TickBeat(float Step)
 
 	case EACBeat::Home:
 	{
+		if (TickStreet(Step)) { break; }   // the street until his door (ACStreet.cpp)
 		// One warm room. Nothing is asked of the player but to walk through it.
 		const AActor* Table = Find(TEXT("Mark_HomeTable"));
 		const AActor* Stairs = Find(TEXT("Mark_HomeStairs"));
