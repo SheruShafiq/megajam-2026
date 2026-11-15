@@ -61,6 +61,12 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
       machine: running / not available, the engine's upscaler is used" from `ACUpscale`. Frame generation the same
       way if N1 ships. 20 min. The award answers that name NVIDIA: `devlog/ENTRY_FORM_draft.md`.
 - [ ] His: P4's sheet (`devlog/look/nov15/p4_gun_sheet.jpg`), yes or no per tile; the lane's newer 141 (merge is his call).
+- [ ] **His test of the 05:12 build** (his ask, Nov 15 ~13:20: "Give me a complete list of everything to test for ... I'll
+      conduct extensive testing"): the list is `Handoff/PLAYTEST_NOV15.html` (171 lines in play order, the IDs he
+      reports by; published privately for his phone). Nothing loads the PC while he plays. Codex's three left over
+      (the match on pad Y, P on a fall's slate, main menu after a fall; K1-K3 on the list) are edited in the source,
+      not built: built and checked when he stops playing. Also his to answer there: Y6, the RTX award (the driver
+      recommends dropping N2 this close to the freeze).
 - [x] Codex's review (02:53): silent easing removed (his ruling Nov 14 14:45; `ac.RetakeEase 1` restores); claude-fg's
       crash (five raw static assets) rooted; shots finding the marked foe within 6 m kept on purpose (his note 15: shots
       must land where he aims with Vee close; a muzzle-blocked check brought that back at doorframes). The package's

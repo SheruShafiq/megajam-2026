@@ -1,0 +1,516 @@
+<title>As Charged Playtest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column, like a script supervisor's sheet. Scenes are slates in play order; each line is a box to tick. */
+:root {
+  --paper: #F0F1EE;
+  --sheet: #F8F9F7;
+  --ink: #16181B;
+  --muted: #595E64;
+  --rule: #D3D6D0;
+  --chip: #E1E4DE;
+  --red: #A8231B;
+  --ok: #2B7748;
+  --warn: #855600;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111214; --sheet: #17191C; --ink: #E7E8E4; --muted: #9DA2A8; --rule: #2B2E33; --chip: #22252A;
+    --red: #E5594E; --ok: #5DBB82; --warn: #D8A54A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111214; --sheet: #17191C; --ink: #E7E8E4; --muted: #9DA2A8; --rule: #2B2E33; --chip: #22252A;
+  --red: #E5594E; --ok: #5DBB82; --warn: #D8A54A; color-scheme: dark;
+}
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: 820px; margin: 0 auto; }
+header.top { padding-block: 28px 8px; }
+.clapper { height: 14px; background: repeating-linear-gradient(-55deg, var(--ink) 0 14px, var(--paper) 14px 28px); border: 1.5px solid var(--ink); border-bottom: 0; }
+.slate { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5px; background: var(--ink); border: 1.5px solid var(--ink); }
+.slate > div { background: var(--paper); padding: 8px 12px 10px; min-width: 0; }
+.slate .k { font: 500 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.slate .v { font: 700 19px/1.15 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.slate .v.red { color: var(--red); }
+h1 { font: 700 44px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; margin: 22px 0 8px; text-wrap: balance; }
+.intro { max-width: 65ch; margin: 0 0 18px; }
+.how { display: grid; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; max-width: 70ch; }
+.how li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 12px; padding-top: 8px; border-top: 1px solid var(--rule); }
+.how b { font: 500 12px/1.9 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
+code, .path { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); padding-block: 10px; }
+.bar .col { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.count { font: 500 13px/1.2 var(--mono); font-variant-numeric: tabular-nums; margin-right: auto; }
+.count .bad { color: var(--red); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip, .btn { font: 500 13px/1 var(--body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn { border-radius: 6px; border-color: var(--ink); font-weight: 600; }
+.toggle { font: 13px/1 var(--body); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.chip:focus-visible, .btn:focus-visible, .mark:focus-visible, .toggle input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+#status { flex-basis: 100%; font: 12.5px/1.3 var(--mono); color: var(--muted); min-height: 0; }
+#status:empty { display: none; }
+#copyout { width: 100%; min-height: 8em; font: 12.5px/1.4 var(--mono); background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 8px; }
+main { padding-block: 8px 72px; }
+.scene { margin-top: 38px; }
+.scene header { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.eyebrow { font: 500 11.5px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.scene h2 { font: 700 28px/1.05 var(--display); letter-spacing: .03em; text-transform: uppercase; margin: 0; display: flex; gap: 12px; align-items: baseline; text-wrap: balance; }
+.scene h2 .no { font: 500 14px/1 var(--mono); color: var(--red); letter-spacing: .06em; }
+.lede { color: var(--muted); max-width: 65ch; margin: 6px 0 0; }
+.row { display: grid; grid-template-columns: 30px 2.9em minmax(0, 1fr); gap: 2px 10px; padding: 11px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+.mark { width: 26px; height: 26px; border: 1.5px solid var(--muted); border-radius: 4px; background: transparent; display: grid; place-items: center; cursor: pointer; padding: 0; color: var(--paper); }
+.mark svg { width: 16px; height: 16px; display: none; }
+.mark[data-s="ok"] { background: var(--ok); border-color: var(--ok); }
+.mark[data-s="bad"] { background: var(--red); border-color: var(--red); }
+.mark[data-s="ok"] .i-ok, .mark[data-s="bad"] .i-bad { display: block; }
+.id { font: 500 13px/26px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.body { min-width: 0; padding-top: 2px; }
+.t { font-weight: 600; }
+.d { color: var(--muted); margin-top: 2px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; }
+.meta:empty { display: none; }
+.tag { font: 500 11.5px/1 var(--mono); padding: 4px 6px; border-radius: 3px; background: var(--chip); color: var(--muted); letter-spacing: .02em; white-space: nowrap; }
+.tag.new { background: var(--ink); color: var(--paper); }
+.tag.known { background: transparent; color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
+.tag.call { background: transparent; color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.sw { font: 12px/1.3 var(--mono); color: var(--muted); }
+.sw b { font-weight: 500; color: var(--ink); }
+.row[data-s="ok"] .body { opacity: .55; }
+.row[data-s="bad"] .t { color: var(--red); }
+.empty { color: var(--muted); padding: 24px 0; }
+footer { color: var(--muted); font-size: 13px; padding-block: 0 48px; }
+@media (max-width: 480px) {
+  h1 { font-size: 36px; }
+  .how li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .row { grid-template-columns: 30px minmax(0, 1fr); }
+  .id { grid-column: 2; grid-row: 1; line-height: 1.3; }
+  .body { grid-column: 2; }
+  .mark { grid-row: 1 / span 2; }
+}
+@media (prefers-reduced-motion: no-preference) { .mark, .chip { transition: background-color .12s, border-color .12s; } }
+</style>
+
+<header class="top gutter">
+  <div class="col">
+    <div class="clapper" aria-hidden="true"></div>
+    <div class="slate" role="list">
+      <div role="listitem"><div class="k">Production</div><div class="v">As Charged</div></div>
+      <div role="listitem"><div class="k">Build</div><div class="v">Nov 15 · 05:12</div></div>
+      <div role="listitem"><div class="k">Package</div><div class="v">Shipping · 772 MB</div></div>
+      <div role="listitem"><div class="k">Self-play</div><div class="v">End card · no crash</div></div>
+      <div role="listitem"><div class="k">Played by a person</div><div class="v red">Not yet</div></div>
+      <div role="listitem"><div class="k">Feature freeze</div><div class="v red">Today 18:00</div></div>
+    </div>
+    <h1>Playtest</h1>
+    <p class="intro">Everything to check in this build, in the order you meet it. Each line is one of your notes, something built tonight that nobody has played, or a known problem. The tags say which.</p>
+    <ul class="how">
+      <li><b>Order</b><span>The freeze is at 18:00. Play the film once from the title to the end card first: most lines come up on the way. Then go back for the fights, the falls and the settings. Send problems in batches; when you stop playing, say so, and I build the fixes then.</span></li>
+      <li><b>Tick</b><span>Tap the box beside a line once for fine, twice for a problem, a third time to clear. Ticks stay in this browser only.</span></li>
+      <li><b>Mark</b><span>In the game, press <strong>M</strong> at any moment: a picture plus the scene, take, position and frame time go to <span class="path">%LOCALAPPDATA%\AsCharged\Saved\PlayNotes</span>. Tell me the line and roughly when; I find the mark.</span></li>
+      <li><b>Move</b><span><strong>N</strong> skips to the next part of the film. <strong>C</strong> on the title goes back to the furthest scene.</span></li>
+      <li><b>Compare</b><span>The Shipping game has no console. To see an old version, run <span class="path">tools\play.cmd</span> (the editor’s own game window), press the <code>`</code> key and type the switch shown on the line. Use it to compare, not to judge frame rate.</span></li>
+      <li><b>Report</b><span>When you are done, press Copy problems and paste the list to me with your own words.</span></li>
+    </ul>
+  </div>
+</header>
+
+<div class="bar gutter">
+  <div class="col">
+    <div class="count" id="count" aria-live="polite">0 of 0 checked</div>
+    <div class="chips" role="group" aria-label="Show">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-f="mine" aria-pressed="false">Your notes</button>
+      <button class="chip" type="button" data-f="new" aria-pressed="false">New tonight</button>
+      <button class="chip" type="button" data-f="known" aria-pressed="false">Known and calls</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="hidedone"> Hide ticked</label>
+    <button class="btn" type="button" id="copy">Copy problems</button>
+    <div id="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<main class="gutter">
+  <div class="col" id="list"></div>
+  <div class="col"><textarea id="copyout" hidden readonly aria-label="Problems to copy"></textarea></div>
+</main>
+
+<footer class="gutter">
+  <div class="col">Written by claude-main from your 48 notes of Nov 14, your second play, your third notes, the blind play, Codex’s review and everything built since. A line that says “new tonight” has never been played by a person.</div>
+</footer>
+
+<script>
+const SECTIONS = [
+  { k: "U", eyebrow: "Before you play", title: "Set-up", items: [
+    { id: "U1", t: "Unzip the build into a new, empty folder and start AsCharged.exe there.", d: "Packaged\\AsCharged\\Dev_AsCharged.zip, 772 MB. That is how a judge starts it. Your settings and Continue progress live in %LOCALAPPDATA%\\AsCharged, so they carry over." },
+    { id: "U2", t: "Close what is loading the PC.", d: "My editor is closed. Two lane editors may still be open (UGJ-lane-114 and UGJ-lane-street, about 3 GB together): close them if their sessions have not." },
+    { id: "U3", t: "Optional: start once as a stranger would.", d: "Rename %LOCALAPPDATA%\\AsCharged to AsCharged.keep and start the game: no Continue line, picture quality measured for this machine, frame generation on. Quit, then rename the folder back." },
+    { id: "U4", t: "Use speakers or headphones you trust.", d: "The levels were set by measurement, not by ear. Your ear is the test." }
+  ]},
+  { k: "K", eyebrow: "Before you play", title: "Known in this build", lede: "No need to report these. K1 to K3 are fixed after your test, so nothing loads the PC while you play.", items: [
+    { id: "K1", t: "Gamepad: holding Y does not strike the match at the fire; holding X does.", d: "The prompt says Y. Found by Codex’s review.", g: ["known"] },
+    { id: "K2", t: "After a third fall, P prints the take but also holds the film.", d: "The held screen comes up over the next scene. Esc goes on.", g: ["known"] },
+    { id: "K3", t: "After a fall, Esc then main menu can freeze the title.", d: "The failed take is never cleared. Use Q on the slate instead; if it freezes, Alt+F4.", g: ["known"] },
+    { id: "K4", t: "Vee’s long hair swings out stiffly when she bows her head.", d: "The fix is hair bones on her model, a refit. Not today.", g: ["known"] },
+    { id: "K5", t: "No room reverb.", d: "Left out on purpose: one reverb under every sound, the judge’s voice included, needs your ear first. Tell me where a room sounds dry.", g: ["known"] },
+    { id: "K6", t: "The muzzle flash over Vee lasts a frame or two.", d: "The black falls 0.1 s after the shot.", g: ["known"] },
+    { id: "K7", t: "The street and the kitchen are the roughest stretch for frame time.", d: "Worst frame 169 ms in the self-play, at 1280×720 with the editor open beside it. Mark any stutter with M.", g: ["known"] },
+    { id: "K8", t: "Things vanishing with ray tracing on have never been reproduced here.", d: "Research this morning found a likely cause: an engine default drops small things from the ray-traced scene. Not changed in this build. If you see it, press M.", g: ["known"] }
+  ]},
+  { k: "Y", eyebrow: "Before you play", title: "Your calls", lede: "Decisions only you can make. Each one holds work back.", items: [
+    { id: "Y1", t: "P8, Clyde’s shot at kneeling Vee: yes or no, and widen it?", d: "Watch devlog/video/p8_vee_before_after.mp4, then play it (V2). With a yes I apply it to standing aim, walking with the gun and Axon.", g: ["call"], sw: "ac.ClydeRaise 0" },
+    { id: "Y2", t: "P4, the gun sheet: yes or no for each of the twelve tiles.", d: "devlog/look/nov15/p4_gun_sheet.jpg", g: ["call"] },
+    { id: "Y3", t: "The 114 lane’s newer count four: merge it or not.", d: "Black and white, and much bloodier. Not in this build. My worry is the Teen rating: killing implied, blood brief.", g: ["call"] },
+    { id: "Y4", t: "Frame generation, on by default on this card: keep it?", d: "Weigh the smoothness against how the mouse feels, and look for smearing on subtitles and the HUD (S2).", g: ["call"] },
+    { id: "Y5", t: "Fight feel is yours to set.", d: "Say “faster”, “later”, “less”. I answer with the switch and a value to try in play.cmd.", g: ["call"] },
+    { id: "Y6", t: "The RTX award: try for it, or drop it?", d: "The research session read the rules: AI upscaling and frame generation do not qualify; one of five named ray-tracing features is needed. The only one this engine reaches is Mega Geometry (N2 on NOW.md): about two hours plus a package, on a preview engine, before an 18:00 freeze. My recommendation: drop it.", g: ["call"] }
+  ]},
+  { k: "M", no: "01", eyebrow: "Before the film", title: "The title", items: [
+    { id: "M1", t: "The first card reads “best with headphones”, and nothing else.", d: "No jam name, no maker’s name, no logo." },
+    { id: "M2", t: "The judge is steady: no shaking.", g: ["n1", "n7"] },
+    { id: "M3", t: "He sits behind his desk, not through it.", g: ["n4"] },
+    { id: "M4", t: "His skin is dark ink, his robe and hair keep their own colours, and he is lit enough to read.", g: ["n3", "p2"] },
+    { id: "M5", t: "His eyes glow, his hair has no thick outline, and his head does not follow your mouse.", g: ["n5", "p2"] },
+    { id: "M6", t: "The gavel’s face meets the block, and the sound lands on contact.", g: ["n6", "p2"] },
+    { id: "M7", t: "The page-turn sound is rare and quiet.", g: ["n2", "n46"] },
+    { id: "M8", t: "“C — Continue from …” sits under the title once you have reached a scene.", d: "C takes you there; Space begins at the court; S opens the settings; Q leaves.", g: ["new"] },
+    { id: "M9", t: "Menus: the mouse points and clicks, arrows or the d-pad move, Enter takes, Esc goes back." }
+  ]},
+  { k: "S", no: "02", eyebrow: "Before the film", title: "Settings", lede: "Six pages: Picture, Display, Calibration, Sound, Controls, Play. Q and E turn the pages, R puts a value back.", items: [
+    { id: "S1", t: "Picture → Upscaler: plain words, no company names.", d: "It explains AI upscaling and says “On this machine: running”.", g: ["new"] },
+    { id: "S2", t: "Picture → Frame generation: on, and running.", d: "Turn it off and on during play and feel the difference (Y4).", g: ["new"] },
+    { id: "S3", t: "Picture → Ray tracing (Off, On, On with hit lighting) and Ray traced shadows.", d: "Switch each one and walk the kitchen and the bedroom. Look for anything that vanishes (K8).", g: ["p2"] },
+    { id: "S4", t: "Picture → Quality, Render scale, Anti-aliasing and each detail line apply at once.", d: "No crash; changing one line turns the preset to Custom." },
+    { id: "S5", t: "Display → Window and Resolution change only on “Apply window and size”.", d: "Try Fullscreen, Borderless, Windowed and two sizes. No crash (it crashed on Nov 13).", g: ["bp"] },
+    { id: "S6", t: "Display → Vertical sync, Frame limit, Low latency, Show frame rate.", d: "The counter shows top right." },
+    { id: "S7", t: "Calibration → each line changes the picture as it says.", d: "Brightness, Contrast, Black level, Colour, Warmth, Deep blacks, the calibration card, Colour vision." },
+    { id: "S8", t: "Sound → each slider moves only its own part.", d: "Everything, Music, Voice, Rooms, Blades and blows. Then Listening on, Spoken lines off (the court is read instead), Line size, Sound when in the background." },
+    { id: "S9", t: "Controls → mouse and stick speed, invert, Aiming hold or press.", d: "The key list matches the keys the game asks for." },
+    { id: "S10", t: "Play → Parry help, Timing readout, Key hints, Flashes.", d: "“Put everything back” restores every page." },
+    { id: "S11", t: "The page’s own hints (Tab, C) do what they say." },
+    { id: "S12", t: "Quit and start again: every setting is kept." }
+  ]},
+  { k: "C", no: "03", eyebrow: "Reel 1 · the court’s cut", title: "The court", items: [
+    { id: "C1", t: "Each charge is read whole, then the gavel, then the scene.", d: "The judge never talks over a scene’s own lines.", g: ["n13"] },
+    { id: "C2", t: "The gavel comes straight after his line, no long pause.", g: ["p3"] },
+    { id: "C3", t: "No speaker names under the lines.", g: ["n10"] },
+    { id: "C4", t: "Clyde in the dock: skin in ink, clothes and hair their own; head bowed, breathing, a weight shift.", d: "The shot is wide enough that he sits inside the bars.", g: ["n8", "p3", "bp"] },
+    { id: "C5", t: "The court looks flat, cool and pale, on a locked-off camera.", d: "The court’s version, against the night’s deep, hand-held look.", g: ["new"], sw: "ac.Grade 0" },
+    { id: "C6", t: "Exhibit one: a two-shot of Vee kneeling, looking up at him, his gun on her.", d: "It is clearly him. He now stands about 1.4 m from her, the same picture as the night’s end.", g: ["n9", "new"] },
+    { id: "C7", t: "She is already down when the exhibit opens; she never stands and then snaps to her knees.", g: ["p2"] },
+    { id: "C8", t: "Your keys change nothing in the court.", d: "Left mouse fires on the click; with no click the shot comes after about four seconds. At a plea, F answers; with no press the film goes on.", g: ["n12", "new"] },
+    { id: "C9", t: "The shot is heard on the shot, and there is no gavel when the court comes back.", g: ["n12"] },
+    { id: "C10", t: "The mouse does not turn Clyde in an exhibit, and his hand holds the pistol by its grip.", g: ["p2"] },
+    { id: "C11", t: "Exhibit two, Axon at the roof’s edge: lit, and Clyde not hidden behind him.", g: ["p2"] },
+    { id: "C12", t: "Exhibit three, the house alight: “F — walk away” works, and it goes on by itself if you wait.", g: ["new"] },
+    { id: "C13", t: "In composed shots the one speaking is sharp and the room behind is soft.", g: ["new"], sw: "ac.Focus 0" },
+    { id: "C14", t: "The court’s cut ends, then the night’s slate: Director’s cut, take 1.", d: "Serious, not jolly.", g: ["n14", "p2"] }
+  ]},
+  { k: "T", no: "04", eyebrow: "Reel 2 · the director’s cut", title: "The street", items: [
+    { id: "T1", t: "Clyde steps off the bus at the end of his street, on the phone, refusing a job.", d: "He hangs up, you walk him home, and the scene cuts at his door.", g: ["new"], sw: "ac.Street 0 (opens in the kitchen, as before)" },
+    { id: "T2", t: "Lamps lit, a small bar with neon, moonlight, stars.", d: "Too dark? In the self-play’s pictures the right half of most frames was nearly black.", g: ["new"] },
+    { id: "T3", t: "You cannot walk through houses, walls, cars, the bus or the lamps.", d: "Try the edges of the street and the bar.", g: ["new"] },
+    { id: "T4", t: "The call’s voice, the street’s air and his steps are all heard, at sensible levels.", g: ["new"] },
+    { id: "T5", t: "The night’s camera breathes a little, more when he is hurt.", g: ["new"], sw: "ac.Handheld 0" }
+  ]},
+  { k: "H", no: "05", eyebrow: "Reel 2 · the director’s cut", title: "The kitchen and the stair", items: [
+    { id: "H1", t: "Vee and Axon move without jumps between their loops, and they look at him.", g: ["n17", "p2"] },
+    { id: "H2", t: "The window: moonlight in, a sky worth looking at, and the kitchen lit as well as the stair.", d: "The lamp over the table makes a pool of light.", g: ["n15", "n19"] },
+    { id: "H3", t: "Steam from the food, the pot on the stove, the clock ticking and its second hand stepping.", g: ["n20", "p3"] },
+    { id: "H4", t: "The camera turns all the way round, and the mouse never stops at the edge of your screen.", g: ["n16", "n18"] },
+    { id: "H5", t: "Walk up to Axon mid-line: his next line waits for the last to finish.", g: ["bp"] },
+    { id: "H6", t: "The kitchen door stays shut until the scene is said, then opens to the hall.", g: ["p3"] },
+    { id: "H7", t: "In the hall, the mark points to the foot of the stair first.", g: ["bp"] },
+    { id: "H8", t: "The hall clock grows louder as you near it; steps and splashes are not too loud.", g: ["p2"] },
+    { id: "H9", t: "Moon shafts in the air at the windows, with dust drifting through them.", g: ["new"], sw: "ac.Volumetric 0" },
+    { id: "H10", t: "Branch shadows and rain on the pane move slowly across the walls.", g: ["new"], sw: "ac.MoonMotion 0" }
+  ]},
+  { k: "W", no: "06", eyebrow: "Reel 2 · the director’s cut", title: "The landing and the washstand", items: [
+    { id: "W1", t: "Her plate on the landing outside the bedroom door, steaming.", g: ["new"] },
+    { id: "W2", t: "The telephone rings downstairs as he comes in, with “(downstairs, the telephone)” under the picture.", g: ["new"] },
+    { id: "W3", t: "F at the washstand: he washes his face with water from the jug, and the running water stops at the creak.", g: ["n22", "new"] },
+    { id: "W4", t: "A board creaks behind him just before her blow, and her blow from behind is heard.", g: ["n22"] },
+    { id: "W5", t: "“Vee? Vee, what are you doing?” never plays while he is still washing.", d: "Found and fixed this morning.", g: ["new"] },
+    { id: "W6", t: "The music carries from the landing into the bedroom without a jolt.", g: ["n21"] },
+    { id: "W7", t: "The bedroom window shows a moonlit building across the yard, not a void.", g: ["n25"] }
+  ]},
+  { k: "B", no: "07", eyebrow: "Reel 2 · the director’s cut", title: "The bedroom fights", items: [
+    { id: "B1", t: "Her blows are told: her eyes flare as a blow commits, a rising sound, a trail of cold light on the knife’s tip.", g: ["n26", "new"], sw: "ac.BladeTrail 0" },
+    { id: "B2", t: "Damage lands when the knife arrives, never before.", g: ["n27"] },
+    { id: "B3", t: "She strikes as she comes at you, not only after she stops.", g: ["n35"] },
+    { id: "B4", t: "She stands on the floor, no float.", g: ["n23"] },
+    { id: "B5", t: "Moves blend into each other; nothing snaps.", g: ["n29"] },
+    { id: "B6", t: "Space raises the knife; on time it knocks a blow away.", d: "The first fight’s tip names the tell. Try to strike her: “He can’t. Not Vee.”", g: ["bp"] },
+    { id: "B7", t: "Grief, not battle cries: he sobs only while the fight is his.", g: ["p2", "p3"] },
+    { id: "B8", t: "The camera keeps whoever attacks in frame and never goes through a wall, corners included.", g: ["n31", "new"], sw: "ac.CamAssist 0" },
+    { id: "B9", t: "A small punch-in on an exact parry or a bullet cut, a little wider when you hurry, a shake on blows.", g: ["new"], sw: "ac.Punch 0 · ac.RunWiden 0" },
+    { id: "B10", t: "Her bars show only while her guard or strength changes, then fade; no red line in cut-scenes.", g: ["n41"] },
+    { id: "B11", t: "When she is out of view, a solid arrowhead on a ring round the middle points to her, never over black.", d: "This was the stray “L” you saw.", g: ["new"], sw: "ac.FoeMarker 0" },
+    { id: "B12", t: "The HUD: frames of film, scene and take in a corner, the aim a single dot that reacts.", d: "A key’s prompt shows only until you have used it once.", g: ["n11", "p2"] },
+    { id: "B13", t: "Esc holds the film; the held screen lists this scene’s keys.", g: ["new"] },
+    { id: "B14", t: "Axon comes in without taking the camera; Clyde’s “no, no” plays while you fight.", g: ["n30"] },
+    { id: "B15", t: "Axon holds his pistol by the grip.", g: ["n24", "n42", "new"] },
+    { id: "B16", t: "Space on time cuts a bullet out of the air: bent air, sparks that skitter, embers that light the floor.", g: ["new"], sw: "ac.BulletCut 0" },
+    { id: "B17", t: "Your shots go where you aim, close up too.", d: "At very close range a shot can pass a door frame: that is the cost of your note 15. Say if it looks wrong.", g: ["n36", "n15"] },
+    { id: "B18", t: "The room answers shots: bullet holes, a lamp that shatters, glass.", g: ["n38"] },
+    { id: "B19", t: "Axon says “I’m sorry” while still in sight, his line is no longer cut by the leg shot, and his voice comes from his side of the room.", g: ["n33", "p3"] },
+    { id: "B20", t: "Axon limps out at his own pace and is gone only out of sight; then “Axon is gone”.", g: ["n32", "p2"] },
+    { id: "B21", t: "The knife comes out: Clyde’s in a hammer grip, Vee’s reversed, the handle in the fist.", g: ["new"] },
+    { id: "B22", t: "Clyde’s black gloves read in the dark by a grey line on fingers and knuckles.", g: ["new"], sw: "ac.GloveInk 0" },
+    { id: "B23", t: "The pace: Clyde’s moves 30% quicker, the reload 0.9 s. Still too slow, or now too fast?", g: ["p2", "p3"], sw: "ac.PlayerPace 1" },
+    { id: "B24", t: "Vee’s best moves still land: the spin, the combos, the sneaky ones.", g: ["n28", "n34", "n37"] }
+  ]},
+  { k: "D", no: "08", eyebrow: "Reel 2 · the director’s cut", title: "Falling and retakes", lede: "Lose on purpose a few times, in the bedroom and on the roof.", items: [
+    { id: "D1", t: "A fall cuts to the slate: click for another take, B for the scene from the top, Q for the title." },
+    { id: "D2", t: "The take number counts up, and from take two a short director’s note says what ended the take.", g: ["n14", "new"] },
+    { id: "D3", t: "After a third fall, P prints the take and the film moves to the scene’s end.", d: "Known: it also holds the film (K2).", g: ["new"] },
+    { id: "D4", t: "A retake is no easier than the first take.", d: "The quiet widening of the parry window is gone, as you ruled.", g: ["new"], sw: "ac.RetakeEase 1" },
+    { id: "D5", t: "After she kills you mid-fight: no cinema bars, the HUD back, and the retake starts in your hands.", g: ["p2"] },
+    { id: "D6", t: "B: the whole fight again from its first phase. Q: the title, where Continue offers the scene." },
+    { id: "D7", t: "Settings from the held screen and back: the fight carries on where it was." },
+    { id: "D8", t: "Play a scene twice, by Continue or from the title.", d: "A crash on a repeat visit was found and fixed this morning. Two visits prove it.", g: ["new"] }
+  ]},
+  { k: "V", no: "09", eyebrow: "Reel 2 · the director’s cut", title: "Vee’s end", items: [
+    { id: "V1", t: "She stays where she fell, the camera holds, her lines run on, and one left-mouse press fires.", g: ["bp"] },
+    { id: "V2", t: "Clyde raises the pistol as a performance, holds a locked arm on her head with his eyes on her; the shot kicks his arm; black.", d: "About 1.2 s up, the black 0.1 s after the shot. Do the act and its hesitation read? (Y1)", g: ["new"], sw: "ac.ClydeRaise 0" },
+    { id: "V3", t: "The pistol stays seated in his fist through the raise: no slipping, wrist straight.", g: ["n24", "new"] },
+    { id: "V4", t: "She stays down until the black.", d: "Before, she stood up in the last frames.", g: ["new"] },
+    { id: "V5", t: "The thud after the cut to black is still there.", g: ["n39"] },
+    { id: "V6", t: "The court’s line for this moment comes back here, with its exhibit frame.", g: ["yes"] }
+  ]},
+  { k: "R", no: "10", eyebrow: "Reel 2 · the director’s cut", title: "The roof", items: [
+    { id: "R1", t: "Wind, distant cars, the city below.", g: ["n39"] },
+    { id: "R2", t: "Axon’s stance: no more fists up with nothing in them.", g: ["new"] },
+    { id: "R3", t: "A bullet cut late goes back down its line; three end him.", g: ["new"] },
+    { id: "R4", t: "The parry sound on his bullets.", g: ["n39"] },
+    { id: "R5", t: "Moving round the roof, props never hide Axon from your camera.", g: ["new"] },
+    { id: "R6", t: "Any stretch with nothing to do?", d: "Research measured 3.5 to 3.8 s between his shots. Say if it feels like waiting.", g: ["new"] }
+  ]},
+  { k: "A", no: "11", eyebrow: "Reel 2 · the director’s cut", title: "Axon’s end", items: [
+    { id: "A1", t: "Axon never disappears for a moment at the cut into his end.", g: ["n40"] },
+    { id: "A2", t: "Clyde holds the pistol properly here.", g: ["n42", "new"] },
+    { id: "A3", t: "Axon’s plea is a performed pose, not a stiff one.", g: ["new"] },
+    { id: "A4", t: "His fall off the roof has its own sound.", g: ["bp"] },
+    { id: "A5", t: "His end runs like Vee’s: the lines run on, one press fires.", g: ["bp"] },
+    { id: "A6", t: "The court’s line for this moment comes back here too.", g: ["yes"] }
+  ]},
+  { k: "F", no: "12", eyebrow: "Reel 2 · the director’s cut", title: "The fire", items: [
+    { id: "F1", t: "No fire is heard before the flame.", g: ["n43"] },
+    { id: "F2", t: "The telephone rings in the hall while the prompt waits, and stops when the hall takes fire.", g: ["new"] },
+    { id: "F3", t: "Hold F about 1.5 s to strike the match, the line under the prompt filling; let go and it waits.", d: "Gamepad: see K1.", g: ["new"] },
+    { id: "F4", t: "He rises from the crouch and stands watching it burn, facing the house; no odd pose.", g: ["n43", "p2", "new"] },
+    { id: "F5", t: "The fire takes the house and climbs its walls, the roar rising over about eight seconds.", g: ["new"] },
+    { id: "F6", t: "The front door he left open throws the hall’s light across the path.", g: ["new"] },
+    { id: "F7", t: "“He laid them side by side” is lit enough to read.", g: ["new"] },
+    { id: "F8", t: "The court’s line for the fire comes back here.", g: ["yes"] }
+  ]},
+  { k: "L", no: "13", eyebrow: "Reel 3 · the last charge", title: "Count four, the verdict, the end", items: [
+    { id: "L1", t: "Count four is 141 everywhere: the judge’s line, the counter, the figures.", d: "In your words, voiced by the judge.", g: ["bp", "p3"] },
+    { id: "L2", t: "The figures are people, not oblong bobble-heads.", g: ["n44"] },
+    { id: "L3", t: "Clyde’s stance in the hall: arms not hanging stiff.", g: ["new"] },
+    { id: "L4", t: "Killing implied, blood brief and gone." },
+    { id: "L5", t: "The last shot of count four reads.", g: ["n45"] },
+    { id: "L6", t: "At the verdict, “F — answer”; with no press the reel ends on him after about four seconds.", g: ["new"] },
+    { id: "L7", t: "The ending’s cut on the gavel strike.", g: ["n47"] },
+    { id: "L8", t: "The end title comes toward you smoothly, no stepping.", g: ["n48"] },
+    { id: "L9", t: "The end card reads “Made in four days by one person and a room full of machines.” and fits the screen.", g: ["p2"] },
+    { id: "L10", t: "After the title, the camera report: each scene, its takes, the printed take circled, P where you printed.", d: "The self-play never reaches it; only a person can check it.", g: ["new"] },
+    { id: "L11", t: "Then F takes you back to the title: the game never quits by itself, and the menu does not flash back.", g: ["p2"] },
+    { id: "L12", t: "N at the end card does nothing, and Continue afterwards offers the right scene." }
+  ]},
+  { k: "G", eyebrow: "All the way through", title: "Sound, hands, picture", items: [
+    { id: "G1", t: "A sound on every action: steps, doors, knife, shots, reload, hits, parries, menu keys." },
+    { id: "G2", t: "Music fits each scene and changes cleanly between them." },
+    { id: "G3", t: "Voices are clear over effects and music everywhere; nothing jumps out too loud.", d: "Every sound was measured and set to its kind’s level.", g: ["new"], sw: "ac.SoundLevels 0" },
+    { id: "G4", t: "Voices come from where people stand, and fall off with distance.", g: ["n33", "p3"] },
+    { id: "G5", t: "Sounds that carry the story get a line in brackets under the picture.", g: ["new"] },
+    { id: "G6", t: "A small circle top right as a scene’s last line begins, and again a second before the cut." },
+    { id: "G7", t: "Prompts say LEFT MOUSE, not LMB, and sit below the subtitles.", g: ["bp", "p3"] },
+    { id: "G8", t: "Hands and guns everywhere: the grip in the fist, the barrel along the forearm, lowered at his side, put away when not used.", g: ["n24", "n42", "new"], sw: "ac.GunHold 0" },
+    { id: "G9", t: "Clyde looks at whoever speaks to him or fights him.", g: ["bp"] },
+    { id: "G10", t: "The night’s grade: deep blacks, warm lamps, cold moon; the fire warm.", g: ["new"], sw: "ac.Grade 0" },
+    { id: "G11", t: "The frame rate holds in every scene.", d: "Show frame rate is on the Display page. Mark stutters with M." },
+    { id: "G12", t: "Alt+Tab away and back: the film holds while its window is behind." }
+  ]},
+  { k: "J", eyebrow: "All the way through", title: "The jam’s rules on screen", items: [
+    { id: "J1", t: "The theme reads: the court’s cut against the director’s cut, slates, takes, the camera report." },
+    { id: "J2", t: "No brand names or logos anywhere: signs, cars, the bus, the bar’s neon, menus, credits." },
+    { id: "J3", t: "Teen: killing implied by cuts, blood brief and gone." },
+    { id: "J4", t: "English only, and no leftover debug text, placeholder words or test labels." },
+    { id: "J5", t: "Quit to desktop works from the title and from the held screen." }
+  ]},
+  { k: "P", eyebrow: "If you have one", title: "Gamepad", items: [
+    { id: "P1", t: "Every prompt names the pad button that works.", d: "Y the film’s button, A or RB the knife, RT fire, LT aim, X reload, Start holds the film. The match: K1." },
+    { id: "P2", t: "Menus: the d-pad moves, A takes, B goes back, LB and RB turn the pages." },
+    { id: "P3", t: "Rumble on blows given and taken.", g: ["new"] },
+    { id: "P4", t: "Stick speed and invert from Controls apply." }
+  ]},
+  { k: "Z", eyebrow: "Not tests", title: "Yours before midnight", lede: "From NOW.md’s list of what only you can do. Skip any you have already done.", items: [
+    { id: "Z1", t: "The team name.", d: "The zip must be named TeamName_AsCharged.zip and stay under 1 GB (this build is 772 MB).", g: ["yours"] },
+    { id: "Z2", t: "Your full name and Epic account email, for the entry form.", g: ["yours"] },
+    { id: "Z3", t: "The itch.io page.", d: "Test uploads go to your own page; the entry is submitted once, by you.", g: ["yours"] },
+    { id: "Z4", t: "Read and correct the three drafts.", d: "devlog/HOW_IT_WAS_MADE_draft.md, devlog/ENTRY_FORM_draft.md, devlog/VIDEO_SHOTLIST_draft.md, plus one line on what went into the generator for the cast.", g: ["yours"] },
+    { id: "Z5", t: "The video: 30 to 60 s, 1920×1080 or more, play in the first five seconds.", g: ["yours"] }
+  ]}
+];
+
+const LABELS = { new: "new tonight", known: "known", call: "your call", yours: "yours to do", p2: "2nd play", p3: "3rd notes", bp: "blind play", yes: "your yes" };
+const MINE = new Set(["p2", "p3", "bp", "yes"]);
+const KEY = "ascharged-playtest-0512";
+const isNote = (g) => /^n\d+$/.test(g);
+
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* this browser keeps nothing */ } };
+
+let filter = "all";
+const hideDone = document.getElementById("hidedone");
+const list = document.getElementById("list");
+const all = [];
+
+const ICONS = '<svg class="i-ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+  '<svg class="i-bad" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function says(s) { return s === "ok" ? "fine" : s === "bad" ? "a problem" : "not checked"; }
+
+for (const sec of SECTIONS) {
+  const box = el("section", "scene");
+  const head = el("header");
+  head.appendChild(el("div", "eyebrow", sec.eyebrow));
+  const h2 = el("h2");
+  if (sec.no) h2.appendChild(el("span", "no", sec.no));
+  h2.appendChild(document.createTextNode(sec.title));
+  head.appendChild(h2);
+  if (sec.lede) head.appendChild(el("p", "lede", sec.lede));
+  box.appendChild(head);
+  const rows = [];
+  for (const it of sec.items) {
+    const g = it.g || [];
+    const row = el("div", "row");
+    row.id = "line-" + it.id;
+    const s = state[it.id] || "";
+    row.dataset.s = s;
+    const mark = el("button", "mark");
+    mark.type = "button";
+    mark.dataset.s = s;
+    mark.innerHTML = ICONS;
+    mark.setAttribute("aria-label", it.id + ": " + says(s) + ". Tap to change.");
+    const id = el("div", "id", it.id);
+    const body = el("div", "body");
+    body.appendChild(el("div", "t", it.t));
+    if (it.d) body.appendChild(el("div", "d", it.d));
+    const meta = el("div", "meta");
+    for (const tag of g) {
+      const label = isNote(tag) ? "note " + tag.slice(1) : (LABELS[tag] || tag);
+      meta.appendChild(el("span", "tag" + (tag === "new" ? " new" : tag === "known" ? " known" : (tag === "call" || tag === "yours") ? " call" : ""), label));
+    }
+    if (it.sw) {
+      const sw = el("span", "sw");
+      sw.appendChild(document.createTextNode("old version: "));
+      sw.appendChild(el("b", null, it.sw));
+      meta.appendChild(sw);
+    }
+    body.appendChild(meta);
+    row.append(mark, id, body);
+    box.appendChild(row);
+    const entry = { it, g, row, mark, box };
+    rows.push(entry);
+    all.push(entry);
+    mark.addEventListener("click", () => {
+      const now = state[it.id] || "";
+      const next = now === "" ? "ok" : now === "ok" ? "bad" : "";
+      if (next) state[it.id] = next; else delete state[it.id];
+      save();
+      row.dataset.s = next;
+      mark.dataset.s = next;
+      mark.setAttribute("aria-label", it.id + ": " + says(next) + ". Tap to change.");
+      count();
+      if (hideDone.checked && next === "ok") setTimeout(apply, 450);
+    });
+  }
+  box._rows = rows;
+  list.appendChild(box);
+}
+
+function shows(entry) {
+  const g = entry.g;
+  if (filter === "mine" && !g.some((t) => isNote(t) || MINE.has(t))) return false;
+  if (filter === "new" && !g.some((t) => t === "new" || t === "bp")) return false;
+  if (filter === "known" && !g.some((t) => t === "known" || t === "call" || t === "yours")) return false;
+  if (hideDone.checked && (state[entry.it.id] || "") === "ok") return false;
+  return true;
+}
+
+function apply() {
+  let any = false;
+  for (const box of list.querySelectorAll("section.scene")) {
+    let visible = 0;
+    for (const entry of box._rows) {
+      const on = shows(entry);
+      entry.row.hidden = !on;
+      if (on) visible++;
+    }
+    box.hidden = visible === 0;
+    if (visible) any = true;
+  }
+  let empty = document.getElementById("empty");
+  if (!any) {
+    if (!empty) { empty = el("p", "empty", "Nothing left under this filter."); empty.id = "empty"; list.appendChild(empty); }
+  } else if (empty) { empty.remove(); }
+}
+
+function count() {
+  let done = 0, bad = 0;
+  for (const entry of all) {
+    const s = state[entry.it.id] || "";
+    if (s) done++;
+    if (s === "bad") bad++;
+  }
+  const c = document.getElementById("count");
+  c.textContent = done + " of " + all.length + " checked · ";
+  const b = el("span", bad ? "bad" : null, bad + (bad === 1 ? " problem" : " problems"));
+  c.appendChild(b);
+}
+
+for (const chip of document.querySelectorAll(".chip")) {
+  chip.addEventListener("click", () => {
+    filter = chip.dataset.f;
+    for (const other of document.querySelectorAll(".chip")) other.setAttribute("aria-pressed", String(other === chip));
+    apply();
+  });
+}
+hideDone.addEventListener("change", apply);
+
+document.getElementById("copy").addEventListener("click", () => {
+  const status = document.getElementById("status");
+  const out = document.getElementById("copyout");
+  const lines = all.filter((e) => state[e.it.id] === "bad").map((e) => e.it.id + "  " + e.it.t);
+  if (!lines.length) { status.textContent = "No line is marked as a problem yet. Tap a box twice to mark one."; out.hidden = true; return; }
+  const text = "Playtest of the 05:12 build, problems:\n" + lines.join("\n");
+  const fallback = () => {
+    out.value = text;
+    out.hidden = false;
+    out.focus();
+    out.select();
+    status.textContent = "Copying was refused here. The list is selected below: copy it from there.";
+  };
+  try {
+    navigator.clipboard.writeText(text).then(() => {
+      out.hidden = true;
+      status.textContent = "Copied " + lines.length + (lines.length === 1 ? " problem." : " problems.") + " Paste it to me with your words.";
+    }, fallback);
+  } catch (e) { fallback(); }
+});
+
+count();
+apply();
+</script>

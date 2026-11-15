@@ -3905,3 +3905,25 @@ over 33 ms, worst 169 ms). His settings and progress set aside and put back by t
 court, the street (dark: the right half of most frames is nearly black), the bedroom, the new two-shot over Vee and its
 cut, the roof, the fire catching as he rises, the 141, the verdict, the end card. The kitchen was played but not
 pictured (six pictures a beat, and the street's walk takes them all).
+
+### 2026-11-15, 13:00 to 13:40 by the PC clock: his test list (claude-main, driving)
+**What the human asked.** "Give me a complete list of everything to test for ... I'll conduct extensive testing."
+**What the AI did** (Claude Opus 5.5). Went through every note he has given (the 48 of Nov 14, his second play, his
+third notes, the blind play, the gun pass, the tone note) and everything built since, and checked the keys, menus and
+settings in the code, so each line says what to press and what should happen. 171 lines in play order: set-up, known
+problems, his open calls, the title, the settings, the court, the street, the kitchen, the landing, the bedroom's
+fights, falls and retakes, Vee's end, the roof, Axon's end, the fire, count four and the end; then what runs
+throughout, the jam's rules on screen, the gamepad, and his own jobs before midnight. Each line carries his note's
+number or "new tonight" (never played by a person) and the switch that restores the old version. It is a page he can
+tick on his phone while the game runs (`Handoff/PLAYTEST_NOV15.html`, published privately); the game's M key keeps a
+picture and the state of any moment he wants to show (`%LOCALAPPDATA%\AsCharged\Saved\PlayNotes`).
+- **Found while writing it:** three of Codex's 02:51 findings were still in the build. On a pad the match listened to X
+  (the reload) instead of Y (the film's button); P on a fall's slate printed the take and also held the film (two
+  bindings of one key both fire); "main menu" from the held screen after a fall left the title frozen behind the fallen
+  take (the director waits while he is dead). Edited in `ACDirector.cpp`, `ACPlayerController.cpp` and
+  `ACGameMode.cpp`; **not built**, because nothing runs on the PC while he plays. On the page as known (K1-K3).
+- The page's first version said the first launch card reads "one person and a room full of machines"; the card says
+  "best with headphones" (that line is the end card's). Corrected in the second version.
+- The driver's editor closed so the game has the machine; the lanes asked on the board to close theirs (two were
+  still open, about 3 GB).
+**Tested and not.** The page's script parses; one look at it rendered. The three fixes: not compiled, not played.
