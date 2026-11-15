@@ -292,9 +292,9 @@ void AACCharge::FireBlast()
 	Punch = FMath::Max(Punch, 9.0f * CVarChargePunch.GetValueOnGameThread());
 	if (!UACSoundBank::Exists(this, TEXT("charge_sawnoff")))
 	{
-		UACSoundBank::Play(this, TEXT("pistol"), 1.0f, 0.62f, 0.03f);
+		UACSoundBank::Play(this, TEXT("pistol"), 0.75f, 0.62f, 0.03f);
 	}
-	UACSoundBank::Play(this, TEXT("charge_sawnoff"), 1.0f, 1.0f, 0.04f);
+	UACSoundBank::Play(this, TEXT("charge_sawnoff"), 0.8f, 1.0f, 0.04f);
 	if (Combat)
 	{
 		Combat->Hitstop(0.06f);
@@ -465,7 +465,7 @@ void AACCharge::TickArms(float DeltaSeconds)
 				if (FVector::Dist(To, Head) < 70.0f)
 				{
 					Kill(Flight.Target, Flight.Dir.GetSafeNormal2D(), EKill::Thrown);
-					UACSoundBank::Play(this, TEXT("charge_clonk"), 1.0f, 1.0f, 0.05f);
+					UACSoundBank::Play(this, TEXT("charge_clonk"), 0.7f, 1.0f, 0.05f);
 					Item->DestroyComponent();
 					Throws.RemoveAt(Index);
 					continue;
@@ -499,7 +499,7 @@ void AACCharge::TickArms(float DeltaSeconds)
 							Combat->SlowBeat(0.4f, 0.3f);
 						}
 					}
-					UACSoundBank::Play(this, TEXT("charge_skewer"), 0.9f, 1.0f + 0.06f * Flight.Carried.Num(), 0.03f);
+					UACSoundBank::Play(this, TEXT("charge_skewer"), 0.6f, 1.0f + 0.06f * Flight.Carried.Num(), 0.03f);
 				}
 			}
 		}

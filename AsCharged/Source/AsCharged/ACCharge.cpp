@@ -712,7 +712,7 @@ void AACCharge::Dash(const UObject* WorldContext)
 	if (Charge->bDashCut)
 	{
 		++Charge->DashCuts;
-		UACSoundBank::Play(Charge, TEXT("charge_swing"), 1.0f, 0.85f, 0.05f);
+		UACSoundBank::Play(Charge, TEXT("charge_swing"), 0.6f, 0.85f, 0.05f);
 		Charge->Rage(0.7f, false);
 	}
 	Charge->MoveTo = Charge->ClampToHall(Charge->MoveFrom + Dir * Reach);
@@ -997,7 +997,7 @@ void AACCharge::BeginStep(int32 Target, float Reach, bool bRank)
 		static const float SwingLands[] = { 0.73f, 0.98f, 0.52f };
 		SwordTurn = (SwordTurn + 1) % 3;
 		Him->PlayBlow(Swings[SwordTurn], SwingLands[SwordTurn], MoveTime * 0.6f);
-		UACSoundBank::Play(this, TEXT("charge_swing"), 0.9f, 1.0f + 0.003f * FMath::Min(Chain, 40), 0.06f);
+		UACSoundBank::Play(this, TEXT("charge_swing"), 0.55f * SfxLevel(), 1.0f + 0.003f * FMath::Min(Chain, 40), 0.06f);
 	}
 	else
 	{
@@ -1046,7 +1046,7 @@ void AACCharge::Shoot(int32 Target)
 	Him->PlayClip(TEXT("Pistol_Fire"), 0.0f, 0.25f, false, true, 0.05f);   // a cut to the shot (blends in have a 0.16 s floor)
 	Him->KickRecoil(1.0f);
 	Him->Kick(0.75f);
-	UACSoundBank::Play(this, TEXT("pistol"), 0.95f, 1.0f, 0.04f);
+	UACSoundBank::Play(this, TEXT("pistol"), 0.7f, 1.0f, 0.04f);
 	UACSoundBank::Play(this, TEXT("casing"), 0.35f, 1.0f, 0.1f);
 	Kill(Target, Dir, EKill::Shot);
 	Alert(Him->GetActorLocation(), 1600.0f, 0.25f);
@@ -1070,7 +1070,7 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 			{
 				Quick->Sparks(Him->GetActorLocation() + Toward * 50.0f + FVector(0, 0, 50.0f), Toward + FVector(0, 0, 0.3f), 7, 380.0f);
 			}
-			UACSoundBank::Play(this, TEXT("parry"), 0.5f * SfxLevel(), 1.1f, 0.08f);
+			UACSoundBank::Play(this, TEXT("parry"), 0.3f * SfxLevel(), 1.1f, 0.08f);
 			++AutoParried;
 			return;
 		}
@@ -1083,7 +1083,7 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 			SwordParry = (SwordParry + 1) % 2;
 			Him->PlayClip(SwordParry ? TEXT("Atk_Cut") : TEXT("Atk_Sweep"), 0.02f, 0.2f, false, true, SwordParry ? 0.34f : 0.5f);   // upper body: his legs keep going
 			Knife = Him->GetActorLocation() + Toward * 70.0f + FVector(0, 0, 55.0f);
-			UACSoundBank::Play(this, TEXT("charge_swing"), 0.9f, 1.15f, 0.05f);
+			UACSoundBank::Play(this, TEXT("charge_swing"), 0.55f * SfxLevel(), 1.15f, 0.05f);
 			UACSoundBank::Play(this, TEXT("charge_return"), 0.7f, 1.0f, 0.05f);
 			if (UACCombatSubsystem* Ring = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 			{
@@ -1106,7 +1106,7 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 			Combat->Sparks(Knife, Toward + FVector(0, 0, 0.3f), bHeavy ? 14 : 9, 420.0f);
 			Combat->Hitstop(0.03f);
 		}
-		UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), 0.85f, 1.0f, 0.06f);
+		UACSoundBank::Play(this, bHeavy ? TEXT("parry_heavy") : TEXT("parry"), (bHeavy ? 0.55f : 0.5f) * SfxLevel(), 1.0f, 0.06f);
 		Him->Grunt(TEXT("effort"), 0.7f, 0.5f);
 		++AutoParried;
 		Burst(TEXT("parry"));
@@ -1297,7 +1297,7 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 			Clang->Sparks(Body->GetActorLocation() + FVector(0, 0, 50.0f), -Along.GetSafeNormal2D(), 14, 450.0f);
 			Clang->Hitstop(0.07f);
 		}
-		UACSoundBank::Play(this, TEXT("parry_heavy"), 0.9f, 0.85f, 0.04f);
+		UACSoundBank::Play(this, TEXT("parry_heavy"), 0.55f * SfxLevel(), 0.85f, 0.04f);
 		UACSoundBank::Play(this, TEXT("hit"), 0.9f, 0.75f, 0.04f);
 		Body->Grunt(TEXT("hurt"), 0.9f, 1.0f);
 		Punch = FMath::Max(Punch, 4.0f);
@@ -1456,18 +1456,18 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	if (Spaced(TEXT("drum"), 0.06))   // many at once: a fast roll, not one clipped wall
 	{
 		// The loudest thing in the scene on every kill (measured 4-5 dB over the voices): a bed under it, not over it.
-		UACSoundBank::Play(this, TEXT("charge_drum"), FMath::Min(0.3f + 0.01f * Chain, 0.6f) * SfxLevel(), 0.86f + 0.009f * FMath::Min(Chain, 30), 0.03f);
+		UACSoundBank::Play(this, TEXT("charge_drum"), FMath::Min(0.2f + 0.006f * Chain, 0.36f) * SfxLevel(), 0.86f + 0.009f * FMath::Min(Chain, 30), 0.03f);
 	}
 	if (Chain % 10 == 0 || Count >= AACDirector::CountFour)
 	{
-		UACSoundBank::Play(this, TEXT("charge_boom"), Count >= AACDirector::CountFour ? 0.9f : 0.5f * SfxLevel(), 1.0f, 0.02f);
+		UACSoundBank::Play(this, TEXT("charge_boom"), Count >= AACDirector::CountFour ? 0.9f : 0.38f * SfxLevel(), 1.0f, 0.02f);
 	}
 	// The bed climbs with the chain, but stays under his voice (measured: his rage takes are about 3 dB under the
 	// cue at full level, and the drums sit on top of both).
 	SetMusic(0.5f + 0.02f * FMath::Min(Chain, 12), 0.4f);
 	if (Count == 1)
 	{
-		UACSoundBank::Play(this, TEXT("gallery_gasp"), 0.8f);   // they had no idea
+		UACSoundBank::Play(this, TEXT("gallery_gasp"), 0.45f);   // they had no idea
 		UACSoundBank::Ambience(this, TEXT("amb_dream"), 0.32f, 0.05f);
 		SetMusic(0.55f, 0.08f);
 		Alert(Chest, 1300.0f, 0.2f);
@@ -1554,7 +1554,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 				{
 					Laugh();
 				}
-				UACSoundBank::Play(this, TEXT("charge_boom"), 0.55f, 1.15f, 0.03f);
+				UACSoundBank::Play(this, TEXT("charge_boom"), 0.4f, 1.15f, 0.03f);
 			}
 			Kill(Index, Mind.CutDir, EKill::Knife);
 			if (Mind.State != EMind::Dead)
@@ -1853,12 +1853,12 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 				const FVector From = Muzzle(Body);
 				const FVector Chest = HimAt + FVector(0, 0, 40.0f);
 				UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
-				UACSoundBank::Play(this, TEXT("pistol"), 0.75f, 0.92f, 0.06f, Body->GetRootComponent());
+				UACSoundBank::Play(this, TEXT("pistol"), 0.55f * SfxLevel(), 0.92f, 0.06f, Body->GetRootComponent());
 				Body->PlayClip(TEXT("Pistol_Fire"), 0.03f, 0.2f, false, true);
 				if (Mind.Role == ERole::Shotgun)
 				{
 					// A sawn-off is not a bullet the knife can send back: his step (Space) lets it pass.
-					UACSoundBank::Play(this, TEXT("charge_sawnoff"), 0.8f, 0.92f, 0.05f, Body->GetRootComponent());
+					UACSoundBank::Play(this, TEXT("charge_sawnoff"), 0.6f * SfxLevel(), 0.92f, 0.05f, Body->GetRootComponent());
 					const bool bClear = bUntouchable || Now() <= ParryUntil || Dist > 900.0f;
 					if (Combat)
 					{
@@ -1880,7 +1880,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 					{
 						Combat->Tracer(From, Chest);
 						Combat->Sparks(Chest + ToHim * -30.0f, -ToHim, 9, 340.0f);   // a tight spray at the knife (the parry's fan filled the lens)
-						UACSoundBank::Play(this, TEXT("parry"), 0.9f, 1.05f, 0.05f);
+						UACSoundBank::Play(this, TEXT("parry"), 0.6f, 1.05f, 0.05f);
 						Combat->Tracer(Him->LeftItemPoint(10.0f, 0.0f), Body->GetActorLocation() + FVector(0, 0, 50.0f));
 						Combat->SlowBeat(0.45f, 0.25f);
 					}
@@ -1943,7 +1943,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 						if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 						{
 							Combat->Sparks((At + HimAt) * 0.5f + FVector(0, 0, 40.0f), ToHim, 10, 360.0f);
-							UACSoundBank::Play(this, TEXT("parry_heavy"), 0.9f, 1.0f, 0.05f);
+							UACSoundBank::Play(this, TEXT("parry_heavy"), 0.6f, 1.0f, 0.05f);
 						}
 						Kill(Index, -ToHim, EKill::Riposte);   // the blow thrown off and answered
 						break;
@@ -2060,7 +2060,7 @@ void AACCharge::Flourish(const FVector& Dir)
 	Him->PlayBlow(TEXT("Atk_Sweep"), 0.73f, 0.12f);
 	Him->Kick(1.5f);
 	UACSoundBank::Play(this, TEXT("swing"), 1.0f, 0.75f, 0.02f);
-	UACSoundBank::Play(this, TEXT("charge_boom"), 0.8f, 1.15f, 0.02f);
+	UACSoundBank::Play(this, TEXT("charge_boom"), 0.5f, 1.15f, 0.02f);
 	Rage(1.0f, true);
 	FlareAt = FPlatformTime::Seconds();
 	FlareStrength = 2.5f;   // the hall's lamps flare with it
@@ -2424,7 +2424,7 @@ void AACCharge::Roar(const UObject* WorldContext)
 	Charge->Burst(TEXT("roar"));
 	Charge->Alert(Him->GetActorLocation(), 100000.0f, 0.05f);
 	UACSoundBank::Ambience(Charge, TEXT("amb_dream"), 0.32f, 0.4f);
-	UACSoundBank::Play(Charge, TEXT("gallery_gasp"), 0.8f);
+	UACSoundBank::Play(Charge, TEXT("gallery_gasp"), 0.45f);
 }
 
 bool AACCharge::Spaced(const TCHAR* Kind, double Gap)
