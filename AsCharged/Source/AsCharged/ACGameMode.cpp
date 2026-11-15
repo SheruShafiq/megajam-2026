@@ -284,11 +284,17 @@ void AACGameMode::PracticeReset()
 	UACSoundBank::Play(this, TEXT("slate"), 0.9f);
 }
 
+static TAutoConsoleVariable<int32> CVarACRetakeEase(TEXT("ac.RetakeEase"), 0,
+	TEXT("1: each retake quietly widened the parry window (+35 ms) and the warning (+30 ms), up to six, for the rest of the film (until Nov 15). 0: his ruling (Nov 14, 14:45): no silent easing; the skip is offered after the third fall, and help is the settings' own, chosen."));
+
 void AACGameMode::Retake()
 {
 	DiedStamp = -1.0;
 	++Take;
-	Assist = FMath::Min(Assist + 1, 6);   // six falls is the most the film asks of anyone before it gives all the help it has
+	if (CVarACRetakeEase.GetValueOnGameThread() != 0)
+	{
+		Assist = FMath::Min(Assist + 1, 6);   // six falls is the most the film asks of anyone before it gives all the help it has
+	}
 	TakeStamp = FPlatformTime::Seconds();
 	if (!Director || Director->GetBeat() == EACBeat::Rehearsal)
 	{

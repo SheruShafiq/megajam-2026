@@ -338,7 +338,7 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		AimHold = FMath::FInterpConstantTo(AimHold, Want, DeltaSeconds, Want > AimHold ? 5.0f : 12.0f);
 	}
 	Recoil = FMath::Max(0.0f, Recoil - DeltaSeconds * 7.0f);
-	AimArm = FMath::FInterpConstantTo(AimArm, bAimArm ? 1.0f : 0.0f, DeltaSeconds, 7.0f);
+	AimArm = FMath::FInterpConstantTo(AimArm, bAimArm ? 1.0f : 0.0f, DeltaSeconds, FMath::Max(AimArmRate, 0.1f));
 	HeadUp = FMath::FInterpConstantTo(HeadUp, bHeadUp && CVarACTwoHands.GetValueOnGameThread() != 0 ? 1.0f : 0.0f, DeltaSeconds, 3.0f);
 	Look = FMath::FInterpConstantTo(Look, bLook && CVarACLookAt.GetValueOnGameThread() > 0.0f ? FMath::Min(CVarACLookAt.GetValueOnGameThread(), 1.0f) : 0.0f, DeltaSeconds, 3.0f);
 	ActionClock += DeltaSeconds;   // always: a body that never played a clip must not wait in a cross-fade for ever
@@ -890,6 +890,14 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 			if (Hand.IsValid() && Lower.IsValid() && UpperArm.IsValid())
 			{
 				const FVector Target = ToWorld.InverseTransformPosition(Frame.AimArmAt);
+				// The full correction is solved, then the blend's share of it applied (Nov 15, P8): each pass used to step by
+				// weight x what was left, and twelve passes converge on the whole turn at any weight over about a fifth, so the
+				// "seventh of a second" blend was a snap (and swung a performed raise up the moment the solve came in).
+				const FTransform U0 = Whole.GetComponentSpaceTransform(UpperArm);
+				const FTransform Lo0 = Whole.GetComponentSpaceTransform(Lower);
+				const FTransform Ha0 = Whole.GetComponentSpaceTransform(Hand);
+				const FVector Pivot0 = U0.GetLocation();
+				FQuat Total = FQuat::Identity;
 				float Spent = 0.0f;
 				float StartDeg = -1.0f, EndDeg = 0.0f;
 				for (int32 Pass = 0; Pass < 12; ++Pass)   // close targets converge slowly: each turn moves the gun too
@@ -916,7 +924,8 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 						break;
 					}
 					Spent += Angle;
-					Delta = FQuat(Axis, Angle * Frame.AimArm);
+					Delta = FQuat(Axis, Angle);
+					Total = (Delta * Total).GetNormalized();
 					const FVector Pivot = U.GetLocation();
 					const auto Spin = [&Delta, &Pivot](FTransform& T)
 					{
@@ -929,6 +938,20 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 					Whole.SetComponentSpaceTransform(UpperArm, U);
 					Whole.SetComponentSpaceTransform(Lower, Lo);
 					Whole.SetComponentSpaceTransform(Hand, Ha);
+				}
+				if (Frame.AimArm < 0.999f)
+				{
+					// the blend's share of the whole turn, about the shoulder, from the arm as the clip had it
+					const FQuat Part = FQuat::Slerp(FQuat::Identity, Total, FMath::Clamp(Frame.AimArm, 0.0f, 1.0f)).GetNormalized();
+					const auto Turn = [&Part, &Pivot0](FTransform T)
+					{
+						T.SetLocation(Pivot0 + Part.RotateVector(T.GetLocation() - Pivot0));
+						T.SetRotation((Part * T.GetRotation()).GetNormalized());
+						return T;
+					};
+					Whole.SetComponentSpaceTransform(UpperArm, Turn(U0));
+					Whole.SetComponentSpaceTransform(Lower, Turn(Lo0));
+					Whole.SetComponentSpaceTransform(Hand, Turn(Ha0));
 				}
 				if (const UACAnimInstance* Inst = Cast<UACAnimInstance>(GetAnimInstanceObject()))
 				{

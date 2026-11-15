@@ -186,6 +186,9 @@ public:
 	/** The arm aims the pistol (P2): the right arm turned about the shoulder so the barrel's line meets World; off when
 	 *  bOn is false. Blended in and out over about a seventh of a second. */
 	void SetAimArm(bool bOn, const FVector& World = FVector::ZeroVector) { bAimArm = bOn; bAimArmAtPlayer = false; if (bOn) { AimArmAt = World; } }
+	/** How fast the aim solve blends in and out, weight per second (7: a seventh of a second). P8: over a performed raise
+	 *  it comes in slowly, as the clip's arm comes up, so the solve bends the arm onto the target instead of swinging it. */
+	float AimArmRate = 7.0f;
 	/** The same, at the player's chest, followed every frame (a gunman with nothing else to aim his arm). */
 	void SetAimArmAtPlayer(bool bOn) { bAimArmAtPlayer = bOn; bAimArm = bOn; }
 	/** A solved pistol in the right hand (the gun and pose pass): the wrist is held straight, so the barrel continues the

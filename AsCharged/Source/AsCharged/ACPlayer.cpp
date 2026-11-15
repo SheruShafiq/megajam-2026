@@ -253,7 +253,8 @@ void AACPlayer::Tick(float DeltaSeconds)
 	UCharacterMovementComponent* Move = GetCharacterMovement();
 	if (UACAnimInstance* Moves = Cast<UACAnimInstance>(GetMesh()->GetAnimInstance()))
 	{
-		Moves->ActionRate = FMath::Clamp(CVarACPlayerPace.GetValueOnGameThread(), 0.5f, 2.0f);   // his own moves quicker (his to set)
+		Moves->ActionRate = PaceOverride > 0.0f ? PaceOverride   // a story take at its own speed (P8)
+			: FMath::Clamp(CVarACPlayerPace.GetValueOnGameThread(), 0.5f, 2.0f);   // his own moves quicker (his to set)
 	}
 	// The grip's last polish (Nov 14 evening): while he aims, the pistol turns in his fist (up to 35 degrees) to point
 	// where the reticle points; the aiming clip cocks his wrist up and the barrel used to point above the shot.

@@ -18,6 +18,8 @@
 #include "ACFire.h"
 #include "ACGameMode.h"
 #include "ACPlayer.h"
+#include "ACAnim.h"
+#include "Components/PointLightComponent.h"
 #include "ACSettings.h"
 #include "ACSoundBank.h"
 #include "NiagaraFunctionLibrary.h"
@@ -206,7 +208,7 @@ static FAutoConsoleCommandWithWorld GACStrikeCommand(
 		}
 	}));
 
-void AACDirector::AimExhibit(const AActor* Target)
+void AACDirector::AimExhibit(const AActor* Target, float ApartWanted)
 {
 	AACPlayer* Player = Accused();
 	// His note 14 (Nov 13 night): the exhibit is his to fire. Over his shoulder, pistol up, the crosshair already on her
@@ -222,7 +224,8 @@ void AACDirector::AimExhibit(const AActor* Target)
 	// over the shoulder at a little more than arm's length: two metres and a half back from the mark, along the line
 	{
 		const FVector Away = (Player->GetActorLocation() - Target->GetActorLocation()).GetSafeNormal2D();
-		const float Apart = Target == Wife.Get() ? 95.0f : FMath::Max(FVector::Dist2D(Player->GetActorLocation(), Target->GetActorLocation()), 280.0f);
+		const float Apart = ApartWanted > 0.0f ? ApartWanted
+			: (Target == Wife.Get() ? 95.0f : FMath::Max(FVector::Dist2D(Player->GetActorLocation(), Target->GetActorLocation()), 280.0f));
 		const FVector From = Target->GetActorLocation() + Away * Apart;
 		Player->SetActorLocation(FVector(From.X, From.Y, Player->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
 	}
@@ -1206,6 +1209,23 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	{
 		Him->bForceAim = false;
 	}
+	// P8: a performed raise left behind (a skip, a jump, or the scene's own cut): the held take, his eyes on her and the
+	// slow blend of the aim let go before the next scene sets him (a slow blend would make every later aim sluggish)
+	if (bRaisePerformed)
+	{
+		bRaisePerformed = false;
+		bShotOnPress = false;
+		if (AACPlayer* Him = Accused())
+		{
+			Him->StopClip(0.0f);
+			Him->PaceOverride = 0.0f;
+			Him->LookToward(false, FVector::ZeroVector);
+			if (UACAnimInstance* Arms = Cast<UACAnimInstance>(Him->GetMesh()->GetAnimInstance()))
+			{
+				Arms->AimArmRate = 7.0f;
+			}
+		}
+	}
 	// A take of a fight (his note 8, Nov 14: after a retry none of Clyde's lines played): his lines may come again in a
 	// new take, never twice in one. The draw keeps the stage and the take.
 	if (!bKeepStage && (Beat == EACBeat::DuelOne || Beat == EACBeat::DuelTwo || Beat == EACBeat::DuelThree || Beat == EACBeat::RoofDuel))
@@ -1443,6 +1463,15 @@ const AActor* AACDirector::SpeakerActor() const
 	return nullptr;
 }
 
+// The voice waits' clock: the world's undilated time. In play that is real time (a line plays at its own speed through
+// slow motion and hitstop); in a fixed-step recording (-benchmark -fps=30) it follows the frames, so a line is waited
+// out on film as it is in play (Nov 15: a recording ran five times slower than real time and every wait collapsed).
+static double VoiceClock(const UObject* Context)
+{
+	const UWorld* World = Context ? Context->GetWorld() : nullptr;
+	return FApp::UseFixedTimeStep() && World ? World->GetRealTimeSeconds() : FPlatformTime::Seconds();
+}
+
 void AACDirector::Say(const TCHAR* Who, const TCHAR* What)
 {
 	const bool bNew = Line != What || Speaker != Who;
@@ -1456,7 +1485,7 @@ void AACDirector::Say(const TCHAR* Who, const TCHAR* What)
 	if (!Voice.IsNone() && UACSoundBank::Exists(this, Voice))
 	{
 		UACSoundBank::Play(this, Voice, 1.0f, 1.0f, 0.0f, VoiceFrom());
-		VoiceEndsAt = FPlatformTime::Seconds() + UACSoundBank::Duration(this, Voice) + 0.35;
+		VoiceEndsAt = VoiceClock(this) + UACSoundBank::Duration(this, Voice) + 0.35;
 		// In a fight a scene's line goes once it has been said (Nov 13: Axon's apology stayed up for the rest of the fight).
 		const AACPlayer* Him = Accused();
 		LineClearsAt = Him && Him->GetAgency() == EACAgency::Fight ? VoiceEndsAt + 1.2 : 0.0;
@@ -1469,7 +1498,7 @@ void AACDirector::Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName)
 	if (UACSoundBank::VoiceFor(What).IsNone() && CVarACVoice.GetValueOnGameThread() != 0)
 	{
 		UACSoundBank::Play(this, VoiceName, 1.0f, 1.0f, 0.0f, VoiceFrom());
-		VoiceEndsAt = FPlatformTime::Seconds() + UACSoundBank::Duration(this, VoiceName) + 0.35;
+		VoiceEndsAt = VoiceClock(this) + UACSoundBank::Duration(this, VoiceName) + 0.35;
 	}
 }
 
@@ -1990,7 +2019,7 @@ void AACDirector::NextKill()
 bool AACDirector::After(float Seconds) const
 {
 	// (the menu's court voice never holds the film)
-	return StepTime >= Seconds && FPlatformTime::Seconds() >= VoiceEndsAt && (Beat == EACBeat::Title || !UACSoundBank::IsSpeaking(this));
+	return StepTime >= Seconds && VoiceClock(this) >= VoiceEndsAt && (Beat == EACBeat::Title || !UACSoundBank::IsSpeaking(this));
 }
 
 void AACDirector::StrikeMatch(AACPlayer* Player)
@@ -2036,6 +2065,12 @@ void AACDirector::ShowSlate(bool bRetake)
 	SlateAt = FPlatformTime::Seconds();
 	bSlateClapped = false;
 }
+
+static TAutoConsoleVariable<int32> CVarACClydeRaise(TEXT("ac.ClydeRaise"), 1,
+	TEXT("P8 (his yes, Nov 15 02:53): over Vee at the end of the bedroom he raises the pistol as performed (a generated-video take on his body, held on the aim, the arm solve only bending it onto her), a metre and a half from her, and the shot kicks in his arm before the black. 0: the arm solved up from his side, 95 cm from her, the shot only heard (before Nov 15)."));
+
+static TAutoConsoleVariable<float> CVarACClydeRaisePace(TEXT("ac.ClydeRaisePace"), 0.85f,
+	TEXT("P8: the speed of his performed raise over Vee (1: the take's own; his fight moves' ac.PlayerPace does not apply to it)."));
 
 static TAutoConsoleVariable<float> CVarACFocus(TEXT("ac.Focus"), 2.2f,
 	TEXT("C3: the f-stop of a composed shot's focus on who speaks or on the one in the middle of the picture (smaller: softer behind; 0: no focus effect)."));
@@ -2323,7 +2358,7 @@ void AACDirector::Tick(float DeltaSeconds)
 		bSlateClapped = true;
 		UACSoundBank::Play(this, TEXT("slate"), 0.5f, 0.92f);   // the clapper meets the board, quietly
 	}
-	if (LineClearsAt > 0.0 && FPlatformTime::Seconds() > LineClearsAt)
+	if (LineClearsAt > 0.0 && VoiceClock(this) > LineClearsAt)
 	{
 		LineClearsAt = 0.0;
 		Speaker.Reset();
@@ -2331,9 +2366,11 @@ void AACDirector::Tick(float DeltaSeconds)
 	}
 
 	// The film's clock runs at the base game speed, never at hitstop speed.
-	const double Now = FPlatformTime::Seconds();
+	// In a fixed-step recording (-benchmark -fps=30) the frames, not the wall clock, are the film's time: its frames took
+	// a fifth of a second each to write, and the director ran five times ahead of the animation (Nov 15). Play: unchanged.
+	const double Now = VoiceClock(this);
 	const float Base = FMath::Clamp(CVarACTimeScale.GetValueOnGameThread(), 0.01f, 4.0f);
-	const float Step = FMath::Min(static_cast<float>(Now - LastReal), 0.35f) * Base;
+	const float Step = FMath::Clamp(static_cast<float>(Now - LastReal), 0.0f, 0.35f) * Base;
 	LastReal = Now;
 
 	const int32 Wish = CVarACBeat.GetValueOnGameThread();
@@ -2737,7 +2774,9 @@ void AACDirector::TickBeat(float Step)
 				Player->Hold(EACHeld::Pistol, EACHeld::None);
 				Pose(Player, EACPose::Aim);
 			}
-			AimExhibit(Wife);
+			// the night's frame is this frame (WifeFalls): with the performed raise he stands where the performer aims there,
+			// a metre and a half from her, so the court's two-shot and the night's stay one picture (ac.ClydeRaise 0: 95 cm)
+			AimExhibit(Wife, CVarACClydeRaise.GetValueOnGameThread() != 0 ? 140.0f : 0.0f);
 			if (Wife && Player)
 			{
 				// His note 9 (Nov 14): she is down on her knees, facing him, looking up at him; and the picture shows
@@ -3164,7 +3203,11 @@ void AACDirector::TickBeat(float Step)
 					Place(Player, TEXT("Mark_Frag1_Accused"));   // a retake or a jump: on the floor of this room first
 				}
 				Player->UseTool(EACTool::Knife);
-				AimExhibit(Wife);                 // he stands over her, as in the court's exhibit
+				// P8: the performed raise (ac.ClydeRaise), and with it his place: a metre and a half from her, where the
+				// performer aims (at 95 cm a straight arm puts the muzzle at her face); placement, not anatomy, is fixed
+				bRaisePerformed = CVarACClydeRaise.GetValueOnGameThread() != 0 && Player->EnsureClip(TEXT("Vid_ClydeRaise"));
+				bShotOnPress = false;
+				AimExhibit(Wife, bRaisePerformed ? 140.0f : 0.0f);   // he stands over her, as in the court's exhibit
 				Player->bForceAim = false;        // the pistol down at his side until her last line
 				Pose(Player, EACPose::Idle);
 				const FVector ToHim = (Player->GetActorLocation() - Wife->GetActorLocation()).GetSafeNormal2D();
@@ -3184,7 +3227,14 @@ void AACDirector::TickBeat(float Step)
 		{
 			// The court's words, in their place (his decision, Nov 14): the exhibit showed a woman begging for her life;
 			// the night shows what she meant.
-			if (Player)
+			if (Player && bRaisePerformed)
+			{
+				// P8 (his yes, Nov 15 02:53): the raise is performed, not solved: a generated-video take on his body, slow and
+				// reluctant, held on its aim; the arm solve comes in as the arm comes up (step 3) and bends it onto her
+				Player->PaceOverride = FMath::Clamp(CVarACClydeRaisePace.GetValueOnGameThread(), 0.3f, 2.0f);   // not his fight moves' pace
+				Player->PlayClip(TEXT("Vid_ClydeRaise"), 0.3f, 0.2f, true, false);
+			}
+			else if (Player)
 			{
 				Player->bForceAim = true;
 				Pose(Player, EACPose::Aim);   // he raises it
@@ -3197,6 +3247,20 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 3 && !bPressed)
 		{
 			AimAtExhibit();   // held on her
+			if (bRaisePerformed && Player && StepTime * Player->PaceOverride >= 0.7f && !Player->bForceAim)
+			{
+				// 0.7 s into the take its arm is 40 degrees below level and still rising: the solve comes in over half a
+				// second, bending the last of the raise onto her (the take alone would end level, over her head)
+				if (UACAnimInstance* Arms = Cast<UACAnimInstance>(Player->GetMesh()->GetAnimInstance()))
+				{
+					Arms->AimArmRate = 2.0f;
+				}
+				Player->bForceAim = true;
+			}
+			if (bRaisePerformed && Player && Wife && Wife->GetMesh())
+			{
+				Player->LookToward(true, Wife->GetMesh()->GetBoneLocation(TEXT("head")));   // he looks at her, not along a level barrel
+			}
 			if (After(0.4f))
 			{
 				Prompt = TEXT("LMB  fire");
@@ -3205,24 +3269,59 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 3 && After(0.4f) && Pressed(TEXT("LMB  fire")))
 		{
-			if (Player)
+			if (bRaisePerformed && Player)
 			{
-				Player->bForceAim = false;
+				// P8: the shot is seen in his arm (the kick over the held aim; the solve keeps the barrel on her) and heard as
+				// it kicks; the black comes a few frames after (step 4): the act is shown, her death is not
+				Player->KickRecoil(1.0f);
+				if (Player->MuzzleLight)
+				{
+					Player->MuzzleLight->SetIntensity(30000.0f);   // a wide, lamp-lit room: the fight's 7000 did not read here (90000 whited him out close)
+				}
+				UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
+				bShotOnPress = true;
 			}
-			if (Wife)
+			else
 			{
-				Wife->StopClip(0.0f);
-				Wife->UnlockPose();
+				if (Player)
+				{
+					Player->bForceAim = false;
+				}
+				if (Wife)
+				{
+					Wife->StopClip(0.0f);
+					Wife->UnlockPose();
+				}
 			}
 			NextStep();
 		}
-		else if (StepIndex == 4 && After(0.16f))
+		else if (StepIndex == 4 && After(bShotOnPress ? 0.1f : 0.16f))
 		{
 			ClearText();
 			Hush();
 			Cue();   // and the cut
 			Black = 1.0f;      // no gavel here: nobody is watching
-			UACSoundBank::Play(this, TEXT("pistol"), 1.0f);   // in the dark, the one shot
+			if (!bShotOnPress)
+			{
+				UACSoundBank::Play(this, TEXT("pistol"), 1.0f);   // in the dark, the one shot
+			}
+			else if (Player)
+			{
+				// in the dark: his arm, his eyes and her kneeling let go (the held take would outlive the scene)
+				Player->bForceAim = false;
+				Player->LookToward(false, FVector::ZeroVector);
+				Player->StopClip(0.0f);
+				Player->PaceOverride = 0.0f;
+				if (UACAnimInstance* Arms = Cast<UACAnimInstance>(Player->GetMesh()->GetAnimInstance()))
+				{
+					Arms->AimArmRate = 7.0f;
+				}
+				if (Wife)
+				{
+					Wife->StopClip(0.0f);
+					Wife->UnlockPose();
+				}
+			}
 			StageDirection(TEXT("(one shot)"));
 			NextStep();
 		}

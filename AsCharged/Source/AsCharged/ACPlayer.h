@@ -162,6 +162,8 @@ public:
 	/** "He will not." */
 	double RefuseStamp = -100.0;
 	double ShotStamp = -100.0;
+	/** Above 0: his clips play at this rate instead of ac.PlayerPace (a story take at its own speed, P8). */
+	float PaceOverride = 0.0f;
 
 	UPROPERTY(VisibleAnywhere, Category = "AC") TObjectPtr<USpringArmComponent> Boom;
 	UPROPERTY(VisibleAnywhere, Category = "AC") TObjectPtr<UCameraComponent> Camera;

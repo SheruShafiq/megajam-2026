@@ -182,6 +182,8 @@ private:
 	double FledShownUntil = 0.0;
 	bool bVeePleaded = false;
 	bool bSorrySaid = false;   // Axon's apology, once a night, as he goes
+	bool bRaisePerformed = false;   // P8: over Vee, the raise is the performed take (ac.ClydeRaise)
+	bool bShotOnPress = false;      // P8: the shot heard and seen in his arm on the press, the black a few frames after
 	bool bHomeMusicOut = false;
 	bool bKitchenDoorOpened = false;   // the kitchen's door, opened by him once the scene is said
 	/** The street the night opens on (claude-street2, ACStreet.cpp): Home begins off the bus when the map has it. */
@@ -199,7 +201,7 @@ private:
 	void StartDuelOne();
 	void CloseOnGavel();
 	float VerdictSwingAt = 0.0f;
-	void AimExhibit(const AActor* Target);
+	void AimExhibit(const AActor* Target, float Apart = 0.0f);   // Apart: cm from her (0: the exhibit's own)
 	void AimAtExhibit();
 	TWeakObjectPtr<const AActor> ExhibitTarget;
 	void TickAmbush(float Step);
