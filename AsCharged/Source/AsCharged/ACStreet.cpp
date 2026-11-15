@@ -8,6 +8,24 @@
 #include "ACSoundBank.h"
 #include "ACTuning.h"
 #include "HAL/IConsoleManager.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+
+static TAutoConsoleVariable<FString> CVarACPhoneAt(TEXT("ac.PhoneAt"), TEXT("0.9 -3.2 4.6"),
+	TEXT("The phone in his right hand for the street's call: cm from the hand's bone, x y z (Nov 15)."));
+static TAutoConsoleVariable<FString> CVarACPhoneTurn(TEXT("ac.PhoneTurn"), TEXT("0 0 0"),
+	TEXT("The phone's turn in his right hand: degrees, pitch yaw roll (Nov 15)."));
+
+static FVector ACStreetVec(const FString& Text)
+{
+	TArray<FString> Parts;
+	Text.ParseIntoArrayWS(Parts);
+	return FVector(Parts.Num() > 0 ? FCString::Atof(*Parts[0]) : 0.0f, Parts.Num() > 1 ? FCString::Atof(*Parts[1]) : 0.0f,
+		Parts.Num() > 2 ? FCString::Atof(*Parts[2]) : 0.0f);
+}
 
 static TAutoConsoleVariable<int32> CVarACStreet(TEXT("ac.Street"), 1,
 	TEXT("1: the night opens on the street, off the bus, and he walks to his door. 0: it opens in the kitchen (the old opening)."));
@@ -89,6 +107,41 @@ bool AACDirector::EnterStreet()
 	{
 		UACSoundBank::Play(this, Bus, 0.7f);
 	}
+	// the drizzle (his play, Nov 15: "the weather"): hung five metres over him for the walk, seen in the lamps' light
+	static UNiagaraSystem* Rain = []() { UNiagaraSystem* Found = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Rain.NS_Rain"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();
+	if (Rain && !StreetRain.IsValid())
+	{
+		StreetRain = UNiagaraFunctionLibrary::SpawnSystemAttached(Rain, Player->GetRootComponent(), NAME_None, FVector(0, 0, 500.0f),
+			FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, false);
+	}
+	// his play, Nov 15: "I'd love to see Clyde dealing with an actual phone too, cutting it off": the phone at his ear for
+	// the call (one generated take of a man on a call, on his upper body only, so he walks as he talks), then lowered,
+	// looked at, ended and pocketed (TickStreet)
+	static UStaticMesh* PhoneMesh = []() { UStaticMesh* Found = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Props/Phone/SM_Phone/StaticMeshes/SM_Phone.SM_Phone"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();
+	if (PhoneMesh && !StreetPhone.IsValid())
+	{
+		UStaticMeshComponent* Phone = NewObject<UStaticMeshComponent>(Player);
+		Phone->SetStaticMesh(PhoneMesh);
+		// the generated phone's own texture came out pale grey (it read as a white sliver at his ear): the film's black
+		if (UMaterialInterface* PhoneBlack = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/MI_Black.MI_Black"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+		{
+			Phone->SetMaterial(0, PhoneBlack);
+		}
+		Phone->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Phone->SetGenerateOverlapEvents(false);
+		Phone->SetCastShadow(false);
+		Phone->LightingChannels.bChannel1 = true;
+		Phone->RegisterComponent();
+		Phone->AttachToComponent(Player->GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("hand_r"));
+		StreetPhone = Phone;
+	}
+	PhoneEndAt = -1.0f;
+	bPhoneClicked = false;
+	Player->EnsureClip(TEXT("Vid_ClydePhoneEnd"));   // a clip plays only once it is loaded
+	if (Player->EnsureClip(TEXT("Vid_ClydePhoneTalk")))
+	{
+		Player->PlayClip(TEXT("Vid_ClydePhoneTalk"), 0.3f, 0.3f, true, true);
+	}
 	return true;
 }
 
@@ -111,6 +164,23 @@ bool AACDirector::TickStreet(float Step)
 	// places or lose my way": the mark the hall uses for the stair, over his own door, all the way there
 	GoalMarker = Door->GetActorLocation() + FVector(0, 0, 230.0f);
 	GoalLabel = TEXT("Home");
+	// the drains breathe steam into the lamplight (his play, Nov 15: "little particle effects"), a puff each 0.6 s
+	{
+		static UNiagaraSystem* Steam = []() { UNiagaraSystem* Found = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Steam.NS_Steam"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();
+		static double NextPuff = 0.0;
+		const double NowPuff = FPlatformTime::Seconds();
+		if (Steam && (NowPuff >= NextPuff || NextPuff - NowPuff > 5.0))
+		{
+			NextPuff = NowPuff + 0.6;
+			for (const TCHAR* Drain : { TEXT("Mark_StreetDrain_A"), TEXT("Mark_StreetDrain_B") })
+			{
+				if (const AActor* Mark = Find(Drain))
+				{
+					UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Steam, Mark->GetActorLocation(), FRotator(90.0f, 0.0f, 0.0f));
+				}
+			}
+		}
+	}
 
 	// the call: one line at a time, never over itself; a line with no recording yet is shown for its reading time
 	if (StreetLine <= StreetLines && StreetClock >= StreetNextAt && !UACSoundBank::IsSpeaking(this) && FPlatformTime::Seconds() >= VoiceEndsAt)
@@ -142,16 +212,36 @@ bool AACDirector::TickStreet(float Step)
 		}
 		else
 		{
-			// he cuts the call; the rest of the walk is the street's
+			// he cuts the call; the rest of the walk is the street's. He lowers the phone, looks at it, ends it (the click,
+			// below, as he looks) and pockets it.
+			Player->PlayClip(TEXT("Vid_ClydePhoneEnd"), 0.15f, 0.45f, false, true);
+			PhoneEndAt = StreetClock;
+			bPhoneClicked = false;
+			ClearText();
+			StreetNextAt = StreetClock;   // from here: when the call ended
+		}
+		++StreetLine;
+	}
+
+	// the phone in his hand (ac.PhoneAt, ac.PhoneTurn); the call ends as he looks at it, and the phone goes into his pocket
+	if (UStaticMeshComponent* Phone = StreetPhone.Get())
+	{
+		const FVector Turn = ACStreetVec(CVarACPhoneTurn.GetValueOnGameThread());
+		Phone->SetRelativeLocationAndRotation(ACStreetVec(CVarACPhoneAt.GetValueOnGameThread()), FRotator(Turn.X, Turn.Y, Turn.Z));
+		if (PhoneEndAt >= 0.0f && !bPhoneClicked && StreetClock - PhoneEndAt >= 1.0f)
+		{
+			bPhoneClicked = true;
 			const FName Click = FirstSound(this, { TEXT("phone_hangup"), TEXT("sfx_s_hangup") });
 			if (!Click.IsNone())
 			{
 				UACSoundBank::Play(this, Click, 0.6f);
 			}
-			ClearText();
-			StreetNextAt = StreetClock;   // from here: when the call ended
 		}
-		++StreetLine;
+		if (PhoneEndAt >= 0.0f && StreetClock - PhoneEndAt >= 2.35f)
+		{
+			Phone->DestroyComponent();   // in the pocket
+			StreetPhone.Reset();
+		}
 	}
 
 	// the walk ends at his door: the night cuts in once the call is over and a breath has passed (a door reached
@@ -176,6 +266,16 @@ bool AACDirector::TickStreet(float Step)
 		ClearText();
 		Hint.Reset();
 		GoalLabel.Reset();
+		if (UNiagaraComponent* RainNow = StreetRain.Get())
+		{
+			RainNow->DestroyComponent();   // indoors
+		}
+		StreetRain.Reset();
+		if (UStaticMeshComponent* PhoneNow = StreetPhone.Get())
+		{
+			PhoneNow->DestroyComponent();   // pocketed on the step if he was quick to the door
+		}
+		StreetPhone.Reset();
 		const bool bFront = !bAutoPlay && Find(TEXT("Mark_HomeFront")) != nullptr;
 		Place(Player, bFront ? TEXT("Mark_HomeFront") : TEXT("Mark_HomeEnter"));
 		bHomeEntering = bFront;

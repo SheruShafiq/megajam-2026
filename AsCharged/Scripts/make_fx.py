@@ -434,6 +434,17 @@ def dust_motes():
 
 
 
+def rain():
+    """The street's drizzle (his play, Nov 15: "the weather, the wind, little particle effects"): fine streaks falling
+    round him for the walk home, seen where the lamps light them (the house's panes already run with rain, L3), the
+    wind turning them a little. The game hangs it over him in the street and takes it away at his door."""
+    system = new_system("NS_Rain")
+    emitter(system, "Drops", rate=1300, life=(0.55, 0.8), size=((0.9, 30.0),), speed=(0.0, 0.0), cone=0.0, lift=-2600.0,
+            drag=0.0, rgb="float3(2.6, 2.7, 3.0)", alpha="0.45 * saturate(%s * 8.0) * saturate((1.0 - %s) * 6.0)" % (AGE, AGE),
+            material=DUST, radius=1100.0, aligned=True, curl=30.0)
+    return system
+
+
 def blade_trail():
     """L4 (his word, Nov 15): a trail on the knife, only on a committed blow, so it is also the tell (note 26). Attached
     at the blade's tip by the game and switched on as a blow commits: a thin ribbon of cold light along the path the
@@ -456,7 +467,7 @@ def blade_trail():
 
 
 EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood, "water": water, "steam": steam,
-           "bulletcut": bullet_cut, "bladetrail": blade_trail, "dust": dust_motes}   # shot borrows a setting from sparks: keep the order
+           "bulletcut": bullet_cut, "bladetrail": blade_trail, "dust": dust_motes, "rain": rain}   # shot borrows a setting from sparks: keep the order
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

@@ -1517,6 +1517,10 @@ STREET_LANTERN = 385.0    # the lantern's height: SM_StreetLamp has no arm, its 
 STREET_LAMP_CD = 900.0    # a warm pool on the wet road, judged at the film's grey of 5
 STREET_MOON_LUX = 1.5     # the moon: enough to read the roofs and the edges, not to light the street
 STREET_DOOR_X = 10050.0   # his doorstep, the walk's end
+STREET_END_X = 8430.0     # the road's end: his gate's pavement, then his terrace's front gardens (Nov 15)
+STREET_MIST = (0.0, 0.35, 0.9)              # the mist: radial extinction, height extinction, height falloff
+STREET_MIST_SCALE = (75.0, 32.0, 10.0)      # its sphere over the street (bus to the back rows)
+STREET_HALO = 2.5                           # how much each lamp lights the mist round it
 # the vehicles were fitted nose to +X already; the layout turned them across the road (as in the Blender preview)
 STREET_YAW_FIX = {"StBus": 90.0, "StCarB": 90.0, "StVan": 90.0, "Car": 90.0, "Bicycle": 90.0}
 
@@ -1643,6 +1647,12 @@ def build_street_lane():
     if not (_os.path.exists(_STREET_JSON) and street_mesh("StBus")):
         return   # not imported (import_assets.py --only street): the night opens in the kitchen as before
     layout = _json.load(open(_STREET_JSON, encoding="utf-8"))
+    # Nov 15, his play: "the positioning of the house, the way the house looks from the outside ... can be much better":
+    # the road now stops at his gate, and his own house closes the street as the fire will find it (below). What stood
+    # in its yard goes: the lone end house, the last lamps, walls, pole, tree and the parked car.
+    END = STREET_END_X
+    layout = [e for e in layout if not (e["piece"] == "StHomeEnd"
+              or (e["x_cm"] > END - 50.0 and abs(e["y_cm"]) < 1000.0 and not e["piece"].startswith("StTerrace")))]
     meshes_sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     ground_mat = street_material("M_StreetGround", _street_ground)
     glow_mat = street_material("M_StreetGlow", _street_glow)
@@ -1664,8 +1674,9 @@ def build_street_lane():
         eal.save_asset(path)
         return inst
 
-    asphalt = ground_inst("asphalt", 300.0, 0.30, 0.45)   # wet after rain: the lamps lie in it
-    paving = ground_inst("paving", 120.0, 0.28, 0.6)
+    # wet after rain (his play, Nov 15: "the weather"): the lamps and the bar's neon lie in the road (0.45 and 0.6 before)
+    asphalt = ground_inst("asphalt", 300.0, 0.30, 0.16)
+    paving = ground_inst("paving", 120.0, 0.28, 0.32)
     soil = ground_inst("garden", 200.0, 0.55, 0.95)
 
     # the ground (the Blender reference's boxes, in Unreal cm: x along the street, y across it)
@@ -1673,14 +1684,14 @@ def build_street_lane():
         return box(label, STREET, ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (top - 30.0) / 2.0), (x1 - x0, y1 - y0, top + 30.0), mat)
 
     L0, L1, ROAD, WALK = -1600.0, 11200.0, 360.0, 300.0
-    slab("Street_Road", L0, L1, -ROAD, ROAD, 0.0, asphalt)
+    slab("Street_Road", L0, END, -ROAD, ROAD, 0.0, asphalt)   # the road ends at his gate's pavement
     for s, tag in ((-1, "N"), (1, "S")):
         a, b = sorted((s * ROAD, s * (ROAD + WALK)))
-        slab("Street_Walk_" + tag, L0, L1, a, b, 14.0, paving)
+        slab("Street_Walk_" + tag, L0, END, a, b, 14.0, paving)
         a, b = sorted((s * (ROAD + WALK), s * 1600.0))
         slab("Street_Gardens_" + tag, L0, L1, a, b, 5.0, soil)
-    slab("Street_EndPaving", 9600.0, 10600.0, -ROAD - WALK, ROAD + WALK, 12.0, paving)
-    slab("Street_HomePath", 9900.0, 10400.0, -100.0, 100.0, 13.0, paving)
+    slab("Street_EndPaving", END, END + 300.0, -ROAD - WALK, ROAD + WALK, 14.0, paving)   # the pavement across the end
+    slab("Street_Yard", END + 300.0, L1, -ROAD - WALK, ROAD + WALK, 5.0, soil)   # the front gardens of his terrace
     slab("Street_Far", -3500.0, 14000.0, -4500.0, 4500.0, -2.0, soil)   # under the back rows
 
     # the pieces
@@ -1732,11 +1743,56 @@ def build_street_lane():
     lamp("Street_NeonBlue", STREET, (4950, 920, 440), 320.0, (0.2, 0.5, 1.0), 700.0, shadows=False)
     lamp("Street_NeonRed", STREET, (5080, 920, 330), 300.0, (1.0, 0.25, 0.1), 700.0, shadows=False)
     lamp("Street_BarWindows", STREET, (5050, 800, 160), 90.0, (1.0, 0.65, 0.25), 800.0, shadows=False)
-    lamp("Street_HomeWindow", STREET, (10150, 0, 500), 260.0, (1.0, 0.7, 0.35), 900.0)
-    lamp("Street_HomePorch", STREET, (10120, 0, 260), 120.0, (1.0, 0.75, 0.45), 500.0)
-    lamp("Street_BusInside", STREET, (-100, 190, 200), 220.0, (1.0, 0.85, 0.55), 800.0, shadows=False)
+    # his house closes the street as the fire scene will find it (FRONT, above): the same terrace with the same
+    # neighbours and front garden, so the house he walks home to is the house that burns; its door where the walk ends
+    # (FRONT's door is 367 cm in from its origin). No gate across the path: he walks in between the hedges.
+    ox = STREET_DOOR_X - 367.0
+
+    def home(label, at, yaw, name, solid=True, scale=None):
+        return prop("Street_Home_" + label, STREET, (ox + at[0], at[1]), yaw, name, solid=solid, scale=scale)
+
+    if home("House", (554, 0), 0, "HouseTerraced"):
+        home("House_Left", (554, -725), 0, "HouseTerraced")
+        home("House_Right", (730, 792), 0, "HouseBay")
+        for side, tag in ((-1, "L"), (1, "R")):
+            for k, hx in enumerate((-670, -450, -230, -10)):
+                home("Hedge_%s_%d" % (tag, k), (hx, side * 420), 0, "PrivetHedge")
+            home("Bush_%s" % tag, (300, side * 207), 0, "PrivetBush", solid=False)
+        home("Tree", (-420, 640), 30, "WinterTree", solid=False)
+        home("Tree2", (-560, -620), -70, "WinterTree", solid=False, scale=(0.9, 0.9, 0.88))
+        home("LampPost", (-420, -110), 0, "StreetLampT")
+        home("Dustbin", (296, -330), 25, "Dustbin")
+        home("Bicycle", (305, 300), 92, "BicycleT", solid=False)
+        box("Street_HomePath", STREET, (ox - 330, 0, 6), (1240, 130, 2), path_wet)
+        lamp("Street_HomeLamp", STREET, (ox - 420, -110, 355), STREET_LAMP_CD, warm, 1700.0)   # the garden's own lamp, as the street's
+        lamp("Street_HomePorch", STREET, (ox + 300, 0, 245), 520.0, (1.0, 0.75, 0.45), 650.0)   # over his step: someone waited up
+        # the front's brick, sills and hedges read from the gate (a dark terrace was a black wall in the mist)
+        lamp("Street_HomeFill", STREET, (ox - 150, 60, 330), 260.0, (1.0, 0.8, 0.58), 900.0, shadows=False)
+        lamp("Street_HomeNeighbour", STREET, (ox + 420, 792, 190), 170.0, (1.0, 0.78, 0.5), 620.0, shadows=False)   # the bay next door, a lamp still on
+    else:   # the generated houses not imported: the porch light alone
+        lamp("Street_HomePorch", STREET, (10120, 0, 260), 120.0, (1.0, 0.75, 0.45), 500.0)
+
+    # the air (his play, Nov 15: "the weather, the wind, little particle effects"): a low mist over the street alone,
+    # so the back rows fade into it instead of hanging as lit windows in the black, and the lamps stand in halos
+    mist = actors.spawn_actor_from_class(unreal.LocalFogVolume, V(STREET, 5200, 0, 0), unreal.Rotator(0, 0, 0))
+    mist.set_actor_label("Street_Mist")
+    mist.set_actor_scale3d(unreal.Vector(STREET_MIST_SCALE[0], STREET_MIST_SCALE[1], STREET_MIST_SCALE[2]))
+    mc_ = mist.get_component_by_class(unreal.LocalFogVolumeComponent)
+    mc_.set_editor_property("radial_fog_extinction", STREET_MIST[0])
+    mc_.set_editor_property("height_fog_extinction", STREET_MIST[1])
+    mc_.set_editor_property("height_fog_falloff", STREET_MIST[2])
+    mc_.set_editor_property("height_fog_offset", 0.0)
+    mc_.set_editor_property("fog_albedo", unreal.LinearColor(0.62, 0.66, 0.74, 1.0))
+    for actor in actors.get_all_level_actors():
+        if isinstance(actor, unreal.PointLight) and (actor.get_actor_label().startswith("Street_Lamp") or actor.get_actor_label().startswith("Street_Home")):
+            actor.get_component_by_class(unreal.LocalLightComponent).set_editor_property("volumetric_scattering_intensity", STREET_HALO)
+    _bus = lamp("Street_BusInside", STREET, (-100, 190, 200), 220.0, (1.0, 0.85, 0.55), 800.0, shadows=False)
+    # on the wet road its reflection stood as a white-hot blob at his side in the opening frame (Nov 15): the light stays,
+    # its mirror image in the road goes down
+    _bus.get_component_by_class(unreal.LocalLightComponent).set_editor_property("specular_scale", 0.12)
     # the shelter is lit (the opening frame: he steps off into its light, not into the dark)
-    lamp("Street_ShelterLight", STREET, (600, 500, 235), 420.0, (1.0, 0.88, 0.7), 1000.0)
+    _shelter = lamp("Street_ShelterLight", STREET, (600, 500, 235), 420.0, (1.0, 0.88, 0.7), 1000.0)
+    _shelter.get_component_by_class(unreal.LocalLightComponent).set_editor_property("specular_scale", 0.35)
     kicker("Street_Kick_Bus", STREET, (380, 380, 300), 260.0, (1.0, 0.85, 0.65), 700.0)
     moon_dir = (0.82, -0.38, 0.42)
     moon = actors.spawn_actor_from_class(unreal.DirectionalLight, V(STREET, 5000, 0, 3000),
@@ -1767,6 +1823,9 @@ def build_street_lane():
     # marks: off the bus (he faces up the street), and his door (the walk ends here and the night cuts in)
     mark("Mark_StreetBus", STREET, (330, 395, 14), -12)
     mark("Mark_StreetDoor", STREET, (STREET_DOOR_X, 0, 13), 0)
+    # two drains in the gutters breathing steam into the lamplight (his play, Nov 15: "little particle effects")
+    mark("Mark_StreetDrain_A", STREET, (2950, 330, 2), 0)
+    mark("Mark_StreetDrain_B", STREET, (6350, -330, 2), 0)
     sky("Street", (STREET[0] + 5000, STREET[1], 0.0), moon=(moon_dir[0] * 6000, moon_dir[1] * 6000, moon_dir[2] * 6000), radius=9500.0)
 
 

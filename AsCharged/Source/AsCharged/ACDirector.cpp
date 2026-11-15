@@ -1188,6 +1188,16 @@ void AACDirector::ContinueFilm()
 
 void AACDirector::EnterBeat(bool bKeepStage)
 {
+	if (UNiagaraComponent* Rain = StreetRain.Get())
+	{
+		Rain->DestroyComponent();   // the street's drizzle goes with the street (EnterStreet hangs a new one)
+	}
+	StreetRain.Reset();
+	if (UStaticMeshComponent* Phone = StreetPhone.Get())
+	{
+		Phone->DestroyComponent();   // and the phone, if the street was left before it was pocketed
+	}
+	StreetPhone.Reset();
 	{
 		if (!bFurthestLoaded && GConfig)   // once per director: a return to the title builds a new one
 		{

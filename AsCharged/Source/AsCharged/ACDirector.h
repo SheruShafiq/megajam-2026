@@ -188,6 +188,10 @@ private:
 	bool bKitchenDoorOpened = false;   // the kitchen's door, opened by him once the scene is said
 	bool bHomeEntering = false;        // in from the street by the front door, walking the hall: the scene waits (Nov 15)
 	bool bHomeDoorShutting = false;    // the kitchen's door swinging shut behind him as he comes in
+	TWeakObjectPtr<class UNiagaraComponent> StreetRain;   // the street's drizzle, hung over him for the walk home (Nov 15)
+	TWeakObjectPtr<class UStaticMeshComponent> StreetPhone;   // the phone in his hand for the call (Nov 15)
+	float PhoneEndAt = -1.0f;   // the street's clock when he began to lower the phone and end the call
+	bool bPhoneClicked = false; // the call's end heard
 	/** The street the night opens on (claude-street2, ACStreet.cpp): Home begins off the bus when the map has it. */
 	bool EnterStreet();
 	bool TickStreet(float Step);
