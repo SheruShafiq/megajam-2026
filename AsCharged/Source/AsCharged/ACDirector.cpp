@@ -3344,7 +3344,7 @@ void AACDirector::TickBeat(float Step)
 			if (StepIndex == 0)
 			{
 				Cut(TEXT("Shot_DreamWide"), TEXT("Mark_DreamStart"));
-				CountShown = 0;
+				CountShown = -1;
 				AACCharge::Begin(this, Accused(), Find(TEXT("Mark_DreamStart")), Find(TEXT("Mark_DreamEnd")));
 				// His family's play: "we need some Clyde dialogue, like he's here to take revenge"; his own play: screamed,
 				// once, and everyone is hostile at once (he does not ask for the handler: he does not want to know).
@@ -3355,14 +3355,14 @@ void AACDirector::TickBeat(float Step)
 			else if (StepIndex == 1 && StepTime >= 2.4f)
 			{
 				AACCharge::Roar(this);   // the whole hall turns on him
-				CountShown = AACCharge::Get(this) ? AACCharge::Get(this)->GetCount() : CountShown;
+				CountShown = -1;   // the 141 draws its own count (his play: "the counter on the top right visually sucks")
 				CutToPlayer();
 				NextStep();
 			}
 			else if (StepIndex == 2)
 			{
 				const AACCharge* Charge = AACCharge::Get(this);
-				CountShown = Charge ? Charge->GetCount() : CountFour;
+				CountShown = -1;
 				if (!Charge || Charge->IsDone())
 				{
 					NextStep();

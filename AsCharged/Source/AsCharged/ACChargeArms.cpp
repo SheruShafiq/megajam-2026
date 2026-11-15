@@ -103,7 +103,7 @@ void AACCharge::TakeUp(EArm Kind)
 	Burst(Kind == EArm::Sword ? TEXT("takesword") : TEXT("takegun"));
 	if (Kind == EArm::Sword)
 	{
-		Him->Hold(EACHeld::Sword, EACHeld::Knife);
+		Him->Hold(EACHeld::Sword, EACHeld::None);   // the katana alone (his play: the knife hung in the other hand, doing nothing)
 		if (SwordMesh)
 		{
 			Him->RightItem->SetStaticMesh(SwordMesh);
@@ -117,7 +117,7 @@ void AACCharge::TakeUp(EArm Kind)
 	}
 	else
 	{
-		Him->Hold(EACHeld::Pistol, EACHeld::Knife);
+		Him->Hold(EACHeld::Pistol, EACHeld::None);   // the sawn-off alone
 		if (SawnOffMesh)
 		{
 			Him->RightItem->SetStaticMesh(SawnOffMesh);

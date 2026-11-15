@@ -51,7 +51,7 @@ public:
 	/** His scream on walking in: the whole hall turns on him at once. */
 	static void Roar(const UObject* WorldContext);
 	/** The line of fire, the hit and the chain: drawn over the picture by the HUD. */
-	static void DrawOverlay(UCanvas* Canvas, const APawn* Him);
+	static void DrawOverlay(UCanvas* Canvas, const APawn* Him, class AACHUD* Hud = nullptr);
 
 	int32 GetCount() const { return Count; }
 	int32 GetChain() const { return Chain; }
@@ -251,6 +251,9 @@ private:
 	double SubtitleUntil = 0.0;
 	FString SubtitleShown;
 	double LaughAt = -100.0;
+	double AutoParryAt = -100.0;
+	int32 LedgerFrom = 0;   // the count before the latest kill (or run of kills): its marks are drawn on
+	double KnifeLeftUntil = -100.0;   // game seconds: the knife in his left hand for a parry (its deflect is the left arm's)   // real seconds: the last knocked-aside shot that played the deflect
 	bool Laugh();
 	/** A cry from one of the firm as it is cut down, in its own voice (his play: "sounds of people dying"). */
 	void FirmDies(int32 Index);

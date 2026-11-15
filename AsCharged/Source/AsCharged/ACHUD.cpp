@@ -656,7 +656,7 @@ void AACHUD::DrawHUD()
 		}
 	}
 
-	AACCharge::DrawOverlay(Canvas, GetOwningPawn());   // the last charge's lines of fire, hit and chain (lane/charge)
+	AACCharge::DrawOverlay(Canvas, GetOwningPawn(), this);   // the last charge's lines of fire, hit and chain (lane/charge)
 	Super::DrawHUD();
 	if (!Canvas)
 	{

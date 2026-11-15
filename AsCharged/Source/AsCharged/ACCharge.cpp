@@ -3,6 +3,7 @@
 #include "ACCombatSubsystem.h"
 #include "ACCrowd.h"
 #include "ACDirector.h"
+#include "ACHUD.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Components/DecalComponent.h"
 #include "ACAnim.h"
@@ -98,6 +99,7 @@ static TAutoConsoleVariable<int32> CVarChargeMono(TEXT("ac.ChargeMono"), 1,
 	TEXT("The 141 in black and white, only the blood red (his play, Nov 14 night); 0: in colour as before. Read when the scene begins."));
 static TAutoConsoleVariable<float> CVarChargeStainLife(TEXT("ac.ChargeStainLife"), 10.0f,
 	TEXT("The 141: seconds the blood on the floor stays before it fades (rule 4, Teen: blood is brief; his ask was 'stay')."));
+static TAutoConsoleVariable<float> CVarChargeSlashLife(TEXT("ac.ChargeSlashLife"), 0.2f, TEXT("The 141: seconds a cut's crescent stays on the screen."));
 static TAutoConsoleVariable<float> CVarChargeHisLight(TEXT("ac.ChargeHisLight"), 700.0f,
 	TEXT("The 114: the small light that rides with him on the lens side, figures only, candelas (0: none)."));
 static TAutoConsoleVariable<int32> CVarChargeDashCut(TEXT("ac.ChargeDashCut"), 1,
@@ -1031,7 +1033,7 @@ void AACCharge::Shoot(int32 Target)
 	Him->bGunInHand = true;
 	if (Him->GetHeldRight() != EACHeld::Pistol && Arm == EArm::Pistol)
 	{
-		Him->Hold(EACHeld::Pistol, EACHeld::Knife);   // the knife to his left hand for the shot
+		Him->Hold(EACHeld::Pistol, EACHeld::None);   // the pistol takes his hand for the shot; the knife waits under his coat
 	}
 	const FVector Chest = Body->GetActorLocation() + FVector(0, 0, 40.0f);
 	const FVector Dir = (Chest - Him->GetActorLocation()).GetSafeNormal2D();
@@ -1055,17 +1057,31 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 	AACPlayer* Him = Player.Get();
 	if (Him && CVarChargeAutoParry.GetValueOnGameThread() != 0)
 	{
-		// He is past being hurt: whatever comes at him he knocks aside without looking. It costs him a beat (the
-		// guard comes up and his hands are busy), never the chain.
+		// He is past being hurt: whatever comes at him he knocks aside without looking, and it costs him nothing (his
+		// play: "stuck in an auto parrying loop with no way out because too many shots are coming my way ... couldn't
+		// proceed past 116": each one turned him to the shooter and pushed him back, a move that held his next cut, and
+		// late in the hall a new shot always came before it ended). No push, no turn; one deflect a quarter second.
 		const FVector Toward = (From - Him->GetActorLocation()).GetSafeNormal2D();
 		FVector Knife = Him->LeftItemPoint(10.0f, 0.0f);
+		const double RealNow = FPlatformTime::Seconds();
+		if (RealNow - AutoParryAt < 0.25)
+		{
+			if (UACCombatSubsystem* Quick = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+			{
+				Quick->Sparks(Him->GetActorLocation() + Toward * 50.0f + FVector(0, 0, 50.0f), Toward + FVector(0, 0, 0.3f), 7, 380.0f);
+			}
+			UACSoundBank::Play(this, TEXT("parry"), 0.5f * SfxLevel(), 1.1f, 0.08f);
+			++AutoParried;
+			return;
+		}
+		AutoParryAt = RealNow;
 		if (Arm == EArm::Sword)
 		{
 			// With the katana (his play: "he has a sword now, he can do far cooler parries"): a cut straight through what
 			// came at him, one fast stroke, sparks off the length of the blade, the steel ringing.
 			static int32 SwordParry = 0;
 			SwordParry = (SwordParry + 1) % 2;
-			Him->PlayClip(SwordParry ? TEXT("Atk_Cut") : TEXT("Atk_Sweep"), 0.02f, 0.2f, false, false, SwordParry ? 0.34f : 0.5f);
+			Him->PlayClip(SwordParry ? TEXT("Atk_Cut") : TEXT("Atk_Sweep"), 0.02f, 0.2f, false, true, SwordParry ? 0.34f : 0.5f);   // upper body: his legs keep going
 			Knife = Him->GetActorLocation() + Toward * 70.0f + FVector(0, 0, 55.0f);
 			UACSoundBank::Play(this, TEXT("charge_swing"), 0.9f, 1.15f, 0.05f);
 			UACSoundBank::Play(this, TEXT("charge_return"), 0.7f, 1.0f, 0.05f);
@@ -1078,10 +1094,13 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 		else
 		{
 			Him->PlayClip(TEXT("Deflect_Knife"), 0.03f, 0.18f, false, true);
+			if (Arm == EArm::Pistol)
+			{
+				KnifeLeftUntil = Now() + 0.4;   // the knife to the hand that deflects, and back
+			}
 		}
 		ReAimAt = Arm == EArm::SawnOff ? Now() + 0.3 : ReAimAt;   // the sawn-off comes back up after
-		Him->SetActorRotation(FRotator(0, Toward.Rotation().Yaw, 0));
-		Him->Kick(bHeavy ? 1.0f : 0.6f);
+		Him->Kick(bHeavy ? 0.6f : 0.35f);
 		if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
 		{
 			Combat->Sparks(Knife, Toward + FVector(0, 0, 0.3f), bHeavy ? 14 : 9, 420.0f);
@@ -1091,11 +1110,6 @@ void AACCharge::Struck(const FVector& From, bool bHeavy)
 		Him->Grunt(TEXT("effort"), 0.7f, 0.5f);
 		++AutoParried;
 		Burst(TEXT("parry"));
-		if (Move == EMove::None)
-		{
-			Recoil(-Toward, bHeavy ? 60.0f : 25.0f);
-			MoveTime = bHeavy ? 0.3f : 0.2f;   // the beat it costs
-		}
 		return;
 	}
 	const double Real = FPlatformTime::Seconds();
@@ -1332,6 +1346,10 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	++KillsBy[static_cast<int32>(Kind)];
 	{
 		const double Real = FPlatformTime::Seconds();
+		if (Real - CountPulseAt > 0.25)
+		{
+			LedgerFrom = Count - 1;   // a new run of marks begins at this kill
+		}
 		CountPulseAt = Real;
 		RecentKills.Add(Real);
 		RecentKills.RemoveAll([Real](double When) { return Real - When > 0.5; });
@@ -1506,7 +1524,7 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 	}
 	const double T = Now();
 	const FVector HimAt = Him->GetActorLocation();
-	const int32 Shooters = 1 + Count / 38;           // the hall gets harder as it goes: one gun, then two, then three
+	const int32 Shooters = FMath::Min(3, 1 + Count / 48);   // the hall gets harder as it goes: one gun, then two, then three (at most)
 	const int32 Blades = 1 + Count / 50;
 	const float Tell = CVarChargeTell.GetValueOnGameThread() * (1.0f - 0.25f * Count / static_cast<float>(AACDirector::CountFour));
 	const bool bLastOnes = AACDirector::CountFour - Count <= 6;   // the last of them stop hiding: they come for him
@@ -2826,9 +2844,13 @@ void AACCharge::Tick(float DeltaSeconds)
 	// that hand only for a shot (it was an empty fist that cut, the knife hanging in the other hand).
 	if (Arm == EArm::Pistol && CVarF(TEXT("ac.ChargeKnifeRight"), 1.0f) > 0.5f)
 	{
+		// One thing in his hands at a time (his play: a knife held in the other hand "when he does nothing with it",
+		// "also when he's parrying"): the knife in the right to cut; the pistol alone for a shot; the knife in the left
+		// for a parry, whose deflect is the left arm's.
 		const bool bShooting = Now() < GunOutUntil;
-		const EACHeld WantRight = bShooting ? EACHeld::Pistol : EACHeld::KnifeForward;
-		const EACHeld WantLeft = bShooting ? EACHeld::Knife : EACHeld::None;
+		const bool bParrying = Now() < KnifeLeftUntil && !bShooting;
+		const EACHeld WantRight = bShooting ? EACHeld::Pistol : (bParrying ? EACHeld::None : EACHeld::KnifeForward);
+		const EACHeld WantLeft = bParrying ? EACHeld::Knife : EACHeld::None;
 		if (Player->GetHeldRight() != WantRight || Player->GetHeldLeft() != WantLeft)
 		{
 			Player->Hold(WantRight, WantLeft);
@@ -2927,7 +2949,7 @@ void AACCharge::EndPlay(const EEndPlayReason::Type Reason)
 
 // ------------------------------------------------------------------------------------------------ over the picture
 
-void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
+void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him, AACHUD* Hud)
 {
 	AACCharge* Charge = Get(Him);
 	if (!Canvas || !Charge || !Him)
@@ -3003,11 +3025,14 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 	}
 
 	const double Real = FPlatformTime::Seconds();
-	// The cuts: a white stroke across the body along the blow, drawn out fast and gone in a tenth of a second.
+	// The cuts (his play: "a white rectangular bar to showcase cuts ... doesn't translate well"): a crescent along the
+	// blow, fine at both points and full in the middle, swept in from one end in 50 ms, thinning as it goes; a thin red
+	// edge under the white. Drawn as triangles, one strip of sixteen.
 	for (const FSlash& Slash : Charge->Slashes)
 	{
-		const float Age = static_cast<float>(Real - Slash.When);
-		if (Age > 0.16f)
+		const float Life = FMath::Max(0.1f, CVarF(TEXT("ac.ChargeSlashLife"), 0.2f));
+		const float Age = static_cast<float>(Real - Slash.When) * (0.2f / Life);   // ac.ChargeSlashLife stretches it (to look at one)
+		if (Age > 0.2f)
 		{
 			continue;
 		}
@@ -3018,62 +3043,108 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 		{
 			continue;
 		}
-		FVector2D Dir(Ahead.X - Mid.X, Ahead.Y - Mid.Y);
-		Dir = Dir.GetSafeNormal();
-		const float Grow = FMath::Clamp(Age / 0.04f, 0.0f, 1.0f);
-		const float Fade = 1.0f - FMath::Clamp((Age - 0.04f) / 0.12f, 0.0f, 1.0f);
-		const float Half = (Slash.bSword ? 150.0f : 95.0f) * S * Grow;
-		const FVector2D A(Mid.X - Dir.X * Half, Mid.Y - Dir.Y * Half), B(Mid.X + Dir.X * Half, Mid.Y + Dir.Y * Half);
-		FCanvasLineItem Under(A + FVector2D(0, 3.0f * S), B + FVector2D(0, 3.0f * S));
-		Under.SetColor(FLinearColor(0.85f, 0.1f, 0.06f, 0.6f * Fade));
-		Under.LineThickness = (Slash.bSword ? 4.0f : 3.0f) * S;
-		Under.BlendMode = SE_BLEND_Translucent;
-		Canvas->DrawItem(Under);
-		FCanvasLineItem Stroke(A, B);
-		Stroke.SetColor(FLinearColor(1.0f, 0.98f, 0.94f, 0.95f * Fade));
-		Stroke.LineThickness = (Slash.bSword ? 5.0f : 3.5f) * S;
-		Stroke.BlendMode = SE_BLEND_Translucent;
-		Canvas->DrawItem(Stroke);
+		FVector2D Along2(Ahead.X - Mid.X, Ahead.Y - Mid.Y);
+		Along2 = Along2.GetSafeNormal();
+		const FVector2D Across(-Along2.Y, Along2.X);
+		const float Sweep = FMath::Clamp(Age / 0.05f, 0.0f, 1.0f);
+		const float Fade = 1.0f - FMath::Clamp((Age - 0.05f) / 0.15f, 0.0f, 1.0f);
+		const float Half = (Slash.bSword ? 175.0f : 115.0f) * S;
+		const float Bow = Half * 0.32f * ((FMath::Sin(Slash.When * 7.3) > 0.0) ? 1.0f : -1.0f);   // curved one way or the other
+		const float Thick = (Slash.bSword ? 15.0f : 10.0f) * S * (0.35f + 0.65f * Fade);
+		const int32 Steps = 16;
+		const auto Point = [&](float T, float Offset) -> FVector2D
+		{
+			const float X = (T * 2.0f - 1.0f) * Half;
+			const float Y = Bow * (1.0f - FMath::Square(T * 2.0f - 1.0f)) + Offset;
+			return FVector2D(Mid.X, Mid.Y) + Along2 * X + Across * Y;
+		};
+		for (int32 Layer = 0; Layer < 2; ++Layer)
+		{
+			// the red edge first, a little wider and below; then the white
+			const float Wide = Layer == 0 ? 1.45f : 1.0f;
+			const float Drop = Layer == 0 ? 2.5f * S : 0.0f;
+			const FLinearColor Ink = Layer == 0 ? FLinearColor(0.85f, 0.06f, 0.05f, 0.75f * Fade) : FLinearColor(1.0f, 0.98f, 0.95f, 0.97f * Fade);
+			TArray<FCanvasUVTri> Strip;
+			for (int32 Step = 0; Step < Steps; ++Step)
+			{
+				const float T0 = Sweep * Step / Steps;
+				const float T1 = Sweep * (Step + 1) / Steps;
+				const float W0 = Thick * Wide * FMath::Pow(FMath::Sin(PI * T0), 0.8f) * 0.5f;
+				const float W1 = Thick * Wide * FMath::Pow(FMath::Sin(PI * T1), 0.8f) * 0.5f;
+				const FVector2D A0 = Point(T0, W0 + Drop), B0 = Point(T0, -W0 + Drop);
+				const FVector2D A1 = Point(T1, W1 + Drop), B1 = Point(T1, -W1 + Drop);
+				FCanvasUVTri One;
+				One.V0_Pos = A0; One.V1_Pos = B0; One.V2_Pos = A1;
+				One.V0_Color = One.V1_Color = One.V2_Color = Ink;
+				Strip.Add(One);
+				FCanvasUVTri Two;
+				Two.V0_Pos = B0; Two.V1_Pos = B1; Two.V2_Pos = A1;
+				Two.V0_Color = Two.V1_Color = Two.V2_Color = Ink;
+				Strip.Add(Two);
+			}
+			FCanvasTriangleItem Crescent(Strip, GWhiteTexture);
+			Crescent.BlendMode = SE_BLEND_Translucent;
+			Canvas->DrawItem(Crescent);
+		}
 	}
 
-	// The count answers each kill: a flash behind its figures. A many-at-once is counted beside it as a tally.
+	// The count (his play: "the counter on the top right visually sucks"; it was the HUD's typed "036 / 141" with a flash
+	// box, a tally beside it and a rule under it, four things): one block, right-aligned. COUNT FOUR in the court's
+	// carved capitals; the number, large, kicking on each kill; and under it the ledger: every kill a grease-pencil
+	// tally mark in fives, the fifth across, the newest drawn on in red and settling white. Drawn with the HUD's own
+	// type and pencil (ACHUD friends the charge).
+	if (Hud && Charge->DoneAt < 0.0 || (Hud && Charge->DoneAt >= 0.0 && !Charge->bDone))
 	{
+		const FLinearColor Paper(0.965f, 0.949f, 0.902f, 0.95f);
+		const FLinearColor Ink(0.85f, 0.12f, 0.09f, 0.95f);
+		const float Right = W - 64.0f * S;
 		const float Since = static_cast<float>(Real - Charge->CountPulseAt);
-		if (Since < 0.14f)
+		Hud->TypeAt(TEXT("COUNT FOUR"), Right, H * 0.062f, 17.0f, Ink, TEXT("CarvedBold"), 380, 1);
+		const FString Of = FString::Printf(TEXT("/ %d"), AACDirector::CountFour);
+		const float OfWide = Hud->TypeAt(Of, Right, H * 0.118f, 24.0f, FLinearColor(0.965f, 0.949f, 0.902f, 0.55f), TEXT("Typed"), 0, 1);
+		const float Kick = Since < 0.18f ? 1.0f + 0.22f * (1.0f - Since / 0.18f) : 1.0f;
+		Hud->TypeZoom = Kick;
+		Hud->TypeAt(FString::FromInt(Charge->Count), Right - OfWide - 10.0f * S, H * 0.083f - (Kick - 1.0f) * 30.0f * S, 64.0f,
+			Since < 0.18f ? FMath::Lerp(Paper, Ink, 1.0f - Since / 0.18f) : Paper, TEXT("TypedBold"), 0, 1);
+		Hud->TypeZoom = 1.0f;
+		// the chain under the number: a hairline that grows; white and breathing when the knife's turn is ready
+		const float Grow = FMath::Clamp(Charge->Chain / 30.0f, 0.0f, 1.0f);
+		if (Charge->Chain > 1 || Charge->bFlourishReady)
 		{
-			FCanvasTileItem Flash(FVector2D(W * 0.86f - 115.0f * S, H * 0.148f), FVector2D(230.0f * S, 50.0f * S),
-				FLinearColor(0.85f, 0.2f, 0.16f, 0.32f * (1.0f - Since / 0.14f)));
-			Flash.BlendMode = SE_BLEND_Translucent;
-			Canvas->DrawItem(Flash);
+			const float Pulse = 0.65f + 0.35f * FMath::Sin(FPlatformTime::Seconds() * 9.0);
+			const float Wide = 220.0f * S * (Charge->bFlourishReady ? 1.0f : Grow);
+			Hud->PencilStroke(FVector2D(Right - Wide, H * 0.168f), FVector2D(Right, H * 0.168f), (Charge->bFlourishReady ? 3.2f : 2.2f) * S,
+				Charge->bFlourishReady ? FLinearColor(1.0f, 0.95f, 0.88f, Pulse) : Ink, 1.0f, 911);
 		}
-		const float TallyAge = static_cast<float>(Real - Charge->TallyAt);
-		if (Charge->TallyShown >= 3 && TallyAge < 1.3f)
+		// the ledger
+		const float Tall = 19.0f * S, Step = 5.5f * S, Group = 4.0f * Step + 10.0f * S, Row = 27.0f * S;
+		const int32 PerRow = 35;
+		const float Top = H * 0.185f;
+		const float LeftEdge = Right - 7.0f * Group + 10.0f * S;
+		for (int32 Mark = 0; Mark < Charge->Count; ++Mark)
 		{
-			const float Alpha = 1.0f - FMath::Clamp((TallyAge - 0.9f) / 0.4f, 0.0f, 1.0f);
-			const float Top = H * 0.14f, Tall = 34.0f * S, Gap = 9.0f * S, GroupGap = 12.0f * S;
-			const int32 Marks = FMath::Min(Charge->TallyShown, 10);
-			const auto XOf = [&](int32 Mark) { return Mark * Gap + (Mark / 5) * GroupGap; };
-			const float Start = W * 0.86f - 135.0f * S - XOf(Marks);
-			for (int32 Mark = 0; Mark < Marks; ++Mark)
+			const int32 RowOf = Mark / PerRow, InRow = Mark % PerRow, GroupOf = InRow / 5, InGroup = InRow % 5;
+			const float X0 = LeftEdge + GroupOf * Group;
+			const float Y0 = Top + RowOf * Row;
+			FVector2D A, B;
+			if (InGroup == 4)
 			{
-				FVector2D A, B;
-				if (Mark % 5 == 4)
-				{
-					// every fifth is drawn across the four before it
-					A = FVector2D(Start + XOf(Mark - 4) - 4.0f * S, Top + Tall * 0.78f);
-					B = FVector2D(Start + XOf(Mark - 1) + 4.0f * S, Top + Tall * 0.22f);
-				}
-				else
-				{
-					A = FVector2D(Start + XOf(Mark), Top);
-					B = FVector2D(Start + XOf(Mark) - 2.0f * S, Top + Tall);
-				}
-				FCanvasLineItem Stroke(A, B);
-				Stroke.SetColor(FLinearColor(0.93f, 0.91f, 0.86f, 0.95f * Alpha));
-				Stroke.LineThickness = 3.0f * S;
-				Stroke.BlendMode = SE_BLEND_Translucent;
-				Canvas->DrawItem(Stroke);
+				A = FVector2D(X0 - 3.0f * S, Y0 + Tall * 0.8f);   // the fifth, across the four
+				B = FVector2D(X0 + 3.0f * Step + 3.0f * S, Y0 + Tall * 0.2f);
 			}
+			else
+			{
+				A = FVector2D(X0 + InGroup * Step, Y0);
+				B = FVector2D(X0 + InGroup * Step - 1.5f * S, Y0 + Tall);
+			}
+			const bool bNew = Mark >= Charge->LedgerFrom && Since < 0.6f;
+			const float Draw = bNew ? FMath::Clamp((Since - 0.04f * (Mark - Charge->LedgerFrom)) / 0.1f, 0.0f, 1.0f) : 1.0f;
+			if (Draw <= 0.0f)
+			{
+				continue;
+			}
+			const FLinearColor Mine = bNew ? FMath::Lerp(Ink, Paper, FMath::Clamp((Since - 0.25f) / 0.35f, 0.0f, 1.0f)) : FLinearColor(0.965f, 0.949f, 0.902f, 0.8f);
+			Hud->PencilStroke(A, B, 2.4f * S, Mine, Draw, Mark * 7 + 3);
 		}
 	}
 
@@ -3143,20 +3214,9 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him)
 		}
 	}
 
-	// Under the count: the chain, as a red rule that grows (nothing to read), and the rounds as six short marks.
-	const float X = W * 0.86f;
-	const float Y = H * 0.215f;
-	const float Grow = FMath::Clamp(Charge->Chain / 30.0f, 0.0f, 1.0f);
-	if (Charge->Chain > 1 || Charge->bFlourishReady)
-	{
-		// The knife ready: the rule goes white and breathes.
-		const float Pulse = 0.65f + 0.35f * FMath::Sin(FPlatformTime::Seconds() * 9.0);
-		const float Wide = 220.0f * S * (Charge->bFlourishReady ? 1.0f : Grow);
-		FCanvasTileItem Rule(FVector2D(X - Wide * 0.5f, Y), FVector2D(Wide, (Charge->bFlourishReady ? 4.0f : 3.0f) * S),
-			Charge->bFlourishReady ? FLinearColor(1.0f, 0.95f, 0.88f, Pulse) : FLinearColor(0.85f, 0.2f, 0.16f, 0.9f));
-		Rule.BlendMode = SE_BLEND_Translucent;
-		Canvas->DrawItem(Rule);
-	}
+	// Under the ledger: what is in his hand (the rounds, the two shells, the blade).
+	const float X = W - 64.0f * S - 110.0f * S;
+	const float Y = H * 0.185f + (1 + FMath::Max(0, Charge->Count - 1) / 35) * 27.0f * S + 4.0f * S;   // under the ledger's last row
 	if (Charge->Arm == EArm::SawnOff)
 	{
 		// Two shells, brass.
