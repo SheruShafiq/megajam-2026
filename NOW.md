@@ -37,7 +37,7 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 - [ ] A13. Seen in the frames: "F —" with no word in the court's fire exhibit; "Axon is gone. Up." while he is at the door.
 - [ ] A14. The light pass: the embers' own light (L1), L4, L2, L3 (below).
 - [ ] A15. The street opening S1-S5 (below), time-boxed.
-- [ ] N1. (lane `claude-fg`, not the driver) (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
+- [x] N1. (lane `claude-fg`, not the driver; proven on `lane/fg` 03:20: packaged run presented generated frames, on by default, his feel call, DEVLOG Nov 15 02:27) (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
       Award. NVIDIA's zip (`D:\t\dl\plugin.zip`) has `StreamlineCore`, `StreamlineDLSSG`, `StreamlineReflex`; the
       Nov 11 probe compiled them on 5.9 after `tools/dlss59-port.ps1` and they reported supported and loaded. Copy
       them into `AsCharged/Plugins`, enable in the `.uproject`, on by default where the card supports frame generation
@@ -51,7 +51,7 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
       props as today.** On the entry form describe it exactly so: the engine's cluster ray tracing, not NvRTX.
       Not reachable on 5.9 (checked): RTXDI, RTX GI, RTX path tracing, LSS Hair (NvRTX stops at 5.8), ACE (plugin
       stops at 5.7; our bodies have no face shapes for Audio2Face).
-- [ ] N3. (lane `claude-fg`, not the driver) (his ask, Nov 15 02:45) The settings' upscaler text plainer, no vendor names (rule 15d): "AI upscaling renders
+- [x] N3. (lane `claude-fg`, not the driver; done on `lane/fg`, framed in `devlog/look/nov15/fg_settings_*.jpg`, not played) (his ask, Nov 15 02:45) The settings' upscaler text plainer, no vendor names (rule 15d): "AI upscaling renders
       fewer pixels and rebuilds the full picture with a neural network on your graphics card's AI cores" plus "On this
       machine: running / not available, the engine's upscaler is used" from `ACUpscale`. Frame generation the same
       way if N1 ships. 20 min. The award answers that name NVIDIA: `devlog/ENTRY_FORM_draft.md`.
