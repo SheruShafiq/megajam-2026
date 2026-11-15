@@ -49,7 +49,8 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
       (RTX 40/50), a switch beside the DLSS one, Reflex on with it. **Time-box 3 h; fallback: off, today's DLSS
       alone.** Proof: a packaged run's log showing frame generation active. Also, free: the next package's log must
       show `Creating NGX DLSS Feature` (DLSS Super Resolution has never been proven in this game's package).
-- [ ] N2. (same yes) RTX Mega Geometry through the stock engine: `r.RayTracing.Nanite.Mode 2` (cluster acceleration
+- [ ] N2. **(his word, Nov 15 ~13:35, asked on the test list: "Try N2 after my test". Driver: claude-main, after his
+      test and its fixes, nothing on the PC while he plays.)** (same yes) RTX Mega Geometry through the stock engine: `r.RayTracing.Nanite.Mode 2` (cluster acceleration
       structures, NVIDIA's NVAPI cluster ops; see `NaniteResources.cpp`, `WindowsD3D12Device.cpp`) with
       `Scripts/nanite_props.py` run on the dense generated props (written, never run). Judge on frames from the
       player's camera and a package (zip size, frame time); may bear on A5. **Time-box 2 h; fallback: Nanite.Mode 0,
@@ -65,8 +66,11 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
       conduct extensive testing"): the list is `Handoff/PLAYTEST_NOV15.html` (171 lines in play order, the IDs he
       reports by; published privately for his phone). Nothing loads the PC while he plays. Codex's three left over
       (the match on pad Y, P on a fall's slate, main menu after a fall; K1-K3 on the list) are edited in the source,
-      not built: built and checked when he stops playing. Also his to answer there: Y6, the RTX award (the driver
-      recommends dropping N2 this close to the freeze).
+      not built: built and checked when he stops playing. Y6, the RTX award: his answer "Try N2 after my test" (N2
+      below). Started for him ~13:40 from a fresh unzip (`D:\t\playtest_0512`); the two idle lane editors (street 48%
+      of the GPU, 114 11%; both checkouts committed, both sessions idle since ~03:00) closed first. **Not in this
+      build:** `lane/charge`'s 32 commits since its Nov 14 merge (his second to fourth plays of the 141); merge is his
+      call (its blood: a brief spray, the floor's drops gone in 3 s, so inside the Teen rule).
 - [x] Codex's review (02:53): silent easing removed (his ruling Nov 14 14:45; `ac.RetakeEase 1` restores); claude-fg's
       crash (five raw static assets) rooted; shots finding the marked foe within 6 m kept on purpose (his note 15: shots
       must land where he aims with Vee close; a muzzle-blocked check brought that back at doorframes). The package's
