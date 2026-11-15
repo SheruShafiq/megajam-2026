@@ -252,3 +252,272 @@ No sourced material was found on title cards or credits as storytelling. The gui
 | 11 | Deleted-scene stills at the end (only if all else is done) | 2 to 3 h | Ambition |
 
 Reminder for the reader: everything under Inferences and all line-count and cost figures are estimates; the sourced facts are only the Cited Findings.
+
+
+---
+---
+
+# Pass 2 (Nov 15): the words as they are now, references and film history, sourced craft, ranked lists
+
+How to read this part. Same format as above: Takeaway, Cited Findings (each with a link), Inferences (mine, unverified unless a link sits beside them), Gaps. Costs in the lists are already doubled, as the project rules require. Today is the feature-freeze day (18:00 local), so anything over about 3 hours is flagged as unlikely to fit. Order follows the coordinator: A the words as they are now and the critique; B references and film history; C sourced craft; D the rest; E the ranked lists. Saved in chunks; later chunks follow below.
+
+## A0. Corrections to pass one, and what the words are in the build now
+
+### Takeaway
+Pass one needs three corrections (the Murch percentages, the casualty count, the script's status). The words the player hears are in the build's own tables, not in SCRIPT.md, which is out of date.
+
+### Cited Findings
+- StudioBinder's page on the Rule of Six gives only "over 50%" for emotion, not 51/23/10/7/5/4, and says the wording is not tied to a passage of the book; I could not confirm the percentages or the quotes as verbatim. — [StudioBinder](https://www.studiobinder.com/blog/walter-murch-rule-of-six/)
+- Read-only, from the project: `UACSoundBank::VoiceFor` (ACSoundBank.cpp lines 99 to 152) holds about 51 spoken lines (my count: 12 court, 7 kitchen, the rest bedroom, roof, record and plea). Count four now says "one hundred and forty-one" (SCRIPT.md still says 114). The counts name "Venetia Halloran" and "Axon Wray, nineteen years of age" (ACDirector.cpp lines 2665 to 2677). STORYBOARD.md and SCRIPT.md (second draft, Nov 12) still describe Axon as Clyde's brother and the street as the night's opening; the build's Vee says "He's my brother", so Axon is her brother. — D:/code/UnrealGameJam/AsCharged/Source/AsCharged/ACSoundBank.cpp, ACDirector.cpp, AsCharged/SCRIPT.md, AsCharged/STORYBOARD.md
+- The street's nine thoughts exist only in `Scripts/gen_voices.py` (`vo_t1` to `vo_t9`, with bracket tags such as "[quietly, to himself]"); they are not in `VoiceFor`, and the comment there says "the street is not built yet". I could not tell whether the street plays in the current build. — D:/code/UnrealGameJam/AsCharged/Scripts/gen_voices.py (lines 124 to 133)
+- Cards, prompts and notes in the build (ACHUD.cpp, ACDirector.cpp): title card "AS CHARGED"; end-of-reel card "THE COURT'S CUT"; stage-direction card "He raises it."; stage directions "(downstairs, the telephone)", "(a board, behind him)", "(one shot)", "(inside, the telephone)"; slate with SCENE and TAKE and the line "the night in question"; prompts "CUT", "P - PRINT IT", "click another take / B the scene from the top / Q back to the title"; refusal readout "He will not." (and, in the workprint mode, pencil notes "HE CAN'T. NOT VEE." and "HE CAN'T BRING HIMSELF TO HURT HER"); parry readouts "EXACT" and "EARLY n ms"; pause "the court is in recess"; settings "order of the court, in the matter of picture, sound and controls"; and a camera report ending "The court was shown one cut of this night. This one was yours." I found no table of rotating retake notes; a retake shows the slate, with the take number.
+
+### Inferences
+- Treat the Murch ranking as a ranking only; do not print the percentages in the dev log.
+- Anything in pass one that assumes the street opens the night with nine thoughts is a proposal against an unverified build.
+
+### Gaps
+- I did not play or run the build; the order in which lines fire was read from source, not heard.
+
+---
+
+## A1. Script critique against the craft, line by line (rewrites are mine)
+
+Scope: the lines the player hears in the build (VoiceFor table and Say calls), the cards and the camera report. Not played. Rewrites are marked **[mine]**; each is a suggestion. Re-voicing a line also means a new clip, a subtitle and a retest.
+
+### The first twenty seconds
+Black, three gavel strikes, the gallery murmur dropping, then "...and if the gallery cannot be quiet, the gallery will be cleared." Good hook: it starts mid-sentence (in medias res, the short-film rule: [Script Mag](https://scriptmag.com/features/write-direct-repeat-write-compelling-short-film-script)), it gives the room with no explanation, and its first image, the gavel on its block, is answered by the last card. The weak part is the next three lines, which spend about ten seconds on procedure:
+- "Mr. Clerk. Where were we." is a hand-off with no information.
+- "The indictment, my lord. The defendant has not yet heard it read." is exposition.
+- "Then he will hear it now. The defendant will stand." is the order.
+**[mine]** merge to: JUDGE "Mr. Clerk. Where were we." CLERK "The indictment, my lord. It has not been read." JUDGE "Then let him hear it. The defendant will stand." Saves about four seconds. Small plausibility note: in a real arraignment the indictment is read first, before the gallery is warned ([CPS](https://www.cps.gov.uk/victims-guide/victims-guide-first-hearing-crown-court-plea-and-trial-preparation-hearing)); the film's running session is drama, not procedure. Low priority.
+
+### The counts
+- "Count one. That on the night in question you murdered your wife, Venetia Halloran." Good: formal, one fact; the full name is a buried reveal (see Names below).
+- "Count two. That on the same night you murdered Axon Wray, nineteen years of age." Strong: the age returns as Vee's "He's only a boy".
+- "Count three. That you set fire to the house you shared with them, the said Venetia and Axon lying within." Strong: "lying within" is the court's cruelty.
+- "Count four. That on the same night you took the lives of one hundred and forty-one innocent men and women of the Metanoia Institute, an establishment of the highest repute." Wrong for an indictment on purpose (adjectives, "highest repute", a changed verb), right for the theme: the court editorialises here only. Keep; direct the voice a shade warmer, an advocate and not a clerk. About 172 characters: must be split in subtitles.
+- Consistency: count four says "the same night"; the older script and the nine-days idea differ. Pick one.
+
+### The first plea
+"You have heard the indictment and seen the exhibits. How do you plead?" then "Play the whole night first. Nothing cut." then "Let the record show that the recording is played in full." The second is the theme in five words; "Nothing cut." is the first time the word is spoken, so do not underline it. The third is the best court line: the judge turns a request into a ruling in the court's own idiom. **[mine, needs a legal ear]** Rule-of-completeness hook: "Let the record show that, in fairness, the recording is played in full." One added word and the court believes it is being fair.
+
+### The kitchen
+- "There you are. I'd nearly given your plate to Axon." Warm, funny, plants "There you are" and the plate. Keep.
+- "She did. I gave it back. Mostly." Keep; "Mostly" is a button.
+- "Your office rang. Twice. What did you tell them?" New information and irony: Axon asks because he has been told to find out. Keep.
+- "I said no." The core. Keep; half a second of air before it.
+- "They won't like that." No new information (the player knows). **[mine]** cut it, or give it a fact: "They don't take no."
+- "Let them not like it. I'm done, Axon." Archaic phrasing. **[mine]** "Then they won't. I'm done, Axon."
+- "...Go up and wash. I'll bring your plate." The best double meaning in the film: on replay "I'll bring your plate" is a woman buying time. Protect the silence before the first word. Missed plant: she says she will bring a plate; none is seen.
+
+### The bedroom
+- Vee: "They rang before you were home." Pays off "Your office rang. Twice." and changes it: the call was the order. Best returned line in the first reel.
+- "Use it. Please. Use it." and "Don't make me do this slowly." Strong; the second is specific and vague at once.
+- "They told me you'd come quietly." Strong subtext; "come quietly" is a police phrase and chimes with the court.
+- Clyde's pleas: "Vee? Vee, what are you doing?", "Why? What did I do?", "Stop! Stop and listen to me!", "Why are you doing this?", "Make it stop. Please." They carry no new information; a silent man who will not strike her is the film's strongest image and five spoken pleas turn the silence into dialogue. **[mine]** keep "I won't. I won't hurt you." (the mechanic, once, in his voice) and "Eleven years. Was any of it real?" (Vee answers it at the end); cut the rest or replace with breath.
+- Restraint is told three times: his spoken line, the HUD "He will not.", and in workprint mode the pencil notes. One telling is craft; three is a lecture. If workprint is the default, drop the pencil note.
+- Axon: "Vee, get clear of him!" is staging as dialogue; fine. "You taught me this. Breathe out, you said." Excellent: history, a teacher, an instruction the player can use; planted and never paid. "You were a posting. Eleven years of a posting." Strong; "Eleven" now rhymes with "Eleven hours at that desk" (street, if built) and "Eleven years. Was any of it real?"; make the motif deliberate.
+- Vee: "Clyde, no. He's my brother. He's only a boy." Carries the relationship and echoes "nineteen years of age". It contradicts the older documents (Axon as Clyde's brother). Decide and update.
+- "I'm sorry, Clyde. I'm sorry!" The apology to the man he came to kill is the character in one line.
+- "There you are." (after the "He raises it." card) Returned line, changed meaning: welcome at the table, recognition of the killer. The best use of the court's idea in the night, and it is not a court line. Same two words; warm in the kitchen, flat and low here.
+- "We were the kind ones, Clyde." Good, odd, sad.
+- "They'll send others. Don't be here when they come." The only plot summary; brief. Fine.
+- "It wasn't all the posting. Some of it was only me." The best line; it answers "Eleven years. Was any of it real?". Give it the longest silence in the film.
+- "I meant everything I said. Everything." Heard in the court's Exhibit 1 (ACDirector.cpp line 2744) and again in the night (line 3176). First hearing: ambiguous, even accusing. Second: the answer to "Some of it was only me." A returned court line that changes meaning.
+
+### The roof, the fire and the record
+- "Stay there. I mean it. Stay there." Good. "I'd have done it. You know I would." Honest.
+- "So don't leave me for them to send again." Dense on first hearing (it means kill me or they will send me again). Test with a cold listener; **[mine]** fallback "Don't let them send me twice."
+- "Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want." Heard in Exhibit 2 (line 2810) and the night (line 3303): a victim's plea in the court, a dying man offering to lie for his killer in the night. Works.
+- "He laid them side by side. He left the door open." / "He did not run." / "They all wore the same face." The court's record in white type: state an action, not a meaning. Keep rare.
+
+### The last plea and the last card
+"The defendant will answer now. How do you plead?" "As charged." Gavel, title. The structure is right: the same question asked twice, deferred then answered; "now" cashes the deferral; the title answers the plea. The flaw: "As charged" is not a plea. The clerk asks "guilty" or "not guilty" ([CPS](https://www.cps.gov.uk/victims-guide/victims-guide-first-hearing-crown-court-plea-and-trial-preparation-hearing)); "guilty as charged" is a verdict. Options, **[mine]**:
+- A. THE COURT: "Guilty, or not guilty?" THE ACCUSED: "As charged." He refuses the court's two words and answers with a third: he admits the facts and refuses the court's meaning. One clip. My pick.
+- B. After "As charged.", THE COURT: "Let the record show a plea of not guilty." A refusal to plead is recorded as not guilty (secondary summaries of the Criminal Procedure Rules: [rule 3.32](https://legislation.gov.uk/uksi/2020/759/rule/3.32/made?view=plain)), so the court re-edits even his words: final cut, in one line. Stronger, riskier for tone; test with one reader.
+- C. Leave it as stylised.
+
+### The cards and the camera report
+- "THE COURT'S CUT" then "THE DIRECTOR'S CUT": the best card pair. "He raises it.", "CUT", "P - PRINT IT": diegetic; keep.
+- The camera report footer, "The court was shown one cut of this night. This one was yours.", is the kind of line the human objected to in the first draft ("That's the cut the court saw ... really?") now on the last screen; the struck-through takes already say it. **[mine]** replace with an echo of the court's line, "Recording played in full.", or cut it.
+
+### Names as an edit
+The court says "Venetia Halloran" and "Axon Wray"; the family says "Vee" and "Axon". The first "Vee" in the kitchen meets the court's formal name: a free, buried reveal. Do not explain it. **[mine]** list both on the report or credits, 1 to 2 hours.
+
+### Where silence would do more
+After "I said no." (half a second); around "Some of it was only me." (two to three seconds, room tone only, music already stopped); after "He did not run." (3.2 seconds already); in the bedroom between attack strings (breath and the parry as the soundtrack). The 0.6 seconds after count four is right.
+
+### Returned lines: changes meaning, and does not
+- Changes meaning (protect): "I meant everything I said. Everything."; "Clyde. Clyde, wait..."; "How do you plead?" (twice); "nineteen years of age" / "He's only a boy"; "Venetia" / "Vee"; "They rang before you were home"; "There you are".
+- Does not change: the captions "COUNT ONE / MURDER" (labels); the camera report footer (restates instead of echoing).
+- Underused: the plate, "Breathe out, you said.", the telephone (already at the fire).
+
+### Cognitive load
+The first two minutes carry a court, an accused, four counts, three exhibits and a request: already four chunks ([Cowan](https://www.cambridge.org/core/journals/behavioral-and-brain-sciences/article/magical-number-4-in-shortterm-memory-a-reconsideration-of-mental-storage-capacity/44023F1147D4A1D44BDC0AD226838496)). The night adds Vee, Axon, the office and the knife in ninety seconds. Keep to one new named fact per scene.
+
+
+---
+
+## B1. Works built on versions of one event, on re-editing and on footage: device, and why it worked or failed
+
+### Takeaway
+Two families: games where the player assembles the truth (Obra Dinn, Her Story, Telling Lies, Immortality, Edith Finch, Outer Wilds) and games where the player is inside the editing (Thirty Flights of Loving, Not For Broadcast, Superhot's replay, Katana Zero's interruptions). The jam's open ground is the second family plus a verdict: you edit by acting, and a court with final cut re-edits you. All names here are references only; nothing from them goes in the game.
+
+### Cited Findings
+- **Return of the Obra Dinn.** A watch revisits frozen death scenes; the player deduces names and fates; there is no questioning. IGF grand prize and narrative award (2019). The narrative came late; it began as design puzzles. — [Wikipedia](https://en.wikipedia.org/wiki/Return_of_the_Obra_Dinn), [PC Gamer](https://pcgamer.com/everything-changed-between-return-of-the-obra-dinns-demo-and-launch)
+- **What Remains of Edith Finch.** Each family member's death is a vignette with its own mechanic; death is progression. Worked: variety inside one house. — [Game Developer](https://gamedeveloper.com/design/making-repeated-deaths-a-reward-in-i-what-remains-of-edith-finch-i-)
+- **Her Story, Telling Lies, Immortality.** A footage database searched or scrubbed; "the level design is the video"; Immortality's match cut jumps between clips with a Moviola or Steenbeck feel. Worked: authenticity and the player as editor. Failed for some: weak guidance and endless re-scrubbing. — [Game Developer: Telling Lies](https://www.gamedeveloper.com/design/deep-dive-i-telling-lies-i---making-a-mechanic-out-of-scrubbing-video), [Unity blog](https://blog.unity.com/en/games/how-half-mermaid-designed-immortalitys-match-cut-mechanic), [Inverse](https://www.inverse.com/gaming/immortality-review-xbox-game-pass), [PC Gamer: Her Story](https://www.pcgamer.com/the-story-behind-her-story)
+- **Outer Wilds.** The loop accumulates knowledge; the only carry-over is memory; knowledge is the only progression. — [Game Developer](https://www.gamedeveloper.com/design/live-die-repeat-how-i-outer-wilds-i-piques-curiosity-in-an-ambivalent-solar-system), [GamesRadar](https://www.gamesradar.com/the-making-of-outer-wilds)
+- **Hades.** Each death is acknowledged and advances the story across runs: repetition is content. — [Game Developer](https://gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death)
+- **Thirty Flights of Loving** (about 13 minutes). Jump cuts and montage; the heist is never shown; montages were added because testers found the relationships unclear; one critic found the irony self-effacing. — [Wikipedia](https://en.wikipedia.org/wiki/Thirty_Flights_of_Loving), [PopMatters](https://www.popmatters.com/168999-thirty-flights-2495773778.html), [PC Gamer](https://pcgamer.com/thirty-flights-of-loving-does-more-with-story-in-13-minutes-than-most-games-do-in-13-hours)
+- **Not For Broadcast.** The player is a vision mixer cutting between live cameras, bleeping and cutting away; choices carry political framing. Worked: editing is the mechanic. Weaker: the text interludes. — [PC Gamer](https://pcgamer.com/not-for-broadcast-review), [Game Developer](https://gamedeveloper.com/design/the-video-game-as-live-telecast-an-analogy)
+- **Superhot.** End-of-level replay of the player's own run at real speed, with no time-stops, shareable; critics read it as the player seeing himself as a mastery machine (interpretive). — [AV Club](https://www.avclub.com/superhot-emulates-hollywood-fight-scenes-by-letting-you-1798186993), [Kill Screen](https://www.killscreen.com/superhot-and-the-unique-temporality-of-videogames/)
+- **Katana Zero.** Timed dialogue the player can interrupt, with consequences ("people dislike being interrupted in real life"); letting a speaker finish often opens options. (My sources cover the dialogue only, not the replays.) — [Red Bull](https://www.redbull.com/int-en/katana-zero-developer-justin-stander-interview), [GameSpot](https://gamespot.com/articles/pax-east-2019-katana-zero-is-a-stylish-surprising-/1100-6465900/)
+- **Rashomon-style patterns.** Contradictions must be about motive, agency or morality; later accounts can overshadow earlier ones; mechanics can be the unreliable narrator (Doki Doki Literature Club, Tales from the Borderlands). — [IF craft corpus](https://pvliesdonk.github.io/if-craft-corpus/corpus-docs/narrative-structure/rashomon_patterns), [DiGRA](https://dl.digra.org/index.php/dl/article/view/1084)
+- **Double Indemnity** (the story is a confession spoken into a Dictaphone) and **Sunset Boulevard** (a dead narrator): film references for a story told from its end. — [Roger Ebert](https://www.rogerebert.com/reviews/great-movie-double-indemnity), [Bordwell](https://www.davidbordwell.net/blog/2015/08/24/dead-man-talking/)
+
+### Inferences
+- In these searches I found no other work that puts the player inside a scene a court has already shown in edited form and holds the shot past the cut. Closest: Superhot's replay and Immortality's match cut. Say "I found no other", not "first".
+- Obra Dinn's strength (the player looks; nobody tells him) maps to the exhibits: a tight shot with one line; the night is the same room seen whole. The player must recognise the room.
+- Thirty Flights' lesson: cut the middle of an action, not its meaning; if testers cannot tell who someone is to someone, add a beat (Vee's "He's my brother" does this).
+- The retake is the game's Hades: each take is a death the story acknowledges, with a slate.
+
+### Gaps
+- The film Rashomon itself was not researched; Katana Zero's replay structure not sourced; Telling Lies and Immortality reception rests on launch-era reviews.
+
+---
+
+## B2. Restraint or refusal as the mechanic, and the no-fail catharsis
+
+### Takeaway
+Meaning lives in the verbs: a refusal reads only if it costs something. Brothers carries grief in the controls, Undertale makes sparing a puzzle, Spec Ops is argued over for whether its choice is real. No source analyses a cannot-fail finale directly; adjacent evidence says scripted failure can weigh more than mechanical failure and that a rule change at the climax can carry feeling.
+
+### Cited Findings
+- "Ludonarrative resonance": the match lives in the verbs the player performs, not in labels or cutscenes. — [Ludonarrative resonance](https://saschb2b.github.io/game-mechanics/concepts/ludonarrative-resonance)
+- Brothers: A Tale of Two Sons carries grief in the controls; one commentator says the game "induces grief by paralysing one hand". Accounts of the designer's source experience conflict. — [Cambridge Good Death Centre](https://good-death.english.cam.ac.uk/reflections/a-touching-gesture-hand-movements-and-loss-in-videogames), [Game Informer](https://gameinformer.com/b/features/archive/2013/09/27/afterwords-brothers-a-tale-of-two-sons)
+- Undertale: each fight a puzzle (Act menu) or outlasting until Mercy opens; sparing opens conversations; one critic: the pacifist route is celebrated partly because it is harder. — [PopMatters](https://popmatters.com/the-dark-side-of-pacifism-in-undertale-2495444729.html), [Kill Screen](https://www.killscreen.com/undertales-not-peaceful-it-pretends/)
+- Spec Ops: The Line: "hates you, and it's reacting to you" (its writer); critics say the choice is thin (you can put the controller down). — [Game Developer](https://gamedeveloper.com/design/-em-spec-ops-the-line-em-hates-you), [Cyborgology](https://thesocietypages.org/cyborgology/2013/11/13/keep-walking-shooters-players-and-choice/)
+- The Last of Us Part II's forced climax drew protest and self-sabotage in a study; Slay the Princess: constraint can add moral weight, but one player cared less when killing was forced. — [CMS paper](https://openaccess-api.cms-conferences.org/articles/download/978-1-958651-44-5_3), [Mechanics of Magic](https://mechanicsofmagic.com/2026/04/18/the-illusion-of-choice-how-constraint-gives-meaning-to-evil-in-slay-the-princess/)
+- Designers' study: die-and-reset erases the event from the story; "narrative death" can weigh more than mechanical death. Try/fail essay: power fantasy is success after success; script sections where the character fails. — [ACM](https://dl.acm.org/doi/fullHtml/10.1145/3555858.3555868), [Game Developer: Try/Fail Cycles](https://www.gamedeveloper.com/design/try-fail-cycles)
+- Hocking coined "ludonarrative dissonance" (blog, Oct 7, 2007) about a game whose play rewards self-interest and whose story asks for selflessness. — [Wikipedia](https://en.wikipedia.org/wiki/Ludonarrative_dissonance)
+
+### Inferences
+- "He will not strike her" is felt when (a) the attack input is live, (b) the refusal costs a take or a hit, (c) the parry is the skilled verb, and (d) the film never gives the player the release of striking her. The build's parry-only fight with the "He will not." readout is this class of device. The risk named by the Last of Us II study is forcing harm; the build does not.
+- The vent earns its place if it is short (30 to 60 seconds), opens with a clear rule-change card, has a visible end, and comes after the player has been refused the same release for eight minutes. The contrast, not the freedom, is the catharsis. End on the cost (an empty hall, his breath), not the strike.
+- A scripted failure counts: the take counter and the printed take are the game's "narrative death".
+
+### Gaps
+- No developer talk on a cannot-fail finale; Journey, Inside, NieR: Automata, Hotline Miami were not researched.
+
+---
+
+## B3. Director's cuts in real film history, and which ideas can be played
+
+### Takeaway
+"Director's cut" is mostly a marketing term for the director's preferred version. Versions differ in four ways: a restored scene, a removed voice-over, a changed ending, and a censored or studio-imposed ending. Restoration is not always improvement, and some footage is gone for good.
+
+### Cited Findings
+- Definition and history: an industry stage before the final cut; most directors lack final-cut privilege; The Wild Bunch (1974, the longer cut restored about 10 minutes cut for an R rating, now definitive); Aliens video release restored 20 minutes; Scott called the 2003 Alien "director's cut" a marketing choice; Jackson prefers "extended" and calls his theatrical cuts "definitive"; Snyder's Justice League is a four-hour version; Donner's Superman II used screen tests and footage because he never shot all of it; TV and censor cuts hurt Dune (1984). — [Wikipedia: Director's cut](https://en.wikipedia.org/wiki/Director%27s_cut)
+- **The Magnificent Ambersons**: RKO cut about an hour (sources say roughly 43 to 50 minutes) while Welles was away and filmed a happier ending; the film ran 88 minutes; the cut negatives were destroyed; Welles's notes survive and a fan is reconstructing missing scenes by animation. — [Wikipedia](https://en.wikipedia.org/wiki/The_Magnificent_Ambersons_(film)), [KQED](https://www.kqed.org/arts/13931189/orson-welles-magnificent-ambersons-new-edit-brian-rose)
+- **Touch of Evil**: Welles's 58-page memo after seeing the studio rough cut; in 1998 Rick Schmidlin and editor Walter Murch rebuilt the film around it; sources differ on how large the changes were. — [Little White Lies](https://lwlies.com/article/orson-welles-touch-of-evil-memo), [Film Threat](https://filmthreat.com/uncategorized/touch-of-evil-new-edits/)
+- **Brazil**: Universal wanted a shorter, happier "Love Conquers All" cut (reported 94 minutes); Gilliam's cut ends with the hero's triumph existing only in his mind; he ran a Variety ad and the 132-minute cut was released; length figures vary. — [Slashfilm](https://www.slashfilm.com/814292/the-war-terry-gilliam-fought-over-the-ending-of-brazil), [Inverse](https://www.inverse.com/entertainment/brazil-4k-blu-ray-release-criterion)
+- **Blade Runner**: 1982 added voice-over and a happy ending after test screenings; 1992 removed both and added the unicorn dream; 2007 Final Cut was the first version Scott fully controlled. — [Wikipedia: Versions of Blade Runner](https://en.wikipedia.org/wiki/Versions_of_Blade_Runner)
+- **Apocalypse Now**: Redux (2001) restored the French plantation sequence; Final Cut (2019) runs about 20 minutes shorter than the 202-minute extended edition and drops the Playmates scene; critics split on the plantation scene; the original narration is a noir-style voice-over by Michael Herr. — [Roger Ebert (Redux)](https://www.rogerebert.com/festivals/new-cut-slows-flow-of-apocalypse), [Roger Ebert (Final Cut)](https://www.rogerebert.com:443/reviews/apocalypse-now-final-cut-movie-review-2019)
+- **Scarface (1932)**: the Hays Office demanded a prologue condemning gangsters, the subtitle The Shame of a Nation and a harsher ending; an alternate ending was shot; modern prints use the original ending. — [Wikipedia](https://www.wikipedia.org/wiki/Scarface_(1932)), [Slashfilm](https://www.slashfilm.com/1941339/al-pacino-scarface-remake-banned-crime-movie)
+
+### Inferences (which can be played)
+1. **A studio's ending against the maker's** (Brazil, Blade Runner, Ambersons, Scarface): the court's verdict is the imposed ending; Clyde's last line refuses it. One line.
+2. **Removed narration** (Blade Runner): the first reel is narrated by the court; the second has none, only dry room tone. A mix decision.
+3. **A scene restored from the maker's memo** (Touch of Evil): a "restored" stamp on the first scene the court omitted.
+4. **More footage is not a better cut** (the plantation scene; Jackson's own preference): the uncut night should feel tighter than the court's cut, not longer. Argues for cutting today, not adding.
+5. **Lost footage** (Ambersons): the dream hall can be treated as a reconstruction of footage that does not exist (black and white, "cannot fail"): an interpretation that fits "the vent".
+6. **Censor's cut** (Scarface): the rating card as a joke would break the tone; skip.
+7. **"Director's cut" as a claim** (Scott on Alien): nobody has final cut over the truth; do not tell the player the night is objectively true.
+
+### Gaps
+- Ambersons, Touch of Evil and Brazil details are from secondary summaries; run lengths conflict. Donnie Darko, Das Boot, Kingdom of Heaven not researched.
+
+
+---
+
+## C1. Sources for the sections that rested on judgment
+
+### C1a. Staging without lip-sync
+
+#### Takeaway
+The craft is shot choice: rear, profile, off-screen, silhouetted, over-the-shoulder and voice-over framing hide the mouth, and a voice-only relationship can carry a whole game. Sources are thin, mostly wikis and blogs.
+
+#### Cited Findings
+- With an off-screen or rear-facing speaker there are no mouth shapes to match; dubbing teams use this deliberately, and low-budget filmmakers who could not afford sync sound relied on it. — [TV Tropes: Filming for Easy Dub](https://tvtropes.org/pmwiki/pmwiki.php/Main/FilmingForEasyDub)
+- A 2026 blog lists backlit or silhouetted speakers and partial occlusion as forgiving, says over-the-shoulder shots hide the face, warns that frontal close-ups and long uncut takes expose sync problems, and notes motivated voice-over (phone, radio, inner monologue) removes the mouth. (Weak source.) — [Medium](https://medium.com/@info_13818/lip-sync-that-doesnt-look-dubbed-what-works-in-2026-what-to-avoid-cbe3aa8c4242)
+- A trope page warns that forcing a line off-screen in animation reads as cost-cutting unless the shot design planned for it. — [TV Tropes: Lip Lock](https://tvtropes.org/pmwiki/pmwiki.php/Main/LipLock)
+- Firewatch: the other lead is voice-only for most of about six hours; the writer said a voice-only relationship needs actors with a specific skill set; silence was designed as a valid player response. — [GamesBeat](https://gamesbeat.com/?p=114178), [Edge preview](https://www.pressreader.com/australia/edge/20150409/281543699429475)
+
+#### Inferences
+- Mouths are a problem only when a face is large and frontal. In a free camera the player will find the frontal view, so: keep a speaker's face small in frame while a line plays; when the player's camera is on a face during a line, let the face be listening or in profile; put the strongest lines on a source with a motive (a telephone, the stair, a door, the judge off the bench).
+- The court is easy: the judge in profile, the clerk off-screen (already so), the gallery as sound. Vee in the kitchen: her back at the stove for "There you are", her face only after the line.
+- Cost 3 to 5 hours of camera and mark checks across the three most-looked-at lines. [Visuals]
+
+#### Gaps
+- No animation-studio or low-budget production guide found; no write-up on hiding mouths in AI-voiced projects.
+
+### C1b. Courtroom wording
+
+#### Takeaway
+A real trial opens with arraignment: the clerk reads the indictment and asks for a plea of guilty or not guilty; evidence comes later. A count has a label (statement of offence) and particulars; declining to plead is recorded as not guilty. The rule of completeness is a real doctrine and is exactly the game's pivot.
+
+#### Cited Findings
+- A count has a statement of the offence (a short label in ordinary language) and particulars (the conduct alleged); the Durham jury-directions example reads "John and Mary, on the 26th day of March 2021, attempted to murder Bill." — [Criminal Procedure Rules 10.2](https://www.legislation.gov.uk/uksi/2020/759/article/10.2/made), [Durham University](https://www.dur.ac.uk/media/durham-university/research-/research-centres/criminal-law-amp-justice-centre-for/England-and-Wales-Jury-Directions.pdf)
+- In England and Wales the clerk reads the indictment and asks the defendant to plead "guilty" or "not guilty" (arraignment, usually the first Crown Court hearing, minutes long); declining to plead is treated as not guilty unless he is unfit; a guilty plea must be entered personally. In the US arraignment is the open reading of the indictment and a call to plead. (Secondary summaries.) — [CPS](https://www.cps.gov.uk/victims-guide/victims-guide-first-hearing-crown-court-plea-and-trial-preparation-hearing), [Criminal Procedure Rules 3.32](https://legislation.gov.uk/uksi/2020/759/rule/3.32/made?view=plain), [J D Spicer](https://www.jdspicer.co.uk/site/blog/crime-fraud/what-happens-at-crown-court)
+- Rule of completeness (US Federal Rule of Evidence 106): when a party offers part of a writing or recorded statement, an adverse party may require introduction at that time of any other part that "in fairness ought to be considered at the same time"; courts limit it to explanatory or relevant material. No UK equivalent confirmed here. — [Cornell LII: FRE 106](https://www.law.cornell.edu/rules/fre/rule_106), [Cornell LII: doctrine of completeness](https://www.law.cornell.edu/wex/doctrine_of_completeness)
+- Courtroom drama craft: believability from procedure; tension from restraint and confinement (12 Angry Men); the final speech is where a long speech is expected. — [River Editor](https://rivereditor.com/guides/how-to-write-courtroom-trial-scenes-realistic-objections-2026), [Final Draft](https://blog.finaldraft.com/5-takeaways-the-trial-of-the-chicago-7-and-writing-to-heavy-hitting-an-ensemble), [Strand](https://strandmag.com/five-tips-writing-compelling-legal-thriller/)
+
+#### Inferences
+- "That on the night in question you murdered..." is an acceptable stylised particular. Two places a legal ear catches: the plea is asked after exhibits (real order: plea first, evidence later), and "As charged." is not a plea (A1 offers variants). Count four is advocacy, not particulars: keep it as the court's one editorial.
+- Clyde's request has a real anchor: "Play the whole night first" is, in law, a request that the rest of a recording be heard in fairness.
+
+#### Gaps
+- No primary Crown Court practice direction; no UK authority for completeness; the game names no jurisdiction, so none is "right".
+
+### C1c. Line counts, reading rates, subtitles
+
+#### Takeaway
+Players hold about four chunks; adults read about 240 words a minute silently; Netflix gives 42 characters a line, two lines and 20 characters a second; a script page is about a minute.
+
+#### Cited Findings
+- Cowan (2001): working memory holds about four chunks (2010 follow-up: 3 to 5); Miller's "seven" was a rough, rhetorical estimate; span varies by material (digits about 7, letters 6, words 5). — [Cowan 2001](https://www.cambridge.org/core/journals/behavioral-and-brain-sciences/article/magical-number-4-in-shortterm-memory-a-reconsideration-of-mental-storage-capacity/44023F1147D4A1D44BDC0AD226838496), [Cowan 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2864034)
+- Brysbaert (2019; 190 studies, 18,573 participants): adult silent reading 238 wpm non-fiction, 260 fiction; reading aloud 183 wpm. — [Brysbaert 2019](https://www.Gwern.net/doc/psychology/linguistics/2019-brysbaert.pdf), [BPS](https://www.bps.org.uk/research-digest/most-comprehensive-review-date-finds-average-persons-reading-speed-slower)
+- Netflix English timed text: 42 characters a line, two lines at most, up to 20 characters a second for adults (17 for children); sound effects in lowercase square brackets; narration, off-screen narrators, inner monologue and electronic voices in italics; one ellipsis character; "--" for abrupt interruption; no em or en dashes. — [Netflix](https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-Timed-Text-Style-Guide)
+- Game accessibility guidance (secondary): name the speaker when the speaker changes; about 38 characters a line (IGDA); contrast at least 4.5:1; a player option for size and background box. — [IGDA](https://igda-gasig.org/how/game-accessibility-top-ten-se/), [80.lv](https://80.lv/articles/10-golden-rules-on-subtitles-for-games)
+- Screenplay convention: about one page a minute; shorts follow setup, expansion, payoff; one split for a ten-page short is 1 to 2 pages setup, 4 to 5 confrontation, 2 to 3 crisis, 1 to 2 resolution; inciting incident on page one. (Practitioner blogs.) — [A. Devlin](https://adevlinwrites.substack.com/p/writing-the-10-minute-short-youve), [GL Coverage](https://glcoverage.com/2025/07/14/elements-of-a-great-short-script/), [Soundstripe](https://www.soundstripe.com/blogs/screenplay-structure)
+
+#### Inferences
+- Count four is about 172 characters by my count: 8.6 seconds of reading at 20 characters a second and over two lines of 42, so it must be split into at least two subtitles, for example "Count four. That on the same night you took the lives of" / "one hundred and forty-one innocent men and women" / "of the Metanoia Institute, an establishment of the highest repute." I did not check whether the subtitle code splits it.
+- About 51 voiced lines of about seven words is roughly 360 words, 2 to 2.5 minutes of speech at 183 wpm: the right ratio for a nine-minute game (the rest is action and silence).
+
+#### Gaps
+- No listening-comprehension rate; no game-specific figure for how many facts a player holds.
+
+### C1d. The rule of six, from the text or an excerpt
+
+#### Takeaway
+I could not obtain the book's text. The order (emotion, story, rhythm, eye trace, plane, space) is confirmed by several sources; the percentages are not in the page that carries Murch's own video, so treat them as a secondary gloss.
+
+#### Cited Findings
+- The six criteria in order, said by Murch in a video (from Max Chatfield) summarised by No Film School: emotion, story, rhythm, eye trace, the 180-degree rule, 3-D continuity of space; that page gives no percentages and only two quoted phrases ("have some idea of what's going on"; "assertive, but not obstructive"). — [No Film School: Murch in his own words](https://nofilmschool.com/2016/10/watch-walter-murch-names-six-editing-priorities)
+- The 51/23/10/7/5/4 percentages appear in secondary blogs only, which say a higher criterion hides problems with lower ones, not the reverse; StudioBinder says only "over 50%" for emotion and quotes "visual music" and "emotional pulse" without citing the book. — [StudioBinder](https://www.studiobinder.com/blog/walter-murch-rule-of-six/), [No Film School](https://nofilmschool.com/2016/11/6-rules-good-cutting-according-oscar-winning-editor-walter-murch)
+- Match on action: cut at the onset of a movement and continue it in the next shot; attention follows the motion so the edit point is lost; a study found match-action cuts were missed more often; Murch is cited (second-hand) as saying cuts hide in viewers' blinks. — [UAL paper](https://ualresearchonline.arts.ac.uk/id/eprint/21152/2/4592cb6f-bad6-4ef9-a488-be3cb33fee43.pdf), [Videomaker](https://www.videomaker.com/how-to/editing/editing-technique/what-are-match-cuts-and-how-are-they-used/)
+- Murch's "Dense Clarity - Clear Density" (Transom Review): a soundtrack is balanced when built from a well-proportioned spread of "colors" from complementary parts of the spectrum. — [Designing Sound](https://designingsound.org/2009/10/15/walter-murch-special-womb-tone-and-dense-clarityclear-density/)
+
+#### Inferences
+- Use the order as a filter for each beat; never print the percentages. Place the held-frame "CUT" on the onset of a swing (match on action) so the shot change hides inside the movement. For the night's mix, one clear line, one or two supporting layers, the rest silent.
+
+#### Gaps
+- Murch's own wording and the percentages are unverified; "In the Blink of an Eye" text not found online.
+
+### C1e. Noir and tone, titles, barks (compact)
+- Noir: fatalism, flashback and voice-over, low-key light, moral ambiguity; scholars call it a mood or style rather than a genre; clichés parodied since the mid-1940s. — [Wikipedia: Film noir](https://en.wikipedia.org/wiki/Film_noir). Dead narrator and Dictaphone confession: [Bordwell](https://www.davidbordwell.net/blog/2015/08/24/dead-man-talking/), [Ebert](https://www.rogerebert.com/reviews/great-movie-double-indemnity). Inference: the game's best noir fit is the confession-as-recording; the verdict is known, so the tension is meaning, not result.
+- Teen: "Content is generally suitable for ages 13 and up", may contain violence, "a small amount of blood", occasional harsh profanity; descriptors include "Intense Violence" ("graphic and realistic-looking depictions of physical conflict") and "Blood and Gore". — [ESRB](https://www.esrb.org/ratings-guide/). Implied killing sits comfortably inside it; which descriptor a board would apply is not knowable from the guide.
+- Titles: Saul Bass on titles as "creating a climate for the story"; West Side Story's titles as prologue and epilogue. — [kottke](https://Kottke.org/tag/Saul%20Bass), [Criterion](https://www.criterion.com/current/posts/6937-credit-where-it-s-due-the-father-of-the-title-sequence). Inference: the court-card/director-card pair is the game's version.
+- Barks: Valve's GDC 2012 talk (hundreds of world facts matched against thousands of lines; slides public but too large for me to read) — [GDC Vault](https://gdcvault.com/play/1015528/AI-driven-Dynamic-Dialog-through); Bastion's narrator reacts to actions with short lines — [GameSpot](https://www.gamespot.com/articles/kasavin-expounds-on-exposition/1100-6280807); Hades's dialogue is "basically a set of checks" ([GDC 2021](https://gdconf.com/news/dive-dialogue-hades-gdc-2021)); Katana Zero's interruptions carry social cost ([Red Bull](https://www.redbull.com/int-en/katana-zero-developer-justin-stander-interview)). Inference: the build already fires "I won't. I won't hurt you." after Vee finishes "Use it. Please. Use it." (ACDirector.cpp line 581); next is a ten-row fact table (early parry, exact parry, hit taken, take number) feeding four to six rotating director's notes, never the same twice running.

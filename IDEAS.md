@@ -524,3 +524,94 @@ researchers' estimates, already doubled. A store, not a queue: the driver and he
 - **MegaLights, the Substrate toon model, heterogeneous volumes for the fire:** each is marked experimental or
   beta in the 5.9 source. Not on a preview engine, on the last day.
 - **Hit lighting for the glass:** already left off for its 40 seconds of shader work at first launch.
+
+# Round six, part two (Nov 15, 15:45 local): sound, animation, camera, effects, the HUD
+
+The second passes of five more subjects, each read against the game's own code and the 5.9 engine source on disk
+(the notes say what is done, partly built or absent, with file and line). Gate four has passed: **what is a fix can
+still go in before the freeze; the rest is for after the entry.** Nothing here is built, heard, seen or played.
+Checked by `claude-research` where it says "checked".
+
+## Sound
+116. **A line sits 1.7 dB over an effect, not 4.6** (checked: `ACSoundBank.cpp:321` lifts effects 2.9 dB; the
+     comment in `sound_levels.py` says 4.6). His blind play's note was effects over dialogue. A fix: ten minutes
+     and his ear.
+117. **The instant sounds may not be instant.** Nothing sets a loading behaviour, and a loaded wave is not
+     guaranteed playable at once: blows, the parry, shots, the tell and feet get `RetainOnLoad` in
+     `import_audio.py` (30 min; a fix if a first blow is ever silent).
+118. **Nothing limits a fight's voices:** the four play calls pass no concurrency (the engine's default is 16 a
+     group). Feet 4, blows 6, shots 4, cloth 3, the crowd 6 (60 min).
+119. **Silence where it counts:** the music out a second or two before the verdict and before the bedroom's first
+     line, room tone only, back on a stinger (20 min). And the next scene's air starts half a second to a second
+     and a half before the picture cuts: the film editor's sound bridge, on the court-to-night cuts (30 min).
+120. **Slow motion that sounds slow:** the engine never bends pitch with time dilation; one call at
+     `ACCombatSubsystem.cpp:487` (`SetGlobalPitchModulation`, floor 0.6) does it (45 min; his ear).
+121. **Larger:** a reverb per room by decay time (bedroom 0.35-0.45 s, kitchen 0.5-0.8, stair 0.8-1.2, court and
+     hall 1.2-1.8), switched at beat changes, 4-6 h: the short bedroom reverb on the duel is the most audible
+     single change. A bus tree with the lines keying a real sidechain and a master limiter, 3-5 h. The same event
+     mixed three ways (the record narrow and dry, the night with the room's own sound), 3-4 h: theme.
+
+## Animation (the whole of `ACAnim.cpp` read)
+122. **Where the pops come from:** the idle, gait, stroll and held clips wrap with a plain modulo (lines 527, 633,
+     637, 677, 516, 520, 545), and the breathing overlay adds a jump to every held stance at the idle's wrap. The
+     loop-closing sampler already exists at 613-630: use it at those lines (1-2 h; a fix).
+123. **A spring on the head's look** (lines 1024-1026; half-life 0.10-0.15 s): attention instead of tracking (1 h).
+124. **Is a blow's wind-up hidden?** Every change cross-fades from a frozen snapshot of the old pose, so with
+     `ac.BlendFloor` at 0.16 the first 0.16 s of each blow plays under part weight. One recording at 0.16 and one
+     at 0.06 for blows only settles it (30 min, no code).
+125. **The hall's hundred are one man:** a random start, a play rate of 0.92 to 1.08, two tints (30-60 min). The lane's.
+126. **Life in a held pose:** a slow shift of weight every three to six seconds and a drift of the head under a
+     degree and a half, in the overlay at 674-685: the court, the dock, the kneeling (1-2 h).
+127. **Larger:** a decaying offset at each change in place of the frozen cross-fade (4-8 h; every body, so his
+     play first); feet pinned at their contacts for walk, limp and idle (4-10 h); a directional flinch (4-8 h);
+     hair and coat bones with a post-process animation graph (6-12 h a family).
+
+## Camera and post
+128. **Check one frame: the reel grade's white balance may be backwards** (checked in the code:
+     `ACDirector.cpp:2194` court 7300 for "cooler", `:2209` fire 5800 for "warmer"; in the engine's default mode
+     a higher value is a warmer picture; `ACSettings.cpp:821` the same way). A fix if the frame shows it.
+129. **The shake is sines** (`ACPlayer.cpp:606-624`): noise in place of the sines, mostly rotation, roll capped at
+     two degrees, none in the first 150 ms after a cut (1 h). And the engine's arm snaps the camera back out in one
+     frame: in at once, out eased (A3, the camera at walls).
+130. **Nothing sets the shutter:** motion blur is 0 globally and 0.5 from the menu, with no target frame rate or
+     maximum. And no shot uses the lens's own traits (blade count, squeeze, fringe, flare): absent by search.
+131. **Larger:** two cuts of one scene on screen at once, the court's and his, from scene captures (2-3 days; the
+     strongest theme idea in the camera notes); a framing camera for duels that biases and never takes his yaw
+     (1.5-2 days); a capture rig for the video without Sequencer (1 day).
+
+## Effects and materials (`make_fx.py` read)
+132. **At the film's exposure 32 is white and 5.76 is mid grey** (from the engine's exposure code): the flame at
+     about 20 and the flash at 60 sit right. Bloom has no threshold, so halos grow with everything bright; a
+     threshold of about 1 keeps them to the sparks and the flash (10 min and a look).
+133. **The sparks freeze with the blow** (the freeze is global time dilation): spawned on their own with a custom
+     dilation they keep flying through it (1 h, test first). The muzzle flash is long by the sourced two frames
+     (lines 260-261; 10 min). The blade's ribbon: tessellation, UVs by length, a width curve (lines 425-446; 45 min).
+134. **Flicker and a fine gate weave,** the two cheapest film artefacts, in one post material after the tone curve
+     (1-2 h): the night is a print, the court a record. Weave must stay under the tone note's "no jitter": his eye.
+135. **Larger:** the fire as one driven value (spread, window glow, lamps, smoke, embers; 4-8 h); rain running on
+     the pane with the moving light (3-5 h); night windows with rooms behind them from the engine's own
+     interior-cubemap function (3-5 h).
+
+## The HUD and the settings (every text measured from the font files; calculated, not from a frame)
+136. **Subtitles run about 70 characters a line and drop to 2.4-3.6:1 over a lit shot.** The published norm is
+     about 42 characters, two lines, a constant dark backing (alpha 0.35-0.55). `ACHUD.cpp:363, 764-773` (1.5 h;
+     a fix: a judge with the sound low reads these).
+137. **Eleven texts are under 18 px at 1080p and seven roles on the settings sheet miss 4.5:1** (1.8-4.0:1). The
+     lines are listed in the notes (2 h).
+138. **The health strip idles at alpha 0.28 in a fight** (`ACHUD.cpp:797`); a controlled study found health read
+     best plainly on the HUD. Full strength in fights, faded only in cut-scenes (1 h; his steer was minimal, so
+     his call).
+139. **The prompts are keyboard words on a pad.** No device detection anywhere; the engine's input-device
+     subsystem gives the last device used without Common UI. Generic drawn glyphs, no platform art (5-8 h).
+140. **Missing from the settings:** vibration and screen-shake sliders, a press-for-hold choice (the match), a
+     revert countdown after a display change, a subtitle backing and speaker names (the code for names exists,
+     off at `ACHUD.cpp:377`).
+141. **Larger:** an end-of-run record in the court's type (takes, burnt frames, parries, time; 5-8 h); rolling
+     credits with who did what and the tools (5-8 h; Glass Box).
+
+## Considered and dropped
+- **"The marker font and boiling strokes are still in"** (the HUD researcher): checked. The face is declared and
+  the stroke code remains, but the notes are set in the carved and typed faces (`ACWorkprint.cpp:39`) and held
+  still. Dead code, not a breach of the tone note.
+- **Moving the player's camera to the Gameplay Cameras plugin; Motion Warping; the Mover plugin:** beta or
+  experimental in 5.9, and Motion Warping needs the root motion this project discards on purpose.
