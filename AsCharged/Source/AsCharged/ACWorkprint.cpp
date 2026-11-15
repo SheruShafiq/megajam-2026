@@ -73,7 +73,7 @@ namespace
 	/** The scene of the night a beat belongs to, as the slate numbers them (0: not a scene of the night). */
 	int32 SceneOf(EACBeat Beat)
 	{
-		if (Beat == EACBeat::Home) { return 1; }
+		if (Beat == EACBeat::Home || Beat == EACBeat::Street) { return 1; }   // the street opens scene one
 		if (Beat >= EACBeat::DuelOne && Beat <= EACBeat::WifeFalls) { return 2; }
 		if (Beat == EACBeat::RoofDuel || Beat == EACBeat::BrotherFalls) { return 3; }
 		if (Beat == EACBeat::Fire) { return 4; }
@@ -197,7 +197,7 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 	}
 	const double Now = FPlatformTime::Seconds();
 	const EACBeat Beat = Director->GetBeat();
-	const bool bNight = Beat >= EACBeat::Home && Beat <= EACBeat::Fire;
+	const bool bNight = (Beat >= EACBeat::Home && Beat <= EACBeat::Fire) || Beat == EACBeat::Street;
 
 	// ---- The title's lockup: the carved name, then a caret and "director's cut" by hand under it.
 	if (Director->bMenuScene && Director->bMenu && Beat == EACBeat::Title)
