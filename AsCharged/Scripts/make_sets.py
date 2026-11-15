@@ -1811,6 +1811,7 @@ def build_street_lane():
         if e["piece"] == "StreetLamp":   # in the lantern (the lamp's own mesh casts no shadow, so the glass lets it out)
             cool = (int(e["x_cm"]) // 1500) % 2 == 1   # every other lamp a cold white (his play, Nov 15 evening: "majority of the street is yellow lighting")
             lamp("Street_Lamp_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"], STREET_LANTERN), STREET_LAMP_CD * (1.1 if cool else 1.0), (0.72, 0.84, 1.0) if cool else warm, 1700.0)
+            box("Street_LampBulb_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"], STREET_LANTERN - 6.0), (13, 13, 17), glow_cold if cool else glow_warm, mesh=SPHERE, shadow=False)   # the lantern's bulb (it looked hollow inside)
             kicker("Street_Kick_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"] * 0.5, 330.0), 320.0, warm, 950.0)   # Clyde reads under each lamp
         elif e["piece"] == "StLampB":
             lamp("Street_LampB_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"], 385.0), STREET_LAMP_CD * 1.15, warm, 1800.0)   # at its head (his play, Nov 15 evening: "some of the light sources don't match the lamp locations": it hung 1.9 m off, over the road)
@@ -1855,7 +1856,18 @@ def build_street_lane():
             _leaf.set_editor_property("tags", [unreal.Name("StreetDoorLeaf")])
             # behind it, the dark of the hall: the generated house's door is painted on its wall, so the open door shows
             # this black instead; and the step and the hall floor he walks on (the shell is let through when it opens)
-            _dark = box("Street_HomeDoorDark", STREET, (STREET_DOOR_X - 14.0, 0, 50.0 + 108.0), (1, 104, 216), glow("DoorDark", (0.0, 0.0, 0.0), 0.0), shadow=False)   # unlit: the porch lamp lit a painted black to beige   # in front of the leaf's face (it is 18 cm deep)
+            _dark = box("Street_HomeDoorDark", STREET, (STREET_DOOR_X - 14.0, 0, 50.0 + 108.0), (1, 104, 216), glow("DoorDark", (0.0, 0.0, 0.0), 0.0), shadow=False)   # unlit: the porch lamp lit a painted black to beige
+            # his play, Nov 15 evening: "I open the door, there's a wall looking thing inside ... just give the house actual
+            # walkable structure": a few metres of his own hall behind the door, papered and lit, that he walks into
+            _hall_paper = paint("HallPaper", (0.07, 0.11, 0.07), 0.8)   # the hall inside is a dark green
+            _hall_ceiling = paint("HallCeiling", (0.55, 0.52, 0.46), 0.9)
+            for _tag, _side in (("L", -1), ("R", 1)):
+                box("Street_HomeHall_%s" % _tag, STREET, (STREET_DOOR_X + 160.0, _side * 64.0, 170.0), (300, 6, 250), _hall_paper)
+            box("Street_HomeHall_Ceiling", STREET, (STREET_DOOR_X + 160.0, 0, 294.0), (300, 134, 6), _hall_ceiling)
+            box("Street_HomeHall_Floor", STREET, (STREET_DOOR_X + 160.0, 0, 49.0), (300, 134, 2), wood_dark)
+            box("Street_HomeHall_Runner", STREET, (STREET_DOOR_X + 170.0, 0, 50.5), (280, 70, 1), rug, shadow=False)
+            box("Street_HomeHall_End", STREET, (STREET_DOOR_X + 312.0, 0, 170.0), (6, 134, 250), _hall_paper)
+            lamp("Street_HomeHall_Lamp", STREET, (STREET_DOOR_X + 200.0, 0, 270.0), 35.0, (1.0, 0.78, 0.5), 380.0, shadows=False)   # in front of the leaf's face (it is 18 cm deep)
             _dark.set_editor_property("tags", [unreal.Name("StreetDoorDark")])
             _dark.set_actor_hidden_in_game(True)   # shown when the door swings open (in front of the painted door)
             _step = box("Street_HomeStepRamp", STREET, (STREET_DOOR_X - 60.0, 0, 26.0), (130, 120, 4), black, rot=(20, 0, 0))   # pitched up toward the sill
@@ -1921,7 +1933,7 @@ def build_street_lane():
                                 # and "more guardrails, I'm just able to walk into the darkness abyss": no further than the
                                 # gardens' walls, and nothing past the line of the houses' fronts at the end
                                 ("GardenN", (5160, -745, 200), (9920, 50, 400)), ("GardenS", (5160, 745, 200), (9920, 50, 400)),
-                                ("HouseLine", (10120, 0, 200), (40, 3300, 400))):
+                                ("HouseLine", (10400, 0, 200), (40, 3300, 400))):
         edge = box("Street_Edge_" + label, STREET, centre, size, PAINT, shadow=False)
         edge.set_actor_hidden_in_game(True)
         if label in ("Bus", "GardenN", "GardenS", "HouseLine"):

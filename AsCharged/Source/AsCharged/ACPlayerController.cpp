@@ -251,6 +251,8 @@ void AACPlayerController::OnSprintEnd(const FInputActionValue& Value)
 // His play, Nov 15 evening: "I paused on the Vee shoot scene in court, resumed it, and I assume my resume click shot her"
 // (and Axon). The click that resumes is the menu's; for a moment after the film comes back it fires nothing.
 static double GResumedAt = -10.0;
+static bool GQuitting = false;
+bool AACPlayerController::IsQuitting() { return GQuitting; }
 
 void AACPlayerController::OnFire(const FInputActionValue& Value)
 {
@@ -556,6 +558,11 @@ void AACPlayerController::MenuAct(bool bTitle, int32 Choice)
 		if (!bLeaving)
 		{
 			bLeaving = true;
+			// the picture goes to black at once, so the click is seen to have been taken (his play, Nov 15 evening: "I
+			// clicked quit to desktop, nothing happened, and then I clicked play ... the game exited then")
+			GQuitting = true;
+			SetIgnoreMoveInput(true);
+			SetIgnoreLookInput(true);
 			const float Words = FMath::Clamp(UACSoundBank::Duration(this, TEXT("vo_m_adjourned")), 0.0f, 4.0f);
 			TWeakObjectPtr<AACPlayerController> Self(this);
 			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Self](float) {

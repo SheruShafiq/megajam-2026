@@ -431,11 +431,10 @@ bool AACDirector::TickStreet(float Step)
 		const float Inside = static_cast<float>(Player->GetActorLocation().X - Door->GetActorLocation().X);   // the house is +X of its door
 		// the moment he is through the doorway the picture is the hall's, on the slam of the door behind him (holding the
 		// camera on the step showed the generated house's empty inside for a second)
-		bWalkedIn = Inside > 15.0f;
-		if (AActor* Dark = Find(TEXT("StreetDoorDark")); Dark && Open > 0.12f && Dark->IsHidden())
-		{
-			Dark->SetActorHiddenInGame(false);   // the hall's dark in the doorway, once the leaf is clear of it
-		}
+		// (his play, Nov 15 evening: "I open the door, there's a wall looking thing inside, I walk into said thing and
+		// teleport": the dark is gone; behind the door is a few metres of his own hall, and the hall proper takes over
+		// once he is well inside it)
+		bWalkedIn = Inside > 110.0f;
 		const float Swing = FMath::InterpEaseOut(0.0f, 1.0f, FMath::Clamp(Open / 0.7f, 0.0f, 1.0f), 2.0f);
 		if (Leaf)
 		{

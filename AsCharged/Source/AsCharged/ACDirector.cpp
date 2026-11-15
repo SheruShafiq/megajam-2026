@@ -83,7 +83,8 @@ static FVector Frag3Away = FVector::ZeroVector;
 // His play, Nov 15 evening: the roof's fight with Axon was over in two moves. His strength there (he gives up at 2).
 static TAutoConsoleVariable<float> CVarACRoofAxon(TEXT("ac.RoofAxon"), 10.0f, TEXT("Axon's strength on the roof (he gives up at 2; a shot is 1, a bullet knocked back 2). Was 5."));
 
-static TAutoConsoleVariable<int32> CVarACVeeKneelClip(TEXT("ac.VeeKneelClip"), 0, TEXT("1: Vee's exhibit holds the kneeling clip's last frame (it turned her off him in the package). 0: the keyed Plead pose."));
+static TAutoConsoleVariable<int32> CVarACVeeKneelClip(TEXT("ac.VeeKneelClip"), 1, TEXT("1: Vee's exhibit holds the kneeling clip's last frame. 0: the keyed Plead pose (his play, Nov 15 evening: 'her arms are just doing a giant forward V')."));
+static TAutoConsoleVariable<float> CVarACVeeKneelPkgTurn(TEXT("ac.VeeKneelPkgTurn"), 90.0f, TEXT("Degrees added to Vee's kneeling facing in a packaged build only: there the clip's last frame turns her a quarter turn off her actor (in the editor it does not)."));
 
 // His play, Nov 15 evening (the roof "too bland"): 0 takes the drizzle off the roof again.
 static TAutoConsoleVariable<int32> CVarACRoofRain(TEXT("ac.RoofRain"), 1, TEXT("1: the street's drizzle over the roof's fight and Axon's fall. 0: dry, as before."));
@@ -1154,10 +1155,21 @@ bool AACDirector::OnButton(const TCHAR* Key)
 	return bOwnsCamera;
 }
 
+// His play, Nov 15 evening, twice: "if I pause during that scene and use a mouse click to continue, it counts as me
+// shooting her" (and Axon). The director does not tick while the film is held, so a long gap between its ticks is a hold
+// let go; for half a second after one, a press is the hand that let it go, not his answer.
+static double GLastBeatTick = 0.0;
+static double GPressBlockedUntil = 0.0;
+
 bool AACDirector::Pressed(const TCHAR* What)
 {
 	Prompt = What;
 	bWaitingForButton = true;
+	if (bPressed && FPlatformTime::Seconds() < GPressBlockedUntil)
+	{
+		bPressed = false;   // the click that resumed
+		return false;
+	}
 	if (bPressed)
 	{
 		bPressed = false;
@@ -1282,6 +1294,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		if (UACAnimInstance* Rate = Cast<UACAnimInstance>(Brother->GetMesh()->GetAnimInstance()))
 		{
 			Rate->ActionRate = 1.0f;
+			Rate->IdleRate = 1.0f;
 		}
 	}
 	// ... and "Clyde is standing outside of the little holding area": the dock's own collision (from its import) pushed
@@ -2289,6 +2302,14 @@ void AACDirector::TickFocus()
 		Look.DepthOfFieldFstop = CourtStop;
 		Look.DepthOfFieldSensorWidth = 36.0f;   // a full-frame lens at the same angle: a longer lens, a shallower field
 	}
+	if (Shot == PreviewCam && (Beat == EACBeat::CourtOpen || Beat == EACBeat::Verdict))
+	{
+		// the gavel's close-ups: in focus on the block and the gavel's head, not the judge behind them (his play, Nov 15
+		// evening: "I can't even make out the hammer")
+		Look.DepthOfFieldFocalDistance = FMath::Max(FVector::Dist(Eye, BenchBlockTop), 30.0f);
+		Look.DepthOfFieldFstop = 5.6f;
+		Look.bOverride_DepthOfFieldSensorWidth = false;
+	}
 	Shot->GetCameraComponent()->PostProcessBlendWeight = 1.0f;
 }
 
@@ -2603,6 +2624,15 @@ void AACDirector::Tick(float DeltaSeconds)
 
 void AACDirector::TickBeat(float Step)
 {
+	{
+		const double NowTick = FPlatformTime::Seconds();
+		if (GLastBeatTick > 0.0 && NowTick - GLastBeatTick > 0.3)
+		{
+			GPressBlockedUntil = NowTick + 0.5;
+			bPressed = false;
+		}
+		GLastBeatTick = NowTick;
+	}
 	TickArgument();
 	TickStreetFades();
 	AACPlayer* Player = Accused();
@@ -2988,18 +3018,9 @@ void AACDirector::TickBeat(float Step)
 				// turned by what her shoulders show, not by her actor's facing: in the package the kneeling clip carried her
 				// a quarter turn off the actor (in the editor it did not), so the line of her shoulders is what is squared.
 				const FVector ToHimNow = (Player->GetActorLocation() - Wife->GetActorLocation()).GetSafeNormal2D();
-				const float Want = ToHimNow.Rotation().Yaw + CVarACVeeKneelTurn.GetValueOnGameThread();
-				const FVector Across = (Wife->GetMesh()->GetBoneLocation(TEXT("upperarm_r")) - Wife->GetMesh()->GetBoneLocation(TEXT("upperarm_l"))).GetSafeNormal2D();
-				const FVector Chest = FVector::CrossProduct(Across, FVector::UpVector).GetSafeNormal2D();
-				if (!Chest.IsNearlyZero())
-				{
-					const float Turn = FMath::FindDeltaAngleDegrees(Chest.Rotation().Yaw, Want);
-					Wife->SetActorRotation(FRotator(0.0f, Wife->GetActorRotation().Yaw + Turn, 0.0f));
-				}
-				else
-				{
-					Wife->SetActorRotation(FRotator(0.0f, Want, 0.0f));
-				}
+				const bool bKneelClip = CVarACVeeKneelClip.GetValueOnGameThread() != 0;
+				const float Packaged = bKneelClip && FPlatformProperties::RequiresCookedData() ? CVarACVeeKneelPkgTurn.GetValueOnGameThread() : 0.0f;
+				Wife->SetActorRotation(FRotator(0.0f, ToHimNow.Rotation().Yaw + CVarACVeeKneelTurn.GetValueOnGameThread() + Packaged, 0.0f));
 			}
 			if (After(0.6f))
 			{
@@ -3018,6 +3039,7 @@ void AACDirector::TickBeat(float Step)
 		{
 			// The shot on the press itself, and the cut on the shot: a white frame, no gavel (his note 12, Nov 14:
 			// the gavel 60 ms after the shot made the shot sound late).
+			UACSoundBank::StopVoice(this);   // her words end with the shot
 			UACSoundBank::Play(this, TEXT("exhibit_shot"), 1.0f);
 			FlashStamp = FPlatformTime::Seconds();
 			Player->bForceAim = false;
@@ -3043,11 +3065,12 @@ void AACDirector::TickBeat(float Step)
 				// P6: open hands pleading, a glance back at the drop (from video; his empty fists up read as a boxer). Once, slowed
 				// to the length of his line, and held (his play, Nov 15 evening: looped, "Axon's animations loop twice mid
 				// dialogue"; the 3.5 s clip restarted at 2.9 s and 5.8 s under a 5 s line)
-				Brother->EnsureClip(TEXT("Vid_AxonPlead"));
-				Brother->PlayClip(TEXT("Vid_AxonPlead"), 0.3f, 0.2f, true);
+				// (played once at 0.72 for an hour: in the package "his animations feel sped up ... and then he just zoomed back
+				// into his original pose and location". Looped as before, its clock slowed so one pass spans his line.)
+				Brother->LoopClip(TEXT("Vid_AxonPlead"), 0.3f);
 				if (UACAnimInstance* Slow = Brother->GetMesh() ? Cast<UACAnimInstance>(Brother->GetMesh()->GetAnimInstance()) : nullptr)
 				{
-					Slow->ActionRate = 0.72f;
+					Slow->SetIdleClock(0.0f, 0.6f);
 				}
 			}
 			if (Player)
@@ -3067,6 +3090,7 @@ void AACDirector::TickBeat(float Step)
 				}
 			}
 			ClearText();   // the count's words go with the court
+			UACSoundBank::StopVoice(this);   // and so does the court's voice, if anything of it is left
 			NextStep();
 		}
 		else if (StepIndex == 1 && !bPressed)
@@ -3097,11 +3121,13 @@ void AACDirector::TickBeat(float Step)
 			if (Brother)
 			{
 				Brother->UnlockPose();
-				Brother->StopClip(0.0f);
 				if (UACAnimInstance* Rate = Brother->GetMesh() ? Cast<UACAnimInstance>(Brother->GetMesh()->GetAnimInstance()) : nullptr)
 				{
-					Rate->ActionRate = 1.0f;   // his fights' blows at their own speed
+					Rate->IdleRate = 1.0f;   // his own clock again for the night's fights
 				}
+			}
+			UACSoundBank::StopVoice(this);   // his plea does not run on under the next count
+			{
 			}
 			FlashStamp = FPlatformTime::Seconds();   // the shot is the cut; the gavel belongs to the counts (his note 12)
 			GoTo(EACBeat::Charge3);
@@ -3640,11 +3666,12 @@ void AACDirector::TickBeat(float Step)
 				// P6: open hands pleading, a glance back at the drop (from video; his empty fists up read as a boxer). Once, slowed
 				// to the length of his line, and held (his play, Nov 15 evening: looped, "Axon's animations loop twice mid
 				// dialogue"; the 3.5 s clip restarted at 2.9 s and 5.8 s under a 5 s line)
-				Brother->EnsureClip(TEXT("Vid_AxonPlead"));
-				Brother->PlayClip(TEXT("Vid_AxonPlead"), 0.3f, 0.2f, true);
+				// (played once at 0.72 for an hour: in the package "his animations feel sped up ... and then he just zoomed back
+				// into his original pose and location". Looped as before, its clock slowed so one pass spans his line.)
+				Brother->LoopClip(TEXT("Vid_AxonPlead"), 0.3f);
 				if (UACAnimInstance* Slow = Brother->GetMesh() ? Cast<UACAnimInstance>(Brother->GetMesh()->GetAnimInstance()) : nullptr)
 				{
-					Slow->ActionRate = 0.72f;
+					Slow->SetIdleClock(0.0f, 0.6f);
 				}
 			}
 			if (Player)

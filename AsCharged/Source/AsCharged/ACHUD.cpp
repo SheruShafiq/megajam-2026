@@ -19,6 +19,7 @@
 #include "ACGameMode.h"
 #include "ACPlayer.h"
 #include "ACPlayerController.h"
+#include "Misc/ScopeExit.h"
 #include "ACSettings.h"
 #include "Misc/App.h"
 #include "ACTuning.h"
@@ -625,6 +626,14 @@ void AACHUD::DrawBoot(const AACBootMode& Boot, float W, float H, float S)
 
 void AACHUD::DrawHUD()
 {
+	// leaving for the desktop: black over everything until the game closes (ACPlayerController::MenuAct)
+	ON_SCOPE_EXIT
+	{
+		if (Canvas && AACPlayerController::IsQuitting())
+		{
+			DrawRect(FLinearColor::Black, 0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY);
+		}
+	};
 	// The line of fire (NOW A2; Nov 13, the human: "no hints still that I am about to get shot"): from a gunman's
 	// muzzle to the accused, faint as the aim begins, solid and bright in the last moment before the shot.
 	const AACPlayer* Fighter = Cast<AACPlayer>(GetOwningPawn());

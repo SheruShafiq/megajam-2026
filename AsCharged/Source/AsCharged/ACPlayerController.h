@@ -47,6 +47,8 @@ private:
 	void OnInteractKey();
 	void BuildMappings();
 	bool FilmTakesButton(const TCHAR* Key = nullptr) const;
+	/** Leaving for the desktop: the picture is black until the court's last word is out (ACHUD draws it). */
+	static bool IsQuitting();
 	/** The title is up as a menu and nothing is in front of it. */
 	bool OnTitleMenu() const;
 	/** A three-line menu's choice was taken: 0 begin or go on, 1 settings, 2 leave. */
