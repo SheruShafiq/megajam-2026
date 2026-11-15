@@ -86,7 +86,7 @@ static FVector Frag3Away = FVector::ZeroVector;
 static TAutoConsoleVariable<float> CVarACRoofAxon(TEXT("ac.RoofAxon"), 10.0f, TEXT("Axon's strength on the roof (he gives up at 2; a shot is 1, a bullet knocked back 2). Was 5."));
 
 static TAutoConsoleVariable<int32> CVarACVeeKneelClip(TEXT("ac.VeeKneelClip"), 1, TEXT("1: Vee's exhibit holds the kneeling clip's last frame. 0: the keyed Plead pose (his play, Nov 15 evening: 'her arms are just doing a giant forward V')."));
-static TAutoConsoleVariable<float> CVarACVeeKneelPkgTurn(TEXT("ac.VeeKneelPkgTurn"), 0.0f, TEXT("Degrees added to Vee's kneeling facing in a packaged build only (his play, Nov 15 night: 90 turned her to the window; the same clip in the bedroom faces him with none)."));
+static TAutoConsoleVariable<float> CVarACVeeKneelPkgTurn(TEXT("ac.VeeKneelPkgTurn"), 30.0f, TEXT("Degrees added to Vee's kneeling facing in a packaged build only. Seen in the package at -90, 0, 30, 50, 90 and 180 (Nov 15 night): 0 is three-quarters to the camera, 90 faces the window, 30 is her profile toward him."));
 
 // His play, Nov 15 evening (the roof "too bland"): 0 takes the drizzle off the roof again.
 static TAutoConsoleVariable<int32> CVarACRoofRain(TEXT("ac.RoofRain"), 1, TEXT("1: the street's drizzle over the roof's fight and Axon's fall. 0: dry, as before."));

@@ -4117,8 +4117,9 @@ her again; Clyde "hits a weird diva pose" and his legs skate after lighting the 
 "better but still not quite"; behind his opened door "another door, paler" (marked), then a teleport into the house;
 Axon still swings his arms twice: "let him stay in that leaning against the shelf animation, and slow it down".
 **What was found and done.**
-- Vee: his two marks of the exhibit show the packaged quarter turn put her facing the window, and her bedroom fall with
-  the same clip and no turn faces Clyde; `ac.VeeKneelPkgTurn` is 0 again.
+- Vee: measured in the package this time (the 23:48 Development build started at her exhibit, offscreen, with the test
+  hand, at turns -90, 0, 30, 50 and 180, plus his 90 mark): 0 is three-quarters to the camera, 90 faces the window,
+  30 is her profile toward him, reaching for him. `ac.VeeKneelPkgTurn` is 30 (his 00:00 build got it on its command line).
 - The exhibits' own shot (after `ac.ExhibitWait` seconds) counted real time, so a pause long enough fired it on resume:
   it now counts the scene's own clock, which stops while the film is held.
 - After the fire is lit Clyde rises into his own standing breath (the dock's borrowed loop was the pose and the skating).
@@ -4128,4 +4129,4 @@ Axon still swings his arms twice: "let him stay in that leaning against the shel
   seen. The doorway is dark again; as he steps into it the picture cuts on the door's slam and comes up in the hall.
   A real walk-in would need the house's front rebuilt with an opening, not possible before the 01:00 freeze.
 **Tested and not.** Built; in the editor: the door walked by script (dark doorway, the fade into the hall), the fire beat
-with the test hand (Clyde standing still). Vee's turn not yet seen in a package. No paid calls.
+with the test hand (Clyde standing still); Vee's turn in the package (above). Not played by him yet. No paid calls.
