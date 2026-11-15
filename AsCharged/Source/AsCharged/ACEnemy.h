@@ -108,7 +108,28 @@ public:
 	FVector CrawlLastWay = FVector::ZeroVector;
 	/** Where he goes once through the door (the stair head), so a watched exit does not walk him into the landing's wall. */
 	FVector CrawlThen = FVector::ZeroVector;
+	/** His way out, point by point (his play, Nov 15 evening: from deep in the room he walked straight at the landing's
+	 *  mark, through the wall beside the door): inside the door on its line, through it, the stair head. CrawlDoorLeg is
+	 *  the point past the door; once beyond it and out of sight he is gone. Empty: the old straight line to CrawlTo. */
+	TArray<FVector> CrawlPath;
+	int32 CrawlDoorLeg = 0;
 	bool IsCrawling() const { return bCrawling; }
+	/** A shot he turned away (the bedroom's rule): the HUD marks his legs and the tip comes back. Real time. */
+	double TurnedAwayReal = -100.0;
+	/** What the last bullet that found him did, for the bar's word: 0 a graze, 1 a hit, 2 a steady shot, 3 his own sent back. Real time. */
+	double HurtReal = -100.0;
+	int32 HurtKind = 0;
+	/** The roof (his play, Nov 15 evening: "he dies way too quick, the fight is too easy"): a plain shot that finds him
+	 *  braced in his stance counts this much of itself; a steady shot, his bullet sent back, or one that catches him
+	 *  reloading counts whole. 1: every shot whole (the bedroom, and ac.FightV1 1). */
+	float PlainShotScale = 1.0f;
+	/** The roof's duel: he reloads between strings and quickens past half (ac.FightV1 1: never). */
+	bool bRoofRules = false;
+	/** Reloading between strings: open, plain shots count whole and stagger him. */
+	bool IsReloading() const;
+	/** Past half of what he can take, the roof's Axon fires quicker and longer strings (set once). */
+	bool IsQuickened() const { return bQuickened; }
+	double QuickenedReal = -100.0;
 	/** Fights with a pistol from a distance instead of closing in. */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bRanged = false;
 	UPROPERTY(EditAnywhere, Category = "AC") float KeepDistance = 330.0f;
@@ -159,6 +180,14 @@ private:
 	bool bFled = false;
 	bool bCrawling = false;
 	double CrawlStamp = 0.0;
+	int32 CrawlLeg = 0;
+	FVector CrawlStart = FVector::ZeroVector;
+	float CrawlStuckFor = 0.0f;
+	bool bCrawlDoorOpened = false;
+	double ReloadUntil = -100.0;
+	bool bQuickened = false;
+	/** The roof's quicker strings, past half (BeginGunman's, at a faster pace). */
+	void Quicken();
 	FTimerHandle FallSoundTimer;
 	/** A blow that lands sends her back to the start of the same string: the lesson repeats. */
 	bool bRepeatStringOnHit = false;

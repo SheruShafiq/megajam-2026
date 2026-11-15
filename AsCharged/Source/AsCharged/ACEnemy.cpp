@@ -8,6 +8,7 @@
 #include "AIController.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
@@ -27,6 +28,18 @@ namespace
 	// happens so slow and sluggishly". Her blades' wind-ups and the rests between strings, divided by this. His to set.
 	TAutoConsoleVariable<float> CVarACFightPace(TEXT("ac.FightPace"), 1.3f,
 		TEXT("How quick the blade fights are: wind-ups and rests divided by this (1: as on Nov 14 morning). Play start."));
+	// His play, Nov 15 evening: "he dies way too quick, the fight is too easy" (the roof). His to set.
+	TAutoConsoleVariable<float> CVarACRoofPlain(TEXT("ac.RoofPlain"), 0.5f,
+		TEXT("The roof: how much of itself a plain shot counts while Axon stands braced in his stance (1: whole, as before). "
+			 "A steady shot, his bullet sent back, or a shot while he reloads or reels always counts whole. Next take."));
+	// The night's fight pass (Nov 15, claude-fight) in one switch, so the old can be had back for comparison.
+	TAutoConsoleVariable<int32> CVarACFightV1(TEXT("ac.FightV1"), 0,
+		TEXT("1: the fights as before the Nov 15 night pass: the roof's Axon takes every shot whole and never reloads or "
+			 "quickens; the foes' bars small at the top of the screen; Axon's legs not marked. Next take."));
+	TAutoConsoleVariable<float> CVarACVeeStrength(TEXT("ac.VeeStrength"), 24.0f,
+		TEXT("Vee's strength in the last bedroom fight (a shot is 1, a steady one 2, the knife into a broken guard about 4 and its run about 8). Was 14. Next take."));
+	TAutoConsoleVariable<float> CVarACRoofReload(TEXT("ac.RoofReload"), 1.25f,
+		TEXT("The roof: seconds Axon spends reloading after a string, open to plain shots (0: he never reloads). Next string."));
 
 	FACAttackString String(std::initializer_list<FACAttack> Blows, float Rest, const TCHAR* Line = TEXT(""))
 	{
@@ -103,6 +116,12 @@ void AACEnemy::ResetForTake()
 	bTellShown = false;
 	bFled = false;
 	bCrawling = false;
+	CrawlLeg = 0;
+	CrawlStuckFor = 0.0f;
+	ReloadUntil = -100.0;
+	bQuickened = false;
+	HurtReal = -100.0;
+	TurnedAwayReal = -100.0;
 	bSpent = false;
 	RushUntil = -100.0;
 	bLastBlocked = false;
@@ -202,7 +221,9 @@ void AACEnemy::BeginPhaseThree()
 	bImmuneToShots = false;  // he has raised it: she is no longer spared
 	MaxPosture = 5.0f;       // her guard: it breaks for a moment, and then he finds her
 	BrokenTime = 2.6f;
-	MaxHealth = 14.0f;       // her strength: when it is gone she sinks to her knees and the scene takes over
+	// her strength: when it is gone she sinks to her knees and the scene takes over. (14 until Nov 15 night: with the
+	// pistol at 0.34 s a shot and the knife's run into a broken guard, a test hand had her down in seven seconds.)
+	MaxHealth = CVarACFightV1.GetValueOnGameThread() != 0 ? 14.0f : FMath::Max(CVarACVeeStrength.GetValueOnGameThread(), 4.0f);
 	bSpentBreaks = true;
 	WakeRange = 0.0f;
 	FleeHealth = -1.0f;
@@ -229,6 +250,8 @@ void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 	bRepeatStringOnHit = false;
 	bImmuneToShots = false;
 	bLegsOnly = false;   // the bedroom sets it again (ACDirector::LegsOnly); on the roof he can be hit anywhere
+	PlainShotScale = 1.0f;   // the roof sets its own (ACDirector, RoofDuel)
+	bRoofRules = false;
 	bSpentBreaks = false;
 	MaxPosture = 0.0f;
 	MaxHealth = InMaxHealth;
@@ -243,6 +266,44 @@ void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 double AACEnemy::Now() const
 {
 	return GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+}
+
+bool AACEnemy::IsReloading() const
+{
+	return bRoofRules && !bIsDormant && Mode != EACEnemyMode::Down && Now() < ReloadUntil;
+}
+
+void AACEnemy::Quicken()
+{
+	// Half of what he can take is gone and he stops being careful: quicker to fire, longer strings, shorter rests. The
+	// fight builds to its end instead of running the same four strings round until it stops.
+	bQuickened = true;
+	QuickenedReal = FPlatformTime::Seconds();
+	Strings = {
+		String({ FACAttack(K::Shot, 0.80f, 0.32f), FACAttack(K::Shot, 0.48f, 0.32f), FACAttack(K::Shot, 0.48f, 0.60f) }, 1.8f),
+		String({ FACAttack(K::Shot, 0.66f, 0.36f), FACAttack(K::Shot, 0.52f, 0.60f) }, 1.6f),
+		String({ FACAttack(K::Shot, 0.90f, 0.28f), FACAttack(K::Shot, 0.42f, 0.28f), FACAttack(K::Shot, 0.42f, 0.28f), FACAttack(K::Shot, 0.42f, 0.60f) }, 2.1f),
+	};
+	StringIndex = -1;
+	AttackIndex = 0;
+	Grunt(TEXT("break"), 0.95f);
+	if (Mode == EACEnemyMode::Broken)
+	{
+		return;   // on his knee with his guard gone: the quicker strings wait until he is up
+	}
+	if (Mode == EACEnemyMode::Windup)
+	{
+		if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+		{
+			Combat->EndExchange(0.15f);
+		}
+	}
+	EndTurn();
+	SetGlint(false);
+	bTellShown = false;
+	ReloadUntil = -100.0;
+	SetMode(EACEnemyMode::Idle);
+	ModeTime = 0.9f;   // a breath, and the gun comes up again
 }
 
 void AACEnemy::SetMode(EACEnemyMode NewMode)
@@ -274,7 +335,14 @@ void AACEnemy::Say(const FString& Words)
 	CurrentLine = Words;
 	LineStamp = FPlatformTime::Seconds();
 	LineSeconds = 3.4f;
-	const FName Voice = UACSoundBank::VoiceFor(Words);
+	FName Voice = UACSoundBank::VoiceFor(Words);
+	// His play, Nov 15 evening: "he says the 'They told me' part twice". Both takes stumble: the open voice says "They
+	// told me you'd... they told me you'd come quietly", the old one reads its direction aloud first ("nineteen and
+	// scared"). Each cut clean at its second "They" (SourceAudio/vo_b_quietly2*.wav, checked by a speech-to-text pass).
+	if (Voice == FName(TEXT("vo_b_quietly")) && UACSoundBank::Exists(this, TEXT("vo_b_quietly2")))
+	{
+		Voice = TEXT("vo_b_quietly2");
+	}
 	if (CVarACVoice.GetValueOnGameThread() != 0 && !Voice.IsNone() && UACSoundBank::Exists(this, Voice))
 	{
 		UACSoundBank::Play(this, Voice, 1.0f, 1.0f, 0.0f, GetRootComponent());   // from where he or she stands (his note 33)
@@ -465,6 +533,73 @@ void AACEnemy::Tick(float DeltaSeconds)
 		// him, a point behind him, and the neck's turn toward it folded the head into his collar. He looks where he goes.
 		LookToward(false, FVector::ZeroVector);
 		const float Down = static_cast<float>(Now() - CrawlStamp);
+		if (CrawlPath.Num() > 0)
+		{
+			// His play, Nov 15 evening: "if he's too deep into the room and I shoot his foot, he still walks straight through
+			// the wall to leave": his one mark was on the landing, beyond the wall. Now he goes point by point: to the door on
+			// its line inside the room, through it, to the stair head; round what stands in his way.
+			GetCharacterMovement()->MaxWalkSpeed = 58.0f;   // as fast as the limp's own steps (his second play: he slid at 95)
+			const FVector Here = GetActorLocation();
+			while (CrawlLeg < CrawlPath.Num())
+			{
+				const FVector To = (CrawlPath[CrawlLeg] - Here) * FVector(1, 1, 0);
+				const FVector From = CrawlLeg > 0 ? CrawlPath[CrawlLeg - 1] : CrawlStart;
+				const FVector Leg = ((CrawlPath[CrawlLeg] - From) * FVector(1, 1, 0)).GetSafeNormal();
+				// reached, or already beyond it along its leg (a point at the door's mouth he missed by a hand's width)
+				if (To.Size() > 45.0f && (Leg.IsNearlyZero() || FVector::DotProduct(To, Leg) > 5.0f))
+				{
+					break;
+				}
+				++CrawlLeg;
+			}
+			if (!bCrawlDoorOpened && CrawlPath.IsValidIndex(CrawlDoorLeg) && FVector::Dist2D(Here, CrawlPath[CrawlDoorLeg]) < 185.0f)
+			{
+				// A shut door: he opens it to go (his watch of the package: he stood against it). Here, not in the second
+				// fight's own steps: when the fight had moved on to the next phase before he reached the door, nobody opened
+				// it and he walked into it until he was taken away (seen in the editor, Nov 15 night).
+				bCrawlDoorOpened = true;
+				for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+				{
+					if (It->ActorHasTag(TEXT("BedroomDoorLeaf")))
+					{
+						if (It->GetActorEnableCollision())
+						{
+							It->SetActorRotation(It->GetActorRotation() + FRotator(0.0f, -95.0f, 0.0f));
+							It->SetActorEnableCollision(false);
+							UACSoundBank::Play(this, TEXT("door"), 0.8f);
+						}
+						break;
+					}
+				}
+			}
+			if (Down > 1.4f)
+			{
+				ShowPose(EACPose::Plead);
+				FVector Way = CrawlLeg < CrawlPath.Num() ? ((CrawlPath[CrawlLeg] - Here) * FVector(1, 1, 0)).GetSafeNormal() : CrawlLastWay;
+				// held against a bedpost or a chair: he works round it, a different side every second and a half
+				CrawlStuckFor = GetVelocity().Size2D() < 12.0f && Down > 2.0f ? CrawlStuckFor + DeltaSeconds : 0.0f;
+				if (CrawlStuckFor > 0.35f && !Way.IsNearlyZero())
+				{
+					const float Side = FMath::Fmod(static_cast<float>(Now() - CrawlStamp), 3.0f) < 1.5f ? 1.0f : -1.0f;
+					Way = (Way * 0.35f + FVector::CrossProduct(FVector::UpVector, Way) * Side).GetSafeNormal();
+				}
+				if (!Way.IsNearlyZero())
+				{
+					CrawlLastWay = Way;
+					SetActorRotation(FMath::RInterpTo(GetActorRotation(), Way.Rotation(), DeltaSeconds, 3.0f));
+					AddMovementInput(Way);
+				}
+			}
+			// gone once through the door and out of sight, or at the stair head, or (never seen to happen) after half a minute
+			const bool bThrough = CrawlLeg > CrawlDoorLeg;
+			if (Down > 1.4f && ((bThrough && !WasRecentlyRendered(0.25f)) || CrawlLeg >= CrawlPath.Num() || Down > 30.0f))
+			{
+				bCrawling = false;
+				bFled = true;   // gone through the door; the film finds him again on the roof
+				SetDormant(true);
+			}
+			return;
+		}
 		const FVector Toward = (CrawlTo - GetActorLocation()) * FVector(1, 1, 0);
 		// ... and "he again walked straight into the wall outside of the room and despawned": through the door he turns
 		// for the stair head instead of going straight on into the landing's wall
@@ -534,7 +669,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 			bAwake = WakeRange <= 0.0f || Distance < WakeRange;
 			break;
 		}
-		if (Since >= ModeTime && !Player->IsDead())
+		if (Since >= ModeTime && !Player->IsDead() && !IsReloading())
 		{
 			SetMode(EACEnemyMode::Approach);
 		}
@@ -542,7 +677,7 @@ void AACEnemy::Tick(float DeltaSeconds)
 		{
 			AddMovementInput(-Direction, 0.8f);   // give ground between strings: room to breathe, room to read
 		}
-		else if (bRanged && !Player->IsDead())
+		else if (bRanged && !Player->IsDead() && !IsReloading())
 		{
 			// Between shots he does not stand still to be shot at.
 			const FVector Sideways = FVector::CrossProduct(FVector::UpVector, Direction);
@@ -682,6 +817,16 @@ void AACEnemy::Tick(float DeltaSeconds)
 				EndTurn();
 				SetMode(EACEnemyMode::Idle);
 				ModeTime = Rest;
+				const float Reload = CVarACRoofReload.GetValueOnGameThread() * (bQuickened ? 0.8f : 1.0f);
+				if (bRoofRules && bRanged && Reload > 0.05f)
+				{
+					// The roof: after each string he reloads, and for that moment he is open (a plain shot counts whole and
+					// staggers him). Heard and seen, so the opening can be read.
+					ReloadUntil = Now() + Reload;
+					ModeTime = FMath::Max(Rest, Reload + 0.15f);
+					UACSoundBank::Play(this, TEXT("reload"), 0.75f, 0.94f, 0.03f, GetRootComponent());
+					PlayPaced(TEXT("Reload"), 2.55f, Reload, true);
+				}
 			}
 		}
 		break;
@@ -1017,7 +1162,31 @@ void AACEnemy::TakeRiposte(float PostureDamage)
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	if (bRanged)
 	{
-		TakeShot(PostureDamage, UACCombatSubsystem::StruckAt(this, -GetActorForwardVector()), -GetActorForwardVector());   // his own bullet comes back
+		const double Before = HurtReal;
+		if (bRoofRules && MaxPosture > 0.0f && FleeHealth >= 0.0f)
+		{
+			// His own bullet does not end the fight (his play of it: "I parried Axon's last shot and it ended the fight"):
+			// it hurts him to within a point of giving up at most, and it is what breaks his guard. The end is Clyde's.
+			PostureDamage = FMath::Min(PostureDamage, FMath::Max(Health - FleeHealth - 1.0f, 0.0f));
+		}
+		if (PostureDamage >= 1.5f)   // (less than a whole steady shot's worth left: it only wears his guard)
+		{
+			TakeShot(PostureDamage, UACCombatSubsystem::StruckAt(this, -GetActorForwardVector()), -GetActorForwardVector());   // his own bullet comes back
+		}
+		if (HurtReal != Before)
+		{
+			HurtKind = 3;   // the bar says whose bullet it was
+		}
+		if (bRoofRules && MaxPosture > 0.0f && Mode != EACEnemyMode::Down && !bIsDormant && !bFled)
+		{
+			HurtReal = FPlatformTime::Seconds();
+			HurtKind = 3;
+			Spend(2.5f, EACPose::Reel);
+			if (Mode == EACEnemyMode::Broken)
+			{
+				PlayClip(TEXT("Fall_Knees"), 0.08f, 0.3f, true);
+			}
+		}
 		return;
 	}
 	Posture += PostureDamage;
@@ -1065,6 +1234,7 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 			}
 			UACSoundBank::Play(this, TEXT("ricochet"), 0.85f, 1.05f, 0.06f);
 			PlayClip(TEXT("Guard_Hit"), 0.04f, 0.22f, false, true);
+			TurnedAwayReal = FPlatformTime::Seconds();   // the HUD marks his legs again, and the tip says why
 			return;
 		}
 		UACSoundBank::Play(this, TEXT("bullet_hit"), 1.0f, 1.0f, 0.05f);
@@ -1080,6 +1250,19 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		EndTurn();
 		bCrawling = true;
 		CrawlStamp = Now();
+		CrawlStart = GetActorLocation();
+		CrawlLeg = 0;
+		CrawlStuckFor = 0.0f;
+		bCrawlDoorOpened = false;
+		CrawlLastWay = FVector::ZeroVector;
+		// already nearer the next point than the first is (shot in the doorway): he does not go back into the room for it
+		while (CrawlLeg + 1 < CrawlPath.Num()
+			&& FVector::Dist2D(CrawlStart, CrawlPath[CrawlLeg + 1]) < FVector::Dist2D(CrawlPath[CrawlLeg], CrawlPath[CrawlLeg + 1]))
+		{
+			++CrawlLeg;
+		}
+		HurtReal = FPlatformTime::Seconds();
+		HurtKind = 1;
 		Hold(EACHeld::None, EACHeld::None);   // the pistol is dropped
 		PlayClip(TEXT("Fall_Knees"), 0.06f, 0.3f, true);
 		UACSoundBank::Play(this, TEXT("fall"), 0.5f);
@@ -1121,12 +1304,43 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		}
 		return;
 	}
-	Health -= Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage;
-	UACSoundBank::Play(this, TEXT("bullet_hit"), 1.0f, 1.0f, 0.05f);
-	Grunt(TEXT("hurt"), 0.8f, 0.6f);
-	if (Combat)
+	if (bRanged && bRoofRules && MaxPosture > 0.0f && Damage < 1.5f && Mode != EACEnemyMode::Broken && Mode != EACEnemyMode::Flinch && !IsReloading())
 	{
-		Combat->Blood(Where, Direction, 16, 420.0f);   // the way the bullet was going
+		// The roof as one system with the bedroom (his play of it, 23:10: "Axon fight doesn't feel like a real fight like
+		// Vee"). Braced, he turns a plain shot away, as he did in the bedroom and as she does ("You taught me this"), and
+		// it wears his guard as it wears hers. A bullet knocked back at him wears it most. When it breaks he is down on a
+		// knee for a few seconds: run in with the knife, or shoot, and it counts double. That is the fight: press, meet
+		// his shots, break him, finish.
+		if (Combat)
+		{
+			Combat->Clash(RightItemPoint(30.0f), false, (-Direction.GetSafeNormal2D() * 0.866f + FVector::UpVector * 0.5f).GetSafeNormal());
+		}
+		UACSoundBank::Play(this, TEXT("ricochet"), 0.85f, 1.05f, 0.06f);
+		PlayClip(TEXT("Guard_Hit"), 0.04f, 0.22f, false, true);
+		TurnedAwayReal = FPlatformTime::Seconds();
+		Spend(1.0f, EACPose::Reel);
+		if (Mode == EACEnemyMode::Broken)
+		{
+			PlayClip(TEXT("Fall_Knees"), 0.08f, 0.3f, true);
+		}
+		return;
+	}
+	// The roof (his play, Nov 15 evening: "he dies way too quick, the fight is too easy": the trigger held won it). Braced in
+	// his stance a plain shot only grazes him; a steady shot, his own bullet sent back, or one that finds him reloading
+	// counts whole. So the fight is won as its tip says: knock his bullet away, then answer it.
+	const bool bOpenToPlain = Mode == EACEnemyMode::Broken || IsReloading();   // (not while he reels: the test hand kept him reeling to the end, five seconds)
+	const bool bWhole = Damage >= 1.5f || bOpenToPlain || PlainShotScale >= 0.999f;
+	Health -= (Mode == EACEnemyMode::Broken ? Damage * 2.0f : Damage) * (bWhole ? 1.0f : FMath::Clamp(PlainShotScale, 0.0f, 1.0f));
+	HurtReal = FPlatformTime::Seconds();
+	HurtKind = Damage >= 1.5f ? 2 : (bWhole ? 1 : 0);
+	UACSoundBank::Play(this, TEXT("bullet_hit"), bWhole ? 1.0f : 0.6f, bWhole ? 1.0f : 1.15f, 0.05f);
+	Grunt(TEXT("hurt"), 0.8f, bWhole ? 0.6f : 0.25f);
+	// (not on the shot that makes him give up: the film cuts on it, and the spray was left hanging in the next shot,
+	// beside Clyde; his play of it, 23:10: "I saw blood coming off of me for some reason despite parrying it")
+	const bool bYields = FleeHealth >= 0.0f && Health <= FleeHealth;
+	if (Combat && !bYields)
+	{
+		Combat->Blood(Where, Direction, bWhole ? 16 : 9, bWhole ? 420.0f : 260.0f);   // the way the bullet was going
 	}
 
 	if (FleeHealth >= 0.0f && Health <= FleeHealth)
@@ -1146,13 +1360,23 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		Fall();
 		return;
 	}
+	if (bRoofRules && !bQuickened && GetFightLeft01() <= 0.5f)
+	{
+		Quicken();   // half of what he can take is gone: he stops being careful
+	}
 	// A steady shot (one answered out of a blow just slipped, worth double) or his own bullet sent back staggers a
 	// man with a pistol: his string is over. An ordinary hit hurts and shows, and his aim holds. Until Nov 12
 	// any hit broke his aim, and the roof was won by holding the trigger: he never fired a shot.
-	const bool bStaggers = !bRanged || Damage >= 1.5f;
+	// (On the roof a plain shot that catches him reloading staggers him too: that is the opening it is.)
+	const bool bStaggers = !bRanged || Damage >= 1.5f || (bRoofRules && IsReloading() && Mode != EACEnemyMode::Flinch);
 	if (!bStaggers)
 	{
 		PlayClip(TEXT("Hit_Light"), 0.04f, 0.2f, false, true);   // the upper body takes it, over whatever he is doing
+		return;
+	}
+	if (Mode == EACEnemyMode::Broken)
+	{
+		PlayClip(TEXT("Hit_Light"), 0.04f, 0.2f, false, true);   // down on a knee with his guard gone: he takes it there; the clock of that runs on
 		return;
 	}
 	if (bRanged || Mode == EACEnemyMode::Idle || Mode == EACEnemyMode::Approach || Mode == EACEnemyMode::Recover)

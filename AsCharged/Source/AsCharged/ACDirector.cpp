@@ -629,6 +629,25 @@ void AACDirector::LegsOnly(AACEnemy* Who)
 		Who->CrawlTo = Door ? Door->GetActorLocation() : Who->GetActorLocation();
 		const AActor* Stair = Find(TEXT("Mark_HomeStairTop"));
 		Who->CrawlThen = (Door && Stair) ? Stair->GetActorLocation() : FVector::ZeroVector;
+		// His play, Nov 15 evening: "if he's too deep into the room and I shoot his foot, he still walks straight through
+		// the wall to leave". The house's mark is on the landing side, beyond the wall; from a far corner of the room the
+		// straight line to it met the wall beside the door. His way out now: the room's own door mark (60 cm inside, on the
+		// door's line), the landing beyond it, the stair head.
+		Who->CrawlPath.Reset();
+		const AActor* Inside = Find(TEXT("Mark_BedroomDoor"));
+		if (Inside)
+		{
+			Who->CrawlPath.Add(Inside->GetActorLocation());
+		}
+		if (Door && Door != Inside)
+		{
+			Who->CrawlPath.Add(Door->GetActorLocation());
+		}
+		Who->CrawlDoorLeg = FMath::Max(0, Who->CrawlPath.Num() - 1);
+		if (Door && Door != Inside && Stair)
+		{
+			Who->CrawlPath.Add(Stair->GetActorLocation());
+		}
 	}
 }
 
@@ -1584,6 +1603,26 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			// three hits on the roof (NOW A5; he took fourteen); his play, Nov 15 evening: "he dies way too quick, the fight is
 			// too easy": eight (a bullet knocked back counts two), and his bar now empties as he gives up
 			Brother->BeginGunman(2.0f, CVarACRoofAxon.GetValueOnGameThread());
+			// ... and still "the fight is too easy" with the trigger held (claude-fight, Nov 15 night): braced, a plain shot
+			// grazes him (ac.RoofPlain); his bullet knocked back, the steady shot after it, or a shot while he reloads after
+			// each string counts whole; past half he fires quicker and longer strings. ac.FightV1 1: as before.
+			{
+				static const IConsoleVariable* FightV1 = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FightV1"));
+				static const IConsoleVariable* RoofPlain = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.RoofPlain"));
+				const bool bOld = FightV1 && FightV1->GetInt() != 0;
+				if (!bOld)
+				{
+					// (a perfect test hand still had him in five seconds: every bullet met goes back for two and the steady
+					// shot after it is two more, so he carries four more points under these rules)
+					Brother->BeginGunman(2.0f, CVarACRoofAxon.GetValueOnGameThread() + 10.0f);
+					// his guard, as hers (his play of it, 23:10: "Axon fight doesn't feel like a real fight like Vee"): plain shots
+					// and bullets knocked back wear it; broken, he is down on a knee long enough to be run at across the roof
+					Brother->MaxPosture = 5.0f;
+					Brother->BrokenTime = 3.6f;
+				}
+				Brother->bRoofRules = !bOld;
+				Brother->PlainShotScale = bOld ? 1.0f : FMath::Clamp(RoofPlain ? RoofPlain->GetFloat() : 0.5f, 0.0f, 1.0f);
+			}
 			Brother->Limp(true);                // the leg shot in the bedroom (his play, Nov 15 evening)
 			Brother->WalkSpeed = 75.0f;
 			// his bedroom lines are the bedroom's: the take's reset had freed them to come again up here (his play, Nov 15:
@@ -3297,7 +3336,7 @@ void AACDirector::TickBeat(float Step)
 		{
 			bTaughtParry = true;
 		}
-		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("SPACE parry   RMB aim   LMB fire");
+		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("SPACE parry   SHIFT step   RMB aim   LMB fire");
 		Tip = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("Her eyes flare before she strikes. Press SPACE as the blow lands: his knife turns it aside.");
 		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
@@ -3343,32 +3382,24 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
+		Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
 		// A13: "Axon is gone" waited for him to be gone (it showed while he still limped in the doorway)
-		Tip = Brother && Brother->HasFled() && FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon is gone. Up, to the roof.")
-			: (After(14.0f) ? TEXT("") : TEXT("Axon turns every shot away. Aim for his legs."));
+		// His play, Nov 15 evening: "add it as part of the tip to aim for Axon's feet, because Clyde doesn't have it in him to
+		// kill him". The tip stays up for the fight's first half minute while Axon stands (it went at 14 s, before most players
+		// had found his legs), and comes back for five seconds after each shot he turns away.
+		{
+			const bool bAxonUp = Brother && Brother->bLegsOnly && !Brother->IsCrawling() && !Brother->HasFled() && !Brother->IsDormant();
+			const bool bTurnedAway = Brother && FPlatformTime::Seconds() - Brother->TurnedAwayReal < 5.0;
+			Tip = Brother && Brother->HasFled() && FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon is gone. Up, to the roof.")
+				: (bAxonUp && (!After(30.0f) || bTurnedAway) ? TEXT("Clyde doesn't have it in him to kill Axon. Aim for his feet.") : TEXT(""));
+		}
 		if (Brother && !bVeePleaded && Brother->GetHealth01() < 0.999f && !Brother->HasFled())
 		{
 			// When his first bullet finds her brother, not before (the human, Nov 13).
 			bVeePleaded = true;
 			Say(TEXT("VEE"), TEXT("Clyde, no. He's my brother. He's only a boy."));
 		}
-		if (Brother && Brother->IsCrawling() && !bBedroomDoorOpened && Brother->CrawlTo.IsZero() == false
-			&& FVector::Dist2D(Brother->GetActorLocation(), Brother->CrawlTo) < 120.0f)
-		{
-			// a shut door: he opens it to go (his watch of the package: he stood against it)
-			for (TActorIterator<AActor> It(GetWorld()); It; ++It)
-			{
-				if (It->ActorHasTag(TEXT("BedroomDoorLeaf")))
-				{
-					It->SetActorRotation(It->GetActorRotation() + FRotator(0.0f, -95.0f, 0.0f));
-					It->SetActorEnableCollision(false);
-					bBedroomDoorOpened = true;
-					UACSoundBank::Play(this, TEXT("door"), 0.8f);
-					break;
-				}
-			}
-		}
+		// (the shut door is opened by Axon himself as he reaches it, in whichever phase that is: ACEnemy's crawl)
 		if (Brother && (Brother->IsCrawling() || Brother->HasFled()) && !bSorrySaid)
 		{
 			// Said as he goes, while he can still be seen (his note 33, Nov 14: he was long gone when he said it).
@@ -3414,8 +3445,15 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
-		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
-		Tip = After(12.0f) ? TEXT("") : TEXT("Knock her blade away first: the shot after that is steady.");
+		Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
+		// (claude-fight, Nov 15 night, his word: "the tools and the fight don't complement each other": one thing to work on,
+		// her guard, and three ways to work on it; when it breaks the knife has its job)
+		Tip = After(16.0f) ? TEXT("") : TEXT("Shots and parries wear her guard down. When it breaks, close in: LEFT MOUSE is the knife.");
+		if (Brother && Brother->bLegsOnly && !Brother->IsCrawling() && !Brother->HasFled() && !Brother->IsDormant()
+			&& FPlatformTime::Seconds() - Brother->TurnedAwayReal < 5.0)
+		{
+			Tip = TEXT("Clyde doesn't have it in him to kill Axon. Aim for his feet.");   // (his note, Nov 15 evening)
+		}
 		if (Brother && Brother->HasFled() && !bBrotherGone)
 		{
 			bBrotherGone = true;
@@ -3642,8 +3680,30 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
+			Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
 			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires: the shot after that is steady.");
+			if (Brother && Brother->bRoofRules && Brother->MaxPosture > 0.0f)
+			{
+				// one sentence for both fights
+				Tip = After(16.0f) ? TEXT("") : TEXT("Shots and parries wear his guard down. When it breaks, run in: LEFT MOUSE is the knife.");
+				if (FPlatformTime::Seconds() - Brother->QuickenedReal < 4.0)
+				{
+					Tip = TEXT("He's firing faster now. Meet every shot.");
+				}
+			}
+			else if (Brother && Brother->bRoofRules)
+			{
+				// the roof's rule, said where it matters (claude-fight, Nov 15 night): plain shots only graze him braced
+				const double Real = FPlatformTime::Seconds();
+				if (Real - Brother->QuickenedReal < 4.0)
+				{
+					Tip = TEXT("He's firing faster now. Meet every shot.");
+				}
+				else if (After(12.0f) && Real - Brother->HurtReal < 2.5 && Brother->HurtKind == 0)
+				{
+					Tip = TEXT("A plain shot only grazes him. Knock his bullet away and fire back, or catch him reloading.");
+				}
+			}
 			if (Brother && Brother->HasFled())
 			{
 				// The cut comes on the shot that beats him (his note 40, Nov 14): he left the picture for 0.8 s before it.
