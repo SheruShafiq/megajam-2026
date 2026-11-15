@@ -176,6 +176,9 @@ private:
 	bool bClosing = false;
 	FVector EndLens = FVector::ZeroVector;   // the low shot on the 114th, fixed when it begins
 	float PressEased = 0.0f;
+	// The camera that reads the fight (his play: "the camera doesn't feel dynamic or intelligent"), eased values.
+	float CamCrowd = 0.5f;         // 0: chasing loose ones, 1: packed round him
+	FVector CamLead = FVector::ZeroVector;   // the camera's centre led ahead of him (world, cm)
 	float TightEased = 0.0f;   // the camera held close while he moves fast   // how hemmed in he is, eased: the camera rides back and up
 	int32 StartArm = 0;
 	double ReAimAt = 0.0;

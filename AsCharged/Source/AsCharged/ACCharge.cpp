@@ -100,6 +100,12 @@ static TAutoConsoleVariable<int32> CVarChargeMono(TEXT("ac.ChargeMono"), 1,
 static TAutoConsoleVariable<float> CVarChargeStainLife(TEXT("ac.ChargeStainLife"), 10.0f,
 	TEXT("The 141: seconds the blood on the floor stays before it fades (rule 4, Teen: blood is brief; his ask was 'stay')."));
 static TAutoConsoleVariable<float> CVarChargeSlashLife(TEXT("ac.ChargeSlashLife"), 0.2f, TEXT("The 141: seconds a cut's crescent stays on the screen."));
+static TAutoConsoleVariable<int32> CVarChargeCamSmart(TEXT("ac.ChargeCamSmart"), 1,
+	TEXT("The 141's camera reads the fight: closer when he chases, back when they press round him, led ahead toward where he goes and where they are, a longer lens (0: the old fixed rig)."));
+static TAutoConsoleVariable<float> CVarChargeLens(TEXT("ac.ChargeLens"), 70.0f,
+	TEXT("The 141's lens, degrees, before a crowd widens it a little (the game's default is 78)."));
+static TAutoConsoleVariable<float> CVarChargeLead(TEXT("ac.ChargeLead"), 1.0f,
+	TEXT("How far the 141's camera leads ahead of him (0: centred on him)."));
 static TAutoConsoleVariable<float> CVarChargeHisLight(TEXT("ac.ChargeHisLight"), 700.0f,
 	TEXT("The 114: the small light that rides with him on the lens side, figures only, candelas (0: none)."));
 static TAutoConsoleVariable<int32> CVarChargeDashCut(TEXT("ac.ChargeDashCut"), 1,
@@ -2619,27 +2625,88 @@ void AACCharge::TickCamera()
 	// The lens kicks wide on a kill and settles (real time: it breathes through a held frame).
 	if (Punch > 0.01f && Him->Camera)
 	{
-		Him->Camera->SetFieldOfView(Him->Camera->FieldOfView + Punch);
+		if (CVarChargeCamSmart.GetValueOnGameThread() == 0)
+		{
+			Him->Camera->SetFieldOfView(Him->Camera->FieldOfView + Punch);
+		}
 		Punch *= FMath::Exp(-9.0f * static_cast<float>(FApp::GetDeltaTime()));
 	}
-	// In a press of them the camera rides back and up, to see over the heads into it (and settles as it thins).
-	int32 Close = 0;
+	// A dash or a step covers metres in a tenth of a second: the camera follows tightly while it does (it was left
+	// behind with him a speck down the hall), and eases back to its usual lag after.
+	const float Dt = static_cast<float>(FApp::GetDeltaTime());
+	const bool bFast = Move == EMove::Dash || Move == EMove::Step || Move == EMove::Rank;
+	TightEased = FMath::FInterpTo(TightEased, bFast ? 1.0f : 0.0f, Dt, bFast ? 30.0f : 4.0f);
+	Him->Boom->CameraLagSpeed = FMath::Lerp(Him->Boom->CameraLagSpeed, 40.0f, TightEased);
+	Him->Boom->SocketOffset.Y = CVarChargeSide.GetValueOnGameThread();
+	if (CVarChargeCamSmart.GetValueOnGameThread() == 0)
+	{
+		// the old rig: a fixed arm that rides back and up in a press
+		int32 Close = 0;
+		for (const FMind& Mind : Minds)
+		{
+			const AACCrowd* Body = Mind.Body.Get();
+			Close += (Body && !Mind.bReserve && Mind.State != EMind::Dead && FVector::DistSquared2D(Body->GetActorLocation(), Him->GetActorLocation()) < 450.0f * 450.0f) ? 1 : 0;
+		}
+		PressEased = FMath::FInterpTo(PressEased, FMath::Clamp(Close / 8.0f, 0.0f, 1.0f), Dt, 2.5f);
+		const float PressScale = CVarChargePress.GetValueOnGameThread();
+		Him->Boom->TargetArmLength = CVarChargeArm.GetValueOnGameThread() + 170.0f * PressEased * PressScale;
+		Him->Boom->SocketOffset.Z += 110.0f * PressEased * PressScale;
+		Him->Boom->TargetOffset = FVector::ZeroVector;
+		return;
+	}
+	// The camera reads the fight (his play: "something about its positioning, lens, fov or distance, or height ...
+	// doesn't feel dynamic or intelligent"). From the living near him: how packed they are (the sixth nearest's
+	// distance) and where the nearest of them stand (their middle). Packed: the arm back and a touch higher to see
+	// them all, the lens a little wider. Loose: close and low behind him, the lens long. And the centre of the frame led
+	// ahead of him, toward where he is going and toward them, so the room in the picture is in front of him.
+	const FVector HimAt = Him->GetActorLocation();
+	float Near[6] = { 99999.0f, 99999.0f, 99999.0f, 99999.0f, 99999.0f, 99999.0f };
+	FVector Middle = FVector::ZeroVector;
+	int32 InReach = 0;
 	for (const FMind& Mind : Minds)
 	{
 		const AACCrowd* Body = Mind.Body.Get();
-		Close += (Body && !Mind.bReserve && Mind.State != EMind::Dead && FVector::DistSquared2D(Body->GetActorLocation(), Him->GetActorLocation()) < 450.0f * 450.0f) ? 1 : 0;
+		if (!Body || Mind.bReserve || Mind.State == EMind::Dead || Mind.CutAt >= 0.0)
+		{
+			continue;
+		}
+		const float D = FVector::Dist2D(Body->GetActorLocation(), HimAt);
+		if (D < Near[5])
+		{
+			int32 Slot = 5;
+			while (Slot > 0 && Near[Slot - 1] > D)
+			{
+				Near[Slot] = Near[Slot - 1];
+				--Slot;
+			}
+			Near[Slot] = D;
+		}
+		if (D < 900.0f)
+		{
+			Middle += Body->GetActorLocation();
+			++InReach;
+		}
 	}
-	const float Press = FMath::Clamp(Close / 8.0f, 0.0f, 1.0f);
-	PressEased = FMath::FInterpTo(PressEased, Press, static_cast<float>(FApp::GetDeltaTime()), 2.5f);
-	// A dash or a step covers metres in a tenth of a second: the camera follows tightly while it does (it was left
-	// behind with him a speck down the hall), and eases back to its usual lag after.
-	const bool bFast = Move == EMove::Dash || Move == EMove::Step || Move == EMove::Rank;
-	TightEased = FMath::FInterpTo(TightEased, bFast ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), bFast ? 30.0f : 4.0f);
-	Him->Boom->CameraLagSpeed = FMath::Lerp(Him->Boom->CameraLagSpeed, 40.0f, TightEased);
-	const float PressScale = CVarChargePress.GetValueOnGameThread();
-	Him->Boom->TargetArmLength = CVarChargeArm.GetValueOnGameThread() + 170.0f * PressEased * PressScale;
-	Him->Boom->SocketOffset.Y = CVarChargeSide.GetValueOnGameThread();
-	Him->Boom->SocketOffset.Z += 110.0f * PressEased * PressScale;
+	const float Packed = 1.0f - FMath::Clamp((Near[5] - 320.0f) / 700.0f, 0.0f, 1.0f);
+	CamCrowd = FMath::FInterpTo(CamCrowd, Packed, Dt, 1.6f);
+	Him->Boom->TargetArmLength = FMath::Lerp(225.0f, 335.0f, CamCrowd) + 70.0f * TightEased * 0.0f;
+	Him->Boom->SocketOffset.Z += FMath::Lerp(-6.0f, 38.0f, CamCrowd);
+	FVector Lead = FVector::ZeroVector;
+	const FVector Going = Him->GetVelocity().GetSafeNormal2D();
+	Lead += Going * 90.0f * FMath::Clamp(Him->GetVelocity().Size2D() / 400.0f, 0.0f, 1.0f);
+	if (InReach > 0)
+	{
+		const FVector Toward = Middle / InReach - HimAt;
+		Lead += Toward.GetSafeNormal2D() * FMath::Min(Toward.Size2D() * 0.18f, 80.0f);
+	}
+	Lead = Lead.GetClampedToMaxSize2D(110.0f) * CVarChargeLead.GetValueOnGameThread();   // at 150 he went to the frame's corner
+	Lead.Z = 0.0f;
+	CamLead = FMath::VInterpTo(CamLead, Lead, Dt, bFast ? 2.0f : 3.0f);
+	Him->Boom->TargetOffset = CamLead;
+	if (Him->Camera)
+	{
+		Him->Camera->SetFieldOfView(FMath::Lerp(CVarChargeLens.GetValueOnGameThread(), CVarChargeLens.GetValueOnGameThread() + 7.0f, CamCrowd) + Punch);
+	}
 }
 
 void AACCharge::TickAuto(float DeltaSeconds)
@@ -3025,66 +3092,75 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him, AACHUD* Hud)
 	}
 
 	const double Real = FPlatformTime::Seconds();
-	// The cuts (his play: "a white rectangular bar to showcase cuts ... doesn't translate well"): a crescent along the
-	// blow, fine at both points and full in the middle, swept in from one end in 50 ms, thinning as it goes; a thin red
-	// edge under the white. Drawn as triangles, one strip of sixteen.
-	for (const FSlash& Slash : Charge->Slashes)
+	// The cuts. His play: a white bar "doesn't translate well"; then the first crescents were all one size and bowed
+	// upward, "a bunch of hills from a distance". Now each is a blade's swing measured in the world at the body (a
+	// knife's 0.9 m, a sword's 1.4 m, so a far one is small): on a diagonal, high to low, its side chosen by the blow; a
+	// fine point where the swing begins, full near its end, then gone: one stroke with a direction. White, a thin red
+	// edge on its inside. Swept in 45 ms, it thins as it fades.
+	if (APlayerController* Eye = Him ? Cast<APlayerController>(Him->GetController()) : nullptr)
 	{
-		const float Life = FMath::Max(0.1f, CVarF(TEXT("ac.ChargeSlashLife"), 0.2f));
-		const float Age = static_cast<float>(Real - Slash.When) * (0.2f / Life);   // ac.ChargeSlashLife stretches it (to look at one)
-		if (Age > 0.2f)
+		FVector EyeAt;
+		FRotator EyeRot;
+		Eye->GetPlayerViewPoint(EyeAt, EyeRot);
+		const FVector CamRight = FRotationMatrix(EyeRot).GetUnitAxis(EAxis::Y);
+		for (const FSlash& Slash : Charge->Slashes)
 		{
-			continue;
-		}
-		const FVector Mid = Canvas->Project(Slash.At);
-		const float Tilt = FMath::Sin(Slash.When * 13.7) * 0.9f;   // each at its own angle
-		const FVector Ahead = Canvas->Project(Slash.At + (Slash.Dir + FVector::CrossProduct(FVector::UpVector, Slash.Dir) * 0.8f) * 50.0f + FVector(0, 0, 22.0f * Tilt));
-		if (Mid.Z <= 0.0f || Ahead.Z <= 0.0f)
-		{
-			continue;
-		}
-		FVector2D Along2(Ahead.X - Mid.X, Ahead.Y - Mid.Y);
-		Along2 = Along2.GetSafeNormal();
-		const FVector2D Across(-Along2.Y, Along2.X);
-		const float Sweep = FMath::Clamp(Age / 0.05f, 0.0f, 1.0f);
-		const float Fade = 1.0f - FMath::Clamp((Age - 0.05f) / 0.15f, 0.0f, 1.0f);
-		const float Half = (Slash.bSword ? 175.0f : 115.0f) * S;
-		const float Bow = Half * 0.32f * ((FMath::Sin(Slash.When * 7.3) > 0.0) ? 1.0f : -1.0f);   // curved one way or the other
-		const float Thick = (Slash.bSword ? 15.0f : 10.0f) * S * (0.35f + 0.65f * Fade);
-		const int32 Steps = 16;
-		const auto Point = [&](float T, float Offset) -> FVector2D
-		{
-			const float X = (T * 2.0f - 1.0f) * Half;
-			const float Y = Bow * (1.0f - FMath::Square(T * 2.0f - 1.0f)) + Offset;
-			return FVector2D(Mid.X, Mid.Y) + Along2 * X + Across * Y;
-		};
-		for (int32 Layer = 0; Layer < 2; ++Layer)
-		{
-			// the red edge first, a little wider and below; then the white
-			const float Wide = Layer == 0 ? 1.45f : 1.0f;
-			const float Drop = Layer == 0 ? 2.5f * S : 0.0f;
-			const FLinearColor Ink = Layer == 0 ? FLinearColor(0.85f, 0.06f, 0.05f, 0.75f * Fade) : FLinearColor(1.0f, 0.98f, 0.95f, 0.97f * Fade);
-			TArray<FCanvasUVTri> Strip;
-			for (int32 Step = 0; Step < Steps; ++Step)
+			const float Life = FMath::Max(0.1f, CVarF(TEXT("ac.ChargeSlashLife"), 0.2f));
+			const float Age = static_cast<float>(Real - Slash.When) * (0.2f / Life);
+			if (Age > 0.2f)
 			{
-				const float T0 = Sweep * Step / Steps;
-				const float T1 = Sweep * (Step + 1) / Steps;
-				const float W0 = Thick * Wide * FMath::Pow(FMath::Sin(PI * T0), 0.8f) * 0.5f;
-				const float W1 = Thick * Wide * FMath::Pow(FMath::Sin(PI * T1), 0.8f) * 0.5f;
-				const FVector2D A0 = Point(T0, W0 + Drop), B0 = Point(T0, -W0 + Drop);
-				const FVector2D A1 = Point(T1, W1 + Drop), B1 = Point(T1, -W1 + Drop);
-				FCanvasUVTri One;
-				One.V0_Pos = A0; One.V1_Pos = B0; One.V2_Pos = A1;
-				One.V0_Color = One.V1_Color = One.V2_Color = Ink;
-				Strip.Add(One);
-				FCanvasUVTri Two;
-				Two.V0_Pos = B0; Two.V1_Pos = B1; Two.V2_Pos = A1;
-				Two.V0_Color = Two.V1_Color = Two.V2_Color = Ink;
-				Strip.Add(Two);
+				continue;
 			}
-			FCanvasTriangleItem Crescent(Strip, GWhiteTexture);
-			Crescent.BlendMode = SE_BLEND_Translucent;
-			Canvas->DrawItem(Crescent);
+			const FVector Mid = Canvas->Project(Slash.At);
+			const FVector Metre = Canvas->Project(Slash.At + CamRight * 100.0f);
+			if (Mid.Z <= 0.0f || Metre.Z <= 0.0f)
+			{
+				continue;
+			}
+			const float PxPerM = FVector2D(Metre.X - Mid.X, Metre.Y - Mid.Y).Size();
+			// the side of the swing: the blow's direction on the screen, made a diagonal (never flat, never upright)
+			const FVector Ahead = Canvas->Project(Slash.At + Slash.Dir * 60.0f);
+			const float Across = (Ahead.Z > 0.0f && Ahead.X < Mid.X) ? -1.0f : 1.0f;   // the swing runs the way the blow went
+			const float Angle = FMath::DegreesToRadians(28.0f + 30.0f * FMath::Frac(Slash.When * 3.17));   // 28 to 58 degrees below level
+			const FVector2D Along2(FMath::Cos(Angle) * Across, FMath::Sin(Angle));   // screen y is down: high to low
+			const FVector2D Normal(-Along2.Y, Along2.X);
+			const float Len = (Slash.bSword ? 1.4f : 0.9f) * PxPerM;
+			const float Bow = Len * 0.16f;
+			const float Sweep = FMath::Clamp(Age / 0.045f, 0.0f, 1.0f);
+			const float Fade = 1.0f - FMath::Clamp((Age - 0.045f) / 0.155f, 0.0f, 1.0f);
+			const float Thick = FMath::Clamp((Slash.bSword ? 0.085f : 0.06f) * PxPerM, 2.0f * S, 26.0f * S) * (0.4f + 0.6f * Fade);
+			const auto Point = [&](float T, float Offset) -> FVector2D
+			{
+				return FVector2D(Mid.X, Mid.Y) + Along2 * ((T - 0.5f) * Len) + Normal * (Bow * (1.0f - FMath::Square(T * 2.0f - 1.0f)) + Offset);
+			};
+			// a comet's shape: nothing at the start, full at three quarters, a quick close
+			const auto Width = [](float T) { return T < 0.75f ? FMath::Pow(T / 0.75f, 1.6f) : FMath::Pow((1.0f - T) / 0.25f, 0.6f); };
+			const int32 Steps = 18;
+			for (int32 Layer = 0; Layer < 2; ++Layer)
+			{
+				const float Wide = Layer == 0 ? 1.35f : 1.0f;
+				const float Inside = Layer == 0 ? -Thick * 0.28f : 0.0f;   // the red edge on the inside of the curve
+				const FLinearColor Ink = Layer == 0 ? FLinearColor(0.8f, 0.04f, 0.03f, 0.8f * Fade) : FLinearColor(1.0f, 0.98f, 0.95f, 0.97f * Fade);
+				TArray<FCanvasUVTri> Strip;
+				for (int32 Step = 0; Step < Steps; ++Step)
+				{
+					const float T0 = Sweep * Step / Steps, T1 = Sweep * (Step + 1) / Steps;
+					const float W0 = Thick * Wide * Width(T0) * 0.5f, W1 = Thick * Wide * Width(T1) * 0.5f;
+					const FVector2D A0 = Point(T0, W0 + Inside), B0 = Point(T0, -W0 + Inside);
+					const FVector2D A1 = Point(T1, W1 + Inside), B1 = Point(T1, -W1 + Inside);
+					FCanvasUVTri One;
+					One.V0_Pos = A0; One.V1_Pos = B0; One.V2_Pos = A1;
+					One.V0_Color = One.V1_Color = One.V2_Color = Ink;
+					Strip.Add(One);
+					FCanvasUVTri Two;
+					Two.V0_Pos = B0; Two.V1_Pos = B1; Two.V2_Pos = A1;
+					Two.V0_Color = Two.V1_Color = Two.V2_Color = Ink;
+					Strip.Add(Two);
+				}
+				FCanvasTriangleItem Stroke(Strip, GWhiteTexture);
+				Stroke.BlendMode = SE_BLEND_Translucent;
+				Canvas->DrawItem(Stroke);
+			}
 		}
 	}
 
