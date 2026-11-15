@@ -317,9 +317,38 @@ def bent_air(name):
     return path
 
 
+def dust(name):
+    """L2 (Nov 15): a mote of dust, lit by the room's lights (a translucent surface, not light of its own), so it is seen
+    only where a light passes through the air: in the moon's shafts at the windows. The particle gives its cover."""
+    mat, path = begin(name, unreal.BlendMode.BLEND_TRANSLUCENT)
+    mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+    mat.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE)
+    uv = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -900, 0)
+    middle = mel.create_material_expression(mat, unreal.MaterialExpressionConstant2Vector, -900, 140)
+    middle.set_editor_property("r", 0.5)
+    middle.set_editor_property("g", 0.5)
+    mask = mel.create_material_expression(mat, unreal.MaterialExpressionSphereMask, -650, 0)
+    mask.set_editor_property("attenuation_radius", 0.5)
+    mask.set_editor_property("hardness_percent", 30.0)
+    mel.connect_material_expressions(uv, "", mask, "A")
+    mel.connect_material_expressions(middle, "", mask, "B")
+    colour = mel.create_material_expression(mat, unreal.MaterialExpressionParticleColor, -650, 260)
+    cover = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -350, 200)
+    mel.connect_material_expressions(mask, "", cover, "A")
+    mel.connect_material_expressions(colour, "A", cover, "B")
+    pale = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -350, -100)
+    pale.set_editor_property("constant", unreal.LinearColor(0.85, 0.85, 0.82, 1.0))
+    mel.connect_material_property(pale, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(cover, "", unreal.MaterialProperty.MP_OPACITY)
+    mel.recompile_material(mat)
+    eal.save_asset(path)
+    return path
+
+
 noise = noise_texture()
 made = [dab("M_FXAdd", unreal.BlendMode.BLEND_ADDITIVE, 1.6),
         bent_air("M_FXBentAir"),
+        dust("M_FXDust"),
         # Laid over the picture with their light already weighed (alpha composite), not simply added to it:
         # stacked additive tongues summed to a white cloud.
         shaped("M_FXFlame", unreal.BlendMode.BLEND_ALPHA_COMPOSITE, FLAME, noise),

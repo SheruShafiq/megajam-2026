@@ -977,6 +977,10 @@ _mc = _moon.get_component_by_class(unreal.LocalLightComponent)
 _mc.set_editor_property("light_function_material", MOON_LIGHT)   # L3: branches swaying, rain on the pane (ac.MoonMotion 0: none)
 _mc.set_editor_property("light_function_scale", unreal.Vector(160.0, 160.0, 160.0))
 _moon.set_editor_property("tags", [unreal.Name("MoonMotion")])
+_dust = actors.spawn_actor_from_class(unreal.NiagaraActor, V(KIT, -150, -120, 120), unreal.Rotator(0, 0, 0))   # L2: dust in the shaft
+_dust.set_actor_label("Kitchen_Dust")
+_dust.get_component_by_class(unreal.NiagaraComponent).set_asset(eal.load_asset("/Game/FX/NS_Dust"))
+_dust.set_editor_property("tags", [unreal.Name("MoonDust")])
 lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0, shadows=False)
 lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
 # A home is in its small things: this is the minute the film asks the player to lose.
@@ -1068,6 +1072,10 @@ _mc = _moon.get_component_by_class(unreal.LocalLightComponent)
 _mc.set_editor_property("light_function_material", MOON_LIGHT)   # L3: branches swaying, rain on the pane (ac.MoonMotion 0: none)
 _mc.set_editor_property("light_function_scale", unreal.Vector(160.0, 160.0, 160.0))
 _moon.set_editor_property("tags", [unreal.Name("MoonMotion")])
+_dust = actors.spawn_actor_from_class(unreal.NiagaraActor, V(BED, 90, -260, 130), unreal.Rotator(0, 0, 0))   # L2: dust in the shaft
+_dust.set_actor_label("Bedroom_Dust")
+_dust.get_component_by_class(unreal.NiagaraComponent).set_asset(eal.load_asset("/Game/FX/NS_Dust"))
+_dust.set_editor_property("tags", [unreal.Name("MoonDust")])
 mark("Mark_BedroomWindow", BED, (-40, -BHY + 10, 172), 90)   # where the street is heard from: drips, a passing car
 # The soft top light used to be a bare point just under the lid and burnt a white patch into it.
 # Now it is a ceiling light that can be seen, shining down: no patch, and a rim on heads and shoulders.

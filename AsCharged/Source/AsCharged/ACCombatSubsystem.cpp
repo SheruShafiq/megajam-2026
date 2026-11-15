@@ -121,6 +121,26 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		static IConsoleVariable* MoonMotion = IConsoleManager::Get().RegisterConsoleVariable(TEXT("ac.MoonMotion"), 1,
 			TEXT("L3: the moonlight at the windows carries swaying branches and rain on the pane (1); 0: plain moonlight. Play start."), ECVF_Default);
+		// L2: the shafts the air shows and the dust in them (ac.Volumetric 0: neither)
+		static IConsoleVariable* Volumetric = IConsoleManager::Get().RegisterConsoleVariable(TEXT("ac.Volumetric"), 1,
+			TEXT("L2: the moon's shafts at the windows are seen in the air, with dust drifting in them (1); 0: neither. Play start."), ECVF_Default);
+		if (Volumetric->GetInt() == 0)
+		{
+			for (TActorIterator<AActor> It(&InWorld); It; ++It)
+			{
+				if (It->ActorHasTag(TEXT("MoonDust")))
+				{
+					It->SetActorHiddenInGame(true);
+				}
+				else if (It->ActorHasTag(TEXT("MoonMotion")))
+				{
+					if (ULightComponent* Light = It->FindComponentByClass<ULightComponent>())
+					{
+						Light->SetVolumetricScatteringIntensity(0.0f);
+					}
+				}
+			}
+		}
 		if (MoonMotion->GetInt() == 0)
 		{
 			for (TActorIterator<AActor> It(&InWorld); It; ++It)

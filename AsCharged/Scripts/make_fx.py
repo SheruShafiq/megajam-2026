@@ -420,6 +420,18 @@ def bullet_cut():
 
 
 RIBBONS = "/Script/Niagara.NiagaraRibbonRendererProperties"
+DUST = "/Game/FX/M_FXDust.M_FXDust"
+
+
+def dust_motes():
+    """L2 (his word, Nov 15): air you can see. Slow dust drifting in a room near its window, a mote at a time, each
+    for most of ten seconds; lit only by the room's lights, so it is seen where the moon's shaft passes through it."""
+    system = new_system("NS_Dust")
+    emitter(system, "Motes", rate=9, life=(7.0, 11.0), size=(0.7, 1.4), speed=(1.0, 4.0), cone=180.0, lift=-1.5, drag=0.6,
+            rgb="float3(1.0, 1.0, 1.0)", alpha="0.55 * sin(%s * 3.14159)" % AGE, material=DUST, radius=110.0, curl=6.0, sorted_=True)
+    return system
+
+
 
 
 def blade_trail():
@@ -444,7 +456,7 @@ def blade_trail():
 
 
 EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood, "water": water, "steam": steam,
-           "bulletcut": bullet_cut, "bladetrail": blade_trail}   # shot borrows a setting from sparks: keep the order
+           "bulletcut": bullet_cut, "bladetrail": blade_trail, "dust": dust_motes}   # shot borrows a setting from sparks: keep the order
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
