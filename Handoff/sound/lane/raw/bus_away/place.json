@@ -1,0 +1,7 @@
+{
+ "name": "bus_away",
+ "kind": "sfx",
+ "place": "the street's first second: the bus he stepped off closes its doors and pulls away",
+ "prompt": "A city bus at a stop at night: the doors close with a pneumatic hiss, the diesel engine revs and the bus pulls away on a wet road, fading into the distance, no voices, no music",
+ "seconds": 8.0
+}

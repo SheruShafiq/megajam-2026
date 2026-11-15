@@ -1,0 +1,7 @@
+{
+ "name": "fire_walls",
+ "kind": "sfx",
+ "place": "the fire: heard inside the walls before any flame shows, building",
+ "prompt": "A fire starting hidden inside the walls of a wooden house, heard from inside the room: at first only faint ticking and soft crackles behind plaster, slowly growing to muffled popping timber and a low rising roar, smoke hissing through gaps, no visible flames, no voices, no music",
+ "seconds": 15.0
+}

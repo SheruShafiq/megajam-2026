@@ -1,0 +1,7 @@
+{
+ "name": "tap_off",
+ "kind": "sfx",
+ "place": "the wash: the tap turned off",
+ "prompt": "An old metal bathroom tap turned off by hand: water flow stops with a short squeak of the handle, then a few drips into a porcelain basin, close, no voices",
+ "seconds": 1.5
+}

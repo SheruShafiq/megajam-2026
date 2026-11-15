@@ -1,0 +1,7 @@
+{
+ "name": "fire_take",
+ "kind": "sfx",
+ "place": "the fire: the moment the house takes, the first flame seen",
+ "prompt": "Fire breaking through a wall into a room: plaster and wood cracking and giving way, a deep soft whoomph as flames rush out and catch, then fierce crackling, close, no explosion, no voices, no music",
+ "seconds": 5.0
+}

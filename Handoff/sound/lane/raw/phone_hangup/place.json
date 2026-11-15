@@ -1,0 +1,7 @@
+{
+ "name": "phone_hangup",
+ "kind": "sfx",
+ "place": "the street: he cuts the call",
+ "prompt": "A mobile phone call ended outdoors: a single soft electronic click and the line going dead, close, no voices",
+ "seconds": 1.0
+}

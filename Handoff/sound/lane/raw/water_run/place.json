@@ -1,0 +1,7 @@
+{
+ "name": "water_run",
+ "kind": "loop",
+ "place": "the wash: water running into the basin while he washes",
+ "prompt": "Steady water running from a tap into a porcelain bathroom washbasin, constant flow, close, no squeaks, no voices, no music",
+ "seconds": 10.0
+}

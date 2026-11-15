@@ -3674,3 +3674,17 @@ continue line, the cue mark's timing, the pause margin, a death's note, Axon's p
 - **A build for him:** Shipping, `Packaged/AsCharged/Dev_AsCharged.zip` (660.9 MB), packaged in 1.5 min (iterative
   cook); run unattended from a clean folder, off-screen, to the end card (result below).
 **Tested and not.** Built; framed as above; not played by a person.
+
+### 2026-11-15, 02:30 to 03:00 by the PC clock: the street's sounds, the wash's tap, the fire's take (claude-sound, a lane, files only)
+**What was asked** (his word for parallel lanes, through claude-nvidia): S4's call as lines for his yes, then voiced;
+the street's air; A10's tap and running water; A12's fire. No editor, no game files: `Handoff/sound/lane/`.
+- **Nine sounds** (ElevenLabs sound effects v3 through fal, `make_lane_sounds.py`, one take each, **$0.142**): the
+  street's air (22 s loop), a neon sign's hum, the bus pulling away, the call cut; the tap on, water running (loop),
+  the tap off; the fire inside the walls, the house taking. Measured, not heard: no clipping, no stray voices
+  (whisper), loop seams within the file's own movement. The wall fire came out flat (-28 dB every second): given a
+  20 dB rise over 13 s here, free; the street's air high-passed at 35 Hz.
+- **The call:** ten lines, Clyde and the handler, in `street_call.md`, waiting for his yes; nothing voiced.
+- **Coached:** the brief asked for crackle "before any flame is seen"; his note 43 asks for no burning before the
+  flame, so the wiring starts every fire sound at the take and fades the roar in over 8 s. The wash has a jug in the
+  code ("a washstand has no tap"); a tap is the driver's set call. Both in `WIRING.md`.
+**Tested and not.** Measured only; not imported, not heard in the game, not played.
