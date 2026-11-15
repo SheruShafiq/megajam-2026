@@ -767,6 +767,18 @@ if HOUSE_IN:
         house_piece(_name, tuple(_p["at"]), _p["yaw"],
                     # the stair's steps are for the eye: he walks the unseen ramp below, held by the unseen rail
                     solid=not _name.endswith(("Glass", "Curtains", "Life", "Rug")) and not _name.startswith(("Sign_", "Backdrop", "Stair")))
+    # A2 (his note 25, the night through the bedroom's windows; Nov 15): the hotel across the yard is seen only through
+    # glass, and in its own dark paint at the film's exposure it was a void with a sign and two windows floating in it (a
+    # 30 000 cd lamp on it barely drew its frames). Painted as a theatre's backcloth is: its brick, stone, frames and yard
+    # carry a dim moonlit light of their own; its lit windows and its sign keep theirs.
+    for _a in actors.get_all_level_actors():
+        if _a.get_actor_label() == "House_Backdrop_Hotel":
+            _c = _a.static_mesh_component
+            _night = {"Brick": glow("Backdrop_Brick", (0.30, 0.17, 0.14), 3.2), "Marble": glow("Backdrop_Stone", (0.40, 0.42, 0.48), 2.6),
+                      "Paint": glow("Backdrop_Paint", (0.26, 0.28, 0.34), 2.4), "Yard": glow("Backdrop_Yard", (0.09, 0.10, 0.13), 2.0)}
+            for _i, _slot in enumerate(_c.get_material_slot_names()):
+                if str(_slot) in _night:
+                    _c.set_material(_i, _night[str(_slot)])
     # the doors: the front shut, the kitchen's standing open into the kitchen, the bedroom's shut until he opens it
     _d = HOUSE_PLAN["doors"]
     # Nov 14 evening, his note: "I don't wanna be able to leave the kitchen until the dialogue finishes, only then I should be

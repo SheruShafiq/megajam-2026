@@ -2733,6 +2733,9 @@ void AACDirector::TickBeat(float Step)
 				Wife->SetActorRotation(FRotator(0.0f, ToHim.Rotation().Yaw, 0.0f));
 				Wife->LockPose(EACPose::Plead, false);
 				Wife->PlayClip(TEXT("Fall_Knees"), 0.0f, 0.3f, true, false, 30.0f);   // already down: the clip's last frame, held
+				// A7 (his second play: "Vee seen standing then snapping to her knees"): the cut's first frame drew her last pose
+				// before the clip took hold; she is shown once it has
+				Wife->SetActorHiddenInGame(true);
 				// (the video clip of him over her held the gun at his side, "not the posture of someone about to shoot":
 				// his aim, the one he praised in her fall, held on her instead)
 				FrameTwoShot(Player, Wife);
@@ -2743,6 +2746,10 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 1 && !bPressed)
 		{
+			if (Wife && Wife->IsHidden() && After(0.08f))
+			{
+				Wife->SetActorHiddenInGame(false);   // A7: on her knees from the first frame she is seen
+			}
 			AimAtExhibit();   // held on her every frame: the mouse no longer turns him (his second play)
 			if (After(0.6f))
 			{
@@ -2847,8 +2854,12 @@ void AACDirector::TickBeat(float Step)
 			Cut(TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused"));
 			NextStep();
 		}
-		else if (StepIndex == 1 && After(0.9f) && Pressed())
+		else if (StepIndex == 1 && After(0.9f) && (Pressed(TEXT("F  walk away")) || After(4.6f)))
 		{
+			// A13: the prompt had no verb ("F —" on the picture) and the exhibit waited for ever; as the other exhibits
+			// (idea 78) it goes on by itself. The court's cut makes him walk away; the night's will say he did not run.
+			Prompt.Reset();
+			bWaitingForButton = false;
 			Pose(Player, EACPose::Walk0);
 			NextStep();
 		}
@@ -3015,7 +3026,8 @@ void AACDirector::TickBeat(float Step)
 
 	case EACBeat::DuelTwo:
 		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
-		Tip = FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon is gone. Up, to the roof.")
+		// A13: "Axon is gone" waited for him to be gone (it showed while he still limped in the doorway)
+		Tip = Brother && Brother->HasFled() && FPlatformTime::Seconds() < FledShownUntil ? TEXT("Axon is gone. Up, to the roof.")
 			: (After(14.0f) ? TEXT("") : TEXT("Axon turns every shot away. Aim for his legs."));
 		if (Brother && !bVeePleaded && Brother->GetHealth01() < 0.999f && !Brother->HasFled())
 		{
@@ -3046,7 +3058,7 @@ void AACDirector::TickBeat(float Step)
 			bBrotherGone = Brother->HasFled();
 			UACSoundBank::Play(this, TEXT("flee"), 0.6f);
 			Say(TEXT("AXON"), TEXT("I'm sorry, Clyde. I'm sorry!"));   // sorry to the man he came to kill; he leaves his sister to it (Nov 13: "I had no idea Axon ran upstairs")
-			FledShownUntil = FPlatformTime::Seconds() + 6.0;
+			FledShownUntil = FPlatformTime::Seconds() + 12.0;   // from his first step out: his limp takes some of it
 		}
 		if (Player && Player->GetMeter() >= 0.999f && !Player->IsDead() && !(Combat && Combat->IsInCut()))
 		{
@@ -3095,7 +3107,7 @@ void AACDirector::TickBeat(float Step)
 			bSorrySaid = true;
 			UACSoundBank::Play(this, TEXT("flee"), 0.35f);
 			Say(TEXT("AXON"), TEXT("I'm sorry, Clyde. I'm sorry!"));
-			FledShownUntil = FPlatformTime::Seconds() + 6.0;
+			FledShownUntil = FPlatformTime::Seconds() + 12.0;   // from his first step out: his limp takes some of it
 		}
 		if (StepIndex == 0 && Wife && Wife->IsSpent())
 		{
@@ -3397,6 +3409,13 @@ void AACDirector::TickBeat(float Step)
 			SetFire(true);
 			UACSoundBank::Play(this, TEXT("ignite"), 0.7f);
 			UACSoundBank::Ambience(this, TEXT("amb_fire"), 0.8f, 0.6f);   // the fire is heard from when it is lit (his note 43)
+			if (Player)
+			{
+				// A12, his note 43 ("a weird pose as soon as you set the house ablaze"): the match's last frame, crouched at the
+				// step, was held through "He did not run." He rises as the hall takes and stands still, watching it burn.
+				Player->StopClip(0.7f);
+				Player->LoopClip(TEXT("Vid_ClydeDock"), 0.7f);
+			}
 			Say(TEXT(""), TEXT("He did not run."));
 			Cue();   // idea 72
 			NextStep();
@@ -3738,7 +3757,7 @@ void AACDirector::TickBeat(float Step)
 			Say(TEXT("THE COURT"), TEXT("The defendant will answer now. How do you plead?"));
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(2.4f) && Pressed())
+		else if (StepIndex == 2 && After(2.4f) && Pressed(TEXT("F  answer")))   // A13: a verb, as the court's first plea has
 		{
 			// His note 17 (Nov 14): the last gavel, close, going up and coming down as "As charged" is said; on the
 			// blow a hard cut to the title, which slowly comes toward us (a trailer's cut).
