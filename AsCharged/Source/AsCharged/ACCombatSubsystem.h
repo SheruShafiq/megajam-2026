@@ -58,6 +58,11 @@ public:
 	/** A spray of sparks (a particle system). They freeze with the game during hitstop, then fly. */
 	void Sparks(const FVector& At, const FVector& Toward, int32 Count, float Speed);
 
+	/** L1 (Nov 15): a bullet cut out of the air with the knife. Toward: back down the bullet's line. Bent air, sparks that
+	 *  strike the floor and skitter, embers that light the floor and his face as they die (NS_BulletCut). ac.BulletCut 0:
+	 *  the old spray of sparks. */
+	void BulletCut(const FVector& At, const FVector& Toward);
+
 	/** A shot (a particle system): the bullet's line, the flash at the muzzle, burning powder, smoke; and its light. */
 	void Tracer(const FVector& From, const FVector& To);
 
@@ -92,6 +97,7 @@ private:
 	UPROPERTY() TObjectPtr<UNiagaraSystem> SparksFx;
 	UPROPERTY() TObjectPtr<UNiagaraSystem> ShotFx;
 	UPROPERTY() TObjectPtr<UNiagaraSystem> BloodFx;
+	UPROPERTY() TObjectPtr<UNiagaraSystem> BulletCutFx;
 	UPROPERTY() TObjectPtr<class UMaterialInterface> StainMaterial;   // M_FXBloodStain, made by Scripts/make_fx_materials.py
 	TArray<TWeakObjectPtr<AActor>> LiftedWalls;
 	TArray<TWeakObjectPtr<AActor>> StageWalls;

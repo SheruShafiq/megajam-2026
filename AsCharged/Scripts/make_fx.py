@@ -8,6 +8,7 @@ engine template, has its template emitters removed, and gets its own emitters (e
 Written during the jam (2026-11-12), after the first fire (cones moved by code) was rightly thrown out.
 """
 import argparse
+import json
 import os
 import sys
 
@@ -353,7 +354,73 @@ def steam():
     return system
 
 
-EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood, "water": water, "steam": steam}   # shot borrows a setting from sparks: keep the order
+COLLISION = "/Niagara/Modules/Collision/Collision.Collision"
+LIGHTS = "/Script/Niagara.NiagaraLightRendererProperties"
+BENT = "/Game/FX/M_FXBentAir.M_FXBentAir"
+
+
+def fix_order(system):
+    """A module added by tool lands under the solver; take the editor's own fixes (move it above), one at a time."""
+    for _ in range(8):
+        fixable = [(issue, fix) for issue in call("GetStackIssues", {"system": ref(system)})["issues"]
+                   if issue["severity"] == "Error" for fix in issue.get("fixes", []) if fix.get("style") == "Fix"]
+        if not fixable:
+            return
+        issue, fix = fixable[0]
+        try:
+            call("ApplyStackIssueFix", {"system": ref(system), "issueId": issue["issueId"], "fixId": fix["fixId"]})
+        except RuntimeError as error:
+            if "No stack issue" not in str(error):
+                raise
+
+
+def collide(system, name, restitution, friction):
+    """The engine's collision module on a burst: the particles meet the floor and walls (traced against the world, as
+    the emitters run on the CPU), bounce by restitution and slide by friction."""
+    call("AddModule", {"moduleLocationRef": stack(system, name, "ParticleUpdateScript"), "moduleAsset": ref(COLLISION)})
+    set_input(system, name, "ParticleUpdateScript", "Collision", "Restitution", f(restitution))
+    set_input(system, name, "ParticleUpdateScript", "Collision", "Friction", f(friction))
+    fix_order(system)
+
+
+def bullet_cut():
+    """L1 (his word, Nov 15: the bullet cut is the best moment in the game). Where the knife meets the bullet, along the
+    system's forward (X: back down the bullet's line): a ring of bent air that opens and is gone in a fifth of a second;
+    the white-hot fan as NS_Sparks throws it, whose streaks now strike the floor and skitter along it; a few heavier
+    sparks thrown low that bounce and slide; and three or four embers that each carry a small light, so the floor and
+    his face are lit by them as they die. In the picture's terms (mid grey 5). The game sets Count and Speed."""
+    system = new_system("NS_BulletCut")
+    user(system, Count=16, Speed=520.0)
+    burst(system, "Streaks", count="User.Count * 2.5", life=(0.3, 0.8), size=((1.4, 12.0), (2.2, 26.0)),
+          speed=("User.Speed * 0.7", "User.Speed * 2.6"), cone=55, gravity=-1200, drag=1.1,
+          rgb="lerp(lerp(float3(90.0, 80.0, 60.0), float3(70.0, 36.0, 10.0), saturate(%s * 3.0)), float3(30.0, 6.0, 1.0), saturate(%s * 1.6 - 0.4))" % (AGE, AGE),
+          alpha="saturate((1.0 - %s) * 2.5)" % AGE, material=ADD, stretch=True)
+    collide(system, "Streaks", restitution=0.35, friction=0.2)
+    burst(system, "Skitter", count="max(User.Count / 2, 6)", life=(0.8, 1.4), size=((1.6, 5.0), (2.4, 10.0)),
+          speed=("User.Speed * 0.5", "User.Speed * 1.3"), cone=75, gravity=-1500, drag=0.5,
+          rgb="lerp(float3(80.0, 52.0, 18.0), float3(24.0, 4.0, 0.6), saturate(%s * 1.3))" % AGE,
+          alpha="saturate((1.0 - %s) * 2.0)" % AGE, material=ADD, stretch=True)
+    collide(system, "Skitter", restitution=0.3, friction=0.12)
+    burst(system, "Embers", count=4, life=(0.9, 1.3), size=((3.2, 3.2), (4.6, 4.6)),
+          speed=("User.Speed * 0.15", "User.Speed * 0.45"), cone=75, gravity=-980, drag=0.8,
+          rgb="lerp(float3(60.0, 30.0, 8.0), float3(14.0, 2.4, 0.3), %s)" % AGE,
+          alpha="saturate((1.0 - %s) * 1.6)" % AGE, material=ADD)
+    collide(system, "Embers", restitution=0.25, friction=0.4)
+    # NOT DONE (Nov 15, 02:00): the embers' own light. The engine's light renderer on this emitter (radius 100, the
+    # ember's colour, up to 30 times brighter) lit nothing in the game's view in three tests; time-boxed out. The cut's
+    # lamp (UACCombatSubsystem::ClashLight) still lights him at the cut. Next: find why, or pooled point lights.
+    burst(system, "Flash", count=1, life=(0.06, 0.07), size=((44, 44), (54, 54)), speed=(0, 0), cone=1, gravity=0, drag=0,
+          rgb="float3(60.0, 50.0, 36.0)", alpha="pow(saturate(1.0 - %s), 2.0)" % AGE, material=ADD)
+    burst(system, "Glint", count=1, life=(0.09, 0.11), size=((150, 4), (190, 5)), speed=(0, 0), cone=1, gravity=0, drag=0,
+          rgb="float3(40.0, 34.0, 24.0)", alpha="pow(saturate(1.0 - %s), 1.5)" % AGE, material=ADD)
+    # The ring: one sprite facing the lens; the material opens the ring as the particle ages (its alpha is the life left).
+    burst(system, "BentAir", count=1, life=(0.2, 0.22), size=((80, 80), (80, 80)), speed=(0, 0), cone=1, gravity=0, drag=0,
+          rgb="float3(1.0, 1.0, 1.0)", alpha="saturate(1.0 - %s)" % AGE, material=BENT, sorted_=True)
+    return system
+
+
+EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood, "water": water, "steam": steam,
+           "bulletcut": bullet_cut}   # shot borrows a setting from sparks: keep the order
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

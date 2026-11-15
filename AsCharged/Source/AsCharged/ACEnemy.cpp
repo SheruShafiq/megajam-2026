@@ -799,7 +799,7 @@ void AACEnemy::Strike()
 		}
 		if (bLastParried)
 		{
-			Combat->Sparks(Guard, Muzzle - Guard, 14, 520.0f);
+			Combat->BulletCut(Guard, Muzzle - Guard);   // L1: bent air, skittering sparks, embers that light the floor
 			UACSoundBank::Play(this, TEXT("ricochet"), 0.9f, 1.0f, 0.06f);
 		}
 	}

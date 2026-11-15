@@ -269,8 +269,57 @@ def stain(name, picture):
     return path
 
 
+BENT = """
+float2 d = UV - 0.5;
+float r = length(d) * 2.0;                       // 0 at the middle, 1 at the sprite's rim
+float at = 0.25 + 0.68 * (1.0 - Life);           // the ring opens as the particle ages (Life: 1 at birth, 0 at death)
+float ring = saturate(1.0 - abs(r - at) / 0.14);
+ring *= ring * saturate((1.0 - r) * 8.0);        // nothing at the sprite's edge
+float2 dir = d / max(length(d), 1e-4);
+return float3(dir * ring * Strength * Life, 0.0);
+"""
+
+
+def bent_air(name):
+    """L1 (Nov 15): the ring of bent air where the knife meets the bullet. Draws nothing of its own: the picture behind
+    is pushed outward across a thin ring (refraction as a screen offset), as much as the particle's alpha says."""
+    mat, path = begin(name, unreal.BlendMode.BLEND_TRANSLUCENT)
+    mat.set_editor_property("refraction_method", unreal.RefractionMode.RM_2D_OFFSET)
+    node = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -500, 0)
+    node.set_editor_property("code", BENT.strip())
+    node.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    pins = []
+    for pin in ("UV", "Life", "Strength"):
+        item = unreal.CustomInput()
+        item.set_editor_property("input_name", pin)
+        pins.append(item)
+    node.set_editor_property("inputs", pins)
+    uv = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -900, -100)
+    colour = mel.create_material_expression(mat, unreal.MaterialExpressionParticleColor, -900, 60)
+    strength = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, 220)
+    strength.set_editor_property("parameter_name", "Strength")
+    strength.set_editor_property("default_value", 0.06)
+    mel.connect_material_expressions(uv, "", node, "UV")
+    mel.connect_material_expressions(colour, "A", node, "Life")
+    mel.connect_material_expressions(strength, "", node, "Strength")
+    offset = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -250, 0)
+    for channel, on in (("r", True), ("g", True), ("b", False), ("a", False)):
+        offset.set_editor_property(channel, on)
+    mel.connect_material_expressions(node, "", offset, "")
+    mel.connect_material_property(offset, "", unreal.MaterialProperty.MP_REFRACTION)
+    zero = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -250, 200)
+    zero.set_editor_property("r", 0.0)
+    mel.connect_material_property(zero, "", unreal.MaterialProperty.MP_OPACITY)
+    black = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -250, 300)
+    mel.connect_material_property(black, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.recompile_material(mat)
+    eal.save_asset(path)
+    return path
+
+
 noise = noise_texture()
 made = [dab("M_FXAdd", unreal.BlendMode.BLEND_ADDITIVE, 1.6),
+        bent_air("M_FXBentAir"),
         # Laid over the picture with their light already weighed (alpha composite), not simply added to it:
         # stacked additive tongues summed to a white cloud.
         shaped("M_FXFlame", unreal.BlendMode.BLEND_ALPHA_COMPOSITE, FLAME, noise),

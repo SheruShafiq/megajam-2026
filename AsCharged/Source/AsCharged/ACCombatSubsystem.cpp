@@ -207,6 +207,7 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	SparksFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Sparks.NS_Sparks"));
 	ShotFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Shot.NS_Shot"));
 	BloodFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Blood.NS_Blood"));
+	BulletCutFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_BulletCut.NS_BulletCut"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	StainMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/M_FXBloodStain.M_FXBloodStain"));
 	LastRealSeconds = FPlatformTime::Seconds();
 }
@@ -225,6 +226,32 @@ void UACCombatSubsystem::Sparks(const FVector& At, const FVector& Toward, int32 
 		Fx->SetVariableInt(TEXT("User.Count"), Count);
 		Fx->SetVariableFloat(TEXT("User.Speed"), Speed);
 		Fx->Activate(true);
+	}
+}
+
+static TAutoConsoleVariable<int32> CVarACBulletCut(TEXT("ac.BulletCut"), 1,
+	TEXT("L1 (Nov 15): a bullet cut out of the air throws bent air, sparks that skitter on the floor and embers that light it (1); 0: the old spray of sparks."));
+
+void UACCombatSubsystem::BulletCut(const FVector& At, const FVector& Toward)
+{
+	if (!BulletCutFx || CVarACBulletCut.GetValueOnGameThread() == 0)
+	{
+		Sparks(At, Toward, 14, 520.0f);
+		return;
+	}
+	// Thrown back down the bullet's line and a little up, so the fan arcs before it falls and skitters.
+	const FVector Axis = (Toward.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector) + FVector(0.0, 0.0, 0.25)).GetSafeNormal();
+	if (UNiagaraComponent* Fx = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), BulletCutFx, At, Axis.Rotation(),
+		FVector::OneVector, true, false, ENCPoolMethod::AutoRelease))
+	{
+		Fx->SetVariableInt(TEXT("User.Count"), 16);
+		Fx->SetVariableFloat(TEXT("User.Speed"), 520.0f);
+		Fx->Activate(true);
+	}
+	if (ClashLight)
+	{
+		ClashLight->SetActorLocation(At);
+		ClashGlow = FMath::Max(ClashGlow, 1.3f);
 	}
 }
 
