@@ -105,14 +105,14 @@ In this order; time-box: guns right in every scene by 05:00, or `ac.GunHold 0` (
       own log): whenever a pistol is out, barrel to forearm under 15 degrees, barrel to target under 2 degrees while
       aiming, grip's middle to the palm under 1.5 cm, wrist inside the limits `cast_hand_check.py` already has. A
       breach prints the beat and the time. Not done until an unattended run prints none.
-- [ ] **P4. His eye, once:** one sheet of twelve close-ups from the game's camera in the game's light (the six
+- [~] (claude-main, Nov 15 01:25: the sheet is `devlog/look/nov15/p4_gun_sheet.jpg`; no reload caught; waits for his yes or no per tile) **P4. His eye, once:** one sheet of twelve close-ups from the game's camera in the game's light (the six
       moments above, the roof, the 114, a reload, a walk with it lowered). He says yes or no per tile. "Built, not
       played" until then.
 - [x] (claude-main: Clyde's left a hammer grip, Vee's right reverse, solved like the guns) **P5. The knives the same way** (Clyde's left, Vee's): the handle in the fist, not the guard.
 - [x] (claude-main: Axon's plea, Clyde's knife stance, Clyde before the house, from generated video) **P6. Only then, the worst five body poses,** not a pass over everything: Axon on the roof (both fists up,
       nothing in them), Clyde idle in the 114 (both arms hanging stiff, away from his body), and three the driver
       picks from the same run. His dock pose stays: he loves it.
-- [ ] **P7. Clyde's glove can be read (his yes, Nov 14, 22:45: "Yes, add it"), before P4's sheet.** It is black on a
+- [x] (claude-main, Nov 15 00:55: in the figure material; framed lowered, dark and close; not played) **P7. Clyde's glove can be read (his yes, Nov 14, 22:45: "Yes, add it"), before P4's sheet.** It is black on a
       black coat and cannot be seen lowered or in the dark. A grey knuckle line like the coat's seams: the edges of
       the fingers and the knuckles, in the ink the coat already has, no more than that; his model is not
       regenerated or reshaped. In the material first (the glove's own edge light, tuned at the film's grey of 5);
@@ -168,7 +168,7 @@ order, cheapest and surest first; what is not in by gate four (Nov 15, 14:00) is
 film, so it gets real light; the court stays flat (theme). Night only, fights first. Estimate 3.5 h, so count 6; still
 under the 14:00 rule: what is not in by gate four is not done. Each piece: frames from the player's camera, in
 motion; slow and steady (no jitter: his tone rule). Through `make_fx.py` / `make_sets.py`, Niagara and materials only.
-- [ ] **L1. The bullet cut is the best moment in the game** (ideas 3 and 12, 1 h): a ring of bent air where the
+- [~] (claude-main, Nov 15 01:15: bent air, sparks that skitter, embers, `ac.BulletCut`; NOT the embers' own light, see the dev log) **L1. The bullet cut is the best moment in the game** (ideas 3 and 12, 1 h): a ring of bent air where the
       blade meets the bullet; the sparks collide with the floor and skitter; three or four carry a small light
       that lights the floor and his face as they die. Tuned for the film's grey of 5.
 - [ ] **L2. Air you can see** (idea 10, 1 h): volumetric light shafts with slow dust through the bedroom window and

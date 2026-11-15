@@ -3648,3 +3648,29 @@ Vee's end, Vee's knife, the title, the handover, a death. Not played. The 114's 
   tone note. 74 had been tried and taken out (breath does not show in the roof's light).
 **Tested and not.** Built and compiled; the whole film run unattended off-screen for the GUNCHECK count; framed: the
 continue line, the cue mark's timing, the pause margin, a death's note, Axon's plea, the knife stance. Not played.
+
+### 2026-11-15, 00:50 to 01:25 by the PC clock: Clyde's glove, the bullet cut, the sheet for his eye, a build for him (claude-main, driving)
+**What the human did.** Asked for status; then: "Lovely work, I am available to test whenever you are done."
+**What the AI did (Claude Opus 5.5).**
+- **P7, Clyde's glove reads** (his yes, Nov 14 22:45). The figure material turned anything painted as dark as the skin
+  to true black, and his gloves are painted that dark. Now, only on that black and only in a sphere round each of
+  Clyde's hands (placed each frame from the wrist and the middle knuckle, as the eyes are), a grey line where the
+  surface turns away from the eye: the edges of the fingers and the knuckles, the normal map's own knuckles included.
+  In the base colour, so it takes the room's light as the coat's seams do, with a little light of its own so it still
+  reads in the dark. Framed lowered in the bedroom, on the roof at night and close: the hand reads, at about the
+  brightness of the coat's seams. `ac.GloveInk 0` restores the black glove; 2 is twice as bright.
+- **L1, the bullet cut, as its own effect** (`NS_BulletCut`, `make_fx.py`): a ring of bent air that opens and is gone
+  in a fifth of a second (`M_FXBentAir`: the picture pushed outward across a thin ring, refraction as a screen offset);
+  the white-hot fan thrown back down the bullet's line, its streaks striking the floor and skittering (the engine's
+  collision module); heavier sparks thrown low that bounce and slide; embers; the flash; the cut's lamp lights him.
+  Framed on the roof from the player's camera, slowed. `ac.BulletCut 0` brings back the old spray.
+  **Not done:** the embers' own light. The engine's particle light renderer on them (radius 100, their colour, up to
+  thirty times brighter) lit nothing in the game's view in three tests; time-boxed out. Next: find why, or carry
+  pooled point lights.
+- **P4, the sheet for his eye:** `devlog/look/nov15/p4_gun_sheet.jpg`, twelve close-ups in the game's light (both
+  exhibits, the bedroom lowered and raised, his own aim, Axon at the door, the roof, its end, the 141, a walk, Vee's
+  knife). The reload has no input action of its own and the test hand that cuts every shot keeps him mid-deflect, so
+  no reload was caught: he will see it in play.
+- **A build for him:** Shipping, `Packaged/AsCharged/Dev_AsCharged.zip` (660.9 MB), packaged in 1.5 min (iterative
+  cook); run unattended from a clean folder, off-screen, to the end card (result below).
+**Tested and not.** Built; framed as above; not played by a person.
