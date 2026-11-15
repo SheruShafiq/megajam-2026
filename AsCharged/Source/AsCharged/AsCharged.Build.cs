@@ -26,6 +26,10 @@ public class AsCharged : ModuleRules
 		bool bDLSS = Directory.Exists(Path.Combine(ModuleDirectory, "..", "..", "Plugins", "DLSS"));
 		if (bDLSS) { PrivateDependencyModuleNames.Add("DLSSBlueprint"); }
 		PublicDefinitions.Add("AC_WITH_DLSS=" + (bDLSS ? "1" : "0"));
+		// Frame generation and low latency (NVIDIA Streamline), the same way: used when the folders are there.
+		bool bDLSSG = Directory.Exists(Path.Combine(ModuleDirectory, "..", "..", "Plugins", "StreamlineDLSSG"));
+		if (bDLSSG) { PrivateDependencyModuleNames.AddRange(new string[] { "StreamlineBlueprint", "StreamlineDLSSGBlueprint", "StreamlineReflexBlueprint" }); }
+		PublicDefinitions.Add("AC_WITH_DLSSG=" + (bDLSSG ? "1" : "0"));
 
 		PublicIncludePaths.AddRange(new string[] { "AsCharged" });
 	}

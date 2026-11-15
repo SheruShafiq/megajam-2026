@@ -1,0 +1,29 @@
+gpu: Sunshine Virtual Display Driver
+picture: 1512 x 982, quality 3 (-1 means mixed), measured cpu 216 gpu 1307
+upscaler: DLSS at 100% (DLSS plugin in this build, support: Supported, switch: on)
+frame generation: DLSS-FG support Supported, mode Off, frames presented 1, 38 Hz; Reflex Enabled (support Supported); over the run: 14756 frames, 3624 with the window focused, 0 presenting generated frames (most 1 per rendered frame)
+beat  frames  mean_ms  worst_ms  over_16ms  over_33ms
+   1     355    14.67      71.9         67          6
+   2    1883    11.88      31.3         80          0
+   3     616    11.38      33.5         20          1
+   4     328    11.95      23.8         14          0
+   5     585    13.89      33.1        118          0
+   6     295    14.52      37.1         65          1
+   7     594    15.34      33.8        183          2
+   8      70    18.48      40.1         35          2
+   9     527    18.65      47.9        268         29
+  10    1470    21.85      40.8       1163         41
+  11    1416    22.86      40.3       1315         20
+  12      71    23.16      42.3         63          3
+  13     840    23.83      42.4        792         23
+  14      44    24.48      34.5         42          1
+  15     479    23.69      42.6        463         10
+  16     667    23.25      34.5        637          1
+  17     219    19.97      33.8        144          1
+  18     697    20.69     103.8        467         34
+  19     451    22.96      43.1        387         18
+  20     542    22.04      37.6        443         18
+  21    1402    23.37     269.2       1324         71
+  22     256    29.40      44.4        256         29
+  23     124    27.15      35.4        124          2
+ all   13931    19.38

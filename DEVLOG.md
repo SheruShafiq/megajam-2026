@@ -132,7 +132,7 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 | Cinzel (Regular, Bold), by The Cinzel Project Authors | Downloaded 2026-11-12 from github.com/NDISCOVER/Cinzel (`fonts/ttf`), the family's own repository; licence file from github.com/google/fonts (`ofl/cinzel`) | SIL Open Font License 1.1, no reserved font name; the licence ships in the build as `Content/Fonts/OFL-Cinzel.txt` | The title, title cards, HELD, CUT, the small red labels, the settings headings, the start-up picture |
 | Courier Prime (Regular, Bold, Italic), by The Courier Prime Project Authors | Downloaded 2026-11-12 from github.com/google/fonts (`ofl/courierprime`) | SIL Open Font License 1.1, no reserved font name; ships as `Content/Fonts/OFL-CourierPrime.txt` | The charges as the court writes them, the count, TAKE n, keycaps, numbers, the end card's credit |
 | Roboto (Light, Regular, Italic, Bold) | Ships with Unreal Engine 5.9 (`Engine/Content/EngineFonts`, `Engine/Content/Slate/Fonts`); nothing was downloaded | Apache License 2.0 (`Engine/Source/ThirdParty/Licenses/ROBOTO_License.txt`) | All on-screen lettering; the start-up picture |
-| NVIDIA DLSS Unreal Engine plugin 8.7.2 (`Plugins/DLSS`, `Plugins/StreamlineNGXCommon`; ships `nvngx_dlss.dll`, `nvngx_dlssd.dll`) | NVIDIA, `2026.07.21_UE5.8_DLSS4.5Plugin_v8.7.2.zip` from developer.nvidia.com (URL in `tools/dlss59-port.ps1`); added 2026-11-12 | NVIDIA RTX SDK License (`Documentation/NVIDIA RTX SDK EULA.pdf` in the zip) | Renders the picture at two thirds size and upscales it on RTX cards. Not in git: restored from the zip |
+| NVIDIA DLSS Unreal Engine plugin 8.7.2 (`Plugins/DLSS`, `Plugins/StreamlineNGXCommon`, and since Nov 15 `Plugins/StreamlineCore`, `StreamlineDLSSG`, `StreamlineReflex` for frame generation and Reflex; ships `nvngx_dlss.dll`, `nvngx_dlssd.dll`, `nvngx_dlssg.dll`, `sl.*.dll`) | NVIDIA, `2026.07.21_UE5.8_DLSS4.5Plugin_v8.7.2.zip` from developer.nvidia.com (URL in `tools/dlss59-port.ps1`); added 2026-11-12 | NVIDIA RTX SDK License (`Documentation/NVIDIA RTX SDK EULA.pdf` in the zip) | Renders the picture at two thirds size and upscales it on RTX cards. Not in git: restored from the zip |
 | Lato (Regular, Bold), by Łukasz Dziedzic | Downloaded 2026-11-14 from github.com/google/fonts (`ofl/lato`); added by claude-notes | SIL Open Font License 1.1; ships as `Content/Fonts/OFL-Lato.txt` | The subtitles, since Nov 14 |
 | Permanent Marker (Regular), by Font Diner | Downloaded 2026-11-14 from github.com/google/fonts (`apache/permanentmarker`); added by claude-ui | Apache License 2.0; ships as `Content/Fonts/Apache-PermanentMarker.txt` | Staged for the UI theme's pencil hand (the director's marks); not yet drawn by the game |
 
@@ -3800,3 +3800,52 @@ anything happened, he refused. **Built, not played.**
 it in the driver's checkout as well. Mine is reverted (5e56f66a; its $0.018 of voice lines stays in the ledger) and the
 lane's is merged (27162120): the street opening is claude-street2's work, not mine. Lesson kept: read NOW.md again
 before starting a large item.
+
+### 2026-11-15, 02:27 to 03:20 by the PC clock: frame generation, low latency, and the upscaler's plain words (claude-fg, a lane in `D:/code/UGJ-lane-fg`)
+**What the human did.** Said yes to N1 and N3 (02:30, 02:45, via claude-nvidia) and to lanes ("start parallel lanes
+that won't conflict or wait on each other"). Did not play this.
+**What the AI did (Claude Opus 5.5, lane `claude-fg`, branch `lane/fg`, its own editor port 18062).**
+- **N3, the settings' words.** The upscaler's help now reads: "AI upscaling renders fewer pixels and rebuilds the full
+  picture with a neural network on your graphics card's AI cores: higher frame rates, sharper than the engine's own
+  upscaler." followed by a live line from `ACUpscale`: "On this machine: running." / "available, switched off; the
+  engine's upscaler is used." / "not available on this graphics card; the engine's upscaler is used." A new line,
+  **Frame generation**, sits under it, on by default, written the same way, with its own live line. No vendor names on
+  screen (rule 15d); they stay in this log and the entry form. Frames: `devlog/look/nov15/fg_settings_upscaler.jpg`,
+  `fg_settings_framegen.jpg` (taken in the lane's `-game` run with the two rows selected; the selection was a
+  temporary, uncommitted change to `-ACMenuShots`).
+- **N1, NVIDIA DLSS Frame Generation and Reflex.** `StreamlineCore`, `StreamlineDLSSG`, `StreamlineReflex` from NVIDIA's
+  DLSS 4.5 plugin zip 8.7.2 (`D:\t\dl\plugin.zip`), ported with `tools/dlss59-port.ps1` (format casts, 5.9.0 stamps),
+  enabled as optional in the `.uproject`, linked by `AsCharged.Build.cs` only when the folders are there
+  (`AC_WITH_DLSSG`, as `AC_WITH_DLSS`). `ACUpscale` asks for 2x frame generation where the card supports it (RTX 40/50;
+  the plugin says not supported elsewhere and the line is greyed "needs one of the newest graphics cards") and puts
+  Reflex low-latency mode on wherever the card has it. `-ACFG=0/1` forces it for a test run. This reverses the Nov 12
+  decision to keep these folders out (risk on a judge's machine): the human asked for every RTX feature we can ship.
+- The frame report (`selfplay_frames.txt`) now names frame generation's state and counts, over the run, the frames
+  with the window focused and the frames that presented a generated frame: the plugin stands frame generation down
+  whenever the window does not have focus (`FApp::HasFocus`), so an unattended run in the background shows nothing.
+**Proof, packaged Shipping build** (`Packaged/fg/AsCharged_fg.zip`, 667.3 MB; packaged in 3.9 min, a first cook of the
+lane; the Streamline DLLs add about 6 MB to the zip), run from a clean folder to the end card, windowed, silent, on this
+PC's RTX 40-series laptop GPU (Ada), with three editors and other lanes' work running, so the numbers are relative:
+
+| run | frame generation | window focused | frames presenting a generated frame | mean ms per rendered frame | rendered fps | shown fps (focused) |
+|---|---|---|---|---|---|---|
+| on (`fg_frames_on.txt`) | 2x | 8,486 of 12,814 frames | 8,481 (2 per rendered frame) | 24.09 | 41.5 | about 83 |
+| off, `-ACFG=0` (`fg_frames_off.txt`) | off | 3,624 of 14,756 | 0 | 19.38 | 51.6 | 51.6 |
+
+Both: 1512x982, Ultra, DLSS at 100% (native-resolution anti-aliasing), Reflex Enabled, no crash, end card reached.
+Frame generation shows about 60% more frames, and each rendered frame costs about 4.7 ms more here, so the game itself
+runs (and answers the keys) at about 41 frames a second instead of 52. NVIDIA advises a base rate near 60 for frame
+generation; this PC at Ultra with 100% render scale is under it. **Whether the parry feels worse with it on is his
+call** ("Frame generation" in the picture settings; `-ACFG=0` on the command line). A lower render scale (67%) would
+raise the base rate; not tried.
+- DLSS Super Resolution in the game: the lane's `-game` run (editor binaries, which keep a log) shows `Creating   NGX
+  DLSS Feature SrcRect=[0x0->3024x1964], DestRect=[0x0->3024x1964], ScaleX=1.000000` (at 100% render scale DLSS works as
+  native-resolution anti-aliasing), and frame generation's present path engaging (`dlfgPresent`, swapchain buffers
+  cloned at 3024x1964). The Shipping build has no log on the installed engine; its frame report says `upscaler: DLSS at
+  100% ... support: Supported`.
+- Found on the way, in `main`'s code, reported to the driver: the lane's `-game` run crashed at frame 466 in
+  `AACDirector::TickBeat` (`ACDirector.cpp`, the kitchen pot's steam): a raw `static UNiagaraSystem*` that garbage
+  collection can free. The packaged runs did not hit it.
+**Tested and not.** Built (editor and Shipping); three packaged self-plays to the end card; the settings framed. Not
+tested: a non-NVIDIA or pre-RTX 40 card (the plugin answers "not supported" in code), RTX 50 multi-frame generation
+(this card allows one generated frame), a person playing with it on. Not played.

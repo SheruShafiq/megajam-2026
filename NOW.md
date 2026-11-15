@@ -39,8 +39,8 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 - [x] A12. The fire: he rises from the match's crouch and stands watching it burn; the fire heard from the flame (to be seen in the package's run).
 - [x] A13. "F — walk away" in the court's fire exhibit (and on by itself), "F — answer" at the verdict, "Axon is gone" once he is. (A stray "L" before the bedroom's key row once: not found.)
 - [x] A14. The light pass: L1's embers light the floor, L2, L3, L4 (below).
-- [ ] A15. (lane `claude-street2`, not the driver, his yes ~03:10) The street opening S1-S5 (below), time-boxed.
-- [ ] N1. (lane `claude-fg`, not the driver) (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
+- [x] A15. (lane `claude-street2`, his yes ~03:10; merged into main 27162120, L_Main rebuilt by the driver) The street opening S1-S5 (below).
+- [x] N1. (lane `claude-fg`, not the driver; proven on `lane/fg` 03:20: packaged run presented generated frames, on by default, his feel call, DEVLOG Nov 15 02:27) (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
       Award. NVIDIA's zip (`D:\t\dl\plugin.zip`) has `StreamlineCore`, `StreamlineDLSSG`, `StreamlineReflex`; the
       Nov 11 probe compiled them on 5.9 after `tools/dlss59-port.ps1` and they reported supported and loaded. Copy
       them into `AsCharged/Plugins`, enable in the `.uproject`, on by default where the card supports frame generation
@@ -54,7 +54,7 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
       props as today.** On the entry form describe it exactly so: the engine's cluster ray tracing, not NvRTX.
       Not reachable on 5.9 (checked): RTXDI, RTX GI, RTX path tracing, LSS Hair (NvRTX stops at 5.8), ACE (plugin
       stops at 5.7; our bodies have no face shapes for Audio2Face).
-- [ ] N3. (lane `claude-fg`, not the driver) (his ask, Nov 15 02:45) The settings' upscaler text plainer, no vendor names (rule 15d): "AI upscaling renders
+- [x] N3. (lane `claude-fg`, not the driver; done on `lane/fg`, framed in `devlog/look/nov15/fg_settings_*.jpg`, not played) (his ask, Nov 15 02:45) The settings' upscaler text plainer, no vendor names (rule 15d): "AI upscaling renders
       fewer pixels and rebuilds the full picture with a neural network on your graphics card's AI cores" plus "On this
       machine: running / not available, the engine's upscaler is used" from `ACUpscale`. Frame generation the same
       way if N1 ships. 20 min. The award answers that name NVIDIA: `devlog/ENTRY_FORM_draft.md`.

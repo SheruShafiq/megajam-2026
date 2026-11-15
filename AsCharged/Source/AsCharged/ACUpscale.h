@@ -22,4 +22,15 @@ namespace ACUpscale
 	void Set(bool bWantDLSS, float Percent);
 	/** One line for the frame report: what upscales the picture, and from what share of the window. */
 	FString Describe();
+	/** For the settings: "On this machine: ..." in plain words, no vendor names (Official Rules 15d). */
+	FString MachineLine();
+
+	/** Frame generation (generated frames between rendered ones), with low-latency mode on alongside. Plugin in AsCharged/Plugins, not in git. */
+	bool FrameGenAvailable();
+	/** True when frame generation is presenting generated frames now (or has been asked to and the card can). */
+	bool FrameGenOn();
+	/** From the settings. On by default where the card supports it; -ACFG=0/1 on the command line wins for a test run. */
+	void SetFrameGen(bool bWant);
+	/** For the settings: "On this machine: ..." for frame generation. */
+	FString FrameGenMachineLine();
 }
