@@ -13,10 +13,12 @@ static TAutoConsoleVariable<int32> CVarACStreet(TEXT("ac.Street"), 1,
 	TEXT("1: the night opens on the street, off the bus, and he walks to his door. 0: it opens in the kitchen (the old opening)."));
 static TAutoConsoleVariable<float> CVarACStreetDoor(TEXT("ac.StreetDoor"), 170.0f,
 	TEXT("How close (cm) to his door the walk ends and the night cuts into the kitchen."));
-static TAutoConsoleVariable<float> CVarACStreetCallDelay(TEXT("ac.StreetCallDelay"), 2.2f,
-	TEXT("Seconds after he steps off the bus before the handler's first line."));
-static TAutoConsoleVariable<float> CVarACStreetCallGap(TEXT("ac.StreetCallGap"), 0.7f,
-	TEXT("Seconds of silence between two lines of the call."));
+static TAutoConsoleVariable<float> CVarACStreetCallDelay(TEXT("ac.StreetCallDelay"), 1.5f,
+	TEXT("Seconds after he steps off the bus (and the bus pulls away) before the handler's first line."));
+static TAutoConsoleVariable<float> CVarACStreetCallGap(TEXT("ac.StreetCallGap"), 0.6f,
+	TEXT("Seconds of silence after a handler's line; after Clyde's two thirds of it, and a full second before \"I won't do it\"."));
+static TAutoConsoleVariable<float> CVarACStreetDoorHold(TEXT("ac.StreetDoorHold"), 1.2f,
+	TEXT("Seconds after the hang-up before the door lets the night cut in: the door waits for the call, never cuts a line."));
 static TAutoConsoleVariable<float> CVarACStreetReadRate(TEXT("ac.StreetReadRate"), 0.065f,
 	TEXT("Seconds a line stays up per letter while it has no recording yet (the call shown, not heard)."));
 
@@ -37,6 +39,16 @@ namespace
 		{ TEXT("CLYDE"), TEXT("We won't."), TEXT("vo_s_wont2") },
 	};
 	constexpr int32 StreetLines = UE_ARRAY_COUNT(StreetCall);
+}
+
+/** Whether the night opens on the street (the slate names it). */
+bool ACStreetOn()
+{
+	return CVarACStreet.GetValueOnGameThread() != 0;
+}
+
+namespace
+{
 
 	FName FirstSound(const UObject* Context, std::initializer_list<const TCHAR*> Names)
 	{
@@ -112,10 +124,16 @@ bool AACDirector::TickStreet(float Step)
 			{
 				Say(Row.Who, Row.Words);
 			}
-			StreetNextAt = StreetClock + Hold + CVarACStreetCallGap.GetValueOnGameThread();
+			const float Gap = CVarACStreetCallGap.GetValueOnGameThread();
+			const bool bClyde = FCString::Strcmp(Row.Who, TEXT("CLYDE")) == 0;
+			StreetNextAt = StreetClock + Hold + (bClyde ? Gap * 0.67f : Gap);
+			if (StreetLine == 4)
+			{
+				StreetNextAt += 0.4f;   // a beat before "I won't do it. No matter what."
+			}
 			if (StreetLine == StreetLines - 1)
 			{
-				StreetNextAt += 0.4f;   // "We won't." and a breath before the click
+				StreetNextAt = StreetClock + Hold + 0.3f;   // "We won't." and the click
 			}
 		}
 		else
@@ -127,15 +145,16 @@ bool AACDirector::TickStreet(float Step)
 				UACSoundBank::Play(this, Click, 0.6f);
 			}
 			ClearText();
-			StreetNextAt = TNumericLimits<float>::Max();
+			StreetNextAt = StreetClock;   // from here: when the call ended
 		}
 		++StreetLine;
 	}
 
-	// the walk ends at his door: the night cuts in (the self-play goes in once the call is over)
+	// the walk ends at his door: the night cuts in once the call is over and a breath has passed (a door reached
+	// early, at a run, waits for the refusal; the self-play goes in once the call is over)
+	const bool bCallDone = StreetLine > StreetLines && StreetClock >= StreetNextAt + CVarACStreetDoorHold.GetValueOnGameThread();
 	const bool bAtDoor = FVector::Dist2D(Player->GetActorLocation(), Door->GetActorLocation()) < CVarACStreetDoor.GetValueOnGameThread();
-	const bool bAutoIn = bAutoPlay && StreetLine > StreetLines && StreetClock > 2.0f;
-	if (bAtDoor || bAutoIn)
+	if (bCallDone && (bAtDoor || bAutoPlay))
 	{
 		bStreet = false;
 		ClearText();

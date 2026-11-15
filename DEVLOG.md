@@ -3707,3 +3707,12 @@ anything happened, he refused. **Built, not played.**
 - Tested: play in the lane's editor from beat 10: spawn, the lines, the walk (by moving him along it), the cut at
   the door into the kitchen with Vee's first line. Not tested: a person walking it, the packaged build, sound
   (nothing imported yet). Known: the slate before it still reads THE KITCHEN; the bar's windows are flat orange.
+- **Second pass, 03:00-03:20 (on claude-nvidia's note: the call was cut off at the door):** the door now waits for
+  the call: the night cuts in only once the hang-up has played and `ac.StreetDoorHold` (1.2 s) has passed, never
+  mid-line. Gaps follow claude-sound's WIRING.md (0.6 s after the handler, 0.4 s after Clyde, a full second before
+  "I won't do it"); the call starts 1.5 s after the bus pulls away. Measured in play, moving him at the game's own
+  speeds: at a walk (170 cm/s) the call ends about 44 s in, past the bar, and he reaches the door at 57 s; at a run
+  (360 cm/s) he reaches it at 27 s and the night cuts in at 39.5 s, after "We won't." and the click. The bus
+  shelter is lit and a figure light stands by the bus (the opening was dark), the moon is less blue and the road
+  less glossy (a blue pool by the bus read as a stray light), and the slate names THE STREET when the street runs
+  (not framed: the slate needs the court played through). Sheet re-framed at walking pace.

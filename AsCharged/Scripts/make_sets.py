@@ -1570,7 +1570,7 @@ def build_street_lane():
         eal.save_asset(path)
         return inst
 
-    asphalt = ground_inst("asphalt", 300.0, 0.30, 0.32)   # wet after rain: the lamps lie in it
+    asphalt = ground_inst("asphalt", 300.0, 0.30, 0.45)   # wet after rain: the lamps lie in it
     paving = ground_inst("paving", 120.0, 0.28, 0.6)
     soil = ground_inst("garden", 200.0, 0.55, 0.95)
 
@@ -1641,13 +1641,16 @@ def build_street_lane():
     lamp("Street_HomeWindow", STREET, (10150, 0, 500), 260.0, (1.0, 0.7, 0.35), 900.0)
     lamp("Street_HomePorch", STREET, (10120, 0, 260), 120.0, (1.0, 0.75, 0.45), 500.0)
     lamp("Street_BusInside", STREET, (-100, 190, 200), 220.0, (1.0, 0.85, 0.55), 800.0, shadows=False)
+    # the shelter is lit (the opening frame: he steps off into its light, not into the dark)
+    lamp("Street_ShelterLight", STREET, (600, 500, 235), 420.0, (1.0, 0.88, 0.7), 1000.0)
+    kicker("Street_Kick_Bus", STREET, (380, 380, 300), 260.0, (1.0, 0.85, 0.65), 700.0)
     moon_dir = (0.82, -0.38, 0.42)
     moon = actors.spawn_actor_from_class(unreal.DirectionalLight, V(STREET, 5000, 0, 3000),
                                          unreal.MathLibrary.make_rot_from_x(unreal.Vector(-moon_dir[0], -moon_dir[1], -moon_dir[2])))
     moon.set_actor_label("Street_Moon")
     mc = moon.get_component_by_class(unreal.DirectionalLightComponent)
     mc.set_editor_property("intensity", STREET_MOON_LUX)
-    mc.set_editor_property("light_color", unreal.Color(r=150, g=180, b=255, a=255))
+    mc.set_editor_property("light_color", unreal.Color(r=185, g=198, b=232, a=255))   # cool, not blue: a blue pool on the wet road read as a stray light
     mc.set_editor_property("volumetric_scattering_intensity", 0.0)   # the air of every other set stays dark
     mc.set_editor_property("atmosphere_sun_light", False)
     channels = unreal.LightingChannels()   # the moon is the street's alone: channel 2, which only the street takes
