@@ -77,3 +77,5 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargeTellLines` | 0 | 1: the old line of light from each drawn gun; 0: a glint at the muzzle |
 | `ac.ChargeEndShot` | 1 | the low shot on the 114th, held until the cut to the judge (0: his camera stays) |
 | `ac.ChargeLampSparks` | 1 | a dying lamp pops and rains sparks (0: it only stutters out) |
+| `ac.ChargeFlashStep` | 1 | SHIFT steps to whoever is ahead at any range, cutting the line (0: the old short dash) |
+| `ac.ChargeSuperCooldown` | 15 | seconds before Q (his fury) is ready again |

@@ -296,6 +296,33 @@ death sounds; the blood to drop on the ground, stay and bleed around; Clyde laug
 - **The camera "doesn't feel dynamic or intelligent":** it reads the fight now: closer and lower when he chases, back
   and higher when they press round him, the frame led toward where he goes and where they stand, a 70 degree lens.
 
+## 16. His fourth play of the 141 (Nov 15, ~02:30): "very fun ... We are making something really fun here"
+His notes and what was done (commit `dead1b8c`; framed offscreen, not played):
+- **The dash "is subpar"; "auto zoom straight to them regardless of distance".** SHIFT is a flash step to whoever is in
+  front of him at any range. It cuts everyone on the line (up to six), with a thrust, two tracers, sparks, its own sound
+  (`charge_flash`) and the lens punching in. 0.55 s between steps (`ac.ChargeFlashStep 0`: the old dash).
+- **"A cool down based little super attack".** Q is his fury: up to eight of the nearest within 16 m, one step each in a
+  tenth of a second, all held cut, then falling together. It darkens the picture's edges and has its own sound
+  (`charge_super`). It comes back in 15 s (`ac.ChargeSuperCooldown`). The HUD shows "Q  FURY" when it is ready. The hook
+  is in `ACPlayerController::OnQuitKey`, after the menu and choice checks (the driver's file).
+- **"Hard to tell why I have the katana sometimes".** The HUD names what he holds and what it does ("KATANA  F throws
+  it", "SAWN-OFF  2 shells", "KNIFE  PISTOL 6"), red for a moment after a pickup. Weapons on the floor within 26 m get a
+  red pencil ring.
+- **"I don't see any blood spilled on the floor".** Each kill leaves a splash, then a pool spreads under the body from
+  0.6 s (85 to 125 cm over two seconds).
+- **The throw's effects and sound.** It has its own sound on the blade (`charge_throw`) and spins on its length. It has a
+  short white tail and leaves rings of torn air that widen and fade, on the world's clock, so they freeze in a hitstop. A
+  first, red-edged streak nine steps long read as a laser; it is gone. A skewer bleeds and stops time for 0.05 s; hitting
+  the wall gives 48 sparks and a camera kick. The rings could not be told apart in offscreen frames (0.4 s apart): his
+  play judges them.
+- **The dream judge "doesn't match the one in the court"; "the hammer orientation is completely wrong".** The standing
+  swing clip is gone. From the last kill he presides seated, the gavel's head on a sound block (the court's mesh). The
+  blow is the court's routine (`AACCharge::TickDreamGavel`, after `ACDirector::TickBench`): his arm is solved to the
+  block, and the head is raised face down and brought down flat, slowed to 0.8 s. It rests on the block afterwards. The
+  dead near his bench are hidden for the shot (a corpse's legs stood up over it).
+- Still open: in the judge shot Clyde shows only as the top of his head under the bench (the camera is
+  `Shot_DreamJudge` in `make_sets.py`). Lowering it needs a level rebuild.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
@@ -309,6 +336,7 @@ death sounds; the blood to drop on the ground, stay and bleed around; Clyde laug
 | Nov 14 22:20 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_handler, vo_hall_house (Clyde's voice; retired 23:30) | about $0.012 |
 | Nov 14 23:25 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_scream, gr_clyde_bark_1..10, gr_firm_*_1..4 (31 lines; one refused and rewritten) | about $0.05 |
 | Nov 15 02:15 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_laugh_1..3, gr_firm_*_die_1..2 (13 lines; one refused and rewritten) | about $0.02 |
+| Nov 15 02:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_flash, charge_super, charge_throw | about $0.01 |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.
