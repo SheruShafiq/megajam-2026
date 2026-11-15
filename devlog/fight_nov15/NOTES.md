@@ -50,6 +50,22 @@ function can be shot out (the figures' kickers and the fills burst from ceiling 
 that worse; the moon outside the window is spared). Seen: modest red drops on the bedroom's rug and boards. Not seen:
 blood on the roof (he stands ten metres off), a lamp shot out.
 
+## After his first play of the branch (23:10)
+His words: the movement and the play "immediately feel a lot less sluggish"; the feet hint "great" but too big; Vee's
+bar "WAAY too big"; the knife into her when she is down "great fun, but animated horribly"; Clyde's parry and reload
+"godawful"; "I parried Axon's last shot and it ended the fight, and I also saw blood coming off of me"; "Axon fight
+doesn't feel like a real fight like Vee".
+- The bar is 440 by 10 on a thin plate (was 640 by 16); the feet mark is thin steady corner ticks and a small word.
+- The roof runs on Vee's system: braced, Axon turns plain shots away and they wear a guard (5), a bullet knocked back
+  wears it most (2.5), and when it breaks he is down on a knee for 3.6 s: run in with the knife or shoot for double.
+  His own bullet can no longer be the hit that ends it. He carries `ac.RoofAxon` + 10. A perfect test hand: 16 s,
+  three guard breaks. `ac.FightV1 1` still gives the old roof.
+- No blood on the shot that makes him give up (the film cuts on it and the spray hung in the next shot).
+- The knife's first blow is the thrust clip over 0.30 s, not the riposte cut over 0.24. A swap of library clips, not a
+  fix: seen in side-on stills only (a deep lunge, arm out), its motion not judged.
+- Not done: Clyde's parry and reload. They are the same clips (the reload is a 2.55 s clip played in 0.9 s). New
+  motion for them is a generator pass and a retarget, not something to do blind in the last hour.
+
 ## Switches (all `ac.*`, his to set)
 `ac.FightV1 1` the roof's rules, the bars, the blood and the lamps as before · `ac.RoofPlain 0.5` · `ac.RoofReload 1.25`
 · `ac.VeeStrength 24` · `ac.FireInterval 0.34` (0.55) · `ac.FightMove 1.45` (1) · `ac.FightAimArm 165` (0: the old

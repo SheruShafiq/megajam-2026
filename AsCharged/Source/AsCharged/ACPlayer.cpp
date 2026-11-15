@@ -1020,7 +1020,7 @@ void AACPlayer::InputPrimary()
 		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
 		{
 			const float Gap = FVector::Dist2D(It->GetActorLocation(), GetActorLocation());
-			if (!It->IsDormant() && It->IsBroken() && !It->IsSpent() && !It->bImmuneToShots && !It->bRanged && Gap < Near)
+			if (!It->IsDormant() && It->IsBroken() && !It->IsSpent() && !It->bImmuneToShots && Gap < Near)   // (Axon too, on the roof: one system)
 			{
 				Broken = *It;
 				Near = Gap;
@@ -1036,6 +1036,10 @@ void AACPlayer::InputPrimary()
 			SetActorRotation(FRotator(0.0f, To.Rotation().Yaw, 0.0f));
 			DeflectedStamp = Now();   // as the answer to a blow thrown off: the quick cut
 			BeginMove(0);
+			// (his play of it, 23:10: the knife into her "is great fun, but animated horribly": it was the sword's riposte cut
+			// squeezed to a quarter second; the thrust is the nearest thing he has to a knife going in, given a little longer)
+			MoveToLand = 0.30f;
+			PlayBlow(TEXT("Atk_Thrust"), 0.72f, MoveToLand);
 			MoveTarget = Broken;
 			MoveStep = To.GetSafeNormal() * FMath::Clamp(To.Size() - 112.0f, 0.0f, 260.0f);   // the lunge: up to two and a half metres
 			UACSoundBank::Play(this, TEXT("knife_draw"), 0.2f, 1.2f, 0.04f);

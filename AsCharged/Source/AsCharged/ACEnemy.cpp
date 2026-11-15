@@ -286,6 +286,11 @@ void AACEnemy::Quicken()
 	};
 	StringIndex = -1;
 	AttackIndex = 0;
+	Grunt(TEXT("break"), 0.95f);
+	if (Mode == EACEnemyMode::Broken)
+	{
+		return;   // on his knee with his guard gone: the quicker strings wait until he is up
+	}
 	if (Mode == EACEnemyMode::Windup)
 	{
 		if (UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>())
@@ -299,7 +304,6 @@ void AACEnemy::Quicken()
 	ReloadUntil = -100.0;
 	SetMode(EACEnemyMode::Idle);
 	ModeTime = 0.9f;   // a breath, and the gun comes up again
-	Grunt(TEXT("break"), 0.95f);
 }
 
 void AACEnemy::SetMode(EACEnemyMode NewMode)
@@ -1159,10 +1163,29 @@ void AACEnemy::TakeRiposte(float PostureDamage)
 	if (bRanged)
 	{
 		const double Before = HurtReal;
-		TakeShot(PostureDamage, UACCombatSubsystem::StruckAt(this, -GetActorForwardVector()), -GetActorForwardVector());   // his own bullet comes back
+		if (bRoofRules && MaxPosture > 0.0f && FleeHealth >= 0.0f)
+		{
+			// His own bullet does not end the fight (his play of it: "I parried Axon's last shot and it ended the fight"):
+			// it hurts him to within a point of giving up at most, and it is what breaks his guard. The end is Clyde's.
+			PostureDamage = FMath::Min(PostureDamage, FMath::Max(Health - FleeHealth - 1.0f, 0.0f));
+		}
+		if (PostureDamage >= 1.5f)   // (less than a whole steady shot's worth left: it only wears his guard)
+		{
+			TakeShot(PostureDamage, UACCombatSubsystem::StruckAt(this, -GetActorForwardVector()), -GetActorForwardVector());   // his own bullet comes back
+		}
 		if (HurtReal != Before)
 		{
 			HurtKind = 3;   // the bar says whose bullet it was
+		}
+		if (bRoofRules && MaxPosture > 0.0f && Mode != EACEnemyMode::Down && !bIsDormant && !bFled)
+		{
+			HurtReal = FPlatformTime::Seconds();
+			HurtKind = 3;
+			Spend(2.5f, EACPose::Reel);
+			if (Mode == EACEnemyMode::Broken)
+			{
+				PlayClip(TEXT("Fall_Knees"), 0.08f, 0.3f, true);
+			}
 		}
 		return;
 	}
@@ -1281,6 +1304,27 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 		}
 		return;
 	}
+	if (bRanged && bRoofRules && MaxPosture > 0.0f && Damage < 1.5f && Mode != EACEnemyMode::Broken && Mode != EACEnemyMode::Flinch && !IsReloading())
+	{
+		// The roof as one system with the bedroom (his play of it, 23:10: "Axon fight doesn't feel like a real fight like
+		// Vee"). Braced, he turns a plain shot away, as he did in the bedroom and as she does ("You taught me this"), and
+		// it wears his guard as it wears hers. A bullet knocked back at him wears it most. When it breaks he is down on a
+		// knee for a few seconds: run in with the knife, or shoot, and it counts double. That is the fight: press, meet
+		// his shots, break him, finish.
+		if (Combat)
+		{
+			Combat->Clash(RightItemPoint(30.0f), false, (-Direction.GetSafeNormal2D() * 0.866f + FVector::UpVector * 0.5f).GetSafeNormal());
+		}
+		UACSoundBank::Play(this, TEXT("ricochet"), 0.85f, 1.05f, 0.06f);
+		PlayClip(TEXT("Guard_Hit"), 0.04f, 0.22f, false, true);
+		TurnedAwayReal = FPlatformTime::Seconds();
+		Spend(1.0f, EACPose::Reel);
+		if (Mode == EACEnemyMode::Broken)
+		{
+			PlayClip(TEXT("Fall_Knees"), 0.08f, 0.3f, true);
+		}
+		return;
+	}
 	// The roof (his play, Nov 15 evening: "he dies way too quick, the fight is too easy": the trigger held won it). Braced in
 	// his stance a plain shot only grazes him; a steady shot, his own bullet sent back, or one that finds him reloading
 	// counts whole. So the fight is won as its tip says: knock his bullet away, then answer it.
@@ -1291,7 +1335,10 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 	HurtKind = Damage >= 1.5f ? 2 : (bWhole ? 1 : 0);
 	UACSoundBank::Play(this, TEXT("bullet_hit"), bWhole ? 1.0f : 0.6f, bWhole ? 1.0f : 1.15f, 0.05f);
 	Grunt(TEXT("hurt"), 0.8f, bWhole ? 0.6f : 0.25f);
-	if (Combat)
+	// (not on the shot that makes him give up: the film cuts on it, and the spray was left hanging in the next shot,
+	// beside Clyde; his play of it, 23:10: "I saw blood coming off of me for some reason despite parrying it")
+	const bool bYields = FleeHealth >= 0.0f && Health <= FleeHealth;
+	if (Combat && !bYields)
 	{
 		Combat->Blood(Where, Direction, bWhole ? 16 : 9, bWhole ? 420.0f : 260.0f);   // the way the bullet was going
 	}
@@ -1325,6 +1372,11 @@ void AACEnemy::TakeShot(float Damage, const FVector& Where, const FVector& Direc
 	if (!bStaggers)
 	{
 		PlayClip(TEXT("Hit_Light"), 0.04f, 0.2f, false, true);   // the upper body takes it, over whatever he is doing
+		return;
+	}
+	if (Mode == EACEnemyMode::Broken)
+	{
+		PlayClip(TEXT("Hit_Light"), 0.04f, 0.2f, false, true);   // down on a knee with his guard gone: he takes it there; the clock of that runs on
 		return;
 	}
 	if (bRanged || Mode == EACEnemyMode::Idle || Mode == EACEnemyMode::Approach || Mode == EACEnemyMode::Recover)

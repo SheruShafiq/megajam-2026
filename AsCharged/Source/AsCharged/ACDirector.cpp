@@ -1601,7 +1601,11 @@ void AACDirector::EnterBeat(bool bKeepStage)
 				{
 					// (a perfect test hand still had him in five seconds: every bullet met goes back for two and the steady
 					// shot after it is two more, so he carries four more points under these rules)
-					Brother->BeginGunman(2.0f, CVarACRoofAxon.GetValueOnGameThread() + 4.0f);
+					Brother->BeginGunman(2.0f, CVarACRoofAxon.GetValueOnGameThread() + 10.0f);
+					// his guard, as hers (his play of it, 23:10: "Axon fight doesn't feel like a real fight like Vee"): plain shots
+					// and bullets knocked back wear it; broken, he is down on a knee long enough to be run at across the roof
+					Brother->MaxPosture = 5.0f;
+					Brother->BrokenTime = 3.6f;
 				}
 				Brother->bRoofRules = !bOld;
 				Brother->PlainShotScale = bOld ? 1.0f : FMath::Clamp(RoofPlain ? RoofPlain->GetFloat() : 0.5f, 0.0f, 1.0f);
@@ -3652,7 +3656,16 @@ void AACDirector::TickBeat(float Step)
 		{
 			Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
 			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires: the shot after that is steady.");
-			if (Brother && Brother->bRoofRules)
+			if (Brother && Brother->bRoofRules && Brother->MaxPosture > 0.0f)
+			{
+				// one sentence for both fights
+				Tip = After(16.0f) ? TEXT("") : TEXT("Shots and parries wear his guard down. When it breaks, run in: LEFT MOUSE is the knife.");
+				if (FPlatformTime::Seconds() - Brother->QuickenedReal < 4.0)
+				{
+					Tip = TEXT("He's firing faster now. Meet every shot.");
+				}
+			}
+			else if (Brother && Brother->bRoofRules)
 			{
 				// the roof's rule, said where it matters (claude-fight, Nov 15 night): plain shots only graze him braced
 				const double Real = FPlatformTime::Seconds();

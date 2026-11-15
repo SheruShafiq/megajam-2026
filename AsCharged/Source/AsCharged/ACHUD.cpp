@@ -1101,14 +1101,14 @@ void AACHUD::DrawHUD()
 						if (bMark && FeetAt.Z > 0.0f && KneesAt.Z > 0.0f)
 						{
 							const float Tall = FMath::Max(FMath::Abs(FeetAt.Y - KneesAt.Y), 18.0f * S);
-							const float Wide = Tall * 0.75f;
+							const float Wide = Tall * 0.6f;   // (his play of it: "great, but a bit too big, something subtler": thin corner ticks, steady, a small word)
 							const float Cx = (FeetAt.X + KneesAt.X) * 0.5f;
 							const float Top = FMath::Min(FeetAt.Y, KneesAt.Y);
 							const float Fresh = RealNow - Foe->TurnedAwayReal < 1.6 ? 1.0f : 0.0f;
 							const float Beat = 0.6f + 0.4f * FMath::Sin(static_cast<float>(RealNow) * 6.0f);
-							const FLinearColor LegMark(1.0f, 0.78f, 0.30f, (0.55f + 0.35f * Beat) * (0.8f + 0.2f * Fresh));
-							const float Arm = Wide * 0.32f;
-							const float Line = FMath::Max(2.0f, 2.0f * S);
+							const FLinearColor LegMark(1.0f, 0.82f, 0.45f, 0.42f + 0.38f * Fresh * Beat);
+							const float Arm = Wide * 0.2f;
+							const float Line = FMath::Max(1.0f, 1.25f * S);
 							const float L = Cx - Wide * 0.5f;
 							const float R = Cx + Wide * 0.5f;
 							const float B = Top + Tall;
@@ -1116,7 +1116,7 @@ void AACHUD::DrawHUD()
 							DrawRect(LegMark, R - Arm, Top, Arm, Line);  DrawRect(LegMark, R - Line, Top, Line, Arm);
 							DrawRect(LegMark, L, B - Line, Arm, Line);   DrawRect(LegMark, L, B - Arm, Line, Arm);
 							DrawRect(LegMark, R - Arm, B - Line, Arm, Line); DrawRect(LegMark, R - Line, B - Arm, Line, Arm);
-							Type(TEXT("FEET"), Cx, B + 6.0f * S, 14.0f, LegMark, TEXT("CarvedBold"), 300);
+							Type(TEXT("FEET"), Cx, B + 4.0f * S, 10.0f, LegMark, TEXT("CarvedBold"), 300);
 						}
 						continue;
 					}
@@ -1156,10 +1156,12 @@ void AACHUD::DrawHUD()
 					// that reads at the film's exposure; it shakes when struck, and a word under it says what the last blow
 					// did (a graze, a steady shot, his own bullet sent back), when he reloads, when her guard breaks.
 					// ac.FightV1 1: the old bar.
-					const float BarWidth = (bOldBars ? 380.0f : 640.0f) * S;
-					const float BarHeight = (bOldBars ? 8.0f : 16.0f) * S;
-					const float Top = bOldBars ? (74.0f + 64.0f * Row) * S : (132.0f + 92.0f * Row) * S;
-					const float Shake = bOldBars ? 0.0f : 7.0f * S * HitFlash * FMath::Sin(static_cast<float>(RealNow) * 95.0f);
+					// (his play of it, 23:10: "WAAY too big, like obnoxiously big": 640 by 16 came down to 440 by 10, the plate
+					// thinner; it keeps the lower place, the brighter red and the word)
+					const float BarWidth = (bOldBars ? 380.0f : 440.0f) * S;
+					const float BarHeight = (bOldBars ? 8.0f : 10.0f) * S;
+					const float Top = bOldBars ? (74.0f + 64.0f * Row) * S : (112.0f + 70.0f * Row) * S;
+					const float Shake = bOldBars ? 0.0f : 4.0f * S * HitFlash * FMath::Sin(static_cast<float>(RealNow) * 95.0f);
 					const float BarLeft = W * 0.5f - BarWidth * 0.5f + Shake;
 					++Row;
 					const FLinearColor BarPaper(0.93f, 0.91f, 0.86f, 1.0f);
@@ -1167,15 +1169,15 @@ void AACHUD::DrawHUD()
 					if (!bOldBars)
 					{
 						// the plate: dark, soft-edged, behind the name and both bars
-						const float PlateTop = Top - 40.0f * S;
-						const float PlateHeight = BarHeight + (Foe->MaxPosture > 0.0f ? 30.0f : 22.0f) * S + 40.0f * S;
-						for (int32 Ring = 0; Ring < 3; ++Ring)
+						const float PlateTop = Top - 28.0f * S;
+						const float PlateHeight = BarHeight + (Foe->MaxPosture > 0.0f ? 14.0f : 8.0f) * S + 28.0f * S;
+						for (int32 Ring = 0; Ring < 2; ++Ring)
 						{
-							const float Grow = (2 - Ring) * 6.0f * S;
-							DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, (0.16f + 0.12f * Ring) * Shown), BarLeft - 22.0f * S - Grow, PlateTop - Grow, BarWidth + 44.0f * S + 2.0f * Grow, PlateHeight + 2.0f * Grow);
+							const float Grow = (1 - Ring) * 5.0f * S;
+							DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, (0.14f + 0.14f * Ring) * Shown), BarLeft - 12.0f * S - Grow, PlateTop - Grow, BarWidth + 24.0f * S + 2.0f * Grow, PlateHeight + 2.0f * Grow);
 						}
 					}
-					Type(Name, W * 0.5f + Shake, Top - (bOldBars ? 30.0f : 36.0f) * S, bOldBars ? 15.0f * S : 23.0f, FLinearColor(BarPaper.R, BarPaper.G, BarPaper.B, (bOldBars ? 0.9f : 1.0f) * Shown), TEXT("CarvedBold"), 380);
+					Type(Name, W * 0.5f + Shake, Top - (bOldBars ? 30.0f : 26.0f) * S, bOldBars ? 15.0f * S : 16.0f, FLinearColor(BarPaper.R, BarPaper.G, BarPaper.B, (bOldBars ? 0.9f : 1.0f) * Shown), TEXT("CarvedBold"), 380);
 					// the case: a dark bed, a hairline frame, quarter marks like a reel's
 					DrawRect(FLinearColor(0.05f, 0.05f, 0.05f, (bOldBars ? 0.7f : 0.85f) * Shown), BarLeft, Top, BarWidth, BarHeight);
 					DrawRect(FLinearColor(0.93f, 0.91f, 0.86f, 0.9f * Shown), BarLeft, Top, BarWidth * Was.Trail, BarHeight);   // what was just lost
@@ -1201,8 +1203,8 @@ void AACHUD::DrawHUD()
 					{
 						// her guard under it: amber, filling as he wears it; near breaking it breathes
 						const float Near = Was.ShownPosture > 0.8f ? 0.5f + 0.5f * FMath::Sin(static_cast<float>(RealNow) * 12.0f) : 0.0f;
-						const float GuardTop = Top + BarHeight + (bOldBars ? 4.0f : 6.0f) * S;
-						const float GuardHeight = (bOldBars ? 3.0f : 7.0f) * S;
+						const float GuardTop = Top + BarHeight + 4.0f * S;
+						const float GuardHeight = (bOldBars ? 3.0f : 4.0f) * S;
 						DrawRect(FLinearColor(0.05f, 0.05f, 0.05f, (bOldBars ? 0.55f : 0.8f) * Shown), BarLeft, GuardTop, BarWidth, GuardHeight);
 						DrawRect(FLinearColor(0.95f, 0.72f + 0.2f * Near, 0.28f + 0.5f * Near, (0.85f + 0.15f * Near) * Shown), BarLeft, GuardTop, BarWidth * Was.ShownPosture, GuardHeight);
 					}
@@ -1233,9 +1235,9 @@ void AACHUD::DrawHUD()
 						}
 						if (!Word.IsEmpty())
 						{
-							const float WordTop = Top + BarHeight + (Foe->MaxPosture > 0.0f ? 18.0f : 8.0f) * S;
+							const float WordTop = Top + BarHeight + (Foe->MaxPosture > 0.0f ? 16.0f : 10.0f) * S;
 							const float Pop = 1.0f + 0.35f * FMath::Clamp(1.0f - WordAge / 0.12f, 0.0f, 1.0f);
-							Type(Word, W * 0.5f + Shake, WordTop, (Foe->HurtKind >= 2 && WordAge > 0.0f ? 17.0f : 15.0f) * Pop, FLinearColor(WordColour.R, WordColour.G, WordColour.B, WordColour.A * Shown), TEXT("CarvedBold"), 300);
+							Type(Word, W * 0.5f + Shake, WordTop, (Foe->HurtKind >= 2 && WordAge > 0.0f ? 13.0f : 12.0f) * Pop, FLinearColor(WordColour.R, WordColour.G, WordColour.B, WordColour.A * Shown), TEXT("CarvedBold"), 300);
 						}
 					}
 				}
