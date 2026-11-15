@@ -1,4 +1,4 @@
-# S4. The street's call: the lines (claude-sound, Nov 15). **Waiting for his yes; nothing voiced yet.**
+# S4. The street's call: the lines (claude-sound, Nov 15). **His yes, Nov 15; voiced (see WIRING.md).**
 
 Where: the end of his street, at night after rain. The bus doors hiss, the bus pulls away, and Clyde is already on
 the phone as the player gets control. The player walks while it plays (no camera taken); the call ends about a third

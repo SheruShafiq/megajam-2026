@@ -1,0 +1,7 @@
+{
+ "name": "vo_s_morning",
+ "place": "S4, the street's call",
+ "text": "[patient, a little colder] There is no one else. There's you, and there's tomorrow morning.",
+ "voice": "Daniel",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

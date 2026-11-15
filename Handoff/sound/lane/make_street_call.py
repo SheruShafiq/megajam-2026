@@ -19,6 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, HERE)
 from make_lane_sounds import peak_of, length_of  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, "AsCharged", "Scripts"))
+import gen_sounds as gs  # noqa: E402  (master(): speech to -19 LUFS, no peak over -1 dBFS, as every line in the game)
 
 VOICE = "elevenlabs/tts/eleven-v4"
 CLYDE = "Brian"     # his voice since "As charged" (gen_voices.py)
@@ -39,7 +41,43 @@ LINES = {
     "vo_s_wont2": (CLYDE, "[flat, final] We won't."),
 }
 
-PHONE = "highpass=f=300,highpass=f=300,lowpass=f=3400,lowpass=f=3400,acompressor=threshold=-24dB:ratio=4:attack=5:release=80,asoftclip=type=tanh"
+# The model said four lines twice (whisper, word times in seconds): each is cut at the quietest 30 ms inside the gap
+# between the repeats (a 15 ms fade there), as the argument's lines were on Nov 14. name: list of (keep_from, keep_to)
+# where each bound is either a time or a gap (a, b) whose quietest point is used.
+CUTS = {
+    "vo_s_read": [(0.0, (0.96, 1.50))],
+    "vo_s_someone": [(0.0, (0.98, 1.52))],
+    "vo_s_wont": [(0.0, (2.18, 2.68))],
+    "vo_s_wife": [(0.0, (0.72, 1.14)), ((1.96, 2.38), None)],   # the second "Go home." dropped
+}
+
+
+def quietest(x, sr, gap):
+    a, b = int(gap[0] * sr), int(gap[1] * sr)
+    w = int(0.03 * sr)
+    e = [float((x[i:i + w] ** 2).sum()) for i in range(a, max(a + 1, b - w), int(0.005 * sr))]
+    return a + e.index(min(e)) * int(0.005 * sr) + w // 2
+
+
+def cut(wav, spans):
+    import numpy as np
+    import soundfile as sf
+    x, sr = sf.read(wav)
+    fade = int(0.015 * sr)
+    parts = []
+    for start, end in spans:
+        i = quietest(x, sr, start) if isinstance(start, tuple) else int(start * sr)
+        j = len(x) if end is None else (quietest(x, sr, end) if isinstance(end, tuple) else int(end * sr))
+        seg = x[i:j].copy()
+        if i > 0:
+            seg[:fade] *= np.linspace(0, 1, fade)
+        if j < len(x):
+            seg[-fade:] *= np.linspace(1, 0, fade)
+        parts.append(seg)
+    sf.write(wav, np.concatenate(parts), sr, subtype="PCM_16")
+
+
+PHONE = "acompressor=threshold=-24dB:ratio=4:attack=5:release=80,asoftclip=type=tanh,highpass=f=300,highpass=f=300,lowpass=f=3400,lowpass=f=3400,lowpass=f=3400"
 
 
 def main():
@@ -82,7 +120,11 @@ def main():
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-af", f"volume={gain:.1f}dB",
                         "-c:a", "pcm_s16le", wav], check=True)
         os.remove(tmp)
-        print(f"{name}: {length_of(wav):.2f} s, peak {peak_of(wav):.1f} dB")
+        if name in CUTS:
+            cut(wav, CUTS[name])
+        gs.master(name, "voice", wav)
+        loud = gs.loudness_of(wav)
+        print(f"{name}: {length_of(wav):.2f} s, peak {peak_of(wav):.1f} dB, {loud} LUFS")
     print(f"spent about ${spent:.4f} in this run")
 
 

@@ -1,0 +1,7 @@
+{
+ "name": "vo_s_twice",
+ "place": "S4, the street's call",
+ "text": "[colder, quiet] Then don't make me say it twice.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

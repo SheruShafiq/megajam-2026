@@ -1,0 +1,7 @@
+{
+ "name": "vo_s_open",
+ "place": "S4, the street's call",
+ "text": "[a pause, then mild, the threat underneath] \"No matter what\" is a big thing to say on an open street, Clyde.",
+ "voice": "Daniel",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -20,7 +20,7 @@ Levels: `sound_levels.py` names each file's kind by its prefix. Two of these nee
 | `bus_away` | 8.0 s | one-shot | at the bus (3D, `From` = the bus) | S4 | the street's first second: doors hiss, the bus pulls off and fades | foley -24 | -13.4 |
 | `neon_hum` | 6.5 s | loop | the small bar's neon sign (3D, short falloff, ~8 m) | S4 | always, while the street is up | foley -24 | -22.0 |
 | `phone_hangup` | 0.18 s | one-shot | 2D, at Clyde | S4 | right after `vo_s_wont2` ("We won't.") | foley -24 | -15.5 |
-| `vo_s_*` (10) | - | one-shot | 2D | S4 | **waiting for his yes on the lines** (`street_call.md`); the handler's lines phone-filtered | (vo_ keeps its own) | - |
+| `vo_s_*` (10) | 0.7-5.3 s | one-shot | 2D | S4 | the call, below: voiced on his yes (Nov 15) | vo_ (its own, -19 LUFS) | - |
 | `tap_on` | 1.5 s | one-shot | the wash (`Mark_BedWash`) | the wash (A10) | on "F wash", replaces `jug_pour` | foley -24 | -24.3 |
 | `water_run` | 8.5 s | loop | the wash, 3D | the wash (A10) | from 0.4 s after `tap_on` until Vee's board creaks (StepIndex 1, 3.4 s), fade 0.3 s | foley -24 | -22.3 |
 | `tap_off` | 1.4 s | one-shot | the wash | the wash (A10) | as `water_run` fades | foley -24 | -18.5 |
@@ -40,3 +40,28 @@ Levels: `sound_levels.py` names each file's kind by its prefix. Two of these nee
    (play it instead of `jug_pour`, no tap sounds).
 
 Footsteps and splashes too loud (the rest of A10) is the driver's mix (`sound_levels.py`), not in these files.
+
+## The call (S4), voiced on his yes
+Speech v4 through fal (`make_street_call.py`), one take each, $0.058. Clyde in Brian (his voice since "As charged"),
+the handler in Daniel (used nowhere else), through a telephone filter (300-3400 Hz, compressed, a little grit; the
+top over 3.6 kHz at -22 to -24 dB of the line). Mastered as every line in the game (`gen_sounds.master`: -19 LUFS,
+peak under -1 dBFS). Four takes said their words twice; each was cut at the quietest point between the repeats.
+Whisper hears every file say exactly its subtitle. Played as `Say(who, line)` with the subtitle, in this order, a gap
+of about 0.6 s after a handler line and 0.4 s after Clyde's (his "I won't do it" gets 1.0 s before it). From the
+first line to the hang-up: about 31 s. Start it 1.5 s after `bus_away`, while the player already walks.
+
+| order | file | who | subtitle | length |
+|---|---|---|---|---|
+| 1 | `vo_s_offbus` | THE HANDLER | You're off the bus. Good. You've read it. | 2.68 s |
+| 2 | `vo_s_read` | CLYDE | I read it. | 1.46 s |
+| 3 | `vo_s_close` | THE HANDLER | Then you know why it's you. Nobody else gets that close. | 3.55 s |
+| 4 | `vo_s_someone` | CLYDE | Find someone else. | 1.44 s |
+| 5 | `vo_s_morning` | THE HANDLER | There is no one else. There's you, and there's tomorrow morning. | 4.16 s |
+| 6 | `vo_s_wont` | CLYDE | I won't do it. No matter what. | 2.52 s |
+| 7 | `vo_s_open` | THE HANDLER | "No matter what" is a big thing to say on an open street, Clyde. | 4.14 s |
+| 8 | `vo_s_twice` | CLYDE | Then don't make me say it twice. | 2.02 s |
+| 9 | `vo_s_wife` | THE HANDLER | Go home. Eat something. Kiss your wife. We'll talk when you've slept on it. | 5.32 s |
+| 10 | `vo_s_wont2` | CLYDE | We won't. | 0.74 s |
+| - | `phone_hangup` | - | (he cuts the call) | 0.18 s, 0.3 s after line 10 |
+
+Built, measured and transcribed; not heard in the game, not played.

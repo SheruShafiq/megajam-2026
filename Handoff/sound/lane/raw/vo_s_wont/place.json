@@ -1,0 +1,7 @@
+{
+ "name": "vo_s_wont",
+ "place": "S4, the street's call",
+ "text": "[a breath first, then quiet, final, a man who has decided] I won't do it. No matter what.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

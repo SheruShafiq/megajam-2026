@@ -1,0 +1,7 @@
+{
+ "name": "vo_s_close",
+ "place": "S4, the street's call",
+ "text": "[reasonable, almost warm] Then you know why it's you. Nobody else gets that close.",
+ "voice": "Daniel",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

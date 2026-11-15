@@ -3688,3 +3688,8 @@ the street's air; A10's tap and running water; A12's fire. No editor, no game fi
   flame, so the wiring starts every fire sound at the take and fades the roar in over 8 s. The wash has a jug in the
   code ("a washstand has no tap"); a tap is the driver's set call. Both in `WIRING.md`.
 **Tested and not.** Measured only; not imported, not heard in the game, not played.
+- **The call voiced, on his yes** ("Yes, voice them"): ten lines, speech v4 through fal (`make_street_call.py`),
+  Clyde in his own stock voice, the handler in one used nowhere else through a telephone filter made locally;
+  **$0.058**, one take each. Whisper heard four takes say their words twice ("I read it" twice, "Go home" twice...):
+  each cut at the quietest point between, so every file now says its subtitle exactly. Mastered to -19 LUFS like
+  every line. Lane total $0.200. Transcribed and measured; not heard in the game.

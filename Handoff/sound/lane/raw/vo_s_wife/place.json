@@ -1,0 +1,7 @@
+{
+ "name": "vo_s_wife",
+ "place": "S4, the street's call",
+ "text": "[kind, which is worse] Go home. Eat something. Kiss your wife. We'll talk when you've slept on it.",
+ "voice": "Daniel",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

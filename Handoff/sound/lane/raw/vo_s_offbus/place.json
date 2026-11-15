@@ -1,0 +1,7 @@
+{
+ "name": "vo_s_offbus",
+ "place": "S4, the street's call",
+ "text": "[even, unhurried, a man at a desk on the phone] You're off the bus. Good. You've read it.",
+ "voice": "Daniel",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

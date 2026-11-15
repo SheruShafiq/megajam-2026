@@ -1,0 +1,7 @@
+{
+ "name": "vo_s_wont2",
+ "place": "S4, the street's call",
+ "text": "[flat, final] We won't.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

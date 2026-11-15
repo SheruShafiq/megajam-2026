@@ -1,0 +1,7 @@
+{
+ "name": "vo_s_read",
+ "place": "S4, the street's call",
+ "text": "[flat, tired, walking, on the phone] I read it.",
+ "voice": "Brian",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}
