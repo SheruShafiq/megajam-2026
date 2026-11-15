@@ -24,6 +24,11 @@ namespace ACUpscale
 	FString Describe();
 	/** For the settings: "On this machine: ..." in plain words, no vendor names (Official Rules 15d). */
 	FString MachineLine();
+	/** Why AI upscaling cannot be used here, in a few plain words ("missing from this build of the game", "needs a newer
+	 *  graphics driver", ...); empty when it can. */
+	FString WhyNot();
+	/** The same for frame generation. */
+	FString FrameGenWhyNot();
 
 	/** Frame generation (generated frames between rendered ones), with low-latency mode on alongside. Plugin in AsCharged/Plugins, not in git. */
 	bool FrameGenAvailable();

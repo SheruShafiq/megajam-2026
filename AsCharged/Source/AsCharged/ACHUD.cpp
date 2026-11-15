@@ -1774,8 +1774,9 @@ void AACHUD::DrawHUD()
 
 void AACHUD::DrawSettings(float W, float H, float S)
 {
-	// The settings are an order of the court: one typed sheet on the left, and behind it the film itself, cut to
-	// whatever scene shows the chosen line best. Everything on the sheet is ink; the chosen line is ruled in red.
+	// The settings are an order of the court: one typed sheet on the left, and behind it the film where it was left.
+	// Everything on the sheet is ink; the chosen line is ruled in red; an edit waits, marked in red, for the one APPLY at
+	// the foot of the sheet (his play, Nov 15 ~22:00: one apply for everything, larger type, a plain line for each setting).
 	FACMenu& Menu = FACMenu::Get();
 	FACSettings& Settings = FACSettings::Get();
 	Menu.Frame(FApp::GetDeltaTime());
@@ -1786,8 +1787,14 @@ void AACHUD::DrawSettings(float W, float H, float S)
 	const FLinearColor Sheet(0.80f, 0.76f, 0.66f, 1.0f);
 	const FLinearColor Ink(0.05f, 0.04f, 0.04f, 1.0f);
 	const FLinearColor RedInk(0.62f, 0.08f, 0.07f, 1.0f);
-	const FLinearColor Light(0.93f, 0.91f, 0.86f, 1.0f);
 	auto Faded = [](const FLinearColor& Color, float Alpha) { return FLinearColor(Color.R, Color.G, Color.B, Color.A * Alpha); };
+	auto Box = [this](const FLinearColor& Color, float BX, float BY, float BW, float BH, float Line)
+	{
+		DrawRect(Color, BX, BY, BW, Line);
+		DrawRect(Color, BX, BY + BH - Line, BW, Line);
+		DrawRect(Color, BX, BY, Line, BH);
+		DrawRect(Color, BX + BW - Line, BY, Line, BH);
+	};
 
 	// The sheet slides in from the left when the settings open.
 	static double OpenedAt = 0.0, LastDrawn = 0.0;
@@ -1798,11 +1805,11 @@ void AACHUD::DrawSettings(float W, float H, float S)
 	LastDrawn = RealNow;
 	const float In = FMath::Clamp(static_cast<float>(RealNow - OpenedAt) / 0.28f, 0.0f, 1.0f);
 	const float Ease = 1.0f - FMath::Square(1.0f - In);
-	// his play, Nov 15 evening: "our settings menu overflows in many places": the sheet was 41% of the width while its
-	// type scales with the height; now it is never narrower than its longest lines need
-	const float Panel = FMath::Min(W - 60.0f * S, FMath::Max(W * 0.41f, 800.0f * S));
+	// Half the picture, never narrower than its longest lines need at the larger type (all sizes are on a 1080 line
+	// picture and scale with the height, so 1280x720, 1920x1080 and 2560x1440 lay out alike).
+	const float Panel = FMath::Min(W - 40.0f * S, FMath::Max(W * 0.5f, 980.0f * S));
 	const float Ox = -(1.0f - Ease) * Panel;
-	const float X0 = 40.0f * S + Ox, X1 = Panel + Ox, Y0 = 26.0f * S, Y1 = H - 26.0f * S;
+	const float X0 = 40.0f * S + Ox, X1 = Panel + Ox, Y0 = 24.0f * S, Y1 = H - 24.0f * S;
 	auto Hit = [&Menu](float HX0, float HY0, float HX1, float HY1, int32 Kind, int32 Index)
 	{
 		FACMenu::FHit Entry;
@@ -1825,50 +1832,59 @@ void AACHUD::DrawSettings(float W, float H, float S)
 	{
 		DrawRect(FLinearColor(0.02f, 0.02f, 0.02f, 0.9f), X0 + 22.0f * S, FMath::Lerp(Y0, Y1, Hole) - 7.0f * S, 14.0f * S, 14.0f * S);
 	}
-	const float Left = Margin + 22.0f * S;
-	const float Right = X1 - 34.0f * S;
+	const float Left = Margin + 24.0f * S;
+	const float Right = X1 - 36.0f * S;
 
 	// head of the form
-	TypeAt(TEXT("order of the court, in the matter of picture, sound and controls"), Left, Y0 + 26.0f * S, 14.0f, Faded(Ink, 0.7f), TEXT("TypedItalic"), 0, -1);
-	TypeAt(TEXT("SETTINGS"), Left, Y0 + 46.0f * S, 38.0f, Ink, TEXT("TypedBold"), 60, -1);
-	DrawRect(Ink, Left, Y0 + 96.0f * S, Right - Left, FMath::Max(1.0f, 2.0f * S));
-	DrawRect(Ink, Left, Y0 + 101.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
+	TypeAt(TEXT("order of the court, in the matter of picture, sound and controls"), Left, Y0 + 20.0f * S, 17.0f, Faded(Ink, 0.7f), TEXT("TypedItalic"), 0, -1);
+	TypeAt(TEXT("SETTINGS"), Left, Y0 + 44.0f * S, 44.0f, Ink, TEXT("TypedBold"), 60, -1);
+	DrawRect(Ink, Left, Y0 + 104.0f * S, Right - Left, FMath::Max(1.0f, 2.0f * S));
+	DrawRect(Ink, Left, Y0 + 109.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
 	const FString ModeText = Settings.bSimple ? TEXT("basic  (show all)") : TEXT("all settings  (show basic)");
-	const float ModeWidth = TypeAt(ModeText, Right, Y0 + 64.0f * S, 14.0f, RedInk, TEXT("TypedBold"), 60, 1);   // on the title's line (it overlapped the italic head)
-	Hit(Right - ModeWidth - 10.0f * S, Y0 + 54.0f * S, Right + 6.0f * S, Y0 + 86.0f * S, 5, 0);
+	const float ModeWidth = TypeAt(ModeText, Right, Y0 + 66.0f * S, 18.0f, RedInk, TEXT("TypedBold"), 40, 1);
+	Hit(Right - ModeWidth - 10.0f * S, Y0 + 56.0f * S, Right + 6.0f * S, Y0 + 96.0f * S, 5, 0);
 
-	// pages: the sections of the order
+	// pages: the sections of the order; a page with an edit waiting carries a red mark
 	float X = Left;
-	const float TabY = Y0 + 116.0f * S;
+	const float TabY = Y0 + 122.0f * S;
 	for (int32 Index = 0; Index < Settings.Pages().Num(); ++Index)
 	{
 		const bool bHere = Index == Menu.Page;
-		const float Width = TypeAt(Settings.Pages()[Index].ToLower(), X, TabY, 16.0f, bHere ? Ink : Faded(Ink, 0.45f), bHere ? TEXT("TypedBold") : TEXT("Typed"), 0, -1);
+		const float Width = TypeAt(Settings.Pages()[Index].ToLower(), X, TabY, 22.0f, bHere ? Ink : Faded(Ink, 0.5f), bHere ? TEXT("TypedBold") : TEXT("Typed"), 0, -1);
 		if (bHere)
 		{
-			DrawRect(RedInk, X, TabY + 24.0f * S, Width, FMath::Max(2.0f, 2.5f * S));
+			DrawRect(RedInk, X, TabY + 31.0f * S, Width, FMath::Max(2.0f, 3.0f * S));
 		}
-		Hit(X - 6.0f * S, TabY - 6.0f * S, X + Width + 6.0f * S, TabY + 30.0f * S, 1, Index);
-		X += Width + 18.0f * S;
+		bool bWaiting = false;
+		for (const FACSetting& Setting : Settings.All())
+		{
+			bWaiting = bWaiting || (Setting.Page == Index && Settings.IsPending(Setting.Id));
+		}
+		if (bWaiting)
+		{
+			DrawRect(RedInk, X + Width + 3.0f * S, TabY + 2.0f * S, 6.0f * S, 6.0f * S);
+		}
+		Hit(X - 6.0f * S, TabY - 6.0f * S, X + Width + 10.0f * S, TabY + 38.0f * S, 1, Index);
+		X += Width + 24.0f * S;
 	}
 
-	// lines
+	// the foot of the sheet: the clerk's note on the chosen line, then the one APPLY
+	const float FootTop = Y1 - 104.0f * S;
+	const float NoteTop = FootTop - 118.0f * S;
+
+	// lines: a label, its plain line under it, its value at the right
 	const TArray<FACSetting*> Rows = Menu.Rows();
 	Menu.Row = FMath::Clamp(Menu.Row, 0, FMath::Max(Rows.Num() - 1, 0));
-	const float Top = Y0 + 172.0f * S;
-	const float RowHeight = 40.0f * S;
-	const float HelpTop = Y1 - 190.0f * S;
-	const int32 Fit = FMath::Max(1, FMath::FloorToInt((HelpTop - 16.0f * S - Top) / RowHeight));
+	const float Top = Y0 + 180.0f * S;
+	const float RowHeight = 66.0f * S;
+	const int32 Fit = FMath::Max(1, FMath::FloorToInt((NoteTop - 10.0f * S - Top) / RowHeight));
 	const int32 First = FMath::Clamp(Menu.Row - Fit + 2, 0, FMath::Max(Rows.Num() - Fit, 0));
+	const float LabelPxFull = 27.0f, ShortPx = 17.0f, ValuePx = 27.0f, SmallPx = 18.0f;
 	// The red rule under the chosen line travels to it.
 	static float RuleY = 0.0f;
-	const float RuleWant = Top + (Menu.Row - First) * RowHeight + 30.0f * S;
+	const float RuleWant = Top + (Menu.Row - First) * RowHeight + RowHeight - 7.0f * S;
 	RuleY = In < 1.0f ? RuleWant : FMath::FInterpTo(RuleY, RuleWant, Tick, 18.0f);
-	DrawRect(RedInk, Left, RuleY, Right - Left, FMath::Max(2.0f, 2.5f * S));
-	// A value just changed is still wet: red for a moment.
-	static TMap<FName, FString> Shown;
-	static FName WetId;
-	static double WetAt = 0.0;
+	DrawRect(RedInk, Left, RuleY, Right - Left, FMath::Max(2.0f, 3.0f * S));
 	for (int32 Index = First; Index < Rows.Num() && Index < First + Fit; ++Index)
 	{
 		const FACSetting& Setting = *Rows[Index];
@@ -1876,144 +1892,170 @@ void AACHUD::DrawSettings(float W, float H, float S)
 		const bool bHere = Index == Menu.Row;
 		const FString Reason = Setting.Blocked ? Setting.Blocked() : FString();
 		const bool bOff = !Reason.IsEmpty();
-		const FLinearColor Pen = bOff ? Faded(Ink, 0.32f) : (bHere ? Ink : Faded(Ink, 0.62f));
-		// faint ruled line of the form
-		DrawRect(Faded(Ink, 0.12f), Left, Y + 31.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
+		const bool bWaiting = Settings.IsPending(Setting.Id);
+		const FLinearColor Pen = bOff ? Faded(Ink, 0.38f) : (bHere ? Ink : Faded(Ink, 0.72f));
+		// faint ruled line of the form; an edit waiting has a red bar in the margin
+		DrawRect(Faded(Ink, 0.12f), Left, Y + RowHeight - 6.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
+		if (bWaiting)
+		{
+			DrawRect(RedInk, Margin + 8.0f * S, Y + 4.0f * S, 5.0f * S, RowHeight - 16.0f * S);
+		}
+		Hit(X0, Y, X1, Y + RowHeight, 0, Index);
+		const float ValueAt = FACSettings::Get().Shown(Setting.Id);
+		const FString Value = Setting.ShownAt(ValueAt);
 		// the label never runs into its value: measured against what the value needs, and set smaller if it must
 		float ValueRoom = 0.0f;
 		if (bOff)
 		{
-			ValueRoom = TypeAt(Reason, 0, 0, 14.0f, Pen, TEXT("TypedItalic"), 0, -1, false);
+			ValueRoom = TypeAt(Reason, 0, 0, SmallPx, Pen, TEXT("TypedItalic"), 0, -1, false);
 		}
 		else if (Setting.Kind == EACSettingKind::Info)
 		{
-			ValueRoom = TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), 0, 0, 14.0f, Pen, TEXT("Typed"), 0, -1, false);
+			ValueRoom = TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), 0, 0, 19.0f, Pen, TEXT("Typed"), 0, -1, false);
 		}
 		else if (Setting.Kind == EACSettingKind::Action)
 		{
-			ValueRoom = 120.0f * S;
+			ValueRoom = 160.0f * S;
 		}
 		else if (Setting.Kind == EACSettingKind::Slider)
 		{
-			ValueRoom = 270.0f * S;
+			ValueRoom = 320.0f * S;
 		}
 		else
 		{
-			ValueRoom = TypeAt(Setting.Shown(), 0, 0, 21.0f, Pen, TEXT("TypedBold"), 0, -1, false) + 60.0f * S;
+			ValueRoom = TypeAt(Value, 0, 0, ValuePx, Pen, TEXT("TypedBold"), 0, -1, false) + 70.0f * S;
 		}
 		const TCHAR* LabelFace = bHere ? TEXT("TypedBold") : TEXT("Typed");
-		const float LabelWidth = TypeAt(Setting.Label, 0, 0, 21.0f, Pen, LabelFace, 0, -1, false);
+		const float LabelWidth = TypeAt(Setting.Label, 0, 0, LabelPxFull, Pen, LabelFace, 0, -1, false);
 		const float LabelRoom = Right - Left - ValueRoom - 24.0f * S;
-		const float LabelPx = LabelWidth > LabelRoom && LabelWidth > 0.0f ? FMath::Max(12.0f, 21.0f * LabelRoom / LabelWidth) : 21.0f;
-		TypeAt(Setting.Label, Left, Y + (21.0f - LabelPx) * 0.6f * S, LabelPx, Pen, LabelFace, 0, -1);
-		Hit(X0, Y, X1, Y + RowHeight, 0, Index);
+		const float LabelPx = LabelWidth > LabelRoom && LabelWidth > 0.0f ? FMath::Max(15.0f, LabelPxFull * LabelRoom / LabelWidth) : LabelPxFull;
+		TypeAt(Setting.Label, Left, Y + 4.0f * S + (LabelPxFull - LabelPx) * 0.6f * S, LabelPx, Pen, LabelFace, 0, -1);
+		if (!Setting.Short.IsEmpty())
+		{
+			TypeAt(Setting.Short, Left, Y + 38.0f * S, ShortPx, Faded(Ink, bOff ? 0.35f : 0.62f), TEXT("TypedItalic"), 0, -1);
+		}
 		if (bOff)
 		{
-			TypeAt(Reason, Right, Y + 4.0f * S, 14.0f, Faded(Ink, 0.5f), TEXT("TypedItalic"), 0, 1);
+			TypeAt(Reason, Right, Y + 9.0f * S, SmallPx, Faded(Ink, 0.6f), TEXT("TypedItalic"), 0, 1);
 			continue;
 		}
-		const FString Value = Setting.Shown();
-		if (FString* Was = Shown.Find(Setting.Id))
-		{
-			if (*Was != Value)
-			{
-				WetId = Setting.Id;
-				WetAt = RealNow;
-			}
-		}
-		Shown.Add(Setting.Id, Value);
-		const bool bWet = WetId == Setting.Id && RealNow - WetAt < 0.45;
-		const FLinearColor ValuePen = bWet ? RedInk : Pen;
+		const FLinearColor ValuePen = bWaiting ? RedInk : Pen;
 		switch (Setting.Kind)
 		{
 		case EACSettingKind::Info:
-			TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), Right, Y + 4.0f * S, 14.0f, Faded(Ink, 0.6f), TEXT("Typed"), 0, 1);
+			TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), Right, Y + 8.0f * S, 19.0f, Faded(Ink, 0.7f), TEXT("Typed"), 0, 1);
 			break;
 		case EACSettingKind::Action:
 		{
-			// a button that looks like one (his play, Nov 15 evening: "no button I can find to apply the settings")
-			const float ApplyWidth = TypeAt(TEXT("APPLY"), 0, 0, 16.0f, RedInk, TEXT("TypedBold"), 120, -1, false);
-			const float BoxL = Right - ApplyWidth - 22.0f * S, BoxT = Y - 2.0f * S, BoxW = ApplyWidth + 22.0f * S, BoxH = 30.0f * S;
-			const float ApplyLine = FMath::Max(1.0f, 1.5f * S);
-			const FLinearColor ApplyPen = bHere ? RedInk : Faded(RedInk, 0.7f);
+			// Not an apply: an action fills edits in, and the one APPLY makes them (his play, Nov 15 ~22:00).
+			const TCHAR* Word = TEXT("FILL IN");
+			const float WordWidth = TypeAt(Word, 0, 0, SmallPx, Ink, TEXT("TypedBold"), 80, -1, false);
+			const float BoxW = WordWidth + 28.0f * S, BoxH = 38.0f * S, BoxL = Right - BoxW, BoxT = Y + 2.0f * S;
+			const FLinearColor ActionPen = bHere ? Ink : Faded(Ink, 0.65f);
 			if (bHere)
 			{
-				DrawRect(Faded(RedInk, 0.12f), BoxL, BoxT, BoxW, BoxH);
+				DrawRect(Faded(Ink, 0.08f), BoxL, BoxT, BoxW, BoxH);
 			}
-			DrawRect(ApplyPen, BoxL, BoxT, BoxW, ApplyLine);
-			DrawRect(ApplyPen, BoxL, BoxT + BoxH - ApplyLine, BoxW, ApplyLine);
-			DrawRect(ApplyPen, BoxL, BoxT, ApplyLine, BoxH);
-			DrawRect(ApplyPen, BoxL + BoxW - ApplyLine, BoxT, ApplyLine, BoxH);
-			TypeAt(TEXT("APPLY"), Right - 11.0f * S, Y + 3.0f * S, 16.0f, ApplyPen, TEXT("TypedBold"), 120, 1);
+			Box(ActionPen, BoxL, BoxT, BoxW, BoxH, FMath::Max(1.0f, 1.5f * S));
+			TypeAt(Word, Right - 14.0f * S, BoxT + 8.0f * S, SmallPx, ActionPen, TEXT("TypedBold"), 80, 1);
 			Hit(BoxL - 10.0f * S, Y, Right, Y + RowHeight, 3, Index);
-		}
 			break;
+		}
 		case EACSettingKind::Slider:
 		{
-			const float NumberWidth = 84.0f * S;
-			TypeAt(Value, Right, Y, 21.0f, ValuePen, TEXT("TypedBold"), 0, 1);
+			const float NumberWidth = 104.0f * S;
+			TypeAt(Value, Right, Y + 4.0f * S, ValuePx, ValuePen, TEXT("TypedBold"), 0, 1);
 			const float BarRight = Right - NumberWidth;
-			const float BarWidth = 150.0f * S;
-			const float At = (Setting.Value - Setting.Min) / FMath::Max(Setting.Max - Setting.Min, 0.001f);
-			DrawRect(Faded(Ink, 0.3f), BarRight - BarWidth, Y + 17.0f * S, BarWidth, FMath::Max(1.0f, 1.5f * S));
-			DrawRect(Pen, BarRight - BarWidth, Y + 16.0f * S, BarWidth * At, FMath::Max(2.0f, 3.0f * S));
-			DrawRect(bHere ? RedInk : Pen, BarRight - BarWidth + BarWidth * At - 2.0f * S, Y + 8.0f * S, 4.0f * S, 19.0f * S);
+			const float BarWidth = 190.0f * S;
+			const float At = (ValueAt - Setting.Min) / FMath::Max(Setting.Max - Setting.Min, 0.001f);
+			DrawRect(Faded(Ink, 0.3f), BarRight - BarWidth, Y + 21.0f * S, BarWidth, FMath::Max(1.0f, 2.0f * S));
+			DrawRect(bWaiting ? RedInk : Pen, BarRight - BarWidth, Y + 20.0f * S, BarWidth * At, FMath::Max(2.0f, 4.0f * S));
+			DrawRect(bHere || bWaiting ? RedInk : Pen, BarRight - BarWidth + BarWidth * At - 3.0f * S, Y + 9.0f * S, 6.0f * S, 26.0f * S);
 			Hit(BarRight - BarWidth - 30.0f * S, Y, BarRight - BarWidth * 0.5f, Y + RowHeight, 2, Index);
 			Hit(BarRight - BarWidth * 0.5f, Y, Right, Y + RowHeight, 3, Index);
 			break;
 		}
 		default:
 		{
-			const float Width = TypeAt(Value, Right - (bHere ? 24.0f * S : 0.0f), Y, 21.0f, ValuePen, TEXT("TypedBold"), 0, 1);
-			if (bHere)
-			{
-				TypeAt(TEXT(">"), Right, Y, 21.0f, RedInk, TEXT("TypedBold"), 0, 1);
-				TypeAt(TEXT("<"), Right - 24.0f * S - Width - 12.0f * S, Y, 21.0f, RedInk, TEXT("TypedBold"), 0, 1);
-			}
-			Hit(Right - Width - 90.0f * S, Y, Right - Width * 0.5f - 12.0f * S, Y + RowHeight, 2, Index);
-			Hit(Right - Width * 0.5f - 12.0f * S, Y, Right + 20.0f * S, Y + RowHeight, 3, Index);
+			const float Arrow = 30.0f * S;
+			const float Width = TypeAt(Value, Right - Arrow, Y + 4.0f * S, ValuePx, ValuePen, TEXT("TypedBold"), 0, 1);
+			const FLinearColor ArrowPen = bHere ? RedInk : Faded(Ink, 0.3f);
+			TypeAt(TEXT(">"), Right, Y + 4.0f * S, ValuePx, ArrowPen, TEXT("TypedBold"), 0, 1);
+			TypeAt(TEXT("<"), Right - Arrow - Width - 14.0f * S, Y + 4.0f * S, ValuePx, ArrowPen, TEXT("TypedBold"), 0, 1);
+			Hit(Right - Arrow - Width - 60.0f * S, Y, Right - Arrow - Width * 0.5f, Y + RowHeight, 2, Index);
+			Hit(Right - Arrow - Width * 0.5f, Y, Right + 20.0f * S, Y + RowHeight, 3, Index);
 			break;
 		}
 		}
 	}
 	if (Rows.Num() > Fit)
 	{
-		TypeAt(FString::Printf(TEXT("line %d of %d"), Menu.Row + 1, Rows.Num()), Right, HelpTop - 12.0f * S, 13.0f, Faded(Ink, 0.5f), TEXT("Typed"), 0, 1);
+		TypeAt(FString::Printf(TEXT("line %d of %d  (wheel or arrows for more)"), Menu.Row + 1, Rows.Num()), Right, NoteTop - 8.0f * S, 15.0f, Faded(Ink, 0.55f), TEXT("Typed"), 0, 1);
 	}
 
-	// what the chosen line does, as the clerk's note
-	if (Rows.IsValidIndex(Menu.Row))
+	// the clerk's note: what the chosen line does, at length; or, when leaving with edits waiting, the question
+	DrawRect(Faded(Ink, 0.5f), Left, NoteTop + 14.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
+	if (Menu.bLeaveWarned && Settings.PendingCount() > 0)
 	{
-		DrawRect(Faded(Ink, 0.5f), Left, HelpTop + 8.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
-		Paragraph(Rows[Menu.Row]->Help, Left, HelpTop + 20.0f * S, Right - Left, 17.0f, 24.0f * S, Faded(Ink, 0.85f), TEXT("TypedItalic"), 5);
+		TypeAt(FString::Printf(TEXT("%d change%s not applied."), Settings.PendingCount(), Settings.PendingCount() == 1 ? TEXT("") : TEXT("s")), Left, NoteTop + 28.0f * S, 24.0f, RedInk, TEXT("TypedBold"), 0, -1);
+		TypeAt(TEXT("ENTER or APPLY keeps them.  ESC again leaves without them."), Left, NoteTop + 64.0f * S, 20.0f, RedInk, TEXT("Typed"), 0, -1);
 	}
-	TypeAt(TEXT("click a value to change it  .  wheel or arrows to move  .  right click to go back"), Left, Y1 - 34.0f * S, 12.5f, Faded(Ink, 0.55f), TEXT("Typed"), 0, -1);
+	else if (Rows.IsValidIndex(Menu.Row))
+	{
+		Paragraph(Rows[Menu.Row]->Help, Left, NoteTop + 26.0f * S, Right - Left, 19.0f, 26.0f * S, Faded(Ink, 0.85f), TEXT("TypedItalic"), 3);
+	}
 
-	// the film side: an exhibit tag saying what is being shown, and what it costs
+	// the one APPLY: red and filled while anything waits, an outline when nothing does
+	DrawRect(Ink, Left, FootTop, Right - Left, FMath::Max(1.0f, 2.0f * S));
+	const int32 Waiting = Settings.PendingCount();
+	const bool bAny = Waiting > 0;
+	const TCHAR* ApplyWord = TEXT("APPLY");
+	const float ApplyWidth = TypeAt(ApplyWord, 0, 0, 30.0f, Sheet, TEXT("TypedBold"), 160, -1, false);
+	const float ApplyW = ApplyWidth + 64.0f * S, ApplyH = 58.0f * S, ApplyL = Right - ApplyW, ApplyT = FootTop + 14.0f * S;
+	if (bAny)
+	{
+		const float Pulse = 0.85f + 0.15f * FMath::Sin(static_cast<float>(RealNow) * 4.0f);
+		DrawRect(FLinearColor(0, 0, 0, 0.25f), ApplyL + 4.0f * S, ApplyT + 5.0f * S, ApplyW, ApplyH);
+		DrawRect(Faded(RedInk, Pulse), ApplyL, ApplyT, ApplyW, ApplyH);
+		TypeAt(ApplyWord, ApplyL + ApplyW * 0.5f, ApplyT + 12.0f * S, 30.0f, Sheet, TEXT("TypedBold"), 160, 0);
+	}
+	else
+	{
+		Box(Faded(Ink, 0.35f), ApplyL, ApplyT, ApplyW, ApplyH, FMath::Max(1.0f, 2.0f * S));
+		TypeAt(ApplyWord, ApplyL + ApplyW * 0.5f, ApplyT + 12.0f * S, 30.0f, Faded(Ink, 0.35f), TEXT("TypedBold"), 160, 0);
+	}
+	Hit(ApplyL, ApplyT, ApplyL + ApplyW, ApplyT + ApplyH, 6, 0);
+	// beside it: what waits, and a way to drop it; or what the last APPLY did
+	if (bAny)
+	{
+		TypeAt(FString::Printf(TEXT("%d change%s waiting"), Waiting, Waiting == 1 ? TEXT("") : TEXT("s")), Left, ApplyT + 2.0f * S, 22.0f, RedInk, TEXT("TypedBold"), 0, -1);
+		const float UndoWidth = TypeAt(TEXT("undo changes"), Left, ApplyT + 31.0f * S, 18.0f, Faded(Ink, 0.75f), TEXT("Typed"), 0, -1);
+		DrawRect(Faded(Ink, 0.5f), Left, ApplyT + 52.0f * S, UndoWidth, FMath::Max(1.0f, 1.0f * S));
+		Hit(Left - 6.0f * S, ApplyT + 26.0f * S, Left + UndoWidth + 8.0f * S, ApplyT + 58.0f * S, 7, 0);
+	}
+	else if (RealNow - Menu.AppliedAt < 3.0)
+	{
+		TypeAt(FString::Printf(TEXT("%d change%s applied and saved"), Menu.AppliedCount, Menu.AppliedCount == 1 ? TEXT("") : TEXT("s")), Left, ApplyT + 14.0f * S, 22.0f, Faded(Ink, 0.85f), TEXT("TypedBold"), 0, -1);
+	}
+	else
+	{
+		TypeAt(TEXT("changes wait here until APPLY"), Left, ApplyT + 16.0f * S, 19.0f, Faded(Ink, 0.55f), TEXT("TypedItalic"), 0, -1);
+	}
+	TypeAt(TEXT("arrows or click: change  .  ENTER: apply  .  Q / E: page  .  R: page defaults  .  ESC: back"), Left, Y1 - 21.0f * S, 14.0f, Faded(Ink, 0.55f), TEXT("Typed"), 0, -1);
+
+	// the film side: what it runs at, measured (and what it ran at before the last APPLY)
 	const float Edge = W - 44.0f * S;
-	const FString Caption = Menu.SceneName();
-	const float TagWidth = FMath::Max(TypeAt(Caption, 0, 0, 17.0f, Ink, TEXT("Typed"), 0, -1, false) + 44.0f * S, 250.0f * S);
-	const float TagTop = H - 132.0f * S;
-	DrawRect(FLinearColor(0, 0, 0, 0.35f), Edge - TagWidth + 5.0f * S, TagTop + 6.0f * S, TagWidth, 84.0f * S);
-	DrawRect(Sheet, Edge - TagWidth, TagTop, TagWidth, 84.0f * S);
-	TypeAt(TEXT("EXHIBIT"), Edge - TagWidth + 20.0f * S, TagTop + 12.0f * S, 13.0f, RedInk, TEXT("TypedBold"), 220, -1);
-	TypeAt(Caption, Edge - TagWidth + 20.0f * S, TagTop + 38.0f * S, 17.0f, Ink, TEXT("Typed"), 0, -1);
-	Hit(Edge - TagWidth, TagTop, Edge, TagTop + 84.0f * S, 4, 0);
-	if (Menu.bComparing)
-	{
-		TypeAt(TEXT("BEFORE"), (Panel + W) * 0.5f, H * 0.12f, 44.0f, Light, TEXT("Carved"), 420, 0);
-	}
 	const float Ms = Menu.FrameMs;
 	if (Ms > 0.0f)
 	{
-		const float RateWidth = 190.0f * S;
-		DrawRect(FLinearColor(0, 0, 0, 0.35f), Edge - RateWidth + 5.0f * S, 46.0f * S, RateWidth, 96.0f * S);
-		DrawRect(Sheet, Edge - RateWidth, 40.0f * S, RateWidth, 96.0f * S);
-		TypeAt(FString::Printf(TEXT("%d"), FMath::RoundToInt(1000.0f / Ms)), Edge - 20.0f * S, 44.0f * S, 46.0f, Ink, TEXT("TypedBold"), 0, 1);
-		TypeAt(TEXT("frames a second"), Edge - 20.0f * S, 100.0f * S, 13.0f, Faded(Ink, 0.7f), TEXT("Typed"), 0, 1);
+		const float RateWidth = 220.0f * S;
+		DrawRect(FLinearColor(0, 0, 0, 0.35f), Edge - RateWidth + 5.0f * S, 46.0f * S, RateWidth, 112.0f * S);
+		DrawRect(Sheet, Edge - RateWidth, 40.0f * S, RateWidth, 112.0f * S);
+		TypeAt(FString::Printf(TEXT("%d"), FMath::RoundToInt(1000.0f / Ms)), Edge - 20.0f * S, 44.0f * S, 52.0f, Ink, TEXT("TypedBold"), 0, 1);
+		TypeAt(TEXT("frames a second"), Edge - 20.0f * S, 106.0f * S, 16.0f, Faded(Ink, 0.7f), TEXT("Typed"), 0, 1);
 		if (Menu.FrameMsBefore > 0.0f && RealNow - Menu.ChangedAt > 1.2)
 		{
-			TypeAt(FString::Printf(TEXT("was %d"), FMath::RoundToInt(1000.0f / Menu.FrameMsBefore)), Edge - 20.0f * S, 116.0f * S, 13.0f, RedInk, TEXT("TypedBold"), 0, 1);
+			TypeAt(FString::Printf(TEXT("was %d"), FMath::RoundToInt(1000.0f / Menu.FrameMsBefore)), Edge - 20.0f * S, 126.0f * S, 16.0f, RedInk, TEXT("TypedBold"), 0, 1);
 		}
 	}
 	if (Settings.bCalibrationCard)
