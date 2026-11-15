@@ -521,3 +521,114 @@ I could not obtain the book's text. The order (emotion, story, rhythm, eye trace
 - Teen: "Content is generally suitable for ages 13 and up", may contain violence, "a small amount of blood", occasional harsh profanity; descriptors include "Intense Violence" ("graphic and realistic-looking depictions of physical conflict") and "Blood and Gore". — [ESRB](https://www.esrb.org/ratings-guide/). Implied killing sits comfortably inside it; which descriptor a board would apply is not knowable from the guide.
 - Titles: Saul Bass on titles as "creating a climate for the story"; West Side Story's titles as prologue and epilogue. — [kottke](https://Kottke.org/tag/Saul%20Bass), [Criterion](https://www.criterion.com/current/posts/6937-credit-where-it-s-due-the-father-of-the-title-sequence). Inference: the court-card/director-card pair is the game's version.
 - Barks: Valve's GDC 2012 talk (hundreds of world facts matched against thousands of lines; slides public but too large for me to read) — [GDC Vault](https://gdcvault.com/play/1015528/AI-driven-Dynamic-Dialog-through); Bastion's narrator reacts to actions with short lines — [GameSpot](https://www.gamespot.com/articles/kasavin-expounds-on-exposition/1100-6280807); Hades's dialogue is "basically a set of checks" ([GDC 2021](https://gdconf.com/news/dive-dialogue-hades-gdc-2021)); Katana Zero's interruptions carry social cost ([Red Bull](https://www.redbull.com/int-en/katana-zero-developer-justin-stander-interview)). Inference: the build already fires "I won't. I won't hurt you." after Vee finishes "Use it. Please. Use it." (ACDirector.cpp line 581); next is a ten-row fact table (early parry, exact parry, hit taken, take number) feeding four to six rotating director's notes, never the same twice running.
+
+
+---
+
+## D1. Structure, character, dialogue, narration, endings, motifs, irony, theory (item 3, as far as the budget reached)
+
+### Takeaway
+Suspense needs the audience to know more than the characters, and the game's structure (the verdict first) gives that. Status (Johnstone) is the best short-scene dialogue tool; setups need payoffs and a payoff without a setup feels cheap; narration earns its place only if the story still works without it. Much of this section is craft knowledge I could not source: marked.
+
+### Cited Findings
+- Hitchcock to Truffaut (1962): a bomb the audience knows about, with the clock at quarter to one, sustains tension; an unannounced explosion gives seconds of shock; the exception is a twist, where surprise is the point. — [No Film School](https://nofilmschool.com/alfred-hitchcock-and-francois-truffaut-explain-surprise-vs-suspense), [Futility Closet](https://www.futilitycloset.com/2023/12/20/hitchcocks-bomb-theory/)
+- Johnstone's Impro: status shifts constantly in ordinary exchange and is noticed mostly in conflict; one can play high or low status regardless of real standing; emphasising the status transaction in a dialogue helps find motives. (Secondary summaries.) — [Medium: How Stories Work](https://medium.com/howstorieswork/how-stories-work-part-3-status-1cbfa6c70ab0), [James Clear](https://jamesclear.com/book-summaries/impro)
+- Setup and payoff: a payoff without a setup feels cheap; a setup without a payoff is an unfired Chekhov's gun; the "gun" can be a trait, rule or piece of information; in a short a setup can pay off within one scene. — [StudioBinder](https://www.studiobinder.com/blog/chekhovs-gun/), [Final Draft](https://www.finaldraft.com/blog/how-to-put-setups-and-payoffs-in-your-scripts), [Backstage](https://www.backstage.com/magazine/article/chekhovs-gun-explained-examples-75529/)
+- Voice-over: McKee's test is to strip it out and ask whether the story is still well told; he allows "counterpoint" narration that comments on or undercuts the image; it works for transitions and montage and fails as a patch for what the writer cannot dramatise. (Secondary summaries.) — [Final Draft: When narration works](https://www.finaldraft.com/blog/when-narration-works), [Network ISA](https://networkisa.org/articles/view/how-screenwriters-can-successfully-use-voice-over-narration)
+- Environmental storytelling (Don Carson): players should know where they are within about 15 seconds; cause-and-effect vignettes imply past events; a single lit prop can outperform a crowded room. — [Game Developer](https://www.gamedeveloper.com/design/environmental-storytelling-creating-immersive-3d-worlds-using-lessons-learned-from-the-theme-park-industry)
+- Endings of short narrative games: critics say Gone Home's ending does not feel like a game ending because it reads like a film; games spend attention on hooks and then rush endings; a short game usually centres on one event with a beginning, body and conclusion. — [Game Wisdom](https://game-wisdom.com/critical/home-away-from-home-gone-home), [Game Developer: Reading the end of Firewatch](https://www.gamedeveloper.com/design/reading-the-end-of-firewatch)
+
+### Inferences (mine; no source)
+- Five beats for nine minutes: verdict as hook (0:00 to 1:30); the refusal and home (to 3:00); the midpoint turn, Vee's knife (to 5:00); the brother and the roof (to 7:00); the vent and the plea (to 9:00). Each plants what the next cashes.
+- Plants already in the lines: "There you are", "Eleven hours / Eleven years", "plate", "rang", "nineteen years of age" / "only a boy", "Venetia" / "Vee". Unfired: the plate (promised, never seen) and "Breathe out, you said."
+- Character in a line each (want, wound, contradiction): Clyde wants to come home and stop being the man he was, but his only tool is the one he refuses; Vee wants him safe, was a posting, and attacks to protect; Axon wants approval from the man who taught him and apologises as he fires.
+- Status: Axon is low-status warm in the kitchen, high-status with a gun in the bedroom (the reversal is the scene); Vee holds high status by asking to be killed, and Clyde loses it by refusing.
+- Antagonist with a case: the office has no face; its case is that Clyde is a liability; the court is its mouthpiece. Do not add an on-screen villain today.
+- Narration: the court's white-type record ("He laid them side by side.") passes McKee's test because it states an action and not a meaning; keep it rare. Voice-over that explains an image kills a scene.
+- Endings: the verdict is known, so the open question is meaning; the echo of the first image (the gavel) is the right last image; a post-credits beat is unnecessary, a silence is enough.
+- Choice without branching: the one real choice is to refuse; every attack not made is a choice made visible. No branching needed.
+
+### Gaps
+- No book-level craft source (McKee's text, Truby, Field), no source on motif systems in shorts, none on post-credits beats or "choice without branching".
+
+---
+
+## D2. Synthetic speech in depth, from the tool's documentation
+
+### Takeaway
+Punctuation and capitals are the main controls; bracketed tags give explicit direction but can be spoken or read as sound effects; newer models drop the break tag; the stability setting trades consistency for tag responsiveness; generate several takes and assemble in an editor. The project's `gen_voices.py` already uses tags such as "[quietly, to himself]".
+
+### Cited Findings
+- `<break time="x.xs" />` gives pauses up to 3 seconds but v3 and v4 do not support it; dashes give short pauses and ellipses hesitation (less consistent); speed 0.7 to 1.2; capitals add emphasis. — [ElevenLabs best practices](https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices)
+- A tag "can be read as a sound effect instead of a delivery cue", so describe the voice quality (for example `[low, gravelly voice]`); stack only tags that suit the voice; the model may speak guidance text, so remove it in post; generate multiple takes and pick; write script-style prompts; assemble speech and effects in an editor. — same page
+- v3: the stability slider is the most important setting; Creative is expressive but prone to hallucination, Natural is the safer middle, Robust is consistent but less responsive to tags; tags guide, they do not command; unofficial guides disagree on whether to raise or lower stability when tags are ignored, so test. — [Prompting Eleven v3](https://cdntest.elevenlabs.io/docs/best-practices/prompting), [Runware guide](https://runware.ai/docs/models/elevenlabs-v3/guides/directing-with-audio-tags)
+- Pronunciation: IPA between slashes in v4; alias tags; respelling; pronunciation dictionaries (case-sensitive, first match wins); expand abbreviations such as "Dr." — same best-practices page.
+
+### Inferences
+- Audit all 51 clips on headphones for a spoken "quietly" or similar leaked direction. 1 hour.
+- Lines that carry a return ("There you are.") should be generated twice with different tags in one voice and compared.
+- Post-processing (my knowledge, unsourced): trim the breath before a line to the shot's need; add a short room impulse (court long and cold, kitchen short and dry); regenerate rather than pitch-shift to fix a mood; splice at a breath, never mid-word.
+
+### Gaps
+- Stability and style slider documentation for the specific model in use was not read; the project's actual model setting is unknown to me.
+
+---
+
+## D3. Ethics and reception of AI-made voices and writing, 2025 to 2026
+
+### Takeaway
+Players are wary of generative AI, voice is where the argument is loudest, and the evidence that disclosure helps is mixed. In a jam about AI-made work the judges are a different audience, but per-asset disclosure is still the honest course and fits Glass Box.
+
+### Cited Findings
+- Arc Raiders: AI voices were criticised as bland and rushed (Eurogamer scored it 2 of 5 and singled out the voices); the studio said the voices were licensed from actors who agreed, and in March 2026 its CEO said some lines were re-recorded with real voices. — [AI and Games](https://www.aiandgames.com/p/arc-raiders-and-the-ethical-use-of), [GamesRadar](https://www.gamesradar.com/games/third-person-shooter/arc-raiders-had-to-use-ai-voices-dev-insists-because-real-voice-actors-would-just-go-crazy-if-they-had-to-read-all-of-that-and-get-paid-for-doing-it/), [Yahoo](https://www.yahoo.com/entertainment/articles/really-fair-criticism-arc-raiders-175520572.html)
+- SAG-AFTRA's January 2024 Replica Studios deal drew a members' backlash; the 2025 video-game strike's main sticking point was generative AI terms; I found no outcome. — [GameSpot](https://www.gamespot.com/articles/sag-aftra-releases-full-terms-of-ai-voice-agreement-after-backlash-from-members/1100-6520255/), [Variety](https://variety.com/2025/biz/news/sag-aftra-video-game-strike-picket-1236328677)
+- GameDiscoverCo's survey of about 3,800 Steam players (late June to early July 2026): about 43% no problem with AI in games, 31% negative, 8% would never buy; 89.1% would check or glance at a disclosure. Quantic Foundry (late 2025, about 1,800 gamers): 85% below neutral toward generative AI. A study of 508,192 Steam reviews: games that disclose generative AI have lower recommendation rates. No voice-specific survey found. — [XDA](https://www.xda-developers.com/dislike-ai-content-in-your-games-68-of-steam-users-disagree-with-you-says-survey/), [Sulka Haro](https://fragwyz.substack.com/p/half-of-new-steam-games-now-disclose), [arXiv 2608.11539](https://arxiv.org/abs/2608.11539)
+- Memory, not sourced here: in late 2025 the Indie Game Awards withdrew awards from a well-known game over generative AI. Unverified: check before citing.
+
+### Inferences
+- The reception risk is quality, not provenance (Arc Raiders was faulted for bland delivery). The court's voice is praised: say which tool and how it was directed, in the dev log.
+- Disclose per asset (voices: tool, voice, whether licensed or generated); do not clone a real person's voice.
+
+### Gaps
+- No outcome of the SAG-AFTRA 2025 negotiation; no voice-specific data; the Indie Game Awards item unverified.
+
+---
+
+## E. Two ranked lists
+
+Costs are doubled, in hours (m = minutes). "Freeze" is today 18:00 local. Every item is mine; the section behind each is named. No item needs new machinery.
+
+### The ten most valuable small changes (under about 90 minutes each)
+1. **State the restraint once.** Keep Clyde's "I won't. I won't hurt you." and the HUD "He will not."; drop the workprint pencil note if that mode is the default. 15 m. [Gameplay, Theme] (A1)
+2. **Trim Clyde's bedroom pleas** to "I won't. I won't hurt you." and "Eleven years. Was any of it real?"; let breath take the rest. 30 m. [Audio, Fun] (A1)
+3. **Give "Some of it was only me." its silence**: music already stopped, two to three seconds of room tone either side. 20 m. [Audio] (A1)
+4. **Make "There you are." a deliberate return**: warm in the kitchen, flat in the bedroom; generate twice with different tags and compare. 45 m. [Audio, Theme] (A1, D2)
+5. **Replace the camera report footer** with "Recording played in full." or cut it. 10 m. [Theme] (A1)
+6. **Fix the last question**: "Guilty, or not guilty?" then "As charged." (variant A). 30 m with one clip. [Theme, Audio] (A1, C1b)
+7. **Settle continuity**: Axon is Vee's brother (build) or Clyde's (older documents); count four "same night" or nine days; update the documents. 20 m. [Theme] (A0, A1)
+8. **Subtitle pass to the Netflix limits**: 42 characters, two lines, 20 characters a second; split count four; single ellipsis character; "--" for cut-off lines; speaker names on change. 60 to 90 m. [Audio, polish] (C1c)
+9. **Audit all 51 clips for leaked direction text.** 60 m. [Audio] (D2)
+10. **Cut or sharpen the kitchen's weak lines**: drop "They won't like that."; "Then they won't. I'm done, Axon." 30 m with re-voicing. [Fun] (A1)
+
+### The ten most valuable larger changes (over 90 minutes; the first five could fit before the freeze)
+1. **J and L cuts on every court-to-night transition**: the judge's "Let the record show..." carries over the first frames of the kitchen (L); the kitchen's room tone starts before the picture (J). 2 to 3 h. [Audio, Theme] (pass one, section 2)
+2. **Take notes that teach**: four to six short director's notes keyed to early or late (the HUD already measures it), never repeated back to back. 3 to 5 h. [Fun, Gameplay, Audio] (C1e)
+3. **Remove the court's voice from the night**: reel one narrated by the court with long reverb; reel two only dry room tone; the court returns for the plea. A mix decision. 3 to 4 h. [Audio, Theme] (B3)
+4. **Stage the three most-looked-at lines for no lip-sync**: Vee's back at the stove, the judge in profile, Axon in silhouette at the door. 3 to 5 h. [Visuals] (C1a)
+5. **Names as an edit**: report or credits list the court's names beside the family's. 2 to 3 h. [Theme] (A1)
+6. **The plate returns** (kitchen, stair, bedside, fire): a scripted prop. 4 to 8 h; unlikely before the freeze. [Visuals, Theme] (A1, D1)
+7. **"Breathe out, you said." paid off on the roof** as the cue for the bullet cut. 4 to 6 h. [Gameplay, Audio, Theme] (A1)
+8. **A timecode that keeps running past where the court cut.** 4 to 8 h. [Theme, Ambition] (B1)
+9. **Refuse the cut**: in the first replay in the night the shot does not end until the player waits or acts. 6 to 10 h; not for today. [Gameplay, Ambition] (B1, B3)
+10. **Final-cut ending** (variant B): the court records a not-guilty plea over "As charged". 3 to 4 h with a tone test. [Theme, Ambition] (A1, B3)
+
+Too large for today, noted so nobody reaches for them: a Superhot-style replay of the player's bedroom fight re-edited by the court so a parry looks like a stab; a systemic bark table for the roof duel; an interruption mechanic keyed to the court.
+
+---
+
+## F. What I could and could not source (Pass 2)
+
+Read in full (Pass 2 and earlier): SCRIPT.md, the storyboard, the lines and cards in ACSoundBank.cpp, ACDirector.cpp, ACHUD.cpp, ACGameMode.cpp, gen_voices.py (read-only); Wikipedia's Director's cut page and the first 100,000 characters of its Film noir page; the Netflix timed-text guide; the ESRB ratings guide; Don Carson's essay; the ElevenLabs best-practice page; No Film School's Murch video page.
+From search summaries only: everything else (Murch second-hand, Crown Court procedure, FRE 106, Cowan, Brysbaert, Valve, Hades, Bastion, Katana Zero, Firewatch, Edith Finch, the film-history cases other than Director's cut, AI-voice reception data, voice-over, Chekhov's gun, ElevenLabs v3).
+Not found: Murch's own text and the percentages in his words; a developer talk on a cannot-fail finale; staging-without-lip-sync guidance beyond wikis and blogs; a UK authority for completeness; the SAG-AFTRA 2025 outcome; voice-specific player data; a book-level screenwriting source; Ruskin's slides (over the fetch size limit); the Indie Game Awards item (memory).
+Items of the coordinator's list not reached: a dedicated source on how Rashomon-style films (the film itself) handle the second telling; film-studies sources on dramatic irony beyond Hitchcock; interactive-narrative theory beyond Hocking (Murray, Jenkins, "player as accomplice" beyond Spec Ops); sound and music as narration beyond Murch's dense-clarity essay; breadth on short-narrative-game endings (only Gone Home and Firewatch); credits as story beyond Saul Bass; Teen-rating guidance beyond the ESRB descriptors page. Not played, not run: the build.

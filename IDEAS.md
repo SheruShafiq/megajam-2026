@@ -609,7 +609,28 @@ Checked by `claude-research` where it says "checked".
 141. **Larger:** an end-of-run record in the court's type (takes, burnt frames, parries, time; 5-8 h); rolling
      credits with who did what and the tools (5-8 h; Glass Box).
 
+## The words (`SCRIPT.md`, the storyboard and the lines in the build read; rewrites in the notes are the researcher's)
+142. **Two facts disagree between the build and the older documents:** Axon is Vee's brother in the build (and by
+     his decision) and Clyde's in older text; count four says "same night" where the older script has nine days.
+     The page, the dev log and the entry form must say what the build says (20 min; a fix).
+143. **Listen to all 51 voice clips once for direction text spoken aloud** (a generator reading its own stage
+     direction): 60 min, a fix where found.
+144. **The restraint is said three times** (his line, the HUD's "He will not.", the pencilled note): once is
+     stronger. And five of his bedroom pleas carry nothing new: two lines and breath (45 min; his call, his words).
+145. **"Some of it was only me." gets two or three seconds of room tone either side** (20 min). "There you are."
+     as a deliberate return: warm in the kitchen, flat in the bedroom (45 min, two takes).
+146. **The returned court lines that do change meaning in the night** (the researcher's reading, for the video's
+     cut and the page): "I meant everything I said. Everything."; "I'll tell them anything you want."; "There you
+     are."; "They rang before you were home."; "nineteen years of age" against "He's only a boy"; "Venetia"
+     against "Vee".
+147. **Larger:** the judge's voice carried over the first frames of the night and the night's air under the last
+     of the court (2-3 h; the same thing as 119); the court's voice taken out of the night entirely until the plea
+     (3-4 h; a mix decision); a timecode that keeps running past where the court cut (4-8 h; the researcher found
+     no game that does it); names as an edit: the record's names beside the family's on the last card (2-3 h).
+
 ## Considered and dropped
+- **"As charged" is not a legal plea** (the story researcher, who offers "Guilty, or not guilty?" before it): true,
+  and it is the title and his line. It stays unless he says otherwise.
 - **"The marker font and boiling strokes are still in"** (the HUD researcher): checked. The face is declared and
   the stroke code remains, but the notes are set in the carved and typed faces (`ACWorkprint.cpp:39`) and held
   still. Dead code, not a breach of the tone note.
