@@ -715,7 +715,7 @@ kicker("Court_Kicker_Dock", COURT, (-235, 0, 330), 150.0, (0.80, 0.88, 1.0))
 kicker("Court_Kicker_Judge", COURT, (640, 0, 480), 150.0, (0.86, 0.92, 1.0))
 mark("Mark_Dock", COURT, (-205, 0), 0)
 mark("Mark_Judge", COURT, (668, 0, 150), 180)
-shot("Shot_CourtWide", COURT, (-880, -640, 215), (560, 60, 200), 46.0)   # from the back corner over the gallery's heads (Nov 15 evening; was the aisle, low)
+shot("Shot_CourtWide", COURT, (-860, -600, 245), (-205, 0, 150), 30.0)   # over the gallery's heads, on him as he stands (Nov 15 evening: "we don't see Clyde clearly enough")
 shot("Shot_CourtBench", COURT, (-100, -150, 170), (668, 0, 272), 17.0)    # from the dock, up at the bench: a long lens
 shot("Shot_CourtDock", COURT, (560, 330, 235), (-205, 0, 148), 30.0)   # lower, the gallery behind him (Nov 15 evening: the doors 6.8 m back made the room small)   # wider and aimed at his chest: with the bars his head was cut (his blind-play night)
 # The game's menu is the top of the judge's bench, seen from above (a first sketch, Nov 12 night, after the human
@@ -745,8 +745,10 @@ for row in range(4):
         for seat in range(6):
             # the front row: the human's two elders, alternating (Nov 13); the rows behind stay faceless
             who = (unreal.ACBody.ELDER_MAN if (seat + (side > 0)) % 2 else unreal.ACBody.ELDER_WOMAN) if row == 0 else unreal.ACBody.FACELESS
+            # every face on the dock (his play, Nov 15 evening: "all the court attendees are facing left"; they faced the aisle)
+            gx, gy = -520 - row * 110 + 45, side * (250 + seat * 70)
             watcher = fighter("Gallery_%d_%s_%d" % (row, "L" if side > 0 else "R", seat), "/Script/AsCharged.ACExtra", COURT,
-                              (-520 - row * 110 + 45, side * (250 + seat * 70)), -90 * side, who)
+                              (gx, gy), math.degrees(math.atan2(0.0 - gy, -205.0 - gx)), who)
             watcher.set_editor_property("StartPose", "Watch")
 
 # ------------------------------------------------------------------------------------------------ the house: kitchen, hall, stair, landing, bedroom
@@ -1802,7 +1804,7 @@ def build_street_lane():
             lamp("Street_Lamp_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"], STREET_LANTERN), STREET_LAMP_CD, warm, 1700.0)
             kicker("Street_Kick_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"] * 0.5, 330.0), 320.0, warm, 950.0)   # Clyde reads under each lamp
         elif e["piece"] == "StLampB":
-            lamp("Street_LampB_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"] * 0.55, 500.0), STREET_LAMP_CD * 1.15, warm, 1800.0)
+            lamp("Street_LampB_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"], 385.0), STREET_LAMP_CD * 1.15, warm, 1800.0)   # at its head (his play, Nov 15 evening: "some of the light sources don't match the lamp locations": it hung 1.9 m off, over the road)
     lamp("Street_NeonPink", STREET, (5410, 820, 280), 260.0, (1.0, 0.2, 0.6), 700.0, shadows=False)
     lamp("Street_NeonBlue", STREET, (4950, 920, 440), 320.0, (0.2, 0.5, 1.0), 700.0, shadows=False)
     lamp("Street_NeonRed", STREET, (5080, 920, 330), 300.0, (1.0, 0.25, 0.1), 700.0, shadows=False)
@@ -1815,7 +1817,9 @@ def build_street_lane():
     def home(label, at, yaw, name, solid=True, scale=None):
         return prop("Street_Home_" + label, STREET, (ox + at[0], at[1]), yaw, name, solid=solid, scale=scale)
 
-    if home("House", (554, 0), 0, "HouseTerraced"):
+    _home_house = home("House", (554, 0), 0, "HouseTerraced")
+    if _home_house:
+        _home_house.set_editor_property("tags", [unreal.Name("StreetHomeHouse")])   # the game lets him through it when his door opens
         home("House_Left", (554, -725), 0, "HouseTerraced")
         home("House_Right", (730, 792), 0, "HouseBay")
         for side, tag in ((-1, "L"), (1, "R")):
@@ -1836,6 +1840,19 @@ def build_street_lane():
             _leaf.set_actor_label("Street_HomeDoorLeaf")
             _leaf.static_mesh_component.set_static_mesh(eal.load_asset(_leaf_path))
             _leaf.set_actor_scale3d(unreal.Vector(1.0, 0.765, 0.904))
+            _leaf.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)   # it swings in on its hinge (its origin)
+            _leaf.set_editor_property("tags", [unreal.Name("StreetDoorLeaf")])
+            # behind it, the dark of the hall: the generated house's door is painted on its wall, so the open door shows
+            # this black instead; and the step and the hall floor he walks on (the shell is let through when it opens)
+            _dark = box("Street_HomeDoorDark", STREET, (STREET_DOOR_X - 14.0, 0, 50.0 + 108.0), (1, 104, 216), glow("DoorDark", (0.0, 0.0, 0.0), 0.0), shadow=False)   # unlit: the porch lamp lit a painted black to beige   # in front of the leaf's face (it is 18 cm deep)
+            _dark.set_editor_property("tags", [unreal.Name("StreetDoorDark")])
+            _dark.set_actor_hidden_in_game(True)   # shown when the door swings open (in front of the painted door)
+            _step = box("Street_HomeStepRamp", STREET, (STREET_DOOR_X - 60.0, 0, 26.0), (130, 120, 4), black, rot=(20, 0, 0))   # pitched up toward the sill
+            _step.set_actor_hidden_in_game(True)
+            no_column(_step)
+            _hall = box("Street_HomeHallFloor", STREET, (STREET_DOOR_X + 160.0, 0, 48.0), (320, 120, 4), black)
+            _hall.set_actor_hidden_in_game(True)
+            no_column(_hall)
         lamp("Street_HomeLamp", STREET, (ox - 420, -110, 355), STREET_LAMP_CD, warm, 1700.0)   # the garden's own lamp, as the street's
         lamp("Street_HomePorch", STREET, (ox + 300, 0, 245), 520.0, (1.0, 0.75, 0.45), 650.0)   # over his step: someone waited up
         # the front's brick, sills and hedges read from the gate (a dark terrace was a black wall in the mist)

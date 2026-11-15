@@ -13,19 +13,24 @@
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Kismet/GameplayStatics.h"
 
 // His play, Nov 15 evening: "Clyde's phone is inside his hand facing me, rather than his ear; it's also below his wrist".
 // In the hand bone's frame the palm faces -Y and the fingers run along +Z; the phone's screen faced +X (the thumb side,
 // toward the camera) through his palm, its middle 4.6 cm up. Now its back lies on the palm, screen to his ear, its foot
 // at the heel of the hand. (Before: "0.9 -3.2 4.6" and "0 0 0".)
-static TAutoConsoleVariable<FString> CVarACPhoneAt(TEXT("ac.PhoneAt"), TEXT("1.0 -2.6 8.5"),
+static TAutoConsoleVariable<FString> CVarACPhoneAt(TEXT("ac.PhoneAt"), TEXT("1.0 -2.6 11.0"),   // 8.5: "still inside his wrist" (Nov 15 evening)
 	TEXT("The phone in his right hand for the street's call: cm from the hand's bone, x y z (Nov 15)."));
 static TAutoConsoleVariable<FString> CVarACPhoneTurn(TEXT("ac.PhoneTurn"), TEXT("0 -90 0"),
 	TEXT("The phone's turn in his right hand: degrees, pitch yaw roll (Nov 15)."));
 // His play, Nov 15 evening: the cut from the court to the street "is a little abrupt": the street is heard first (the bus
 // pulling away, the rain) on black, then the picture comes up. Seconds of black, then of the fade.
-static TAutoConsoleVariable<float> CVarACStreetFadeIn(TEXT("ac.StreetFadeIn"), 1.8f, TEXT("Seconds the street takes to come up out of black after the court (0: a hard cut)."));
-static double GStreetDoorAt = -1.0;   // when he opened his door: the walk in under the fade
+static TAutoConsoleVariable<float> CVarACStreetFadeIn(TEXT("ac.StreetFadeIn"), 1.3f, TEXT("Seconds the street takes to come up out of black after the court (0: a hard cut)."));
+static double GStreetDoorAt = -1.0;   // when he opened his door (he walks in himself)
+static double GStreetDoorShutAt = -1.0;   // when it began to swing shut behind him
 static double GHomeFadeAt = -1.0;     // when the hall's picture comes up, the door shut behind him
 
 static FVector ACStreetVec(const FString& Text)
@@ -104,7 +109,25 @@ bool AACDirector::EnterStreet()
 	StreetNextAt = CVarACStreetCallDelay.GetValueOnGameThread();
 	Place(Player, TEXT("Mark_StreetBus"));
 	GStreetDoorAt = -1.0;
+	GStreetDoorShutAt = -1.0;
 	GHomeFadeAt = -1.0;
+	// a street begun again: his door shut and the house solid as it stood
+	if (AActor* Leaf = Find(TEXT("StreetDoorLeaf")))
+	{
+		Leaf->SetActorRotation(FRotator::ZeroRotator);
+	}
+	for (const TCHAR* Solid : { TEXT("StreetHomeHouse"), TEXT("StreetDoorLeaf") })
+	{
+		if (AActor* Wall = Find(Solid))
+		{
+			Wall->SetActorEnableCollision(true);
+		}
+	}
+	if (AActor* Dark = Find(TEXT("StreetDoorDark")))
+	{
+		Dark->SetActorEnableCollision(false);
+		Dark->SetActorHiddenInGame(true);
+	}
 	if (CVarACStreetFadeIn.GetValueOnGameThread() > 0.0f)
 	{
 		Black = 1.0f;   // heard before it is seen (TickStreetFades)
@@ -149,6 +172,23 @@ bool AACDirector::EnterStreet()
 		Phone->RegisterComponent();
 		Phone->AttachToComponent(Player->GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("hand_r"));
 		StreetPhone = Phone;
+		// his play, Nov 15 evening: "it needs a little emission, it's a phone screen": a lit face over the screen side
+		// (the phone's own frame: screen toward +X, 0.8 by 7.1 by 14.6 cm about its middle), dim and cool
+		static UStaticMesh* Face = []() { UStaticMesh* Found = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();
+		static UMaterialInterface* Lit = []() { UMaterialInterface* Found = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Look/MI_Glow_Cold.MI_Glow_Cold"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();
+		if (Face && Lit)
+		{
+			UStaticMeshComponent* Screen = NewObject<UStaticMeshComponent>(Player);
+			Screen->SetStaticMesh(Face);
+			Screen->SetMaterial(0, Lit);
+			Screen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Screen->SetGenerateOverlapEvents(false);
+			Screen->SetCastShadow(false);
+			Screen->RegisterComponent();
+			Screen->AttachToComponent(Phone, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+			Screen->SetRelativeLocation(FVector(0.46f, 0.0f, 0.4f));
+			Screen->SetRelativeScale3D(FVector(0.002f, 0.062f, 0.128f));
+		}
 	}
 	PhoneEndAt = -1.0f;
 	bPhoneClicked = false;
@@ -177,8 +217,16 @@ bool AACDirector::TickStreet(float Step)
 	Hint = StreetClock < 9.0f ? TEXT("W A S D walk   MOUSE look   SHIFT hurry") : TEXT("");
 	// his play, Nov 15: "in the street I need to know where my house is, so that I don't get distracted into other
 	// places or lose my way": the mark the hall uses for the stair, over his own door, all the way there
-	GoalMarker = Door->GetActorLocation() + FVector(0, 0, 230.0f);
-	GoalLabel = TEXT("Home");
+	if (GStreetDoorAt < 0.0)
+	{
+		GoalMarker = Door->GetActorLocation() + FVector(0, 0, 230.0f);
+		GoalLabel = TEXT("Home");
+	}
+	else
+	{
+		GoalMarker = FVector::ZeroVector;
+		GoalLabel.Reset();
+	}
 	// the drains breathe steam into the lamplight (his play, Nov 15: "little particle effects"), a puff each 0.6 s
 	{
 		static UNiagaraSystem* Steam = []() { UNiagaraSystem* Found = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Steam.NS_Steam"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();
@@ -255,6 +303,9 @@ bool AACDirector::TickStreet(float Step)
 		if (PhoneEndAt >= 0.0f && StreetClock - PhoneEndAt >= 2.35f)
 		{
 			UACSoundBank::Play(this, TEXT("cloth"), 0.45f);   // his play, Nov 15 evening: putting it away "needs sfx"
+			TArray<USceneComponent*> Lit;
+			Phone->GetChildrenComponents(true, Lit);
+			for (USceneComponent* Part : Lit) { Part->DestroyComponent(); }   // its screen with it
 			Phone->DestroyComponent();   // in the pocket
 			StreetPhone.Reset();
 		}
@@ -276,13 +327,16 @@ bool AACDirector::TickStreet(float Step)
 		Prompt.Reset();
 		bWaitingForButton = false;
 	}
-	// His play, Nov 15 evening: "opening the door just teleported me inside ... let me walk in, close the door once I'm
-	// in and don't let me back outside". The door opens (heard), he walks into it as the picture goes to black, and
-	// the hall comes up with the door shutting behind him (the hall's front door is shut and solid: there is no way out).
+	// His play, Nov 15 evening, twice: "let me open the door, walk inside, then close the door automatically" (the cut to
+	// black on F was "teleporting"). F swings his oak door in; the house's own shell stops nobody while it stands open,
+	// so he walks up the step and into the dark hall himself; a stride past the sill the door swings shut behind him,
+	// and on its slam the picture is the hall's (the hall's front door is shut and solid: there is no way back out).
 	const double DoorNow = FPlatformTime::Seconds();
+	AActor* Leaf = Find(TEXT("StreetDoorLeaf"));
 	if (bOpens)
 	{
 		GStreetDoorAt = DoorNow;
+		GStreetDoorShutAt = -1.0;
 		const FName Opening = FirstSound(this, { TEXT("door") });
 		if (!Opening.IsNone())
 		{
@@ -290,20 +344,48 @@ bool AACDirector::TickStreet(float Step)
 		}
 		GoalLabel.Reset();
 		Hint.Reset();
+		for (const TCHAR* Let : { TEXT("StreetHomeHouse"), TEXT("StreetDoorLeaf"), TEXT("StreetDoorDark") })
+		{
+			if (AActor* Through = Find(Let))
+			{
+				Through->SetActorEnableCollision(false);
+			}
+		}
+
 	}
-	const bool bWalkedIn = GStreetDoorAt >= 0.0 && DoorNow - GStreetDoorAt >= 0.55;
-	if (GStreetDoorAt >= 0.0 && !bWalkedIn)
+	bool bWalkedIn = false;
+	if (GStreetDoorAt >= 0.0)
 	{
-		const float In = static_cast<float>(DoorNow - GStreetDoorAt);
-		Black = FMath::Clamp((In - 0.08f) / 0.42f, 0.0f, 1.0f);
-		const FVector Into = (Door->GetActorLocation() - Player->GetActorLocation()).GetSafeNormal2D();
-		Player->SetActorRotation(FMath::RInterpTo(Player->GetActorRotation(), Into.Rotation(), Step, 8.0f));
-		Player->AddMovementInput(Into, 0.45f);
-		return true;
+		const float Open = static_cast<float>(DoorNow - GStreetDoorAt);
+		const float Inside = static_cast<float>(Player->GetActorLocation().X - Door->GetActorLocation().X);   // the house is +X of its door
+		// the moment he is through the doorway the picture is the hall's, on the slam of the door behind him (holding the
+		// camera on the step showed the generated house's empty inside for a second)
+		bWalkedIn = Inside > 15.0f;
+		if (AActor* Dark = Find(TEXT("StreetDoorDark")); Dark && Open > 0.12f && Dark->IsHidden())
+		{
+			Dark->SetActorHiddenInGame(false);   // the hall's dark in the doorway, once the leaf is clear of it
+		}
+		const float Swing = FMath::InterpEaseOut(0.0f, 1.0f, FMath::Clamp(Open / 0.7f, 0.0f, 1.0f), 2.0f);
+		if (Leaf)
+		{
+			Leaf->SetActorRotation(FRotator(0.0f, 84.0f * Swing, 0.0f));   // out on its hinge, over the step (the painted wall is behind it)
+		}
+		if (!bWalkedIn)
+		{
+			return true;   // his walk in is his own
+		}
 	}
 	if (bCallDone && (bWalkedIn || bAutoPlay))
 	{
 		GStreetDoorAt = -1.0;
+		if (bWalkedIn)
+		{
+			const FName Slam = FirstSound(this, { TEXT("door") });
+			if (!Slam.IsNone())
+			{
+				UACSoundBank::Play(this, Slam, 0.6f, 0.82f);   // shut behind him: the cut is on the slam
+			}
+		}
 		bStreet = false;
 		ClearText();
 		Hint.Reset();
@@ -316,6 +398,9 @@ bool AACDirector::TickStreet(float Step)
 		if (UStaticMeshComponent* PhoneNow = StreetPhone.Get())
 		{
 			UACSoundBank::Play(this, TEXT("cloth"), 0.45f);
+			TArray<USceneComponent*> Lit;
+			PhoneNow->GetChildrenComponents(true, Lit);
+			for (USceneComponent* Part : Lit) { Part->DestroyComponent(); }
 			PhoneNow->DestroyComponent();   // pocketed on the step if he was quick to the door
 		}
 		StreetPhone.Reset();
@@ -335,11 +420,6 @@ bool AACDirector::TickStreet(float Step)
 			{
 				UACSoundBank::Play(this, DoorSound, 0.5f);
 			}
-		}
-		else
-		{
-			Black = 1.0f;
-			GHomeFadeAt = FPlatformTime::Seconds();   // TickHomeFade brings the hall up and shuts the door behind him
 		}
 		StepIndex = 0;
 		StepTime = 0.0f;
@@ -381,9 +461,9 @@ void AACDirector::TickStreetFades()
 	if (bStreet)
 	{
 		const float Fade = CVarACStreetFadeIn.GetValueOnGameThread();
-		if (Fade > 0.0f && StreetClock < 0.45f + Fade && GStreetDoorAt < 0.0)
+		if (Fade > 0.0f && StreetClock < 0.1f + Fade && GStreetDoorAt < 0.0)
 		{
-			Black = 1.0f - FMath::Clamp((StreetClock - 0.45f) / Fade, 0.0f, 1.0f);
+			Black = 1.0f - FMath::Clamp((StreetClock - 0.1f) / Fade, 0.0f, 1.0f);   // from the slate's clap, no second wait in the dark
 		}
 	}
 }

@@ -1045,7 +1045,8 @@ bool FACAnimProxy::Evaluate(FPoseContext& Output)
 				{
 					const FTransform Gun = Frame.GunInHand * Whole.GetComponentSpaceTransform(RightHand);
 					const FVector Barrel = Gun.GetRotation().RotateVector(FVector::ZAxisVector).GetSafeNormal();
-					Wanted = FMath::Lerp(Wanted, Barrel, Frame.AimHold).GetSafeNormal();
+					// only once the barrel is up: while the raise still points it at the floor, following it nodded the head
+					Wanted = FMath::Lerp(Wanted, Barrel, Frame.AimHold * FMath::Clamp(1.0f + 2.0f * static_cast<float>(Barrel.Z), 0.0f, 1.0f)).GetSafeNormal();
 				}
 				FQuat Turn = FQuat::FindBetweenNormals(Looking, Wanted);
 				const float Angle = FMath::Min(Turn.GetAngle(), FMath::DegreesToRadians(Frame.Look > 0.001f ? 60.0f : 50.0f)) * Frame.HeadLevel * FMath::Max(Frame.HeadUp, Frame.Look);

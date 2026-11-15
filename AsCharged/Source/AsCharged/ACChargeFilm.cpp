@@ -275,6 +275,17 @@ void AACCharge::TickEntrance()
 	const float T = static_cast<float>(Real - EnterAt);
 	if (bEntered)
 	{
+		// His play, Nov 15 evening: the entrance's "camera work needs improvement": three hard cuts in five seconds, and
+		// his line said over a wide in which he was below the frame. Now the line is a slow push in from behind his right
+		// shoulder that ends where his own camera sits, and blends into it (ACDirector: BlendBackSeconds).
+		const AACDirector* Film = Cast<AACDirector>(Director.Get());
+		if (bEntranceTold && Film && Film->OwnsCamera() && Real - ToldAt < 2.6)
+		{
+			const float P = FMath::SmoothStep(0.0f, 1.0f, static_cast<float>((Real - ToldAt) / 2.4));
+			const FVector At = Him->GetActorLocation();
+			FilmCut(At - Forward * FMath::Lerp(420.0f, 225.0f, P) + Right * FMath::Lerp(90.0f, 55.0f, P) + FVector(0, 0, FMath::Lerp(40.0f, 82.0f, P)),
+				At + Forward * 300.0f + FVector(0, 0, 70.0f), FMath::Lerp(50.0f, 70.0f, P), 101);
+		}
 		// The doors stay open behind him (shown again after the wide shot), their light going down as the fight takes the hall.
 		if (bEntranceTold && DoorL && DoorL->IsHidden() && Real - ToldAt > 2.6)
 		{

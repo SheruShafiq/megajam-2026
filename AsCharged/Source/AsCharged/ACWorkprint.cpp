@@ -244,14 +244,11 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 			DrawRect(Rim, L, CY - Down * 0.5f, Th, Down);
 			DrawRect(Rim, R - Th, CY - Down * 0.5f, Th, Down);
 		}
-		// the night, typed under it a key at a time (Courier, paper white): 1.6 s on, 0.075 s a key
-		const FString Night = TEXT("THE NIGHT, UNCUT");
-		const int32 Keys = FMath::Clamp(FMath::FloorToInt((Hand - 1.6f) / 0.075f) + 1, 0, Night.Len());
-		if (Keys > 0)
+		// the night under it, coming up whole and quiet (his play, Nov 15 evening: the typing was "bizarre", its keys "suck")
+		const float NightUp = EaseOut((Hand - 1.55f) / 0.7f);
+		if (NightUp > 0.0f)
 		{
-			const float NightPx = 44.0f;
-			const float NightW = TypeAt(Night, 0, 0, NightPx, Wax, TEXT("TypedBold"), 220, -1, false);
-			TypeAt(Night.Left(Keys), CX - NightW * 0.5f, CY + HalfH + 22.0f * S, NightPx, Alpha(Wax, 0.95f * Out), TEXT("TypedBold"), 220, -1);
+			TypeAt(TEXT("THE NIGHT, UNCUT"), CX, CY + HalfH + 22.0f * S, 44.0f, Alpha(Wax, 0.95f * NightUp * Out), TEXT("TypedBold"), 220, 0);
 		}
 	}
 

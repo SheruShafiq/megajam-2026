@@ -77,8 +77,11 @@ static TAutoConsoleVariable<float> CVarACVeeKneelTurn(TEXT("ac.VeeKneelTurn"), 0
 
 // His play, Nov 15 evening ("maybe he's walking away"): 1, the burning house's exhibit ends with him walking out of the
 // picture; 0, the old held walking pose.
-static TAutoConsoleVariable<int32> CVarACFrag3Walk(TEXT("ac.Frag3Walk"), 1, TEXT("1: in the court's exhibit of the burning house he walks away on F. 0: the old held pose."));
+static TAutoConsoleVariable<int32> CVarACFrag3Walk(TEXT("ac.Frag3Walk"), 0, TEXT("1: in the court's exhibit of the burning house he walks away on F. 0: the old held pose."));
 static FVector Frag3Away = FVector::ZeroVector;
+
+// His play, Nov 15 evening: the roof's fight with Axon was over in two moves. His strength there (he gives up at 2).
+static TAutoConsoleVariable<float> CVarACRoofAxon(TEXT("ac.RoofAxon"), 10.0f, TEXT("Axon's strength on the roof (he gives up at 2; a shot is 1, a bullet knocked back 2). Was 5."));
 
 // His play, Nov 15 evening (the roof "too bland"): 0 takes the drizzle off the roof again.
 static TAutoConsoleVariable<int32> CVarACRoofRain(TEXT("ac.RoofRain"), 1, TEXT("1: the street's drizzle over the roof's fight and Axon's fall. 0: dry, as before."));
@@ -1255,6 +1258,9 @@ void AACDirector::EnterBeat(bool bKeepStage)
 	StreetRain.Reset();
 	if (UStaticMeshComponent* Phone = StreetPhone.Get())
 	{
+		TArray<USceneComponent*> Lit;
+		Phone->GetChildrenComponents(true, Lit);
+		for (USceneComponent* Part : Lit) { Part->DestroyComponent(); }   // its lit screen too
 		Phone->DestroyComponent();   // and the phone, if the street was left before it was pocketed
 	}
 	StreetPhone.Reset();
@@ -1552,7 +1558,9 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			// With the camera never leaving the player's hands the pistol can be fired without pause: six points of
 			// damage (he yields at 2 of 8) were gone in under eight seconds. He takes fourteen here; a bullet sent
 			// back still counts double, so stopping his shots is still the quick way.
-			Brother->BeginGunman(2.0f, 5.0f);   // three hits on the roof (NOW A5; he took fourteen)
+			// three hits on the roof (NOW A5; he took fourteen); his play, Nov 15 evening: "he dies way too quick, the fight is
+			// too easy": eight (a bullet knocked back counts two), and his bar now empties as he gives up
+			Brother->BeginGunman(2.0f, CVarACRoofAxon.GetValueOnGameThread());
 			Brother->Limp(true);                // the leg shot in the bedroom (his play, Nov 15 evening)
 			Brother->WalkSpeed = 75.0f;
 			// his bedroom lines are the bedroom's: the take's reset had freed them to come again up here (his play, Nov 15:
@@ -2069,7 +2077,7 @@ void AACDirector::Score()
 	case EACBeat::Rampage:
 		Music = TEXT("music_charge"); MusicLevel = 0.68f; Room = TEXT("amb_dream"); break;
 	case EACBeat::End:
-		Music = TEXT("music_home"); MusicLevel = 0.5f; break;
+		break;   // the blow's silence first: the music comes up 1.8 s into the title (TickBeat, End)
 	default:
 		break;                                                  // the title, the practice room: silence
 	}
@@ -2863,7 +2871,9 @@ void AACDirector::TickBeat(float Step)
 		// (his note: the pause before the gavel was awkwardly long; and again, his play of Nov 15 evening: "still too long").
 		// After() waited for the voice file's end plus 0.35 s, and the counts' files end in 0.6 s of silence: the blow came
 		// about 1.5 s after the last word. Now the swing starts under the last word and lands about 0.2 s after it.
-		else if (StepIndex == 2 && StepTime >= 0.1f && VoiceClock(this) >= VoiceEndsAt - (Beat == EACBeat::Charge4 ? 0.65f : 1.25f))
+		// (and then, the same evening, "the cut to fire with the judge speaking is too soon": the blow now lands as the file
+		// ends, about 0.55 s after the last word)
+		else if (StepIndex == 2 && StepTime >= 0.1f && VoiceClock(this) >= VoiceEndsAt - (Beat == EACBeat::Charge4 ? 0.35f : 0.9f))
 		{
 			if (Beat == EACBeat::Charge4)
 			{
@@ -2943,11 +2953,24 @@ void AACDirector::TickBeat(float Step)
 				Wife->SetActorHiddenInGame(false);
 			}
 			AimAtExhibit();   // held on her every frame: the mouse no longer turns him (his second play)
-			if (Wife && Player)
+			if (Wife && Player && Wife->GetMesh())
 			{
-				// she faces him, every frame (his play, Nov 15 evening: "why's Vee looking away")
+				// she faces him, every frame (his play, Nov 15 evening, twice: "Vee is still looking away"). Her body is
+				// turned by what her shoulders show, not by her actor's facing: in the package the kneeling clip carried her
+				// a quarter turn off the actor (in the editor it did not), so the line of her shoulders is what is squared.
 				const FVector ToHimNow = (Player->GetActorLocation() - Wife->GetActorLocation()).GetSafeNormal2D();
-				Wife->SetActorRotation(FRotator(0.0f, ToHimNow.Rotation().Yaw + CVarACVeeKneelTurn.GetValueOnGameThread(), 0.0f));
+				const float Want = ToHimNow.Rotation().Yaw + CVarACVeeKneelTurn.GetValueOnGameThread();
+				const FVector Across = (Wife->GetMesh()->GetBoneLocation(TEXT("upperarm_r")) - Wife->GetMesh()->GetBoneLocation(TEXT("upperarm_l"))).GetSafeNormal2D();
+				const FVector Chest = FVector::CrossProduct(Across, FVector::UpVector).GetSafeNormal2D();
+				if (!Chest.IsNearlyZero())
+				{
+					const float Turn = FMath::FindDeltaAngleDegrees(Chest.Rotation().Yaw, Want);
+					Wife->SetActorRotation(FRotator(0.0f, Wife->GetActorRotation().Yaw + Turn, 0.0f));
+				}
+				else
+				{
+					Wife->SetActorRotation(FRotator(0.0f, Want, 0.0f));
+				}
 			}
 			if (After(0.6f))
 			{
@@ -3006,11 +3029,17 @@ void AACDirector::TickBeat(float Step)
 					FrameTwoShot(Player, Brother);   // his second play: Clyde was out of his own exhibit
 				}
 			}
-			Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
+			ClearText();   // the count's words go with the court
 			NextStep();
 		}
 		else if (StepIndex == 1 && !bPressed)
 		{
+			// his play, Nov 15 evening: "the judge and Axon's dialogue are overlapping, we cut to him a bit too soon": the
+			// picture first, then he speaks
+			if (StepTime >= 0.55f)
+			{
+				Say(TEXT("AXON"), TEXT("Clyde. Clyde, wait. I'll tell them you ran. I'll tell them anything you want."));
+			}
 			AimAtExhibit();   // held on her every frame: the mouse no longer turns him (his second play)
 			if (After(0.6f))
 			{
@@ -3052,9 +3081,8 @@ void AACDirector::TickBeat(float Step)
 				Place(Player, TEXT("Mark_Frag3_Accused"));
 				Player->Hold(EACHeld::None, EACHeld::None);
 				Pose(Player, EACPose::Idle);
-				// P6 (the gun and pose pass): the keyed idle hung his arms stiff and away from him; the dock's clip instead
-				// (breath, a weight shift, his eyes down: the lament he likes)
-				Player->LoopClip(TEXT("Vid_ClydeDock"), 0.4f);
+				// (P6 gave him the dock's clip here; his play, Nov 15 evening: "Clyde standing in front of the house animation
+				// is godawful": its hands hold the dock's rail, which is not there. His own standing breath instead.)
 			}
 			Cut(TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused"));
 			NextStep();
@@ -3155,16 +3183,7 @@ void AACDirector::TickBeat(float Step)
 			const bool bHanding = FPlatformTime::Seconds() - HandoverAt < 10.0;
 			if (bHanding)
 			{
-				// the night typed under the court's words (his play, Nov 15 evening: the pencil's crossing-out was "goofy"):
-				// a key for each letter as the HUD shows it (ACWorkprint: 1.6 s on, 0.075 s a key; none for the spaces)
-				static const TCHAR* const Night = TEXT("THE NIGHT, UNCUT");
-				for (int32 Key = 0; Night[Key]; ++Key)
-				{
-					if (Night[Key] != TEXT(' ') && Crossed(1.6f + 0.075f * Key))
-					{
-						UACSoundBank::Play(this, TEXT("ui_key"), 0.5f, 1.0f, 0.06f);
-					}
-				}
+				// (the night's line comes up in silence: his play, Nov 15 evening, the typing's keys "suck")
 				if (After(3.4f))
 				{
 					Black = 1.0f;
@@ -3644,9 +3663,8 @@ void AACDirector::TickBeat(float Step)
 				Place(Player, TEXT("Mark_Frag3_Accused"));
 				Player->Hold(EACHeld::None, EACHeld::None);
 				Pose(Player, EACPose::Idle);
-				// P6 (the gun and pose pass): the keyed idle hung his arms stiff and away from him; the dock's clip instead
-				// (breath, a weight shift, his eyes down: the lament he likes)
-				Player->LoopClip(TEXT("Vid_ClydeDock"), 0.4f);
+				// (P6 gave him the dock's clip here; his play, Nov 15 evening: "Clyde standing in front of the house animation
+				// is godawful": its hands hold the dock's rail, which is not there. His own standing breath instead.)
 			}
 			Cut(TEXT("Shot_Frag3"), TEXT("Mark_Frag3_Accused"));
 			Say(TEXT(""), TEXT("He laid them side by side. He left the door open."));
@@ -4066,6 +4084,7 @@ void AACDirector::TickBeat(float Step)
 				bLineSaid = false;
 				AACCharge::Roar(this);   // the whole hall turns on him
 				CountShown = -1;   // the 141 draws its own count (his play: "the counter on the top right visually sucks")
+				BlendBackSeconds = 0.4f;   // the push-in hands him his camera without a cut (his play, Nov 15 evening)
 				CutToPlayer();
 				NextStep();
 			}
@@ -4228,13 +4247,28 @@ void AACDirector::TickBeat(float Step)
 		else if (StepIndex == 3 && StepTime >= VerdictSwingAt)
 		{
 			GavelLands = SwingGavel(Judge);
+			// His play, Nov 15 evening: "can the final gavel strike be a little more dramatic ... audio? the cut? the
+			// visual?". As it rises the room holds its breath (the court's air goes out), the lens creeps in on it,
+			// and the blow is the whole court's weight: wood, a deep thud under it, the splice of the cut; then silence.
+			UACSoundBank::Ambience(this, NAME_None, 0.0f, 0.3f);
 			NextStep();
 		}
-		else if (StepIndex == 4 && StepTime >= GavelLands)
+		else if (StepIndex == 4)
 		{
-			Gavel();
-			ClearText();
-			GoTo(EACBeat::End);
+			if (PreviewCam && PreviewCam->GetCameraComponent())
+			{
+				const float Fall = FMath::Clamp(StepTime / FMath::Max(GavelLands, 0.1f), 0.0f, 1.0f);
+				PreviewCam->GetCameraComponent()->SetFieldOfView(FMath::Lerp(36.0f, 29.0f, Fall * Fall));
+			}
+			if (StepTime >= GavelLands)
+			{
+				Gavel();
+				UACSoundBank::Play(this, TEXT("stamp_thud"), 1.0f, 0.7f);
+				UACSoundBank::Play(this, TEXT("thud_wood"), 0.9f, 0.55f);
+				UACSoundBank::Play(this, TEXT("splice_chop"), 0.55f, 0.9f);
+				ClearText();
+				GoTo(EACBeat::End);
+			}
 		}
 		break;
 
@@ -4242,6 +4276,10 @@ void AACDirector::TickBeat(float Step)
 		Black = 1.0f;
 		CardZoom = 1.0f + 0.03f * StepTime;   // the title comes slowly toward us
 		bOwnsCamera = true;
+		if (StepIndex == 0 && Crossed(1.8f))
+		{
+			UACSoundBank::Music(this, TEXT("music_home"), 0.5f, 3.0f);   // after the blow, silence; then the music comes up under the title
+		}
 		if (StepIndex == 0)
 		{
 			Card(TEXT(""), TEXT("AS CHARGED"));

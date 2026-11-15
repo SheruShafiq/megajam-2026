@@ -70,6 +70,9 @@ public:
 	EACEnemyMode GetMode() const { return Mode; }
 	float GetPosture01() const { return MaxPosture > 0.0f ? Posture / MaxPosture : 0.0f; }
 	float GetHealth01() const { return MaxHealth > 0.0f ? Health / MaxHealth : 0.0f; }
+	/** What is left before he gives up or falls: 0 when the fight ends (a gunman yields at his flee health, not at 0;
+	 *  his play, Nov 15 evening: "before his health depletes the cutscene cuts forward"). */
+	float GetFightLeft01() const { const float Floor = FMath::Max(FleeHealth, 0.0f); return MaxHealth > Floor ? FMath::Clamp((Health - Floor) / (MaxHealth - Floor), 0.0f, 1.0f) : 0.0f; }
 	int32 GetParriedCount() const { return ParriedCount; }
 	const FString& GetCurrentLine() const { return CurrentLine; }
 	double GetLineStamp() const { return LineStamp; }

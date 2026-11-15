@@ -35,6 +35,24 @@ namespace
 	struct FGunHold { const TCHAR* Mesh; FVector Pos; FQuat Rot; };
 	struct FKnifeHold { const TCHAR* Mesh; bool bLeft; FVector Pos; FQuat Rot; };
 #include "ACGunHolds.inl"
+
+// His play, Nov 15 evening: "the cut from the judge's count 4 to the scene itself is a little laggy". The 141's bodies
+// are made in one frame, and each looked for some 180 clips its folders do not have: in a package every miss is a
+// blocking load request, and none was remembered. A clip path known to be missing is not asked for again.
+static UAnimSequence* LoadClipOnce(const FString& Path)
+{
+	static TSet<FString> Missing;
+	if (Missing.Contains(Path))
+	{
+		return nullptr;
+	}
+	UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (!Loaded)
+	{
+		Missing.Add(Path);
+	}
+	return Loaded;
+}
 	const FGunHold* GunHoldFor(const USkeletalMesh* Mesh)
 	{
 		if (!Mesh || CVarACGunHold.GetValueOnGameThread() == 0)
@@ -417,7 +435,7 @@ void AACFighter::SetBody(EACBody NewBody)
 	auto ClipIn = [](const FString& Folder, const TCHAR* Name) -> UAnimSequence*
 	{
 		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), *Folder, Name, Name);
-		UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		UAnimSequence* Loaded = LoadClipOnce(Path);
 #if WITH_EDITOR
 		// Played from the project (not a package) a clip's compressed data is made in the background the first time it is
 		// asked for, and until then it reads as an empty pose: a T-pose or a collapsed body on the first shot or blow
@@ -612,7 +630,7 @@ bool AACFighter::EnsureClip(const FString& Name)
 	for (const FString& Folder : ClipFolders)
 	{
 		const FString Path = FString::Printf(TEXT("/Game/Anim/%s/A_%s.A_%s"), *Folder, *Name, *Name);
-		if ((Loaded = LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet)) != nullptr)
+		if ((Loaded = LoadClipOnce(Path)) != nullptr)
 		{
 			break;
 		}

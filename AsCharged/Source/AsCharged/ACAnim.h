@@ -203,7 +203,10 @@ public:
 	mutable FVector DbgTargetCS = FVector::ZeroVector;
 	mutable FTransform DbgToWorld = FTransform::Identity;
 	/** Turn the head toward a place in the world (the opponent's head), or let go. */
-	void SetLookAt(bool bOn, const FVector& World = FVector::ZeroVector) { bLook = bOn; LookAt = World; }
+	// (let go: the head eases back from the last thing it looked at; it used to take the world's origin as its target
+	// for that third of a second, and snapped toward it: his play, Nov 15 evening, "Clyde's head very violently goes up
+	// and down for a second and his chest pops out" between Vee's lines and Axon's)
+	void SetLookAt(bool bOn, const FVector& World = FVector::ZeroVector) { bLook = bOn; if (bOn) { LookAt = World; } }
 	/** A knife in the right hand: its wrist turned by ac.KnifeWrist (the knuckles forward, not cocked up; Nov 13). */
 	void SetKnifeWrist(bool bOn) { bKnifeWrist = bOn; }
 

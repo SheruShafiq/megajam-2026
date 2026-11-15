@@ -1097,7 +1097,7 @@ void AACHUD::DrawHUD()
 					struct FSeen { float Health = -1.0f; float Posture = -1.0f; float ShownHealth = -1.0f; float Trail = -1.0f; float ShownPosture = 0.0f; double TrailFrom = 0.0; double HitAt = -100.0; double FirstSeen = -1.0; double Last = 0.0; };
 					static TMap<TWeakObjectPtr<const AACEnemy>, FSeen> Seen;
 					FSeen& Was = Seen.FindOrAdd(Foe);
-					const float HealthNow = FMath::Clamp(Foe->GetHealth01(), 0.0f, 1.0f);
+					const float HealthNow = FMath::Clamp(Foe->GetFightLeft01(), 0.0f, 1.0f);
 					const float PostureNow = FMath::Clamp(Foe->GetPosture01(), 0.0f, 1.0f);
 					const float Dt = Was.Last > 0.0 ? FMath::Clamp(static_cast<float>(RealNow - Was.Last), 0.0f, 0.1f) : 0.0f;
 					Was.Last = RealNow;
@@ -1279,7 +1279,7 @@ void AACHUD::DrawHUD()
 		}
 		KeysTyped = Typed;
 		DrawWorkprint(W, H, S, Player, Director, false, false);   // the title's lockup: "director's cut" by hand under the name
-		if (Director->Furthest > 0)
+		if (false && Director->Furthest > 0)   // his play, Nov 15 evening: "the C option in the menu needs to go away"
 		{
 			// idea 68: continue from the furthest scene reached
 			const FString Line = FString::Printf(TEXT("C \u2014 CONTINUE FROM %s"), AACDirector::SceneTitle(Director->Furthest));
@@ -1627,7 +1627,7 @@ void AACHUD::DrawHUD()
 					if (Key == EACMenuKey::Up || Key == EACMenuKey::Left) { MenuChoice = (MenuChoice + Count - 1) % Count; bMenuKeyed = true; }
 					else if (Key == EACMenuKey::Down || Key == EACMenuKey::Right) { MenuChoice = (MenuChoice + 1) % Count; bMenuKeyed = true; }
 					else if (Key == EACMenuKey::Accept) { Act = MenuChoice; }
-					else if (Key == EACMenuKey::CompareDown && bTitleMenu && Director && Director->Furthest > 0) { const_cast<AACDirector*>(Director)->ContinueFilm(); }   // idea 68: C continues
+					// (idea 68's "C continues" went with its line, his play of Nov 15 evening)
 					else if (Key == EACMenuKey::Back && bHeld) { Act = 0; }   // Escape lets go of a held film
 				}
 				AACPlayerController* Mine = Cast<AACPlayerController>(Hands);

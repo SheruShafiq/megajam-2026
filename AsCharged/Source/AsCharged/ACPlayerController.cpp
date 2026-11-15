@@ -247,8 +247,16 @@ void AACPlayerController::OnSprintEnd(const FInputActionValue& Value)
 	}
 }
 
+// His play, Nov 15 evening: "I paused on the Vee shoot scene in court, resumed it, and I assume my resume click shot her"
+// (and Axon). The click that resumes is the menu's; for a moment after the film comes back it fires nothing.
+static double GResumedAt = -10.0;
+
 void AACPlayerController::OnFire(const FInputActionValue& Value)
 {
+	if (IsPaused() || FPlatformTime::Seconds() - GResumedAt < 0.4)
+	{
+		return;
+	}
 	// A click on a fall's slate is always "another take", before the film can claim the press: a fall inside a story
 	// shot left the film owning the button, and the click was swallowed (Nov 15).
 	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
@@ -503,6 +511,7 @@ void AACPlayerController::OnPauseKey()
 		return;
 	}
 	SetPause(!IsPaused());
+	GResumedAt = FPlatformTime::Seconds();
 }
 
 void AACPlayerController::OnQuitKey()
@@ -563,6 +572,7 @@ void AACPlayerController::MenuAct(bool bTitle, int32 Choice)
 	else
 	{
 		SetPause(false);
+		GResumedAt = FPlatformTime::Seconds();
 	}
 }
 
