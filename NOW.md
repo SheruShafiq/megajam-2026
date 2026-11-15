@@ -51,6 +51,10 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
       props as today.** On the entry form describe it exactly so: the engine's cluster ray tracing, not NvRTX.
       Not reachable on 5.9 (checked): RTXDI, RTX GI, RTX path tracing, LSS Hair (NvRTX stops at 5.8), ACE (plugin
       stops at 5.7; our bodies have no face shapes for Audio2Face).
+- [ ] N3. (his ask, Nov 15 02:45) The settings' upscaler text plainer, no vendor names (rule 15d): "AI upscaling renders
+      fewer pixels and rebuilds the full picture with a neural network on your graphics card's AI cores" plus "On this
+      machine: running / not available, the engine's upscaler is used" from `ACUpscale`. Frame generation the same
+      way if N1 ships. 20 min. The award answers that name NVIDIA: `devlog/ENTRY_FORM_draft.md`.
 - [ ] His: P4's sheet (`devlog/look/nov15/p4_gun_sheet.jpg`), yes or no per tile; the lane's newer 141 (merge is his call).
 - [x] A1 done 02:10 (the pendant a pool, the fill cut, the sky lifted, moonlight in): framed, not played.
 **His question, Nov 15 02:05: are we using every trick of action games and films (camera, lens, post, UE features)?**
