@@ -3429,7 +3429,10 @@ void AACDirector::TickBeat(float Step)
 					DreamJudge->GetMesh()->AddRelativeLocation(FVector(0.0f, 0.0f, -30.0f));   // shoulders and gavel over the bench
 				}
 				Cut(TEXT("Shot_DreamJudge"), TEXT("Mark_DreamEnd"));
-				GavelLands = SwingGavel(DreamJudge, 0.0f);   // the whole swing, from rest: 1.16 s to the block
+				// His play: the dream judge's blow "doesn't match the one in the court", the hammer's orientation "completely
+				// wrong". He presides as the court's judge does, and the blow is the court's (AACCharge::TickDreamGavel).
+				Pose(DreamJudge, EACPose::Preside);
+				GavelLands = AACCharge::StrikeDream(this);
 				if (Player)
 				{
 					// His own cut, paced across the shot: the blade rises over his shoulder and would land a beat after the gavel.

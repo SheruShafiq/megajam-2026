@@ -50,6 +50,11 @@ public:
 	static void Dash(const UObject* WorldContext);
 	/** His scream on walking in: the whole hall turns on him at once. */
 	static void Roar(const UObject* WorldContext);
+	/** Q (his play: "a cool down based little super attack"): time slows and he goes through the nearest eight. */
+	static bool Fury(const UObject* WorldContext);
+	/** The dream judge's blow, the court's own (no clip: his arm solved to a block, the head raised and brought down
+	 *  flat): starts it and returns the seconds to the block. */
+	static float StrikeDream(const UObject* WorldContext);
 	/** The line of fire, the hit and the chain: drawn over the picture by the HUD. */
 	static void DrawOverlay(UCanvas* Canvas, const APawn* Him, class AACHUD* Hud = nullptr);
 
@@ -85,6 +90,9 @@ private:
 		double StuckAt = -1.0;
 		TArray<int32> Carried;
 		int32 Target = -1;   // the thrown shotgun flies at one figure
+		TArray<FVector> Trail;   // where the blade has been, for its streak
+		TArray<FVector4> Wake;   // rings of torn air it leaves behind it: where (xyz) and when (w, real seconds)
+		double WakeAt = 0.0;
 	};
 
 	struct FMind
@@ -255,8 +263,26 @@ private:
 	FString SubtitleShown;
 	double LaughAt = -100.0;
 	double AutoParryAt = -100.0;
-	int32 LedgerFrom = 0;   // the count before the latest kill (or run of kills): its marks are drawn on
-	double KnifeLeftUntil = -100.0;   // game seconds: the knife in his left hand for a parry (its deflect is the left arm's)   // real seconds: the last knocked-aside shot that played the deflect
+	int32 LedgerFrom = 0;
+	void DoSuper();
+	void TickSuper();
+	TArray<int32> SuperQueue;
+	TArray<int32> SuperMarked;
+	double SuperStepAt = 0.0;
+	double SuperReadyAt = 0.0;
+	double SuperAt = -100.0;
+	bool bSuper = false;
+	int32 Supers = 0;
+	int32 FlashSteps = 0;
+	double ArmAt = -100.0;
+	/** The dream judge's gavel struck as the court's is (his play: "the hammer orientation is completely wrong in the
+	 *  dream sequence"): the head held to a block on his bench, raised and brought down, a face meeting it. */
+	TWeakObjectPtr<class AACFighter> DreamJudge;
+	TWeakObjectPtr<AActor> DreamBlock;
+	bool bDreamResting = false;
+	double DreamStrikeAt = -1.0;   // real seconds: when the dream judge began to raise the gavel (-1: not yet)
+	void TickDreamGavel();
+	double KnifeLeftUntil = -100.0;   // game seconds: the knife in his left hand for a parry (its deflect is the left arm's)
 	bool Laugh();
 	/** A cry from one of the firm as it is cut down, in its own voice (his play: "sounds of people dying"). */
 	void FirmDies(int32 Index);

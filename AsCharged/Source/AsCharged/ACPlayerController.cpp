@@ -509,6 +509,10 @@ void AACPlayerController::OnQuitKey()
 		Mode->ChooseAfterFall(2);   // after a fall: back to the title
 		return;
 	}
+	if (AACCharge::Fury(this))
+	{
+		return;   // the last charge: Q is his fury (lane/charge)
+	}
 	if (false)   // leaving is a line of the menu now, not a letter
 	{
 		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
