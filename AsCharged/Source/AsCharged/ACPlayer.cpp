@@ -239,6 +239,23 @@ static TAutoConsoleVariable<float> CVarACPunch(TEXT("ac.Punch"), 6.0f,
 static TAutoConsoleVariable<float> CVarACRunWiden(TEXT("ac.RunWiden"), 4.0f, TEXT("C2: degrees the lens widens at a run (0: none)."));
 static TAutoConsoleVariable<float> CVarACCamAssist(TEXT("ac.CamAssist"), 1.0f,
 	TEXT("C2: how readily the camera turns to keep an attacker who commits a blow in frame, while he leaves the mouse alone (0: never; 1: up to 45 degrees a second of game time)."));
+// His word, Nov 15 night: the fights are "sluggish and clunky ... aiming in effectively removes half your vision ... the
+// tools we have and the fight don't complement each other". The feel numbers of the fights, his to set (claude-fight).
+static TAutoConsoleVariable<float> CVarACFireInterval(TEXT("ac.FireInterval"), 0.34f,
+	TEXT("Feel: seconds between pistol shots (was 0.55: one shot and a wait)."));
+static TAutoConsoleVariable<float> CVarACFightMove(TEXT("ac.FightMove"), 1.45f,
+	TEXT("Feel: in a fight his walk, his aimed walk and his guarded walk are this much quicker (1: as before, 195/109/138 cm/s)."));
+static TAutoConsoleVariable<float> CVarACFightAimArm(TEXT("ac.FightAimArm"), 165.0f,
+	TEXT("Feel: in a fight, the camera's distance behind him with the pistol up, cm (was ac.AimArm's 110: his body took half the picture). 0: ac.AimArm, as before."));
+static TAutoConsoleVariable<float> CVarACFightAimSide(TEXT("ac.FightAimSide"), 76.0f,
+	TEXT("Feel: in a fight, the camera's offset to his right with the pistol up, cm (was 48)."));
+static TAutoConsoleVariable<float> CVarACFightAimLens(TEXT("ac.FightAimLens"), 66.0f,
+	TEXT("Feel: in a fight, the field of view with the pistol up, degrees (was 55)."));
+static TAutoConsoleVariable<float> CVarACFinishReach(TEXT("ac.FinishReach"), 330.0f,
+	TEXT("With a foe's guard broken and this near (cm), the fire button drives the knife in instead of firing (0: never, as before)."));
+static TAutoConsoleVariable<float> CVarACFinishDamage(TEXT("ac.FinishDamage"), 2.5f,
+	TEXT("How many times its own damage the knife's first blow into a broken guard counts."));
+static bool GFinishing = false;   // the knife is in his right hand for a run of blows into a broken guard; the pistol comes back after
 static TAutoConsoleVariable<float> CVarACPlayerPace(TEXT("ac.PlayerPace"), 1.3f,
 	TEXT("How fast Clyde's own one-off moves play: parries, hits taken, the reload's hands (his note, Nov 14 evening: everything at 0.5x). 1: the clips' own speed."));
 
@@ -303,6 +320,15 @@ void AACPlayer::Tick(float DeltaSeconds)
 	}
 	// His second play (Nov 14): "why does Clyde constantly have his gun out". It is under his coat until he aims, fires
 	// or reloads, and goes back a moment after; in the first fight, where he will not use it, it never comes out.
+	if (GFinishing && Mode != EACPlayerMode::Attack)
+	{
+		GFinishing = false;   // the knife's run is over: back to his left hand, the pistol under his coat until he asks for it
+		if (GetHeldRight() == EACHeld::KnifeForward)
+		{
+			Hold(EACHeld::None, EACHeld::Knife);
+			bHolstered = true;
+		}
+	}
 	if (Agency == EACAgency::Fight && !bForceAim)
 	{
 		const bool bWantGun = bGunInHand || (bGunAllowed && (IsAiming() || T - LastFireStamp < 0.7 || ReloadStamp >= 0.0));
@@ -479,7 +505,9 @@ void AACPlayer::Tick(float DeltaSeconds)
 	{
 		// Into a run over about half a second, out of it a little quicker; a guard or the gun up slows him at once
 		// (Nov 13, the human: "the transition from walk to run is very sudden").
-		const float Wanted = CVarACSpeed.GetValueOnGameThread() * (bGuardUp ? GuardSpeed : (bAiming ? AimSpeed : (bSprinting ? SprintSpeed : WalkSpeed)));
+		// (in a fight he is quicker on his feet with the knife up, the pistol up or neither: ac.FightMove; the run is the run)
+		const float FightUp = bFight ? FMath::Clamp(CVarACFightMove.GetValueOnGameThread(), 0.5f, 3.0f) : 1.0f;
+		const float Wanted = CVarACSpeed.GetValueOnGameThread() * (bGuardUp ? GuardSpeed * FightUp : (bAiming ? AimSpeed * FightUp : (bSprinting ? SprintSpeed : WalkSpeed * FightUp)));
 		const float Rate = Wanted > Move->MaxWalkSpeed ? 420.0f : ((bGuardUp || bAiming) ? 4000.0f : 700.0f);
 		Move->MaxWalkSpeed = FMath::FInterpConstantTo(Move->MaxWalkSpeed, Wanted, DeltaSeconds, Rate);
 	}
@@ -526,8 +554,15 @@ void AACPlayer::Tick(float DeltaSeconds)
 	// The camera comes in over the shoulder when the gun is up.
 	AimBlend = FMath::FInterpTo(AimBlend, (bAiming || bForceAim) ? 1.0f : 0.0f, static_cast<float>(FApp::GetDeltaTime()), CVarACAimBlend.GetValueOnGameThread());   // not slowed with a held frame
 	// A1: the arm, side, lift, lens and lag are his to set (ac.CamArm, ac.CamSide, ac.CamLift, ac.Lens, ac.CamLag).
-	Boom->TargetArmLength = FMath::Lerp(CVarACCamArm.GetValueOnGameThread(), CVarACAimArm.GetValueOnGameThread(), FMath::SmoothStep(0.0f, 1.0f, AimBlend));
-	Boom->SocketOffset.Y = FMath::Lerp(CVarACCamSide.GetValueOnGameThread(), CVarACAimSide.GetValueOnGameThread(), FMath::SmoothStep(0.0f, 1.0f, AimBlend));
+	// In a fight the aim is a lean in, not a blinker (his word, Nov 15 night: "aiming in effectively removes half your
+	// vision"): the camera stays back and goes wide of him, so both of them and the room stay in the picture. The
+	// exhibits and the story's forced aims keep the close one.
+	const bool bFightAim = Agency == EACAgency::Fight && !bForceAim && CVarACFightAimArm.GetValueOnGameThread() > 1.0f;
+	const float AimArmNow = bFightAim ? CVarACFightAimArm.GetValueOnGameThread() : CVarACAimArm.GetValueOnGameThread();
+	const float AimSideNow = bFightAim ? CVarACFightAimSide.GetValueOnGameThread() : CVarACAimSide.GetValueOnGameThread();
+	const float AimLensNow = bFightAim ? CVarACFightAimLens.GetValueOnGameThread() : CVarACAimLens.GetValueOnGameThread();
+	Boom->TargetArmLength = FMath::Lerp(CVarACCamArm.GetValueOnGameThread(), AimArmNow, FMath::SmoothStep(0.0f, 1.0f, AimBlend));
+	Boom->SocketOffset.Y = FMath::Lerp(CVarACCamSide.GetValueOnGameThread(), AimSideNow, FMath::SmoothStep(0.0f, 1.0f, AimBlend));
 	Boom->SocketOffset.Z = CVarACCamLift.GetValueOnGameThread();
 	Boom->CameraLagSpeed = CVarACCamLag.GetValueOnGameThread();
 	Boom->ProbeSize = CVarACCamProbe.GetValueOnGameThread();
@@ -538,7 +573,7 @@ void AACPlayer::Tick(float DeltaSeconds)
 		PunchAmount = FMath::Max(0.0f, PunchAmount - LensDelta / 0.35f);
 		RunWidenBlend = FMath::FInterpTo(RunWidenBlend, IsSprinting() && AimBlend < 0.5f ? 1.0f : 0.0f, LensDelta, 4.0f);
 		const float Punched = CVarACPunch.GetValueOnGameThread() * FMath::SmoothStep(0.0f, 1.0f, PunchAmount);
-		Camera->SetFieldOfView(FMath::Lerp(CVarACLens.GetValueOnGameThread(), CVarACAimLens.GetValueOnGameThread(), FMath::SmoothStep(0.0f, 1.0f, AimBlend))
+		Camera->SetFieldOfView(FMath::Lerp(CVarACLens.GetValueOnGameThread(), AimLensNow, FMath::SmoothStep(0.0f, 1.0f, AimBlend))
 			+ CVarACRunWiden.GetValueOnGameThread() * RunWidenBlend - Punched);
 	}
 	// C3: with the gun up, the picture focuses on what the sight is on (the exhibit's shot over his shoulder on its target),
@@ -959,6 +994,44 @@ void AACPlayer::InputPrimary()
 		return;
 	}
 	PrimaryStamp = Now();
+	if (!bSwordOut && GFinishing && Mode == EACPlayerMode::Attack)
+	{
+		return;   // mid-blow with the knife: the press chains the next one (Tick reads PrimaryStamp); no shot is kept for after
+	}
+	// The knife's job (his word, Nov 15 night: "there's knife? ... the tools and the fight don't complement each other").
+	// Shots and parries wear a guard down; when it breaks and he is near, the same button drives the knife in: a quick
+	// lunge that counts for much, and pressed again it runs on into a second and a third blow while she reels. Further
+	// off, or on someone he will not hurt, the button is the pistol as always.
+	const float FinishReach = CVarACFinishReach.GetValueOnGameThread();
+	if (!bSwordOut && FinishReach > 0.0f && bGunAllowed && (Mode == EACPlayerMode::Free || Mode == EACPlayerMode::Guard || Mode == EACPlayerMode::Deflect))
+	{
+		AACEnemy* Broken = nullptr;
+		float Near = FinishReach;
+		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+		{
+			const float Gap = FVector::Dist2D(It->GetActorLocation(), GetActorLocation());
+			if (!It->IsDormant() && It->IsBroken() && !It->IsSpent() && !It->bImmuneToShots && !It->bRanged && Gap < Near)
+			{
+				Broken = *It;
+				Near = Gap;
+			}
+		}
+		if (Broken)
+		{
+			GFinishing = true;
+			bAiming = false;
+			Hold(EACHeld::KnifeForward, EACHeld::None);   // the knife to his right hand, the pistol under his coat
+			bHolstered = true;
+			const FVector To = (Broken->GetActorLocation() - GetActorLocation()) * FVector(1, 1, 0);
+			SetActorRotation(FRotator(0.0f, To.Rotation().Yaw, 0.0f));
+			DeflectedStamp = Now();   // as the answer to a blow thrown off: the quick cut
+			BeginMove(0);
+			MoveTarget = Broken;
+			MoveStep = To.GetSafeNormal() * FMath::Clamp(To.Size() - 112.0f, 0.0f, 260.0f);   // the lunge: up to two and a half metres
+			UACSoundBank::Play(this, TEXT("knife_draw"), 0.2f, 1.2f, 0.04f);
+			return;
+		}
+	}
 	if (!bSwordOut)
 	{
 		// The right hand has the pistol. Where the scene lets him use it, it fires where the player looks;
@@ -1042,7 +1115,8 @@ void AACPlayer::LandMove()
 		{
 			continue;   // the blade covers about sixty-five degrees either side of where he faces
 		}
-		const float Scale = bRiposte ? 2.0f : 1.0f;
+		const bool bFinish = GFinishing && MoveIndex == 0 && Enemy->IsBroken();
+		const float Scale = bFinish ? FMath::Max(CVarACFinishDamage.GetValueOnGameThread(), 1.0f) : (bRiposte ? 2.0f : 1.0f);
 		const EACAttackResult Result = Enemy->TakeBlow(this, Blow.Damage * Scale, Blow.Posture * Scale, Blow.bCrush);
 		if (Result == EACAttackResult::Hit)
 		{
@@ -1052,6 +1126,14 @@ void AACPlayer::LandMove()
 				Combat->Hitstop(Blow.bCrush || bRiposte ? 0.09f : 0.05f);
 			}
 			Kick(Blow.bCrush || bRiposte ? 1.6f : 1.0f);
+			if (bFinish)
+			{
+				PunchAmount = 1.0f;   // the lens punches in on it, and the frame holds a breath
+				if (Combat)
+				{
+					Combat->SlowBeat(0.35f, 0.3f);
+				}
+			}
 		}
 		else if (Result == EACAttackResult::Blocked && Combat)
 		{
@@ -1119,7 +1201,7 @@ bool AACPlayer::Fire()
 	{
 		return true;
 	}
-	if ((T - LastFireStamp < FireInterval && T >= SteadyUntil) || ReloadStamp >= 0.0)
+	if ((T - LastFireStamp < FMath::Max(CVarACFireInterval.GetValueOnGameThread(), 0.08f) && T >= SteadyUntil) || ReloadStamp >= 0.0)
 	{
 		return false;
 	}
@@ -1317,7 +1399,7 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		{
 			Meter = FMath::Min(1.0f, Meter + (Attack.bHeavy ? 0.2f : 0.11f) + (bLastParryPerfect ? 0.05f : 0.0f));
 		}
-		if (From && bShot && (bSwordOut || bLastParryPerfect))
+		if (From && bShot && (bSwordOut || bLastParryPerfect || From->bRoofRules))   // on the roof every bullet he meets goes back (the beat's own name: "his brother's bullets, sent back")
 		{
 			// (R3, Nov 14: it asked for the old sword, so on the roof nothing was ever sent back.) A bullet cut in its last
 			// moment with the knife goes back down its line, as one met with the drawn blade always did.
@@ -1501,9 +1583,13 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 			Mark->SetFadeScreenSize(0.0f);
 		}
 	}
-	// the nearest lit lamp within a hand's span of where it struck
+	// the nearest lit lamp within a hand's span of where it struck, or of the bullet's path on its way there. His play,
+	// Nov 15 evening: "I'm only able to shoot one of the lamps": the bedroom's ceiling shade takes no bullets (it is not
+	// solid, so he does not catch on it), the shot went on into the ceiling, more than a hand's span from the bulb, and
+	// the lamp never went out. A bullet that passes through a shade now puts its lamp out.
 	ULocalLightComponent* Best = nullptr;
 	float BestDist = 45.0f;
+	const bool bPathCounts = !(IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FightV1")) && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FightV1"))->GetInt() != 0);
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
 	{
 		if (Cast<ACharacter>(*It))
@@ -1513,8 +1599,18 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 		TInlineComponentArray<ULocalLightComponent*> Lights(*It);
 		for (ULocalLightComponent* Light : Lights)
 		{
-			const float Dist = Light ? FVector::Dist(Light->GetComponentLocation(), Hit.ImpactPoint) : 1e9f;
-			if (Light && Light->Intensity > 0.0f && Light->IsVisible() && Dist < BestDist)
+			if (!Light || Light->Intensity <= 0.0f || !Light->IsVisible())
+			{
+				continue;
+			}
+			const FVector Bulb = Light->GetComponentLocation();
+			float Dist = FVector::Dist(Bulb, Hit.ImpactPoint);
+			if (bPathCounts)
+			{
+				// on the way: within 30 cm of the line from where the shot left to where it struck (a shade is 30 to 60 cm)
+				Dist = FMath::Min(Dist, FMath::PointDistToSegment(Bulb, Hit.TraceStart, Hit.ImpactPoint) * 1.5f);
+			}
+			if (Dist < BestDist)
 			{
 				Best = Light;
 				BestDist = Dist;
@@ -1552,6 +1648,7 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 
 void AACPlayer::ResetForTake(const FTransform& Start)
 {
+	GFinishing = false;
 	for (const TPair<TWeakObjectPtr<ULocalLightComponent>, float>& Lamp : GShotLamps)
 	{
 		if (Lamp.Key.IsValid())

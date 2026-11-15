@@ -352,29 +352,48 @@ void UACCombatSubsystem::Blood(const FVector& At, const FVector& Toward, int32 C
 	{
 		return;
 	}
+	// His play, Nov 15 evening: "we used to have blood drop on the ground during the Vee fight and Axon fight, what
+	// happened to that??". The stains were laid by a visibility trace that gave the stain up when a body stood under it
+	// (the one struck, the one striking), and those laid were 9 to 20 cm wide, 6 cm deep and gone in three seconds. Now
+	// the floor is found past bodies (static and moving things only, their own triangles), the drops come in a scatter
+	// ahead of the blow and a few fall straight down where it landed, larger, and they stay four seconds before they
+	// fade (brief: nothing remains). ac.FightV1 1: as before.
 	const FVector Flat = Toward.GetSafeNormal2D();
-	const int32 Stains = Count >= 12 ? 3 : 2;
-	for (int32 Index = 0; Index < Stains; ++Index)
+	const bool bOld = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FightV1")) && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FightV1"))->GetInt() != 0;
+	const int32 Stains = bOld ? (Count >= 12 ? 3 : 2) : (Count >= 12 ? 5 : 3);
+	const int32 Drips = bOld ? 0 : (Count >= 12 ? 4 : 2);
+	FCollisionObjectQueryParams Solid;
+	Solid.AddObjectTypesToQuery(ECC_WorldStatic);
+	Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
+	for (int32 Index = 0; Index < Stains + Drips; ++Index)
 	{
-		const FVector From = At + Flat * FMath::FRandRange(30.0f, 50.0f + Speed * 0.25f) + FVector(FMath::FRandRange(-18.0f, 18.0f), FMath::FRandRange(-18.0f, 18.0f), 0.0f);
+		const bool bDrip = Index >= Stains;
+		const FVector From = bDrip
+			? At + Flat * FMath::FRandRange(-6.0f, 22.0f) + FVector(FMath::FRandRange(-10.0f, 10.0f), FMath::FRandRange(-10.0f, 10.0f), 0.0f)
+			: At + Flat * FMath::FRandRange(30.0f, 50.0f + Speed * 0.25f) + FVector(FMath::FRandRange(-18.0f, 18.0f), FMath::FRandRange(-18.0f, 18.0f), 0.0f);
 		FHitResult Floor;
-		FCollisionQueryParams Query(SCENE_QUERY_STAT(ACStain), false);
-		if (!GetWorld()->LineTraceSingleByChannel(Floor, From, From - FVector(0, 0, 260.0f), ECC_Visibility, Query) || Cast<ACharacter>(Floor.GetActor()))
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(ACStain), true);
+		const bool bFound = bOld
+			? GetWorld()->LineTraceSingleByChannel(Floor, From, From - FVector(0, 0, 260.0f), ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(ACStain), false))
+			: GetWorld()->LineTraceSingleByObjectType(Floor, From, From - FVector(0, 0, 300.0f), Solid, Query);
+		if (!bFound || Cast<ACharacter>(Floor.GetActor()) || Floor.ImpactNormal.Z < 0.6f)
 		{
 			continue;
 		}
 		const FVector Spot = Floor.ImpactPoint;
 		const FRotator Facing = (-Floor.ImpactNormal).Rotation() + FRotator(0, 0, FMath::FRandRange(0.0f, 360.0f));
-		const float Radius = FMath::FRandRange(9.0f, 20.0f);
+		const float Radius = bOld ? FMath::FRandRange(9.0f, 20.0f) : (bDrip ? FMath::FRandRange(7.0f, 11.0f) : FMath::FRandRange(14.0f, 26.0f));
+		const float Life = bOld ? 3.2f : 4.4f;
 		FTimerHandle Later;
-		GetWorld()->GetTimerManager().SetTimer(Later, FTimerDelegate::CreateWeakLambda(this, [this, Spot, Facing, Radius]()
+		GetWorld()->GetTimerManager().SetTimer(Later, FTimerDelegate::CreateWeakLambda(this, [this, Spot, Facing, Radius, Life, bOld]()
 		{
-			if (UDecalComponent* Decal = UGameplayStatics::SpawnDecalAtLocation(GetWorld(), StainMaterial, FVector(6.0f, Radius, Radius), Spot, Facing, 3.2f))
+			// deep enough to reach through a rug's thickness to the boards and back (it was 6 cm)
+			if (UDecalComponent* Decal = UGameplayStatics::SpawnDecalAtLocation(GetWorld(), StainMaterial, FVector(bOld ? 6.0f : 18.0f, Radius, Radius), Spot, Facing, Life))
 			{
 				Decal->SetFadeScreenSize(0.0f);
-				Decal->SetFadeOut(1.4f, 1.8f, false);
+				Decal->SetFadeOut(Life - 1.8f, 1.8f, false);
 			}
-		}), FMath::FRandRange(0.22f, 0.45f), false);
+		}), bDrip ? FMath::FRandRange(0.12f, 0.7f) : FMath::FRandRange(0.22f, 0.45f), false);
 	}
 }
 

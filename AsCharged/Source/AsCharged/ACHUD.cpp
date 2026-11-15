@@ -1086,9 +1086,39 @@ void AACHUD::DrawHUD()
 					{
 						continue;
 					}
+					static const IConsoleVariable* FightV1 = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.FightV1"));
+					const bool bOldBars = FightV1 && FightV1->GetInt() != 0;
 					if (Foe->bLegsOnly)
 					{
-						continue;   // Axon in the bedroom: one shot to the legs drops him, so a bar says nothing
+						// Axon in the bedroom: one shot to the legs drops him, so a bar says nothing. What does say it (his play,
+						// Nov 15 evening: "aim for Axon's feet"): while Clyde aims, or just after a shot Axon turns away, his legs
+						// are bracketed, the part of him a shot can find.
+						const bool bMark = !bOldBars && !Foe->IsCrawling() && (Player->IsAiming() || RealNow - Foe->TurnedAwayReal < 1.6);
+						const float HalfHeight = Foe->GetSimpleCollisionHalfHeight();
+						const FVector Feet = Foe->GetActorLocation() - FVector(0.0f, 0.0f, HalfHeight);
+						const FVector FeetAt = bMark ? Canvas->Project(Feet) : FVector::ZeroVector;
+						const FVector KneesAt = bMark ? Canvas->Project(Feet + FVector(0.0f, 0.0f, 72.0f)) : FVector::ZeroVector;
+						if (bMark && FeetAt.Z > 0.0f && KneesAt.Z > 0.0f)
+						{
+							const float Tall = FMath::Max(FMath::Abs(FeetAt.Y - KneesAt.Y), 18.0f * S);
+							const float Wide = Tall * 0.75f;
+							const float Cx = (FeetAt.X + KneesAt.X) * 0.5f;
+							const float Top = FMath::Min(FeetAt.Y, KneesAt.Y);
+							const float Fresh = RealNow - Foe->TurnedAwayReal < 1.6 ? 1.0f : 0.0f;
+							const float Beat = 0.6f + 0.4f * FMath::Sin(static_cast<float>(RealNow) * 6.0f);
+							const FLinearColor LegMark(1.0f, 0.78f, 0.30f, (0.55f + 0.35f * Beat) * (0.8f + 0.2f * Fresh));
+							const float Arm = Wide * 0.32f;
+							const float Line = FMath::Max(2.0f, 2.0f * S);
+							const float L = Cx - Wide * 0.5f;
+							const float R = Cx + Wide * 0.5f;
+							const float B = Top + Tall;
+							DrawRect(LegMark, L, Top, Arm, Line);        DrawRect(LegMark, L, Top, Line, Arm);
+							DrawRect(LegMark, R - Arm, Top, Arm, Line);  DrawRect(LegMark, R - Line, Top, Line, Arm);
+							DrawRect(LegMark, L, B - Line, Arm, Line);   DrawRect(LegMark, L, B - Arm, Line, Arm);
+							DrawRect(LegMark, R - Arm, B - Line, Arm, Line); DrawRect(LegMark, R - Line, B - Arm, Line, Arm);
+							Type(TEXT("FEET"), Cx, B + 6.0f * S, 14.0f, LegMark, TEXT("CarvedBold"), 300);
+						}
+						continue;
 					}
 					// His play, Nov 15 evening: "Vee's health bar sometimes disappears so it's not obvious what I'm supposed to do
 					// ... health bars aren't designed well at all, and they should be animated". Now the bar stays up while she
@@ -1121,20 +1151,43 @@ void AACHUD::DrawHUD()
 					Was.ShownPosture = FMath::FInterpTo(Was.ShownPosture, PostureNow, Dt, 12.0f);
 					const float Shown = FMath::Clamp(static_cast<float>(RealNow - Was.FirstSeen) / 0.35f, 0.0f, 1.0f);   // comes up once, stays
 					const float HitFlash = 1.0f - FMath::Clamp(static_cast<float>(RealNow - Was.HitAt) / 0.18f, 0.0f, 1.0f);
-					const float BarWidth = 380.0f * S;
-					const float BarHeight = 8.0f * S;
-					const float Top = (74.0f + 64.0f * Row) * S;
-					const float BarLeft = W * 0.5f - BarWidth * 0.5f;
+					// His play, Nov 15 evening: "make Vee's health and stuff more prominent, it's so high up on the screen with
+					// such muted visuals, it's hard to tell it's even there". Lower, wider, thicker, on a dark plate, in a red
+					// that reads at the film's exposure; it shakes when struck, and a word under it says what the last blow
+					// did (a graze, a steady shot, his own bullet sent back), when he reloads, when her guard breaks.
+					// ac.FightV1 1: the old bar.
+					const float BarWidth = (bOldBars ? 380.0f : 640.0f) * S;
+					const float BarHeight = (bOldBars ? 8.0f : 16.0f) * S;
+					const float Top = bOldBars ? (74.0f + 64.0f * Row) * S : (132.0f + 92.0f * Row) * S;
+					const float Shake = bOldBars ? 0.0f : 7.0f * S * HitFlash * FMath::Sin(static_cast<float>(RealNow) * 95.0f);
+					const float BarLeft = W * 0.5f - BarWidth * 0.5f + Shake;
 					++Row;
 					const FLinearColor BarPaper(0.93f, 0.91f, 0.86f, 1.0f);
 					const TCHAR* Name = Foe->Body == EACBody::Wife ? TEXT("VEE") : (Foe->Body == EACBody::Brother ? TEXT("AXON") : TEXT(""));
-					Type(Name, W * 0.5f, Top - 30.0f * S, 15.0f * S, FLinearColor(BarPaper.R, BarPaper.G, BarPaper.B, 0.9f * Shown), TEXT("CarvedBold"), 380);
+					if (!bOldBars)
+					{
+						// the plate: dark, soft-edged, behind the name and both bars
+						const float PlateTop = Top - 40.0f * S;
+						const float PlateHeight = BarHeight + (Foe->MaxPosture > 0.0f ? 30.0f : 22.0f) * S + 40.0f * S;
+						for (int32 Ring = 0; Ring < 3; ++Ring)
+						{
+							const float Grow = (2 - Ring) * 6.0f * S;
+							DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, (0.16f + 0.12f * Ring) * Shown), BarLeft - 22.0f * S - Grow, PlateTop - Grow, BarWidth + 44.0f * S + 2.0f * Grow, PlateHeight + 2.0f * Grow);
+						}
+					}
+					Type(Name, W * 0.5f + Shake, Top - (bOldBars ? 30.0f : 36.0f) * S, bOldBars ? 15.0f * S : 23.0f, FLinearColor(BarPaper.R, BarPaper.G, BarPaper.B, (bOldBars ? 0.9f : 1.0f) * Shown), TEXT("CarvedBold"), 380);
 					// the case: a dark bed, a hairline frame, quarter marks like a reel's
-					DrawRect(FLinearColor(0.05f, 0.05f, 0.05f, 0.7f * Shown), BarLeft, Top, BarWidth, BarHeight);
+					DrawRect(FLinearColor(0.05f, 0.05f, 0.05f, (bOldBars ? 0.7f : 0.85f) * Shown), BarLeft, Top, BarWidth, BarHeight);
 					DrawRect(FLinearColor(0.93f, 0.91f, 0.86f, 0.9f * Shown), BarLeft, Top, BarWidth * Was.Trail, BarHeight);   // what was just lost
-					const FLinearColor Blood = FMath::Lerp(FLinearColor(0.80f, 0.13f, 0.10f, 1.0f), FLinearColor(1.0f, 0.95f, 0.9f, 1.0f), 0.75f * HitFlash);
+					const FLinearColor BarRed = bOldBars ? FLinearColor(0.80f, 0.13f, 0.10f, 1.0f) : FLinearColor(0.95f, 0.14f, 0.09f, 1.0f);
+					const FLinearColor Blood = FMath::Lerp(BarRed, FLinearColor(1.0f, 0.95f, 0.9f, 1.0f), 0.75f * HitFlash);
 					DrawRect(FLinearColor(Blood.R, Blood.G, Blood.B, 0.97f * Shown), BarLeft, Top, BarWidth * Was.ShownHealth, BarHeight);
-					const float Hair = FMath::Max(1.0f, 1.0f * S);
+					if (!bOldBars)
+					{
+						// a lit edge along its top, so it reads as a thing and not a stripe
+						DrawRect(FLinearColor(1.0f, 0.55f, 0.45f, 0.75f * Shown), BarLeft, Top, BarWidth * Was.ShownHealth, FMath::Max(2.0f, 3.0f * S));
+					}
+					const float Hair = FMath::Max(1.0f, (bOldBars ? 1.0f : 1.5f) * S);
 					const FLinearColor BarLine(BarPaper.R, BarPaper.G, BarPaper.B, 0.55f * Shown);
 					DrawRect(BarLine, BarLeft - Hair, Top - Hair, BarWidth + 2.0f * Hair, Hair);
 					DrawRect(BarLine, BarLeft - Hair, Top + BarHeight, BarWidth + 2.0f * Hair, Hair);
@@ -1148,9 +1201,42 @@ void AACHUD::DrawHUD()
 					{
 						// her guard under it: amber, filling as he wears it; near breaking it breathes
 						const float Near = Was.ShownPosture > 0.8f ? 0.5f + 0.5f * FMath::Sin(static_cast<float>(RealNow) * 12.0f) : 0.0f;
-						const float GuardTop = Top + BarHeight + 4.0f * S;
-						DrawRect(FLinearColor(0.05f, 0.05f, 0.05f, 0.55f * Shown), BarLeft, GuardTop, BarWidth, 3.0f * S);
-						DrawRect(FLinearColor(0.95f, 0.72f + 0.2f * Near, 0.28f + 0.5f * Near, (0.85f + 0.15f * Near) * Shown), BarLeft, GuardTop, BarWidth * Was.ShownPosture, 3.0f * S);
+						const float GuardTop = Top + BarHeight + (bOldBars ? 4.0f : 6.0f) * S;
+						const float GuardHeight = (bOldBars ? 3.0f : 7.0f) * S;
+						DrawRect(FLinearColor(0.05f, 0.05f, 0.05f, (bOldBars ? 0.55f : 0.8f) * Shown), BarLeft, GuardTop, BarWidth, GuardHeight);
+						DrawRect(FLinearColor(0.95f, 0.72f + 0.2f * Near, 0.28f + 0.5f * Near, (0.85f + 0.15f * Near) * Shown), BarLeft, GuardTop, BarWidth * Was.ShownPosture, GuardHeight);
+					}
+					if (!bOldBars)
+					{
+						// The word under the bar: what just happened to them, or the opening they give.
+						FString Word;
+						FLinearColor WordColour(1.0f, 0.92f, 0.82f, 1.0f);
+						float WordAge = 0.0f;
+						const double SinceHurt = RealNow - Foe->HurtReal;
+						if (Foe->IsBroken() && !Foe->bImmuneToShots && !Foe->IsSpent())
+						{
+							Word = TEXT("GUARD BROKEN  -  LEFT MOUSE: THE KNIFE");   // her opening: the knife goes in; from afar shots count double
+							WordColour = FLinearColor(1.0f, 0.80f, 0.35f, 0.75f + 0.25f * FMath::Sin(static_cast<float>(RealNow) * 14.0f));
+						}
+						else if (Foe->IsReloading())
+						{
+							Word = TEXT("RELOADING");     // the roof's opening
+							WordColour = FLinearColor(1.0f, 0.80f, 0.35f, 0.75f + 0.25f * FMath::Sin(static_cast<float>(RealNow) * 14.0f));
+						}
+						else if (SinceHurt < 1.1)
+						{
+							static const TCHAR* Words[] = { TEXT("GRAZED"), TEXT("HIT"), TEXT("STEADY SHOT"), TEXT("SENT BACK") };
+							Word = Words[FMath::Clamp(Foe->HurtKind, 0, 3)];
+							WordAge = static_cast<float>(SinceHurt);
+							WordColour = Foe->HurtKind >= 2 ? FLinearColor(1.0f, 0.86f, 0.5f, 1.0f) : FLinearColor(0.93f, 0.91f, 0.86f, Foe->HurtKind == 0 ? 0.7f : 0.9f);
+							WordColour.A *= 1.0f - FMath::Clamp((WordAge - 0.7f) / 0.4f, 0.0f, 1.0f);
+						}
+						if (!Word.IsEmpty())
+						{
+							const float WordTop = Top + BarHeight + (Foe->MaxPosture > 0.0f ? 18.0f : 8.0f) * S;
+							const float Pop = 1.0f + 0.35f * FMath::Clamp(1.0f - WordAge / 0.12f, 0.0f, 1.0f);
+							Type(Word, W * 0.5f + Shake, WordTop, (Foe->HurtKind >= 2 && WordAge > 0.0f ? 17.0f : 15.0f) * Pop, FLinearColor(WordColour.R, WordColour.G, WordColour.B, WordColour.A * Shown), TEXT("CarvedBold"), 300);
+						}
 					}
 				}
 			}
