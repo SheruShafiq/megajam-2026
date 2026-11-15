@@ -1613,6 +1613,13 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 			{
 				continue;
 			}
+			// Only a lamp that is a lamp (the driver's reading, Nov 15 night): the figures' kickers and the fills hang unseen
+			// under the ceiling and cast no shadows, and a shot into the ceiling burst them; the moon outside the window
+			// (it carries the branches' light function) is not one either.
+			if (bPathCounts && (!Light->CastShadows || Light->LightFunctionMaterial))
+			{
+				continue;
+			}
 			const FVector Bulb = Light->GetComponentLocation();
 			float Dist = FVector::Dist(Bulb, Hit.ImpactPoint);
 			if (bPathCounts)

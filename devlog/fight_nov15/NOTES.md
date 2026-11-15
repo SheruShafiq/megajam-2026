@@ -43,6 +43,13 @@ removes half your vision"). What could be done in the time, without new animatio
 What this is not: new animation for Clyde or Vee. The blows, the parry and the step are the same clips; only their
 use and timing changed. If the knife's lunge reads badly with the knife moved to his right hand, `ac.FinishReach 0`.
 
+## After the driver's reading of notes 1 to 4 (23:00)
+Two things in it were new and are in: the floor blood uses the 141's unlit stain in red (`ac.BloodUnlit 0`: the lit,
+dark decal), so it shows on dark boards and on the roof; and only a light that casts shadows and carries no light
+function can be shot out (the figures' kickers and the fills burst from ceiling hits, and the path rule would have made
+that worse; the moon outside the window is spared). Seen: modest red drops on the bedroom's rug and boards. Not seen:
+blood on the roof (he stands ten metres off), a lamp shot out.
+
 ## Switches (all `ac.*`, his to set)
 `ac.FightV1 1` the roof's rules, the bars, the blood and the lamps as before · `ac.RoofPlain 0.5` · `ac.RoofReload 1.25`
 · `ac.VeeStrength 24` · `ac.FireInterval 0.34` (0.55) · `ac.FightMove 1.45` (1) · `ac.FightAimArm 165` (0: the old

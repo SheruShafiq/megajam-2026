@@ -10,6 +10,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/BoxComponent.h"
 #include "Components/DecalComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
 #include "Components/PointLightComponent.h"
@@ -249,6 +250,21 @@ void UACCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	BloodFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Blood.NS_Blood"));
 	BulletCutFx = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_BulletCut.NS_BulletCut"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	StainMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/M_FXBloodStain.M_FXBloodStain"));
+	// The driver's reading (Nov 15 night): that decal is lit and very dark, and on the house's dark boards and the roof's
+	// tar at night it does not show. The 141's stain is unlit: the same one here, in blood's own red, shows wherever it
+	// falls. ac.BloodUnlit 0: the lit one. Read at play start.
+	static TAutoConsoleVariable<int32> CVarACBloodUnlit(TEXT("ac.BloodUnlit"), 1, TEXT("1: floor blood in the fights uses the 141's unlit stain, so it shows in the dark (0: the lit, dark decal as before). Play start."));
+	if (CVarACBloodUnlit.GetValueOnGameThread() != 0)
+	{
+		if (UMaterialInterface* Unlit = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Charge/M_ChargeStain.M_ChargeStain"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+		{
+			if (UMaterialInstanceDynamic* Red = UMaterialInstanceDynamic::Create(Unlit, this))
+			{
+				Red->SetVectorParameterValue(TEXT("Blood"), FLinearColor(0.4f, 0.015f, 0.012f));
+				StainMaterial = Red;
+			}
+		}
+	}
 	LastRealSeconds = FPlatformTime::Seconds();
 }
 
