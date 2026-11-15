@@ -12,7 +12,8 @@ build replaces it only when he says it plays better. Rules PDF: https://epicgame
   none in generator prompts. Only the Unreal Engine logo, and only with his trademark licence.
 - Teen-appropriate (ESRB Teen). English only.
 - Runs with no extra software: no Python, MCP, local model or key in the build or git; online calls need an offline fallback.
-- Windows Shipping package, zipped as `TeamName_GameName.zip`, under 1 GB. One entry. Only the human submits or uploads.
+- Windows Shipping package, zipped as `NumaNuma_AsCharged.zip` (team NumaNuma, his word), under 1 GB. One entry, solo.
+- He submits. Claude may fill the itch page and jam form through his Chrome only on his go: save a draft, confirm before Submit.
 - Sourced assets (not made by us or our AI tools) go into `DEVLOG.md` "Sourced assets" with their licence; an unknown
   licence is not allowed. Pre-jam material is declared there too.
 - Honest history: never rewrite or squash git; push only to `origin` (private).
@@ -31,8 +32,9 @@ build replaces it only when he says it plays better. Rules PDF: https://epicgame
 - Editor: `tools/editor.ps1 -Project AsCharged\AsCharged.uproject -Action start|stop|restart|build` (MCP port 18059;
   from a shell, use `python tools/uemcp.py py <file.py>`). After a `.h` change, use `restart`; Live Coding is for `.cpp` bodies only.
 - Save: `python tools/uemcp.py py AsCharged/Scripts/save_all.py`, never the editor's save-everything (it froze the editor).
-- Package: `tools/package.ps1 -Project AsCharged\AsCharged.uproject -ZipName Dev_AsCharged` writes `Packaged\AsCharged\Dev_AsCharged.zip`.
-- Unattended run: `AsCharged\Scripts\selfplay.ps1 -Zip Packaged\AsCharged\Dev_AsCharged.zip -Extra "-nosound -RenderOffScreen"`.
+- Package (editor stopped first): `tools/package.ps1 -Project AsCharged\AsCharged.uproject -ZipName NumaNuma_AsCharged`
+  writes `Packaged\AsCharged\NumaNuma_AsCharged.zip`.
+- Unattended run: `AsCharged\Scripts\selfplay.ps1 -Zip Packaged\AsCharged\NumaNuma_AsCharged.zip -Extra "-nosound -RenderOffScreen"`.
 - For his play: unzip to `D:\Play\AsCharged_HHMM` and run `AsCharged.exe -windowed -ResX=2560 -ResY=1440`.
 
 ## Facts that crash things

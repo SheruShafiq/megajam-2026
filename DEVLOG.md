@@ -3999,3 +3999,44 @@ The 16:09 package (Shipping, 774.2 MB) reached the end card unattended, off-scre
 15:12 package: 14.8 ms); the street and kitchen, worst 17.3 ms and none over 33 (before: 146 ms, 193 over 33); the 141's
 hall with 197 bodies, mean 15.3 ms, worst 25 ms; no frame of the run over 33 ms. Unzipped for his play in
 `D:\Play\AsCharged_1609`. It replaces the candidate only if it beats it in his play.
+
+### 2026-11-15, 19:20 to 21:00 by the PC clock: a fresh start, and his play of the 16:09 build, 35 notes (claude-main, driving)
+**What the human asked.** At 19:20, after the previous driver stepped back: "work with me from now on as if you are
+coming in with a fresh mindset"; test and fix as fast as we can until 01:00, then finalise; submit by about 02:00. And:
+"Get rid of all markdowns, guides, ideas, archive them in a way that they aren't loaded ... minimise Claude.md". He then
+played the 16:09 package with sound and wrote 35 notes in one message, five of them marked in the game (M).
+**What the AI did** (Claude Opus 5.5 driving; three read-only sub-agents mapped the notes to the code, file and line).
+- **The clean-up:** 46 process documents (NOW, PLAN, IDEAS, REVIEW, FACTS, research notes, every hand-over note, the
+  script and storyboard) moved with `git mv` into `archive/`, their paths kept; `CLAUDE.md` cut from 15.8 kB to 45 lines
+  (the deadline, the rules that disqualify, the commands, the facts that crash things); `AGENTS.md` points to it. The dev
+  log and `devlog/` stay where they are. Commit 2dc30d90.
+- **His agency first.** The court's exhibits fired his shot for him (Vee's window was 0.36 s, Axon's none): they now wait
+  six seconds after the prompt shows (`ac.ExhibitWait`). A left click answered "F" prompts: each key now answers only its
+  own. The ambush no longer takes his camera; her feet are heard rushing up the stairs; "Vee? Vee, what are you doing?"
+  comes as he throws her off. Her bar stays up, eases, flashes and leaves a draining trail; her guard is a thin amber line.
+- **The court.** The "big white thing" over the gavel and the "floating piece of paper" were the title's three papers, never
+  hidden when the film began. The dock's imported collision pushed him out of its open back. The gavel now lands 0.2 s after
+  the last word of a count (it was 1.5 s: the files end in silence). A fourth row and 48 watchers, a darker back, the plea
+  shot lower with the gallery behind him, the wide shot from the back corner over their heads. The handover card is still:
+  "AS CHARGED" comes up exact in its rule and recedes as "THE NIGHT, UNCUT" is typed under it (no stamp, no shake, no pencil
+  through it). The street then comes up out of black, the bus and the rain heard first.
+- **The street.** The phone in his palm at his ear (it faced the camera through his hand, below the wrist); a sound as he
+  pockets it; F at his door: the door is heard, he walks into it as the picture goes to black, and the hall comes up as the
+  door shuts behind him. Lamps 1500 cd (900 read dull), their glass twice as bright; the road's grit drier than its tar and
+  puddles in a slow noise (it read as wet plastic); the garden path paved; the house kit's oak door over the generated one;
+  a wall behind the bus.
+- **The house.** A stop behind the stairs and past the kitchen; Axon's talk mark just over his head (it was 1.2 m above);
+  the trees whose shadows the moon throws now stand in the yard; the ball of moonlight in the bedroom is gone and the moon
+  comes in from outside; a basin and a jug make the dresser a washstand. Axon looks where he goes as he limps out (his head
+  sank into his collar) and turns for the stairs instead of the landing's wall; he limps on the roof.
+- **Sound and the rest.** The shot at Vee: the court's heavier shot under the pistol and the fight's muzzle flash; the ring
+  that screeched at the fire is off (`ac.FireRing 1` restores it), the washstand's muffled; Clyde's finale barks, laughs, cries
+  and his scream raised 3 dB in the files (the mixer caps every sound's volume at 4.0 and his were at it), the 141's lines
+  heard at full level. The roof: the street's drizzle and its air (`ac.RoofRain 0`: dry). The run-to-stop blend eased over
+  a step. Settings: a click on APPLY applies (it stepped an action line, which does nothing), the button is drawn as one,
+  labels fit their line; frame generation off by default and the engine's sync without a frame cap (his "locked at 60").
+**Tested and not.** Built; framed in the editor (muted, from the game's own cameras): the opening's gavel, the bench, Vee's
+exhibit, the burning house's exhibit, the plea and the card, the street's fade and road, the phone in close-up, the door
+and path, the bedroom's window, tree and basin, the kitchen window, the settings pages, the ambush and the first fight's
+bar. Vee faced him in the editor but not in his package; she is now held square to him every frame (to be seen in the
+package's own frames). Not heard by a person. No paid calls.
