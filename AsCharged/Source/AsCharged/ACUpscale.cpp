@@ -10,6 +10,10 @@
 #if AC_WITH_DLSS
 #include "DLSSLibrary.h"
 #endif
+#if AC_WITH_DLSSG
+#include "StreamlineLibraryDLSSG.h"
+#include "StreamlineLibraryReflex.h"
+#endif
 
 namespace
 {
@@ -19,6 +23,23 @@ namespace
 	bool bWanted = true;                      // on by default where it exists
 	bool bForced = false;                     // -ACDLSS on the command line: a test run decides, not the saved settings
 	float WantedPercent = 0.0f;               // set by the settings screen; 0 means not set yet
+	bool bFrameGenWanted = true;              // frame generation: on by default where the card has it
+	bool bFrameGenForced = false;             // -ACFG on the command line
+
+	void ApplyFrameGen()
+	{
+#if AC_WITH_DLSSG
+		// Low-latency mode goes on wherever the card has it: frame generation needs it, and it helps without it too.
+		if (UStreamlineLibraryReflex::IsReflexSupported())
+		{
+			UStreamlineLibraryReflex::SetReflexMode(EStreamlineReflexMode::Enabled);
+		}
+		if (ACUpscale::FrameGenAvailable())
+		{
+			UStreamlineLibraryDLSSG::SetDLSSGMode(bFrameGenWanted ? EStreamlineDLSSGMode::On2X : EStreamlineDLSSGMode::Off);
+		}
+#endif
+	}
 
 	/** What the picture-quality level asks for when DLSS is off (the engine's upscaler works from this). */
 	float PlainPercent()
@@ -81,7 +102,14 @@ void ACUpscale::Start()
 	{
 		GConfig->GetBool(Section, Key, bWanted, GGameUserSettingsIni);
 	}
+	int32 ForcedFG = -1;
+	if (FParse::Value(FCommandLine::Get(), TEXT("ACFG="), ForcedFG))
+	{
+		bFrameGenWanted = ForcedFG != 0;
+		bFrameGenForced = true;
+	}
 	Apply();
+	ApplyFrameGen();
 }
 
 void ACUpscale::Toggle()
@@ -121,11 +149,76 @@ FString ACUpscale::Describe()
 	{
 		Percent = Var->GetFloat();
 	}
+	FString Line;
 #if AC_WITH_DLSS
 	const FString Support = StaticEnum<UDLSSSupport>()->GetNameStringByValue(static_cast<int64>(UDLSSLibrary::QueryDLSSSupport()));
-	return FString::Printf(TEXT("upscaler: %s at %.0f%% (DLSS plugin in this build, support: %s, switch: %s)"),
+	Line = FString::Printf(TEXT("upscaler: %s at %.0f%% (DLSS plugin in this build, support: %s, switch: %s)"),
 		On() ? TEXT("DLSS") : TEXT("engine"), Percent, *Support, bWanted ? TEXT("on") : TEXT("off"));
 #else
-	return FString::Printf(TEXT("upscaler: engine at %.0f%% (no DLSS plugin in this build)"), Percent);
+	Line = FString::Printf(TEXT("upscaler: engine at %.0f%% (no DLSS plugin in this build)"), Percent);
 #endif
+#if AC_WITH_DLSSG
+	// The frame report is a file for us, not the screen: the vendor's names may stand here.
+	float Hertz = 0.0f;
+	int32 Presented = 0;
+	UStreamlineLibraryDLSSG::GetDLSSGFrameTiming(Hertz, Presented);
+	const FString FGSupport = StaticEnum<EStreamlineFeatureSupport>()->GetNameStringByValue(static_cast<int64>(UStreamlineLibraryDLSSG::QueryDLSSGSupport()));
+	const FString FGMode = StaticEnum<EStreamlineDLSSGMode>()->GetNameStringByValue(static_cast<int64>(UStreamlineLibraryDLSSG::GetDLSSGMode()));
+	const FString ReflexMode = StaticEnum<EStreamlineReflexMode>()->GetNameStringByValue(static_cast<int64>(UStreamlineLibraryReflex::GetReflexMode()));
+	Line += FString::Printf(TEXT("\nframe generation: DLSS-FG support %s, mode %s, frames presented %d, %.0f Hz; Reflex %s (support %s)"),
+		*FGSupport, *FGMode, Presented, Hertz, *ReflexMode,
+		*StaticEnum<EStreamlineFeatureSupport>()->GetNameStringByValue(static_cast<int64>(UStreamlineLibraryReflex::QueryReflexSupport())));
+#else
+	Line += TEXT("\nframe generation: no plugin in this build");
+#endif
+	return Line;
+}
+
+FString ACUpscale::MachineLine()
+{
+	if (On())
+	{
+		return TEXT("On this machine: running.");
+	}
+	return Available()
+		? FString(TEXT("On this machine: available, switched off; the engine's upscaler is used."))
+		: FString(TEXT("On this machine: not available on this graphics card; the engine's upscaler is used."));
+}
+
+bool ACUpscale::FrameGenAvailable()
+{
+#if AC_WITH_DLSSG
+	return UStreamlineLibraryDLSSG::IsDLSSGSupported();
+#else
+	return false;
+#endif
+}
+
+bool ACUpscale::FrameGenOn()
+{
+#if AC_WITH_DLSSG
+	return FrameGenAvailable() && UStreamlineLibraryDLSSG::GetDLSSGMode() != EStreamlineDLSSGMode::Off;
+#else
+	return false;
+#endif
+}
+
+void ACUpscale::SetFrameGen(bool bWant)
+{
+	if (!bFrameGenForced)
+	{
+		bFrameGenWanted = bWant;
+	}
+	ApplyFrameGen();
+}
+
+FString ACUpscale::FrameGenMachineLine()
+{
+	if (FrameGenOn())
+	{
+		return TEXT("On this machine: running.");
+	}
+	return FrameGenAvailable()
+		? FString(TEXT("On this machine: available, switched off."))
+		: FString(TEXT("On this machine: not available on this graphics card."));
 }

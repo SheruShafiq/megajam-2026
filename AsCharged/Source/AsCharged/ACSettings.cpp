@@ -28,6 +28,9 @@ namespace
 	enum { PagePicture, PageDisplay, PageCalibration, PageSound, PageControls, PagePlay };
 	const float ScalePercents[] = { 100.0f, 83.0f, 77.0f, 67.0f, 58.0f, 50.0f, 33.0f };
 	const int32 FrameLimits[] = { 0, 30, 60, 90, 120, 144, 165, 240 };
+	// No vendor names (Official Rules 15d); the live "On this machine" line is added by ApplyUpscale.
+	const TCHAR* UpscalerHelp = TEXT("AI upscaling renders fewer pixels and rebuilds the full picture with a neural network on your graphics card's AI cores: higher frame rates, sharper than the engine's own upscaler.");
+	const TCHAR* FrameGenHelp = TEXT("Frame generation adds generated frames between rendered ones, on the newest graphics cards: smoother motion, with low-latency mode switched on alongside so the controls stay quick.");
 
 	void SetCVar(const TCHAR* Name, float NewValue)
 	{
@@ -167,10 +170,14 @@ void FACSettings::Build()
 		TEXT("One choice that sets everything on this page. Low is for laptops and older cards; Ultra is what the film was lit on; Extreme adds the heaviest ray tracing and takes up to a minute to prepare the first time. The picture on the right changes as you choose, and the number under it is measured, not guessed."))
 		.Apply = [this](float NewValue) { ApplyPreset(FMath::RoundToInt(NewValue)); };
 
-	FACSetting& Upscaler = AddChoice(PagePicture, TEXT("upscaler"), TEXT("Upscaler"), { TEXT("Engine"), TEXT("AI upscaling") }, 1,
-		TEXT("What turns the rendered picture into the picture on your screen. AI upscaling needs a graphics card that supports it; without one the engine's own upscaler does the work."));
+	// The help under these two ends with a live "On this machine" line, refreshed in ApplyUpscale.
+	FACSetting& Upscaler = AddChoice(PagePicture, TEXT("upscaler"), TEXT("Upscaler"), { TEXT("Engine"), TEXT("AI upscaling") }, 1, UpscalerHelp);
 	Upscaler.Apply = [this](float) { ApplyUpscale(); };
 	Upscaler.Blocked = []() { return ACUpscale::Available() ? FString() : FString(TEXT("not supported by this graphics card")); };
+
+	FACSetting& FrameGen = AddChoice(PagePicture, TEXT("framegen"), TEXT("Frame generation"), OffOn, 1, FrameGenHelp);
+	FrameGen.Apply = [this](float NewValue) { ACUpscale::SetFrameGen(NewValue > 0.5f); ApplyUpscale(); };
+	FrameGen.Blocked = []() { return ACUpscale::FrameGenAvailable() ? FString() : FString(TEXT("needs one of the newest graphics cards")); };
 
 	AddChoice(PagePicture, TEXT("scale"), TEXT("Render scale"),
 		{ TEXT("100%  native"), TEXT("83%"), TEXT("77%"), TEXT("67%  quality"), TEXT("58%  balanced"), TEXT("50%  performance"), TEXT("33%  ultra performance") }, 0,
@@ -716,6 +723,14 @@ void FACSettings::ApplyUpscale()
 	}
 	const float Percent = ScalePercents[FMath::Clamp(Choice(TEXT("scale")), 0, UE_ARRAY_COUNT(ScalePercents) - 1)];
 	ACUpscale::Set(Choice(TEXT("upscaler")) > 0, Percent);
+	if (FACSetting* Upscaler = Find(TEXT("upscaler")))
+	{
+		Upscaler->Help = FString(UpscalerHelp) + TEXT(" ") + ACUpscale::MachineLine();
+	}
+	if (FACSetting* FrameGen = Find(TEXT("framegen")))
+	{
+		FrameGen->Help = FString(FrameGenHelp) + TEXT(" ") + ACUpscale::FrameGenMachineLine();
+	}
 }
 
 void FACSettings::ApplyDisplay(bool bResolution, bool bNow)
