@@ -643,7 +643,9 @@ void AACPlayerController::PlayerTick(float DeltaTime)
 		const bool bActive = !FSlateApplication::IsInitialized() || FSlateApplication::Get().IsActive();
 		// a fallen take is already waiting on its slate: holding it as well only hid the slate's keys (Nov 15)
 		const AACGameMode* Fallen = GetWorld() ? GetWorld()->GetAuthGameMode<AACGameMode>() : nullptr;
-		if (bHoldOnBlur && bWasActive && !bActive && !IsPaused() && !(Fallen && Fallen->DeadAge() >= 0.0f))
+		// (nor while the settings are open: applying a window mode takes the front away for a moment, and the hold
+		// stopped the title's music: his play, Nov 15 evening, "the main menu music stops when I hit apply")
+		if (bHoldOnBlur && bWasActive && !bActive && !IsPaused() && !(Fallen && Fallen->DeadAge() >= 0.0f) && !FACMenu::Get().IsOpen())
 		{
 			SetPause(true);
 			UE_LOG(LogTemp, Log, TEXT("AC: the window lost the front; the film is held"));
