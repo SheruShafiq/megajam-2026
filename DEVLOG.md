@@ -3898,3 +3898,10 @@ without listening; it waits for an ear. The settle after the shot is under the b
 not read at 30 fps (the light is gone in a frame); at 60 it shows for a frame or two.
 **Tested and not.** Built; played in the editor muted (the editor's own "game sound" switch: the engine holds the
 volume at 0); recorded off-screen and silent. Not played by him.
+**The build for him** (05:12): Shipping, `Packaged/AsCharged/Dev_AsCharged.zip`, 772 MB (the street's pieces and the
+frame generation plugins: +80 MB). Self-play from a clean folder, off-screen and silent: **to the end card** in 376 s,
+no crash, 55 pictures; mean frame 20 ms at 1280x720 on this PC, the street-and-kitchen beat the roughest (191 frames
+over 33 ms, worst 169 ms). His settings and progress set aside and put back by the script. Seen in its pictures: the
+court, the street (dark: the right half of most frames is nearly black), the bedroom, the new two-shot over Vee and its
+cut, the roof, the fire catching as he rises, the 141, the verdict, the end card. The kitchen was played but not
+pictured (six pictures a beat, and the street's walk takes them all).
