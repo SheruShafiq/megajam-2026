@@ -3693,3 +3693,25 @@ the street's air; A10's tap and running water; A12's fire. No editor, no game fi
   **$0.058**, one take each. Whisper heard four takes say their words twice ("I read it" twice, "Go home" twice...):
   each cut at the quietest point between, so every file now says its subtitle exactly. Mastered to -19 LUFS like
   every line. Lane total $0.200. Transcribed and measured; not heard in the game.
+
+
+### 2026-11-13 (day 2), 13:00-13:30 local: the street in Tripo models (street session; written down late, on Nov 15: the work itself went in with 66c14c1f)
+
+**What the AI did.** Imported the nine street pieces Codex made in Tripo and fitted earlier (`fit_tripo.py street`):
+the terraced house (sized so its door is the set's 104 x 216 doorway), the same house again as the left neighbour,
+the bay-window house on the right, privet hedges and bushes, two bare trees, a street lamp, the brick gate (behind the
+fragment's camera), a bin and a bicycle. The car stays out (a look-alike of a real model). The level was rebuilt by
+script and looked at in play, in the fragment's own shot and from four places in the yard (`look_from.py`).
+- Everything stands on the ground; the house front is where the drawn facade stood; the fragment's camera is clear.
+- The fires had kept the old facade's distance, 40 cm out from the wall: from the side they hung in the air, and the
+  doorstep fire burned in front of the open door leaf. The door fire now burns inside the doorway (x 357, behind the
+  wall face, in front of the dark pane); the window fires stand 25 cm out (at 10 cm the brick reveals cut their flames
+  off square).
+
+![The fragment's shot](devlog/look/street_tripo.png)
+![The yard: from the street, the gate, the side and by the lamp](devlog/look/street_yard.png)
+
+**Open (as of Nov 13).** The lower-left window's flame showed a hard left edge on some frames of the fragment's shot.
+The open door leaf is a plain painted box over the model's own shut door (left as is: the environment session planned
+to replace this house's front with the scripted house). Neighbours and trees are near-black silhouettes under a black
+sky; the path is a pale slab. A person had not looked yet.
