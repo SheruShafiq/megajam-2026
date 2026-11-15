@@ -41,23 +41,19 @@
 		},
 		{
 			"Name": "DLSS",
-			"Enabled": true,
-			"Optional": true
+			"Enabled": true
 		},
 		{
 			"Name": "StreamlineCore",
-			"Enabled": true,
-			"Optional": true
+			"Enabled": true
 		},
 		{
 			"Name": "StreamlineReflex",
-			"Enabled": true,
-			"Optional": true
+			"Enabled": true
 		},
 		{
 			"Name": "StreamlineDLSSG",
-			"Enabled": true,
-			"Optional": true
+			"Enabled": true
 		}
 	]
 }
