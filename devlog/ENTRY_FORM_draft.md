@@ -56,5 +56,27 @@ level, art, sound or text that is in the game was made before the jam. Full list
 "Pre-jam declarations".
 
 ## NVIDIA questions (RTX award)
-DLSS 4.5 Super Resolution is in the game: the picture is rendered at two thirds size and upscaled on RTX cards, with
-the engine's own upscaler as the fallback; switched on the settings sheet. *Fill the form's exact questions on the day.*
+*The form asks: check the NVIDIA features used and describe how. Tick only what the final package proves (N1, N2 on
+`NOW.md`); drop a paragraph whose feature did not ship. Rule 15(d) keeps every vendor name off the screen, so the
+game calls these "AI upscaling" and "frame generation"; this form and the dev log are where they are named.*
+
+**Boxes:** NVIDIA DLSS 4.5 · RTX Mega Geometry (only if N2 ships)
+
+**NVIDIA DLSS 4.5 (Super Resolution; Frame Generation and Reflex if N1 ships).** NVIDIA's DLSS 4.5 Unreal plugin
+(8.7.2) is in the packaged game. NVIDIA ships it for UE 5.8; we ported it to the jam's UE 5.9 preview ourselves (format
+casts and version stamps; `tools/dlss59-port.ps1`, dev log Nov 11). On an RTX card the game renders at 67% and DLSS
+Super Resolution rebuilds the full picture (its 4.5 model); elsewhere the engine's TSR takes over, so the game runs on
+any card. The settings call it "AI upscaling" (the jam's rules bar trademarks on screen) and say whether it is running
+on this machine. [If N1: DLSS Frame Generation and Reflex are on by default on RTX 40 and 50 cards, with a switch.]
+**How to check:** the build ships `nvngx_dlss.dll`; start with `-ACDLSS=1` or `-ACDLSS=0` to force it either way; the
+game's frame report (`Saved/PlayNotes`) and log name the upscaler in use (`Creating NGX DLSS Feature ...`); DLSS's own
+on-screen indicator works through NVIDIA's registry switch. Frames and frame times on vs off: dev log, [section].
+
+**RTX Mega Geometry (only if N2 ships).** Our generated props are dense (Tripo and Rodin meshes) and run on Nanite.
+Ray tracing uses the engine's cluster acceleration structures (`r.RayTracing.Nanite.Mode 2`), built through NVIDIA's
+cluster operations on RTX cards (NVAPI), so Lumen's hardware rays and shadows see the full-detail meshes, not reduced
+stand-ins. This is the stock UE 5.9 path, not the NvRTX branch (which stops at UE 5.8); we say so plainly and leave the
+call to the judges. **How to check:** dev log, [section]: frames with it on and off, frame times, the setting.
+
+**Also from NVIDIA, during development (not award features):** Kimodo (text to motion, the judge's gavel strike) and
+GEM-X (motion solved from video), both run locally on an RTX 4090; the 4090 for Lumen hardware ray tracing throughout.
