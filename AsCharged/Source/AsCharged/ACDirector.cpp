@@ -58,16 +58,18 @@ static bool GWalkedIntoDuelOne = false;
 // still fire at their own time if he never does (idea 78), but only this long after the prompt first shows, not as it
 // shows (Vee's window was 0.36 s, Axon's none). 0: they wait for his click for ever.
 static TAutoConsoleVariable<float> CVarACExhibitWait(TEXT("ac.ExhibitWait"), 6.0f, TEXT("Seconds an exhibit's LMB prompt waits for his shot before it fires by itself (0: never)."));
-static double GExhibitAskedAt = 0.0;
+// (on the step's own clock, which stops while the film is held: on real time, a pause of more than the wait let the
+// exhibit fire the moment he let the film go, "Esc continue shot her again", his play, Nov 15 night)
+static float GExhibitAskedAt = -1.0f;
 
-static bool ExhibitFiresItself()
+static bool ExhibitFiresItself(float StepNow)
 {
-	if (GExhibitAskedAt <= 0.0)
+	if (GExhibitAskedAt < 0.0f)
 	{
-		GExhibitAskedAt = FPlatformTime::Seconds();
+		GExhibitAskedAt = StepNow;
 	}
 	const float Wait = CVarACExhibitWait.GetValueOnGameThread();
-	return Wait > 0.0f && FPlatformTime::Seconds() - GExhibitAskedAt >= Wait;
+	return Wait > 0.0f && StepNow - GExhibitAskedAt >= Wait;
 }
 
 // His play, Nov 15 evening: "why's Vee looking away" in the court's exhibit: in his package she faced the camera, a quarter
@@ -84,7 +86,7 @@ static FVector Frag3Away = FVector::ZeroVector;
 static TAutoConsoleVariable<float> CVarACRoofAxon(TEXT("ac.RoofAxon"), 10.0f, TEXT("Axon's strength on the roof (he gives up at 2; a shot is 1, a bullet knocked back 2). Was 5."));
 
 static TAutoConsoleVariable<int32> CVarACVeeKneelClip(TEXT("ac.VeeKneelClip"), 1, TEXT("1: Vee's exhibit holds the kneeling clip's last frame. 0: the keyed Plead pose (his play, Nov 15 evening: 'her arms are just doing a giant forward V')."));
-static TAutoConsoleVariable<float> CVarACVeeKneelPkgTurn(TEXT("ac.VeeKneelPkgTurn"), 90.0f, TEXT("Degrees added to Vee's kneeling facing in a packaged build only: there the clip's last frame turns her a quarter turn off her actor (in the editor it does not)."));
+static TAutoConsoleVariable<float> CVarACVeeKneelPkgTurn(TEXT("ac.VeeKneelPkgTurn"), 0.0f, TEXT("Degrees added to Vee's kneeling facing in a packaged build only (his play, Nov 15 night: 90 turned her to the window; the same clip in the bedroom faces him with none)."));
 
 // His play, Nov 15 evening (the roof "too bland"): 0 takes the drizzle off the roof again.
 static TAutoConsoleVariable<int32> CVarACRoofRain(TEXT("ac.RoofRain"), 1, TEXT("1: the street's drizzle over the roof's fight and Axon's fall. 0: dry, as before."));
@@ -3021,7 +3023,7 @@ void AACDirector::TickBeat(float Step)
 				const FVector ToHim = (Player->GetActorLocation() - Wife->GetActorLocation()).GetSafeNormal2D();
 				Wife->SetActorRotation(FRotator(0.0f, ToHim.Rotation().Yaw + CVarACVeeKneelTurn.GetValueOnGameThread(), 0.0f));
 				Wife->LockPose(EACPose::Plead, false);
-				GExhibitAskedAt = 0.0;   // his shot's window starts when the prompt shows
+				GExhibitAskedAt = -1.0f;   // his shot's window starts when the prompt shows
 				// (his play, Nov 15 evening, three times: "Vee is still looking at the camera instead of looking at Clyde": the
 				// kneeling clip's last frame turned her a quarter turn in the package and not in the editor; the keyed Plead
 				// pose is the same everywhere. ac.VeeKneelClip 1: the clip again)
@@ -3065,7 +3067,7 @@ void AACDirector::TickBeat(float Step)
 			{
 				Prompt = TEXT("LMB  fire");
 				bWaitingForButton = true;
-				if (ExhibitFiresItself())
+				if (ExhibitFiresItself(StepTime))
 				{
 					// idea 78: a recording does not wait for ever; the shot comes at the exhibit's own time, the prompt struck
 					StruckPrompt = Prompt;
@@ -3119,7 +3121,7 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Aim);
 			}
 			AimExhibit(Brother);
-			GExhibitAskedAt = 0.0;   // his shot's window starts when the prompt shows
+			GExhibitAskedAt = -1.0f;   // his shot's window starts when the prompt shows
 			if (Brother)
 			{
 				Brother->LockPose(EACPose::Edge, false);
@@ -3145,7 +3147,7 @@ void AACDirector::TickBeat(float Step)
 			{
 				Prompt = TEXT("LMB  fire");
 				bWaitingForButton = true;
-				if (ExhibitFiresItself())
+				if (ExhibitFiresItself(StepTime))
 				{
 					StruckPrompt = Prompt;   // idea 78: the exhibit fires at its own time (ac.ExhibitWait after the prompt)
 					StruckAt = FPlatformTime::Seconds();
@@ -3883,7 +3885,7 @@ void AACDirector::TickBeat(float Step)
 				// A12, his note 43 ("a weird pose as soon as you set the house ablaze"): the match's last frame, crouched at the
 				// step, was held through "He did not run." He rises as the hall takes and stands still, watching it burn.
 				Player->StopClip(0.7f);
-				Player->LoopClip(TEXT("Vid_ClydeDock"), 0.7f);
+				Pose(Player, EACPose::Idle);   // his own standing breath (the dock's loop was "a weird diva pose", its feet "ice skate": his play, Nov 15 night)
 			}
 			Say(TEXT(""), TEXT("He did not run."));
 			Cue();   // idea 72
@@ -4040,6 +4042,12 @@ void AACDirector::TickBeat(float Step)
 			if (Brother)
 			{
 				Brother->LoopClip(TEXT("Vid_AxonLean"));   // against the counter, arms crossed, talking with his hands
+				// (his play, Nov 15 night: "Axon still swings his arms twice. Just let him stay in that leaning against the shelf
+				// animation, and slow it down to last the whole interaction")
+				if (UACAnimInstance* Slow = Brother->GetMesh() ? Cast<UACAnimInstance>(Brother->GetMesh()->GetAnimInstance()) : nullptr)
+				{
+					Slow->SetIdleClock(0.0f, 0.33f);
+				}
 			}
 			UACSoundBank::Play(this, TEXT("chair"), 0.35f, 1.0f, 0.06f);
 			NextStep();

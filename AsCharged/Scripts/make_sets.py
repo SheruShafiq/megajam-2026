@@ -1610,7 +1610,7 @@ def _street_ground(mat):
     noise.set_editor_property("quality", 1)
     mel.connect_material_expressions(pos, "", noise, "Position")
     low = mel.create_material_expression(mat, unreal.MaterialExpressionSubtract, -100, 620)
-    low.set_editor_property("const_b", 0.6)
+    low.set_editor_property("const_b", 0.7)   # fewer puddles (0.6: "a bit too many", his play, Nov 15 night)
     mel.connect_material_expressions(noise, "", low, "A")
     sharp = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 60, 620)
     sharp.set_editor_property("const_b", 9.0)

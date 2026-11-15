@@ -4110,3 +4110,22 @@ our code back?" Several fixes had been checked in the editor only, and the packa
   on Vee's guard-break system, floor blood that shows, lamps that can be shot out, Shift a quick step).
 **Tested and not.** Built; framed in the editor (the door driven by script); the 23:20 Development package running for his
 play has everything but the fights branch. Not played by him yet. No paid calls.
+
+### 2026-11-15, 23:30 to 23:55 by the PC clock: his fifth play (claude-main, driving)
+**What the human asked.** After the 23:20 build: Vee "genuinely where is she looking" (marked); Esc then continue shot
+her again; Clyde "hits a weird diva pose" and his legs skate after lighting the fire; a bit too many puddles; the phone
+"better but still not quite"; behind his opened door "another door, paler" (marked), then a teleport into the house;
+Axon still swings his arms twice: "let him stay in that leaning against the shelf animation, and slow it down".
+**What was found and done.**
+- Vee: his two marks of the exhibit show the packaged quarter turn put her facing the window, and her bedroom fall with
+  the same clip and no turn faces Clyde; `ac.VeeKneelPkgTurn` is 0 again.
+- The exhibits' own shot (after `ac.ExhibitWait` seconds) counted real time, so a pause long enough fired it on resume:
+  it now counts the scene's own clock, which stops while the film is held.
+- After the fire is lit Clyde rises into his own standing breath (the dock's borrowed loop was the pose and the skating).
+- Axon in the kitchen holds the shelf lean only, at a third of its speed.
+- Fewer puddles on the street (the noise threshold 0.6 to 0.7).
+- His door: the generated house's own painted door stands right behind the oak one, so the hall built behind it can't be
+  seen. The doorway is dark again; as he steps into it the picture cuts on the door's slam and comes up in the hall.
+  A real walk-in would need the house's front rebuilt with an opening, not possible before the 01:00 freeze.
+**Tested and not.** Built; in the editor: the door walked by script (dark doorway, the fade into the hall), the fire beat
+with the test hand (Clyde standing still). Vee's turn not yet seen in a package. No paid calls.

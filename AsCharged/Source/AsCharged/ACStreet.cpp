@@ -431,10 +431,14 @@ bool AACDirector::TickStreet(float Step)
 		const float Inside = static_cast<float>(Player->GetActorLocation().X - Door->GetActorLocation().X);   // the house is +X of its door
 		// the moment he is through the doorway the picture is the hall's, on the slam of the door behind him (holding the
 		// camera on the step showed the generated house's empty inside for a second)
-		// (his play, Nov 15 evening: "I open the door, there's a wall looking thing inside, I walk into said thing and
-		// teleport": the dark is gone; behind the door is a few metres of his own hall, and the hall proper takes over
-		// once he is well inside it)
-		bWalkedIn = Inside > 110.0f;
+		// (his play, Nov 15 night: the generated house's own painted door stands right behind the oak one, so the hall
+		// built behind it could not be seen: "I opened the door, and I see another door, paler". The doorway is dark
+		// again, and as he steps into it the picture goes down and comes up in the hall, the door shut behind him.)
+		bWalkedIn = Inside > -22.0f;
+		if (AActor* Dark = Find(TEXT("StreetDoorDark")); Dark && Open > 0.15f && Dark->IsHidden())
+		{
+			Dark->SetActorHiddenInGame(false);
+		}
 		const float Swing = FMath::InterpEaseOut(0.0f, 1.0f, FMath::Clamp(Open / 0.7f, 0.0f, 1.0f), 2.0f);
 		if (Leaf)
 		{
@@ -491,6 +495,11 @@ bool AACDirector::TickStreet(float Step)
 				UACSoundBank::Play(this, DoorSound, 0.5f);
 			}
 		}
+		else
+		{
+			Black = 1.0f;
+			GHomeFadeAt = FPlatformTime::Seconds();   // the hall comes up out of the doorway's dark (TickStreetFades)
+		}
 		StepIndex = 0;
 		StepTime = 0.0f;
 		BeatClock = 0.0f;
@@ -508,20 +517,7 @@ void AACDirector::TickStreetFades()
 	{
 		const float Since = static_cast<float>(FPlatformTime::Seconds() - GHomeFadeAt);
 		Black = 1.0f - FMath::Clamp((Since - 0.15f) / 0.6f, 0.0f, 1.0f);
-		static bool bShut = false;
-		if (Since < 0.1f)
-		{
-			bShut = false;
-		}
-		if (!bShut && Since >= 0.5f)
-		{
-			bShut = true;
-			const FName Shut = FirstSound(this, { TEXT("door") });
-			if (!Shut.IsNone())
-			{
-				UACSoundBank::Play(this, Shut, 0.55f, 0.82f);   // behind him: the door to the street shut
-			}
-		}
+		// (the door's slam is played on the cut itself, when he steps into the dark: one slam, not two)
 		if (Since >= 0.8f)
 		{
 			GHomeFadeAt = -1.0;
