@@ -3849,7 +3849,7 @@ raise the base rate; not tried.
 **Tested and not.** Built (editor and Shipping); three packaged self-plays to the end card; the settings framed. Not
 tested: a non-NVIDIA or pre-RTX 40 card (the plugin answers "not supported" in code), RTX 50 multi-frame generation
 (this card allows one generated frame), a person playing with it on. Not played.
-### 2026-11-15, 03:15 to 06:20 by the PC clock: the lanes in, the crash, the stray "L", P8's first slice (claude-main, driving)
+### 2026-11-15, 03:15 to 05:15 by the PC clock: the lanes in, the crash, the stray "L", P8's first slice (claude-main, driving)
 **What the human asked.** Nothing new to test until every note he had given was addressed; P8 (performance before
 alignment, his yes at 02:53 after the reviewer council, written into `NOW.md` by Codex) is one of them.
 **What the AI did** (Claude Opus 5.5, in the driver's editor; one fal call).

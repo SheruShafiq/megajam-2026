@@ -22,7 +22,7 @@ gavel's face, judge's outline and gaze, grief not battle cries, the slate seriou
 `DEVLOG.md` lists them (141, the dock's framing and bowed head, stairs marker, court prompt, roof fall, apply button,
 Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 **Open, in this order (driver):**
-- [~] P8. **Performance before alignment** (his yes, Nov 15 02:53; driver: `claude-main`; first slice built 06:10,
+- [~] P8. **Performance before alignment** (his yes, Nov 15 02:53; driver: `claude-main`; first slice built 05:05,
       **waits for his yes before it widens**): the end of the bedroom, his raise on kneeling Vee is one generated take
       on his body (`Vid_ClydeRaise`), the solve only bending its last 20 degrees onto her; the shot kicks in his arm
       before the black. Film for his yes: `devlog/video/p8_vee_before_after.mp4`. Switch back: `ac.ClydeRaise 0`.
@@ -210,7 +210,7 @@ In this order; time-box: guns right in every scene by 05:00, or `ac.GunHold 0` (
       regenerated or reshaped. In the material first (the glove's own edge light, tuned at the film's grey of 5);
       if it has to be in the texture, through the image tool on his own map, never drawn by hand. Axon's gloves
       already read (frame 5 of the sheet): that is the level. Switch back: `ac.GloveInk 0`.
-- [~] (claude-main, Nov 15 06:10: the first slice built, measured in play and filmed, `devlog/video/p8_vee_before_after.mp4`; waits for his yes) **P8. Performance before alignment** (his yes, Nov 15 02:53, after the reviewer council).
+- [~] (claude-main, Nov 15 05:05: the first slice built, measured in play and filmed, `devlog/video/p8_vee_before_after.mp4`; waits for his yes) **P8. Performance before alignment** (his yes, Nov 15 02:53, after the reviewer council).
       **Owner: `claude-main`, end to end:** base animation, retargeting, procedural correction, weapon contact and
       camera. Others may supply assets, not independently patch the same performance. P1-P7's numeric and still
       checks do not establish that the motion is finished.
