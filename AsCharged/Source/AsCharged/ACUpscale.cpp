@@ -2,7 +2,9 @@
 
 #include "GameFramework/GameUserSettings.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
+#include "Misc/CoreDelegates.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Parse.h"
 #include "Scalability.h"
@@ -25,6 +27,23 @@ namespace
 	float WantedPercent = 0.0f;               // set by the settings screen; 0 means not set yet
 	bool bFrameGenWanted = true;              // frame generation: on by default where the card has it
 	bool bFrameGenForced = false;             // -ACFG on the command line
+	// Counted over the run for the frame report: frame generation stands down whenever the window lacks focus.
+	int64 CountFrames = 0, CountFocused = 0, CountGenerated = 0;
+	int32 MostPresented = 0;
+	FDelegateHandle CountHandle;
+
+	void CountFrame()
+	{
+#if AC_WITH_DLSSG
+		float Hertz = 0.0f;
+		int32 Presented = 0;
+		UStreamlineLibraryDLSSG::GetDLSSGFrameTiming(Hertz, Presented);
+		++CountFrames;
+		CountFocused += FApp::HasFocus() ? 1 : 0;
+		CountGenerated += Presented > 1 ? 1 : 0;
+		MostPresented = FMath::Max(MostPresented, Presented);
+#endif
+	}
 
 	void ApplyFrameGen()
 	{
@@ -110,6 +129,10 @@ void ACUpscale::Start()
 	}
 	Apply();
 	ApplyFrameGen();
+	if (!CountHandle.IsValid())
+	{
+		CountHandle = FCoreDelegates::OnEndFrame.AddStatic(&CountFrame);
+	}
 }
 
 void ACUpscale::Toggle()
@@ -165,9 +188,10 @@ FString ACUpscale::Describe()
 	const FString FGSupport = StaticEnum<EStreamlineFeatureSupport>()->GetNameStringByValue(static_cast<int64>(UStreamlineLibraryDLSSG::QueryDLSSGSupport()));
 	const FString FGMode = StaticEnum<EStreamlineDLSSGMode>()->GetNameStringByValue(static_cast<int64>(UStreamlineLibraryDLSSG::GetDLSSGMode()));
 	const FString ReflexMode = StaticEnum<EStreamlineReflexMode>()->GetNameStringByValue(static_cast<int64>(UStreamlineLibraryReflex::GetReflexMode()));
-	Line += FString::Printf(TEXT("\nframe generation: DLSS-FG support %s, mode %s, frames presented %d, %.0f Hz; Reflex %s (support %s)"),
+	Line += FString::Printf(TEXT("\nframe generation: DLSS-FG support %s, mode %s, frames presented %d, %.0f Hz; Reflex %s (support %s); over the run: %lld frames, %lld with the window focused, %lld presenting generated frames (most %d per rendered frame)"),
 		*FGSupport, *FGMode, Presented, Hertz, *ReflexMode,
-		*StaticEnum<EStreamlineFeatureSupport>()->GetNameStringByValue(static_cast<int64>(UStreamlineLibraryReflex::QueryReflexSupport())));
+		*StaticEnum<EStreamlineFeatureSupport>()->GetNameStringByValue(static_cast<int64>(UStreamlineLibraryReflex::QueryReflexSupport())),
+		CountFrames, CountFocused, CountGenerated, MostPresented);
 #else
 	Line += TEXT("\nframe generation: no plugin in this build");
 #endif
