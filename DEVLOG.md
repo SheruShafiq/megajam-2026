@@ -4040,3 +4040,27 @@ exhibit, the burning house's exhibit, the plea and the card, the street's fade a
 and path, the bedroom's window, tree and basin, the kitchen window, the settings pages, the ambush and the first fight's
 bar. Vee faced him in the editor but not in his package; she is now held square to him every frame (to be seen in the
 package's own frames). Not heard by a person. No paid calls.
+
+### 2026-11-15, 21:00 to 21:40 by the PC clock: his second play of the evening, 17 notes (claude-main, driving)
+**What the human asked.** After playing the 20:49 build: the title's "C" option gone; Vee still looking away; the court's
+wide on him rising unclear; his resume click fired the exhibits' shots; the judge's last word and the next scene
+overlapping; the burning house's exhibit "godawful" and his walk-away a hovering "UFO"; the gallery all facing left; the
+night's typing and keys "bizarre"; the phone still in his wrist and dark; a lamp's light off its lamp; "let me open the
+door, walk inside, then close the door automatically"; Clyde's head jerking in the kill shots; the roof's Axon too easy,
+his bar not reaching zero; the cut into the 141 stalling and its camera; the last gavel "more dramatic". And: test builds
+with the console from now on; framing in the editor before each build is to stay.
+**What the AI did** (Claude Opus 5.5 driving; two read-only sub-agents traced the head jerk and the stall).
+- The head jerk: when nobody spoke, the look-at was let go with the world's origin as its target for its last third of a
+  second (`ACAnim.h` SetLookAt): the head snapped toward it and the neck bent. It now eases from its last target.
+- The stall at count four: the 141's 197 bodies were made in one frame and each looked for ~180 clips its folders do not
+  have, about 36,000 blocking misses in a package; misses are now remembered. The entrance's three hard cuts (one with him
+  out of frame for his line) are one push-in from behind his shoulder that blends into his own camera.
+- Vee is turned toward him by the line of her shoulders every frame (in the package her kneeling clip carried her a
+  quarter turn off her actor's facing; in the editor it did not).
+- His door: F swings the oak leaf out over a dark doorway, the house's shell lets him through, he walks up the step and in
+  himself, and the hall is cut to as he crosses the sill, on the slam. (Holding the camera on the step showed the
+  generated house's empty inside; the cut on the threshold does not.)
+- The rest as listed above, each with the switch that restores the old (`ac.Frag3Walk`, `ac.RoofAxon`, `ac.StreetFadeIn`).
+**Tested and not.** Built; framed in the editor: the court's opening and the wide over the gallery, Vee's exhibit played
+through from count one, Axon's exhibit, the verdict's gavel and title, the street's lamps, the door driven by script (F,
+walk, cut). Packaged as Development (the console), 921.8 MB, running for his play. Not played by him yet. No paid calls.
