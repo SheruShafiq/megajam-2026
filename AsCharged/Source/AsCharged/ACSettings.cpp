@@ -80,18 +80,44 @@ namespace
 	}
 }
 
-FString FACSetting::Shown() const
+FString FACSetting::ShownAt(float At) const
 {
 	switch (Kind)
 	{
 	case EACSettingKind::Choice:
-		return Choices.IsValidIndex(FMath::RoundToInt(Value)) ? Choices[FMath::RoundToInt(Value)] : FString();
+		return Choices.IsValidIndex(FMath::RoundToInt(At)) ? Choices[FMath::RoundToInt(At)] : FString();
 	case EACSettingKind::Slider:
-		return (FMath::IsNearlyEqual(Step, FMath::RoundToFloat(Step)) ? FString::Printf(TEXT("%d"), FMath::RoundToInt(Value)) : FString::Printf(TEXT("%.2f"), Value)) + Unit;
+		// a step under one is shown to its tenths (mouse speed 1.3, not 1.30)
+		return (FMath::IsNearlyEqual(Step, FMath::RoundToFloat(Step)) ? FString::Printf(TEXT("%d"), FMath::RoundToInt(At)) : FString::Printf(TEXT("%.1f"), At)) + Unit;
 	case EACSettingKind::Action:
 		return TEXT("do it");
 	default:
 		return FString();
+	}
+}
+
+namespace
+{
+	/** What the Quality preset puts on a line it sets; false for a line it leaves alone. One table for applying and editing. */
+	bool PresetValue(FName Id, int32 Index, float& Out)
+	{
+		static const FName Groups[] = { TEXT("shadows"), TEXT("lighting"), TEXT("reflections"), TEXT("post"), TEXT("effects"), TEXT("textures"), TEXT("shading") };
+		static const float Scales[] = { 5.0f, 3.0f, 1.0f, 0.0f, 0.0f };
+		Index = FMath::Clamp(Index, 0, 4);
+		for (const FName& Group : Groups)
+		{
+			if (Id == Group)
+			{
+				Out = static_cast<float>(Index);
+				return true;
+			}
+		}
+		if (Id == TEXT("scale")) { Out = Scales[Index]; return true; }
+		if (Id == TEXT("rays")) { Out = Index >= 4 ? 2.0f : (Index >= 3 ? 1.0f : 0.0f); return true; }
+		if (Id == TEXT("rayshadows")) { Out = Index >= 4 ? 1.0f : 0.0f; return true; }
+		if (Id == TEXT("haze")) { Out = Index >= 1 ? 1.0f : 0.0f; return true; }
+		if (Id == TEXT("aa")) { Out = Index >= 1 ? 3.0f : 2.0f; return true; }
+		return false;
 	}
 }
 
@@ -167,20 +193,20 @@ void FACSettings::Build()
 	// The features keep their names in the entry form and the dev log, where they belong.
 	// ------------------------------------------------------------------ picture
 	AddChoice(PagePicture, TEXT("preset"), TEXT("Quality"), { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Ultra"), TEXT("Extreme"), TEXT("Custom") }, 3,
-		TEXT("One choice that sets everything on this page. Low is for laptops and older cards; Ultra is what the film was lit on; Extreme adds the heaviest ray tracing and takes up to a minute to prepare the first time. The picture on the right changes as you choose, and the number under it is measured, not guessed."))
+		TEXT("Sets everything on this page. Low suits laptops; Ultra is what the film was lit on; Extreme adds the heaviest ray tracing (up to a minute to prepare the first time)."))
 		.Apply = [this](float NewValue) { ApplyPreset(FMath::RoundToInt(NewValue)); };
 
 	// The help under these two ends with a live "On this machine" line, refreshed in ApplyUpscale.
 	FACSetting& Upscaler = AddChoice(PagePicture, TEXT("upscaler"), TEXT("Upscaler"), { TEXT("Engine"), TEXT("AI upscaling") }, 1, UpscalerHelp);
 	Upscaler.Apply = [this](float) { ApplyUpscale(); };
-	Upscaler.Blocked = []() { return ACUpscale::Available() ? FString() : FString(TEXT("not supported by this graphics card")); };
+	Upscaler.Blocked = []() { return ACUpscale::WhyNot(); };   // says which: the card, the driver, or this build (his play, Nov 15 ~22:00)
 
 	// his play, Nov 15 evening: "locked at 60 fps; it jumps to 120 only when I open another window": generated frames
 	// under vertical sync halve the frames the game draws, and stand down when the window loses focus. Off by default
 	// (the parry is timed by hand); on, the engine's vertical sync stands aside for the generator's own pacing.
 	FACSetting& FrameGen = AddChoice(PagePicture, TEXT("framegen"), TEXT("Frame generation"), OffOn, 0, FrameGenHelp);
 	FrameGen.Apply = [this](float NewValue) { ACUpscale::SetFrameGen(NewValue > 0.5f); ApplyUpscale(); ApplyDisplay(false); };
-	FrameGen.Blocked = []() { return ACUpscale::FrameGenAvailable() ? FString() : FString(TEXT("needs one of the newest graphics cards")); };
+	FrameGen.Blocked = []() { return ACUpscale::FrameGenWhyNot(); };
 
 	AddChoice(PagePicture, TEXT("scale"), TEXT("Render scale"),
 		{ TEXT("100%  native"), TEXT("83%"), TEXT("77%"), TEXT("67%  quality"), TEXT("58%  balanced"), TEXT("50%  performance"), TEXT("33%  ultra performance") }, 0,
@@ -238,7 +264,7 @@ void FACSettings::Build()
 	FACSetting& Window = AddChoice(PageDisplay, TEXT("window"), TEXT("Window"), { TEXT("Fullscreen"), TEXT("Borderless"), TEXT("Windowed") }, 1,
 		TEXT("Borderless fills the screen and lets you switch to other programs at once. Fullscreen can be a little faster and is what HDR and variable refresh like best."));
 	// His blind-play night (Nov 14): his wife tried sizes one after another; each one froze the screen while it was made and
-	// her clicks queued more. A change of window or size now waits for "Apply window and size", which makes it once.
+	// her clicks queued more. A change of window or size waits for APPLY, which makes it once, at the start of the next frame.
 	Window.Apply = [](float) { bDisplayWaiting = true; };
 	Window.Blocked = InEditor;
 
@@ -252,20 +278,7 @@ void FACSettings::Build()
 	Size.Max = static_cast<float>(Size.Choices.Num() - 1);
 	Size.Apply = [](float) { bDisplayWaiting = true; };
 	Size.Blocked = InEditor;
-
-	FACSetting& Make = Add(PageDisplay, TEXT("applydisplay"), TEXT("Apply window and size"),
-		TEXT("Window and resolution wait for this, so the screen changes once, when you are ready. It takes a moment; the game holds while it does."));
-	Make.Kind = EACSettingKind::Action;
-	Make.Blocked = InEditor;
-	Make.Apply = [this](float)
-	{
-		if (bDisplayWaiting && FPlatformTime::Seconds() >= DisplayQuietUntil)
-		{
-			bDisplayWaiting = false;
-			DisplayQuietUntil = FPlatformTime::Seconds() + 3.0;   // one change at a time: further presses are ignored while it settles
-			ApplyDisplay(true);
-		}
-	};
+	// (the "Apply window and size" line went into the sheet's one APPLY: his play, Nov 15 ~22:00)
 
 	FACSetting& Sync = AddChoice(PageDisplay, TEXT("vsync"), TEXT("Vertical sync"), OffOn, 1,
 		TEXT("On: no tearing, at the cost of a little delay between hand and picture. Off: the least delay; pair it with a frame limit, or with a variable refresh display."));
@@ -278,8 +291,9 @@ void FACSettings::Build()
 	Limit.Blocked = InEditor;
 
 	FACSetting& Variable = Add(PageDisplay, TEXT("vrr"), TEXT("Set up for variable refresh"),
-		TEXT("Variable refresh is switched on in the display and the graphics driver, not in a game. What a game can do is stay out of its way: this turns vertical sync off and limits frames to just under the display's rate, which is what those displays want."));
+		TEXT("Variable refresh is switched on in the display and the graphics driver, not in a game. What a game can do is stay out of its way: this fills in vertical sync off and a frame limit just under the display's rate, which is what those displays want. APPLY makes it."));
 	Variable.Kind = EACSettingKind::Action;
+	Variable.bAdvanced = true;
 	Variable.Blocked = InEditor;
 	Variable.Apply = [this](float)
 	{
@@ -300,8 +314,8 @@ void FACSettings::Build()
 				Pick = FrameLimits[Index] <= Refresh ? Index : Pick;
 			}
 		}
-		Set(TEXT("vsync"), 0.0f);
-		Set(TEXT("limit"), static_cast<float>(Pick));
+		EditTo(TEXT("vsync"), 0.0f);   // filled in, made by APPLY
+		EditTo(TEXT("limit"), static_cast<float>(Pick));
 	};
 
 	FACSetting& Latency = AddChoice(PageDisplay, TEXT("latency"), TEXT("Low latency"), OffOn, 1,
@@ -438,9 +452,79 @@ void FACSettings::Build()
 		TEXT("The small line at the foot of the picture that says which keys do what."));
 	AddChoice(PagePlay, TEXT("flashes"), TEXT("Flashes"), { TEXT("As written"), TEXT("Reduced") }, 0,
 		TEXT("The white frame on the gavel and the red one when you are struck. Reduced makes both faint, for eyes that flashes trouble."));
-	FACSetting& Everything = Add(PagePlay, TEXT("resetall"), TEXT("Put everything back"), TEXT("Every setting on every page goes back to how the game shipped. The picture quality is measured again for this machine."));
+	FACSetting& Everything = Add(PagePlay, TEXT("resetall"), TEXT("Put everything back"), TEXT("Fills in every setting on every page as the game shipped. Nothing changes until APPLY; leave without applying to keep what you had."));
 	Everything.Kind = EACSettingKind::Action;
-	Everything.Apply = [this](float) { ResetAll(); };
+	Everything.Apply = [this](float) { EditDefaults(-1); };
+
+	AddShorts();
+}
+
+void FACSettings::AddShorts()
+{
+	// One plain line each: what it does, in the player's words. No brand names (Official Rules 15d).
+	const TCHAR* Lines[][2] = {
+		{ TEXT("preset"), TEXT("Sets every picture option below at once.") },
+		{ TEXT("upscaler"), TEXT("Draws fewer pixels, then rebuilds a sharp full picture with AI.") },
+		{ TEXT("framegen"), TEXT("Adds AI-made frames between real ones: smoother motion.") },
+		{ TEXT("scale"), TEXT("How much of the screen is drawn before upscaling. Lower is faster.") },
+		{ TEXT("rays"), TEXT("Truer light and reflections. Costs speed.") },
+		{ TEXT("rayshadows"), TEXT("Shadows traced ray by ray. Costs speed.") },
+		{ TEXT("aa"), TEXT("Smooths jagged edges.") },
+		{ TEXT("shadows"), TEXT("Sharpness and softness of shadows.") },
+		{ TEXT("lighting"), TEXT("Light bouncing off walls and floors.") },
+		{ TEXT("reflections"), TEXT("What floors, brass and water reflect.") },
+		{ TEXT("post"), TEXT("Bloom, grain and the other lens effects.") },
+		{ TEXT("effects"), TEXT("Sparks, embers and haze.") },
+		{ TEXT("textures"), TEXT("Detail of surfaces. Uses video memory, not speed.") },
+		{ TEXT("shading"), TEXT("How surfaces answer the light.") },
+		{ TEXT("haze"), TEXT("Beams of light through the air.") },
+		{ TEXT("blur"), TEXT("Blur on fast movement.") },
+		{ TEXT("grain"), TEXT("Strength of the film grain.") },
+		{ TEXT("vignette"), TEXT("Darkening at the corners of the picture.") },
+		{ TEXT("bloom"), TEXT("Glow around bright lights.") },
+		{ TEXT("window"), TEXT("Fullscreen, borderless, or in a window.") },
+		{ TEXT("resolution"), TEXT("Size of the picture sent to your screen.") },
+		{ TEXT("vsync"), TEXT("Stops tearing; adds a little delay.") },
+		{ TEXT("limit"), TEXT("The most frames drawn each second.") },
+		{ TEXT("vrr"), TEXT("Fills in the right sync and limit for a variable refresh screen.") },
+		{ TEXT("latency"), TEXT("The picture answers your hands sooner.") },
+		{ TEXT("hdr"), TEXT("Brighter lights and deeper blacks on an HDR screen.") },
+		{ TEXT("hdrpeak"), TEXT("The brightest your screen can show.") },
+		{ TEXT("showfps"), TEXT("A frame counter in the corner while you play.") },
+		{ TEXT("brightness"), TEXT("Brightness of the whole picture.") },
+		{ TEXT("contrast"), TEXT("Distance between dark and light.") },
+		{ TEXT("blacklevel"), TEXT("How deep the dark parts go.") },
+		{ TEXT("saturation"), TEXT("Strength of colour.") },
+		{ TEXT("temperature"), TEXT("A cooler or warmer picture.") },
+		{ TEXT("deepblack"), TEXT("Lets the darkest parts reach true black.") },
+		{ TEXT("card"), TEXT("Shows a test card for setting brightness. Shown at once.") },
+		{ TEXT("vision"), TEXT("Colour filter for colour-blind eyes.") },
+		{ TEXT("master"), TEXT("Volume of everything.") },
+		{ TEXT("music"), TEXT("Volume of the score.") },
+		{ TEXT("voice"), TEXT("Volume of spoken lines.") },
+		{ TEXT("ambience"), TEXT("Volume of the rooms' own sound.") },
+		{ TEXT("sfx"), TEXT("Volume of blades, shots and steps.") },
+		{ TEXT("listening"), TEXT("Balance for speakers, headphones or late at night.") },
+		{ TEXT("spoken"), TEXT("Hear the lines, or only read them.") },
+		{ TEXT("subsize"), TEXT("Size of the subtitles.") },
+		{ TEXT("unfocused"), TEXT("Keep the sound when another window is in front.") },
+		{ TEXT("mouse"), TEXT("How fast the camera turns with the mouse.") },
+		{ TEXT("stick"), TEXT("How fast the camera turns with a pad.") },
+		{ TEXT("invert"), TEXT("Flips up and down for the camera.") },
+		{ TEXT("aimmode"), TEXT("Hold to aim, or press once to raise and again to lower.") },
+		{ TEXT("help"), TEXT("Earlier warning before blows, a longer guard.") },
+		{ TEXT("timing"), TEXT("Shows how early or late each parry was.") },
+		{ TEXT("hints"), TEXT("Key hints at the foot of the picture.") },
+		{ TEXT("flashes"), TEXT("Softens the white and red flashes.") },
+		{ TEXT("resetall"), TEXT("Fills in every setting as the game shipped.") },
+	};
+	for (const auto& Line : Lines)
+	{
+		if (FACSetting* Setting = Find(Line[0]))
+		{
+			Setting->Short = Line[1];
+		}
+	}
 }
 
 void FACSettings::Start(UWorld* InWorld)
@@ -515,7 +599,190 @@ void FACSettings::SaveOne(const FACSetting& Setting) const
 	if (GConfig && Setting.Kind != EACSettingKind::Action && Setting.Kind != EACSettingKind::Info)
 	{
 		GConfig->SetFloat(Section, *Setting.Id.ToString(), Setting.Value, GGameUserSettingsIni);
+		if (!bBatch)
+		{
+			GConfig->Flush(false, GGameUserSettingsIni);   // an APPLY writes the file once, at its end
+		}
+	}
+}
+
+float FACSettings::Snap(const FACSetting& Setting, float NewValue) const
+{
+	float Out = FMath::Clamp(NewValue, Setting.Min, Setting.Max);
+	if (Setting.Kind == EACSettingKind::Slider && Setting.Step > 0.0f)
+	{
+		Out = Setting.Min + FMath::RoundToFloat((Out - Setting.Min) / Setting.Step) * Setting.Step;
+	}
+	else if (Setting.Kind == EACSettingKind::Choice)
+	{
+		Out = FMath::RoundToFloat(Out);
+	}
+	return Out;
+}
+
+float FACSettings::Shown(FName Id) const
+{
+	const float* Waiting = Pending.Find(Id);
+	return Waiting ? *Waiting : Value(Id);
+}
+
+void FACSettings::EditTo(FName Id, float NewValue)
+{
+	FACSetting* Setting = Find(Id);
+	if (!Setting || Setting->Kind == EACSettingKind::Action || Setting->Kind == EACSettingKind::Info)
+	{
+		return;
+	}
+	const float Want = Snap(*Setting, NewValue);
+	if (FMath::IsNearlyEqual(Want, Setting->Value, 0.001f))
+	{
+		Pending.Remove(Id);   // back to what is applied: nothing waits
+	}
+	else
+	{
+		Pending.Add(Id, Want);
+	}
+	float Ignored = 0.0f;
+	if (Id == TEXT("preset"))
+	{
+		// A preset fills in every line it sets, so the sheet shows what APPLY will do before it does it.
+		const int32 Index = FMath::RoundToInt(Want);
+		if (Index >= 0 && Index <= 4 && !bApplyingPreset)
+		{
+			TGuardValue<bool> Filling(bApplyingPreset, true);
+			for (FACSetting& Line : Table)
+			{
+				float Out = 0.0f;
+				if (PresetValue(Line.Id, Index, Out))
+				{
+					EditTo(Line.Id, Out);
+				}
+			}
+		}
+	}
+	else if (!bApplyingPreset && PresetValue(Id, 0, Ignored))
+	{
+		// a line the preset sets, changed by hand: the preset becomes Custom
+		EditTo(TEXT("preset"), 5.0f);
+	}
+}
+
+void FACSettings::Edit(FName Id, int32 Direction)
+{
+	FACSetting* Setting = Find(Id);
+	if (!Setting || (Setting->Blocked && !Setting->Blocked().IsEmpty()))
+	{
+		return;
+	}
+	if (Id == TEXT("card"))
+	{
+		Nudge(Id, Direction);   // the test card is a thing to look at, not a setting: it shows at once
+		return;
+	}
+	switch (Setting->Kind)
+	{
+	case EACSettingKind::Choice:
+	{
+		const int32 Count = FMath::Max(Setting->Choices.Num(), 1);
+		int32 Next = (FMath::RoundToInt(Shown(Id)) + Direction + Count) % Count;
+		if (Id == TEXT("preset") && Next == 5)
+		{
+			Next = Direction > 0 ? 0 : 4;   // "Custom" is where you arrive by changing something else, not a thing to pick
+		}
+		EditTo(Id, static_cast<float>(Next));
+		break;
+	}
+	case EACSettingKind::Slider:
+		EditTo(Id, Shown(Id) + Direction * Setting->Step);
+		break;
+	case EACSettingKind::Action:
+		if (Setting->Apply)
+		{
+			Setting->Apply(1.0f);   // the sheet's actions fill in edits; APPLY makes them
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+void FACSettings::EditDefaults(int32 Page)
+{
+	{
+		TGuardValue<bool> Filling(bApplyingPreset, true);
+		for (FACSetting& Setting : Table)
+		{
+			if ((Page < 0 || Setting.Page == Page) && Setting.Kind != EACSettingKind::Action && Setting.Kind != EACSettingKind::Info
+				&& Setting.Id != TEXT("preset") && Setting.Id != TEXT("card"))
+			{
+				EditTo(Setting.Id, Setting.Default);
+			}
+		}
+	}
+	if (Page < 0 || Page == PagePicture)
+	{
+		EditTo(TEXT("preset"), 3.0f);   // Ultra, what the film was lit on: its lines are the defaults above
+	}
+}
+
+void FACSettings::ApplyPending()
+{
+	if (Pending.Num() == 0)
+	{
+		return;
+	}
+	// Every edit is made in one go: the values first (the preset before the lines it sets, so a later edit of a line
+	// stands), then each group's apply once, the window and size last, at the start of the next frame (R8 below).
+	TArray<FName> Order;
+	Pending.GetKeys(Order);
+	Order.StableSort([](const FName& A, const FName& B) { return A == TEXT("preset") && B != TEXT("preset"); });
+	const TMap<FName, float> Edits = MoveTemp(Pending);
+	Pending.Reset();
+	bBatch = true;
+	bDirtyQuality = bDirtyUpscale = bDirtyLook = bDirtySound = bDirtyDisplay = false;
+	for (const FName& Id : Order)
+	{
+		FACSetting* Setting = Find(Id);
+		if (!Setting || Setting->Kind == EACSettingKind::Action || Setting->Kind == EACSettingKind::Info)
+		{
+			continue;
+		}
+		Setting->Value = Snap(*Setting, Edits.FindRef(Id));
+		SaveOne(*Setting);
+		if (Setting->Apply)
+		{
+			Setting->Apply(Setting->Value);
+		}
+	}
+	bBatch = false;
+	if (GConfig)
+	{
 		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+	if (bDirtyQuality)
+	{
+		ApplyQuality();   // and the upscaler with it
+	}
+	else if (bDirtyUpscale)
+	{
+		ApplyUpscale();
+	}
+	if (bDirtyLook)
+	{
+		ApplyLook();
+	}
+	if (bDirtySound)
+	{
+		ApplySound();
+	}
+	if (bDisplayWaiting)
+	{
+		bDisplayWaiting = false;
+		ApplyDisplay(true);   // the new window is made at the start of the next frame, with sync, limit and HDR
+	}
+	else if (bDirtyDisplay)
+	{
+		ApplyDisplay(false);
 	}
 }
 
@@ -548,11 +815,8 @@ void FACSettings::Set(FName Id, float NewValue)
 	{
 		return;
 	}
-	Setting->Value = FMath::Clamp(NewValue, Setting->Min, Setting->Max);
-	if (Setting->Kind == EACSettingKind::Slider && Setting->Step > 0.0f)
-	{
-		Setting->Value = Setting->Min + FMath::RoundToFloat((Setting->Value - Setting->Min) / Setting->Step) * Setting->Step;
-	}
+	Setting->Value = Snap(*Setting, NewValue);
+	Pending.Remove(Id);   // set outright: no edit of it waits
 	SaveOne(*Setting);
 	if (Setting->Apply)
 	{
@@ -640,9 +904,9 @@ void FACSettings::ResetAll()
 
 void FACSettings::MarkCustom()
 {
-	if (bApplyingPreset || bLoading)
+	if (bApplyingPreset || bLoading || bBatch)
 	{
-		return;
+		return;   // (an APPLY carries the preset's own edit)
 	}
 	if (FACSetting* Preset = Find(TEXT("preset")))
 	{
@@ -658,25 +922,13 @@ void FACSettings::ApplyPreset(int32 Index)
 		return;
 	}
 	bApplyingPreset = true;
-	const float Scales[] = { 5.0f, 3.0f, 1.0f, 0.0f, 0.0f };
-	for (const TCHAR* Id : { TEXT("shadows"), TEXT("lighting"), TEXT("reflections"), TEXT("post"), TEXT("effects"), TEXT("textures"), TEXT("shading") })
+	for (FACSetting& Setting : Table)
 	{
-		if (FACSetting* Setting = Find(Id))
+		float Out = 0.0f;
+		if (PresetValue(Setting.Id, Index, Out))
 		{
-			Setting->Value = static_cast<float>(Index);
-			SaveOne(*Setting);
-		}
-	}
-	const TTuple<const TCHAR*, float> Others[] = {
-		MakeTuple(TEXT("scale"), Scales[Index]), MakeTuple(TEXT("rays"), Index >= 4 ? 2.0f : (Index >= 3 ? 1.0f : 0.0f)),
-		MakeTuple(TEXT("rayshadows"), Index >= 4 ? 1.0f : 0.0f), MakeTuple(TEXT("haze"), Index >= 1 ? 1.0f : 0.0f), MakeTuple(TEXT("aa"), Index >= 1 ? 3.0f : 2.0f),
-	};
-	for (const auto& Other : Others)
-	{
-		if (FACSetting* Setting = Find(Other.Get<0>()))
-		{
-			Setting->Value = Other.Get<1>();
-			SaveOne(*Setting);
+			Setting.Value = Out;
+			SaveOne(Setting);
 		}
 	}
 	bApplyingPreset = false;
@@ -686,6 +938,11 @@ void FACSettings::ApplyPreset(int32 Index)
 
 void FACSettings::ApplyQuality()
 {
+	if (bBatch)
+	{
+		bDirtyQuality = true;
+		return;
+	}
 	if (bLoading)
 	{
 		return;
@@ -720,6 +977,11 @@ void FACSettings::ApplyQuality()
 
 void FACSettings::ApplyUpscale()
 {
+	if (bBatch)
+	{
+		bDirtyUpscale = true;
+		return;
+	}
 	if (bLoading)
 	{
 		return;
@@ -738,6 +1000,12 @@ void FACSettings::ApplyUpscale()
 
 void FACSettings::ApplyDisplay(bool bResolution, bool bNow)
 {
+	if (bBatch)
+	{
+		bDirtyDisplay = true;
+		bDisplayWaiting = bDisplayWaiting || bResolution;
+		return;
+	}
 	UGameUserSettings* User = UGameUserSettings::GetGameUserSettings();
 	if (bLoading || GIsEditor || !User)
 	{
@@ -763,11 +1031,13 @@ void FACSettings::ApplyDisplay(bool bResolution, bool bNow)
 		}
 		return;
 	}
-	// vertical sync paces to the display by itself: a frame limit under it only drops frames (a 120 limit on a 120 Hz
-	// display under sync gave 60); with generated frames on, the generator paces and the engine's sync stands aside
+	// With generated frames on, the generator paces and the engine's sync stands aside.
 	const bool bSync = Choice(TEXT("vsync")) > 0 && !ACUpscale::FrameGenOn();
 	User->SetVSyncEnabled(bSync);
-	User->SetFrameRateLimit(bSync ? 0.0f : static_cast<float>(FrameLimits[FMath::Clamp(Choice(TEXT("limit")), 0, UE_ARRAY_COUNT(FrameLimits) - 1)]));
+	// His play, Nov 15 ~22:00: "I keep trying to cap the framerate to 120 and I hit apply and it resets to 240hz". The limit
+	// was set to none whenever vertical sync was on (a 120 limit on a 120 Hz display under sync had given 60), so on his
+	// 240 Hz display sync ran it at 240. The limit he chose is the limit, with sync on or off.
+	User->SetFrameRateLimit(static_cast<float>(FrameLimits[FMath::Clamp(Choice(TEXT("limit")), 0, UE_ARRAY_COUNT(FrameLimits) - 1)]));
 	if (bResolution)
 	{
 		static const EWindowMode::Type Modes[] = { EWindowMode::Fullscreen, EWindowMode::WindowedFullscreen, EWindowMode::Windowed };
@@ -790,6 +1060,11 @@ void FACSettings::ApplyDisplay(bool bResolution, bool bNow)
 
 void FACSettings::ApplyLook()
 {
+	if (bBatch)
+	{
+		bDirtyLook = true;
+		return;
+	}
 	APostProcessVolume* Volume = LookVolume(World());
 	if (bLoading || !Volume)
 	{
@@ -837,6 +1112,11 @@ void FACSettings::ApplyLook()
 
 void FACSettings::ApplySound()
 {
+	if (bBatch)
+	{
+		bDirtySound = true;
+		return;
+	}
 	if (bLoading)
 	{
 		return;
@@ -855,18 +1135,6 @@ void FACSettings::ApplySound()
 }
 
 // ---------------------------------------------------------------------------------------------- the screen's state
-
-namespace
-{
-	const TTuple<const TCHAR*, const TCHAR*> Scenes[] = {
-		MakeTuple(TEXT("WHERE YOU WERE"), TEXT("")),
-		MakeTuple(TEXT("THE COURT"), TEXT("Shot_CourtWide")),
-		MakeTuple(TEXT("THE BEDROOM"), TEXT("Shot_Frag1")),
-		MakeTuple(TEXT("THE ROOF"), TEXT("Shot_Frag2")),
-		MakeTuple(TEXT("THE HOUSE"), TEXT("Shot_Frag3")),
-		MakeTuple(TEXT("THE LAST CHARGE"), TEXT("Shot_DreamWide")),
-	};
-}
 
 FACMenu& FACMenu::Get()
 {
@@ -890,88 +1158,35 @@ TArray<FACSetting*> FACMenu::Rows() const
 
 FString FACMenu::SceneName() const
 {
-	return PreviewCaption.IsEmpty() ? FString(Scenes[FMath::Clamp(Scene, 0, UE_ARRAY_COUNT(Scenes) - 1)].Get<0>()) : PreviewCaption;
+	return PreviewCaption;
 }
 
 namespace
 {
-	/** Which scene shows a line best, and what to call it under the picture. */
-	struct FACPreview { const TCHAR* Id; const TCHAR* Kind; const TCHAR* Caption; };
-	const FACPreview Previews[] =
+	AACDirector* DirectorOf(UWorld* World)
 	{
-		{ TEXT("preset"), TEXT("orbit"), TEXT("two figures, walked round") },
-		{ TEXT("upscaler"), TEXT("bedroom"), TEXT("two figures: edges and fine lines") },
-		{ TEXT("scale"), TEXT("bedroom"), TEXT("two figures: edges and fine lines") },
-		{ TEXT("aa"), TEXT("bedroom"), TEXT("two figures: edges and fine lines") },
-		{ TEXT("rays"), TEXT("roof"), TEXT("water, brass and glass: what the water shows") },
-		{ TEXT("rayshadows"), TEXT("roof"), TEXT("water, brass and glass: where the shadows fall") },
-		{ TEXT("reflections"), TEXT("roof"), TEXT("water, brass and glass: what the water shows") },
-		{ TEXT("shadows"), TEXT("orbit"), TEXT("two figures, walked round: shadows") },
-		{ TEXT("lighting"), TEXT("orbit"), TEXT("two figures, walked round: light off the walls") },
-		{ TEXT("shading"), TEXT("bedroom"), TEXT("two figures: cloth and skin") },
-		{ TEXT("textures"), TEXT("bedroom"), TEXT("two figures: cloth and painted wood") },
-		{ TEXT("post"), TEXT("fire"), TEXT("a fire: the lens") },
-		{ TEXT("effects"), TEXT("fire"), TEXT("a fire: flame and smoke") },
-		{ TEXT("haze"), TEXT("court"), TEXT("a window: the shaft of light") },
-		{ TEXT("blur"), TEXT("spin"), TEXT("two figures, turned fast") },
-		{ TEXT("grain"), TEXT("court"), TEXT("a window: the dark of the room") },
-		{ TEXT("vignette"), TEXT("court"), TEXT("a window: the corners of the frame") },
-		{ TEXT("bloom"), TEXT("fire"), TEXT("a fire: the glow") },
-		{ TEXT("vsync"), TEXT("spin"), TEXT("two figures, turned fast: tearing") },
-		{ TEXT("limit"), TEXT("spin"), TEXT("two figures, turned fast: smoothness") },
-		{ TEXT("latency"), TEXT("spin"), TEXT("two figures, turned fast") },
-		{ TEXT("hdr"), TEXT("fire"), TEXT("a fire: the brightest thing in the film") },
-		{ TEXT("hdrpeak"), TEXT("fire"), TEXT("a fire: the brightest thing in the film") },
-		{ TEXT("brightness"), TEXT("bedroom"), TEXT("two figures: lamp and dark") },
-		{ TEXT("deepblack"), TEXT("bedroom"), TEXT("two figures: lamp and dark") },
-		{ TEXT("vision"), TEXT("fire"), TEXT("a fire: red against blue") },
-		{ TEXT("subsize"), TEXT("court"), TEXT("a window and its light") },
-	};
-	/** A page's own scene, for lines that have none of their own. */
-	const FACPreview PageScenes[] =
-	{
-		{ TEXT(""), TEXT("orbit"), TEXT("two figures, walked round") },
-		{ TEXT(""), TEXT("court"), TEXT("a window and its light") },
-		{ TEXT(""), TEXT("bedroom"), TEXT("two figures: lamp and dark") },
-		{ TEXT(""), TEXT("bench"), TEXT("the bench") },
-		{ TEXT(""), TEXT("roof"), TEXT("water, brass and glass") },
-		{ TEXT(""), TEXT("bedroom"), TEXT("two figures") },
-	};
+		const AACGameMode* GameMode = World ? World->GetAuthGameMode<AACGameMode>() : nullptr;
+		return GameMode ? GameMode->GetDirector() : nullptr;
+	}
 }
 
 void FACMenu::PreviewTick()
 {
-	const TArray<FACSetting*> Lines = Rows();
-	if (!bOpen || !Lines.IsValidIndex(Row))
-	{
-		return;
-	}
-	const FACSetting& Line = *Lines[Row];
-	if (Line.Id == PreviewId)
-	{
-		return;
-	}
-	PreviewId = Line.Id;
-	const FACPreview* Pick = &PageScenes[FMath::Clamp(Page, 0, UE_ARRAY_COUNT(PageScenes) - 1)];
-	for (const FACPreview& Each : Previews)
-	{
-		if (Line.Id == Each.Id)
-		{
-			Pick = &Each;
-			break;
-		}
-	}
-	PreviewCaption = Pick->Caption;
-	if (PreviewKind == Pick->Kind)
-	{
-		return;   // the same scene shows this line too: no cut
-	}
-	PreviewKind = Pick->Kind;
+	// His play, Nov 15 ~22:00: "the preview feature is using beyond outdated models". The exhibit room and its two
+	// faceless figures are gone from the sheet: behind it is the film where it was left (the bench on the title, the
+	// held frame in play), with the cast as it is now, and a change shows there once it is applied.
+	//
+	// "The main menu music stops when I hit apply or change a setting": the score is a game sound, so it stops while the
+	// game is held, and the game holds itself whenever its window loses the front (ACPlayerController::PlayerTick, idea
+	// 67). A window, size or display change takes the front for a moment. The title is never a moment to hold: while the
+	// sheet is up over it, such a hold is let go at once and the score plays on.
 	UWorld* World = WorldPtr.Get();
-	const AACGameMode* GameMode = World ? World->GetAuthGameMode<AACGameMode>() : nullptr;
-	if (AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr)
+	APlayerController* PC = World ? UGameplayStatics::GetPlayerController(World, 0) : nullptr;
+	const AACDirector* Director = DirectorOf(World);
+	if (bOpen && PC && PC->IsPaused() && Director && Director->GetBeat() == EACBeat::Title)
 	{
-		Director->StagePreview(PreviewKind);
+		PC->SetPause(false);
+		UE_LOG(LogTemp, Log, TEXT("AC: the title was held under the settings; let go so its score plays on"));
 	}
 }
 
@@ -986,6 +1201,11 @@ void FACMenu::Open(UWorld* World)
 	bOpen = true;
 	Scene = 0;
 	Row = 0;
+	bLeaveWarned = false;
+	bComparing = false;
+	AppliedAt = -100.0;
+	AppliedCount = 0;
+	FACSettings::Get().DiscardPending();
 	PreviewId = NAME_None;
 	PreviewKind.Reset();
 	PreviewCaption.Reset();
@@ -1000,15 +1220,11 @@ void FACMenu::Close()
 	{
 		return;
 	}
-	Scene = 0;
-	ShowScene();   // back to where the view was
-	if (UWorld* World = WorldPtr.Get())
+	FACSettings::Get().DiscardPending();   // leaving without APPLY keeps what was applied (the sheet asked first)
+	bLeaveWarned = false;
+	if (AACDirector* Director = DirectorOf(WorldPtr.Get()))
 	{
-		const AACGameMode* GameMode = World->GetAuthGameMode<AACGameMode>();
-		if (AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr)
-		{
-			Director->EndPreview();
-		}
+		Director->EndPreview();   // nothing is staged by the sheet now; this only makes sure the bench comes back
 	}
 	bOpen = false;
 	bComparing = false;
@@ -1023,38 +1239,25 @@ void FACMenu::Close()
 	}
 }
 
-void FACMenu::ShowScene()
+void FACMenu::Apply()
 {
-	UWorld* World = WorldPtr.Get();
-	APlayerController* PC = World ? UGameplayStatics::GetPlayerController(World, 0) : nullptr;
-	if (!PC)
+	FACSettings& Settings = FACSettings::Get();
+	bLeaveWarned = false;
+	if (Settings.PendingCount() == 0)
 	{
 		return;
 	}
-	AActor* Target = ViewBefore.Get();
-	const FName Tag(Scenes[Scene].Get<1>());
-	if (Scene != 0)
-	{
-		TArray<AActor*> Found;
-		UGameplayStatics::GetAllActorsWithTag(World, Tag, Found);
-		Target = Found.Num() > 0 ? Found[0] : Target;
-	}
-	if (!Target)
-	{
-		return;
-	}
-	PC->SetViewTarget(Target);
-	if (PC->PlayerCameraManager)
-	{
-		PC->PlayerCameraManager->SetGameCameraCutThisFrame();
-	}
-	// A camera that stands outside a room needs the wall in its way lifted, as in the film.
-	if (UACCombatSubsystem* Combat = World->GetSubsystem<UACCombatSubsystem>())
-	{
-		Combat->RestoreWalls();
-		const FVector From = Target->GetActorLocation();
-		Combat->LiftWallsBetween(From, From + Target->GetActorForwardVector() * 1250.0f);
-	}
+	FrameMsBefore = FrameMs;   // the frame counter's "was": measured before, read again a second after
+	ChangedAt = FPlatformTime::Seconds();
+	AppliedCount = Settings.PendingCount();
+	Settings.ApplyPending();
+	AppliedAt = FPlatformTime::Seconds();
+}
+
+void FACMenu::Revert()
+{
+	FACSettings::Get().DiscardPending();
+	bLeaveWarned = false;
 }
 
 void FACMenu::Key(EACMenuKey Pressed)
@@ -1067,17 +1270,10 @@ void FACMenu::Key(EACMenuKey Pressed)
 	const TArray<FACSetting*> List = Rows();
 	Row = FMath::Clamp(Row, 0, FMath::Max(List.Num() - 1, 0));
 	FACSetting* Selected = List.IsValidIndex(Row) ? List[Row] : nullptr;
-	const auto Changing = [this, Selected]()
+	if (Pressed != EACMenuKey::Back)
 	{
-		FrameMsBefore = FrameMs;
-		ChangedAt = FPlatformTime::Seconds();
-		if (Selected)
-		{
-			CompareId = Selected->Id;
-			CompareNew = Selected->Value;
-			CompareText = Selected->Shown();
-		}
-	};
+		bLeaveWarned = false;   // any other key drops the question "leave without applying?"
+	}
 	switch (Pressed)
 	{
 	case EACMenuKey::Up:
@@ -1090,56 +1286,51 @@ void FACMenu::Key(EACMenuKey Pressed)
 	case EACMenuKey::Right:
 		if (Selected && Selected->Kind != EACSettingKind::Action && Selected->Kind != EACSettingKind::Info)
 		{
-			Changing();
-			Settings.Nudge(Selected->Id, Pressed == EACMenuKey::Left ? -1 : 1);
+			Settings.Edit(Selected->Id, Pressed == EACMenuKey::Left ? -1 : 1);   // waits for APPLY
 		}
 		break;
 	case EACMenuKey::Accept:
-		if (Selected)
+		// Enter (pad A): on an action line, its action; otherwise APPLY what waits, or, with nothing waiting, the next value.
+		if (Selected && Selected->Kind == EACSettingKind::Action)
 		{
-			Changing();
-			Settings.Nudge(Selected->Id, 1);
+			Settings.Edit(Selected->Id, 1);
 		}
+		else if (Settings.PendingCount() > 0)
+		{
+			Apply();
+		}
+		else if (Selected && Selected->Kind != EACSettingKind::Info)
+		{
+			Settings.Edit(Selected->Id, 1);
+		}
+		break;
+	case EACMenuKey::Apply:
+		Apply();
 		break;
 	case EACMenuKey::PagePrev:
 	case EACMenuKey::PageNext:
 		Page = (Page + (Pressed == EACMenuKey::PagePrev ? -1 : 1) + Settings.Pages().Num()) % Settings.Pages().Num();
 		Row = 0;
 		break;
-	case EACMenuKey::Preview:
-		Scene = (Scene + 1) % UE_ARRAY_COUNT(Scenes);
-		ShowScene();
-		break;
 	case EACMenuKey::Mode:
 		Settings.SetSimple(!Settings.bSimple);
 		Row = 0;
 		break;
 	case EACMenuKey::Reset:
-		Changing();
-		Settings.ResetPage(Page);
-		break;
-	case EACMenuKey::CompareDown:
-		// Hold to see the picture as it was before the last change to this line; let go to come back.
-		if (Selected && !bComparing && CompareId == Selected->Id && !FMath::IsNearlyEqual(CompareNew, Selected->Value))
-		{
-			const float Now = Selected->Value;
-			bComparing = true;
-			Settings.Set(Selected->Id, CompareNew);
-			CompareNew = Now;
-		}
-		break;
-	case EACMenuKey::CompareUp:
-		if (bComparing && Settings.Find(CompareId))
-		{
-			const float Was = Settings.Find(CompareId)->Value;
-			Settings.Set(CompareId, CompareNew);
-			CompareNew = Was;
-			bComparing = false;
-		}
+		Settings.EditDefaults(Page);   // filled in; APPLY makes them
 		break;
 	case EACMenuKey::Back:
-		Close();
+		if (Settings.PendingCount() > 0 && !bLeaveWarned)
+		{
+			bLeaveWarned = true;   // the sheet asks once: APPLY them, or leave again without them
+		}
+		else
+		{
+			Close();
+		}
 		break;
+	default:
+		break;   // (the exhibit scenes and the hold-to-compare went with the one APPLY: his play, Nov 15 ~22:00)
 	}
 }
 
@@ -1149,7 +1340,8 @@ void FACMenu::Mouse(const FVector2D& Position, bool bClick)
 	{
 		return;
 	}
-	for (const FHit& Hit : Hits)
+	const TArray<FHit> Here = Hits;   // a click can change the sheet; the boxes are the ones drawn this frame
+	for (const FHit& Hit : Here)
 	{
 		if (!Hit.Box.IsInside(Position))
 		{
@@ -1159,19 +1351,32 @@ void FACMenu::Mouse(const FVector2D& Position, bool bClick)
 		{
 			Row = Hit.Index;
 		}
-		if (bClick)
+		if (!bClick)
 		{
-			switch (Hit.Kind)
+			continue;
+		}
+		switch (Hit.Kind)
+		{
+		case 1: Page = Hit.Index; Row = 0; bLeaveWarned = false; break;
+		case 2: Row = Hit.Index; Key(EACMenuKey::Left); break;
+		case 3:
+		{
+			Row = Hit.Index;
+			const TArray<FACSetting*> List = Rows();
+			if (List.IsValidIndex(Row) && List[Row]->Kind == EACSettingKind::Action)
 			{
-			case 1: Page = Hit.Index; Row = 0; break;
-			case 2: Row = Hit.Index; Key(EACMenuKey::Left); break;
-			// his play, Nov 15 evening: "there's no button to apply the settings no matter how many I change": a click on
-			// a line's "apply" stepped it right, which an action line ignores; it applies now
-			case 3: Row = Hit.Index; Key(Rows().IsValidIndex(Row) && Rows()[Row]->Kind == EACSettingKind::Action ? EACMenuKey::Accept : EACMenuKey::Right); break;
-			case 4: Key(EACMenuKey::Preview); break;
-			case 5: Key(EACMenuKey::Mode); break;
-			default: break;
+				FACSettings::Get().Edit(List[Row]->Id, 1);
 			}
+			else
+			{
+				Key(EACMenuKey::Right);
+			}
+			break;
+		}
+		case 5: Key(EACMenuKey::Mode); break;
+		case 6: Apply(); break;
+		case 7: Revert(); break;
+		default: break;
 		}
 	}
 }
@@ -1185,7 +1390,7 @@ void FACMenu::Frame(float RealDeltaSeconds)
 // For tests and for stills: "ac.Menu open", then "ac.Menu down right right tab" presses the screen's keys in order.
 static FAutoConsoleCommandWithWorldAndArgs GACMenuCommand(
 	TEXT("ac.Menu"),
-	TEXT("Testing: drive the settings screen. Words: open close up down left right next prev enter tab mode reset page<N> row<N>."),
+	TEXT("Testing: drive the settings screen. Words: open close up down left right next prev enter apply revert back mode reset page<N> row<N>."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		FACMenu& Menu = FACMenu::Get();
@@ -1200,7 +1405,9 @@ static FAutoConsoleCommandWithWorldAndArgs GACMenuCommand(
 			else if (Word == TEXT("next")) { Menu.Key(EACMenuKey::PageNext); }
 			else if (Word == TEXT("prev")) { Menu.Key(EACMenuKey::PagePrev); }
 			else if (Word == TEXT("enter")) { Menu.Key(EACMenuKey::Accept); }
-			else if (Word == TEXT("tab")) { Menu.Key(EACMenuKey::Preview); }
+			else if (Word == TEXT("apply")) { Menu.Key(EACMenuKey::Apply); }
+			else if (Word == TEXT("revert")) { Menu.Revert(); }
+			else if (Word == TEXT("back")) { Menu.Key(EACMenuKey::Back); }
 			else if (Word == TEXT("mode")) { Menu.Key(EACMenuKey::Mode); }
 			else if (Word == TEXT("reset")) { Menu.Key(EACMenuKey::Reset); }
 			else if (Word.StartsWith(TEXT("page"))) { Menu.Page = FCString::Atoi(*Word.Mid(4)); Menu.Row = 0; }

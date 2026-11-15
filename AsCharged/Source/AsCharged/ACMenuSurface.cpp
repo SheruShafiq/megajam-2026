@@ -67,7 +67,8 @@ public:
 		else if (Key == EKeys::Escape || Key == EKeys::BackSpace || Key == EKeys::Gamepad_FaceButton_Right || Key == EKeys::Gamepad_Special_Right) { Keys.Add(EACMenuKey::Back); }
 		else if (Key == EKeys::E || Key == EKeys::PageDown || Key == EKeys::Gamepad_RightShoulder) { Keys.Add(EACMenuKey::PageNext); }
 		else if (Key == EKeys::Q || Key == EKeys::PageUp || Key == EKeys::Gamepad_LeftShoulder) { Keys.Add(EACMenuKey::PagePrev); }
-		else if (Key == EKeys::Tab || Key == EKeys::Gamepad_FaceButton_Top) { Keys.Add(EACMenuKey::Preview); }
+		else if (Key == EKeys::Tab) { Keys.Add(Event.IsShiftDown() ? EACMenuKey::PagePrev : EACMenuKey::PageNext); }   // Tab turns the page
+		else if (Key == EKeys::Gamepad_FaceButton_Top) { Keys.Add(EACMenuKey::Apply); }   // pad Y: the sheet's one APPLY
 		else if (Key == EKeys::F || Key == EKeys::Gamepad_FaceButton_Left) { Keys.Add(EACMenuKey::Mode); }
 		else if (Key == EKeys::R) { Keys.Add(EACMenuKey::Reset); }
 		else if (Key == EKeys::C || Key == EKeys::Gamepad_RightTrigger) { Keys.Add(EACMenuKey::CompareDown); }

@@ -7,6 +7,7 @@
 #include "Misc/CoreDelegates.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Parse.h"
+#include "Modules/ModuleManager.h"
 #include "Scalability.h"
 
 #if AC_WITH_DLSS
@@ -75,6 +76,20 @@ namespace
 		}
 	}
 
+	/**
+	 * His play, Nov 15 ~22:00, a Development package on his RTX 4090: "not supported by this graphics card". The card was
+	 * fine; the plugins were not running. The project names them as optional, and outside Shipping the engine enables an
+	 * optional plugin only if its name is in the build's compiled-in plugin list, which in a game built against the
+	 * installed engine is the engine's own precompiled list (no DLSS, no Streamline: read from his 21:41 exe). The fix is
+	 * in AsCharged.uproject (the four references are no longer optional). Here: the plugin's library logs an error on every
+	 * call while its runtime module is missing (3,617 in that run, one a frame from the settings), so it is asked only
+	 * once its module is there, and the sheet says which of the two it is.
+	 */
+	bool HasModule(const TCHAR* Name)
+	{
+		return FModuleManager::Get().IsModuleLoaded(Name);
+	}
+
 	void Apply()
 	{
 		const float Plain = WantedPercent > 0.0f ? WantedPercent : PlainPercent();
@@ -94,9 +109,50 @@ namespace
 bool ACUpscale::Available()
 {
 #if AC_WITH_DLSS
-	return UDLSSLibrary::IsDLSSSupported();
+	return HasModule(TEXT("DLSS")) && UDLSSLibrary::IsDLSSSupported();
 #else
 	return false;
+#endif
+}
+
+FString ACUpscale::WhyNot()
+{
+#if AC_WITH_DLSS
+	if (!HasModule(TEXT("DLSS")))
+	{
+		return TEXT("missing from this build of the game");
+	}
+	switch (UDLSSLibrary::QueryDLSSSupport())
+	{
+	case UDLSSSupport::Supported: return FString();
+	case UDLSSSupport::NotSupportedDriverOutOfDate: return TEXT("needs a newer graphics driver");
+	case UDLSSSupport::NotSupportedOperatingSystemOutOfDate: return TEXT("needs a newer Windows");
+	case UDLSSSupport::NotSupportedIncompatibleAPICaptureToolActive: return TEXT("off while a capture tool is attached");
+	default: return TEXT("not supported by this graphics card");
+	}
+#else
+	return TEXT("missing from this build of the game");
+#endif
+}
+
+FString ACUpscale::FrameGenWhyNot()
+{
+#if AC_WITH_DLSSG
+	if (!HasModule(TEXT("StreamlineDLSSGBlueprint")))
+	{
+		return TEXT("missing from this build of the game");
+	}
+	switch (UStreamlineLibraryDLSSG::QueryDLSSGSupport())
+	{
+	case EStreamlineFeatureSupport::Supported: return FString();
+	case EStreamlineFeatureSupport::NotSupportedDriverOutOfDate: return TEXT("needs a newer graphics driver");
+	case EStreamlineFeatureSupport::NotSupportedOperatingSystemOutOfDate: return TEXT("needs a newer Windows");
+	case EStreamlineFeatureSupport::NotSupportedHardewareSchedulingDisabled: return TEXT("needs hardware scheduling on in Windows");
+	case EStreamlineFeatureSupport::NotSupportedIncompatibleAPICaptureToolActive: return TEXT("off while a capture tool is attached");
+	default: return TEXT("needs one of the newest graphics cards");
+	}
+#else
+	return TEXT("missing from this build of the game");
 #endif
 }
 
@@ -212,7 +268,7 @@ FString ACUpscale::MachineLine()
 bool ACUpscale::FrameGenAvailable()
 {
 #if AC_WITH_DLSSG
-	return UStreamlineLibraryDLSSG::IsDLSSGSupported();
+	return HasModule(TEXT("StreamlineDLSSGBlueprint")) && UStreamlineLibraryDLSSG::IsDLSSGSupported();
 #else
 	return false;
 #endif
