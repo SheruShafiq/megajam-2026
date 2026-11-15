@@ -92,6 +92,9 @@ float up = saturate(d.z);
 // The night itself: almost black overhead, a paler band low down, and the town's glow lying on the horizon.
 float3 sky = lerp(float3(0.020, 0.030, 0.070), float3(0.004, 0.006, 0.016), pow(up, 0.45));
 sky += float3(0.10, 0.045, 0.015) * pow(saturate(1.0 - abs(d.z) * 6.0), 3.0);
+// Nov 15 (his notes 15, 25: the sky through the house's windows): at the film's exposure (mid grey 5) this night was
+// pure black from indoors. Lift raises the night and the town's glow for a sky seen through a window; stars, moon as before.
+sky *= Lift;
 // Stars: a grid is laid through the sky's shell and one cell in twenty holds a star, each with its own place
 // in the cell, size, brightness, tint and slow flicker. No two frames of sky are the same and none is stored.
 float3 p = d * 90.0;
@@ -130,7 +133,7 @@ def sky_material():
     node.set_editor_property("code", SKY_CODE.strip())
     node.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     pins = []
-    for pin in ("Dir", "T", "MoonDir", "MoonSize", "Moon", "Tex"):
+    for pin in ("Dir", "T", "MoonDir", "MoonSize", "Moon", "Tex", "Lift"):
         item = unreal.CustomInput()
         item.set_editor_property("input_name", pin)
         pins.append(item)
@@ -159,6 +162,10 @@ def sky_material():
     mel.connect_material_expressions(moon_size, "", node, "MoonSize")
     mel.connect_material_expressions(moon, "", node, "Moon")
     mel.connect_material_expressions(picture, "", node, "Tex")
+    lift = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -750, 660)
+    lift.set_editor_property("parameter_name", "Lift")
+    lift.set_editor_property("default_value", 1.0)
+    mel.connect_material_expressions(lift, "", node, "Lift")
     mel.connect_material_property(node, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     mel.recompile_material(mat)
     eal.save_asset(path)
@@ -878,8 +885,15 @@ if prop("Kitchen_Shade", KIT, (40, 0, 197), 0, "KitchenPendant", solid=False) or
 else:
     box("Kitchen_Shade", KIT, (40, 0, 212), (46, 46, 30), glow_warm, mesh=SPHERE, shadow=False)
     box("Kitchen_Cord", KIT, (40, 0, 258), (1.5, 1.5, 64), black, shadow=False)
-lamp("Kitchen_Lamp", KIT, (40, 0, 186), 1350.0, (1.0, 0.78, 0.48), 1100.0)   # was 780 (his note 20)
-lamp("Kitchen_Fill", KIT, (-200, 0, 280), 300.0, (1.0, 0.82, 0.62), 900.0, shadows=False)
+# Nov 15, his note 19 ("the stairs section looks much prettier and better lit than kitchen"): the bare 1350 cd point lit
+# every wall alike and the orange paper sent it round the room: a day-lit box. A shaded pendant throws its light down:
+# a pool on the table and the floor round it, the upper walls and ceiling falling off into the dark, as the hall's lantern.
+spot("Kitchen_Lamp", KIT, (40, 0, 186), (40, 0, 0), 1900.0, (1.0, 0.78, 0.48), 62.0, 950.0)
+lamp("Kitchen_LampSpill", KIT, (40, 0, 200), 160.0, (1.0, 0.76, 0.46), 700.0, shadows=False)   # what the shade lets past
+lamp("Kitchen_Fill", KIT, (-200, 0, 280), 45.0, (1.0, 0.82, 0.62), 900.0, shadows=False)   # was 300: it flattened the room (his note 19: the stair's light is prettier)
+# his note 15 (the window's light): the moon comes in at the window, the sash's shadow across the floor and the table's
+# end, and the air in its path is seen (the light pass's L2). The window is in the south wall at (-150, -320), 130 cm square.
+spot("Kitchen_Moonlight", KIT, (-150, -1000, 470), (-150, 80, 0), 4200.0, (0.55, 0.68, 1.0), 9.0, 1800.0)
 lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0, shadows=False)
 lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
 # A home is in its small things: this is the minute the film asks the player to lose.
@@ -964,6 +978,9 @@ if not bedroom_door:
 # (Bedroom_Rack, a bare plank on the wall by the window, read as nothing and is gone, Nov 13)
 lamp("Bedroom_Lamp", BED, (BHX - 50, -BHY + 230, 100), 900.0, (1.0, 0.76, 0.46), 1000.0)   # was 520 (his note 20)
 lamp("Bedroom_Moon", BED, (-40, -BHY + 70, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
+# the light pass, L2 (his word, Nov 15): the moon comes in at the window as a shaft the air shows, the sash across the
+# floor (the house's window is at (90, -460, 172) in the room's terms; the light stands in the yard, short of the hotel)
+spot("Bedroom_Moonlight", BED, (90, -1100, 520), (90, 40, 0), 4200.0, (0.55, 0.68, 1.0), 9.0, 1800.0)
 mark("Mark_BedroomWindow", BED, (-40, -BHY + 10, 172), 90)   # where the street is heard from: drips, a passing car
 # The soft top light used to be a bare point just under the lid and burnt a white patch into it.
 # Now it is a ceiling light that can be seen, shining down: no patch, and a rim on heads and shoulders.
@@ -1348,7 +1365,7 @@ fire("Show_Fire", SHOW, (450, 320, 66), 520.0, 215)
 shot("Shot_Show_Fire", SHOW, (190, -60, 165), (520, 250, 120), 62.0)   # from beside the two figures, not through them
 
 # ------------------------------------------------------------------------------------------------ the night sky over the two outdoor sets
-def sky(name, origin, moon=None, radius=7200.0):
+def sky(name, origin, moon=None, radius=7200.0, lift=1.0):
     """The night sky over an outdoor set: a great sphere seen from inside, wearing the sky material. moon: where
     the moon hangs, as a point seen from the set's middle (only its direction counts). The sets stand 9000 apart,
     so a sky of this size closes round one set and no other; indoors, a lifted wall still shows the dark."""
@@ -1357,6 +1374,7 @@ def sky(name, origin, moon=None, radius=7200.0):
         length = math.sqrt(sum(v * v for v in moon))
         mel.set_material_instance_vector_parameter_value(inst, "MoonDir", unreal.LinearColor(moon[0] / length, moon[1] / length, moon[2] / length, 0.0))
     mel.set_material_instance_scalar_parameter_value(inst, "Moon", 1.0 if moon else 0.0)
+    mel.set_material_instance_scalar_parameter_value(inst, "Lift", lift)
     eal.save_asset(path)
     across = 2.0 * radius
     actor = box(name + "_Sky", origin, (0, 0, 0), (across, across, across), inst, mesh=SPHERE, shadow=False)
@@ -1374,7 +1392,7 @@ def sky(name, origin, moon=None, radius=7200.0):
 sky("Roof", ROOF, moon=(1150, -6200, 820))
 sky("Front", FRONT)
 if HOUSE_IN:   # round the house and the hotel across the yard, 17 m south of the bedroom
-    sky("House", (HOUSE[0] + 400, HOUSE[1] - 400, 0.0), moon=(400, -6000, 2200), radius=4200.0)
+    sky("House", (HOUSE[0] + 400, HOUSE[1] - 400, 0.0), moon=(400, -6000, 2200), radius=4200.0, lift=22.0)   # seen through windows (notes 15, 25)
 
 # ------------------------------------------------------------------------------------------------ the look that holds across every cut
 ppv = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))

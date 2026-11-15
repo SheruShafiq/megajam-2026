@@ -7,6 +7,38 @@ Last edited by the review session: Nov 14, 14:50 local (review three: [REVIEW.md
 was cut from 308 lines to this; the Nov 13 queue, the ideas' order and the morning lists are in git history and in
 `REVIEW.md`. His notes of this morning, word for word: [Handoff/HIS_NOTES_NOV14.md](Handoff/HIS_NOTES_NOV14.md).
 
+## Every note he has given, checked (his word, Nov 15 01:40: "no tests from me until every single feedback point I already gave has been addressed")
+Driver: claude-main. Sources: `Handoff/HIS_NOTES_NOV14.md` (48 notes), his second play (below), his third notes and
+the blind play (`DEVLOG.md`), the gun pass, the tone note, the light pass, the street. "Seen" = in the packaged run's
+frames of 01:23 (`selfplay`, one or more a scene) or in close frames; nothing here has been played by a person.
+**Seen done:** 1/7 judge steady (generated); 2/46 page sound gone; 3/8 ink on skin only, clothes their own; 4 judge out
+of the desk; 5 eyes glow; 6 gavel on the block; 9 Vee's exhibit a two-shot, she kneels; 10 no speaker names; 11 the
+key row; 12 shot on the click, no gavel on the cut back; 13 charge whole, then the scene; 14 end of reel, the slate;
+20 small atmosphere (steam, clocks, drips, plate); 22 the wash, her blow from behind heard; 24/42 the gun pass (P1-P7);
+27 damage on arrival; 29 blends; 30 Axon without the camera; 33 his apology in sight, voices placed; 35 she strikes
+on the approach; 38 the room answers shots; 40 no vanishing at the cut; 41 no bar in cut-scenes; 44/45 the 141's
+figures and last shot (the lane's, merged); 47; 48 the end title smooth. Second play: reticle, key row, end card,
+gavel's face, judge's outline and gaze, grief not battle cries, the slate serious. Third notes and blind play: as
+`DEVLOG.md` lists them (141, the dock's framing and bowed head, stairs marker, court prompt, roof fall, apply button,
+Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
+**Open, in this order (driver):**
+- [ ] A1. The kitchen's window sky and light, the kitchen lit like the stair (15, 19): never checked.
+- [ ] A2. The bedroom's sky through the window (25): check, fix if still poor.
+- [ ] A3. The camera at walls (31): check by walking into the bedroom's corners.
+- [ ] A4. Bars and a lost HUD mid-fight after Vee killed him (second play): never reproduced; find it in the code.
+- [ ] A5. Things vanishing with ray tracing on (second play): never reproduced; test the package with it on.
+- [ ] A6. The menu flashing back after "As charged" (second play): check.
+- [ ] A7. Vee standing, then snapping to her knees (second play): check the exhibit's first frames.
+- [ ] A8. Clyde turnable by mouse in an exhibit, his hand in his side (second play): check.
+- [ ] A9. The kitchen's loops jumping, nobody looking at him (second play): check.
+- [ ] A10. Footsteps and splashes too loud; a tap and running water at the wash (second play): check.
+- [ ] A11. Axon limping out too fast, vanishing in the doorway (second play): check.
+- [ ] A12. The fire: his pose as the house takes, facing the house, no burning heard before the flame (43, second play).
+- [ ] A13. Seen in the frames: "F —" with no word in the court's fire exhibit; "Axon is gone. Up." while he is at the door.
+- [ ] A14. The light pass: the embers' own light (L1), L4, L2, L3 (below).
+- [ ] A15. The street opening S1-S5 (below), time-boxed.
+- [ ] His: P4's sheet (`devlog/look/nov15/p4_gun_sheet.jpg`), yes or no per tile; the lane's newer 141 (merge is his call).
+
 ## The clock (local time, UTC+1)
 - **Today 19:30: lanes merged, package, unattended run. 20:00: gate three, he plays the package on his laptop.**
 - Nov 15: his morning play; fixes only; gate four about 14:00; **freeze 18:00**; video, page, short dev log.
