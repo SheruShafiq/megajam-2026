@@ -36,7 +36,7 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 - [ ] A12. The fire: his pose as the house takes, facing the house, no burning heard before the flame (43, second play).
 - [ ] A13. Seen in the frames: "F —" with no word in the court's fire exhibit; "Axon is gone. Up." while he is at the door.
 - [ ] A14. The light pass: the embers' own light (L1), L4, L2, L3 (below).
-- [ ] A15. The street opening S1-S5 (below), time-boxed.
+- [ ] A15. (lane `claude-street2`, not the driver, his yes ~03:10) The street opening S1-S5 (below), time-boxed.
 - [ ] N1. (lane `claude-fg`, not the driver) (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
       Award. NVIDIA's zip (`D:\t\dl\plugin.zip`) has `StreamlineCore`, `StreamlineDLSSG`, `StreamlineReflex`; the
       Nov 11 probe compiled them on 5.9 after `tools/dlss59-port.ps1` and they reported supported and loaded. Copy
@@ -102,6 +102,10 @@ opening); the decision is his.
   fire before the flame, into `Handoff/sound/lane/` with a wiring list; the driver imports and wires. (3)
   `claude-writeup`: `devlog/HOW_IT_WAS_MADE_draft.md` into the Glass Box page and `devlog/VIDEO_SHOTLIST_draft.md`
   into a cut list, from `DEVLOG.md` and `devlog/look/`; no editor, no game files.
+  (4) `claude-street2` (his yes ~03:10): the street opening S1-S5, its own checkout `D:/code/UGJ-lane-street`,
+  branch `lane/street`, port 18063; files: `/Game/Street/` assets, its own `build_street_lane()` function in
+  `make_sets.py` called by one line, the opening beat's hook in `ACDirector` kept small. **A15 is off the driver's
+  list;** the driver merges `lane/street` and rebuilds `L_Main` if its board line says good by its hour.
 - **Usage is no longer the limit** (14:20: five-hour window 11% with three sessions, weekly 2%). The driver never
   stops for usage; background jobs and sub-agents for work off the editor are fine again.
 
