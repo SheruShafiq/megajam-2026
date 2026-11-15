@@ -98,22 +98,6 @@ def main():
                 "folderPath": "/Game/Props/House", "assetName": name, "sourceFile": source.replace("\\", "/"), "bReplaceExisting": True})
             print("house", name, "->", [r["refPath"] for r in result if "StaticMeshes" in r["refPath"]])
         folders.append("/Game/Props/House")
-    if "street" in wanted:
-        # the street opening (claude-street, Handoff/street; NOW.md S1, Nov 15): every piece its layout places, from the
-        # generated props (Rodin), into /Game/Props/Street; make_sets.py places them from street_layout.json
-        import json
-        layout = json.load(open(os.path.join(REPO, "Handoff", "street", "street_layout.json"), encoding="utf-8"))
-        for piece in sorted(set(e["piece"] for e in layout)):
-            if opts.pieces and piece not in opts.pieces.split(","):
-                continue
-            source = os.path.join(REPO, "Handoff", "props", "generated", "SM_" + piece + ".glb").replace("\\", "/")
-            if not os.path.exists(source):
-                print("street", piece, "missing", source)
-                continue
-            result = client.tool("EditorToolset.StaticMeshToolset.ImportFile", {
-                "folderPath": "/Game/Props/Street", "assetName": "SM_" + piece, "sourceFile": source, "bReplaceExisting": True})
-            print("street", piece, "->", [r["refPath"] for r in result if "StaticMeshes" in r["refPath"]])
-        folders.append("/Game/Props/Street")
     path = os.path.join(os.environ.get("TEMP", "."), "ac_save_folders.py")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("FOLDERS = " + repr(folders) + "\n" + SAVE)

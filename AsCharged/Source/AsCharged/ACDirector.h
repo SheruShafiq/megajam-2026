@@ -41,8 +41,6 @@ enum class EACBeat : uint8
 	Rampage,         // 21
 	Verdict,         // 22
 	End,             // 23
-	Street,          // 24 the night's first take: off the bus, home on foot on a call he refuses (S4, Nov 15); between the
-	                 //    court's turn and Home, kept last in the list so that no scene's number moves
 	Count,
 };
 

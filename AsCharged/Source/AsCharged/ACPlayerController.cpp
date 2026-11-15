@@ -403,11 +403,6 @@ void AACPlayerController::BindMenuKeys()
 		for (TActorIterator<AACDirector> It(GetWorld()); It; ++It)
 		{
 			It->ForgetVoice();
-			if (It->GetBeat() == EACBeat::Street)
-			{
-				It->GoTo(EACBeat::Home);   // the street is listed last but plays before the kitchen
-				continue;
-			}
 			const int32 Next = static_cast<int32>(It->GetBeat()) + 1;
 			if (Next < static_cast<int32>(EACBeat::Count))
 			{

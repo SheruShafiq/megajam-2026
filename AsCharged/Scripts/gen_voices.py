@@ -47,12 +47,6 @@ LINES = {
     "vo_c_plead1": (COURT, STEADY, "the plea asked", "You have heard the indictment and seen the exhibits. How do you plead?"),
     "vo_clyde_whole": (CLYDE, DIRECTED, "his request: the Director's Cut", "[quiet, certain, a man who has decided] Play the whole night first. [beat] Nothing cut."),
     "vo_c_record": (COURT, STEADY, "the recording played in full", "Let the record show that the recording is played in full."),
-    # 3b. The street (NOW.md S4, his brief Nov 15: "on a call from the agency, refusing (I won't do it, no matter what)"): his
-    # side only, walking home off the bus; the kitchen's "What did you tell them?" / "I said no." answers it.
-    "vo_s_yes": (CLYDE, DIRECTED, "street: the call", "[tired, low, he knows who it is] Yes."),
-    "vo_s_told": (CLYDE, DIRECTED, "street: the call", "[quiet, firm, walking] I told your office this morning. The answer is no."),
-    "vo_s_pays": (CLYDE, DIRECTED, "street: the call", "[flat, a breath] I don't care what it pays."),
-    "vo_s_wont": (CLYDE, DIRECTED, "street: the call", "[low, certain, final, almost gentle] I won't do it. No matter what."),
     # 4. The kitchen.
     "vo_k_there": (VEE, DIRECTED, "kitchen: he comes in", "[warm, teasing, relieved he is home] There you are. I'd nearly given your plate to Axon."),
     "vo_k_mostly": (AXON, DIRECTED, "kitchen", "[mouth half full, grinning] She did. [chuckles] I gave it back. Mostly."),

@@ -1166,7 +1166,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		int32 Scene = 0;
 		switch (Beat)
 		{
-		case EACBeat::Home: case EACBeat::Street: Scene = 1; break;
+		case EACBeat::Home: Scene = 1; break;
 		case EACBeat::DuelOne: Scene = 2; break;
 		case EACBeat::RoofDuel: Scene = 3; break;
 		case EACBeat::Fire: Scene = 4; break;
@@ -1254,19 +1254,6 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Player->UseTool(EACTool::Knife);   // the practice room is where the move-set is tried (ac.Tool changes hands)
 		}
 		PlacePartner();
-		break;
-
-	case EACBeat::Street:
-		// S4: off the bus at the end of his street, at night; he walks home (free), and on the way refuses the agency's job
-		if (Player && Find(TEXT("Mark_StreetBus")))
-		{
-			Place(Player, TEXT("Mark_StreetBus"));
-			Player->ResetForTake(Player->GetActorTransform());
-			Player->Hold(EACHeld::None, EACHeld::None);
-			Player->SetAgency(EACAgency::Walk);
-		}
-		UACSoundBank::Ambience(this, TEXT("amb_roof"), 0.7f, 1.0f);   // the town at night: far cars, a dog (the roof's air)
-		CutToPlayer();
 		break;
 
 	case EACBeat::Home:
@@ -1666,22 +1653,6 @@ void AACDirector::AutoPlayTick(float Step)
 		AutoHold = 0.0f;
 	}
 
-	// The street (S4): off the pavement into the road (the shelter stands on it), up the middle, to his door.
-	if (Beat == EACBeat::Street && Player)
-	{
-		if (const AActor* Door = Find(TEXT("Mark_StreetDoor")))
-		{
-			const FVector Here = Player->GetActorLocation();
-			const FVector D = Door->GetActorLocation();
-			const bool bInRoad = FMath::Abs(Here.Y - D.Y) < 80.0f;
-			const FVector Goal = !bInRoad && FVector::Dist2D(Here, D) > 600.0f ? FVector(Here.X + 250.0f, D.Y, Here.Z) : D;
-			if (FVector::Dist2D(Here, D) > 120.0f)
-			{
-				Player->AddMovementInput((Goal - Here).GetSafeNormal2D(), 1.0f);
-			}
-		}
-	}
-
 	// The kitchen: round the table to the far door.
 	if (Beat == EACBeat::Home && Player)
 	{
@@ -2038,7 +2009,7 @@ void AACDirector::ShowSlate(bool bRetake)
 	const TCHAR* Name = TEXT("");
 	switch (Beat)
 	{
-	case EACBeat::Home: case EACBeat::Street: Scene = 1; Name = TEXT("HOME"); break;
+	case EACBeat::Home: Scene = 1; Name = TEXT("HOME"); break;
 	case EACBeat::DuelOne: case EACBeat::BrotherEnters: case EACBeat::DuelTwo: case EACBeat::Draws: case EACBeat::DuelThree:
 	case EACBeat::WifeFalls: Scene = 2; Name = TEXT("THE BEDROOM"); break;
 	case EACBeat::RoofDuel: case EACBeat::BrotherFalls: Scene = 3; Name = TEXT("THE ROOF"); break;
@@ -2117,7 +2088,7 @@ void AACDirector::ApplyReelGrade()
 	int32 Reel = 0;
 	if (Beat >= EACBeat::Title && Beat <= EACBeat::CourtTurn) { Reel = 1; }
 	else if (Beat == EACBeat::Charge4 || Beat == EACBeat::Verdict || Beat == EACBeat::End) { Reel = 1; }
-	else if ((Beat >= EACBeat::Home && Beat <= EACBeat::BrotherFalls) || Beat == EACBeat::Street) { Reel = 2; }
+	else if (Beat >= EACBeat::Home && Beat <= EACBeat::BrotherFalls) { Reel = 2; }
 	else if (Beat == EACBeat::Fire) { Reel = 3; }
 	const float Strength = FMath::Clamp(CVarACGrade.GetValueOnGameThread(), 0.0f, 2.0f);
 	const int32 Key = Reel * 1000 + FMath::RoundToInt(Strength * 100.0f);
@@ -2996,7 +2967,7 @@ void AACDirector::TickBeat(float Step)
 			}
 			if (StepTime > 0.3f && bSlateClapped)
 			{
-				GoTo(Find(TEXT("Mark_StreetBus")) ? EACBeat::Street : EACBeat::Home);   // S4: the night opens on his street
+				GoTo(EACBeat::Home);
 			}
 		}
 		break;
@@ -3463,59 +3434,6 @@ void AACDirector::TickBeat(float Step)
 			GoTo(EACBeat::Charge4);
 		}
 		break;
-
-	case EACBeat::Street:
-	{
-		// S4 (his brief, Nov 15): the call is his side only, as he walks; his door ends it. Nothing is asked but the walk.
-		const AActor* Door = Find(TEXT("Mark_StreetDoor"));
-		const float ToDoor = Player && Door ? FVector::Dist2D(Player->GetActorLocation(), Door->GetActorLocation()) : 0.0f;
-		Hint = StepIndex < 2 ? TEXT("W A S D walk   MOUSE look   SHIFT hurry") : TEXT("");
-		if (Door && StepIndex >= 2)
-		{
-			GoalMarker = Door->GetActorLocation() + FVector(0, 0, 150.0f);
-			GoalLabel = TEXT("Home");
-		}
-		if (StepIndex == 0 && After(2.6f))
-		{
-			StageDirection(TEXT("(a call: the agency)"));
-			Speak(TEXT("CLYDE"), TEXT("Yes."), TEXT("vo_s_yes"));
-			NextStep();
-		}
-		else if (StepIndex == 1 && After(1.6f))
-		{
-			Speak(TEXT("CLYDE"), TEXT("I told your office this morning. The answer is no."), TEXT("vo_s_told"));
-			NextStep();
-		}
-		else if (StepIndex == 2 && After(2.0f))
-		{
-			Speak(TEXT("CLYDE"), TEXT("I don't care what it pays."), TEXT("vo_s_pays"));
-			NextStep();
-		}
-		else if (StepIndex == 3 && After(1.6f))
-		{
-			Speak(TEXT("CLYDE"), TEXT("I won't do it. No matter what."), TEXT("vo_s_wont"));
-			Cue();   // idea 72: the scene's last line
-			NextStep();
-		}
-		else if (StepIndex == 4 && After(0.8f))
-		{
-			StageDirection(TEXT("(he ends the call)"));
-			NextStep();
-		}
-		else if (StepIndex == 5 && Door && ToDoor < 260.0f && Pressed(TEXT("F  go in")))
-		{
-			UACSoundBank::Play(this, TEXT("door"), 0.8f);
-			Black = 1.0f;
-			GoalLabel.Reset();
-			NextStep();
-		}
-		else if (StepIndex == 6 && StepTime > 0.5f)
-		{
-			UACSoundBank::Ambience(this, NAME_None, 0.0f, 0.4f);
-			GoTo(EACBeat::Home);
-		}
-		break;
-	}
 
 	case EACBeat::Home:
 	{
