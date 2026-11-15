@@ -263,6 +263,21 @@ light of his own, no closing shot). Main has since made the count 141 (`AACDirec
   firm comes from all sides); dead lamps keep a little more glow in black and white (the far hall went black). New: the
   last of them goes down in the scene's biggest spray under the low closing shot. Test switch -ACChargeKeepSword.
 
+## 14. His second play of the 141 (Nov 15, 02:10): "a delight to play ... I LOVE IT!"
+His notes: the dialogue a little hard to make out (and, his word, an audio balancing issue: some effects a tad loud);
+death sounds; the blood to drop on the ground, stay and bleed around; Clyde laughing now and then for the madness.
+- **Hearing him:** his fight lines are subtitled as he screams them (the director's Speaker/Line, cleared after);
+  the per-kill drum (it was the loudest thing in the scene, 4-5 dB over the voices), the boom, the cut and the hit
+  come down, and down again under each of his lines with the music; the firm's shouts up a little.
+- **Death cries:** ten in the firm's five voices, cut short, one a beat in a multi-kill (one refused by the voice
+  service's filter, "a gasp and a moan", rewritten).
+- **Laughs:** three takes in his voice, after a run of three or more at once or after a pass falls, one a 7 s at most.
+- **Blood on the floor:** drops where the spray lands, a pool spreading under each body once it lies still (over 3 to
+  4.5 s, to 55-80 cm). His word was "stay": CLAUDE.md rule 4 (Teen) says blood is brief and leaves nothing behind, and
+  pools under 141 bodies in a grey picture could read as more than a Teen rating's limited blood. So every stain fades
+  after 10 s (`ac.ChargeStainLife`); told him plainly, his call if he wants them to stay.
+- Voices: fal ElevenLabs about $0.02 (13 lines).
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
@@ -275,6 +290,7 @@ light of his own, no closing shot). Main has since made the count 141 (`AACDirec
 | Nov 14 20:40 | fal, ElevenLabs SFX via `gen_sounds.py` | charge_sheath | about $0.002 |
 | Nov 14 22:20 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_handler, vo_hall_house (Clyde's voice; retired 23:30) | about $0.012 |
 | Nov 14 23:25 | fal, ElevenLabs speech via `gen_voices.py` | vo_hall_scream, gr_clyde_bark_1..10, gr_firm_*_1..4 (31 lines; one refused and rewritten) | about $0.05 |
+| Nov 15 02:15 | fal, ElevenLabs speech via `gen_voices.py` | gr_clyde_laugh_1..3, gr_firm_*_die_1..2 (13 lines; one refused and rewritten) | about $0.02 |
 
 Commits: the first (3316ae3) carries the brief's "Claude Fable 5.2" co-author line; this session is Claude Opus 5.5,
 and later commits say so.
