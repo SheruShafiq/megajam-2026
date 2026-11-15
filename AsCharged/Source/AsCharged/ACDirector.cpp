@@ -3264,7 +3264,7 @@ void AACDirector::TickBeat(float Step)
 		{
 			bTaughtParry = true;
 		}
-		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("SPACE parry   RMB aim   LMB fire");
+		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("SPACE parry   SHIFT step   RMB aim   LMB fire");
 		Tip = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("Her eyes flare before she strikes. Press SPACE as the blow lands: his knife turns it aside.");
 		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
@@ -3310,7 +3310,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
+		Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
 		// A13: "Axon is gone" waited for him to be gone (it showed while he still limped in the doorway)
 		// His play, Nov 15 evening: "add it as part of the tip to aim for Axon's feet, because Clyde doesn't have it in him to
 		// kill him". The tip stays up for the fight's first half minute while Axon stands (it went at 14 s, before most players
@@ -3373,7 +3373,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
-		Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
+		Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
 		// (claude-fight, Nov 15 night, his word: "the tools and the fight don't complement each other": one thing to work on,
 		// her guard, and three ways to work on it; when it breaks the knife has its job)
 		Tip = After(16.0f) ? TEXT("") : TEXT("Shots and parries wear her guard down. When it breaks, close in: LEFT MOUSE is the knife.");
@@ -3608,7 +3608,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Hint = After(10.0f) ? TEXT("") : TEXT("RMB aim   LMB fire   SPACE parry   R reload");
+			Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
 			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires: the shot after that is steady.");
 			if (Brother && Brother->bRoofRules)
 			{

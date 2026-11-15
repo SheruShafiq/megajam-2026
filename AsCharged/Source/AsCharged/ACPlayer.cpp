@@ -255,6 +255,8 @@ static TAutoConsoleVariable<float> CVarACFinishReach(TEXT("ac.FinishReach"), 330
 	TEXT("With a foe's guard broken and this near (cm), the fire button drives the knife in instead of firing (0: never, as before)."));
 static TAutoConsoleVariable<float> CVarACFinishDamage(TEXT("ac.FinishDamage"), 2.5f,
 	TEXT("How many times its own damage the knife's first blow into a broken guard counts."));
+static TAutoConsoleVariable<int32> CVarACFightStep(TEXT("ac.FightStep"), 1,
+	TEXT("1: in a fight a press of the run key (Shift) is a quick step out of a blow's way (0: as before, no step with the knife)."));
 static bool GFinishing = false;   // the knife is in his right hand for a run of blows into a broken guard; the pistol comes back after
 static TAutoConsoleVariable<float> CVarACPlayerPace(TEXT("ac.PlayerPace"), 1.3f,
 	TEXT("How fast Clyde's own one-off moves play: parries, hits taken, the reload's hands (his note, Nov 14 evening: everything at 0.5x). 1: the clips' own speed."));
@@ -841,6 +843,14 @@ void AACPlayer::InputLook(const FVector2D& Degrees)
 void AACPlayer::InputSprint(bool bDown)
 {
 	bSprinting = bDown;
+	// In a fight a press of the run key is a step first (his word, Nov 15 night: "the movement is ehn"; the knife's
+	// fights had no step at all, only the pistol-only test tool did): the way he is heading, or away from whoever is
+	// nearest. A blow that comes in its first quarter second finds air, the frame holds, and his next shot is steady.
+	// Held on, the key is the run as before. ac.FightStep 0: no step.
+	if (bDown && Agency == EACAgency::Fight && CVarACFightStep.GetValueOnGameThread() != 0)
+	{
+		InputDodge();
+	}
 }
 
 void AACPlayer::Kick(float Strength)
