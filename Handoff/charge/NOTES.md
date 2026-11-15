@@ -258,6 +258,11 @@ light of his own, no closing shot). Main has since made the count 141 (`AACDirec
 - **His lines heard:** mastered 3 dB under his grunts and under the music bed; now louder, the music steps back under
   each, and one about every 4 s (was every 12). A run: 11 of his lines, 26 shouts from the firm.
 
+- **Checked in frames (01:40-02:00):** the katana's parry (a cut through what came at him, sparks off the blade;
+  the burst made a notch smaller, it hid him for a frame); the hall turning on him at his scream (within a second the
+  firm comes from all sides); dead lamps keep a little more glow in black and white (the far hall went black). New: the
+  last of them goes down in the scene's biggest spray under the low closing shot. Test switch -ACChargeKeepSword.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
