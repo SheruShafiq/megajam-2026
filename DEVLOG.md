@@ -3994,3 +3994,8 @@ off or something." Also: the test page was "obnoxiously long" (dropped).
 **Tested and not.** Built; in the editor (muted): the street at four points, the drizzle at full size, the phone at his
 ear in close-ups and from his camera. Not seen: the hang-up itself (the call runs longer than the frames caught). Not
 played by a person. Package with all of it at 16:10, its unattended run next.
+
+The 16:09 package (Shipping, 774.2 MB) reached the end card unattended, off-screen and silent: mean frame 11.8 ms (the
+15:12 package: 14.8 ms); the street and kitchen, worst 17.3 ms and none over 33 (before: 146 ms, 193 over 33); the 141's
+hall with 197 bodies, mean 15.3 ms, worst 25 ms; no frame of the run over 33 ms. Unzipped for his play in
+`D:\Play\AsCharged_1609`. It replaces the candidate only if it beats it in his play.
