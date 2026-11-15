@@ -38,6 +38,26 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 - [ ] A14. The light pass: the embers' own light (L1), L4, L2, L3 (below).
 - [ ] A15. The street opening S1-S5 (below), time-boxed.
 - [ ] His: P4's sheet (`devlog/look/nov15/p4_gun_sheet.jpg`), yes or no per tile; the lane's newer 141 (merge is his call).
+- [x] A1 done 02:10 (the pendant a pool, the fill cut, the sky lifted, moonlight in): framed, not played.
+**His question, Nov 15 02:05: are we using every trick of action games and films (camera, lens, post, UE features)?**
+The driver's answer, from the code: no. In: fixed exposure, grain, vignette, bloom, letterboxed story shots on long
+lenses, an aim lens, a hand-held night, hitstop and slow beats, Lumen with hardware rays, virtual shadows, volumetric
+fog, Niagara, the upscaler. Missing, built in this order with A4 to A13 between them where they are fights:
+- [ ] C0. The end: the film returns to the title, never quits; N stops at the end card (his play, relayed by
+      claude-charge: he took the quit for a crash). Also A6.
+- [ ] C1. The mix (his: "our audio suite across the board needs better balancing"): every sound measured once
+      (loudest 400 ms) and given a gain so each lands at its kind's level (speech -16, impacts -20, gunfire -18, beds
+      -24 dBFS); and each room its own reverb (small rooms, the hall, the court, open air).
+- [ ] C2. The fight camera: the one attacking him kept in frame (the camera eases its turn so both read), a punch-in
+      of a few degrees on an exact parry and a bullet cut, a little wider on the dash, a real camera shake on blows
+      given and taken, and the pad's rumble with them. Each a console variable.
+- [ ] C3. Focus: depth of field in every composed shot (story shots, exhibits, the dock, Vee's and Axon's ends),
+      focused on who speaks or acts; a little while aiming. `ac.Focus 0` restores.
+- [ ] C4. A grade per reel, for the theme: the court's version flat, cool and paler (evidence); the night, the
+      director's cut, deep blacks and the warm and cold of its lamps and moon; the fire and the 141 their own.
+Not now (too late to do well): Sequencer rewrites, shot-reverse-shot for every line, motion matching.
+**If the clock runs short before 14:00, the street (A15) is the one cut,** as its own line allows (fallback: today's
+opening); the decision is his.
 
 ## The clock (local time, UTC+1)
 - **Today 19:30: lanes merged, package, unattended run. 20:00: gate three, he plays the package on his laptop.**
