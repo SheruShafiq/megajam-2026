@@ -217,10 +217,12 @@ void AACEnemy::BeginGunman(float InFleeHealth, float InMaxHealth)
 {
 	Strings = {
 		// Stopping a bullet is new: the first is eased two steps and the next one, so it can be learned on the first try.
-		String({ FACAttack(K::Shot, 1.15f, 0.60f).Eased(2) }, 2.6f, TEXT("")),
-		String({ FACAttack(K::Shot, 0.95f, 0.40f).Eased(1), FACAttack(K::Shot, 0.60f, 0.60f) }, 2.8f),
-		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("They told me you'd come quietly.")),
-		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("You taught me this. Breathe out, you said.")),
+		// his play, Nov 15 ("Axon's dialogue is all over the place"): his two lines on his first two strings, so they are
+		// heard in the bedroom before a quick leg shot ends it (on the third and fourth they were mostly first heard on the roof)
+		String({ FACAttack(K::Shot, 1.15f, 0.60f).Eased(2) }, 2.6f, TEXT("They told me you'd come quietly.")),
+		String({ FACAttack(K::Shot, 0.95f, 0.40f).Eased(1), FACAttack(K::Shot, 0.60f, 0.60f) }, 2.8f, TEXT("You taught me this. Breathe out, you said.")),
+		String({ FACAttack(K::Shot, 1.00f, 0.60f) }, 2.4f, TEXT("")),
+		String({ FACAttack(K::Shot, 0.85f, 0.36f), FACAttack(K::Shot, 0.55f, 0.36f), FACAttack(K::Shot, 0.55f, 0.60f) }, 3.0f, TEXT("")),
 	};
 	bRanged = true;
 	bStringsInOrder = true;
@@ -276,6 +278,7 @@ void AACEnemy::Say(const FString& Words)
 	if (CVarACVoice.GetValueOnGameThread() != 0 && !Voice.IsNone() && UACSoundBank::Exists(this, Voice))
 	{
 		UACSoundBank::Play(this, Voice, 1.0f, 1.0f, 0.0f, GetRootComponent());   // from where he or she stands (his note 33)
+		UACSoundBank::SpeakAs(this, bRanged ? FName(TEXT("AXON")) : FName(TEXT("VEE")));   // the director's names for them
 		LineSeconds = FMath::Max(LineSeconds, UACSoundBank::Duration(this, Voice) + 0.5f);   // the words stay up while spoken
 	}
 }

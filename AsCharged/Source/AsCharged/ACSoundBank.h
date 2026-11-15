@@ -33,7 +33,11 @@ public:
 	/** Stops the line being spoken (skipping ahead, a new take). */
 	static bool IsSpeaking(const UObject* WorldContext);   // a spoken line is playing now (one line at a time, never over another)
 	static void StopVoice(const UObject* WorldContext);
+	/** The line just started (the Speaking slot) is Who's: an older line of Who's still sounding is cut. One mouth, one
+	 *  line at a time (his play, Nov 15: "a system ... to avoid overlapping voice lines from the same character"). */
+	static void SpeakAs(const UObject* WorldContext, FName Who);
 	TWeakObjectPtr<class UAudioComponent> Speaking;
+	TMap<FName, TWeakObjectPtr<class UAudioComponent>> Voices;   // each speaker's latest line
 	/** Length of an imported cue, or zero when absent; used to keep a spoken line inside its shot. */
 	static float Duration(const UObject* WorldContext, FName Name);
 

@@ -162,6 +162,24 @@ bool UACSoundBank::IsSpeaking(const UObject* WorldContext)
 	return Line && Line->IsPlaying();
 }
 
+void UACSoundBank::SpeakAs(const UObject* WorldContext, FName Who)
+{
+	UACSoundBank* Bank = Get(WorldContext);
+	if (!Bank || Who.IsNone())
+	{
+		return;
+	}
+	UAudioComponent* Now = Bank->Speaking.Get();
+	if (const TWeakObjectPtr<UAudioComponent>* Was = Bank->Voices.Find(Who))
+	{
+		if (UAudioComponent* Old = Was->Get(); Old && Old != Now && Old->IsPlaying())
+		{
+			Old->FadeOut(0.08f, 0.0f);   // the story's line wins over the same speaker's bark still in the air
+		}
+	}
+	Bank->Voices.Add(Who, Now);
+}
+
 void UACSoundBank::StopVoice(const UObject* WorldContext)
 {
 	if (UACSoundBank* Bank = Get(WorldContext))

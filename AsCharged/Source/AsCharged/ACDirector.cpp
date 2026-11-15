@@ -209,6 +209,17 @@ static FAutoConsoleCommandWithWorld GACStrikeCommand(
 		}
 	}));
 
+static FAutoConsoleCommandWithWorld GACPressCommand(
+	TEXT("ac.Press"), TEXT("Testing: the film's button, as F (open a door, talk, go on)."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		const AACGameMode* GameMode = World ? World->GetAuthGameMode<AACGameMode>() : nullptr;
+		if (AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr)
+		{
+			Director->OnButton();
+		}
+	}));
+
 void AACDirector::AimExhibit(const AActor* Target, float ApartWanted)
 {
 	AACPlayer* Player = Accused();
@@ -1320,6 +1331,9 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		{
 			Brother->SetDormant(false);
 			Place(Brother, TEXT("Mark_HomeBrother"));
+			// his play, Nov 15: "Axon is going inside the kitchen cabinet": the lean's take carries his hips back; he stands a
+			// hand's breadth further off the counter so its lean meets the counter's edge, not the doors
+			Brother->AddActorWorldOffset(Brother->GetActorForwardVector() * 15.0f);
 			Brother->Hold(EACHeld::None, EACHeld::None);
 			Pose(Brother, EACPose::Idle);
 		}
@@ -1441,7 +1455,11 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			// damage (he yields at 2 of 8) were gone in under eight seconds. He takes fourteen here; a bullet sent
 			// back still counts double, so stopping his shots is still the quick way.
 			Brother->BeginGunman(2.0f, 5.0f);   // three hits on the roof (NOW A5; he took fourteen)
-			UACSoundBank::Play(this, TEXT("knife_draw"), 0.5f);
+			// his bedroom lines are the bedroom's: the take's reset had freed them to come again up here (his play, Nov 15:
+			// "some of it reused on the roof")
+			Brother->LinesSaid.Add(TEXT("They told me you'd come quietly."));
+			Brother->LinesSaid.Add(TEXT("You taught me this. Breathe out, you said."));
+			UACSoundBank::Play(this, TEXT("knife_draw"), 0.16f);   // was 0.5: the same hot scrape as the bedroom's (Nov 15)
 			Checkpoint();
 		}
 		break;
@@ -1494,6 +1512,7 @@ void AACDirector::Say(const TCHAR* Who, const TCHAR* What)
 	if (!Voice.IsNone() && UACSoundBank::Exists(this, Voice))
 	{
 		UACSoundBank::Play(this, Voice, 1.0f, 1.0f, 0.0f, VoiceFrom());
+		UACSoundBank::SpeakAs(this, FName(Who));   // one line at a time from each mouth (his play, Nov 15)
 		VoiceEndsAt = VoiceClock(this) + UACSoundBank::Duration(this, Voice) + 0.35;
 		// In a fight a scene's line goes once it has been said (Nov 13: Axon's apology stayed up for the rest of the fight).
 		const AACPlayer* Him = Accused();
@@ -1507,6 +1526,7 @@ void AACDirector::Speak(const TCHAR* Who, const TCHAR* What, FName VoiceName)
 	if (UACSoundBank::VoiceFor(What).IsNone() && CVarACVoice.GetValueOnGameThread() != 0)
 	{
 		UACSoundBank::Play(this, VoiceName, 1.0f, 1.0f, 0.0f, VoiceFrom());
+		UACSoundBank::SpeakAs(this, FName(Who));
 		VoiceEndsAt = VoiceClock(this) + UACSoundBank::Duration(this, VoiceName) + 0.35;
 	}
 }
@@ -2960,7 +2980,8 @@ void AACDirector::TickBeat(float Step)
 			// the reel cuts him off; if not, it ends after four seconds anyway. The court's cut never waits for him.
 			if (Pressed(TEXT("F  answer")))
 			{
-				UACSoundBank::Play(this, TEXT("vo_b_breathe"), 0.7f, 0.95f);
+				// (the breath here was Axon's recorded line "You taught me this. Breathe out": his voice at Clyde's plea, gone
+				// Nov 15; the reel cuts Clyde off before he speaks)
 				NextStep();
 			}
 			else if (StepTime > 4.0f)
