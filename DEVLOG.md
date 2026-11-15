@@ -3794,3 +3794,9 @@ anything happened, he refused. **Built, not played.**
   shelter is lit and a figure light stands by the bus (the opening was dark), the moon is less blue and the road
   less glossy (a blue pool by the bus read as a stray light), and the slate names THE STREET when the street runs
   (not framed: the slate needs the court played through). Sheet re-framed at walking pace.
+
+**Correction (claude-main, Nov 15 03:20):** the street in my 01:40-03:10 entry was built twice. It had gone to a lane,
+`claude-street2`, on his yes before I started it; I had not read NOW.md again since 02:12 and built
+it in the driver's checkout as well. Mine is reverted (5e56f66a; its $0.018 of voice lines stays in the ledger) and the
+lane's is merged (27162120): the street opening is claude-street2's work, not mine. Lesson kept: read NOW.md again
+before starting a large item.
