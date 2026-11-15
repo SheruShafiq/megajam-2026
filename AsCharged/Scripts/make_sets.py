@@ -1406,6 +1406,275 @@ sky("Front", FRONT)
 if HOUSE_IN:   # round the house and the hotel across the yard, 17 m south of the bedroom
     sky("House", (HOUSE[0] + 400, HOUSE[1] - 400, 0.0), moon=(400, -6000, 2200), radius=4200.0, lift=22.0)   # seen through windows (notes 15, 25)
 
+# ------------------------------------------------------------------------------------------------ the street: where the director's cut opens
+STREET = (-30000.0, -30000.0, 0.0)   # far from every other set; its own sky closes round it
+STREET_DIR = "/Game/Street"
+_STREET_JSON = _os.path.join(unreal.Paths.project_dir(), "..", "Handoff", "street", "street_layout.json")
+# lit windows (yellow in the texture: G minus B) and neon tubes (the brightest channel): (mode, threshold, strength)
+STREET_GLOW = {"StTerraceA": (0, 0.18, 30.0), "StTerraceB": (0, 0.18, 30.0), "StTerraceC": (0, 0.18, 30.0),
+               "StHomeEnd": (0, 0.18, 45.0), "StBarBuilding": (0, 0.30, 2.5), "StBus": (0, 0.18, 18.0),
+               "StreetLamp": (0, 0.15, 60.0), "StLampB": (0, 0.15, 60.0),
+               "StNeonGlass": (1, 0.30, 160.0), "StNeonMoon": (1, 0.30, 160.0), "StNeonArrow": (1, 0.30, 160.0)}
+# what stops feet: houses, walls, cars, the bus, the lamps and the small street furniture (a box round each)
+STREET_SOLID = {"StTerraceA", "StTerraceB", "StTerraceC", "StHomeEnd", "StBarBuilding", "StShopShut", "StWall", "StBus",
+                "StBusShelter", "Car", "StCarB", "StVan", "StreetLamp", "StLampB", "StPole", "StBollard", "StHydrant",
+                "StPillarBox", "Dustbin", "Bench", "StBarTable", "StCrates", "StChalkboard"}
+STREET_LANTERN = 385.0    # the lantern's height: SM_StreetLamp has no arm, its head sits on the post at 4 m
+STREET_LAMP_CD = 900.0    # a warm pool on the wet road, judged at the film's grey of 5
+STREET_MOON_LUX = 1.5     # the moon: enough to read the roofs and the edges, not to light the street
+STREET_DOOR_X = 10050.0   # his doorstep, the walk's end
+# the vehicles were fitted nose to +X already; the layout turned them across the road (as in the Blender preview)
+STREET_YAW_FIX = {"StBus": 90.0, "StCarB": 90.0, "StVan": 90.0, "Car": 90.0, "Bicycle": 90.0}
+
+
+def street_mesh(piece):
+    path = "%s/SM_%s/StaticMeshes/SM_%s" % (STREET_DIR, piece, piece)
+    return eal.load_asset(path) if eal.does_asset_exist(path) else None
+
+
+def street_material(name, build):
+    path = STREET_DIR + "/" + name
+    mat = eal.load_asset(path) if eal.does_asset_exist(path) else tools.create_asset(name, STREET_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(mat)
+    build(mat)
+    mel.recompile_material(mat)
+    eal.save_asset(path)
+    return mat
+
+
+def _street_ground(mat):
+    """A generated tiling picture laid in world space every Tile cm, darkened by Tint (the Blender reference's)."""
+    pos = mel.create_material_expression(mat, unreal.MaterialExpressionWorldPosition, -900, 0)
+    mask = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -700, 0)
+    mask.set_editor_property("r", True)
+    mask.set_editor_property("g", True)
+    mask.set_editor_property("b", False)
+    mel.connect_material_expressions(pos, "", mask, "")
+    tile = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -700, 140)
+    tile.set_editor_property("parameter_name", "Tile")
+    tile.set_editor_property("default_value", 300.0)
+    uv = mel.create_material_expression(mat, unreal.MaterialExpressionDivide, -500, 40)
+    mel.connect_material_expressions(mask, "", uv, "A")
+    mel.connect_material_expressions(tile, "", uv, "B")
+    tex = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSampleParameter2D, -320, 0)
+    tex.set_editor_property("parameter_name", "Tex")
+    mel.connect_material_expressions(uv, "", tex, "UVs")
+    tint = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -320, 260)
+    tint.set_editor_property("parameter_name", "Tint")
+    tint.set_editor_property("default_value", unreal.LinearColor(0.16, 0.16, 0.18, 1.0))
+    times = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -100, 80)
+    mel.connect_material_expressions(tex, "RGB", times, "A")
+    mel.connect_material_expressions(tint, "", times, "B")
+    rough = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -320, 420)
+    rough.set_editor_property("parameter_name", "Roughness")
+    rough.set_editor_property("default_value", 0.7)
+    mel.connect_material_property(times, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+
+
+def _street_glow(mat):
+    """A piece's own picture, with its bright parts lit: Mode 0 the yellow of a lit window (green minus blue), Mode 1
+    a neon tube (its brightest channel). Above Threshold the texture's colour glows at Strength; the rest stays dark."""
+    tex = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSampleParameter2D, -1000, 0)
+    tex.set_editor_property("parameter_name", "Tex")
+    mel.connect_material_property(tex, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+    chans = []
+    for k, ch in enumerate("rgb"):
+        m = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -800, 200 + 60 * k)
+        for c in "rgba":
+            m.set_editor_property(c, c == ch)
+        mel.connect_material_expressions(tex, "RGB", m, "")
+        chans.append(m)
+    r, g, b = chans
+    yellow = mel.create_material_expression(mat, unreal.MaterialExpressionSubtract, -620, 220)
+    mel.connect_material_expressions(g, "", yellow, "A")
+    mel.connect_material_expressions(b, "", yellow, "B")
+    top = mel.create_material_expression(mat, unreal.MaterialExpressionMax, -620, 320)
+    mel.connect_material_expressions(r, "", top, "A")
+    mel.connect_material_expressions(g, "", top, "B")
+    top2 = mel.create_material_expression(mat, unreal.MaterialExpressionMax, -500, 340)
+    mel.connect_material_expressions(top, "", top2, "A")
+    mel.connect_material_expressions(b, "", top2, "B")
+    mode = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -620, 440)
+    mode.set_editor_property("parameter_name", "Mode")
+    key = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, -380, 280)
+    mel.connect_material_expressions(yellow, "", key, "A")
+    mel.connect_material_expressions(top2, "", key, "B")
+    mel.connect_material_expressions(mode, "", key, "Alpha")
+    thresh = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -380, 440)
+    thresh.set_editor_property("parameter_name", "Threshold")
+    thresh.set_editor_property("default_value", 0.18)
+    over = mel.create_material_expression(mat, unreal.MaterialExpressionSubtract, -220, 300)
+    mel.connect_material_expressions(key, "", over, "A")
+    mel.connect_material_expressions(thresh, "", over, "B")
+    soft = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -100, 300)
+    soft.set_editor_property("const_b", 6.0)   # full glow 0.17 above the threshold
+    mel.connect_material_expressions(over, "", soft, "A")
+    sat = mel.create_material_expression(mat, unreal.MaterialExpressionSaturate, 20, 300)
+    mel.connect_material_expressions(soft, "", sat, "")
+    power = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, 20, 440)
+    power.set_editor_property("parameter_name", "Strength")
+    power.set_editor_property("default_value", 30.0)
+    lit = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 160, 300)
+    mel.connect_material_expressions(sat, "", lit, "A")
+    mel.connect_material_expressions(power, "", lit, "B")
+    emit = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 300, 200)
+    mel.connect_material_expressions(tex, "RGB", emit, "A")
+    mel.connect_material_expressions(lit, "", emit, "B")
+    mel.connect_material_property(emit, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, 160, 520)
+    rough.set_editor_property("r", 0.8)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+
+
+def _street_texture_of(mesh):
+    """The base colour picture the import gave a piece (its first material's base colour texture parameter)."""
+    mi = mesh.get_material(0)
+    if not isinstance(mi, unreal.MaterialInstance):
+        return None
+    for name in mel.get_texture_parameter_names(mi):
+        low = str(name).lower()
+        if "base" in low or "albedo" in low or "diffuse" in low:
+            value = mel.get_material_instance_texture_parameter_value(mi, name)
+            if value:
+                return value
+    return None
+
+
+def build_street_lane():
+    """The street the night opens on (claude-street2, Nov 15): Clyde off the bus at one end, his house closing the
+    other, 104 m of terraces, lamps, a corner bar with three neon signs, the moon. Theme: the first take of his cut,
+    the night the court never saw. Pieces: Rodin, fitted and laid out in Blender by claude-street
+    (Handoff/street/build_street.py, street_layout.json: Unreal cm and yaw); here placed, lit and made solid."""
+    if not (_os.path.exists(_STREET_JSON) and street_mesh("StBus")):
+        return   # not imported (import_assets.py --only street): the night opens in the kitchen as before
+    layout = _json.load(open(_STREET_JSON, encoding="utf-8"))
+    meshes_sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    ground_mat = street_material("M_StreetGround", _street_ground)
+    glow_mat = street_material("M_StreetGlow", _street_glow)
+
+    def instance_of(parent, name):
+        path = "%s/%s" % (STREET_DIR, name)
+        inst = eal.load_asset(path) if eal.does_asset_exist(path) else tools.create_asset(name, STREET_DIR, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        inst.set_editor_property("parent", parent)
+        return inst, path
+
+    def ground_inst(name, tile, tint, rough):
+        inst, path = instance_of(ground_mat, "MI_Ground_" + name)
+        tex_path = "%s/Ground/T_Street_%s" % (STREET_DIR, name)
+        if eal.does_asset_exist(tex_path):
+            mel.set_material_instance_texture_parameter_value(inst, "Tex", eal.load_asset(tex_path))
+        mel.set_material_instance_scalar_parameter_value(inst, "Tile", tile)
+        mel.set_material_instance_vector_parameter_value(inst, "Tint", unreal.LinearColor(tint, tint, tint * 1.1, 1.0))
+        mel.set_material_instance_scalar_parameter_value(inst, "Roughness", rough)
+        eal.save_asset(path)
+        return inst
+
+    asphalt = ground_inst("asphalt", 300.0, 0.30, 0.32)   # wet after rain: the lamps lie in it
+    paving = ground_inst("paving", 120.0, 0.28, 0.6)
+    soil = ground_inst("garden", 200.0, 0.55, 0.95)
+
+    # the ground (the Blender reference's boxes, in Unreal cm: x along the street, y across it)
+    def slab(label, x0, x1, y0, y1, top, mat):
+        return box(label, STREET, ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (top - 30.0) / 2.0), (x1 - x0, y1 - y0, top + 30.0), mat)
+
+    L0, L1, ROAD, WALK = -1600.0, 11200.0, 360.0, 300.0
+    slab("Street_Road", L0, L1, -ROAD, ROAD, 0.0, asphalt)
+    for s, tag in ((-1, "N"), (1, "S")):
+        a, b = sorted((s * ROAD, s * (ROAD + WALK)))
+        slab("Street_Walk_" + tag, L0, L1, a, b, 14.0, paving)
+        a, b = sorted((s * (ROAD + WALK), s * 1600.0))
+        slab("Street_Gardens_" + tag, L0, L1, a, b, 5.0, soil)
+    slab("Street_EndPaving", 9600.0, 10600.0, -ROAD - WALK, ROAD + WALK, 12.0, paving)
+    slab("Street_HomePath", 9900.0, 10400.0, -100.0, 100.0, 13.0, paving)
+    slab("Street_Far", -3500.0, 14000.0, -4500.0, 4500.0, -2.0, soil)   # under the back rows
+
+    # the pieces
+    glows = {}
+    for index, e in enumerate(layout):
+        piece = e["piece"]
+        mesh = street_mesh(piece)
+        if mesh is None:
+            continue
+        if piece in STREET_SOLID and meshes_sub.get_simple_collision_count(mesh) == 0:
+            meshes_sub.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.BOX)
+            eal.save_loaded_asset(mesh)
+        actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, V(STREET, e["x_cm"], e["y_cm"], e["z_cm"]), unreal.Rotator(0, 0, 0))
+        actor.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=e["yaw_deg"] + STREET_YAW_FIX.get(piece, 0.0)), False)
+        actor.set_actor_label("Street_%s_%03d" % (piece, index))
+        actor.set_actor_scale3d(unreal.Vector(*e["scale"]))
+        comp = actor.static_mesh_component
+        comp.set_static_mesh(mesh)
+        if piece not in STREET_SOLID:
+            comp.set_collision_profile_name("NoCollision")
+        if piece in ("StreetLamp", "StLampB"):
+            comp.set_editor_property("cast_shadow", False)
+        if piece in STREET_GLOW:
+            if piece not in glows:
+                tex = _street_texture_of(mesh)
+                glows[piece] = None
+                if tex:
+                    inst, path = instance_of(glow_mat, "MI_Glow_" + piece)
+                    mode, threshold, strength = STREET_GLOW[piece]
+                    mel.set_material_instance_texture_parameter_value(inst, "Tex", tex)
+                    mel.set_material_instance_scalar_parameter_value(inst, "Mode", float(mode))
+                    mel.set_material_instance_scalar_parameter_value(inst, "Threshold", threshold)
+                    mel.set_material_instance_scalar_parameter_value(inst, "Strength", strength)
+                    eal.save_asset(path)
+                    glows[piece] = inst
+            if glows[piece]:
+                comp.set_material(0, glows[piece])
+
+    # light: warm lamps at each lantern, the bar's three neons spilling their colours, a lit window at home, the bus
+    # lit inside, and the moon low over the roofs at the far end (cool, from the sky's moon direction)
+    warm = (1.0, 0.72, 0.42)
+    for e in layout:
+        if e["piece"] == "StreetLamp":   # in the lantern (the lamp's own mesh casts no shadow, so the glass lets it out)
+            lamp("Street_Lamp_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"], STREET_LANTERN), STREET_LAMP_CD, warm, 1700.0)
+            kicker("Street_Kick_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"] * 0.5, 330.0), 320.0, warm, 950.0)   # Clyde reads under each lamp
+        elif e["piece"] == "StLampB":
+            lamp("Street_LampB_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"] * 0.55, 500.0), STREET_LAMP_CD * 1.15, warm, 1800.0)
+    lamp("Street_NeonPink", STREET, (5410, 820, 280), 260.0, (1.0, 0.2, 0.6), 700.0, shadows=False)
+    lamp("Street_NeonBlue", STREET, (4950, 920, 440), 320.0, (0.2, 0.5, 1.0), 700.0, shadows=False)
+    lamp("Street_NeonRed", STREET, (5080, 920, 330), 300.0, (1.0, 0.25, 0.1), 700.0, shadows=False)
+    lamp("Street_BarWindows", STREET, (5050, 800, 160), 90.0, (1.0, 0.65, 0.25), 800.0, shadows=False)
+    lamp("Street_HomeWindow", STREET, (10150, 0, 500), 260.0, (1.0, 0.7, 0.35), 900.0)
+    lamp("Street_HomePorch", STREET, (10120, 0, 260), 120.0, (1.0, 0.75, 0.45), 500.0)
+    lamp("Street_BusInside", STREET, (-100, 190, 200), 220.0, (1.0, 0.85, 0.55), 800.0, shadows=False)
+    moon_dir = (0.82, -0.38, 0.42)
+    moon = actors.spawn_actor_from_class(unreal.DirectionalLight, V(STREET, 5000, 0, 3000),
+                                         unreal.MathLibrary.make_rot_from_x(unreal.Vector(-moon_dir[0], -moon_dir[1], -moon_dir[2])))
+    moon.set_actor_label("Street_Moon")
+    mc = moon.get_component_by_class(unreal.DirectionalLightComponent)
+    mc.set_editor_property("intensity", STREET_MOON_LUX)
+    mc.set_editor_property("light_color", unreal.Color(r=150, g=180, b=255, a=255))
+    mc.set_editor_property("volumetric_scattering_intensity", 0.0)   # the air of every other set stays dark
+    mc.set_editor_property("atmosphere_sun_light", False)
+    channels = unreal.LightingChannels()   # the moon is the street's alone: channel 2, which only the street takes
+    channels.set_editor_property("channel0", False)
+    channels.set_editor_property("channel2", True)
+    mc.set_editor_property("lighting_channels", channels)
+    for actor in actors.get_all_level_actors():
+        if isinstance(actor, unreal.StaticMeshActor) and actor.get_actor_label().startswith("Street_"):
+            both = unreal.LightingChannels()   # the trees take the moon only: a lamp in a canopy turned it lime
+            both.set_editor_property("channel0", "_StTreeStreet_" not in actor.get_actor_label())
+            both.set_editor_property("channel2", True)
+            actor.static_mesh_component.set_editor_property("lighting_channels", both)
+
+    # the edges: nobody walks off the street (unseen walls at the gardens' backs and both ends)
+    for label, centre, size in (("N", (4800, -1650, 200), (13000, 100, 400)), ("S", (4800, 1650, 200), (13000, 100, 400)),
+                                ("W", (-1650, 0, 200), (100, 3300, 400)), ("E", (10750, 0, 200), (100, 3300, 400))):
+        edge = box("Street_Edge_" + label, STREET, centre, size, PAINT, shadow=False)
+        edge.set_actor_hidden_in_game(True)
+
+    # marks: off the bus (he faces up the street), and his door (the walk ends here and the night cuts in)
+    mark("Mark_StreetBus", STREET, (330, 395, 14), -12)
+    mark("Mark_StreetDoor", STREET, (STREET_DOOR_X, 0, 13), 0)
+    sky("Street", (STREET[0] + 5000, STREET[1], 0.0), moon=(moon_dir[0] * 6000, moon_dir[1] * 6000, moon_dir[2] * 6000), radius=9500.0)
+
+
+build_street_lane()
+
 # ------------------------------------------------------------------------------------------------ the look that holds across every cut
 ppv = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
 ppv.set_actor_label("Look_Global")

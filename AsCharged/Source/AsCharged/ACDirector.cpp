@@ -1285,6 +1285,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			Pose(Brother, EACPose::Idle);
 		}
 		CutToPlayer();
+		EnterStreet();   // the street first, when the map has it (ACStreet.cpp)
 		break;
 
 	case EACBeat::DuelOne:
@@ -3433,6 +3434,7 @@ void AACDirector::TickBeat(float Step)
 
 	case EACBeat::Home:
 	{
+		if (TickStreet(Step)) { break; }   // the street until his door (ACStreet.cpp)
 		// One warm room. Nothing is asked of the player but to walk through it.
 		const AActor* Table = Find(TEXT("Mark_HomeTable"));
 		const AActor* Stairs = Find(TEXT("Mark_HomeStairs"));
