@@ -4089,3 +4089,24 @@ apart and turned differently: joining them is a rebuild of the street, not an ev
 without hardware ray tracing (a planar reflection needs a renderer setting that recompiles every shader).
 **Tested and not.** Built; framed in the editor: Vee's kneel and hand, the phone at four turns, the plea with the gallery,
 the street with the bus and lamps. Development package at 22:40 running for his play. No paid calls.
+
+### 2026-11-15, 22:50 to 23:25 by the PC clock: his fourth play; the three sessions' work on one branch (claude-main, driving)
+**What the human asked.** After the 22:47 build: "are you sure these are the latest changes? We didn't accidentally roll
+our code back?" Several fixes had been checked in the editor only, and the package does some things differently.
+**What was found and done.**
+- Nothing was rolled back. The resume click still fired the exhibits' shots because the new settings menu lets a held film
+  go by its own path: now, for half a second after any hold ends (seen as a gap in the director's ticks), a press is not
+  his answer, whatever path let it go. The judge and Axon "overlapping" was that shot cutting to the next count under
+  Axon's line: voices now stop at the exhibits' cuts.
+- Axon's plead in the package ran fast and snapped back when played once: looped again, on its own slowed clock.
+- The gavel's close-ups focus on the gavel (the court's shallow focus had blurred it). Each lantern has a lit bulb.
+- His front door opens on a few metres of his own hall, papered and lit, that he walks into before the house's hall takes
+  over (a street guardrail laid that afternoon stood across the doorway; moved behind it).
+- Vee: her kneeling clip again, with a quarter turn applied in packaged builds only (`ac.VeeKneelPkgTurn`, 90): not seen in
+  a package (the package's own test run stalled at its first-launch hardware benchmark). His console can set it live.
+- Leaving for the desktop goes black at once.
+- Merged: the settings and title-menu session's branch (one APPLY, the frame limit kept, the upscaler's plugins packaged
+  for Development builds, larger type) and the fights session's branch `lane/fight` (the bars, Axon's feet mark, the roof
+  on Vee's guard-break system, floor blood that shows, lamps that can be shot out, Shift a quick step).
+**Tested and not.** Built; framed in the editor (the door driven by script); the 23:20 Development package running for his
+play has everything but the fights branch. Not played by him yet. No paid calls.
