@@ -1487,7 +1487,7 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 			UACSoundBank::Play(this, TEXT("thud_wood"), 0.6f, 1.3f, 0.1f);
 		}
 	}
-	static UMaterialInterface* Hole = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/M_FXBulletHole.M_FXBulletHole"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	static UMaterialInterface* Hole = []() { UMaterialInterface* Found = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/FX/M_FXBulletHole.M_FXBulletHole"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();   // rooted once: a raw static dangled after a collection (claude-fg's crash report, Nov 15)
 	if (Hole && Hit.GetComponent())
 	{
 		const float Size = FMath::FRandRange(4.5f, 6.5f);
@@ -1528,7 +1528,7 @@ void AACPlayer::RoomTakesShot(const FHitResult& Hit)
 		}
 		// and the lamp itself shatters (his note, Nov 14 evening: "only wish it actually shattered too"): its shade and
 		// bulb are gone in a burst of glass
-		static UNiagaraSystem* Glass = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		static UNiagaraSystem* Glass = []() { UNiagaraSystem* Found = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();   // rooted once: a raw static dangled after a collection (claude-fg's crash report, Nov 15)
 		if (Glass)
 		{
 			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Glass, Best->GetComponentLocation(), FRotator(90.0f, 0.0f, 0.0f));

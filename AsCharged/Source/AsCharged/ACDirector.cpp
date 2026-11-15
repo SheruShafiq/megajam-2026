@@ -422,7 +422,7 @@ void AACDirector::TickAmbush(float Step)
 	{
 		UACSoundBank::Play(this, TEXT("splash"), 0.32f, 1.0f, 0.06f);   // 0.7 was too loud (his second play)
 		// and the water itself, from his hands (his second play: "a particle effect on the sink for water")
-		static UNiagaraSystem* Water = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		static UNiagaraSystem* Water = []() { UNiagaraSystem* Found = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();   // rooted once: a raw static dangled after a collection (claude-fg's crash report, Nov 15)
 		if (Water && Player->GetMesh())
 		{
 			const FVector Hands = (Player->GetMesh()->GetBoneLocation(TEXT("hand_l")) + Player->GetMesh()->GetBoneLocation(TEXT("hand_r"))) * 0.5f;
@@ -443,6 +443,10 @@ void AACDirector::TickAmbush(float Step)
 	if (StepIndex == 1 && StepTime >= 1.9f && StepTime - Step < 1.9f)
 	{
 		UACSoundBank::Play(this, TEXT("stair_creak"), 0.4f, 1.0f, 0.04f);   // close behind him: the room's door is 9 m off
+		if (UAudioComponent* Water = WashWater.Get())
+		{
+			Water->FadeOut(0.3f, 0.0f);   // A10: the water stops as she comes
+		}
 		StageDirection(TEXT("(a board, behind him)"));
 
 	}
@@ -458,7 +462,13 @@ void AACDirector::TickAmbush(float Step)
 			Player->SetAgency(EACAgency::None);
 			Player->SetActorRotation(Wash->GetActorRotation());
 			UACSoundBank::Play(this, TEXT("cloth"), 0.5f);
-			UACSoundBank::Play(this, TEXT("jug_pour"), 0.45f);   // water poured from the jug: a washstand has no tap
+			// A10 (his second play: "a tap and running water"; claude-sound's water_run): a washstand has no tap, so the jug's
+			// pour runs on while he washes, and stops as the board gives behind him
+			WashWater = UACSoundBank::PlayHeld(this, TEXT("water_run"), 0.55f);
+			if (!WashWater.IsValid())
+			{
+				UACSoundBank::Play(this, TEXT("jug_pour"), 0.45f);
+			}
 			if (UNiagaraSystem* Pour = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet))
 			{
 				const FVector Bowl = Wash->GetActorLocation() + Wash->GetActorForwardVector() * 40.0f + FVector(0.0f, 0.0f, 10.0f);
@@ -571,7 +581,7 @@ void AACDirector::TickArgument()
 	{
 		return;
 	}
-	if (Beat == EACBeat::DuelOne)
+	if (Beat == EACBeat::DuelOne && !bAmbush)   // not at the washstand: her count is the last take's until the fight resets it (a second night said "Vee?" as he washed)
 	{
 		// He never strikes, and he says why. Her first blows met: he asks; she says nothing until her fourth string.
 		const int32 Met = Wife->GetParriedCount();
@@ -2267,7 +2277,7 @@ void AACDirector::Tick(float DeltaSeconds)
 			if (bThere && (NowSmall >= NextPlateSteam || NextPlateSteam - NowSmall > 3.0))
 			{
 				NextPlateSteam = NowSmall + 0.7;
-				static UNiagaraSystem* PlateSteam = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Steam.NS_Steam"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+				static UNiagaraSystem* PlateSteam = []() { UNiagaraSystem* Found = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Steam.NS_Steam"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();   // rooted once: a raw static dangled after a collection (claude-fg's crash report, Nov 15)
 				if (PlateSteam)
 				{
 					UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), PlateSteam, Plate->GetActorLocation() + FVector(0, 0, 6.0f), FRotator(90.0f, 0.0f, 0.0f), FVector(0.6f));
@@ -3415,7 +3425,11 @@ void AACDirector::TickBeat(float Step)
 			}
 			SetFire(true);
 			UACSoundBank::Play(this, TEXT("ignite"), 0.7f);
-			UACSoundBank::Ambience(this, TEXT("amb_fire"), 0.8f, 0.6f);   // the fire is heard from when it is lit (his note 43)
+			// A12 (his note 43: nothing heard before the flame; claude-sound): at the lighting, the house takes (wood and plaster
+			// giving, the whoomph) and the fire climbs inside its walls; the roar grows out of it over eight seconds
+			UACSoundBank::Play(this, TEXT("fire_take"), 0.9f);
+			UACSoundBank::Play(this, TEXT("fire_walls"), 0.8f);
+			UACSoundBank::Ambience(this, TEXT("amb_fire"), 0.8f, 8.0f);
 			if (Player)
 			{
 				// A12, his note 43 ("a weird pose as soon as you set the house ablaze"): the match's last frame, crouched at the
@@ -3455,7 +3469,7 @@ void AACDirector::TickBeat(float Step)
 			if (NowPot >= NextPuff || NextPuff - NowPot > 5.0)
 			{
 				NextPuff = NowPot + 0.5;
-				static UNiagaraSystem* Steam = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Steam.NS_Steam"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+				static UNiagaraSystem* Steam = []() { UNiagaraSystem* Found = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Steam.NS_Steam"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();   // rooted once: a raw static dangled after a collection (claude-fg's crash report, Nov 15)
 				if (Steam)
 				{
 					UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Steam, Pot->GetActorLocation() + FVector(0, 0, 18.0f), FRotator(90.0f, 0.0f, 0.0f));

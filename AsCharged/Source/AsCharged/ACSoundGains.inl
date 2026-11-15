@@ -7,9 +7,11 @@ static const TPair<const TCHAR*, float> SoundGains[] = {
 	{ TEXT("amb_home"), 0.3427f },   // room, -16.7 dBFS, -9.3 dB
 	{ TEXT("amb_roof"), 0.5121f },   // air, -15.2 dBFS, -5.8 dB
 	{ TEXT("amb_room"), 1.8093f },   // room, -31.2 dBFS, +5.2 dB
+	{ TEXT("amb_street"), 0.7955f },   // air, -19.0 dBFS, -2.0 dB
 	{ TEXT("bullet_hit"), 0.9454f },   // impact, -18.5 dBFS, -0.5 dB
 	{ TEXT("bullet_hit_2"), 0.9183f },   // impact, -18.3 dBFS, -0.7 dB
 	{ TEXT("burn_sizzle"), 1.1080f },   // foley, -24.9 dBFS, +0.9 dB
+	{ TEXT("bus_away"), 0.2946f },   // foley, -13.4 dBFS, -10.6 dB
 	{ TEXT("car_wet"), 0.2928f },   // foley, -13.3 dBFS, -10.7 dB
 	{ TEXT("casing"), 1.3581f },   // whoosh, -24.7 dBFS, +2.7 dB
 	{ TEXT("casing_2"), 1.0582f },   // whoosh, -22.5 dBFS, +0.5 dB
@@ -27,6 +29,8 @@ static const TPair<const TCHAR*, float> SoundGains[] = {
 	{ TEXT("exhibit_shot"), 0.9289f },   // gunfire, -15.4 dBFS, -0.6 dB
 	{ TEXT("fall"), 1.0752f },   // impact, -19.6 dBFS, +0.6 dB
 	{ TEXT("fall_2"), 0.8242f },   // impact, -17.3 dBFS, -1.7 dB
+	{ TEXT("fire_take"), 0.4650f },   // story, -12.3 dBFS, -6.7 dB
+	{ TEXT("fire_walls"), 1.1769f },   // foley, -25.4 dBFS, +1.4 dB
 	{ TEXT("flee"), 1.1768f },   // whoosh, -23.4 dBFS, +1.4 dB
 	{ TEXT("gallery"), 0.3815f },   // crowd, -12.6 dBFS, -8.4 dB
 	{ TEXT("gallery_gasp"), 0.3188f },   // crowd, -11.1 dBFS, -9.9 dB
@@ -84,12 +88,14 @@ static const TPair<const TCHAR*, float> SoundGains[] = {
 	{ TEXT("music_court"), 0.5684f },   // music, -11.1 dBFS, -4.9 dB
 	{ TEXT("music_duel"), 0.5485f },   // music, -10.8 dBFS, -5.2 dB
 	{ TEXT("music_home"), 0.5726f },   // music, -11.2 dBFS, -4.8 dB
+	{ TEXT("neon_hum"), 0.7903f },   // foley, -22.0 dBFS, -2.0 dB
 	{ TEXT("parry"), 0.5115f },   // impact, -13.2 dBFS, -5.8 dB
 	{ TEXT("parry_2"), 0.7433f },   // impact, -16.4 dBFS, -2.6 dB
 	{ TEXT("parry_3"), 0.8222f },   // impact, -17.3 dBFS, -1.7 dB
 	{ TEXT("parry_heavy"), 0.6372f },   // impact, -15.1 dBFS, -3.9 dB
 	{ TEXT("parry_heavy_2"), 0.4834f },   // impact, -12.7 dBFS, -6.3 dB
 	{ TEXT("parry_heavy_3"), 0.5403f },   // impact, -13.7 dBFS, -5.3 dB
+	{ TEXT("phone_hangup"), 0.3761f },   // foley, -15.5 dBFS, -8.5 dB
 	{ TEXT("phone_ring"), 0.5909f },   // story, -14.4 dBFS, -4.6 dB
 	{ TEXT("piano_note"), 0.4929f },   // story, -12.9 dBFS, -6.1 dB
 	{ TEXT("pistol"), 0.7839f },   // gunfire, -13.9 dBFS, -2.1 dB
@@ -116,12 +122,15 @@ static const TPair<const TCHAR*, float> SoundGains[] = {
 	{ TEXT("step_wood2"), 0.8490f },   // foley, -22.6 dBFS, -1.4 dB
 	{ TEXT("swing"), 1.3048f },   // whoosh, -24.3 dBFS, +2.3 dB
 	{ TEXT("swing_2"), 0.8587f },   // whoosh, -20.7 dBFS, -1.3 dB
+	{ TEXT("tap_off"), 0.5330f },   // foley, -18.5 dBFS, -5.5 dB
+	{ TEXT("tap_on"), 1.0321f },   // foley, -24.3 dBFS, +0.3 dB
 	{ TEXT("tap_run"), 0.5926f },   // foley, -19.5 dBFS, -4.5 dB
 	{ TEXT("tell"), 1.2351f },   // whoosh, -23.8 dBFS, +1.8 dB
 	{ TEXT("thud_wood"), 1.4204f },   // impact, -22.0 dBFS, +3.0 dB
 	{ TEXT("ui_key"), 1.1825f },   // ui, -29.5 dBFS, +1.5 dB
 	{ TEXT("ui_paper"), 1.1681f },   // ui, -29.3 dBFS, +1.3 dB
 	{ TEXT("ui_stamp"), 0.6406f },   // ui, -24.1 dBFS, -3.9 dB
+	{ TEXT("water_run"), 0.8236f },   // foley, -22.3 dBFS, -1.7 dB
 	{ TEXT("wax_squeak"), 0.4339f },   // foley, -16.7 dBFS, -7.3 dB
 	{ TEXT("whizz"), 1.1697f },   // whoosh, -23.4 dBFS, +1.4 dB
 	{ TEXT("whizz_2"), 0.9128f },   // whoosh, -21.2 dBFS, -0.8 dB

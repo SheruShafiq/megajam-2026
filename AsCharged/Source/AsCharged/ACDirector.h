@@ -118,6 +118,7 @@ public:
 	float PromptHold01 = 0.0f;
 	float MatchHeld = 0.0f;
 	TWeakObjectPtr<class UAudioComponent> FireRing;
+	TWeakObjectPtr<class UAudioComponent> WashWater;   // A10 (claude-sound's water_run): the pour running on while he washes
 	void StrikeMatch(class AACPlayer* Player);
 	/** Idea 80: this scene's keys, for the pause screen (the last key line shown in it). */
 	FString SceneKeys;

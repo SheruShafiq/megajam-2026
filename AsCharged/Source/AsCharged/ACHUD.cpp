@@ -1624,8 +1624,12 @@ void AACHUD::DrawHUD()
 	}
 
 	// Someone fighting him and out of the picture (his notes 6 and 10, Nov 14: two against one with a close camera):
-	// a small mark at the picture's edge, toward them, brighter as they wind up.
-	if (Player && !bFilm && !Player->IsDead() && Player->GetAgency() == EACAgency::Fight)
+	// a mark toward them, brighter as they wind up. Never over black, a cut or the menu (a review saw it stay on the
+	// black death screen).
+	static TAutoConsoleVariable<int32> CVarACFoeMarker(TEXT("ac.FoeMarker"), 1,
+		TEXT("1: a solid arrowhead on a ring round the middle of the picture, toward a foe out of it (Nov 15: the chevron at the edge read as a stray \"L\" beside the keys). 0: the chevron at the picture's edge."));
+	const bool bPictureShown = !bBars && !(Director && (Director->Black > 0.02f || Director->bMenu));
+	if (Player && !bFilm && bPictureShown && !Player->IsDead() && Player->GetAgency() == EACAgency::Fight)
 	{
 		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
 		{
@@ -1652,8 +1656,21 @@ void AACHUD::DrawHUD()
 			const FVector2D Pin(W * 0.5f + Dir.X * Scale, H * 0.5f + Dir.Y * Scale);
 			const float Warn = Foe->IsTelling() ? 1.0f : 0.55f;
 			const FLinearColor Mark(0.95f, Foe->IsTelling() ? 0.35f : 0.9f, Foe->IsTelling() ? 0.25f : 0.85f, 0.85f * Warn + 0.15f);
-			// a chevron: two short strokes meeting at the point nearest them
 			const FVector2D Side(-Dir.Y, Dir.X);
+			if (CVarACFoeMarker.GetValueOnGameThread() != 0)
+			{
+				// A solid, notched arrowhead on a ring round the middle, pointing out toward them: where the eye is in a
+				// fight, never in a corner beside the keys, and no letter (his note: the open chevron at the bottom left,
+				// pointing down and aside, was a stray "L" before the key row). Still; a little larger as they wind up.
+				const float Ring = 0.34f * H, Long = (Foe->IsTelling() ? 26.0f : 21.0f) * S, Half = Long * 0.62f;
+				const FVector2D Tip = FVector2D(W * 0.5f, H * 0.5f) + Dir * (Ring + Long);
+				const FVector2D Wing = Tip - Dir * Long, Notch = Tip - Dir * (Long * 0.62f);
+				const FVector2D Off(1.5f * S, 1.5f * S);
+				Quad(Tip + Off, Wing + Side * Half + Off, Notch + Off, Wing - Side * Half + Off, FLinearColor(0.0f, 0.0f, 0.0f, Mark.A * 0.6f));
+				Quad(Tip, Wing + Side * Half, Notch, Wing - Side * Half, Mark);
+				continue;
+			}
+			// ac.FoeMarker 0, the first mark: a chevron at the edge, two short strokes meeting at the point nearest them
 			const float L = 13.0f * S;
 			for (int32 Arm = -1; Arm <= 1; Arm += 2)
 			{

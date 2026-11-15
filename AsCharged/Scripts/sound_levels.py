@@ -30,7 +30,7 @@ def kind(name):
         return None
     if name.startswith("music_"):
         return "music"
-    if name in ("amb_roof", "amb_dream"):
+    if name in ("amb_roof", "amb_dream", "amb_street"):   # amb_street: claude-sound's WIRING.md
         return "air"    # open air: the roof's distant cars (his note 39: "awesome") stay above an indoor room's tone
     if name.startswith("amb_"):
         return "room"
@@ -48,7 +48,7 @@ def kind(name):
         return "whoosh"
     if name.startswith("gallery"):
         return "crowd"
-    if name.startswith(("phone_ring", "ignite", "piano_note")):
+    if name.startswith(("phone_ring", "ignite", "piano_note", "fire_take")):   # fire_take: claude-sound's WIRING.md
         return "story"
     return "foley"   # steps, cloth, chair, door, creak, water, clocks, drips, the car, wax, the burn
 
