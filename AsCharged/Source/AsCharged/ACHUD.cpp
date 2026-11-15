@@ -478,6 +478,29 @@ int32 AACHUD::HeldLineAt(const FVector2D& Position, float Top, int32 Count) cons
 	return -1;
 }
 
+// His play, Nov 16 00:00: "if they don't for too long ... just make it more prominent for a moment for them to realise
+// what we are asking them to do": a prompt left unanswered swells and brightens for a moment, then again, until answered.
+static TAutoConsoleVariable<float> CVarACNagAfter(TEXT("ac.NagAfter"), 5.0f, TEXT("Seconds a prompt waits unanswered before it is made prominent for a moment (0: never)."));
+static TAutoConsoleVariable<float> CVarACNagEvery(TEXT("ac.NagEvery"), 6.0f, TEXT("Seconds between the moments an unanswered prompt is made prominent."));
+static TAutoConsoleVariable<float> CVarACNagSize(TEXT("ac.NagSize"), 0.6f, TEXT("How much larger an unanswered prompt grows at its moment (0.6: 60%)."));
+
+// 0..1..0 over a moment and a half, every ac.NagEvery seconds once ac.NagAfter have gone by (0 the rest of the time).
+float ACNagFor(float Waited)
+{
+	const float After = CVarACNagAfter.GetValueOnGameThread();
+	if (After <= 0.0f || Waited < After)
+	{
+		return 0.0f;
+	}
+	const float Cycle = FMath::Fmod(Waited - After, FMath::Max(CVarACNagEvery.GetValueOnGameThread(), 1.6f));
+	return Cycle < 1.5f ? FMath::Sin(PI * Cycle / 1.5f) : 0.0f;
+}
+
+float ACNagSize()
+{
+	return CVarACNagSize.GetValueOnGameThread();
+}
+
 static TAutoConsoleVariable<int32> CVarACKeyCaps(TEXT("ac.KeyCaps"), 0, TEXT("1: the key row as caps (before Nov 14 evening); 0: one pencilled line."));
 
 void AACHUD::Keys(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color)
@@ -1480,6 +1503,15 @@ void AACHUD::DrawHUD()
 		if (!Director->Prompt.IsEmpty())
 		{
 			const float Pulse = 0.55f + 0.45f * FMath::Abs(FMath::Sin(static_cast<float>(RealNow) * 3.0f));
+			static FString AskedSeen;
+			static double AskedAt = 0.0;
+			if (Director->Prompt != AskedSeen)
+			{
+				AskedSeen = Director->Prompt;
+				AskedAt = RealNow;
+			}
+			const float Nag = Director->PromptHold01 > 0.0f ? 0.0f : ACNagFor(static_cast<float>(RealNow - AskedAt));
+			const float Grow = 1.0f + ACNagSize() * Nag;
 			// The first word is the key; anything after it says what the key does here.
 			FString Key, Verb;
 			if (!Director->Prompt.Split(TEXT(" "), &Key, &Verb))
@@ -1501,11 +1533,11 @@ void AACHUD::DrawHUD()
 				Button.ReplaceInline(TEXT("LMB"), TEXT("LEFT MOUSE"));   // his wife did not know LMB meant the left mouse button
 				Button.ReplaceInline(TEXT("RMB"), TEXT("RIGHT MOUSE"));
 				const FString Note = Button + TEXT(" \u2014 ") + Verb.TrimStartAndEnd().ToUpper();
-				Pencil(Note, W * 0.5f, H * (bBars ? 0.93f : 0.91f), 30.0f, FLinearColor(0.93f, 0.91f, 0.86f, 1.0f), 0, static_cast<float>(FPlatformTime::Seconds() - PromptAt) / (0.045f * Note.Len()), 82);
+				Pencil(Note, W * 0.5f, H * (bBars ? 0.93f : 0.91f) - 14.0f * S * Nag, 30.0f * Grow, FMath::Lerp(FLinearColor(0.93f, 0.91f, 0.86f, 1.0f), FLinearColor(1.0f, 0.32f, 0.22f, 1.0f), 0.7f * Nag), 0, static_cast<float>(FPlatformTime::Seconds() - PromptAt) / (0.045f * Note.Len()), 82);
 			}
 			else
 			{
-				TypeAt(Key.ToLower() + TEXT("  ") + Verb.TrimStartAndEnd(), W * 0.5f, H * (bBars ? 0.94f : 0.92f), 24.0f, FLinearColor(0.95f, 0.93f, 0.88f, 0.55f + 0.4f * Pulse), TEXT("TypedItalic"), 60, 0);
+				TypeAt(Key.ToLower() + TEXT("  ") + Verb.TrimStartAndEnd(), W * 0.5f, H * (bBars ? 0.94f : 0.92f) - 14.0f * S * Nag, 24.0f * Grow, FMath::Lerp(FLinearColor(0.95f, 0.93f, 0.88f, 0.55f + 0.4f * Pulse), FLinearColor(1.0f, 0.32f, 0.22f, 1.0f), 0.7f * Nag), TEXT("TypedItalic"), 60, 0);
 			}
 		}
 		if (!Director->Credit.IsEmpty())

@@ -317,7 +317,7 @@ bool AACDirector::TickStreet(float Step)
 	}
 
 	// the call: one line at a time, never over itself; a line with no recording yet is shown for its reading time
-	if (StreetLine <= StreetLines && StreetClock >= StreetNextAt && !UACSoundBank::IsSpeaking(this) && FPlatformTime::Seconds() >= VoiceEndsAt)
+	if (StreetLine <= StreetLines && StreetClock >= StreetNextAt && !UACSoundBank::IsSpeaking(this) && GetWorld()->GetAudioTimeSeconds() >= VoiceEndsAt)
 	{
 		if (StreetLine < StreetLines)
 		{

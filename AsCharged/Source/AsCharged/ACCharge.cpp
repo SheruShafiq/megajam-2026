@@ -2269,7 +2269,18 @@ bool AACCharge::Bark()
 	{
 		for (int32 N = 1; N <= 10; ++N)
 		{
+			if (N == 4)
+			{
+				continue;   // "Why me?!" was made howled: his play, Nov 16 00:00, "the random wolf howl like goofy 'Owwww'" (he picked it out)
+			}
 			BarkBag.Insert(N, FMath::RandRange(0, BarkBag.Num()));
+		}
+		if (BarksSaid == 0)
+		{
+			// his play, Nov 16 00:00: after "You put her in my house!" the first thing he screams is "I loved her!" (a random
+			// "He was my brother!" there did not follow); the rest in any order
+			BarkBag.Remove(1);
+			BarkBag.Add(1);
 		}
 	}
 	const FName Line(*FString::Printf(TEXT("gr_clyde_bark_%d"), BarkBag.Pop()));
@@ -3462,6 +3473,10 @@ void AACCharge::EndPlay(const EEndPlayReason::Type Reason)
 
 // ------------------------------------------------------------------------------------------------ over the picture
 
+float ACNagFor(float Waited);   // ACHUD.cpp: an unanswered prompt's moment of prominence, 0..1..0
+float ACNagSize();
+static TAutoConsoleVariable<int32> CVarChargeNagKills(TEXT("ac.NagKills"), 50, TEXT("The 141: after this many dead with his fury never used (Q), or the katana held and never thrown (F), the key is shown large for a moment, again and again."));
+
 void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him, AACHUD* Hud)
 {
 	AACCharge* Charge = Get(Him);
@@ -3756,10 +3771,36 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him, AACHUD* Hud)
 		const float Taken = static_cast<float>(Real - Charge->ArmAt);
 		Hud->TypeAt(Hand, Right, Under, 17.0f, Taken < 0.6f && Charge->Arm != EArm::Pistol ? FMath::Lerp(Ink, Paper, Taken / 0.6f) : Paper, TEXT("TypedBold"), 60, 1);
 		const float Ready = FMath::Clamp(1.0f - static_cast<float>((Charge->SuperReadyAt - Real) / FMath::Max(CVarChargeSuperCooldown.GetValueOnGameThread(), 1.0f)), 0.0f, 1.0f);
+		// (his play, Nov 16 00:00: "if the user doesn't use Q, or F and they have killed like 50 people already highlight it
+		// for them more prominently"): never used and fifty down, or ready and left a while, the key comes up large for a
+		// moment, mid-screen, and again every few seconds until it is used (ac.NagKills, ac.NagEvery, ac.NagSize)
+		const int32 NagKills = CVarChargeNagKills.GetValueOnGameThread();
+		float QNag = 0.0f;
+		if (Ready >= 1.0f && !Charge->bSuper)
+		{
+			const float Left = static_cast<float>(Real - FMath::Max(Charge->SuperReadyAt, Charge->SuperAt));
+			if (Charge->Supers == 0 ? Charge->Count >= NagKills : Left > 14.0f)
+			{
+				QNag = ACNagFor(1000.0f + static_cast<float>(Real));
+			}
+		}
+		float FNag = 0.0f;
+		if (Charge->Arm == EArm::Sword && Charge->KillsBy[static_cast<int32>(EKill::Thrown)] == 0 && Charge->Count >= NagKills && Real - Charge->ArmAt > 4.0)
+		{
+			FNag = ACNagFor(1003.0f + static_cast<float>(Real));   // a few seconds out of step with the fury's
+		}
+		if (QNag > 0.0f)
+		{
+			Hud->TypeAt(TEXT("Q   FURY"), W * 0.5f, H * 0.70f - 10.0f * S * QNag, 30.0f * (1.0f + ACNagSize() * QNag), FLinearColor(1.0f, 0.2f, 0.12f, QNag), TEXT("TypedBold"), 200, 0);
+		}
+		if (FNag > 0.0f)
+		{
+			Hud->TypeAt(TEXT("F   THROW THE KATANA"), W * 0.5f, H * 0.64f - 10.0f * S * FNag, 28.0f * (1.0f + ACNagSize() * FNag), FLinearColor(1.0f, 0.2f, 0.12f, FNag), TEXT("TypedBold"), 160, 0);
+		}
 		if (Ready >= 1.0f && !Charge->bSuper)
 		{
 			const float Pulse = 0.6f + 0.4f * FMath::Sin(Real * 6.0);
-			Hud->TypeAt(TEXT("Q   FURY"), Right, Under + 26.0f * S, 20.0f, FLinearColor(0.95f, 0.15f, 0.1f, Pulse), TEXT("TypedBold"), 200, 1);
+			Hud->TypeAt(TEXT("Q   FURY"), Right, Under + 26.0f * S, 20.0f * (1.0f + 0.5f * QNag), FLinearColor(0.95f, 0.15f, 0.1f, FMath::Max(Pulse, QNag)), TEXT("TypedBold"), 200, 1);
 		}
 		else
 		{

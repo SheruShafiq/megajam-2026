@@ -969,6 +969,9 @@ bool AACDirector::WarmUpTick()
 	PipelineStateCache::PrecachePSOsBoostToHighestPriority(false);
 	if (FAudioDeviceHandle Device = GetWorld()->GetAudioDevice())
 	{
+		// (his play, Nov 16 00:00: "as soon as the game loaded in I heard an enormous scream": a cry the muted tour set off,
+		// still playing when the sound came back. Nothing from the tour is heard: the title starts its own sound after.)
+		Device->StopAllSounds(true);
 		Device->SetTransientPrimaryVolume(1.0f);
 	}
 	SetFire(false);
@@ -1667,10 +1670,13 @@ const AActor* AACDirector::SpeakerActor() const
 // The voice waits' clock: the world's undilated time. In play that is real time (a line plays at its own speed through
 // slow motion and hitstop); in a fixed-step recording (-benchmark -fps=30) it follows the frames, so a line is waited
 // out on film as it is in play (Nov 15: a recording ran five times slower than real time and every wait collapsed).
+// (his play, Nov 16 00:00: "the judge got cut off mid dialogue announcing Count 2": real time ran on while the film was
+// held and his line was paused with it, so on resume the gavel swung at once and the cut stopped him. The world's audio
+// clock stops when the game is held, as the voices do, and is never dilated; it follows the frames in a fixed-step run.)
 static double VoiceClock(const UObject* Context)
 {
 	const UWorld* World = Context ? Context->GetWorld() : nullptr;
-	return FApp::UseFixedTimeStep() && World ? World->GetRealTimeSeconds() : FPlatformTime::Seconds();
+	return World ? World->GetAudioTimeSeconds() : FPlatformTime::Seconds();
 }
 
 void AACDirector::Say(const TCHAR* Who, const TCHAR* What)
@@ -2982,8 +2988,10 @@ void AACDirector::TickBeat(float Step)
 			Gavel();
 			NextStep();
 		}
-		else if (StepIndex == 4 && StepTime >= 0.06f)
+		else if (StepIndex == 4 && StepTime >= 0.06f && (!UACSoundBank::IsSpeaking(this) || StepTime >= 4.0f))
 		{
+			// (and never over the judge's own words: a line that began late, its file still loading on a first run, is
+			// heard to its end before the cut stops the voices)
 			// The cut lands on the blow, two frames after it (Nov 13, the human: the cut came "half a second too soon or too
 			// late" against the sound: it waited 0.38 s, timed by the game's clock while the sound kept real time).
 			switch (Beat)

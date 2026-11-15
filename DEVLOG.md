@@ -4130,3 +4130,22 @@ Axon still swings his arms twice: "let him stay in that leaning against the shel
   A real walk-in would need the house's front rebuilt with an opening, not possible before the 01:00 freeze.
 **Tested and not.** Built; in the editor: the door walked by script (dark doorway, the fade into the hall), the fire beat
 with the test hand (Clyde standing still); Vee's turn in the package (above). Not played by him yet. No paid calls.
+
+### 2026-11-16, 00:10 to 00:40 by the PC clock: his sixth play, the last before the freeze (claude-main, driving)
+**What the human asked.** "As soon as the game loaded in I heard an enormous scream"; the judge cut off mid-line on count
+two and the cut to Axon; Clyde's "You put her in my house!" followed by "He was my brother!" (he wants "I loved her!"
+next); the "goofy wolf howl" still in the 141; an input asked for and not given for too long should be made prominent
+for a moment, and Q and F in the 141 once fifty are down and they were never used. Vee "good enough". He is ready to submit.
+**What was found and done.**
+- The scream: the load's warm-up tour (the sound muted) wakes Vee and Axon with their weapons; a cry it set off was still
+  playing when the sound came back. Every sound is stopped before it comes back; the title starts its own.
+- Count two: the voice waits ran on real time, which goes on while the film is held and the line is paused with it; on
+  resume the gavel swung at once and the cut stopped the voice. They now run on the world's audio clock, which stops when
+  the game is held. And a count's cut waits until the judge has finished speaking (a line that started late, its file
+  still loading on a first run, is heard to its end).
+- His first scream in the 141 after the entrance line is always "I loved her!".
+- The howl: he picked it from two folders of every cry the scene plays: Clyde's "Why me?!", made howled. Out of the rotation.
+- An unanswered prompt swells and reddens for a moment after 5 s, again every 6 s (`ac.NagAfter`, `ac.NagEvery`,
+  `ac.NagSize`); in the 141, Q FURY and F THROW THE KATANA come up large mid-screen once 50 are down and never used (`ac.NagKills`).
+**Tested and not.** Built and packaged (Development); the court from count one run in the package with the test hand.
+Two parallel test runs stalled together on a cold shader cache and are not counted. No paid calls.
