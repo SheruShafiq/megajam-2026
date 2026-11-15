@@ -745,10 +745,14 @@ for row in range(4):
         for seat in range(6):
             # the front row: the human's two elders, alternating (Nov 13); the rows behind stay faceless
             who = (unreal.ACBody.ELDER_MAN if (seat + (side > 0)) % 2 else unreal.ACBody.ELDER_WOMAN) if row == 0 else unreal.ACBody.FACELESS
-            # every face on the dock (his play, Nov 15 evening: "all the court attendees are facing left"; they faced the aisle)
+            # his play, Nov 15 evening: first "all the court attendees are facing left" (they faced the aisle), then, all on the
+            # dock, "worse, staring at Clyde ... just have them staring at the judge or some of them looking at Clyde": two in
+            # three face the bench, one in three the dock, each a few degrees their own way
             gx, gy = -520 - row * 110 + 45, side * (250 + seat * 70)
+            tx = -205.0 if (row * 5 + seat * 3 + (side > 0)) % 3 == 0 else 668.0
+            look = max(-40.0, min(40.0, math.degrees(math.atan2(-gy, tx - gx)))) + ((row * 7 + seat * 11) % 9 - 4)
             watcher = fighter("Gallery_%d_%s_%d" % (row, "L" if side > 0 else "R", seat), "/Script/AsCharged.ACExtra", COURT,
-                              (gx, gy), math.degrees(math.atan2(0.0 - gy, -205.0 - gx)), who)
+                              (gx, gy), look, who)
             watcher.set_editor_property("StartPose", "Watch")
 
 # ------------------------------------------------------------------------------------------------ the house: kitchen, hall, stair, landing, bedroom
@@ -1771,8 +1775,12 @@ def build_street_lane():
             meshes_sub.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.BOX)
             eal.save_loaded_asset(mesh)
         actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, V(STREET, e["x_cm"], e["y_cm"], e["z_cm"]), unreal.Rotator(0, 0, 0))
-        actor.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=e["yaw_deg"] + STREET_YAW_FIX.get(piece, 0.0)), False)
+        # (the bus turned to face out of the street: it pulls away the way it came, his play, Nov 15 evening)
+        actor.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=e["yaw_deg"] + STREET_YAW_FIX.get(piece, 0.0) + (180.0 if piece == "StBus" else 0.0)), False)
         actor.set_actor_label("Street_%s_%03d" % (piece, index))
+        if piece == "StBus":
+            actor.set_editor_property("tags", [unreal.Name("StreetBus")])
+            actor.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
         actor.set_actor_scale3d(unreal.Vector(*e["scale"]))
         comp = actor.static_mesh_component
         comp.set_static_mesh(mesh)
@@ -1801,11 +1809,14 @@ def build_street_lane():
     warm = (1.0, 0.72, 0.42)
     for e in layout:
         if e["piece"] == "StreetLamp":   # in the lantern (the lamp's own mesh casts no shadow, so the glass lets it out)
-            lamp("Street_Lamp_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"], STREET_LANTERN), STREET_LAMP_CD, warm, 1700.0)
+            cool = (int(e["x_cm"]) // 1500) % 2 == 1   # every other lamp a cold white (his play, Nov 15 evening: "majority of the street is yellow lighting")
+            lamp("Street_Lamp_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"], STREET_LANTERN), STREET_LAMP_CD * (1.1 if cool else 1.0), (0.72, 0.84, 1.0) if cool else warm, 1700.0)
             kicker("Street_Kick_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"] * 0.5, 330.0), 320.0, warm, 950.0)   # Clyde reads under each lamp
         elif e["piece"] == "StLampB":
             lamp("Street_LampB_%d" % int(e["x_cm"]), STREET, (e["x_cm"], e["y_cm"], 385.0), STREET_LAMP_CD * 1.15, warm, 1800.0)   # at its head (his play, Nov 15 evening: "some of the light sources don't match the lamp locations": it hung 1.9 m off, over the road)
     lamp("Street_NeonPink", STREET, (5410, 820, 280), 260.0, (1.0, 0.2, 0.6), 700.0, shadows=False)
+    lamp("Street_ShopTeal", STREET, (3000, 930, 300), 240.0, (0.2, 0.85, 0.9), 900.0, shadows=False)   # the shut shop's sign, still lit (Nov 15 evening)
+    lamp("Street_RedLamp", STREET, (6650, -900, 260), 200.0, (1.0, 0.18, 0.12), 800.0, shadows=False)   # a red lamp in a front window across the road
     lamp("Street_NeonBlue", STREET, (4950, 920, 440), 320.0, (0.2, 0.5, 1.0), 700.0, shadows=False)
     lamp("Street_NeonRed", STREET, (5080, 920, 330), 300.0, (1.0, 0.25, 0.1), 700.0, shadows=False)
     lamp("Street_BarWindows", STREET, (5050, 800, 160), 90.0, (1.0, 0.65, 0.25), 800.0, shadows=False)
@@ -1906,10 +1917,14 @@ def build_street_lane():
     # the edges: nobody walks off the street (unseen walls at the gardens' backs and both ends)
     for label, centre, size in (("N", (4800, -1650, 200), (13000, 100, 400)), ("S", (4800, 1650, 200), (13000, 100, 400)),
                                 ("W", (-1650, 0, 200), (100, 3300, 400)), ("E", (10750, 0, 200), (100, 3300, 400)),
-                                ("Bus", (200, 0, 200), (100, 3300, 400))):   # his play, Nov 15 evening: "the player can walk around the bus or into the void behind it"
+                                ("Bus", (200, 0, 200), (100, 3300, 400)),   # his play, Nov 15 evening: "the player can walk around the bus or into the void behind it"
+                                # and "more guardrails, I'm just able to walk into the darkness abyss": no further than the
+                                # gardens' walls, and nothing past the line of the houses' fronts at the end
+                                ("GardenN", (5160, -745, 200), (9920, 50, 400)), ("GardenS", (5160, 745, 200), (9920, 50, 400)),
+                                ("HouseLine", (10120, 0, 200), (40, 3300, 400))):
         edge = box("Street_Edge_" + label, STREET, centre, size, PAINT, shadow=False)
         edge.set_actor_hidden_in_game(True)
-        if label == "Bus":
+        if label in ("Bus", "GardenN", "GardenS", "HouseLine"):
             no_column(edge)   # the camera passes it; only his feet are stopped
 
     # marks: off the bus (he faces up the street), and his door (the walk ends here and the night cuts in)

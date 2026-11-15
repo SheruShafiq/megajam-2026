@@ -15,6 +15,7 @@
 #include "ACHUD.h"
 #include "ACSettings.h"
 #include "ACSoundBank.h"
+#include "Containers/Ticker.h"
 #include "ACTuning.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -548,7 +549,23 @@ void AACPlayerController::MenuAct(bool bTitle, int32 Choice)
 	}
 	else if (Choice == Quit)
 	{
-		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
+		// his play, Nov 15 evening: "the judge says 'This court is adjourned' but by the time he reaches 'This court' the
+		// game exits": the stamp's answer is said first (a quarter second after the stamp), then the game closes, in real
+		// time (a held film's timers do not run)
+		static bool bLeaving = false;
+		if (!bLeaving)
+		{
+			bLeaving = true;
+			const float Words = FMath::Clamp(UACSoundBank::Duration(this, TEXT("vo_m_adjourned")), 0.0f, 4.0f);
+			TWeakObjectPtr<AACPlayerController> Self(this);
+			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Self](float) {
+				if (Self.IsValid())
+				{
+					UKismetSystemLibrary::QuitGame(Self.Get(), Self.Get(), EQuitPreference::Quit, false);
+				}
+				return false;
+			}), Words + 0.6f);
+		}
 	}
 	else if (bTitle)
 	{

@@ -467,7 +467,7 @@ bool AACHUD::DrawSpoiledTake(float W, float H, float S, float Dead, const AACPla
 	}
 	if (Dead < 1.2f)
 	{
-		Pencil(TEXT("NG"), W * 0.66f, H * 0.36f, 150.0f, Wax, 0, Dead / 0.3f, 70);   // on top of the burn
+		Pencil(TEXT("CUT"), W * 0.66f, H * 0.36f, 150.0f, Wax, 0, Dead / 0.3f, 70);   // on top of the burn (NG, "no good", read as nothing: his play, Nov 15 evening)
 	}
 	if (bFlame && Dead >= 1.2f && Dead < 1.45f)
 	{

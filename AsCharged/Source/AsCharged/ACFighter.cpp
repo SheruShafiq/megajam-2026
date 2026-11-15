@@ -128,8 +128,9 @@ static TAutoConsoleVariable<FString> CVarVeeHitHard(TEXT("ac.VeeHitHard"), TEXT(
 static TAutoConsoleVariable<FString> CVarVeeStagger(TEXT("ac.VeeStagger"), TEXT(""), TEXT("Vee's stagger (Vid_Stagger). Play start."));
 static TAutoConsoleVariable<FString> CVarVeePlead(TEXT("ac.VeePlead"), TEXT(""), TEXT("Vee's plea (Vid_Plead). Play start."));
 static TAutoConsoleVariable<FString> CVarVeeKnees(TEXT("ac.VeeKnees"), TEXT(""), TEXT("Vee's fall to her knees (Vid_Knees). Play start."));
+// (on since his play of Nov 15 evening: Vee's raised hand in her exhibit had "her fingers bent back to the max")
 static TAutoConsoleVariable<int32> CVarCandRest(
-	TEXT("ac.CandRest"), 0,   // Nov 14: her rest curls fold to the palm now (grip_curls_v2_fixed.json); the candidate is off
+	TEXT("ac.CandRest"), 1,   // Nov 14: her rest curls fold to the palm now (grip_curls_v2_fixed.json); the candidate is off
 	TEXT("1: show the candidate rest curl for an empty hand (Cand_Grip_Rest_*), for the human to pick."));
 static TAutoConsoleVariable<FString> CVarVeeGuard(TEXT("ac.VeeGuard"), TEXT("Mx_KnifeIdleB"), TEXT("A candidate guard for Vee by clip name (Cand_Guard4); empty: the one in the game. Play start."));
 static TAutoConsoleVariable<FString> CVarVeeWalkF(TEXT("ac.VeeWalkF"), TEXT("Cand_WalkF0"), TEXT("A candidate walk forward for Vee by clip name; empty: the one in the game. Play start."));

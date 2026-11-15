@@ -285,8 +285,8 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		Wearer->CheckGunHold(DeltaSeconds);   // P3: the hold measured while a pistol is out
 	}
 	PoseClock += DeltaSeconds;
-	IdleTime += DeltaSeconds;
-	PoseClipTime += DeltaSeconds;
+	IdleTime += DeltaSeconds * IdleRate;
+	PoseClipTime += DeltaSeconds * IdleRate;
 	if (bAimArmAtPlayer)
 	{
 		if (const APawn* Him = UGameplayStatics::GetPlayerPawn(this, 0); Him && Him != TryGetPawnOwner())
@@ -305,7 +305,7 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		Speed = Velocity.Size2D();
 		// his play, Nov 15 evening: "the run to stationary animation transition isn't great": he stops in a tenth of a
 		// second, and the jog, the walk and the stand were all crossed in six frames. The mix now comes down over a step.
-		GaitSpeed = Speed >= GaitSpeed ? Speed : FMath::FInterpTo(GaitSpeed, Speed, DeltaSeconds, 7.0f);
+		GaitSpeed = Speed;   // (eased down over a step for an hour on Nov 15 evening: the legs walked on after he stopped, "a little ice skate move")
 		if (Speed > 5.0f)
 		{
 			const FVector Local = Body->GetActorRotation().UnrotateVector(Velocity);
@@ -315,7 +315,8 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	}
 
 	const bool bCanWalk = Gait.IsUsable();
-	Stride = FMath::FInterpTo(Stride, bWalking && bCanWalk ? 1.0f : 0.0f, DeltaSeconds, bWalking ? 9.0f : 6.0f);
+	const float StrideWant = bWalking && bCanWalk ? 1.0f : 0.0f;
+	Stride = StrideBlend > 0.0f ? FMath::FInterpConstantTo(Stride, StrideWant, DeltaSeconds, 1.0f / StrideBlend) : FMath::FInterpTo(Stride, StrideWant, DeltaSeconds, 9.0f);
 	if (bCanWalk)
 	{
 		// The clips are a brisk walk (over 3 m/s) and a jog. A heavy man at half that speed gets the walk mixed
@@ -411,7 +412,7 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	const bool bJog = bGait && Frame.Jog[0] && Frame.Jog[1] && Frame.Jog[2] && Frame.Jog[3];
 	Frame.JogAmount = bJog ? FMath::SmoothStep(260.0f, 430.0f, Body->GaitSpeed) : 0.0f;
 	Frame.GaitAmount = FMath::Clamp(Body->GaitSpeed / (Body->Gait.WalkSpeed * 0.733f), 0.0f, 1.0f);
-	Frame.Stride = bGait ? Body->Stride : 0.0f;
+	Frame.Stride = bGait ? (Body->StrideBlend > 0.0f ? FMath::SmoothStep(0.0f, 1.0f, Body->Stride) : Body->Stride) : 0.0f;
 	Frame.Stroll = bGait ? Body->Gait.Stroll.Get() : nullptr;
 	Frame.StrollPhase = Body->StrollPhase;
 	// The calm walk serves a body going forward at a walking pace; faster, or sideways, the brisk clips take over.
