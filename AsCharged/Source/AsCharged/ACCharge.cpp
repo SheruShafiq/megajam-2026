@@ -1449,6 +1449,14 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	{
 		DoneAt = FPlatformTime::Seconds();
 		Burst(TEXT("end"));
+		if (CVarChargeBlood.GetValueOnGameThread() != 0)
+		{
+			// The last of them goes down in the scene's biggest spray, held in the slow beat (in black and white the
+			// only colour on the screen). Brief, like all of it.
+			Bleed(Chest, Along.GetSafeNormal2D() + FVector(0, 0, 0.35f), 60, 720.0f);
+			Bleed(Chest + FVector(0, 0, 20.0f), FVector(0, 0, 1.0f) + Along.GetSafeNormal2D() * 0.3f, 30, 520.0f);
+			Bleed(Chest, -Along.GetSafeNormal2D() + FVector(0, 0, 0.5f), 20, 380.0f);
+		}
 		{
 			// The take, in a line, under the judge's shot: something to beat the next time.
 			const int32 Seconds = FMath::RoundToInt(static_cast<float>(DoneAt - (HisFrom > 0.0 ? HisFrom : BeganReal)));
@@ -2228,6 +2236,7 @@ void AACCharge::Roar(const UObject* WorldContext)
 		return;
 	}
 	Charge->RoarAt = FPlatformTime::Seconds();
+	Charge->Burst(TEXT("roar"));
 	Charge->Alert(Him->GetActorLocation(), 100000.0f, 0.05f);
 	UACSoundBank::Ambience(Charge, TEXT("amb_dream"), 0.32f, 0.4f);
 	UACSoundBank::Play(Charge, TEXT("gallery_gasp"), 0.8f);
