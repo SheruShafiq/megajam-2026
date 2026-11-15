@@ -23,19 +23,19 @@ gavel's face, judge's outline and gaze, grief not battle cries, the slate seriou
 Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 **Open, in this order (driver):**
 - [x] A1. The kitchen's window sky and light, the kitchen lit like the stair (15, 19): never checked.
-- [ ] A2. The bedroom's sky through the window (25): check, fix if still poor.
-- [ ] A3. The camera at walls (31): check by walking into the bedroom's corners.
+- [x] A2. The bedroom's sky through the window (25): the hotel across the yard painted as a moonlit backcloth (it was a void).
+- [x] A3. The camera at walls (31): three bedroom corners, the camera stays in.
 - [x] A4. Bars and a lost HUD mid-fight after Vee killed him (second play): found in the code (story-shot flags outliving the shot); the HUD now follows the real camera, retakes and the roof start in his hands.
-- [ ] A5. Things vanishing with ray tracing on (second play): never reproduced; test the package with it on.
+- [~] A5. Things vanishing with ray tracing on (second play): not reproduced (kitchen and bedroom with ray-traced shadows and hit lighting on); the package's run will try it too.
 - [x] A6. The menu flashing back after "As charged" (second play): checked, the end holds its title and camera report and waits for F.
-- [ ] A7. Vee standing, then snapping to her knees (second play): check the exhibit's first frames.
+- [x] A7. Vee standing, then snapping to her knees: the exhibit opens on a splice's black that lifts with her down.
 - [x] A8. Clyde turnable by mouse in an exhibit (second play): the mouse no longer turns him there; his hand is the gun pass's.
-- [ ] A9. The kitchen's loops jumping, nobody looking at him (second play): check.
-- [ ] A10. Footsteps and splashes too loud; a tap and running water at the wash (second play): check.
-- [ ] A11. Axon limping out too fast, vanishing in the doorway (second play): check.
-- [ ] A12. The fire: his pose as the house takes, facing the house, no burning heard before the flame (43, second play).
-- [ ] A13. Seen in the frames: "F —" with no word in the court's fire exhibit; "Axon is gone. Up." while he is at the door.
-- [ ] A14. The light pass: the embers' own light (L1), L4, L2, L3 (below).
+- [x] A9. The kitchen: they look at him, the loops blend (in the code since Nov 14).
+- [x] A10. Steps and splashes down (C1), water from the jug at the washstand.
+- [x] A11. Axon's limp at its own pace, gone only out of sight (in the code since Nov 14).
+- [x] A12. The fire: he rises from the match's crouch and stands watching it burn; the fire heard from the flame (to be seen in the package's run).
+- [x] A13. "F — walk away" in the court's fire exhibit (and on by itself), "F — answer" at the verdict, "Axon is gone" once he is. (A stray "L" before the bedroom's key row once: not found.)
+- [x] A14. The light pass: L1's embers light the floor, L2, L3, L4 (below).
 - [ ] A15. (lane `claude-street2`, not the driver, his yes ~03:10) The street opening S1-S5 (below), time-boxed.
 - [ ] N1. (lane `claude-fg`, not the driver) (his yes, Nov 15 02:30, via claude-nvidia) DLSS Frame Generation + Reflex, the rest of DLSS 4.5 for the RTX
       Award. NVIDIA's zip (`D:\t\dl\plugin.zip`) has `StreamlineCore`, `StreamlineDLSSG`, `StreamlineReflex`; the
@@ -251,12 +251,12 @@ order, cheapest and surest first; what is not in by gate four (Nov 15, 14:00) is
 film, so it gets real light; the court stays flat (theme). Night only, fights first. Estimate 3.5 h, so count 6; still
 under the 14:00 rule: what is not in by gate four is not done. Each piece: frames from the player's camera, in
 motion; slow and steady (no jitter: his tone rule). Through `make_fx.py` / `make_sets.py`, Niagara and materials only.
-- [~] (claude-main, Nov 15 01:15: bent air, sparks that skitter, embers, `ac.BulletCut`; NOT the embers' own light, see the dev log) **L1. The bullet cut is the best moment in the game** (ideas 3 and 12, 1 h): a ring of bent air where the
+- [x] (claude-main, Nov 15: bent air, sparks that skitter, embers that light the floor; `ac.BulletCut`, `ac.EmberLight`) **L1. The bullet cut is the best moment in the game** (ideas 3 and 12, 1 h): a ring of bent air where the
       blade meets the bullet; the sparks collide with the floor and skitter; three or four carry a small light
       that lights the floor and his face as they die. Tuned for the film's grey of 5.
-- [ ] **L2. Air you can see** (idea 10, 1 h): volumetric light shafts with slow dust through the bedroom window and
+- [x] (claude-main, Nov 15 03:05: the shafts in the air, dust in them; `ac.Volumetric`) **L2. Air you can see** (idea 10, 1 h): volumetric light shafts with slow dust through the bedroom window and
       the kitchen. Costs frame time on his 4060: measured in a package. Switch: `ac.Volumetric 0`.
-- [ ] **L3. Light that moves** (idea 45, 1 h): a light function on the moon's lamp throws slow branch shadows and
+- [x] (claude-main, Nov 15 02:50: branches and rain in the moonlight, kitchen and bedroom; `ac.MoonMotion`) **L3. Light that moves** (idea 45, 1 h): a light function on the moon's lamp throws slow branch shadows and
       rain running down the pane across the bedroom wall. Switch: `ac.MoonMotion 0`.
 - [x] (claude-main, Nov 15 02:40: framed in part) **L4. A trail on the knife** (idea 3, 30 min): a Niagara ribbon on the tip, only on a committed blow, so it is
       also the tell (note 26). Switch: `ac.BladeTrail 0`.
