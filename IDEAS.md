@@ -419,3 +419,108 @@ played; all **D**; in order of what each gives for its minutes. Nothing new afte
   not small; the street was cut on Nov 13.
 - **The wireless** (idea 40): still the best unbuilt sound idea, but an hour and "his ears"; not a small thing.
 - **The menu changed once the film has been finished:** the UI theme's "handover" stamp is the same thought.
+
+# Round six (Nov 15, 07:45 local): what the research found, part one
+
+His ask, Nov 15, 02:10: "immense research on UE, game development and every other knowledge that this project
+could benefit from". Eleven subjects, researched by sub-agents on a cheaper model; the notes are in
+`research_notes/Final day game craft research/` (one file a subject, each ending in two ranked lists: ten small
+changes and ten larger ones, with sources and what could not be sourced). **Part one covers the five subjects whose
+second pass is finished:** the entry's rules, fights, packaging, light, level design. Sound, animation, camera, HUD,
+effects and story follow as part two. Checked against the source by `claude-research` where it says "checked";
+everything else is the researcher's reading. Nothing here is built, tested in the game or played. Costs are the
+researchers' estimates, already doubled. A store, not a queue: the driver and he pick.
+
+## The entry (read from the jam page and the whole rules PDF; quotations checked)
+85. **The RTX Award cannot be claimed as built.** It needs one of RTX Mega Geometry, RTX Direct Illumination,
+    ReSTIR GI, ReSTIR PT or LSS Hair; DLSS 4.5 is an extra, and Lumen's hardware rays and frame generation are not on
+    the list. Do not tick it on the form. Adding one of the five on a preview engine today is not advised.
+86. **The OpenAI Awards field can be answered truthfully** (optional; Codex worked on this project): say exactly
+    what it did. Two credit pools ($2,500 and $5,000).
+87. **One modifier prize per entry:** Solo Driver, Glass Box and Render Royalty share one slot. Glass Box needs the
+    dev log live and submitted with the entry.
+88. **Shipping stays right:** the page recommends Development and accepts Shipping for Windows; the PDF names
+    neither. Deadline 8:59 PM ET confirmed. Epic may ask for the git history and agent configs (rule 7h).
+89. **Upload as a draft, download it back, run that copy** (first three minutes, the end card, a clean quit): the
+    usual fatal mistake in jams is a zip nobody ran after uploading (1-2 h with the package).
+90. **The video opens on the bullet cut in play,** 55-60 s, 1080p at 60, H.264; two short cards that state both
+    cuts; uploaded two hours early and opened in a private window. A `README.txt` in the zip (keys, tested
+    hardware, the first-launch shader note) and a SmartScreen line on the page.
+
+## Light and the vanishing (read from the 5.9 engine source on disk)
+91. **The embers' own light (A14, L1): a units gap, checked against `make_fx.py`.** A Niagara light takes the
+    particle's colour raw; a real light's candelas are multiplied by 10,000 before the same shader. The embers'
+    60 is 0.006 cd. After line 408: add the light renderer (`LIGHTS`, line 358, is declared and never used) with
+    DiffuseScale and SpecularScale 3000, RadiusScale 1.5: 18 cd at birth, fading with the colour. Proof first, two
+    minutes: a light renderer at colour 100,000, radius 200, over a floor. Direct light only, no bounce (30-60 min).
+92. **Things vanishing with ray tracing on (A5): three engine defaults to try in one package.**
+    `r.RayTracing.Culling` is 3 in 5.9 (anything under about one degree of apparent size leaves the ray-traced
+    scene): try 2 or 0. `r.PSOPrecache.ProxyCreationStrategy` 1 holds a component back until its shaders compile,
+    so things are absent in the first seconds of a cold start: try 2. `r.RayTracing.UseReferenceBasedResidency` 0.
+    Keep whichever removes it (1 h and a package).
+93. **Below global-illumination quality 2 the characters leave the ray-traced scene** (`BaseScalability.ini`). A
+    judge's PC that benchmarks low loses them from reflections: pin the groups, and print what the PC chose
+    (`sg.*`, the culling mode, GPU, memory) in the launch note so a stranger's report can be read (30 min).
+94. **Shafts:** the fog's scattering distribution 0.6 to about 0.25 (`make_sets.py:1440`; Epic: near 0 for shafts
+    seen from the side). Five minutes and a look at the kitchen and bedroom.
+95. **The upscaler, three small things:** the over-the-air model update off for the submitted build, so the tested
+    model is the shipped one; `r.NGX.DLSS.AutoExposure 0` as a test (the film's exposure is fixed and dark); the
+    bias-colour mask for what ghosts (the glowing eyes), unused today (2 to 30 min each).
+96. **The fire's lamps:** a drift in colour temperature and a different phase per lamp (`ACFire.cpp:72-77`, a
+    function body, 20 min). And `r.Lumen.ScreenProbeGather.MaxRayIntensity` is 10 in 5.9 (was 40): neon, embers
+    and the eyes are clipped as sources of bounce; a test toward 40 costs two minutes and some fireflies.
+97. **Larger:** a light function on the window's moon spots (L3; spots, not rect lights, if shafts are wanted;
+    2-4 h). Stills and trailer shots from the path tracer, offline, for the page and the video (3-4 h).
+
+## The package (read from the project's config and scripts, and the engine's own ini files)
+98. **Alt+Enter and F11 go round the Nov 14 window fix:** test both in a package; if either fails, switch them off
+    (`DefaultInput.ini:64-65`) and leave the settings page as the only way (15 min).
+99. **Collect garbage where nobody sees it:** force a collection at the loading card and at beat boundaries, so the
+    package's own (about every 61 s) does not land in a parry (30-60 min).
+100. **`r.D3D12.ProbeCandidateAdaptersOnly=1`** (new in 5.9): no start-up stall on laptops with two GPUs (10 min).
+101. **A first launch that is one:** `smoke.ps1` sets the user's config aside as `selfplay.ps1` does (and neither
+     deletes his Continue progress: Codex's note); a second unzip under a long, non-ASCII folder name (30 min).
+102. **Stamp the build** in the launch note and keep the PDB and a hash beside each zip (20 min).
+103. **Remote play:** the engine's remote-desktop mouse handling is compiled out of Shipping. A judge on a remote
+     session may get no mouse look; the pad still works. Known, for the page's notes; a fix is hours.
+104. **Larger:** the loading card holds until the pipeline precompiles are done and every beat's materials and
+     effects have drawn once, hidden (4-8 h; the first 40 seconds at 8 fps). A crash marker: a file written at
+     start and removed on a clean quit; found at the next start, the game drops hardware rays and says so (3-5 h).
+
+## The fights (set against the real values in the source)
+105. **Cap the dead air. This is "the fight too slow".** Measured in the code: 3.5 to 3.8 s between Axon's strings
+     on the roof, 2.9 to 3.2 s in the bedroom's second phase. Published average for the genre: 2 to 3 s. A cap on
+     the rest after a parried blow and a pressure timer (he is threatened again within a second or so), each a
+     console variable for his hand (40 min).
+106. **One delayed blow per fight.** Strings run in a fixed order and no blow is ever held: once per fight the
+     pose is held 0.12 to 0.18 s longer before it lands. Only ever longer, never under the 0.26 s tell (60 min).
+107. **Slow motion for the exact cut only.** A normal parry of a bullet gets the same half-second slow beat as an
+     exact one, which cheapens the game's best moment (30 min).
+108. **The 141's miss costs half a second** (`ChargeCooldown`): his number; 0.25 is where the genre sits. The lane's.
+109. **Larger, in the researcher's order:** a bullet he can see, slow in its last metre, truly cut (2.5-3 days);
+     an enemy that reads how he has been answering (2 days); a freeze on a blow that holds the two fighters and not
+     the whole hall (1.5 days); one blow that cannot be parried and must be stepped (1 day).
+
+## The house and the walk (measured in `make_sets.py`)
+110. **The bedroom is 13 by 9 m and the camera's arm is 1.9 m; the stair is 1.6 m wide.** A shorter arm on the
+     stair and landing (about 1.3 to 1.5 m, `ac.CamArm`) and the full arm as the bedroom opens: the squeeze before
+     the fight, for an hour.
+111. **A lit way out and one placed sound at the goal of each space** (the kitchen's pool and the pan, the
+     landing's lamp and the clock, the bedroom door's light, the roof's stair head). Light and sound are the two
+     strongest guides in the Level Design Book's ranking (1-3 h).
+112. **He sees each enemy before she sees him:** the sister at the stove, the brother in the doorway, the firm at
+     the far end of the hall (1-2 h, set data).
+113. **Ten to twenty seconds of quiet after the knife and before the brother:** a breath, one line, the neon
+     through the window, so the next blow lands (1-2 h).
+114. **The match's hold, rehearsed:** the same hold at two earlier things (the stove's knob, a lamp), so the fire
+     is something he already knows how to do, and now does not want to (2-4 h).
+115. **One thing to look at per room that contradicts the court; and the kitchen differs from its exhibit by one
+     prop** (the record moved something). Theme, by the cheapest means (2-6 h).
+
+## Considered and dropped
+- **A quiet assist on each retake:** built, and off by his ruling (`ac.RetakeEase 0`). It stays off.
+- **The five static asset pointers and the voice's attenuation object** (two researchers called them a crash at
+  the first collection): checked, all rooted since claude-fg's report. Nothing to do.
+- **MegaLights, the Substrate toon model, heterogeneous volumes for the fire:** each is marked experimental or
+  beta in the 5.9 source. Not on a preview engine, on the last day.
+- **Hit lighting for the glass:** already left off for its 40 seconds of shader work at first launch.
