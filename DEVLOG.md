@@ -3927,3 +3927,38 @@ picture and the state of any moment he wants to show (`%LOCALAPPDATA%\AsCharged\
 - The driver's editor closed so the game has the machine; the lanes asked on the board to close theirs (two were
   still open, about 3 GB).
 **Tested and not.** The page's script parses; one look at it rendered. The three fixes: not compiled, not played.
+
+### 2026-11-15, 14:25 to 15:15 by the PC clock: his first pass of the build, 21 notes, all answered (claude-main, driving)
+**What the human did.** Played the 05:12 Shipping build from a fresh folder (started for him at 14:25 after the two
+idle lane editors, 59% of the GPU between them, were closed) and sent 21 notes, two pictures marked with M, and
+"Merge the 141's work too". Liked: the street opening ("makes the experience 50x times better"), the new key hints,
+holding F for the match.
+**What the AI did** (Claude Opus 5.5; three read-only sub-agents found the screech, the parry lines and Axon's lines).
+- **Merged** `lane/charge` (32 commits: his second to fourth plays of the 141); one conflict, the fal log, kept both
+  sides. L_Main rebuilt (1148 actors).
+- **The death slate's dead keys** (notes 14, 16, 17): switching away to type a note made the window lose the front,
+  and the film held itself (idea 67); the slate drew over the held screen, whose menu then took every key unseen. Now
+  a fallen take never holds, a held film draws on top, and a click on the slate is always another take (a fall inside
+  a story shot had left the film owning the button).
+- **The missing wall and door** (his marks; notes 12, 17): walls lifted for a shot came back only when a flag said the
+  film had let go of the camera, and one path never said so; the painted wall stayed lifted through a retake. Now
+  nothing stays lifted while the camera is his, every retake restores the room, and doors, stairs and glass are never
+  lifted (the fight's cut had hidden the door as Axon limped through it).
+- **The screech** (notes 8, 19): the telephone. Its file is mostly 8-12 kHz and it played flat in his ear at x1.9 as he
+  reached the basin, and mid-line at the fire. Now muffled (low-pass 2.6 and 3.2 kHz) and quieter, as through a floor;
+  the knife draw, a hot 8 kHz scrape, 10 dB down.
+- **The parry's line and red rectangle** (notes 9, 11): the Workprint's pencil cut across the screen on an exact
+  parry, and its red stroke on a press that counted as a block. Off (`ac.ParryMarks 1` restores).
+- **The burn** (notes 10, 13): wobbling polygon flames, against his own tone rule. The fall's frame now fades to black
+  under its NG; a lost frame flashes and dims out (`ac.FilmBurn 1` restores).
+- **The street and the house** (notes 2, 4): a Home mark over his door; F opens it; he comes in at the front door and
+  walks the hall; the kitchen door stands open with its mark, shuts behind him, and the scene starts once he is in.
+- **Axon** (notes 5, 6, 18): F to talk to him starts his questions (a mark over him after eight seconds); one line at a
+  time per speaker (`UACSoundBank::SpeakAs`); his two bedroom lines on his first strings so they come before a quick
+  leg shot, kept off the roof; his recorded line no longer plays at Clyde's plea in the court.
+- The kitchen's moon at half (note 7); Axon 15 cm off the counter (note 3; not reproduced in frames).
+- `ac.Press`, a console command for tests: the film's button.
+**Tested and not.** Built; in the editor, muted: the street's mark and prompt, the front door and hall, the kitchen
+starting on his entry, the talk prompt and Axon's line (frames in `D:/t/home_test`). Not reproduced: the focus-loss
+death (needs a person switching windows), the wall after a retake, the cabinet. Not heard: the telephone's new sound.
+Package with all of it built at 15:10, its unattended run next. No paid calls.

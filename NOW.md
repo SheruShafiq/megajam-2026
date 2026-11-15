@@ -7,6 +7,19 @@ Last edited by the review session: Nov 14, 14:50 local (review three: [REVIEW.md
 was cut from 308 lines to this; the Nov 13 queue, the ideas' order and the morning lists are in git history and in
 `REVIEW.md`. His notes of this morning, word for word: [Handoff/HIS_NOTES_NOV14.md](Handoff/HIS_NOTES_NOV14.md).
 
+## His first pass of the 05:12 build (Nov 15, 14:25-14:44, 21 notes): all addressed in the 15:10 build (driver: claude-main)
+Liked: the street opening ("makes the experience 50x better"), the new key hints, hold F to strike the match.
+Done, with what was seen: the death slate's keys (the window-loss hold hid the held screen under the slate; held now
+draws on top, no hold while fallen, a click is always another take) · walls and doors lifted by a shot now always come
+back (a stale flag; and doors/stairs/glass never lifted) · the screech was the telephone (8-12 kHz, flat in his ear):
+muffled and quieter; the knife draw -10 dB · the parry's pencil cut and red stroke off (`ac.ParryMarks 1`) · the burn
+replaced by a smooth fade and a dimming frame (`ac.FilmBurn 1`) · the street's Home mark, F opens his door, the front
+door and the hall, the kitchen door shuts behind him (seen in the editor) · F to talk to Axon (seen) · one voice per
+speaker (`SpeakAs`) · Axon's lines on his first strings, not on the roof, not at the plea · the kitchen moon at half ·
+Axon 15 cm off the counter (the cabinet not reproduced) · `lane/charge` merged (the 141 after his plays), L_Main rebuilt.
+**Waiting on him:** his notes on the street's call; then N2 (his "Try N2 after my test"), only if the clock allows
+after his second pass (the fixes come first; freeze 18:00).
+
 ## Every note he has given, checked (his word, Nov 15 01:40: "no tests from me until every single feedback point I already gave has been addressed")
 Driver: claude-main. Sources: `Handoff/HIS_NOTES_NOV14.md` (48 notes), his second play (below), his third notes and
 the blind play (`DEVLOG.md`), the gun pass, the tone note, the light pass, the street. "Seen" = in the packaged run's
