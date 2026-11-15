@@ -69,6 +69,10 @@ One command, from a terminal on this PC (it opens its own window; the main check
 | `ac.ChargePress` | 0.25 | how far the camera rides back and up in a crowd (1: the old) |
 | `ac.ChargeBleed` | 1 | how much blood a kill throws (0.35: the old amount) |
 | `ac.ChargeStainLife` | 10 | seconds the blood on the floor stays before it fades (rule 4: Teen) |
+| `ac.ChargeCamSmart` | 1 | the camera reads the fight (0: the old fixed rig) |
+| `ac.ChargeLens` | 70 | the lens, degrees (a crowd widens it a little) |
+| `ac.ChargeLead` | 1 | how far the camera leads ahead of him (0: centred) |
+| `ac.ChargeSlashLife` | 0.2 | seconds a cut's swing stays on screen |
 | `ac.ChargeKillBeat` | 0.3 | seconds after a kill before the next cut (a press in it waits) |
 | `ac.ChargeTellLines` | 0 | 1: the old line of light from each drawn gun; 0: a glint at the muzzle |
 | `ac.ChargeEndShot` | 1 | the low shot on the 114th, held until the cut to the judge (0: his camera stays) |

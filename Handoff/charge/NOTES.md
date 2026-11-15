@@ -278,6 +278,24 @@ death sounds; the blood to drop on the ground, stay and bleed around; Clyde laug
   after 10 s (`ac.ChargeStainLife`); told him plainly, his call if he wants them to stay.
 - Voices: fal ElevenLabs about $0.02 (13 lines).
 
+## 15. His third play of the 141 (Nov 15, ~01:40): F is "SICK"; seven notes
+- **Stuck at 116 in an auto-parry loop** (mine): each knocked-aside shot turned him to the shooter and pushed him back,
+  a move that held his next cut; late in the hall four guns kept him in it. Now an auto-parry costs nothing (no push,
+  no turn), one deflect a quarter second, at most three guns at once, the katana's parry upper-body only.
+- **"Crashed" after N:** not a crash. His log ends "Closing by request" (UGameEngine::HandleExitCommand), no crash
+  report. Told the driver (theirs: N stops at the end card, the end returns to the title, NOW.md C0).
+- **The knife in his other hand:** one thing in his hands at a time (katana or sawn-off alone; the pistol alone for a
+  shot; the knife moved to his left for a knife parry, whose deflect is the left arm's).
+- **The cut "a white rectangular bar":** first a crescent (then "a bunch of hills from a distance": one size, bowed
+  up); now a blade's swing measured in the world at the body, diagonal high to low, a comet's shape, red inner edge.
+- **The counter "visually sucks":** redrawn as one block in the HUD's own type and grease pencil (ACHUD friends the
+  charge; the director's count hidden in the vent): COUNT FOUR, the number large and kicking, a ledger of tally marks
+  in fives, the chain as a pencil line, what is in his hand under it.
+- **The mix:** every sound the 141 plays measured (loudest 400 ms) against its volume; the frequent ones that sat 4-8
+  dB over his voice brought to about -19 to -22. The game-wide balance is the driver's (NOW.md C1, a gain table).
+- **The camera "doesn't feel dynamic or intelligent":** it reads the fight now: closer and lower when he chases, back
+  and higher when they press round him, the frame led toward where he goes and where they stand, a 70 degree lens.
+
 ## Ledger (paid calls)
 | When | Tool | What | Cost |
 |---|---|---|---|
