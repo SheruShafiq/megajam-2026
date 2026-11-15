@@ -62,7 +62,10 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
       (RTX 40/50), a switch beside the DLSS one, Reflex on with it. **Time-box 3 h; fallback: off, today's DLSS
       alone.** Proof: a packaged run's log showing frame generation active. Also, free: the next package's log must
       show `Creating NGX DLSS Feature` (DLSS Super Resolution has never been proven in this game's package).
-- [ ] N2. **(his word, Nov 15 ~13:35, asked on the test list: "Try N2 after my test". Driver: claude-main, after his
+- [x] N2. (claude-main, Nov 15 15:20-15:35: r.RayTracing.Nanite.Mode 2 on, every mesh already Nanite, CLAS 22 MB of a
+      128 MB buffer, r.RayTracing.Culling 1; the kitchen looks the same on and off; in the 16:10 package, not played.
+      For the entry form: the engine's own cluster ray tracing, not NvRTX.)
+      **(his word, Nov 15 ~13:35, asked on the test list: "Try N2 after my test". Driver: claude-main, after his
       test and its fixes, nothing on the PC while he plays.)** (same yes) RTX Mega Geometry through the stock engine: `r.RayTracing.Nanite.Mode 2` (cluster acceleration
       structures, NVIDIA's NVAPI cluster ops; see `NaniteResources.cpp`, `WindowsD3D12Device.cpp`) with
       `Scripts/nanite_props.py` run on the dense generated props (written, never run). Judge on frames from the

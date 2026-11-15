@@ -3962,3 +3962,35 @@ holding F for the match.
 starting on his entry, the talk prompt and Axon's line (frames in `D:/t/home_test`). Not reproduced: the focus-loss
 death (needs a person switching windows), the wall after a retake, the cabinet. Not heard: the telephone's new sound.
 Package with all of it built at 15:10, its unattended run next. No paid calls.
+The 15:12 package reached the end card unattended (14.8 ms mean; the street and kitchen the roughest, worst 146 ms).
+His wife then played it blind (claude-playbuild's board note, 15:24); the driver missed that note and ran the editor
+(level rebuilds, a compile) through her play. He called the 15:12 package submission-worthy (~15:35): kept by
+claude-playbuild as `Packaged/candidates/AsCharged_candidate_1512.zip`, tag `candidate-1512`.
+
+### 2026-11-15, 15:15 to 16:10 by the PC clock: N2, the street's second pass, the phone (claude-main, driving)
+**What the human asked.** "Try N2 after my test", then "go ahead with N2"; then: "I also don't think our street looks
+good enough, the environment, the positioning of the house, the way the house looks from the outside, the weather, the
+wind, little particle effects or something ... I'd love to see Clyde like dealing with an actual phone too, cutting it
+off or something." Also: the test page was "obnoxiously long" (dropped).
+**What the AI did** (Claude Opus 5.5 driving; two sub-agents made the phone's motion and the phone).
+- **N2, RTX Mega Geometry through the engine:** every static mesh of the film was already Nanite (the 5.9 importer's
+  default), so `r.RayTracing.Nanite.Mode 2` puts the whole film into the ray-traced scene as cluster acceleration
+  structures instead of fallback meshes. Measured with `stat NaniteRayTracing`: 20.8 to 22.2 MB of CLAS for any scene
+  (kitchen, the 141's hall, the street), so the buffer is 128 MB, not 512 (384 MB back on an 8 GB card). The kitchen
+  with it on and off: the same picture. Also `r.RayTracing.Culling 1`: 5.9's default 3 drops small or far objects from
+  the ray-traced scene even in front of the camera (the engine's source), a likely cause of his "things vanish".
+- **The street:** his house closes the street as the fire scene finds it: the same terrace, neighbours and front
+  garden (the old end house, a different model, stood alone in the road's end). The road ends at his gate. A local
+  fog volume over the street alone: the back rows fade into mist instead of hanging as lit windows in the black, the
+  lamps stand in halos. The road and pavements wet (lamps and neon in them). A drizzle over him for the walk (NS_Rain,
+  made in `make_fx.py`), steam from two drains, a lamp in the garden and over his step, a lit neighbour; the bus light's
+  reflection in the wet road down. Frames before and after from his camera at four points of the walk.
+- **The phone:** one generated take of a man on a call who lowers the phone, looks at it and pockets it (fal Seedream
+  start frame and Kling 4 flash video, $0.497), GEM-X, onto Clyde's upper body as two clips: held at his ear while he
+  walks, then lowered and pocketed; the click as he looks at it. The phone: Hyper3D Rodin, 0.5 credits (387 left),
+  shown black (its own texture read white at his ear).
+- **Merged** `lane/charge` again (b0533b71, his fifth play of the 141: the fury as a held breath, the doors, the end
+  cut as four shots, a last pistol shot, 197 in the hall), on his standing word of 14:44.
+**Tested and not.** Built; in the editor (muted): the street at four points, the drizzle at full size, the phone at his
+ear in close-ups and from his camera. Not seen: the hang-up itself (the call runs longer than the frames caught). Not
+played by a person. Package with all of it at 16:10, its unattended run next.
