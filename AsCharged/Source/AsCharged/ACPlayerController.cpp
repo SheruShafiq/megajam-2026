@@ -160,8 +160,9 @@ void AACPlayerController::SetupInputComponent()
 	Input->BindAction(ParryAction, ETriggerEvent::Started, this, &AACPlayerController::OnParry);
 	Input->BindAction(ParryAction, ETriggerEvent::Completed, this, &AACPlayerController::OnParryEnd);
 
-	// Pause and quit are plain keys that also work while paused.
-	for (const FKey& Key : { EKeys::Escape, EKeys::P, EKeys::Gamepad_Special_Right })
+	// Pause and quit are plain keys that also work while paused. P is bound in BindMenuKeys: on a fall's slate it
+	// prints the take, and two bindings of one key both fire (Codex, Nov 15: the print went on under a held film).
+	for (const FKey& Key : { EKeys::Escape, EKeys::Gamepad_Special_Right })
 	{
 		InputComponent->BindKey(Key, IE_Pressed, this, &AACPlayerController::OnPauseKey).bExecuteWhenPaused = true;
 	}
@@ -376,17 +377,22 @@ void AACPlayerController::BindMenuKeys()
 	});
 	// P after the third fall in a scene: print it (his decision, Nov 14 14:45: "if u die thrice the game offers to skip
 	// forward"): an offer, never automatic, and the fight is never made easier behind his back.
+	// Everywhere else P holds the film, as Esc does; one binding decides which, so one press does one thing.
 	Bind(EKeys::P, IE_Pressed, [this]()
 	{
-		if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice() && Mode->CanPrint())
+		AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>();
+		if (Mode && !IsPaused() && !FACMenu::Get().IsOpen() && Mode->IsAwaitingChoice() && Mode->CanPrint())
 		{
 			Mode->ChooseAfterFall(3);
+			return;
 		}
+		OnPauseKey();
 	});
-	// B after a fall: the whole fight again from its first phase.
+	// B after a fall: the whole fight again from its first phase (not while the film is held: the held screen's own
+	// lines answer then).
 	Bind(EKeys::B, IE_Pressed, [this]()
 	{
-		if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
+		if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && !IsPaused() && Mode->IsAwaitingChoice())
 		{
 			Mode->ChooseAfterFall(1);
 		}
@@ -504,7 +510,7 @@ void AACPlayerController::OnQuitKey()
 		FACMenu::Get().Key(EACMenuKey::PagePrev);   // Q and E turn the pages
 		return;
 	}
-	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && Mode->IsAwaitingChoice())
+	if (AACGameMode* Mode = GetWorld()->GetAuthGameMode<AACGameMode>(); Mode && !IsPaused() && Mode->IsAwaitingChoice())
 	{
 		Mode->ChooseAfterFall(2);   // after a fall: back to the title
 		return;
@@ -536,8 +542,14 @@ void AACPlayerController::MenuAct(bool bTitle, int32 Choice)
 	else if (Choice == 2)
 	{
 		SetPause(false);
-		const AACGameMode* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode<AACGameMode>() : nullptr;
-		if (AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr)
+		AACGameMode* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode<AACGameMode>() : nullptr;
+		if (GameMode && GameMode->DeadAge() >= 0.0f)
+		{
+			// a fallen take is cleared first: the director waits while he is dead, so a bare GoTo left the title
+			// frozen behind it (Codex, Nov 15)
+			GameMode->ChooseAfterFall(2);
+		}
+		else if (AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr)
 		{
 			Director->GoTo(EACBeat::Title);   // back to the bench
 		}

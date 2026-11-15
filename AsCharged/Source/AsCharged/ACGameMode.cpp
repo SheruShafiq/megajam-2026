@@ -235,7 +235,9 @@ bool AACGameMode::CanPrint() const
 
 void AACGameMode::ChooseAfterFall(int32 Choice)
 {
-	if (!IsAwaitingChoice())
+	// Only a fallen take has a choice. The slate's keys wait for IsAwaitingChoice (its lines are up); the held
+	// screen's "main menu" may come sooner, in the 1.5 s of CUT, and must still clear the take.
+	if (DiedStamp < 0.0)
 	{
 		return;
 	}

@@ -3493,7 +3493,8 @@ void AACDirector::TickBeat(float Step)
 			if (After(3.0f))
 			{
 				const APlayerController* Hands = UGameplayStatics::GetPlayerController(this, 0);
-				const bool bHeld = Hands && (Hands->IsInputKeyDown(EKeys::F) || Hands->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left));
+				// the film's button is F and the pad's Y (Codex, Nov 15: this polled X, the reload, so Y could not strike it)
+				const bool bHeld = Hands && (Hands->IsInputKeyDown(EKeys::F) || Hands->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top));
 				Prompt = TEXT("F  hold to strike the match");
 				bWaitingForButton = true;
 				MatchHeld = bHeld ? MatchHeld + Step : 0.0f;
