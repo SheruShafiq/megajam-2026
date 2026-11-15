@@ -259,6 +259,7 @@ private:
 	float Stride = 0.0f;
 	FVector2D Along = FVector2D(1.0, 0.0);
 	float Speed = 0.0f;
+	float GaitSpeed = 0.0f;      // the speed the gait's mix reads: rises with him at once, settles over a step as he stops
 	float Phase = 0.0f;
 	float StrollPhase = 0.0f;
 	float IdleTime = 0.0f;

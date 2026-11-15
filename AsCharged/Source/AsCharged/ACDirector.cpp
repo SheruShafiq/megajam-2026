@@ -54,6 +54,35 @@ AACDirector::AACDirector()
 // Set when he walks through the bedroom door at the end of the kitchen: the first duel then begins where he stands.
 static bool GWalkedIntoDuelOne = false;
 
+// His play, Nov 15 evening: "the left mouse click happens by itself, I don't get to shoot Vee" (and Axon). The exhibits
+// still fire at their own time if he never does (idea 78), but only this long after the prompt first shows, not as it
+// shows (Vee's window was 0.36 s, Axon's none). 0: they wait for his click for ever.
+static TAutoConsoleVariable<float> CVarACExhibitWait(TEXT("ac.ExhibitWait"), 6.0f, TEXT("Seconds an exhibit's LMB prompt waits for his shot before it fires by itself (0: never)."));
+static double GExhibitAskedAt = 0.0;
+
+static bool ExhibitFiresItself()
+{
+	if (GExhibitAskedAt <= 0.0)
+	{
+		GExhibitAskedAt = FPlatformTime::Seconds();
+	}
+	const float Wait = CVarACExhibitWait.GetValueOnGameThread();
+	return Wait > 0.0f && FPlatformTime::Seconds() - GExhibitAskedAt >= Wait;
+}
+
+// His play, Nov 15 evening: "why's Vee looking away" in the court's exhibit: in his package she faced the camera, a quarter
+// turn off him (in the editor she faces him). Her facing is now set toward him on every frame of the exhibit, so nothing
+// that turns a body afterwards can take her off him; this adds to it (degrees).
+static TAutoConsoleVariable<float> CVarACVeeKneelTurn(TEXT("ac.VeeKneelTurn"), 0.0f, TEXT("Degrees added to Vee's facing in the court's exhibit of her on her knees (0: square to him)."));
+
+// His play, Nov 15 evening ("maybe he's walking away"): 1, the burning house's exhibit ends with him walking out of the
+// picture; 0, the old held walking pose.
+static TAutoConsoleVariable<int32> CVarACFrag3Walk(TEXT("ac.Frag3Walk"), 1, TEXT("1: in the court's exhibit of the burning house he walks away on F. 0: the old held pose."));
+static FVector Frag3Away = FVector::ZeroVector;
+
+// His play, Nov 15 evening (the roof "too bland"): 0 takes the drizzle off the roof again.
+static TAutoConsoleVariable<int32> CVarACRoofRain(TEXT("ac.RoofRain"), 1, TEXT("1: the street's drizzle over the roof's fight and Axon's fall. 0: dry, as before."));
+
 void AACDirector::BeginPlay()
 {
 	Super::BeginPlay();
@@ -453,10 +482,10 @@ void AACDirector::TickAmbush(float Step)
 		{
 			// heard through a floor: low and muffled. The file's bell is at 1.3-1.6 kHz and most of its energy at 8-12 kHz;
 			// played flat in his ear at x1.9 it was the "bizarre screeching" at the basin (his play, Nov 15)
-			if (UAudioComponent* Downstairs = UACSoundBank::PlayHeld(this, TEXT("phone_ring"), 0.16f))
+			if (UAudioComponent* Downstairs = UACSoundBank::PlayHeld(this, TEXT("phone_ring"), 0.11f))
 			{
 				Downstairs->SetLowPassFilterEnabled(true);
-				Downstairs->SetLowPassFilterFrequency(2600.0f);
+				Downstairs->SetLowPassFilterFrequency(1100.0f);   // Nov 15 evening: still a screech at 2.6 kHz ("also plays")
 			}
 			StageDirection(TEXT("(downstairs, the telephone)"));
 		}
@@ -492,7 +521,9 @@ void AACDirector::TickAmbush(float Step)
 			}
 			if (UNiagaraSystem* Pour = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Water.NS_Water"), nullptr, LOAD_NoWarn | LOAD_Quiet))
 			{
-				const FVector Bowl = Wash->GetActorLocation() + Wash->GetActorForwardVector() * 40.0f + FVector(0.0f, 0.0f, 10.0f);
+				// into the washstand's basin on the dresser (his play, Nov 15 evening: "how am I able to wash my face inside my
+				// bedroom": there was no basin, and the water fell at his shins)
+				const FVector Bowl = Wash->GetActorLocation() + Wash->GetActorForwardVector() * 62.0f + FVector(0.0f, 0.0f, 104.0f);
 				UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Pour, Bowl, FRotator(80.0f, 0.0f, 0.0f));
 			}
 			// he washes his face (his note 22; generated video): bends to the basin, splashes twice, stays leaning; with
@@ -505,6 +536,24 @@ void AACDirector::TickAmbush(float Step)
 				Player->PlayClip(TEXT("Vid_ClydeWash"), 0.3f, 0.3f, true);
 			}
 			NextStep();
+		}
+	}
+	else if (StepIndex == 1 && !After(3.4f))
+	{
+		// His play, Nov 15 evening: "we need some rushing upstairs sound effects". Under the water, her feet come up the
+		// stairs fast and light, then the landing's board: he hears her before he sees her.
+		const auto Crossed = [this, Step](float Seconds) { return StepTime >= Seconds && StepTime - Step < Seconds; };
+		static const float Feet[] = { 1.55f, 1.78f, 1.98f, 2.16f, 2.33f, 2.5f, 2.66f };
+		for (int32 Foot = 0; Foot < UE_ARRAY_COUNT(Feet); ++Foot)
+		{
+			if (Crossed(Feet[Foot]))
+			{
+				UACSoundBank::Play(this, Foot % 2 ? TEXT("step_wood2") : TEXT("step"), 0.16f + 0.035f * Foot, 1.08f, 0.04f);
+			}
+		}
+		if (Crossed(2.85f))
+		{
+			UACSoundBank::Play(this, TEXT("stair_creak"), 0.4f);
 		}
 	}
 	else if (StepIndex == 1 && After(3.4f))
@@ -548,9 +597,13 @@ void AACDirector::TickAmbush(float Step)
 		UACSoundBank::Play(this, TEXT("parry"), 0.9f);
 		UACSoundBank::Play(this, TEXT("gr_clyde_effort_1"), 0.8f);
 		bAmbushDone = true;
+		// His play, Nov 15 evening: "Vee, what are you doing" plays as soon as he has turned and thrown her off (it waited
+		// for her first blow met). The fight starts under it.
+		Argue(TEXT("Vee? Vee, what are you doing?"));
+		LineClearsAt = VoiceEndsAt + 1.2;   // said with his feet held, the line would stay up until the next one
 		NextStep();
 	}
-	else if (StepIndex == 4 && After(0.5f))
+	else if (StepIndex == 4 && StepTime >= 0.5f)
 	{
 		StartDuelOne();
 	}
@@ -568,6 +621,8 @@ void AACDirector::LegsOnly(AACEnemy* Who)
 			Door = Find(TEXT("Mark_BedroomDoor"));
 		}
 		Who->CrawlTo = Door ? Door->GetActorLocation() : Who->GetActorLocation();
+		const AActor* Stair = Find(TEXT("Mark_HomeStairTop"));
+		Who->CrawlThen = (Door && Stair) ? Stair->GetActorLocation() : FVector::ZeroVector;
 	}
 }
 
@@ -1078,11 +1133,16 @@ float AACDirector::SwingGavel(AACFighter* Who, float From)
 	return 0.9f;
 }
 
-bool AACDirector::OnButton()
+bool AACDirector::OnButton(const TCHAR* Key)
 {
 	if (bWaitingForButton)
 	{
-		bPressed = true;
+		// His play, Nov 15 evening: "a lot of prompts for F also happen if I just LMB". A key answers only its own prompt
+		// (the prompt's first word: "F  wash", "LMB  fire"); the title's empty prompt, ac.Press and self-play take any key.
+		if (!Key || Prompt.IsEmpty() || Prompt.StartsWith(Key))
+		{
+			bPressed = true;
+		}
 		return true;
 	}
 	// While the film holds the camera the accused has no hands: swallow the press.
@@ -1198,6 +1258,34 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		Phone->DestroyComponent();   // and the phone, if the street was left before it was pocketed
 	}
 	StreetPhone.Reset();
+	// His play, Nov 15 evening: "a big white thing" over the gavel's first taps and "a floating piece of paper in front of
+	// the judge": the title's three papers stayed on the bench (the chosen one lifted) into the film, in front of the
+	// opening's low lens. They are the menu's only.
+	for (const TCHAR* Sheet : { TEXT("Menu_Begin"), TEXT("Menu_Settings"), TEXT("Menu_Leave") })
+	{
+		if (AActor* Paper = Find(Sheet))
+		{
+			Paper->SetActorHiddenInGame(Beat != EACBeat::Title);
+		}
+	}
+	// ... and "Clyde is standing outside of the little holding area": the dock's own collision (from its import) pushed
+	// him out of its open back when he was placed inside it. Nobody walks into the dock; it holds nothing out.
+	if (AActor* Dock = Find(TEXT("CourtDock")))
+	{
+		Dock->SetActorEnableCollision(false);
+	}
+	// His play, Nov 15 evening: the roof was "a bit too bland ... wind? rain? ... city noises?". It is the street's night:
+	// the same drizzle hangs over him for the roof's fight and Axon's fall (gone again at the next beat, as in the street).
+	if (Beat == EACBeat::RoofDuel || Beat == EACBeat::BrotherFalls)
+	{
+		static UNiagaraSystem* RoofRain = []() { UNiagaraSystem* Found = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_Rain.NS_Rain"), nullptr, LOAD_NoWarn | LOAD_Quiet); if (Found) { Found->AddToRoot(); } return Found; }();
+		AACPlayer* Wet = Accused();
+		if (RoofRain && Wet && CVarACRoofRain.GetValueOnGameThread() != 0)
+		{
+			StreetRain = UNiagaraFunctionLibrary::SpawnSystemAttached(RoofRain, Wet->GetRootComponent(), NAME_None, FVector(0, 0, 500.0f),
+				FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, false);
+		}
+	}
 	{
 		if (!bFurthestLoaded && GConfig)   // once per director: a return to the title builds a new one
 		{
@@ -1465,6 +1553,8 @@ void AACDirector::EnterBeat(bool bKeepStage)
 			// damage (he yields at 2 of 8) were gone in under eight seconds. He takes fourteen here; a bullet sent
 			// back still counts double, so stopping his shots is still the quick way.
 			Brother->BeginGunman(2.0f, 5.0f);   // three hits on the roof (NOW A5; he took fourteen)
+			Brother->Limp(true);                // the leg shot in the bedroom (his play, Nov 15 evening)
+			Brother->WalkSpeed = 75.0f;
 			// his bedroom lines are the bedroom's: the take's reset had freed them to come again up here (his play, Nov 15:
 			// "some of it reused on the roof")
 			Brother->LinesSaid.Add(TEXT("They told me you'd come quietly."));
@@ -1483,7 +1573,9 @@ USceneComponent* AACDirector::VoiceFrom() const
 {
 	// In the night a body in the room speaks from where it stands (his note 33, Nov 14); the court's words, a card's
 	// and the clerk's are heard everywhere at once.
-	if (Beat < EACBeat::Home || Beat == EACBeat::Charge4 || Beat >= EACBeat::Verdict)
+	// (and the 141's: his play of Nov 15 evening, "make Clyde's dialogue a little louder"; from his body the camera's six
+	// metres took it down, and the mixer's ceiling leaves no other room)
+	if (Beat < EACBeat::Home || Beat == EACBeat::Charge4 || Beat >= EACBeat::Verdict || Beat == EACBeat::Rampage)
 	{
 		return nullptr;
 	}
@@ -1952,7 +2044,7 @@ void AACDirector::Score()
 	case EACBeat::Fragment2:
 		Room = TEXT("amb_roof"); Music = TEXT("music_court"); MusicLevel = 0.22f; break;
 	case EACBeat::BrotherFalls:
-		Room = TEXT("amb_roof"); break;
+		Room = CVarACRoofRain.GetValueOnGameThread() != 0 ? TEXT("amb_street") : TEXT("amb_roof"); break;   // the street's air (rain, the town) under the drizzle
 	case EACBeat::Fragment3:
 		Room = TEXT("amb_fire"); RoomLevel = 0.9f; Music = TEXT("music_court"); MusicLevel = 0.22f; break;
 	case EACBeat::Fire:
@@ -1973,7 +2065,7 @@ void AACDirector::Score()
 	case EACBeat::DuelThree:
 		Music = TEXT("music_duel"); MusicLevel = 0.52f; Room = TEXT("amb_room"); break;
 	case EACBeat::RoofDuel:
-		Music = TEXT("music_duel"); MusicLevel = 0.45f; Room = TEXT("amb_roof"); break;
+		Music = TEXT("music_duel"); MusicLevel = 0.45f; Room = CVarACRoofRain.GetValueOnGameThread() != 0 ? TEXT("amb_street") : TEXT("amb_roof"); break;
 	case EACBeat::Rampage:
 		Music = TEXT("music_charge"); MusicLevel = 0.68f; Room = TEXT("amb_dream"); break;
 	case EACBeat::End:
@@ -2481,6 +2573,7 @@ void AACDirector::Tick(float DeltaSeconds)
 void AACDirector::TickBeat(float Step)
 {
 	TickArgument();
+	TickStreetFades();
 	AACPlayer* Player = Accused();
 	UACCombatSubsystem* Combat = GetWorld()->GetSubsystem<UACCombatSubsystem>();
 	// A one-shot cue inside a held step: crossing the time plays it once, including on a slow frame.
@@ -2767,7 +2860,10 @@ void AACDirector::TickBeat(float Step)
 			}
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(Beat == EACBeat::Charge4 ? 0.6f : 0.1f))   // (his note: the pause before the gavel was awkwardly long)
+		// (his note: the pause before the gavel was awkwardly long; and again, his play of Nov 15 evening: "still too long").
+		// After() waited for the voice file's end plus 0.35 s, and the counts' files end in 0.6 s of silence: the blow came
+		// about 1.5 s after the last word. Now the swing starts under the last word and lands about 0.2 s after it.
+		else if (StepIndex == 2 && StepTime >= 0.1f && VoiceClock(this) >= VoiceEndsAt - (Beat == EACBeat::Charge4 ? 0.65f : 1.25f))
 		{
 			if (Beat == EACBeat::Charge4)
 			{
@@ -2821,8 +2917,9 @@ void AACDirector::TickBeat(float Step)
 				// His note 9 (Nov 14): she is down on her knees, facing him, looking up at him; and the picture shows
 				// him: a film camera from the side, low, the two of them in one frame, not his shoulder.
 				const FVector ToHim = (Player->GetActorLocation() - Wife->GetActorLocation()).GetSafeNormal2D();
-				Wife->SetActorRotation(FRotator(0.0f, ToHim.Rotation().Yaw, 0.0f));
+				Wife->SetActorRotation(FRotator(0.0f, ToHim.Rotation().Yaw + CVarACVeeKneelTurn.GetValueOnGameThread(), 0.0f));
 				Wife->LockPose(EACPose::Plead, false);
+				GExhibitAskedAt = 0.0;   // his shot's window starts when the prompt shows
 				Wife->PlayClip(TEXT("Fall_Knees"), 0.0f, 0.3f, true, false, 30.0f);   // already down: the clip's last frame, held
 				// A7 (his second play: "Vee seen standing then snapping to her knees"): the cut's first frame drew her last pose
 				// before the clip took hold; she is shown once it has
@@ -2846,18 +2943,24 @@ void AACDirector::TickBeat(float Step)
 				Wife->SetActorHiddenInGame(false);
 			}
 			AimAtExhibit();   // held on her every frame: the mouse no longer turns him (his second play)
+			if (Wife && Player)
+			{
+				// she faces him, every frame (his play, Nov 15 evening: "why's Vee looking away")
+				const FVector ToHimNow = (Player->GetActorLocation() - Wife->GetActorLocation()).GetSafeNormal2D();
+				Wife->SetActorRotation(FRotator(0.0f, ToHimNow.Rotation().Yaw + CVarACVeeKneelTurn.GetValueOnGameThread(), 0.0f));
+			}
 			if (After(0.6f))
 			{
 				Prompt = TEXT("LMB  fire");
 				bWaitingForButton = true;
+				if (ExhibitFiresItself())
+				{
+					// idea 78: a recording does not wait for ever; the shot comes at the exhibit's own time, the prompt struck
+					StruckPrompt = Prompt;
+					StruckAt = FPlatformTime::Seconds();
+					bPressed = true;
+				}
 			}   // held on her while the shot settles (the camera's own reset came after the first aim)
-			if (After(4.6f))
-			{
-				// idea 78: a recording does not wait; the shot comes at the exhibit's own time, the prompt struck through
-				StruckPrompt = Prompt;
-				StruckAt = FPlatformTime::Seconds();
-				bPressed = true;
-			}
 		}
 		else if (StepIndex == 1 && After(0.6f) && Pressed(TEXT("LMB  fire")))
 		{
@@ -2894,6 +2997,7 @@ void AACDirector::TickBeat(float Step)
 				Pose(Player, EACPose::Aim);
 			}
 			AimExhibit(Brother);
+			GExhibitAskedAt = 0.0;   // his shot's window starts when the prompt shows
 			if (Brother)
 			{
 				Brother->LockPose(EACPose::Edge, false);
@@ -2912,12 +3016,12 @@ void AACDirector::TickBeat(float Step)
 			{
 				Prompt = TEXT("LMB  fire");
 				bWaitingForButton = true;
-			}
-			if (After(4.6f))
-			{
-				StruckPrompt = Prompt;   // idea 78: the exhibit fires at its own time
-				StruckAt = FPlatformTime::Seconds();
-				bPressed = true;
+				if (ExhibitFiresItself())
+				{
+					StruckPrompt = Prompt;   // idea 78: the exhibit fires at its own time (ac.ExhibitWait after the prompt)
+					StruckAt = FPlatformTime::Seconds();
+					bPressed = true;
+				}
 			}
 		}
 		else if (StepIndex == 1 && After(0.6f) && Pressed(TEXT("LMB  fire")))
@@ -2935,6 +3039,12 @@ void AACDirector::TickBeat(float Step)
 
 	case EACBeat::Fragment3:
 		// The house behind him. One step, and it burns.
+		// His play, Nov 15 evening: "he looks a little floaty, as if he's not quite on the ground ... maybe he's walking
+		// away": his feet are set on the path each frame (the settle Vee has), and on F he walks out of the picture.
+		if (Player)
+		{
+			Player->PlantFeet(Step);
+		}
 		if (StepIndex == 0)
 		{
 			if (Player)
@@ -2955,10 +3065,29 @@ void AACDirector::TickBeat(float Step)
 			// (idea 78) it goes on by itself. The court's cut makes him walk away; the night's will say he did not run.
 			Prompt.Reset();
 			bWaitingForButton = false;
-			Pose(Player, EACPose::Walk0);
+			if (Player && CVarACFrag3Walk.GetValueOnGameThread() != 0)
+			{
+				Player->StopClip(0.3f);
+				Pose(Player, EACPose::Idle);
+				Frag3Away = Player->GetActorForwardVector().RotateAngleAxis(28.0f, FVector::UpVector).GetSafeNormal2D();
+			}
+			else
+			{
+				Frag3Away = FVector::ZeroVector;
+				Pose(Player, EACPose::Walk0);
+			}
 			NextStep();
 		}
-		else if (StepIndex == 2 && After(0.3f))
+		else if (StepIndex == 2 && !Frag3Away.IsZero() && StepTime < 1.9f)
+		{
+			if (Player)
+			{
+				// he turns from it and walks, unhurried, out past the lens's edge
+				Player->SetActorRotation(FMath::RInterpTo(Player->GetActorRotation(), Frag3Away.Rotation(), Step, 6.0f));
+				Player->AddMovementInput(Frag3Away, 0.42f);
+			}
+		}
+		else if (StepIndex == 2 && After(Frag3Away.IsZero() ? 0.3f : 1.9f))
 		{
 			Gavel();
 			GoTo(EACBeat::CourtTurn);
@@ -3026,9 +3155,15 @@ void AACDirector::TickBeat(float Step)
 			const bool bHanding = FPlatformTime::Seconds() - HandoverAt < 10.0;
 			if (bHanding)
 			{
-				if (Crossed(0.9f) || Crossed(1.15f) || Crossed(1.5f))
+				// the night typed under the court's words (his play, Nov 15 evening: the pencil's crossing-out was "goofy"):
+				// a key for each letter as the HUD shows it (ACWorkprint: 1.6 s on, 0.075 s a key; none for the spaces)
+				static const TCHAR* const Night = TEXT("THE NIGHT, UNCUT");
+				for (int32 Key = 0; Night[Key]; ++Key)
 				{
-					UACSoundBank::Play(this, TEXT("wax_squeak"), 0.45f, 1.0f, 0.08f);
+					if (Night[Key] != TEXT(' ') && Crossed(1.6f + 0.075f * Key))
+					{
+						UACSoundBank::Play(this, TEXT("ui_key"), 0.5f, 1.0f, 0.06f);
+					}
 				}
 				if (After(3.4f))
 				{
@@ -3318,7 +3453,17 @@ void AACDirector::TickBeat(float Step)
 				{
 					Player->MuzzleLight->SetIntensity(30000.0f);   // a wide, lamp-lit room: the fight's 7000 did not read here (90000 whited him out close)
 				}
-				UACSoundBank::Play(this, TEXT("pistol"), 1.0f);
+				// His play, Nov 15 evening: "make the gunshot louder and actually have a muzzle flash come out of it". The
+				// pistol is already at the mixer's ceiling, so the court's heavier shot is laid under it; and the fight's own
+				// shot (the flash, the powder, the line) leaves the barrel toward her.
+				UACSoundBank::Play(this, TEXT("pistol"), 1.3f);
+				UACSoundBank::Play(this, TEXT("exhibit_shot"), 0.9f);
+				if (UACCombatSubsystem* Fx = GetWorld()->GetSubsystem<UACCombatSubsystem>())
+				{
+					const FVector Muzzle = Player->RightItemPoint(4.9f, 17.0f);
+					const FVector Toward = Wife ? Wife->GetMesh()->GetBoneLocation(TEXT("head")) : Muzzle + Player->GetActorForwardVector() * 300.0f;
+					Fx->Tracer(Muzzle, Toward);
+				}
 				bShotOnPress = true;
 			}
 			else
@@ -3518,7 +3663,10 @@ void AACDirector::TickBeat(float Step)
 			{
 				NextRing = NowRing + 1.2;
 			}
-			if (NowRing >= NextRing && (!Ring.IsValid() || !Ring->IsPlaying()))
+			// His play, Nov 15 evening: "the bizarre screech also plays when holding F to set my house on fire": the ring's
+			// file is mostly 8-12 kHz and the engine's gentle low-pass leaves it a screech. Off at the fire (ac.FireRing 1: back).
+			static IConsoleVariable* FireRingVar = IConsoleManager::Get().RegisterConsoleVariable(TEXT("ac.FireRing"), 0, TEXT("1: the house phone rings through the door while he holds F at the fire (it screeched)."), ECVF_Default);
+			if (FireRingVar && FireRingVar->GetInt() != 0 && NowRing >= NextRing && (!Ring.IsValid() || !Ring->IsPlaying()))
 			{
 				Ring = UACSoundBank::PlayHeld(this, TEXT("phone_ring"), 0.2f);   // inside the house, through the open door: muffled
 				if (Ring.IsValid())
@@ -3650,7 +3798,7 @@ void AACDirector::TickBeat(float Step)
 			const bool bNear = FVector::Dist2D(Player->GetActorLocation(), Him->GetActorLocation()) < 240.0f;
 			if (Waited > 8.0f && !bNear)
 			{
-				GoalMarker = Him->GetActorLocation() + FVector(0, 0, 210.0f);
+				GoalMarker = Him->GetMesh() ? Him->GetMesh()->GetBoneLocation(TEXT("head")) + FVector(0.0f, 0.0f, 35.0f) : Him->GetActorLocation() + FVector(0.0f, 0.0f, 120.0f);   // his play, Nov 15 evening: the mark was "waaay above him" (210 over his middle)
 				GoalLabel = TEXT("Axon");
 			}
 			if (bNear)

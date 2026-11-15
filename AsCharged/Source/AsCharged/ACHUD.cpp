@@ -1090,38 +1090,68 @@ void AACHUD::DrawHUD()
 					{
 						continue;   // Axon in the bedroom: one shot to the legs drops him, so a bar says nothing
 					}
-					// Review three's R5 and his HUD note ("minimalist, very animated"): the bar he asked for on Nov 13 is up
-					// while something changes (a blow taken, her guard worn) and for 2.5 s after, then it fades; her state is
-					// on her the rest of the time. The same rule as his own strip of film.
-					struct FSeen { float Health = -1.0f; float Posture = -1.0f; double Changed = -100.0; };
+					// His play, Nov 15 evening: "Vee's health bar sometimes disappears so it's not obvious what I'm supposed to do
+					// ... health bars aren't designed well at all, and they should be animated". Now the bar stays up while she
+					// fights: it eases to each blow, flashes as it is hit, and leaves a pale trail of what was lost that drains
+					// after a beat; her guard is a thin amber line under it that pulses when it is about to break.
+					struct FSeen { float Health = -1.0f; float Posture = -1.0f; float ShownHealth = -1.0f; float Trail = -1.0f; float ShownPosture = 0.0f; double TrailFrom = 0.0; double HitAt = -100.0; double FirstSeen = -1.0; double Last = 0.0; };
 					static TMap<TWeakObjectPtr<const AACEnemy>, FSeen> Seen;
 					FSeen& Was = Seen.FindOrAdd(Foe);
-					const float HealthNow = Foe->GetHealth01();
-					const float PostureNow = Foe->GetPosture01();
-					if (!FMath::IsNearlyEqual(HealthNow, Was.Health, 0.001f) || !FMath::IsNearlyEqual(PostureNow, Was.Posture, 0.001f))
+					const float HealthNow = FMath::Clamp(Foe->GetHealth01(), 0.0f, 1.0f);
+					const float PostureNow = FMath::Clamp(Foe->GetPosture01(), 0.0f, 1.0f);
+					const float Dt = Was.Last > 0.0 ? FMath::Clamp(static_cast<float>(RealNow - Was.Last), 0.0f, 0.1f) : 0.0f;
+					Was.Last = RealNow;
+					if (Was.Health < 0.0f || RealNow - Was.FirstSeen > 600.0)
 					{
-						Was.Changed = Was.Health < 0.0f ? -100.0 : RealNow;   // the first sight is not a change
-						Was.Health = HealthNow;
-						Was.Posture = PostureNow;
+						Was.ShownHealth = HealthNow;
+						Was.Trail = HealthNow;
+						Was.ShownPosture = PostureNow;
+						Was.FirstSeen = RealNow;
 					}
-					const float Shown = 1.0f - FMath::Clamp(static_cast<float>(RealNow - Was.Changed - 2.5) / 0.8f, 0.0f, 1.0f);
-					if (Shown <= 0.0f)
+					else if (HealthNow < Was.Health - 0.001f)
 					{
-						continue;
+						Was.HitAt = RealNow;
+						Was.TrailFrom = RealNow + 0.45;   // the loss holds a beat, then drains
 					}
-					const float BarWidth = 360.0f * S;
-					const float Top = (72.0f + 58.0f * Row) * S;
+					Was.Health = HealthNow;
+					Was.Posture = PostureNow;
+					Was.ShownHealth = FMath::FInterpTo(Was.ShownHealth, HealthNow, Dt, 16.0f);
+					Was.Trail = RealNow >= Was.TrailFrom ? FMath::FInterpConstantTo(Was.Trail, Was.ShownHealth, Dt, 0.55f) : Was.Trail;
+					Was.Trail = FMath::Max(Was.Trail, Was.ShownHealth);
+					Was.ShownPosture = FMath::FInterpTo(Was.ShownPosture, PostureNow, Dt, 12.0f);
+					const float Shown = FMath::Clamp(static_cast<float>(RealNow - Was.FirstSeen) / 0.35f, 0.0f, 1.0f);   // comes up once, stays
+					const float HitFlash = 1.0f - FMath::Clamp(static_cast<float>(RealNow - Was.HitAt) / 0.18f, 0.0f, 1.0f);
+					const float BarWidth = 380.0f * S;
+					const float BarHeight = 8.0f * S;
+					const float Top = (74.0f + 64.0f * Row) * S;
+					const float BarLeft = W * 0.5f - BarWidth * 0.5f;
 					++Row;
+					const FLinearColor BarPaper(0.93f, 0.91f, 0.86f, 1.0f);
 					const TCHAR* Name = Foe->Body == EACBody::Wife ? TEXT("VEE") : (Foe->Body == EACBody::Brother ? TEXT("AXON") : TEXT(""));
-					Type(Name, W * 0.5f, Top - 32.0f * S, 15.0f * S, FLinearColor(0.85f, 0.8f, 0.72f, 0.85f * Shown), TEXT("CarvedBold"), 380);
-					if (Foe->MaxPosture > 0.0f && PostureNow > 0.001f)
+					Type(Name, W * 0.5f, Top - 30.0f * S, 15.0f * S, FLinearColor(BarPaper.R, BarPaper.G, BarPaper.B, 0.9f * Shown), TEXT("CarvedBold"), 380);
+					// the case: a dark bed, a hairline frame, quarter marks like a reel's
+					DrawRect(FLinearColor(0.05f, 0.05f, 0.05f, 0.7f * Shown), BarLeft, Top, BarWidth, BarHeight);
+					DrawRect(FLinearColor(0.93f, 0.91f, 0.86f, 0.9f * Shown), BarLeft, Top, BarWidth * Was.Trail, BarHeight);   // what was just lost
+					const FLinearColor Blood = FMath::Lerp(FLinearColor(0.80f, 0.13f, 0.10f, 1.0f), FLinearColor(1.0f, 0.95f, 0.9f, 1.0f), 0.75f * HitFlash);
+					DrawRect(FLinearColor(Blood.R, Blood.G, Blood.B, 0.97f * Shown), BarLeft, Top, BarWidth * Was.ShownHealth, BarHeight);
+					const float Hair = FMath::Max(1.0f, 1.0f * S);
+					const FLinearColor BarLine(BarPaper.R, BarPaper.G, BarPaper.B, 0.55f * Shown);
+					DrawRect(BarLine, BarLeft - Hair, Top - Hair, BarWidth + 2.0f * Hair, Hair);
+					DrawRect(BarLine, BarLeft - Hair, Top + BarHeight, BarWidth + 2.0f * Hair, Hair);
+					DrawRect(BarLine, BarLeft - Hair, Top, Hair, BarHeight);
+					DrawRect(BarLine, BarLeft + BarWidth, Top, Hair, BarHeight);
+					for (int32 Quarter = 1; Quarter < 4; ++Quarter)
 					{
-						const float Fill = BarWidth * FMath::Clamp(PostureNow, 0.0f, 1.0f);
-						DrawRect(FLinearColor(0.95f, 0.75f, 0.3f, 0.95f * Shown), W * 0.5f - Fill * 0.5f, Top - 6.0f * S, Fill, 4.0f * S);
+						DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.45f * Shown), BarLeft + BarWidth * 0.25f * Quarter, Top, Hair, BarHeight);
 					}
-					const float Left01 = FMath::Clamp(HealthNow, 0.0f, 1.0f);
-					DrawRect(FLinearColor(0.08f, 0.08f, 0.08f, 0.6f * Shown), W * 0.5f - BarWidth * 0.5f, Top, BarWidth, 6.0f * S);
-					DrawRect(FLinearColor(0.85f, 0.2f, 0.16f, 0.95f * Shown), W * 0.5f - BarWidth * 0.5f, Top, BarWidth * Left01, 6.0f * S);
+					if (Foe->MaxPosture > 0.0f)
+					{
+						// her guard under it: amber, filling as he wears it; near breaking it breathes
+						const float Near = Was.ShownPosture > 0.8f ? 0.5f + 0.5f * FMath::Sin(static_cast<float>(RealNow) * 12.0f) : 0.0f;
+						const float GuardTop = Top + BarHeight + 4.0f * S;
+						DrawRect(FLinearColor(0.05f, 0.05f, 0.05f, 0.55f * Shown), BarLeft, GuardTop, BarWidth, 3.0f * S);
+						DrawRect(FLinearColor(0.95f, 0.72f + 0.2f * Near, 0.28f + 0.5f * Near, (0.85f + 0.15f * Near) * Shown), BarLeft, GuardTop, BarWidth * Was.ShownPosture, 3.0f * S);
+					}
 				}
 			}
 			if (RealNow - Nearest->GetLineStamp() < Nearest->GetLineSeconds() && !Nearest->GetCurrentLine().IsEmpty())
@@ -1768,7 +1798,9 @@ void AACHUD::DrawSettings(float W, float H, float S)
 	LastDrawn = RealNow;
 	const float In = FMath::Clamp(static_cast<float>(RealNow - OpenedAt) / 0.28f, 0.0f, 1.0f);
 	const float Ease = 1.0f - FMath::Square(1.0f - In);
-	const float Panel = W * 0.41f;
+	// his play, Nov 15 evening: "our settings menu overflows in many places": the sheet was 41% of the width while its
+	// type scales with the height; now it is never narrower than its longest lines need
+	const float Panel = FMath::Min(W - 60.0f * S, FMath::Max(W * 0.41f, 800.0f * S));
 	const float Ox = -(1.0f - Ease) * Panel;
 	const float X0 = 40.0f * S + Ox, X1 = Panel + Ox, Y0 = 26.0f * S, Y1 = H - 26.0f * S;
 	auto Hit = [&Menu](float HX0, float HY0, float HX1, float HY1, int32 Kind, int32 Index)
@@ -1802,8 +1834,8 @@ void AACHUD::DrawSettings(float W, float H, float S)
 	DrawRect(Ink, Left, Y0 + 96.0f * S, Right - Left, FMath::Max(1.0f, 2.0f * S));
 	DrawRect(Ink, Left, Y0 + 101.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
 	const FString ModeText = Settings.bSimple ? TEXT("basic  (show all)") : TEXT("all settings  (show basic)");
-	const float ModeWidth = TypeAt(ModeText, Right, Y0 + 26.0f * S, 14.0f, RedInk, TEXT("TypedBold"), 60, 1);
-	Hit(Right - ModeWidth - 10.0f * S, Y0 + 16.0f * S, Right + 6.0f * S, Y0 + 48.0f * S, 5, 0);
+	const float ModeWidth = TypeAt(ModeText, Right, Y0 + 64.0f * S, 14.0f, RedInk, TEXT("TypedBold"), 60, 1);   // on the title's line (it overlapped the italic head)
+	Hit(Right - ModeWidth - 10.0f * S, Y0 + 54.0f * S, Right + 6.0f * S, Y0 + 86.0f * S, 5, 0);
 
 	// pages: the sections of the order
 	float X = Left;
@@ -1847,7 +1879,33 @@ void AACHUD::DrawSettings(float W, float H, float S)
 		const FLinearColor Pen = bOff ? Faded(Ink, 0.32f) : (bHere ? Ink : Faded(Ink, 0.62f));
 		// faint ruled line of the form
 		DrawRect(Faded(Ink, 0.12f), Left, Y + 31.0f * S, Right - Left, FMath::Max(1.0f, 1.0f * S));
-		TypeAt(Setting.Label, Left, Y, 21.0f, Pen, bHere ? TEXT("TypedBold") : TEXT("Typed"), 0, -1);
+		// the label never runs into its value: measured against what the value needs, and set smaller if it must
+		float ValueRoom = 0.0f;
+		if (bOff)
+		{
+			ValueRoom = TypeAt(Reason, 0, 0, 14.0f, Pen, TEXT("TypedItalic"), 0, -1, false);
+		}
+		else if (Setting.Kind == EACSettingKind::Info)
+		{
+			ValueRoom = TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), 0, 0, 14.0f, Pen, TEXT("Typed"), 0, -1, false);
+		}
+		else if (Setting.Kind == EACSettingKind::Action)
+		{
+			ValueRoom = 120.0f * S;
+		}
+		else if (Setting.Kind == EACSettingKind::Slider)
+		{
+			ValueRoom = 270.0f * S;
+		}
+		else
+		{
+			ValueRoom = TypeAt(Setting.Shown(), 0, 0, 21.0f, Pen, TEXT("TypedBold"), 0, -1, false) + 60.0f * S;
+		}
+		const TCHAR* LabelFace = bHere ? TEXT("TypedBold") : TEXT("Typed");
+		const float LabelWidth = TypeAt(Setting.Label, 0, 0, 21.0f, Pen, LabelFace, 0, -1, false);
+		const float LabelRoom = Right - Left - ValueRoom - 24.0f * S;
+		const float LabelPx = LabelWidth > LabelRoom && LabelWidth > 0.0f ? FMath::Max(12.0f, 21.0f * LabelRoom / LabelWidth) : 21.0f;
+		TypeAt(Setting.Label, Left, Y + (21.0f - LabelPx) * 0.6f * S, LabelPx, Pen, LabelFace, 0, -1);
 		Hit(X0, Y, X1, Y + RowHeight, 0, Index);
 		if (bOff)
 		{
@@ -1872,8 +1930,23 @@ void AACHUD::DrawSettings(float W, float H, float S)
 			TypeAt(Setting.Choices.Num() > 0 ? Setting.Choices[0] : FString(), Right, Y + 4.0f * S, 14.0f, Faded(Ink, 0.6f), TEXT("Typed"), 0, 1);
 			break;
 		case EACSettingKind::Action:
-			TypeAt(TEXT("apply"), Right, Y + 2.0f * S, 17.0f, bHere ? RedInk : Faded(Ink, 0.5f), TEXT("TypedBold"), 60, 1);
-			Hit(Right - 140.0f * S, Y, Right, Y + RowHeight, 3, Index);
+		{
+			// a button that looks like one (his play, Nov 15 evening: "no button I can find to apply the settings")
+			const float ApplyWidth = TypeAt(TEXT("APPLY"), 0, 0, 16.0f, RedInk, TEXT("TypedBold"), 120, -1, false);
+			const float BoxL = Right - ApplyWidth - 22.0f * S, BoxT = Y - 2.0f * S, BoxW = ApplyWidth + 22.0f * S, BoxH = 30.0f * S;
+			const float ApplyLine = FMath::Max(1.0f, 1.5f * S);
+			const FLinearColor ApplyPen = bHere ? RedInk : Faded(RedInk, 0.7f);
+			if (bHere)
+			{
+				DrawRect(Faded(RedInk, 0.12f), BoxL, BoxT, BoxW, BoxH);
+			}
+			DrawRect(ApplyPen, BoxL, BoxT, BoxW, ApplyLine);
+			DrawRect(ApplyPen, BoxL, BoxT + BoxH - ApplyLine, BoxW, ApplyLine);
+			DrawRect(ApplyPen, BoxL, BoxT, ApplyLine, BoxH);
+			DrawRect(ApplyPen, BoxL + BoxW - ApplyLine, BoxT, ApplyLine, BoxH);
+			TypeAt(TEXT("APPLY"), Right - 11.0f * S, Y + 3.0f * S, 16.0f, ApplyPen, TEXT("TypedBold"), 120, 1);
+			Hit(BoxL - 10.0f * S, Y, Right, Y + RowHeight, 3, Index);
+		}
 			break;
 		case EACSettingKind::Slider:
 		{

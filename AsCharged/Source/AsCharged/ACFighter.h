@@ -98,6 +98,9 @@ public:
 
 	/** A point along the thing in the right hand (cm from the fist): a blade's middle, a muzzle. */
 	FVector RightItemPoint(float Along, float Forward = 0.0f) const;
+	/** His play, Nov 15 evening: "Axon isn't limping anymore when we are on the roof". On: his forward walk is the shot
+	 *  leg's limp (the bedroom's Crawl clip) at its own pace; off: his own walk again. A body without the clip is unchanged. */
+	void Limp(bool bOn);
 	FVector LeftItemPoint(float Along, float Forward = 0.0f) const;   // the knife, in the accused's left hand
 
 	/** Rest the far end of the thing in the right hand (a gavel's head) on a point in the world, its handle lying
@@ -171,6 +174,8 @@ private:
 	 *  a guard, generated with Kimodo. Hold() picks one. */
 	UPROPERTY() FACGait PlainGait;
 	UPROPERTY() FACGait KnifeGait;
+	UPROPERTY() FACGait UnlimpedGait;
+	bool bLimping = false;
 	void ApplyGait();
 
 	/** The figure look (his note 19, Nov 13 night): every slot matte (M_FigureMatte with the slot's own textures), the

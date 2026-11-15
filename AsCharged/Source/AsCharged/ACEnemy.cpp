@@ -461,8 +461,20 @@ void AACEnemy::Tick(float DeltaSeconds)
 	if (bCrawling && !bIsDormant)
 	{
 		// Down on a shot leg, he drags himself to the door and out (his note 24). After a moment on his knees.
+		// His play, Nov 15 evening: "when Axon's walking away his head is missing": his look stayed on the man who shot
+		// him, a point behind him, and the neck's turn toward it folded the head into his collar. He looks where he goes.
+		LookToward(false, FVector::ZeroVector);
 		const float Down = static_cast<float>(Now() - CrawlStamp);
 		const FVector Toward = (CrawlTo - GetActorLocation()) * FVector(1, 1, 0);
+		// ... and "he again walked straight into the wall outside of the room and despawned": through the door he turns
+		// for the stair head instead of going straight on into the landing's wall
+		if (Down > 1.4f && !CrawlThen.IsZero() && (Toward.Size() <= 40.0f || (!CrawlLastWay.IsNearlyZero() && FVector::DotProduct(Toward, CrawlLastWay) < 30.0f)))
+		{
+			CrawlTo = CrawlThen;
+			CrawlThen = FVector::ZeroVector;
+			CrawlLastWay = FVector::ZeroVector;
+			return;
+		}
 		GetCharacterMovement()->MaxWalkSpeed = 58.0f;   // as fast as the limp's own steps (his second play: he slid at 95)
 		if (Down > 1.4f)
 		{

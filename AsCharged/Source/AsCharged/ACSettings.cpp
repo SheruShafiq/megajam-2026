@@ -175,8 +175,11 @@ void FACSettings::Build()
 	Upscaler.Apply = [this](float) { ApplyUpscale(); };
 	Upscaler.Blocked = []() { return ACUpscale::Available() ? FString() : FString(TEXT("not supported by this graphics card")); };
 
-	FACSetting& FrameGen = AddChoice(PagePicture, TEXT("framegen"), TEXT("Frame generation"), OffOn, 1, FrameGenHelp);
-	FrameGen.Apply = [this](float NewValue) { ACUpscale::SetFrameGen(NewValue > 0.5f); ApplyUpscale(); };
+	// his play, Nov 15 evening: "locked at 60 fps; it jumps to 120 only when I open another window": generated frames
+	// under vertical sync halve the frames the game draws, and stand down when the window loses focus. Off by default
+	// (the parry is timed by hand); on, the engine's vertical sync stands aside for the generator's own pacing.
+	FACSetting& FrameGen = AddChoice(PagePicture, TEXT("framegen"), TEXT("Frame generation"), OffOn, 0, FrameGenHelp);
+	FrameGen.Apply = [this](float NewValue) { ACUpscale::SetFrameGen(NewValue > 0.5f); ApplyUpscale(); ApplyDisplay(false); };
 	FrameGen.Blocked = []() { return ACUpscale::FrameGenAvailable() ? FString() : FString(TEXT("needs one of the newest graphics cards")); };
 
 	AddChoice(PagePicture, TEXT("scale"), TEXT("Render scale"),
@@ -404,7 +407,7 @@ void FACSettings::Build()
 		{ TEXT("Look"), TEXT("MOUSE   pad: right stick") },
 		{ TEXT("Right hand: the pistol, fired"), TEXT("LEFT MOUSE   pad: right trigger") },
 		{ TEXT("Aim the pistol"), TEXT("RIGHT MOUSE   pad: left trigger") },
-		{ TEXT("Left hand: the knife (raised on time, it knocks a blow or a bullet away)"), TEXT("SPACE   pad: A or right shoulder") },
+		{ TEXT("Left hand: the knife, raised on time"), TEXT("SPACE   pad: A or right shoulder") },
 		{ TEXT("Reload"), TEXT("R   pad: X") },
 		{ TEXT("The film's button: open, wash, go on"), TEXT("F   pad: Y") },
 		{ TEXT("Hurry"), TEXT("SHIFT   pad: left stick click") },
@@ -760,8 +763,11 @@ void FACSettings::ApplyDisplay(bool bResolution, bool bNow)
 		}
 		return;
 	}
-	User->SetVSyncEnabled(Choice(TEXT("vsync")) > 0);
-	User->SetFrameRateLimit(static_cast<float>(FrameLimits[FMath::Clamp(Choice(TEXT("limit")), 0, UE_ARRAY_COUNT(FrameLimits) - 1)]));
+	// vertical sync paces to the display by itself: a frame limit under it only drops frames (a 120 limit on a 120 Hz
+	// display under sync gave 60); with generated frames on, the generator paces and the engine's sync stands aside
+	const bool bSync = Choice(TEXT("vsync")) > 0 && !ACUpscale::FrameGenOn();
+	User->SetVSyncEnabled(bSync);
+	User->SetFrameRateLimit(bSync ? 0.0f : static_cast<float>(FrameLimits[FMath::Clamp(Choice(TEXT("limit")), 0, UE_ARRAY_COUNT(FrameLimits) - 1)]));
 	if (bResolution)
 	{
 		static const EWindowMode::Type Modes[] = { EWindowMode::Fullscreen, EWindowMode::WindowedFullscreen, EWindowMode::Windowed };
@@ -1159,7 +1165,9 @@ void FACMenu::Mouse(const FVector2D& Position, bool bClick)
 			{
 			case 1: Page = Hit.Index; Row = 0; break;
 			case 2: Row = Hit.Index; Key(EACMenuKey::Left); break;
-			case 3: Row = Hit.Index; Key(EACMenuKey::Right); break;
+			// his play, Nov 15 evening: "there's no button to apply the settings no matter how many I change": a click on
+			// a line's "apply" stepped it right, which an action line ignores; it applies now
+			case 3: Row = Hit.Index; Key(Rows().IsValidIndex(Row) && Rows()[Row]->Kind == EACSettingKind::Action ? EACMenuKey::Accept : EACMenuKey::Right); break;
 			case 4: Key(EACMenuKey::Preview); break;
 			case 5: Key(EACMenuKey::Mode); break;
 			default: break;

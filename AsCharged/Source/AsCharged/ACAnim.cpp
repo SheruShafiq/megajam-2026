@@ -303,6 +303,9 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	{
 		const FVector Velocity = Body->GetVelocity();
 		Speed = Velocity.Size2D();
+		// his play, Nov 15 evening: "the run to stationary animation transition isn't great": he stops in a tenth of a
+		// second, and the jog, the walk and the stand were all crossed in six frames. The mix now comes down over a step.
+		GaitSpeed = Speed >= GaitSpeed ? Speed : FMath::FInterpTo(GaitSpeed, Speed, DeltaSeconds, 7.0f);
 		if (Speed > 5.0f)
 		{
 			const FVector Local = Body->GetActorRotation().UnrotateVector(Velocity);
@@ -312,13 +315,13 @@ void UACAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	}
 
 	const bool bCanWalk = Gait.IsUsable();
-	Stride = FMath::FInterpTo(Stride, bWalking && bCanWalk ? 1.0f : 0.0f, DeltaSeconds, 9.0f);
+	Stride = FMath::FInterpTo(Stride, bWalking && bCanWalk ? 1.0f : 0.0f, DeltaSeconds, bWalking ? 9.0f : 6.0f);
 	if (bCanWalk)
 	{
 		// The clips are a brisk walk (over 3 m/s) and a jog. A heavy man at half that speed gets the walk mixed
 		// with standing still (a shorter stride) and played a little slower, so his feet keep up with the floor.
-		const float JogAmount = Gait.Jog[0] ? FMath::SmoothStep(260.0f, 430.0f, Speed) : 0.0f;
-		const float GaitAmount = FMath::Clamp(Speed / (Gait.WalkSpeed * 0.733f), 0.0f, 1.0f);   // 230 for the brisk walk; a slower gait's own share
+		const float JogAmount = Gait.Jog[0] ? FMath::SmoothStep(260.0f, 430.0f, GaitSpeed) : 0.0f;
+		const float GaitAmount = FMath::Clamp(GaitSpeed / (Gait.WalkSpeed * 0.733f), 0.0f, 1.0f);   // 230 for the brisk walk; a slower gait's own share
 		const float ClipSpeed = FMath::Lerp(Gait.WalkSpeed, Gait.JogSpeed, JogAmount) * FMath::Max(GaitAmount, 0.4f);
 		const float Rate = FMath::Clamp(Speed / FMath::Max(ClipSpeed, 1.0f), 0.5f, 1.5f);
 		const float WalkLength = Gait.Walk[0]->GetPlayLength();
@@ -406,8 +409,8 @@ void FACAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 	}
 	Frame.Idle = Body->Gait.Idle;
 	const bool bJog = bGait && Frame.Jog[0] && Frame.Jog[1] && Frame.Jog[2] && Frame.Jog[3];
-	Frame.JogAmount = bJog ? FMath::SmoothStep(260.0f, 430.0f, Body->Speed) : 0.0f;
-	Frame.GaitAmount = FMath::Clamp(Body->Speed / (Body->Gait.WalkSpeed * 0.733f), 0.0f, 1.0f);
+	Frame.JogAmount = bJog ? FMath::SmoothStep(260.0f, 430.0f, Body->GaitSpeed) : 0.0f;
+	Frame.GaitAmount = FMath::Clamp(Body->GaitSpeed / (Body->Gait.WalkSpeed * 0.733f), 0.0f, 1.0f);
 	Frame.Stride = bGait ? Body->Stride : 0.0f;
 	Frame.Stroll = bGait ? Body->Gait.Stroll.Get() : nullptr;
 	Frame.StrollPhase = Body->StrollPhase;

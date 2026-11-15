@@ -1182,6 +1182,27 @@ void AACFighter::RefreshGrip()
 	}
 }
 
+void AACFighter::Limp(bool bOn)
+{
+	UAnimSequence* Drag = Clips.FindRef(TEXT("Crawl"));
+	if (!Drag || bOn == bLimping)
+	{
+		return;
+	}
+	if (bOn)
+	{
+		UnlimpedGait = PlainGait;
+		PlainGait.Walk[0] = Drag;
+		PlainGait.WalkSpeed = 58.0f;   // the limp's own steps (CrawlTo's pace)
+	}
+	else
+	{
+		PlainGait = UnlimpedGait;
+	}
+	bLimping = bOn;
+	ApplyGait();
+}
+
 void AACFighter::ApplyGait()
 {
 	if (UACAnimInstance* Motion = Anim())

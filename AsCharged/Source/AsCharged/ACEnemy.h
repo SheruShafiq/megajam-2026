@@ -103,6 +103,8 @@ public:
 	bool bLegsOnly = false;
 	FVector CrawlTo = FVector::ZeroVector;
 	FVector CrawlLastWay = FVector::ZeroVector;
+	/** Where he goes once through the door (the stair head), so a watched exit does not walk him into the landing's wall. */
+	FVector CrawlThen = FVector::ZeroVector;
 	bool IsCrawling() const { return bCrawling; }
 	/** Fights with a pistol from a distance instead of closing in. */
 	UPROPERTY(EditAnywhere, Category = "AC") bool bRanged = false;

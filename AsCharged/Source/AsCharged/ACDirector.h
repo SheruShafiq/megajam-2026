@@ -66,7 +66,7 @@ public:
 	/** The accused fell: shoot the beat again. */
 	void RestartBeat();
 	/** The one button. True if the film used the press (the player has no body to give it to). */
-	bool OnButton();
+	bool OnButton(const TCHAR* Key = nullptr);   // Key: the first word of the prompt it answers (nullptr: any)
 
 	EACBeat GetBeat() const { return Beat; }
 	void PlacePartner();   // the practice partner, set three and a half metres in front of him
@@ -211,6 +211,7 @@ private:
 	void AimAtExhibit();
 	TWeakObjectPtr<const AActor> ExhibitTarget;
 	void TickAmbush(float Step);
+	void TickStreetFades();   // the street up out of black after the court; the hall up after his front door (ACStreet.cpp)
 	bool bAmbush = false;       // the bedroom: she attacks from behind at the washstand first (his note 23)
 	bool bAmbushDone = false;
 	void TickArgument();

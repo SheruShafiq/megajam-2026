@@ -214,36 +214,45 @@ void AACHUD::DrawWorkprint(float W, float H, float S, const AACPlayer* Player, c
 		}
 	}
 
-	// ---- The handover: the court stamps AS CHARGED on its last picture; the pencil crosses it out.
+	// ---- The handover. His play, Nov 15 evening: the stamped, shaken and pencil-crossed card "isn't serious enough, it
+	// comes off a little goofy". The court's words come up still and exact, a double rule drawn out round them; then they
+	// recede, as a record superseded, and the night is typed under them (the keys are the director's step 4).
 	const float Hand = static_cast<float>(Now - Director->HandoverAt);
 	if (Beat == EACBeat::CourtTurn && Hand >= 0.0f && Hand < 3.6f)
 	{
 		const float CX = W * 0.5f, CY = H * 0.43f;
-		// stamped: in from 2.6 times its size in 0.11 s, the picture shaken 7 px and settled in 0.22 s; the ink spreads
-		const float In = EaseIn(Hand / 0.11f);
-		const float Scale = FMath::Lerp(2.6f, 1.0f, In) * (1.0f + 0.015f * FMath::Clamp(Hand / 3.0f, 0.0f, 1.0f));
-		const float Shake = Hand > 0.11f && Hand < 0.33f ? 7.0f * S * (1.0f - (Hand - 0.11f) / 0.22f) * FMath::Sin(Hand * 120.0f) : 0.0f;
+		const float Up = EaseOut(Hand / 0.55f);
+		const float Recede = 1.0f - 0.62f * EaseOut((Hand - 1.45f) / 0.9f);
+		const float Out = 1.0f - EaseIn((Hand - 3.15f) / 0.4f);
+		const float Scale = FMath::Lerp(1.04f, 1.0f, Up);
 		TypeZoom = Scale;
 		const float Px = 130.0f;
 		const float TextW = TypeAt(TEXT("AS CHARGED"), 0, 0, Px, CourtRed, TEXT("CarvedBold"), 60, -1, false);
-		TypeAt(TEXT("AS CHARGED"), CX + Shake, CY - Px * S * 0.66f * Scale, Px, Alpha(CourtRed, 0.9f * FMath::Min(1.0f, Hand / 0.05f)), TEXT("CarvedBold"), 60, 0);
+		TypeAt(TEXT("AS CHARGED"), CX, CY - Px * S * 0.66f * Scale, Px, Alpha(CourtRed, 0.92f * Up * Recede * Out), TEXT("CarvedBold"), 60, 0);
 		TypeZoom = 1.0f;
-		// the stamp's frame, a double rule round the words
-		const float HalfW = TextW * 0.5f + 40.0f * S * Scale, HalfH = 84.0f * S * Scale;
-		const FLinearColor Rim = Alpha(CourtRed, 0.8f * FMath::Min(1.0f, Hand / 0.05f));
-		for (const float Inset : { 0.0f, 12.0f * S * Scale })
+		// the double rule, drawn out from the middle of each side
+		const float HalfW = TextW * 0.5f + 40.0f * S, HalfH = 84.0f * S;
+		const float Draw = EaseOut((Hand - 0.2f) / 0.5f);
+		const FLinearColor Rim = Alpha(CourtRed, 0.8f * Recede * Out);
+		for (const float Inset : { 0.0f, 12.0f * S })
 		{
-			const float L = CX - HalfW + Inset + Shake, R = CX + HalfW - Inset + Shake, T = CY - HalfH + Inset, B = CY + HalfH - Inset;
-			const float Th = FMath::Max(3.0f, (Inset > 0.0f ? 3.0f : 6.0f) * S);
-			DrawRect(Rim, L, T, R - L, Th);
-			DrawRect(Rim, L, B - Th, R - L, Th);
-			DrawRect(Rim, L, T, Th, B - T);
-			DrawRect(Rim, R - Th, T, Th, B - T);
+			const float L = CX - HalfW + Inset, R = CX + HalfW - Inset, T = CY - HalfH + Inset, B = CY + HalfH - Inset;
+			const float Th = FMath::Max(2.0f, (Inset > 0.0f ? 2.0f : 4.0f) * S);
+			const float Across = (R - L) * Draw, Down = (B - T) * Draw;
+			DrawRect(Rim, CX - Across * 0.5f, T, Across, Th);
+			DrawRect(Rim, CX - Across * 0.5f, B - Th, Across, Th);
+			DrawRect(Rim, L, CY - Down * 0.5f, Th, Down);
+			DrawRect(Rim, R - Th, CY - Down * 0.5f, Th, Down);
 		}
-		// a beat, then two strokes of the pencil through it, and the night named in its place
-		PencilStroke(FVector2D(CX - HalfW * 1.05f, CY + HalfH * 0.9f), FVector2D(CX + HalfW * 1.05f, CY - HalfH * 0.8f), 15.0f * S, Wax, (Hand - 0.9f) / 0.12f, 21, -10.0f * S);
-		PencilStroke(FVector2D(CX - HalfW * 1.05f, CY - HalfH * 0.85f), FVector2D(CX + HalfW * 1.0f, CY + HalfH * 0.95f), 15.0f * S, Wax, (Hand - 1.15f) / 0.12f, 22, 8.0f * S);
-		Pencil(TEXT("THE NIGHT, UNCUT"), CX, CY + HalfH + 26.0f * S, 58.0f, Wax, 0, (Hand - 1.5f) / 0.6f, 23);
+		// the night, typed under it a key at a time (Courier, paper white): 1.6 s on, 0.075 s a key
+		const FString Night = TEXT("THE NIGHT, UNCUT");
+		const int32 Keys = FMath::Clamp(FMath::FloorToInt((Hand - 1.6f) / 0.075f) + 1, 0, Night.Len());
+		if (Keys > 0)
+		{
+			const float NightPx = 44.0f;
+			const float NightW = TypeAt(Night, 0, 0, NightPx, Wax, TEXT("TypedBold"), 220, -1, false);
+			TypeAt(Night.Left(Keys), CX - NightW * 0.5f, CY + HalfH + 22.0f * S, NightPx, Alpha(Wax, 0.95f * Out), TEXT("TypedBold"), 220, -1);
+		}
 	}
 
 	if (!Player)

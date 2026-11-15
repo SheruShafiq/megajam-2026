@@ -788,7 +788,10 @@ void AACPlayer::InputLook(const FVector2D& Degrees)
 {
 	// A8 (his second play: "Clyde turnable by mouse in the exhibit"): an exhibit is the court's footage; his aim is held on
 	// its target, and the mouse no longer turns him (it was "an exhibit: he may look, not walk")
-	if (Agency == EACAgency::None)
+	// His play, Nov 15 evening: "don't take my camera control away when Vee ambushes": with his feet held (the washstand,
+	// the push) the camera is still his while the picture is his own camera; only an exhibit or a film shot holds it.
+	const APlayerController* Viewer = Cast<APlayerController>(Controller);
+	if (Agency == EACAgency::None && (bForceAim || !Viewer || Viewer->GetViewTarget() != this))
 	{
 		return;
 	}

@@ -256,7 +256,7 @@ void AACPlayerController::OnFire(const FInputActionValue& Value)
 		Mode->ChooseAfterFall(0);   // a click after a fall: this take again
 		return;
 	}
-	if (FilmTakesButton())
+	if (FilmTakesButton(TEXT("LMB")))
 	{
 		return;
 	}
@@ -573,16 +573,16 @@ bool AACPlayerController::OnTitleMenu() const
 	return Director && Director->bMenu && !IsPaused() && !FACMenu::Get().IsOpen();
 }
 
-bool AACPlayerController::FilmTakesButton() const
+bool AACPlayerController::FilmTakesButton(const TCHAR* Key) const
 {
 	const AACGameMode* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode<AACGameMode>() : nullptr;
 	AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr;
-	return Director && Director->OnButton();
+	return Director && Director->OnButton(Key);
 }
 
 void AACPlayerController::OnParry(const FInputActionValue& Value)
 {
-	if (FilmTakesButton())
+	if (FilmTakesButton(TEXT("SPACE")))
 	{
 		return;
 	}
@@ -664,7 +664,7 @@ void AACPlayerController::OnInteractKey()
 		Mode->ChooseAfterFall(0);   // after a fall: this take again (before the film can claim the press, as a click)
 		return;
 	}
-	if (FilmTakesButton())
+	if (FilmTakesButton(TEXT("F")))
 	{
 		return;
 	}

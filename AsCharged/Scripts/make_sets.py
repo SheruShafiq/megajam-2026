@@ -642,12 +642,15 @@ for tag, side in (("L", 1), ("R", -1)):
     # the clerks' writing desks: the writer's side toward the bench, the tall back to the dock
     if not prop("Court_Clerk_" + tag, COURT, (430, side * 350), 0, "ClerkDesk"):
         box("Court_Clerk_" + tag, COURT, (430, side * 350, 45), (120, 170, 90), wood_dark)
-if not prop("Court_Dock", COURT, (-199, 0), 0, "CourtDock", solid=False):   # he stands inside it: no box round him
+_dock = prop("Court_Dock", COURT, (-199, 0), 0, "CourtDock", solid=False)   # he stands inside it: no box round him
+if _dock:
+    _dock.set_editor_property("tags", [unreal.Name("CourtDock")])   # the game turns its import's collision off (it pushed him out)
+else:
     box("Court_DockRail", COURT, (-130, 0, 52), (14, 170, 104), wood_dark)
     box("Court_DockSide_L", COURT, (-200, 85, 52), (150, 12, 104), wood_dark)
     box("Court_DockSide_R", COURT, (-200, -85, 52), (150, 12, 104), wood_dark)
     box("Court_DockCap", COURT, (-130, 0, 106), (22, 178, 6), wood)
-for row in range(3):
+for row in range(4):   # four rows, not three (his play, Nov 15 evening: the court "doesn't seem as big and packed anymore")
     for side in (-1, 1):
         tag = "%d_%s" % (row, "L" if side > 0 else "R")
         # three short pews to a row (Tripo, Nov 13; one stretched to 420 cm would be all ends), else the long one
@@ -706,15 +709,15 @@ for i in range(3):
 spot("Court_Shaft", COURT, (840, 0, 690), (-230, 0, 40), 26000.0, (0.74, 0.84, 1.0), 26.0, 3200.0)
 lamp("Court_Fill", COURT, (0, 0, 700), 420.0, (0.55, 0.65, 0.9), 2600.0, shadows=False)
 lamp("Court_DockLamp", COURT, (-205, 0, 330), 620.0, (1.0, 0.84, 0.62), 620.0)
-lamp("Court_GalleryRim", COURT, (-760, 0, 520), 340.0, (0.6, 0.7, 1.0), 1500.0)
+lamp("Court_GalleryRim", COURT, (-760, 0, 520), 240.0, (0.6, 0.7, 1.0), 1500.0)   # 340: the back's end read near (Nov 15 evening)
 lamp("Court_JudgeFace", COURT, (500, 0, 330), 110.0, (0.9, 0.93, 1.0), 520.0, shadows=False)
 kicker("Court_Kicker_Dock", COURT, (-235, 0, 330), 150.0, (0.80, 0.88, 1.0))
 kicker("Court_Kicker_Judge", COURT, (640, 0, 480), 150.0, (0.86, 0.92, 1.0))
 mark("Mark_Dock", COURT, (-205, 0), 0)
 mark("Mark_Judge", COURT, (668, 0, 150), 180)
-shot("Shot_CourtWide", COURT, (-700, 70, 118), (640, 0, 300), 40.0)
+shot("Shot_CourtWide", COURT, (-880, -640, 215), (560, 60, 200), 46.0)   # from the back corner over the gallery's heads (Nov 15 evening; was the aisle, low)
 shot("Shot_CourtBench", COURT, (-100, -150, 170), (668, 0, 272), 17.0)    # from the dock, up at the bench: a long lens
-shot("Shot_CourtDock", COURT, (520, 130, 380), (-205, 0, 138), 30.0)   # wider and aimed at his chest: with the bars his head was cut (his blind-play night)
+shot("Shot_CourtDock", COURT, (560, 330, 235), (-205, 0, 148), 30.0)   # lower, the gallery behind him (Nov 15 evening: the doors 6.8 m back made the room small)   # wider and aimed at his chest: with the bars his head was cut (his blind-play night)
 # The game's menu is the top of the judge's bench, seen from above (a first sketch, Nov 12 night, after the human
 # called the plain title menu "godawful" and asked for a UI in the court's own terms): three papers, the sound
 # block, one lamp. The HUD writes on the papers; each carries a tag the game finds it by.
@@ -737,13 +740,13 @@ judge = fighter("Judge", "/Script/AsCharged.ACExtra", COURT, (668, 0), 180, unre
 judge.set_actor_location(V(COURT, 668, 0, 150 + 92), False, True)
 judge.set_editor_property("StartPose", "Preside")
 judge.set_editor_property("RightHeld", unreal.ACHeld.GAVEL)
-for row in range(3):
+for row in range(4):
     for side in (-1, 1):
-        for seat in range(4):
+        for seat in range(6):
             # the front row: the human's two elders, alternating (Nov 13); the rows behind stay faceless
             who = (unreal.ACBody.ELDER_MAN if (seat + (side > 0)) % 2 else unreal.ACBody.ELDER_WOMAN) if row == 0 else unreal.ACBody.FACELESS
             watcher = fighter("Gallery_%d_%s_%d" % (row, "L" if side > 0 else "R", seat), "/Script/AsCharged.ACExtra", COURT,
-                              (-520 - row * 110 + 45, side * (290 + seat * 95)), -90 * side, who)
+                              (-520 - row * 110 + 45, side * (250 + seat * 70)), -90 * side, who)
             watcher.set_editor_property("StartPose", "Watch")
 
 # ------------------------------------------------------------------------------------------------ the house: kitchen, hall, stair, landing, bedroom
@@ -869,7 +872,8 @@ if HOUSE_IN:
                 (_r["width"], _len, 4), dark, rot=(0, 0, math.degrees(math.atan2(_rise, _run))))
     _ramp.set_actor_hidden_in_game(True)
     no_column(_ramp)
-    for _label, _c, _sz in (("House_StairRail", (160, 520, 240), (6, 530, 480)), ("House_LandingEdge", (80, 262, 420), (160, 6, 100))):
+    for _label, _c, _sz in (("House_StairRail", (160, 520, 240), (6, 530, 480)), ("House_LandingEdge", (80, 262, 420), (160, 6, 100)),
+                            ("House_HallStop", (75, 515, 120), (170, 10, 240))):   # his play, Nov 15 evening: not behind the stairs, nothing past the kitchen
         _b = box(_label, HOUSE, _c, _sz, dark)
         _b.set_actor_hidden_in_game(True)
         _b.static_mesh_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
@@ -987,7 +991,9 @@ _dust.set_actor_label("Kitchen_Dust")
 _dust.get_component_by_class(unreal.NiagaraComponent).set_asset(eal.load_asset("/Game/FX/NS_Dust"))
 _dust.set_editor_property("tags", [unreal.Name("MoonDust")])
 lamp("Kitchen_StoveLight", KIT, (230, 230, 110), 150.0, (1.0, 0.52, 0.22), 420.0, shadows=False)
-lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
+_kn = lamp("Kitchen_Night", KIT, (-150, -260, 170), 90.0, (0.4, 0.55, 1.0), 520.0, shadows=False)
+_kn.point_light_component.set_editor_property("source_radius", 0.0)   # no glowing ball in the room (his play, Nov 15 evening)
+_kn.point_light_component.set_editor_property("volumetric_scattering_intensity", 0.0)
 # A home is in its small things: this is the minute the film asks the player to lose.
 if not HOUSE_IN:
     skirting("Kitchen", KIT, 860, 620, wood_dark)
@@ -1069,14 +1075,24 @@ if not bedroom_door:
     box("Bedroom_DoorFrame_T", BED, (-BHX + 5, -150, 222), (10, 112, 8), wood_dark)
 # (Bedroom_Rack, a bare plank on the wall by the window, read as nothing and is gone, Nov 13)
 lamp("Bedroom_Lamp", BED, (BHX - 50, -BHY + 230, 100), 900.0, (1.0, 0.76, 0.46), 1000.0)   # was 520 (his note 20)
-lamp("Bedroom_Moon", BED, (-40, -BHY + 70, 190), 300.0, (0.50, 0.66, 1.0), 900.0)
+# (Bedroom_Moon, a 300 cd ball of light 70 cm inside the window, went on his play of Nov 15 evening: "the moonlight light
+# source is painfully obvious ... it's inside the house")
 # the light pass, L2 (his word, Nov 15): the moon comes in at the window as a shaft the air shows, the sash across the
 # floor (the house's window is at (90, -460, 172) in the room's terms; the light stands in the yard, short of the hotel)
-_moon = spot("Bedroom_Moonlight", BED, (90, -435, 232), (90, 200, 0), 5000.0, (0.55, 0.68, 1.0), 30.0, 900.0)
+# (his play, Nov 15 evening: its apex stood 15 cm inside the wall between the windows and glowed there as a ball of light;
+# now it stands in the yard outside the left window, high, and comes in through the glass)
+_moon = spot("Bedroom_Moonlight", BED, (-40, -540, 330), (-40, 200, 0), 5000.0, (0.55, 0.68, 1.0), 30.0, 1100.0)
 _mc = _moon.get_component_by_class(unreal.LocalLightComponent)
 _mc.set_editor_property("light_function_material", MOON_LIGHT)   # L3: branches swaying, rain on the pane (ac.MoonMotion 0: none)
 _mc.set_editor_property("light_function_scale", unreal.Vector(160.0, 160.0, 160.0))
+_mc.set_editor_property("volumetric_scattering_intensity", 0.7)   # its apex inside the wall glowed in the room's air (was 2)
 _moon.set_editor_property("tags", [unreal.Name("MoonMotion")])
+# His play, Nov 15 evening: "I see a beautiful tree shadow in my house, yet I don't see said tree if I look outside the
+# window": the branches were the moon's light function only. The trees stand in the yard now, outside the bedroom's
+# window and the kitchen's, where the shadows come from.
+if HOUSE_IN:
+    prop("House_YardTree", HOUSE, (950, -650), 20, "WinterTree", solid=False, scale=(1.4, 1.4, 1.4))
+    prop("House_YardTree2", HOUSE, (-600, 60), -40, "WinterTree", solid=False)
 _dust = actors.spawn_actor_from_class(unreal.NiagaraActor, V(BED, 90, -260, 130), unreal.Rotator(0, 0, 0))   # L2: dust in the shaft
 _dust.set_actor_label("Bedroom_Dust")
 _dust.get_component_by_class(unreal.NiagaraComponent).set_asset(eal.load_asset("/Game/FX/NS_Dust"))
@@ -1100,8 +1116,12 @@ if not (prop("Bedroom_Dresser", BED, (140, BHY - 25), 0, "DresserT") or prop("Be
     box("Bedroom_DresserTop", BED, (140, BHY - 25, 90), (156, 52, 4), wood)
 runner = prop("Bedroom_DresserRunner", BED, (140, BHY - 25, 92), 0, "DresserRunner", solid=False)   # over the grey panel in its top
 box("Bedroom_DresserBox", BED, (100, BHY - 24, 98 + (1 if runner else 0)), (24, 16, 12), brass)
-if not prop("Bedroom_DresserJar", BED, (182, BHY - 24, 93), 30, "KitchenCrock", solid=False, scale=(0.75, 0.75, 0.75)):
-    box("Bedroom_DresserJar", BED, (182, BHY - 24, 102), (10, 10, 20), linen, mesh=CYLINDER)
+if not prop("Bedroom_DresserJar", BED, (190, BHY - 24, 93), 30, "KitchenCrock", solid=False, scale=(0.8, 0.8, 1.25)):   # the jug
+    box("Bedroom_DresserJar", BED, (190, BHY - 24, 102), (10, 10, 20), linen, mesh=CYLINDER)
+# his play, Nov 15 evening: "I still don't understand how I'm able to wash my face inside my bedroom": the dresser is a
+# washstand, a basin on it beside the jug (the water pours into it)
+box("Bedroom_Basin", BED, (140, BHY - 30, 97), (50, 50, 10), paint("Porcelain", (0.86, 0.85, 0.81), 0.2), mesh=CYLINDER)
+box("Bedroom_BasinWater", BED, (140, BHY - 30, 102.2), (40, 40, 0.6), paint("BasinWater", (0.04, 0.06, 0.08), 0.03), mesh=CYLINDER, shadow=False)
 picture("Bedroom_Mirror", BED, (140, BHY, 168), 92, 112, "y", wood, mirror)
 picture("Bedroom_Picture_A", BED, (-170, BHY, 165), 62, 82, "y", wood_dark, linen, rug)
 picture("Bedroom_Picture_B", BED, (-262, BHY, 150), 40, 40, "y", wood_dark, linen, dark)
@@ -1507,14 +1527,14 @@ _STREET_JSON = _os.path.join(unreal.Paths.project_dir(), "..", "Handoff", "stree
 # lit windows (yellow in the texture: G minus B) and neon tubes (the brightest channel): (mode, threshold, strength)
 STREET_GLOW = {"StTerraceA": (0, 0.18, 30.0), "StTerraceB": (0, 0.18, 30.0), "StTerraceC": (0, 0.18, 30.0),
                "StHomeEnd": (0, 0.18, 45.0), "StBarBuilding": (0, 0.30, 2.5), "StBus": (0, 0.18, 18.0),
-               "StreetLamp": (0, 0.15, 60.0), "StLampB": (0, 0.15, 60.0),
+               "StreetLamp": (0, 0.15, 120.0), "StLampB": (0, 0.15, 120.0),   # 60 read dull (his play, Nov 15 evening)
                "StNeonGlass": (1, 0.30, 160.0), "StNeonMoon": (1, 0.30, 160.0), "StNeonArrow": (1, 0.30, 160.0)}
 # what stops feet: houses, walls, cars, the bus, the lamps and the small street furniture (a box round each)
 STREET_SOLID = {"StTerraceA", "StTerraceB", "StTerraceC", "StHomeEnd", "StBarBuilding", "StShopShut", "StWall", "StBus",
                 "StBusShelter", "Car", "StCarB", "StVan", "StreetLamp", "StLampB", "StPole", "StBollard", "StHydrant",
                 "StPillarBox", "Dustbin", "Bench", "StBarTable", "StCrates", "StChalkboard"}
 STREET_LANTERN = 385.0    # the lantern's height: SM_StreetLamp has no arm, its head sits on the post at 4 m
-STREET_LAMP_CD = 900.0    # a warm pool on the wet road, judged at the film's grey of 5
+STREET_LAMP_CD = 1500.0   # a warm pool on the wet road, judged at the film's grey of 5 (900 was "weirdly dull", Nov 15 evening)
 STREET_MOON_LUX = 1.5     # the moon: enough to read the roofs and the edges, not to light the street
 STREET_DOOR_X = 10050.0   # his doorstep, the walk's end
 STREET_END_X = 8430.0     # the road's end: his gate's pavement, then his terrace's front gardens (Nov 15)
@@ -1566,8 +1586,50 @@ def _street_ground(mat):
     rough = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -320, 420)
     rough.set_editor_property("parameter_name", "Roughness")
     rough.set_editor_property("default_value", 0.7)
-    mel.connect_material_property(times, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    # His play, Nov 15 evening: the wet road "looks like wet plastic" ("the rain puddles maybe?"): one gloss over a flat
+    # road is one mirror. The picture's light grit now reads drier than its dark tar, and broad puddles (a slow noise in
+    # world space) lie mirror-flat and a shade darker; "Puddles" scales them (the garden's soil has fewer).
+    hi = mel.create_material_expression(mat, unreal.MaterialExpressionAdd, -100, 420)
+    hi.set_editor_property("const_b", 0.45)
+    mel.connect_material_expressions(rough, "", hi, "A")
+    grit = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 80, 420)
+    mel.connect_material_expressions(rough, "", grit, "A")
+    mel.connect_material_expressions(hi, "", grit, "B")
+    mel.connect_material_expressions(tex, "R", grit, "Alpha")
+    noise = mel.create_material_expression(mat, unreal.MaterialExpressionNoise, -320, 620)
+    noise.set_editor_property("scale", 0.0035)
+    noise.set_editor_property("levels", 2)
+    noise.set_editor_property("output_min", 0.0)
+    noise.set_editor_property("output_max", 1.0)
+    noise.set_editor_property("quality", 1)
+    mel.connect_material_expressions(pos, "", noise, "Position")
+    low = mel.create_material_expression(mat, unreal.MaterialExpressionSubtract, -100, 620)
+    low.set_editor_property("const_b", 0.6)
+    mel.connect_material_expressions(noise, "", low, "A")
+    sharp = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 60, 620)
+    sharp.set_editor_property("const_b", 9.0)
+    mel.connect_material_expressions(low, "", sharp, "A")
+    amount = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, 60, 720)
+    amount.set_editor_property("parameter_name", "Puddles")
+    amount.set_editor_property("default_value", 1.0)
+    scaled = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 220, 640)
+    mel.connect_material_expressions(sharp, "", scaled, "A")
+    mel.connect_material_expressions(amount, "", scaled, "B")
+    puddle = mel.create_material_expression(mat, unreal.MaterialExpressionSaturate, 380, 640)
+    mel.connect_material_expressions(scaled, "", puddle, "")
+    wet = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 540, 460)
+    mel.connect_material_expressions(grit, "", wet, "A")
+    wet.set_editor_property("const_b", 0.03)
+    mel.connect_material_expressions(puddle, "", wet, "Alpha")
+    dark = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 540, 200)
+    dark.set_editor_property("const_a", 1.0)
+    dark.set_editor_property("const_b", 0.6)
+    mel.connect_material_expressions(puddle, "", dark, "Alpha")
+    darker = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 700, 120)
+    mel.connect_material_expressions(times, "", darker, "A")
+    mel.connect_material_expressions(dark, "", darker, "B")
+    mel.connect_material_property(darker, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(wet, "", unreal.MaterialProperty.MP_ROUGHNESS)
 
 
 def _street_glow(mat):
@@ -1675,9 +1737,11 @@ def build_street_lane():
         return inst
 
     # wet after rain (his play, Nov 15: "the weather"): the lamps and the bar's neon lie in the road (0.45 and 0.6 before)
-    asphalt = ground_inst("asphalt", 300.0, 0.30, 0.16)
+    asphalt = ground_inst("asphalt", 300.0, 0.30, 0.22)   # 0.16 before the grit and the puddles (Nov 15 evening)
     paving = ground_inst("paving", 120.0, 0.28, 0.32)
     soil = ground_inst("garden", 200.0, 0.55, 0.95)
+    mel.set_material_instance_scalar_parameter_value(soil, "Puddles", 0.4)
+    eal.save_asset(STREET_DIR + "/MI_Ground_garden")
 
     # the ground (the Blender reference's boxes, in Unreal cm: x along the street, y across it)
     def slab(label, x0, x1, y0, y1, top, mat):
@@ -1763,7 +1827,15 @@ def build_street_lane():
         home("LampPost", (-420, -110), 0, "StreetLampT")
         home("Dustbin", (296, -330), 25, "Dustbin")
         home("Bicycle", (305, 300), 92, "BicycleT", solid=False)
-        box("Street_HomePath", STREET, (ox - 330, 0, 6), (1240, 130, 2), path_wet)
+        box("Street_HomePath", STREET, (ox - 330, 0, 6), (1240, 130, 2), paving)   # the street's own paving, not a gloss slab (Nov 15 evening)
+        # his front door: the house kit's oak leaf over the one baked into the generated house (his play, Nov 15
+        # evening: "the textures and model of the door look godawful")
+        _leaf_path = "/Game/Props/House/SM_House_DoorLeaf/StaticMeshes/SM_House_DoorLeaf"
+        if eal.does_asset_exist(_leaf_path):
+            _leaf = actors.spawn_actor_from_class(unreal.StaticMeshActor, V(STREET, STREET_DOOR_X - 3.0, -52.0, 50.0), unreal.Rotator(0, 0, 0))
+            _leaf.set_actor_label("Street_HomeDoorLeaf")
+            _leaf.static_mesh_component.set_static_mesh(eal.load_asset(_leaf_path))
+            _leaf.set_actor_scale3d(unreal.Vector(1.0, 0.765, 0.904))
         lamp("Street_HomeLamp", STREET, (ox - 420, -110, 355), STREET_LAMP_CD, warm, 1700.0)   # the garden's own lamp, as the street's
         lamp("Street_HomePorch", STREET, (ox + 300, 0, 245), 520.0, (1.0, 0.75, 0.45), 650.0)   # over his step: someone waited up
         # the front's brick, sills and hedges read from the gate (a dark terrace was a black wall in the mist)
@@ -1816,9 +1888,12 @@ def build_street_lane():
 
     # the edges: nobody walks off the street (unseen walls at the gardens' backs and both ends)
     for label, centre, size in (("N", (4800, -1650, 200), (13000, 100, 400)), ("S", (4800, 1650, 200), (13000, 100, 400)),
-                                ("W", (-1650, 0, 200), (100, 3300, 400)), ("E", (10750, 0, 200), (100, 3300, 400))):
+                                ("W", (-1650, 0, 200), (100, 3300, 400)), ("E", (10750, 0, 200), (100, 3300, 400)),
+                                ("Bus", (200, 0, 200), (100, 3300, 400))):   # his play, Nov 15 evening: "the player can walk around the bus or into the void behind it"
         edge = box("Street_Edge_" + label, STREET, centre, size, PAINT, shadow=False)
         edge.set_actor_hidden_in_game(True)
+        if label == "Bus":
+            no_column(edge)   # the camera passes it; only his feet are stopped
 
     # marks: off the bus (he faces up the street), and his door (the walk ends here and the night cuts in)
     mark("Mark_StreetBus", STREET, (330, 395, 14), -12)

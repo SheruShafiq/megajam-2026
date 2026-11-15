@@ -46,7 +46,7 @@ private:
 	void OnParryEnd(const FInputActionValue& Value);
 	void OnInteractKey();
 	void BuildMappings();
-	bool FilmTakesButton() const;
+	bool FilmTakesButton(const TCHAR* Key = nullptr) const;
 	/** The title is up as a menu and nothing is in front of it. */
 	bool OnTitleMenu() const;
 	/** A three-line menu's choice was taken: 0 begin or go on, 1 settings, 2 leave. */
