@@ -21,6 +21,9 @@
 #include "Materials/MaterialInterface.h"
 #include "Engine/Texture.h"
 #include "UObject/ConstructorHelpers.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 
 // The gun and pose pass (NOW.md P1, P2; his word Nov 14 22:30: "I really want the human motion to look and feel good"):
 // one hold per body, solved once against the real pistol (D:/t/gun/solve_hold.py: the hand closed on the engine mesh),
@@ -165,7 +168,8 @@ AACFighter::AACFighter()
 	Glint->SetRelativeLocation(FVector(55, 0, 0));
 	Glint->SetIntensityUnits(ELightUnits::Candelas);
 	Glint->SetIntensity(0.0f);
-	Glint->SetAttenuationRadius(120.0f);   // the blade and her hand; at 260 the flare washed her hair and clothes white (frame, Nov 14 evening)
+	Glint->SetAttenuationRadius(70.0f);   // the blade and her hand only: at 260 the flare washed her hair and clothes white (Nov 14 evening); at 120 it
+	                                      // still burnt Clyde white when her blow arrived (frames, Nov 15 02:00)
 	Glint->SetLightColor(FLinearColor(1.0f, 0.86f, 0.62f));
 	Glint->SetCastShadows(false);
 }
@@ -1510,13 +1514,59 @@ void AACFighter::Footfalls(bool bAllowed, float Volume, float Pitch)
 	}
 }
 
+static TAutoConsoleVariable<float> CVarACTellFlare(TEXT("ac.TellFlare"), 0.55f,
+	TEXT("The flare on a blade as its blow commits (1: as Nov 14, which burnt the one it struck white at arm's length; 0.55 since the knife's trail tells it too; 0: none)."));
+static TAutoConsoleVariable<int32> CVarACBladeTrail(TEXT("ac.BladeTrail"), 1,
+	TEXT("L4 (Nov 15): a thin trail of cold light from the knife's tip, only while a blow is committed, so it is also the tell (1); 0: none."));
+
+void AACFighter::SetBladeTrail(bool bOn)
+{
+	// The hand that holds a knife: hers point first in the right, his reversed in the left.
+	UStaticMeshComponent* Item = (HeldRight == EACHeld::KnifeForward || HeldRight == EACHeld::Knife) ? RightItem.Get()
+		: ((HeldLeft == EACHeld::Knife || HeldLeft == EACHeld::KnifeForward) ? LeftItem.Get() : nullptr);
+	if (!bOn || !Item || !Item->IsVisible() || !Item->GetStaticMesh() || CVarACBladeTrail.GetValueOnGameThread() == 0)
+	{
+		if (BladeTrail)
+		{
+			BladeTrail->Deactivate();   // what it has drawn fades on its own, a seventh of a second
+		}
+		return;
+	}
+	if (!BladeTrail || BladeTrail->GetAttachParent() != Item)
+	{
+		// Loaded here, not in the constructor: make_fx.py rebuilds the system.
+		UNiagaraSystem* System = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FX/NS_BladeTrail.NS_BladeTrail"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (!System)
+		{
+			return;
+		}
+		if (BladeTrail)
+		{
+			BladeTrail->DestroyComponent();
+		}
+		BladeTrail = UNiagaraFunctionLibrary::SpawnSystemAttached(System, Item, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator,
+			EAttachLocation::KeepRelativeOffset, false, false);
+		if (!BladeTrail)
+		{
+			return;
+		}
+	}
+	// The tip: the end of the knife's long axis (X) farther from its pivot, which sits at the guard (+22.5 cm on the
+	// knife held point first, -22.5 on the reversed one).
+	const FBox Bounds = Item->GetStaticMesh()->GetBoundingBox();
+	const double Tip = FMath::Abs(Bounds.Max.X) >= FMath::Abs(Bounds.Min.X) ? Bounds.Max.X : Bounds.Min.X;
+	BladeTrail->SetRelativeLocation(FVector(Tip * 0.92, 0.0, 0.0));
+	BladeTrail->Activate(true);
+}
+
 void AACFighter::SetGlint(bool bOn)
 {
+	SetBladeTrail(bOn);   // L4: the blow that is committed draws its path (only a knife has one: a pistol's tell keeps its glint)
 	// His note 26 (Nov 14): the tell was 38 candelas, lost at the film's exposure. Now a flare on the blade that lights
 	// her hand and face for an instant, then a low glow until the blow lands.
 	GlintAt = bOn ? FPlatformTime::Seconds() : -100.0;
 	Glint->SetRelativeLocation(FVector(GetHeldRight() == EACHeld::KnifeForward ? 20.0f : 55.0f, 0, 0));
-	Glint->SetIntensity(bOn ? 300.0f : 0.0f);
+	Glint->SetIntensity(bOn ? 300.0f * CVarACTellFlare.GetValueOnGameThread() : 0.0f);
 }
 
 void AACFighter::TickGlint()
@@ -1524,6 +1574,6 @@ void AACFighter::TickGlint()
 	if (GlintAt > 0.0)
 	{
 		const float Age = static_cast<float>(FPlatformTime::Seconds() - GlintAt);
-		Glint->SetIntensity(50.0f + 250.0f * FMath::Exp(-Age / 0.09f));
+		Glint->SetIntensity((50.0f + 250.0f * FMath::Exp(-Age / 0.09f)) * CVarACTellFlare.GetValueOnGameThread());
 	}
 }

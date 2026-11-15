@@ -147,6 +147,10 @@ void AACPlayer::Shove(const FVector& Away, float Speed)
 
 void AACPlayer::SetMode(EACPlayerMode NewMode)
 {
+	if ((NewMode == EACPlayerMode::Attack) != (Mode == EACPlayerMode::Attack))
+	{
+		SetBladeTrail(NewMode == EACPlayerMode::Attack);   // L4: his own blow draws its path too
+	}
 	if (NewMode == EACPlayerMode::Stagger && Mode != EACPlayerMode::Stagger)
 	{
 		// A blow that got through: the body takes it, it does not jump to a pose. Hit_Front, not Hit_Heavy (Nov 13: with
@@ -230,6 +234,11 @@ AACEnemy* AACPlayer::FindTarget(float Within, float HalfAngleDegrees) const
 	return Best;
 }
 
+static TAutoConsoleVariable<float> CVarACPunch(TEXT("ac.Punch"), 6.0f,
+	TEXT("C2: degrees the lens punches in on an exact parry or a bullet cut, snapped in and eased out over a third of a second (0: none)."));
+static TAutoConsoleVariable<float> CVarACRunWiden(TEXT("ac.RunWiden"), 4.0f, TEXT("C2: degrees the lens widens at a run (0: none)."));
+static TAutoConsoleVariable<float> CVarACCamAssist(TEXT("ac.CamAssist"), 1.0f,
+	TEXT("C2: how readily the camera turns to keep an attacker who commits a blow in frame, while he leaves the mouse alone (0: never; 1: up to 45 degrees a second of game time)."));
 static TAutoConsoleVariable<float> CVarACPlayerPace(TEXT("ac.PlayerPace"), 1.3f,
 	TEXT("How fast Clyde's own one-off moves play: parries, hits taken, the reload's hands (his note, Nov 14 evening: everything at 0.5x). 1: the clips' own speed."));
 
@@ -522,7 +531,68 @@ void AACPlayer::Tick(float DeltaSeconds)
 	Boom->CameraLagSpeed = CVarACCamLag.GetValueOnGameThread();
 	Boom->ProbeSize = CVarACCamProbe.GetValueOnGameThread();
 	Boom->bEnableCameraLag = Boom->CameraLagSpeed > 0.0f;
-	Camera->SetFieldOfView(FMath::Lerp(CVarACLens.GetValueOnGameThread(), CVarACAimLens.GetValueOnGameThread(), FMath::SmoothStep(0.0f, 1.0f, AimBlend)));
+	{
+		// C2: the punch-in (snapped in at the hit, eased out) and the run's widening, on top of the walking or aiming lens
+		const float LensDelta = static_cast<float>(FApp::GetDeltaTime());
+		PunchAmount = FMath::Max(0.0f, PunchAmount - LensDelta / 0.35f);
+		RunWidenBlend = FMath::FInterpTo(RunWidenBlend, IsSprinting() && AimBlend < 0.5f ? 1.0f : 0.0f, LensDelta, 4.0f);
+		const float Punched = CVarACPunch.GetValueOnGameThread() * FMath::SmoothStep(0.0f, 1.0f, PunchAmount);
+		Camera->SetFieldOfView(FMath::Lerp(CVarACLens.GetValueOnGameThread(), CVarACAimLens.GetValueOnGameThread(), FMath::SmoothStep(0.0f, 1.0f, AimBlend))
+			+ CVarACRunWiden.GetValueOnGameThread() * RunWidenBlend - Punched);
+	}
+	// C3: with the gun up, the picture focuses on what the sight is on (the exhibit's shot over his shoulder on its target),
+	// the rest a little soft; walking, everything sharp
+	{
+		static IConsoleVariable* FocusStop = IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Focus"));
+		const float Stop = FocusStop ? FocusStop->GetFloat() : 0.0f;
+		const float Weight = bForceAim ? 1.0f : FMath::SmoothStep(0.0f, 1.0f, AimBlend);
+		if (Stop > 0.0f && Weight > 0.01f)
+		{
+			const FVector From = Camera->GetComponentLocation();
+			const FVector To = From + Camera->GetForwardVector() * 6000.0f;
+			FHitResult Sight;
+			FCollisionQueryParams Ignore(SCENE_QUERY_STAT(ACFocus), false, this);
+			const float Distance = GetWorld()->LineTraceSingleByChannel(Sight, From, To, ECC_Visibility, Ignore) ? Sight.Distance : 3000.0f;
+			Camera->PostProcessSettings.bOverride_DepthOfFieldFocalDistance = true;
+			Camera->PostProcessSettings.DepthOfFieldFocalDistance = FMath::Max(Distance, 60.0f);
+			Camera->PostProcessSettings.bOverride_DepthOfFieldFstop = true;
+			Camera->PostProcessSettings.DepthOfFieldFstop = Stop * 1.6f;   // a working camera: softer than a composed shot's
+			Camera->PostProcessBlendWeight = Weight;
+		}
+		else
+		{
+			Camera->PostProcessBlendWeight = 0.0f;
+		}
+	}
+	// C2: an attacker who commits a blow outside the middle of the picture is brought in, gently and only while he leaves
+	// the mouse alone (his own turn always wins: "the player keeps the camera", Nov 12)
+	if (Agency == EACAgency::Fight && !bForceAim && !bAiming && Controller && CVarACCamAssist.GetValueOnGameThread() > 0.0f
+		&& FPlatformTime::Seconds() - LookInputReal > 0.6)
+	{
+		const AACEnemy* Threat = nullptr;
+		double Nearest = TNumericLimits<double>::Max();
+		for (TActorIterator<AACEnemy> It(GetWorld()); It; ++It)
+		{
+			const double Gap = FVector::DistSquared(It->GetActorLocation(), GetActorLocation());
+			if (It->IsTelling() && !It->IsHidden() && Gap < Nearest && Gap > FMath::Square(150.0))   // close in, she circles: no chasing
+			{
+				Nearest = Gap;
+				Threat = *It;
+			}
+		}
+		if (Threat)
+		{
+			const FRotator View = Controller->GetControlRotation();
+			const float Off = FRotator::NormalizeAxis((Threat->GetActorLocation() - GetActorLocation()).Rotation().Yaw - View.Yaw);
+			if (FMath::Abs(Off) > 26.0f)
+			{
+				// game time, so a held frame or a slow beat holds the turn too (in real time it whipped round 90 degrees
+				// in a slowed test); a wind-up turns it some 25 degrees at most
+				const float Step = FMath::Min(FMath::Abs(Off) - 20.0f, 45.0f * CVarACCamAssist.GetValueOnGameThread() * DeltaSeconds);
+				Controller->SetControlRotation(View + FRotator(0.0f, Step * FMath::Sign(Off), 0.0f));
+			}
+		}
+	}
 	if (bForceAim)
 	{
 		// The court's exhibit (his note 2, Nov 14: "badly framed"): a composed shot from his shoulder, a long lens, the
@@ -715,9 +785,15 @@ void AACPlayer::InputMove(const FVector2D& Value)
 
 void AACPlayer::InputLook(const FVector2D& Degrees)
 {
-	if (Agency == EACAgency::None && !bForceAim)   // an exhibit: he may look, not walk
+	// A8 (his second play: "Clyde turnable by mouse in the exhibit"): an exhibit is the court's footage; his aim is held on
+	// its target, and the mouse no longer turns him (it was "an exhibit: he may look, not walk")
+	if (Agency == EACAgency::None)
 	{
 		return;
+	}
+	if (!Degrees.IsNearlyZero())
+	{
+		LookInputReal = FPlatformTime::Seconds();   // C2: his own turn wins over the camera's help
 	}
 	AddControllerYawInput(Degrees.X);
 	AddControllerPitchInput(Degrees.Y);
@@ -738,6 +814,11 @@ void AACPlayer::Kick(float Strength)
 	// Degrees at full strength: a short upward jolt with a little to one side, never the same twice.
 	KickAmount = FMath::Min(1.6f, KickAmount + Scaled * 0.8f);
 	KickDirection = FVector2D(1.1f, FMath::FRandRange(-0.8f, 0.8f));
+	if (APlayerController* Hands = Cast<APlayerController>(Controller))
+	{
+		// C2: the pad feels what the camera does (nothing on a keyboard)
+		Hands->PlayDynamicForceFeedback(FMath::Clamp(Scaled * 0.55f, 0.0f, 1.0f), 0.10f + 0.08f * FMath::Min(Scaled, 1.5f), true, true, true, true);
+	}
 }
 
 void AACPlayer::RaiseGuard()
@@ -1249,6 +1330,10 @@ EACAttackResult AACPlayer::ReceiveAttack(AACEnemy* From, const FACAttack& Attack
 		// holds as well.
 		SteadyUntil = T + (bShot ? 0.50 : 0.75);
 		LastFireStamp = -100.0;
+		if (bShot || bLastParryPerfect)
+		{
+			PunchAmount = 1.0f;   // C2: the lens punches in on the moment the game is about
+		}
 		// Not the same answer every time (Nov 13, the human: "need varying parrying animations"): a heavy or last blow
 		// drives the guard back; others are thrown off with the knife, caught at a different point of the move.
 		if (!((Attack.bHeavy || bLastOfString) && PlayClip(TEXT("Guard_Hit"), 0.03f, 0.2f, false, true)))

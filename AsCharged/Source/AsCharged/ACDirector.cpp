@@ -26,6 +26,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "EngineUtils.h"
 #include "Engine/StaticMeshActor.h"
+#include "Engine/PostProcessVolume.h"
 #include "GameFramework/Character.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -1090,6 +1091,12 @@ void AACDirector::RestartBeat()
 	{
 		bBrotherGone = bBrotherGoneAtCheckpoint;
 	}
+	// A4: a take of a fight starts in his hands, whatever story shot the fall interrupted
+	if (Beat == EACBeat::DuelOne || Beat == EACBeat::BrotherEnters || Beat == EACBeat::DuelTwo || Beat == EACBeat::Draws
+		|| Beat == EACBeat::DuelThree || Beat == EACBeat::RoofDuel)
+	{
+		CutToPlayer();
+	}
 	EnterBeat(false);
 }
 
@@ -1380,6 +1387,7 @@ void AACDirector::EnterBeat(bool bKeepStage)
 		break;
 
 	case EACBeat::RoofDuel:
+		CutToPlayer();   // A4: as the bedroom's fights do (a retake after a fall in a story shot kept its bars)
 		if (Player && Brother)
 		{
 			Place(Player, TEXT("Mark_Roof_Accused"));
@@ -2016,9 +2024,124 @@ void AACDirector::ShowSlate(bool bRetake)
 	bSlateClapped = false;
 }
 
+static TAutoConsoleVariable<float> CVarACFocus(TEXT("ac.Focus"), 2.2f,
+	TEXT("C3: the f-stop of a composed shot's focus on who speaks or on the one in the middle of the picture (smaller: softer behind; 0: no focus effect)."));
+static TAutoConsoleVariable<float> CVarACGrade(TEXT("ac.Grade"), 1.0f,
+	TEXT("C4: how strongly each reel wears its own grade over the global look (the court cool and flat, the night deep, the fire warm; 0: none)."));
+
+void AACDirector::TickFocus()
+{
+	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+	ACameraActor* Shot = PC ? Cast<ACameraActor>(PC->GetViewTarget()) : nullptr;
+	if (!Shot || !Shot->GetCameraComponent())
+	{
+		return;
+	}
+	FPostProcessSettings& Look = Shot->GetCameraComponent()->PostProcessSettings;
+	const float Stop = CVarACFocus.GetValueOnGameThread();
+	if (Stop <= 0.0f)
+	{
+		Look.bOverride_DepthOfFieldFocalDistance = false;
+		Look.bOverride_DepthOfFieldFstop = false;
+		return;
+	}
+	// The subject: who is speaking, if the shot sees them; else whoever stands nearest the middle of its picture.
+	const FVector Eye = Shot->GetActorLocation();
+	const FVector Ahead = Shot->GetActorForwardVector();
+	const AActor* Subject = nullptr;
+	if (const AActor* Voice = SpeakerActor(); Voice && FVector::DotProduct((Voice->GetActorLocation() - Eye).GetSafeNormal(), Ahead) > 0.85f)
+	{
+		Subject = Voice;
+	}
+	if (!Subject)
+	{
+		float Best = 0.80f;
+		for (const AActor* Body : { static_cast<const AActor*>(Accused()), static_cast<const AActor*>(Wife.Get()), static_cast<const AActor*>(Brother.Get()), static_cast<const AActor*>(Judge.Get()) })
+		{
+			if (Body && !Body->IsHidden())
+			{
+				const float Centred = FVector::DotProduct((Body->GetActorLocation() - Eye).GetSafeNormal(), Ahead);
+				if (Centred > Best)
+				{
+					Best = Centred;
+					Subject = Body;
+				}
+			}
+		}
+	}
+	if (!Subject)
+	{
+		return;
+	}
+	// to the face, not the feet: the body's middle and a little up
+	const float Distance = FVector::Dist(Eye, Subject->GetActorLocation() + FVector(0.0, 0.0, 55.0));
+	Look.bOverride_DepthOfFieldFocalDistance = true;
+	Look.DepthOfFieldFocalDistance = FMath::Max(Distance, 50.0f);
+	Look.bOverride_DepthOfFieldFstop = true;
+	Look.DepthOfFieldFstop = Stop;
+	Shot->GetCameraComponent()->PostProcessBlendWeight = 1.0f;
+}
+
+void AACDirector::ApplyReelGrade()
+{
+	// Which reel: the court's cut (and its exhibits), the night, the fire; the 141 keeps the charge lane's own look.
+	int32 Reel = 0;
+	if (Beat >= EACBeat::Title && Beat <= EACBeat::CourtTurn) { Reel = 1; }
+	else if (Beat == EACBeat::Charge4 || Beat == EACBeat::Verdict || Beat == EACBeat::End) { Reel = 1; }
+	else if (Beat >= EACBeat::Home && Beat <= EACBeat::BrotherFalls) { Reel = 2; }
+	else if (Beat == EACBeat::Fire) { Reel = 3; }
+	const float Strength = FMath::Clamp(CVarACGrade.GetValueOnGameThread(), 0.0f, 2.0f);
+	const int32 Key = Reel * 1000 + FMath::RoundToInt(Strength * 100.0f);
+	if (Key == ReelGraded)
+	{
+		return;
+	}
+	ReelGraded = Key;
+	if (!ReelLook)
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		ReelLook = GetWorld()->SpawnActor<APostProcessVolume>(APostProcessVolume::StaticClass(), FTransform::Identity, Params);
+		if (!ReelLook)
+		{
+			return;
+		}
+		ReelLook->bUnbound = true;
+		ReelLook->Priority = 1.0f;   // over the global look (and under nothing else): the settings' own sliders still work on that
+	}
+	FPostProcessSettings Grade;
+	const auto Mix = [Strength](float Neutral, float Graded) { return FMath::Lerp(Neutral, Graded, Strength); };
+	if (Reel == 1)
+	{
+		// The court's version: the record. Cooler, flatter, paler; its exhibits of the night are the same cold record.
+		Grade.bOverride_WhiteTemp = true; Grade.WhiteTemp = Mix(6500.0f, 7300.0f);
+		Grade.bOverride_ColorSaturation = true; Grade.ColorSaturation = FVector4(1, 1, 1, Mix(1.0f, 0.80f));
+		Grade.bOverride_ColorContrast = true; Grade.ColorContrast = FVector4(1, 1, 1, Mix(1.0f, 0.93f));
+	}
+	else if (Reel == 2)
+	{
+		// The director's cut: the night as it was. Deeper blacks; the shadows cold as the moon, the lamps' light warm.
+		Grade.bOverride_ColorContrast = true; Grade.ColorContrast = FVector4(1, 1, 1, Mix(1.0f, 1.08f));
+		Grade.bOverride_ColorSaturation = true; Grade.ColorSaturation = FVector4(1, 1, 1, Mix(1.0f, 1.06f));
+		Grade.bOverride_ColorGainShadows = true; Grade.ColorGainShadows = FVector4(Mix(1.0f, 0.94f), Mix(1.0f, 0.98f), Mix(1.0f, 1.07f), 1.0f);
+		Grade.bOverride_ColorGainHighlights = true; Grade.ColorGainHighlights = FVector4(Mix(1.0f, 1.04f), 1.0f, Mix(1.0f, 0.95f), 1.0f);
+	}
+	else if (Reel == 3)
+	{
+		// The fire: warmer, the blacks kept.
+		Grade.bOverride_WhiteTemp = true; Grade.WhiteTemp = Mix(6500.0f, 5800.0f);
+		Grade.bOverride_ColorContrast = true; Grade.ColorContrast = FVector4(1, 1, 1, Mix(1.0f, 1.06f));
+		Grade.bOverride_ColorSaturation = true; Grade.ColorSaturation = FVector4(1, 1, 1, Mix(1.0f, 1.08f));
+	}
+	ReelLook->Settings = Grade;
+	ReelLook->BlendWeight = Reel == 0 ? 0.0f : 1.0f;
+}
+
 void AACDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	ApplyReelGrade();   // C4 (cheap: it changes only when the reel or ac.Grade does)
+	TickFocus();        // C3
 	if (Beat == EACBeat::Home && !bHomeMusicOut)
 	{
 		const AActor* Foot = Find(TEXT("Mark_HomeStairFoot"));

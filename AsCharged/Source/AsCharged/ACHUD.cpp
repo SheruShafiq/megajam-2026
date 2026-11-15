@@ -737,8 +737,13 @@ void AACHUD::DrawHUD()
 	const AACGameMode* GameMode = GetWorld()->GetAuthGameMode<AACGameMode>();
 	const AACDirector* Director = GameMode ? GameMode->GetDirector() : nullptr;
 	const bool bInCut = Combat && Combat->IsInCut();
-	const bool bFilm = Director && Director->OwnsCamera();
-	const bool bBars = bInCut || (Director && Director->bBars);
+	// A4 (his second play: "a cut-scene bar and lost HUD mid-fight", Vee killing him take after take): the bars and the
+	// film's hold on the HUD were flags a story shot set and only a return to him cleared, so a fight that went on without
+	// that return kept them. They follow the camera itself now: with the picture on him, no bars and his HUD.
+	const APlayerController* ViewOwner = GetOwningPlayerController();
+	const bool bViewOnHim = Player && ViewOwner && ViewOwner->GetViewTarget() == Player;
+	const bool bFilm = Director && Director->OwnsCamera() && !bViewOnHim;
+	const bool bBars = (bInCut || (Director && Director->bBars)) && !bViewOnHim;
 
 	// The film's black: title cards sit on it.
 	if (Director && Director->Black > 0.0f)

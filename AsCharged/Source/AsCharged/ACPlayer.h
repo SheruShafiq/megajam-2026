@@ -206,6 +206,12 @@ public:
 private:
 	float KickAmount = 0.0f;
 	FVector2D KickDirection = FVector2D::ZeroVector;
+	/** C2 (his question, Nov 15: "Dynamic camera? Intelligent camera adjusting according to moment?"): the lens punches in on
+	 *  an exact parry or a bullet cut (1 at the hit, gone in a third of a second), widens a little at a run, and the camera
+	 *  turns gently to keep a committed attacker in frame when he has left the mouse alone. ac.Punch, ac.RunWiden, ac.CamAssist. */
+	float PunchAmount = 0.0f;
+	float RunWidenBlend = 0.0f;
+	double LookInputReal = -100.0;
 
 	EACPlayerMode Mode = EACPlayerMode::Free;
 	EACAgency Agency = EACAgency::Fight;

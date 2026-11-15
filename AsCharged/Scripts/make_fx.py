@@ -419,8 +419,32 @@ def bullet_cut():
     return system
 
 
+RIBBONS = "/Script/Niagara.NiagaraRibbonRendererProperties"
+
+
+def blade_trail():
+    """L4 (his word, Nov 15): a trail on the knife, only on a committed blow, so it is also the tell (note 26). Attached
+    at the blade's tip by the game and switched on as a blow commits: a thin ribbon of cold light along the path the
+    tip has just drawn, a seventh of a second long, brightest at the tip and gone at its tail. Steady, no flicker."""
+    system = new_system("NS_BladeTrail")
+    emitter(system, "Trail", rate=240, life=(0.14, 0.14), size=(1.0, 1.0), speed=(0.0, 0.0), cone=0.0, lift=0.0, drag=0.0,
+            rgb="float3(7.0, 7.4, 8.4)", alpha="pow(saturate(1.0 - %s), 1.6)" % AGE, material=BEAM, radius=0.0)
+    put = lambda key, data: set_input(system, "Trail", "ParticleSpawnScript", "InitializeParticle", key, data)  # noqa: E731
+    put("Ribbon Width Mode", {"struct": ref("/Script/NiagaraEditor.NiagaraExt_StackInputData_Enum"), "value": {
+        "enum": ref("/Niagara/Enums/Ribbons/ENiagara_UnsetDirectSet.ENiagara_UnsetDirectSet"), "enumName": "ENiagara_UnsetDirectSet::NewEnumerator1"}})
+    put("Ribbon Width", f(3.5))
+    # the sub-frame spawns are laid along the tip's path, not stacked where it was at the frame's start
+    call("SetEmitterData", {"emitterRef": stack(system, "Trail"), "emitterData": {"propertyValues": json.dumps({"bInterpolatedSpawning": True})}})
+    call("RemoveRenderer", {"rendererRef": stack(system, "Trail", renderer=0)})
+    made = call("AddRenderer", {"newRendererLocation": stack(system, "Trail"), "rendererClass": ref(RIBBONS)})
+    index = made.get("index", made.get("rendererIndex", 0)) if isinstance(made, dict) else 0
+    call("SetRendererData", {"rendererRef": stack(system, "Trail", renderer=index), "rendererData": {"propertyValues": json.dumps(
+        {"material": {"refPath": BEAM}, "bCastShadows": False})}})
+    return system
+
+
 EFFECTS = {"fire": fire, "sparks": sparks, "shot": shot, "blood": blood, "water": water, "steam": steam,
-           "bulletcut": bullet_cut}   # shot borrows a setting from sparks: keep the order
+           "bulletcut": bullet_cut, "bladetrail": blade_trail}   # shot borrows a setting from sparks: keep the order
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

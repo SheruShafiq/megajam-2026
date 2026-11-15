@@ -248,6 +248,14 @@ private:
 	bool bPressed = false;
 	bool bWaitingForButton = false;
 	bool bOwnsCamera = false;
+	/** C3 (his question, Nov 15): a composed shot is focused, every frame, on who speaks or on whoever stands nearest the
+	 *  middle of its picture, at a shallow stop (ac.Focus, the f-stop; 0 none). */
+	void TickFocus();
+	/** C4: a grade per reel over the global look, for the theme: the court's cut cool, flat and pale; the night's deep and
+	 *  warm against cold; the fire warmer (ac.Grade 0: none). Made at play start; set at each beat. */
+	void ApplyReelGrade();
+	UPROPERTY() TObjectPtr<class APostProcessVolume> ReelLook;
+	int32 ReelGraded = -1;
 	bool bBrotherGone = false;
 	bool bBrotherGoneAtCheckpoint = false; // a failed third phase cannot change who was present at its start
 	bool bTaughtParry = false;

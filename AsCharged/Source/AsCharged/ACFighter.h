@@ -119,6 +119,8 @@ public:
 
 	/** A flash on the blade just before a blow lands. */
 	void SetGlint(bool bOn);
+	/** L4 (Nov 15): a thin trail of cold light from the knife's tip while a blow is committed (ac.BladeTrail 0: none). */
+	void SetBladeTrail(bool bOn);
 	/** The tell's flare dying to a glow (called each frame by a fighter that tells). */
 	void TickGlint();
 	double GlintAt = -100.0;
@@ -135,6 +137,7 @@ public:
 	UPROPERTY(VisibleAnywhere, Category = "AC|Body") TObjectPtr<UStaticMeshComponent> RightItem;
 	UPROPERTY(VisibleAnywhere, Category = "AC|Body") TObjectPtr<UStaticMeshComponent> LeftItem;
 	UPROPERTY(VisibleAnywhere, Category = "AC|Body") TObjectPtr<UPointLightComponent> Glint;
+	UPROPERTY() TObjectPtr<class UNiagaraComponent> BladeTrail;   // L4: made at the first blow, on the knife's tip
 
 protected:
 	static constexpr float BodyHalfHeight = 90.0f;
