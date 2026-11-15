@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_f2_die_2",
+ "place": "the 141: the firm, cut down",
+ "text": "[a choked gasp] Hhh-!",
+ "voice": "Alice",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

@@ -3,6 +3,8 @@
 #include "ACCombatSubsystem.h"
 #include "ACCrowd.h"
 #include "ACDirector.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Components/DecalComponent.h"
 #include "ACAnim.h"
 #include "Engine/PostProcessVolume.h"
 #include "NiagaraSystem.h"
@@ -94,6 +96,8 @@ static TAutoConsoleVariable<float> CVarChargeBleed(TEXT("ac.ChargeBleed"), 1.0f,
 	TEXT("The 114: how much blood a kill throws (1: his 'a lot more'; 0.35: the old amount). Brief, and nothing stays."));
 static TAutoConsoleVariable<int32> CVarChargeMono(TEXT("ac.ChargeMono"), 1,
 	TEXT("The 141 in black and white, only the blood red (his play, Nov 14 night); 0: in colour as before. Read when the scene begins."));
+static TAutoConsoleVariable<float> CVarChargeStainLife(TEXT("ac.ChargeStainLife"), 10.0f,
+	TEXT("The 141: seconds the blood on the floor stays before it fades (rule 4, Teen: blood is brief; his ask was 'stay')."));
 static TAutoConsoleVariable<float> CVarChargeHisLight(TEXT("ac.ChargeHisLight"), 700.0f,
 	TEXT("The 114: the small light that rides with him on the lens side, figures only, candelas (0: none)."));
 static TAutoConsoleVariable<int32> CVarChargeDashCut(TEXT("ac.ChargeDashCut"), 1,
@@ -312,6 +316,11 @@ void AACCharge::Setup(AActor* InDirector, AACPlayer* InPlayer, const AActor* Sta
 		{
 			MonoBlood = nullptr;
 		}
+	}
+	if (UMaterialInterface* Floor = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Charge/M_ChargeStain.M_ChargeStain")))
+	{
+		StainMat = UMaterialInstanceDynamic::Create(Floor, this);
+		StainMat->SetVectorParameterValue(TEXT("Blood"), Mono ? FLinearColor(0.0f, 2.2f, 0.0f) : FLinearColor(0.32f, 0.012f, 0.01f));
 	}
 	KillLight = NewObject<UPointLightComponent>(this, TEXT("KillLight"));
 	KillLight->SetMobility(EComponentMobility::Movable);
@@ -1349,7 +1358,7 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	Punch = FMath::Max(Punch, (Kind == EKill::Blast ? 9.0f : (Kind == EKill::Shot ? 2.0f : 3.5f)) * CVarF(TEXT("ac.ChargePunch"), 1.0f));
 	if (Kind == EKill::Shot || Kind == EKill::Blast)
 	{
-		UACSoundBank::Play(this, TEXT("bullet_hit"), 0.8f, 1.0f + Rise, 0.05f);
+		UACSoundBank::Play(this, TEXT("bullet_hit"), 0.65f * SfxLevel(), 1.0f + Rise, 0.05f);
 		if (Combat)
 		{
 			Combat->Hitstop(CVarChargeHitstop.GetValueOnGameThread() * 0.4f);
@@ -1364,8 +1373,8 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		// The knife: the heaviest stop in the game, a little heavier as the chain grows.
 		if (Spaced(TEXT("cut"), 0.05))
 		{
-			UACSoundBank::Play(this, Arm == EArm::Sword || Kind == EKill::Skewer ? TEXT("charge_slice") : TEXT("cut"), 0.95f, 1.0f + Rise, 0.06f);
-			UACSoundBank::Play(this, TEXT("hit"), 0.7f, 0.9f + Rise, 0.06f);
+			UACSoundBank::Play(this, Arm == EArm::Sword || Kind == EKill::Skewer ? TEXT("charge_slice") : TEXT("cut"), 0.8f * SfxLevel(), 1.0f + Rise, 0.06f);
+			UACSoundBank::Play(this, TEXT("hit"), 0.5f * SfxLevel(), 0.9f + Rise, 0.06f);
 		}
 		if (Combat)
 		{
@@ -1395,7 +1404,7 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	{
 		StepReadyAt = T;
 	}
-	Body->Grunt(TEXT("hurt"), 0.7f, 0.45f);
+	FirmDies(Index);
 	// The light answers: a flash at the body; the hall's lamps pulse on every tenth of a chain.
 	if (KillLight)
 	{
@@ -1428,11 +1437,12 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 	// The percussion is the chain: a drum on every kill, climbing with it, and a boom on every tenth (and the last).
 	if (Spaced(TEXT("drum"), 0.06))   // many at once: a fast roll, not one clipped wall
 	{
-		UACSoundBank::Play(this, TEXT("charge_drum"), FMath::Min(0.45f + 0.018f * Chain, 0.95f), 0.86f + 0.009f * FMath::Min(Chain, 30), 0.03f);
+		// The loudest thing in the scene on every kill (measured 4-5 dB over the voices): a bed under it, not over it.
+		UACSoundBank::Play(this, TEXT("charge_drum"), FMath::Min(0.3f + 0.01f * Chain, 0.6f) * SfxLevel(), 0.86f + 0.009f * FMath::Min(Chain, 30), 0.03f);
 	}
 	if (Chain % 10 == 0 || Count >= AACDirector::CountFour)
 	{
-		UACSoundBank::Play(this, TEXT("charge_boom"), Count >= AACDirector::CountFour ? 1.0f : 0.75f, 1.0f, 0.02f);
+		UACSoundBank::Play(this, TEXT("charge_boom"), Count >= AACDirector::CountFour ? 0.9f : 0.5f * SfxLevel(), 1.0f, 0.02f);
 	}
 	// The bed climbs with the chain, but stays under his voice (measured: his rage takes are about 3 dB under the
 	// cue at full level, and the drums sit on top of both).
@@ -1445,6 +1455,22 @@ void AACCharge::Kill(int32 Index, const FVector& Along, EKill Kind)
 		Alert(Chest, 1300.0f, 0.2f);
 	}
 	Alert(Chest, Kind == EKill::Shot ? 900.0f : 650.0f, 0.2f);
+	if (CVarChargeBlood.GetValueOnGameThread() != 0 && StainMat)
+	{
+		const FVector Way = Along.GetSafeNormal2D();
+		const int32 Drops = Kind == EKill::Blast ? 6 : 3 + FMath::RandRange(0, 2);
+		for (int32 Drop = 0; Drop < Drops; ++Drop)
+		{
+			const float Out = FMath::FRandRange(30.0f, Kind == EKill::Blast ? 260.0f : 170.0f);
+			const FVector Side = FVector::CrossProduct(Way, FVector::UpVector) * FMath::FRandRange(-35.0f, 35.0f);
+			Stain(Chest + Way * Out + Side, FMath::FRandRange(6.0f, 15.0f), 0.2f + Out / 600.0f, 0.12f, 0.4f);   // the drops landing
+		}
+		PoolsDue.Add({ Index, FPlatformTime::Seconds() + 1.3 });   // and the pool, once it lies still
+	}
+	if (TallyShown >= 3 && FPlatformTime::Seconds() - TallyAt < 0.05)
+	{
+		Laugh();   // a run of them at once: he laughs (his play: "let's further hammer in the madness")
+	}
 	if (Count >= AACDirector::CountFour && DoneAt < 0.0)
 	{
 		DoneAt = FPlatformTime::Seconds();
@@ -1506,6 +1532,10 @@ void AACCharge::TickCrowd(float DeltaSeconds)
 			if (Spaced(TEXT("sheath"), 0.4))
 			{
 				UACSoundBank::Play(this, UACSoundBank::Exists(this, TEXT("charge_sheath")) ? TEXT("charge_sheath") : TEXT("charge_sword_take"), 1.0f, 1.0f, 0.03f, Him->GetRootComponent());
+				if (FMath::FRand() < 0.5f)
+				{
+					Laugh();
+				}
 				UACSoundBank::Play(this, TEXT("charge_boom"), 0.55f, 1.15f, 0.03f);
 			}
 			Kill(Index, Mind.CutDir, EKill::Knife);
@@ -2159,9 +2189,146 @@ bool AACCharge::Bark()
 	// louder, and the bed steps back while he says it.
 	UACSoundBank::Play(this, Line, 1.4f, 1.0f, 0.0f, Him->GetRootComponent());
 	++BarksSaid;
+	// and written, as his entrance line is (his play: "the dialogue is a little hard to make out")
+	static const TCHAR* const Words[] = { TEXT("I loved her!"), TEXT("You animals!"), TEXT("What haven't I done for you?!"), TEXT("Why me?!"),
+		TEXT("Eleven years!"), TEXT("She was my wife!"), TEXT("Look at me!"), TEXT("Who's next?!"), TEXT("You took everything!"), TEXT("He was my brother!") };
+	const int32 Said = FCString::Atoi(*Line.ToString().RightChop(14)) - 1;   // gr_clyde_bark_N: the number after its 14 letters
+	if (AACDirector* Film = Cast<AACDirector>(Director.Get()); Film && Words[FMath::Clamp(Said, 0, 9)])
+	{
+		Film->Speaker = TEXT("CLYDE");
+		Film->Line = Words[FMath::Clamp(Said, 0, 9)];
+		SubtitleShown = Film->Line;
+		SubtitleUntil = Real + UACSoundBank::Duration(this, Line) + 0.7;
+	}
 	DuckUntil = Real + UACSoundBank::Duration(this, Line) + 0.2;
 	SetMusic(MusicWant, 0.12f);
 	return true;
+}
+
+float AACCharge::SfxLevel() const
+{
+	return FPlatformTime::Seconds() < DuckUntil ? 0.55f : 1.0f;
+}
+
+bool AACCharge::Laugh()
+{
+	AACPlayer* Him = Player.Get();
+	const double Real = FPlatformTime::Seconds();
+	if (!Him || Real - LaughAt < 7.0 || Real - BarkAt < 2.0 || Real < DuckUntil)
+	{
+		return false;
+	}
+	const FName Take(*FString::Printf(TEXT("gr_clyde_laugh_%d"), FMath::RandRange(1, 3)));
+	if (!UACSoundBank::Exists(this, Take))
+	{
+		return false;
+	}
+	LaughAt = Real;
+	BarkAt = Real;
+	RageAt = Real + UACSoundBank::Duration(this, Take);
+	DuckUntil = Real + UACSoundBank::Duration(this, Take);
+	UACSoundBank::Play(this, Take, 1.3f, 1.0f, 0.0f, Him->GetRootComponent());
+	SetMusic(MusicWant, 0.12f);
+	return true;
+}
+
+void AACCharge::FirmDies(int32 Index)
+{
+	AACCrowd* Body = Minds.IsValidIndex(Index) ? Minds[Index].Body.Get() : nullptr;
+	if (!Body || !Spaced(TEXT("death"), 0.09))
+	{
+		return;   // many at once: one cry a beat, not a wall
+	}
+	const USkeletalMesh* Asset = Body->GetMesh() ? Body->GetMesh()->GetSkeletalMeshAsset() : nullptr;
+	const FString Mesh = Asset ? Asset->GetName() : FString();
+	const bool bWoman = Mesh.Contains(TEXT("SuitW")) || Mesh.Contains(TEXT("Ponytail")) || Mesh.Contains(TEXT("Women"));
+	const FString Voice = bWoman ? FString::Printf(TEXT("f%d"), 1 + Index % 2) : FString::Printf(TEXT("m%d"), 1 + Index % 3);
+	const FName Cry(*FString::Printf(TEXT("gr_firm_%s_die_%d"), *Voice, FMath::RandRange(1, 2)));
+	if (UACSoundBank::Exists(this, Cry))
+	{
+		UACSoundBank::Play(this, Cry, 1.1f * SfxLevel(), FMath::FRandRange(0.96f, 1.04f), 0.0f, Body->GetRootComponent());
+	}
+	else
+	{
+		Body->Grunt(TEXT("hurt"), 0.7f, 0.45f);
+	}
+}
+
+void AACCharge::Stain(const FVector& At, float Radius, float Delay, float Grow, float From)
+{
+	if (!StainMat)
+	{
+		return;
+	}
+	const FVector Floor(At.X, At.Y, FloorZ);
+	UDecalComponent* Decal = UGameplayStatics::SpawnDecalAtLocation(GetWorld(), StainMat, FVector(40.0f, Radius, Radius), Floor,
+		FRotator(-90.0f, FMath::FRandRange(0.0f, 360.0f), 0.0f), 0.0f);
+	if (!Decal)
+	{
+		return;
+	}
+	Decal->SetFadeOut(Delay + CVarChargeStainLife.GetValueOnGameThread(), 2.5f, false);
+	Decal->SetVisibility(Delay <= 0.0f);
+	Decal->SetWorldScale3D(FVector(1.0f, From, From));
+	FStain Mark;
+	Mark.Decal = Decal;
+	Mark.Born = FPlatformTime::Seconds() + Delay;
+	Mark.Grow = Grow;
+	Mark.From = From;
+	Stains.Add(Mark);
+	if (Stains.Num() > 260)
+	{
+		if (UDecalComponent* Old = Stains[0].Decal.Get())
+		{
+			Old->DestroyComponent();
+		}
+		Stains.RemoveAt(0);
+	}
+}
+
+void AACCharge::TickStains()
+{
+	const double Real = FPlatformTime::Seconds();
+	// pools due under the bodies that have come to rest
+	for (int32 Due = PoolsDue.Num() - 1; Due >= 0; --Due)
+	{
+		if (Real < PoolsDue[Due].At)
+		{
+			continue;
+		}
+		const FMind* Mind = Minds.IsValidIndex(PoolsDue[Due].Index) ? &Minds[PoolsDue[Due].Index] : nullptr;
+		const AACCrowd* Body = Mind ? Mind->Body.Get() : nullptr;
+		if (Body && !Mind->bPutAway && Body->GetMesh())
+		{
+			const FVector Pelvis = Body->GetMesh()->GetBoneLocation(TEXT("pelvis"));
+			Stain(Pelvis, FMath::FRandRange(55.0f, 80.0f), 0.0f, FMath::FRandRange(3.0f, 4.5f), 0.15f);   // spreading out from under him
+		}
+		PoolsDue.RemoveAtSwap(Due);
+	}
+	for (int32 Index = Stains.Num() - 1; Index >= 0; --Index)
+	{
+		UDecalComponent* Decal = Stains[Index].Decal.Get();
+		if (!Decal)
+		{
+			Stains.RemoveAtSwap(Index);
+			continue;
+		}
+		const float Age = static_cast<float>(Real - Stains[Index].Born);
+		if (Age < 0.0f)
+		{
+			continue;
+		}
+		if (!Decal->IsVisible())
+		{
+			Decal->SetVisibility(true);
+		}
+		if (Age <= Stains[Index].Grow + 0.05f)
+		{
+			const float A = FMath::Clamp(Age / FMath::Max(Stains[Index].Grow, 0.01f), 0.0f, 1.0f);
+			const float Size = FMath::Lerp(Stains[Index].From, 1.0f, 1.0f - FMath::Square(1.0f - A));   // fast, then slow: it spreads
+			Decal->SetWorldScale3D(FVector(1.0f, Size, Size));
+		}
+	}
 }
 
 void AACCharge::SetMusic(float Level, float Fade)
@@ -2187,7 +2354,7 @@ void AACCharge::FirmShout(int32 Index)
 	const bool bWoman = Mesh.Contains(TEXT("SuitW")) || Mesh.Contains(TEXT("Ponytail")) || Mesh.Contains(TEXT("Women"));
 	const FString Voice = bWoman ? FString::Printf(TEXT("f%d"), 1 + Index % 2) : FString::Printf(TEXT("m%d"), 1 + Index % 3);
 	const FName Line(*FString::Printf(TEXT("gr_firm_%s_%d"), *Voice, FMath::RandRange(1, 4)));
-	UACSoundBank::Play(this, Line, 0.95f, FMath::FRandRange(0.97f, 1.03f), 0.0f, Body->GetRootComponent());
+	UACSoundBank::Play(this, Line, 1.15f, FMath::FRandRange(0.97f, 1.03f), 0.0f, Body->GetRootComponent());
 	++ShoutsSaid;
 }
 
@@ -2609,6 +2776,16 @@ void AACCharge::Tick(float DeltaSeconds)
 			ShowTip(TEXT("Nothing here can touch him. Forget the guard: cut, and dash through them."), 9.0f);
 		}
 	}
+	if (SubtitleUntil > 0.0 && FPlatformTime::Seconds() >= SubtitleUntil)
+	{
+		SubtitleUntil = 0.0;
+		if (AACDirector* Film2 = Cast<AACDirector>(Director.Get()); Film2 && Film2->Line == SubtitleShown)
+		{
+			Film2->Line.Reset();
+			Film2->Speaker.Reset();
+		}
+	}
+	TickStains();
 	if (DuckUntil > 0.0 && FPlatformTime::Seconds() >= DuckUntil)
 	{
 		DuckUntil = 0.0;
@@ -2685,6 +2862,14 @@ void AACCharge::Tick(float DeltaSeconds)
 
 void AACCharge::EndPlay(const EEndPlayReason::Type Reason)
 {
+	for (const FStain& Mark : Stains)
+	{
+		if (UDecalComponent* Decal = Mark.Decal.Get())
+		{
+			Decal->DestroyComponent();
+		}
+	}
+	Stains.Reset();
 	if (Mono)
 	{
 		Mono->Destroy();

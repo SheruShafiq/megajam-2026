@@ -1,0 +1,7 @@
+{
+ "name": "gr_firm_f2_die_1",
+ "place": "the 141: the firm, cut down",
+ "text": "[a sharp cry] Aah!",
+ "voice": "Alice",
+ "endpoint": "elevenlabs/tts/eleven-v4"
+}

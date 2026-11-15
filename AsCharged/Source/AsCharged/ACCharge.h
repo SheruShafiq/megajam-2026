@@ -246,6 +246,23 @@ private:
 	float MusicWant = 0.5f;
 	double DuckUntil = 0.0;
 	int32 BarksSaid = 0;
+	/** Sound effects under one of his lines step back (his play: "some sound effects feel a tad too loud"). */
+	float SfxLevel() const;
+	double SubtitleUntil = 0.0;
+	FString SubtitleShown;
+	double LaughAt = -100.0;
+	bool Laugh();
+	/** A cry from one of the firm as it is cut down, in its own voice (his play: "sounds of people dying"). */
+	void FirmDies(int32 Index);
+	/** Blood on the floor (his play: "drop on the ground and stay and bleed around"): drops where the spray lands, a pool
+	 *  that spreads under each body once it lies still; every stain fades after ac.ChargeStainLife (rated for teens). */
+	struct FStain { TWeakObjectPtr<class UDecalComponent> Decal; double Born = 0.0; float Grow = 0.2f; float From = 0.2f; };
+	TArray<FStain> Stains;
+	struct FPoolDue { int32 Index = -1; double At = 0.0; };
+	TArray<FPoolDue> PoolsDue;
+	UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> StainMat;
+	void Stain(const FVector& At, float Radius, float Delay, float Grow, float From);
+	void TickStains();
 	int32 ShoutsSaid = 0;
 	double BarkAt = -100.0;
 	TArray<int32> BarkBag;
