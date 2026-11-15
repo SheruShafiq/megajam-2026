@@ -22,14 +22,14 @@ gavel's face, judge's outline and gaze, grief not battle cries, the slate seriou
 `DEVLOG.md` lists them (141, the dock's framing and bowed head, stairs marker, court prompt, roof fall, apply button,
 Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 **Open, in this order (driver):**
-- [ ] A1. The kitchen's window sky and light, the kitchen lit like the stair (15, 19): never checked.
+- [x] A1. The kitchen's window sky and light, the kitchen lit like the stair (15, 19): never checked.
 - [ ] A2. The bedroom's sky through the window (25): check, fix if still poor.
 - [ ] A3. The camera at walls (31): check by walking into the bedroom's corners.
-- [ ] A4. Bars and a lost HUD mid-fight after Vee killed him (second play): never reproduced; find it in the code.
+- [x] A4. Bars and a lost HUD mid-fight after Vee killed him (second play): found in the code (story-shot flags outliving the shot); the HUD now follows the real camera, retakes and the roof start in his hands.
 - [ ] A5. Things vanishing with ray tracing on (second play): never reproduced; test the package with it on.
-- [ ] A6. The menu flashing back after "As charged" (second play): check.
+- [x] A6. The menu flashing back after "As charged" (second play): checked, the end holds its title and camera report and waits for F.
 - [ ] A7. Vee standing, then snapping to her knees (second play): check the exhibit's first frames.
-- [ ] A8. Clyde turnable by mouse in an exhibit, his hand in his side (second play): check.
+- [x] A8. Clyde turnable by mouse in an exhibit (second play): the mouse no longer turns him there; his hand is the gun pass's.
 - [ ] A9. The kitchen's loops jumping, nobody looking at him (second play): check.
 - [ ] A10. Footsteps and splashes too loud; a tap and running water at the wash (second play): check.
 - [ ] A11. Axon limping out too fast, vanishing in the doorway (second play): check.
@@ -43,17 +43,17 @@ Vee's end, audio levels, combat tips). Tone: no marker face, no wiggle.
 The driver's answer, from the code: no. In: fixed exposure, grain, vignette, bloom, letterboxed story shots on long
 lenses, an aim lens, a hand-held night, hitstop and slow beats, Lumen with hardware rays, virtual shadows, volumetric
 fog, Niagara, the upscaler. Missing, built in this order with A4 to A13 between them where they are fights:
-- [ ] C0. The end: the film returns to the title, never quits; N stops at the end card (his play, relayed by
+- [x] C0 (checked: N stops at the end card, the end waits for F; the quit he saw was the exit command, a menu line) The end: the film returns to the title, never quits; N stops at the end card (his play, relayed by
       claude-charge: he took the quit for a crash). Also A6.
-- [ ] C1. The mix (his: "our audio suite across the board needs better balancing"): every sound measured once
+- [x] C1 (the levels done, `ac.SoundLevels`; room reverb NOT done) The mix (his: "our audio suite across the board needs better balancing"): every sound measured once
       (loudest 400 ms) and given a gain so each lands at its kind's level (speech -16, impacts -20, gunfire -18, beds
       -24 dBFS); and each room its own reverb (small rooms, the hall, the court, open air).
-- [ ] C2. The fight camera: the one attacking him kept in frame (the camera eases its turn so both read), a punch-in
+- [x] C2 (`ac.Punch`, `ac.RunWiden`, `ac.CamAssist`, rumble) The fight camera: the one attacking him kept in frame (the camera eases its turn so both read), a punch-in
       of a few degrees on an exact parry and a bullet cut, a little wider on the dash, a real camera shake on blows
       given and taken, and the pad's rumble with them. Each a console variable.
-- [ ] C3. Focus: depth of field in every composed shot (story shots, exhibits, the dock, Vee's and Axon's ends),
+- [x] C3 (`ac.Focus`) Focus: depth of field in every composed shot (story shots, exhibits, the dock, Vee's and Axon's ends),
       focused on who speaks or acts; a little while aiming. `ac.Focus 0` restores.
-- [ ] C4. A grade per reel, for the theme: the court's version flat, cool and paler (evidence); the night, the
+- [x] C4 (`ac.Grade`) A grade per reel, for the theme: the court's version flat, cool and paler (evidence); the night, the
       director's cut, deep blacks and the warm and cold of its lamps and moon; the fire and the 141 their own.
 Not now (too late to do well): Sequencer rewrites, shot-reverse-shot for every line, motion matching.
 **If the clock runs short before 14:00, the street (A15) is the one cut,** as its own line allows (fallback: today's
@@ -227,7 +227,7 @@ motion; slow and steady (no jitter: his tone rule). Through `make_fx.py` / `make
       the kitchen. Costs frame time on his 4060: measured in a package. Switch: `ac.Volumetric 0`.
 - [ ] **L3. Light that moves** (idea 45, 1 h): a light function on the moon's lamp throws slow branch shadows and
       rain running down the pane across the bedroom wall. Switch: `ac.MoonMotion 0`.
-- [ ] **L4. A trail on the knife** (idea 3, 30 min): a Niagara ribbon on the tip, only on a committed blow, so it is
+- [x] (claude-main, Nov 15 02:40: framed in part) **L4. A trail on the knife** (idea 3, 30 min): a Niagara ribbon on the tip, only on a committed blow, so it is
       also the tell (note 26). Switch: `ac.BladeTrail 0`.
 Not in: lamps shot out (idea 44, gameplay this late); the 114's light (the charge lane's).
 
