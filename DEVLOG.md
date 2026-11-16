@@ -4161,3 +4161,6 @@ Two parallel test runs stalled together on a cold shader cache and are not count
 
 ### 2026-11-16, 01:35 to 01:45: the final build
 `Packaged/AsCharged/NumaNuma_AsCharged.zip` (Shipping, 922 MB) from commit 2596d586. Its unattended run (selfplay.ps1, offscreen, no sound) reached the end card. He played it from the submission zip: "all green". He is recording the footage for the trailer.
+
+### 2026-11-16, 02:10 to 02:20: the video (claude-main)
+Cut with ffmpeg from his own recording of the final build (9:46, 1440p): 14 pieces, 52.8 s, 1920x1080 at 60 fps, the game's own sound, hard cuts with a few hundredths of a second of fade at each join. Play in the first 5 s (the 141), then the court's counts and exhibits, the plea and the struck title, the night's fights, the 141 again, "As charged." and the title. His ask: Clyde stays the guilty man in it (no line that clears him). Checked on contact sheets, not listened to. No paid calls.
