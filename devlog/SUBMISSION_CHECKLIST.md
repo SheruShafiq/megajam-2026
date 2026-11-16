@@ -2,7 +2,7 @@
 
 Sources read: the jam page (itch.io/jam/2026-epic-ai-megajam, "What to submit"), the jam's submission form
 (itch.io/jam/421245/add-game), `CLAUDE.md` (the Official Rules notes), `DEVLOG.md` (pre-jam, tools, sourced assets).
-The Official Rules PDF itself was not re-read tonight (no time; `CLAUDE.md` carries its disqualifying rules).
+The Official Rules PDF was read in full at 02:42, after Submit (see "The rules PDF" at the end).
 
 Closing time: the form says "Submissions close November 16th 2026 at 2:59 AM" (local) = Nov 15, 8:59 PM EST.
 Late is disqualified.
@@ -54,3 +54,8 @@ The submission can still be edited ("Edit this submission") until the form close
 Do not replace, rename, hide or delete: the zip on the itch page, the itch page itself (keep it Public), the video
 https://youtu.be/HH55Lqa3fJw (keep it unlisted or public), the dev log page (keep it shared by link). Do not edit the dev log
 page or the itch upload after the close without his word.
+
+## The rules PDF, read in full at 02:42 (19 pages)
+- **Section 17, the one that mattered:** a Submission must be submitted by an Entrant, "not by an AI agent or other automated means". Submit (02:30:32) and the 02:35 correction were pressed by Claude on his yes. **He pressed "Save changes to submission" himself at 02:43**, before the close, with the form unchanged. From now on only he touches the submission.
+- Section 14: the winner's notice goes to the email in the form about 2027-01-29, with 72 hours to answer. Section 5: the Epic account must be registered to him. His to watch.
+- Met: video 1920x1080 or more (7c), English (7i), dev log submitted within the contest period (10), sourced assets noted (15c), one submission (2), no trademarks in the game or video (15d), Windows package (1b), solo with his name and email (1c).

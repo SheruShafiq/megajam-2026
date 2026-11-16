@@ -6,6 +6,8 @@ Video: https://youtu.be/HH55Lqa3fJw. Dev log page: https://claude.ai/artifact/4o
 **Until then, never without his word:** replace, rename, hide or delete the zip on itch, the itch page (Public), the video (unlisted
 or public) or the dev log page (shared by link), or edit any of them. The submitted build is commit 2596d586,
 `Packaged/AsCharged/NumaNuma_AsCharged.zip`: keep that file. What was submitted and checked: `devlog/SUBMISSION_CHECKLIST.md`.
+Official Rules 17: the submission is made by the entrant, not by an AI agent. He saved it himself at 02:43; no agent edits or
+re-saves the jam submission again. Publicity done and Reddit drafts: `devlog/PUBLICITY.md`.
 The rules below are kept as the record of what the entry had to meet. Rules PDF: https://epicgames.box.com/s/a7xcgl07fqoieeb99sjtd3juhj4agc4z
 
 ## Rules that disqualify: refuse or warn first
