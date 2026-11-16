@@ -48,6 +48,10 @@ private:
 	/** A row of keys: words in capitals are a key and are drawn as a cap (LMB and RMB as a small mouse with that
 	 *  button filled); the words after a key say what it does. Centred on CentreX. */
 	void Keys(const FString& Text, float CentreX, float Y, float Px, const FLinearColor& Color);
+	/** The always-there control bar's key (his play, Nov 16: typical PC games keep the basic controls visible and light
+	 *  them when used): a dark cap with its key, lit red while held; then what it does. Ready under 1 dims it and fills
+	 *  a line under it; Shake 0..1 buzzes it sideways. From X rightward, or ending at X (bFromRight). Returns its width. */
+	float Chip(const FString& Key, const FString& Verb, float X, float Y, bool bDown, float Ready = 1.0f, float Shake = 0.0f, bool bFromRight = false);
 	/** The title. Progress under 0: the red rule (Wide 0: short .. 1: the full line). From 0 to 1: the rule is a
 	 *  line that fills, the launch's progress. bSlow adds a sentence saying what is being waited for. */
 	void DrawTitle(float W, float H, float S, float Alpha, float Progress, bool bSlow, float Wide = 0.0f);

@@ -49,6 +49,41 @@ void AACHUD::Type(const FString& Text, float CentreX, float Y, float Px, const F
 	TypeAt(Text, CentreX, Y, Px, Color, Face, Tracking, 0);
 }
 
+float AACHUD::Chip(const FString& Key, const FString& Verb, float X, float Y, bool bDown, float Ready, float Shake, bool bFromRight)
+{
+	const float S = Canvas->ClipY / 1080.0f;
+	const float KeyW = TypeAt(Key, 0, 0, 22.0f, FLinearColor::White, TEXT("TypedBold"), 60, -1, false);
+	const float VerbW = Verb.IsEmpty() ? 0.0f : TypeAt(Verb, 0, 0, 20.0f, FLinearColor::White, TEXT("TypedBold"), 20, -1, false);
+	const float Pad = 11.0f * S;
+	const float Gap = Verb.IsEmpty() ? 0.0f : 9.0f * S;
+	const float BoxH = 38.0f * S;
+	const float BoxW = KeyW + 2.0f * Pad;
+	const float Whole = BoxW + Gap + VerbW;
+	float L = bFromRight ? X - Whole : X;
+	L += Shake * 7.0f * S * FMath::Sin(static_cast<float>(FPlatformTime::Seconds()) * 80.0f);
+	const bool bReady = Ready >= 1.0f;
+	const FLinearColor Lit(0.95f, 0.2f, 0.12f, 0.95f);
+	const FLinearColor Ink = bReady ? FLinearColor(0.97f, 0.95f, 0.9f, 0.95f) : FLinearColor(0.97f, 0.95f, 0.9f, 0.38f);
+	const float Top = Y - BoxH * 0.5f;
+	DrawRect(bDown ? Lit : (Shake > 0.0f ? FLinearColor(0.5f, 0.05f, 0.03f, 0.75f) : FLinearColor(0.0f, 0.0f, 0.0f, 0.6f)), L, Top, BoxW, BoxH);
+	const float T = FMath::Max(1.0f, 1.5f * S);
+	DrawRect(Ink, L, Top, BoxW, T);
+	DrawRect(Ink, L, Top + BoxH - T, BoxW, T);
+	DrawRect(Ink, L, Top, T, BoxH);
+	DrawRect(Ink, L + BoxW - T, Top, T, BoxH);
+	if (!bReady)
+	{
+		DrawRect(FLinearColor(0.95f, 0.2f, 0.12f, 0.85f), L, Top + BoxH - 4.0f * S, BoxW * FMath::Clamp(Ready, 0.0f, 1.0f), 4.0f * S);
+	}
+	TypeAt(Key, L + Pad, Y - 13.0f * S, 22.0f, bDown ? FLinearColor::White : Ink, TEXT("TypedBold"), 60, -1);
+	if (!Verb.IsEmpty())
+	{
+		TypeAt(Verb, L + BoxW + Gap + 1.5f * S, Y - 10.5f * S, 20.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.8f), TEXT("TypedBold"), 20, -1);
+		TypeAt(Verb, L + BoxW + Gap, Y - 12.0f * S, 20.0f, bDown ? Lit : Ink, TEXT("TypedBold"), 20, -1);
+	}
+	return Whole;
+}
+
 float AACHUD::TypeAt(const FString& Text, float X, float Y, float Px, const FLinearColor& Color, const TCHAR* Face, int32 Tracking, int32 Align, bool bDraw)
 {
 	UFont* Font = GEngine ? GEngine->GetLargeFont() : nullptr;
@@ -811,6 +846,26 @@ void AACHUD::DrawHUD()
 		DrawRect(FLinearColor(0.55f, 0.03f, 0.02f, 0.38f * Fade * Flash), 0, 0, W, H);
 	}
 
+	if (Player && !bFilm && Player->GetAgency() == EACAgency::Fight && !Player->IsDead() && !FACMenu::Get().IsOpen()
+		&& (!Director || Director->GetBeat() != EACBeat::Rampage))
+	{
+		// The control bar, always there in a fight (his play, Nov 16): moving on the left, above his strip of frames;
+		// what he does on the right. Each key lit while it is held. (The 141 draws its own: AACCharge::DrawOverlay.)
+		if (const APlayerController* Hands = GetOwningPlayerController())
+		{
+			const float Gap = 14.0f * S;
+			const float Low = H * 0.87f;
+			float X = W * 0.03f;
+			X += Chip(TEXT("W A S D"), TEXT("move"), X, Low, Hands->IsInputKeyDown(EKeys::W) || Hands->IsInputKeyDown(EKeys::A) || Hands->IsInputKeyDown(EKeys::S) || Hands->IsInputKeyDown(EKeys::D)) + Gap;
+			Chip(TEXT("SHIFT"), TEXT("step"), X, Low, Hands->IsInputKeyDown(EKeys::LeftShift));
+			float R = W * 0.97f;
+			const float Right = H * 0.87f;   // above the centred key line
+			R -= Chip(TEXT("R"), TEXT("reload"), R, Right, Hands->IsInputKeyDown(EKeys::R), 1.0f, 0.0f, true) + Gap;
+			R -= Chip(TEXT("LEFT MOUSE"), TEXT("fire"), R, Right, Hands->IsInputKeyDown(EKeys::LeftMouseButton), 1.0f, 0.0f, true) + Gap;
+			R -= Chip(TEXT("RIGHT MOUSE"), TEXT("aim"), R, Right, Hands->IsInputKeyDown(EKeys::RightMouseButton), 1.0f, 0.0f, true) + Gap;
+			Chip(TEXT("SPACE"), TEXT("parry"), R, Right, Hands->IsInputKeyDown(EKeys::SpaceBar), 1.0f, 0.0f, true);
+		}
+	}
 	if (Player && !bFilm && Player->GetAgency() == EACAgency::Fight)
 	{
 		// His note 11 (Nov 14): "minimalist, very animated, in theme ... if there's too many indicators that's also bad".
@@ -1552,6 +1607,25 @@ void AACHUD::DrawHUD()
 		if (Director->bReport)
 		{
 			DrawReport(W, H, S, Director);
+		}
+		if (Director->Controls.Num() > 0 && RealNow < Director->ControlsUntil)
+		{
+			// the controls card: in from the left, held, out (his wife's play, Nov 16)
+			const float Left = static_cast<float>(Director->ControlsUntil - RealNow);
+			const float Shown = 14.0f - Left;
+			const float A = FMath::Clamp(FMath::Min(Shown / 0.4f, Left / 0.8f), 0.0f, 1.0f);
+			const float X = W * 0.045f;
+			const float Row = 40.0f * S;
+			const float Top = H * 0.30f;
+			DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.62f * A), X - 22.0f * S, Top - 58.0f * S, 640.0f * S, Row * Director->Controls.Num() + 78.0f * S);
+			TypeAt(TEXT("CONTROLS"), X, Top - 44.0f * S, 22.0f, FLinearColor(0.95f, 0.2f, 0.12f, A), TEXT("TypedBold"), 200, -1);
+			for (int32 I = 0; I < Director->Controls.Num(); ++I)
+			{
+				FString Key, What;
+				Director->Controls[I].Split(TEXT("|"), &Key, &What);
+				TypeAt(Key, X, Top + I * Row, 22.0f, FLinearColor(0.97f, 0.95f, 0.9f, A), TEXT("TypedBold"), 60, -1);
+				TypeAt(What, X + 190.0f * S, Top + I * Row, 19.0f, FLinearColor(0.9f, 0.88f, 0.83f, 0.92f * A), TEXT("Typed"), 0, -1);
+			}
 		}
 		if (!Director->Hint.IsEmpty() && bHints && IConsoleManager::Get().FindConsoleVariable(TEXT("ac.Workprint"))->GetInt() == 0)
 		{

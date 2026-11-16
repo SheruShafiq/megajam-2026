@@ -3347,6 +3347,16 @@ void AACDirector::TickBeat(float Step)
 			bTaughtParry = true;
 		}
 		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("SPACE parry   SHIFT step   RMB aim   LMB fire");
+		static float DuelClockWas;   // (no initializer: the switch's later labels may jump past it)
+		static bool bDuelClockSet;
+		if (!bDuelClockSet || BeatClock < DuelClockWas)   // the first tick of this fight (after the ambush), or a retake
+		{
+			DuelClockWas = BeatClock;
+			ShowControls({ TEXT("SPACE|parry: as her blow lands, his knife turns it aside"), TEXT("SHIFT|a quick step out of the way"),
+				TEXT("RIGHT MOUSE|aim the pistol"), TEXT("LEFT MOUSE|fire"), TEXT("W A S D|move") }, 14.0f);
+		}
+		DuelClockWas = BeatClock;
+		bDuelClockSet = true;
 		Tip = bTaughtParry || After(40.0f) ? TEXT("") : TEXT("Her eyes flare before she strikes. Press SPACE as the blow lands: his knife turns it aside.");
 		if (StepIndex == 0 && Wife && Wife->IsBroken())
 		{
@@ -4133,6 +4143,12 @@ void AACDirector::TickBeat(float Step)
 				const FVector Here = Player->GetActorLocation();
 				const FVector Door = DoorMark->GetActorLocation();
 				const bool bUpstairs = Here.Z > Door.Z - 60.0f;
+				// (his wife's play, Nov 16: "Clyde just walks right through even on a closed door": the leaf stops nobody;
+				// shut, the doorway does)
+				if (bUpstairs && !bBedroomDoorOpened && FMath::Abs(Here.Y - Door.Y) < 140.0f && Here.X > Door.X - 42.0f && Here.X < Door.X + 120.0f)
+				{
+					Player->SetActorLocation(FVector(Door.X - 42.0f, Here.Y, Here.Z), false, nullptr, ETeleportType::TeleportPhysics);
+				}
 				for (TActorIterator<AActor> It(GetWorld()); It; ++It)
 				{
 					if (!It->ActorHasTag(TEXT("BedroomDoorLeaf")))

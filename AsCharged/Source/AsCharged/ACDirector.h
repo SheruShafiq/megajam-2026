@@ -93,6 +93,11 @@ public:
 	const AActor* SpeakerActor() const;   // the body whose line is up (by the speaker's name), or nothing (the clerk, a card)
 	FString Hint;           // the keys, as a row of caps: "LMB fire   RMB knife"
 	FString Tip;            // one plain sentence above them, the first seconds of a new kind of fight
+	// The controls, as a card on the left of the picture, the first seconds of a fight whose keys are new (his wife's
+	// play, Nov 16: "we do not communicate well enough what the controls are"); each row "KEY|what it does".
+	TArray<FString> Controls;
+	double ControlsUntil = 0.0;   // real seconds
+	void ShowControls(std::initializer_list<const TCHAR*> Rows, float Seconds) { Controls.Reset(); for (const TCHAR* Row : Rows) { Controls.Add(Row); } ControlsUntil = FPlatformTime::Seconds() + Seconds; }
 	FString Credit;         // on the end card
 	float Black = 0.0f;     // 0..1 over the picture
 	bool bBars = false;     // film bars

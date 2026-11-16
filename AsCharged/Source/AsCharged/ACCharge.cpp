@@ -3303,6 +3303,8 @@ void AACCharge::Tick(float DeltaSeconds)
 			Notes->Hint = (Arms && Arms->GetInt() == 0) ? TEXT("LMB cut   SHIFT dash   Q fury")
 				: TEXT("LMB cut   SHIFT dash   Q fury   F throw");   // one verb a key: the Workprint reads the last word as the verb
 			HintUntil = FPlatformTime::Seconds() + 9.0;
+			Notes->ShowControls({ TEXT("LEFT MOUSE|cut, with whatever is in his hand"), TEXT("SHIFT|dash through them"),
+				TEXT("Q|fury, when it is ready (top right)"), TEXT("F|throw the katana, once he has one"), TEXT("WALK OVER|a weapon ringed on the floor to take it") }, 14.0f);
 			ShowTip(TEXT("Nothing here can touch him. Forget the guard: cut, and dash through them."), 9.0f);
 		}
 	}
@@ -3796,6 +3798,34 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him, AACHUD* Hud)
 		if (FNag > 0.0f)
 		{
 			Hud->TypeAt(TEXT("F   THROW THE KATANA"), W * 0.5f, H * 0.64f - 10.0f * S * FNag, 28.0f * (1.0f + ACNagSize() * FNag), FLinearColor(1.0f, 0.2f, 0.12f, FNag), TEXT("TypedBold"), 160, 0);
+		}
+		// The control bar of the 141 (his play, Nov 16): what is in his hand over the keys, bottom right, each lit while
+		// held; Q fills as the fury comes back and buzzes when pressed before it is ready; F bright only with the katana.
+		if (const APlayerController* Hands = Hud->GetOwningPlayerController())
+		{
+			static bool bQWas = false;
+			static double QBuzzAt = -10.0;
+			const bool bQ = Hands->IsInputKeyDown(EKeys::Q);
+			if (bQ && !bQWas && (Ready < 1.0f || Charge->bSuper))
+			{
+				QBuzzAt = Real;
+			}
+			bQWas = bQ;
+			const float Buzz = FMath::Clamp(1.0f - static_cast<float>(Real - QBuzzAt) / 0.4f, 0.0f, 1.0f);
+			const float Gap = 14.0f * S;
+			const float Low = H * 0.87f;   // above the centred key line
+			float R = W * 0.97f;
+			const bool bSword = Charge->Arm == EArm::Sword;
+			R -= Hud->Chip(TEXT("F"), TEXT("throw"), R, Low, Hands->IsInputKeyDown(EKeys::F) && bSword, bSword ? 1.0f : 0.0f, 0.0f, true) + Gap;
+			R -= Hud->Chip(TEXT("Q"), Charge->bSuper ? TEXT("FURY!") : TEXT("fury"), R, Low, bQ && Ready >= 1.0f, Charge->bSuper ? 1.0f : Ready, Buzz, true) + Gap;
+			R -= Hud->Chip(TEXT("SHIFT"), TEXT("dash"), R, Low, Hands->IsInputKeyDown(EKeys::LeftShift), 1.0f, 0.0f, true) + Gap;
+			Hud->Chip(TEXT("LEFT MOUSE"), TEXT("cut"), R, Low, Hands->IsInputKeyDown(EKeys::LeftMouseButton), 1.0f, 0.0f, true);
+			Hud->Chip(TEXT("W A S D"), TEXT("move"), W * 0.03f, Low, Hands->IsInputKeyDown(EKeys::W) || Hands->IsInputKeyDown(EKeys::A) || Hands->IsInputKeyDown(EKeys::S) || Hands->IsInputKeyDown(EKeys::D));
+			const FString InHand = bSword ? FString(TEXT("IN HAND:  KATANA"))
+				: Charge->Arm == EArm::SawnOff ? FString::Printf(TEXT("IN HAND:  SAWN-OFF  %d"), Charge->Shells)
+				: FString::Printf(TEXT("IN HAND:  KNIFE + PISTOL  %d"), Charge->Rounds);
+			Hud->TypeAt(InHand, W * 0.97f + 1.5f * S, Low - 50.0f * S + 1.5f * S, 22.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.8f), TEXT("TypedBold"), 80, 1);
+			Hud->TypeAt(InHand, W * 0.97f, Low - 50.0f * S, 22.0f, Taken < 0.6f ? FMath::Lerp(Ink, Paper, Taken / 0.6f) : Paper, TEXT("TypedBold"), 80, 1);
 		}
 		if (Ready >= 1.0f && !Charge->bSuper)
 		{

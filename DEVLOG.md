@@ -4149,3 +4149,10 @@ for a moment, and Q and F in the 141 once fifty are down and they were never use
   `ac.NagSize`); in the 141, Q FURY and F THROW THE KATANA come up large mid-screen once 50 are down and never used (`ac.NagKills`).
 **Tested and not.** Built and packaged (Development); the court from count one run in the package with the test hand.
 Two parallel test runs stalled together on a cold shader cache and are not counted. No paid calls.
+
+### 2026-11-16, 00:50 to 01:10: his wife's play, the last changes (claude-main)
+- The shut bedroom door now stops him (the leaf had no collision; the doorway is held in code until it is opened).
+- A controls card for the first 14 s of the fight with Vee and of the 141, and his ask: a control bar always on screen in a
+  fight, moving keys on the left and actions on the right, each lit while held; in the 141 the new keys with what is in
+  his hand, Q filling as the fury returns and buzzing if pressed early, F bright only with the katana.
+**Tested.** Built; the duel and the 141 photographed in the editor with the test hand (card, bar, weapon). Not played.
