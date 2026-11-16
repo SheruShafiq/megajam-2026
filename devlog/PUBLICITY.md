@@ -1,6 +1,6 @@
 # Publicity for As Charged (claude-submit, Nov 16, 02:50-03:10 local, through his Chrome, on his ask)
 
-Links used everywhere: game https://sheru7000.itch.io/as-charged · trailer https://youtu.be/HH55Lqa3fJw ·
+Links used everywhere: game https://sheru7000.itch.io/as-charged · trailer https://youtu.be/g3joG-VQoL8 (since Nov 16 13:30; the jam entry keeps https://youtu.be/HH55Lqa3fJw) ·
 dev log https://claude.ai/artifact/4oWhHb6FpXrkJox3SNXmuC
 
 ## Posted on X (@SheruJGR): his word, "full authority"
@@ -49,7 +49,7 @@ place at a time, hours apart: the same link in many subreddits within minutes ge
 > - A generated performer video had three arms and was nearly solved to a skeleton before anyone looked at it.
 > - The editor is not the package: three fixes that held in the editor did not hold in the build.
 >
-> Trailer (56 s): https://youtu.be/HH55Lqa3fJw
+> Trailer: https://youtu.be/g3joG-VQoL8
 > Play (free, Windows): https://sheru7000.itch.io/as-charged
 > The full dev log, costs and mistakes included: https://claude.ai/artifact/4oWhHb6FpXrkJox3SNXmuC
 
@@ -62,7 +62,7 @@ place at a time, hours apart: the same link in many subreddits within minutes ge
 > through MCP. Lumen with hardware ray tracing over Nanite, DLSS on RTX cards. I directed and played; the agents
 > built. AI-made, said up front.
 >
-> Trailer: https://youtu.be/HH55Lqa3fJw · Play: https://sheru7000.itch.io/as-charged · How it was made:
+> Trailer: https://youtu.be/g3joG-VQoL8 · Play: https://sheru7000.itch.io/as-charged · How it was made:
 > https://claude.ai/artifact/4oWhHb6FpXrkJox3SNXmuC
 
 **For an indie or jam subreddit (the game).** Title:
