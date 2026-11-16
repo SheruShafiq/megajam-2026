@@ -14,9 +14,13 @@ dev log https://claude.ai/artifact/4oWhHb6FpXrkJox3SNXmuC
 - Replies in ten "show your game" threads that ask devs to post theirs (#ShowMeSunday, #SundayShowcase):
   JacobIndieAdv, novabrand, TheGamerHotspot, Giulio6686, NymkinGame, SoftpaleGames, Cailie_JPS, ArdentVital,
   Outsider_Pixel, JustBeAliveGame. Each in different words.
-- **Stopped at 17 replies on purpose.** More link replies in one night from a 200-follower account is what X limits
+- At 03:10, on his "GET POSTIN!!", eight more to entrants sharing their submissions, each written to their post:
+  TheJSSolomon (Hollywood Survivors), bitwisegaminghq (Final Take: Redacted), ItsaMeFernando (Directors Slash),
+  eeleeyaa (This Game Is AI Slop), HangoutWHAndrei, nikettt7, Microserf2005 (Starward Chorus), JA1MEXD3ZTR0Y3R (Bleed Out).
+- **Stopped at 25 replies on purpose.** More link replies in one night from a 200-follower account is what X limits
   as spam, and the Official Rules (section 17) let Epic bar an entrant "intending to annoy ... other Entrants". Not
-  replied to: every other entrant's announcement, the anti-AI threads, startup and crypto "drop your project" threads.
+  replied to: every other entrant's announcement, people who dropped out or asked for feedback on their own game,
+  the anti-AI threads, startup and crypto "drop your project" threads. More can go out on later days, spaced.
 - Not posted again in bobopig57's Dev Share thread: he had already posted his other game there twice that night.
 
 ## Posted on LinkedIn (Sheru Shafiq): the text he approved in the session
