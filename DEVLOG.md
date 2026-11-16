@@ -140,15 +140,16 @@ Add every non-original asset the moment it's imported. AI-generated content isn'
 **A performer who is not on the team (audit, Nov 14).** The human's wife performed on a phone camera at home during the jam (two knife takes, two takes as the judge), solved to motion with NVIDIA GEM-X. **Not used (the human, Nov 14):** her takes came out worse than the generated-performer videos, so the generated clips are the ones in the game. Her videos never entered the repo; her three solved clips (`A_Cap_Guard`, `A_Cap_Slash`, `A_Cap_Stab`) are to be deleted by the driver, since `/Game/Anim` is always cooked and they would otherwise ride along in the zip unused.
 
 ## Submission checklist
-- [ ] Packaged Windows Shipping build, tested from the extracted zip (a development zip passed on Nov 12, 02:20 ET: it played itself to the end card from a clean folder; the final zip still has to pass the same test)
-- [ ] `TeamName_GameName.zip`, under 1 GB, uploaded to my itch.io page and submitted to the jam
-- [ ] Team name, full name, Epic-account email, team owner
-- [ ] Game name
-- [ ] Gameplay video 30–60 s at 1920x1080+, gameplay in the first 5 s
-- [ ] Dev log link
-- [ ] Tools used
-- [ ] Sourced assets list
-- [ ] Pre-jam declarations
+All done on 2026-11-16; the detail is in `devlog/SUBMISSION_CHECKLIST.md` and the Log's last entry.
+- [x] Packaged Windows Shipping build, tested from the extracted zip (the final zip's unattended run reached the end card at 01:42; he played it from the zip)
+- [x] `NumaNuma_AsCharged.zip`, 966,759,589 bytes, uploaded to his itch.io page and submitted to the jam at 02:30:32
+- [x] Team name NumaNuma, his name and contact email, solo
+- [x] Game name
+- [x] Gameplay video: 56.3 s, 1920x1080, play from the first frame, an unlisted link
+- [x] Dev log link
+- [x] Tools used
+- [x] Sourced assets list
+- [x] Pre-jam declarations
 
 ## Log
 
@@ -4173,3 +4174,6 @@ Cut with ffmpeg from his own recording of the final build (9:46, 1440p): 14 piec
 - **The form:** Unreal Engine; team NumaNuma; game As Charged; 1 (solo); his name and contact email (private); student N/A (his answer); Windows 11; gameplay instructions; the pre-jam list (condensed from "Pre-jam declarations"); the dev log link (the shared page; it opens signed out); the take on the theme; Solo Driver, Render Royalty, Render Royalty: NVIDIA RTX Award (NVIDIA DLSS and RTX Mega Geometry ticked, the second said plainly to be the stock UE 5.9 path, not NvRTX) and Glass Box; tools used with the sourced assets and their licences; the OpenAI answer (Codex, development only); contact Yes; official rules Yes. The last two, the public page and Submit were each on his yes in the session.
 - **Tool and cost:** Claude Code driving his Chrome (Claude in Chrome); no paid calls.
 - **Tested:** every field read back from "Edit this submission" after Submit; the game page and the video opened signed out. **Not tested:** the zip was not downloaded back from itch and run; the Official Rules PDF was not re-read tonight (the jam page, the form and `CLAUDE.md` were). Checklist: `devlog/SUBMISSION_CHECKLIST.md`.
+- 02:35, a correction to the submission (claude-submit): the NVIDIA answer said frame generation was "on by default on RTX 40/50 cards". The final build has it off by default (`ACSettings.cpp`, since his "locked at 60" note on Nov 15 evening), so the sentence now reads "a switch in the picture settings on RTX 40/50 cards, off by default". Saved on his yes; read back; the entry's time is unchanged.
+- 02:37, the shared dev log page (claude-submit, on his yes): it stopped at the Nov 15 16:09 build. A section "The last night" was added from this log's Nov 15 19:20 to Nov 16 02:30 entries, the frame generation line corrected the same way, and one line added that the submitted build played itself to the end card. Opened signed out afterwards: it loads with its pictures.
+- Checked against the final build before the form closed, on his ask to doubt everything: the keys in the instructions (`ACPlayerController.cpp`, `ACHUD.cpp`), the slate reading DIRECTOR'S CUT and the retake's take count, the camera report, the plea, `r.RayTracing.Nanite.Mode=2`, DirectX 12, the upscaler on by default, the DLSS and frame generation libraries and the font licences inside the zip; no script, key or debug symbols in the zip. **Found and left as they are** (the zip was tested as it is and was not to be replaced minutes before the close): the zip also carries a Development `AsCharged/Binaries/Win64/AsCharged.exe` (347 MB, from the 00:32 build, not what the launcher starts) and one `Saved/Logs/AsCharged.log`.

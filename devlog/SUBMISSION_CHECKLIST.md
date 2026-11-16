@@ -43,3 +43,14 @@ Video submitted: the third cut, 56.3 s, https://youtu.be/HH55Lqa3fJw (unlisted);
 Every form field was read back from "Edit this submission" after Submit and matches the table. The game page and the
 video open signed out. Not done: the zip was not downloaded back from itch and run; the rules PDF was not re-read.
 The submission can still be edited ("Edit this submission") until the form closes at 02:59.
+
+## After Submit, before the close
+- 02:35: the NVIDIA answer corrected on his yes: frame generation is a switch, **off by default** in the final build (it said "on by default"). Row 18 is otherwise as submitted. Read back; the entry's time is unchanged.
+- 02:37: the shared dev log page updated on his yes with the last night (Nov 15 19:20 to the submission) and the same correction. It loads signed out.
+- Every claim in the form was checked against the final build's code and the zip's contents (keys, the slate, the camera report, the plea, Nanite ray tracing mode 2, DirectX 12, the upscaler libraries, font licences). No script, key or debug symbols in the zip.
+- Known and left: the zip carries a stray Development `AsCharged.exe` (347 MB) under `AsCharged/Binaries/Win64/` and one log file. Neither breaks a rule; the launcher starts the Shipping build.
+
+## Until judging ends (2027-01-29)
+Do not replace, rename, hide or delete: the zip on the itch page, the itch page itself (keep it Public), the video
+https://youtu.be/HH55Lqa3fJw (keep it unlisted or public), the dev log page (keep it shared by link). Do not edit the dev log
+page or the itch upload after the close without his word.

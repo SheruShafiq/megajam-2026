@@ -1,10 +1,12 @@
 # As Charged: 2026 Epic AI MegaJam, Unreal Engine 5.9, solo entry
 
-**The contest closes 2026-11-15 20:59 ET (02:59 local); late is disqualified.** Plan from Nov 15 19:20: play and
-fix fast; features stop at 01:00; then the final package, its unattended run to the end card and a 30-60 s video
-(1920x1080 or more, play in the first 5 s); he submits by 02:00 (team name, page and upload are his).
-Fallback: `Packaged/candidates/AsCharged_candidate_1512.zip` (tag `candidate-1512`), never overwritten. A newer
-build replaces it only when he says it plays better. Rules PDF: https://epicgames.box.com/s/a7xcgl07fqoieeb99sjtd3juhj4agc4z
+**Submitted 2026-11-16 02:30:32 local, 28 minutes before the close (02:59 local = Nov 15 20:59 ET). The jam is over: no more
+builds, packages or uploads for it.** Entry: itch.io/jam/2026-epic-ai-megajam/rate/5365220. Game page: https://sheru7000.itch.io/as-charged.
+Video: https://youtu.be/HH55Lqa3fJw. Dev log page: https://claude.ai/artifact/4oWhHb6FpXrkJox3SNXmuC. Winners by 2027-01-29.
+**Until then, never without his word:** replace, rename, hide or delete the zip on itch, the itch page (Public), the video (unlisted
+or public) or the dev log page (shared by link), or edit any of them. The submitted build is commit 2596d586,
+`Packaged/AsCharged/NumaNuma_AsCharged.zip`: keep that file. What was submitted and checked: `devlog/SUBMISSION_CHECKLIST.md`.
+The rules below are kept as the record of what the entry had to meet. Rules PDF: https://epicgames.box.com/s/a7xcgl07fqoieeb99sjtd3juhj4agc4z
 
 ## Rules that disqualify: refuse or warn first
 - Theme "Director's Cut" must show clearly. Not a tutorial or template reskin.
