@@ -4158,3 +4158,6 @@ Two parallel test runs stalled together on a cold shader cache and are not count
 **Tested.** Built; the duel and the 141 photographed in the editor with the test hand (card, bar, weapon). Not played.
 
 - 01:20-01:33, his note on the final build ("a UI puke now during controls explanation"): the old centred key lines in the fights and the 141, and the 141's top-right weapon and Q lines, are gone (the bar has them); the bar sits under the subtitles; the card shows for 10 s. Photographed in the editor.
+
+### 2026-11-16, 01:35 to 01:45: the final build
+`Packaged/AsCharged/NumaNuma_AsCharged.zip` (Shipping, 922 MB) from commit 2596d586. Its unattended run (selfplay.ps1, offscreen, no sound) reached the end card. He played it from the submission zip: "all green". He is recording the footage for the trailer.
