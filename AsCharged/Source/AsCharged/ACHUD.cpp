@@ -854,12 +854,12 @@ void AACHUD::DrawHUD()
 		if (const APlayerController* Hands = GetOwningPlayerController())
 		{
 			const float Gap = 14.0f * S;
-			const float Low = H * 0.87f;
-			float X = W * 0.03f;
+			const float Low = H * 0.95f;
+			float X = W * 0.14f;   // right of his strip of frames
 			X += Chip(TEXT("W A S D"), TEXT("move"), X, Low, Hands->IsInputKeyDown(EKeys::W) || Hands->IsInputKeyDown(EKeys::A) || Hands->IsInputKeyDown(EKeys::S) || Hands->IsInputKeyDown(EKeys::D)) + Gap;
 			Chip(TEXT("SHIFT"), TEXT("step"), X, Low, Hands->IsInputKeyDown(EKeys::LeftShift));
 			float R = W * 0.97f;
-			const float Right = H * 0.87f;   // above the centred key line
+			const float Right = H * 0.95f;   // under the subtitles
 			R -= Chip(TEXT("R"), TEXT("reload"), R, Right, Hands->IsInputKeyDown(EKeys::R), 1.0f, 0.0f, true) + Gap;
 			R -= Chip(TEXT("LEFT MOUSE"), TEXT("fire"), R, Right, Hands->IsInputKeyDown(EKeys::LeftMouseButton), 1.0f, 0.0f, true) + Gap;
 			R -= Chip(TEXT("RIGHT MOUSE"), TEXT("aim"), R, Right, Hands->IsInputKeyDown(EKeys::RightMouseButton), 1.0f, 0.0f, true) + Gap;
@@ -1612,7 +1612,7 @@ void AACHUD::DrawHUD()
 		{
 			// the controls card: in from the left, held, out (his wife's play, Nov 16)
 			const float Left = static_cast<float>(Director->ControlsUntil - RealNow);
-			const float Shown = 14.0f - Left;
+			const float Shown = 10.0f - Left;
 			const float A = FMath::Clamp(FMath::Min(Shown / 0.4f, Left / 0.8f), 0.0f, 1.0f);
 			const float X = W * 0.045f;
 			const float Row = 40.0f * S;

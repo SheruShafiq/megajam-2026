@@ -4156,3 +4156,5 @@ Two parallel test runs stalled together on a cold shader cache and are not count
   fight, moving keys on the left and actions on the right, each lit while held; in the 141 the new keys with what is in
   his hand, Q filling as the fury returns and buzzing if pressed early, F bright only with the katana.
 **Tested.** Built; the duel and the 141 photographed in the editor with the test hand (card, bar, weapon). Not played.
+
+- 01:20-01:33, his note on the final build ("a UI puke now during controls explanation"): the old centred key lines in the fights and the 141, and the 141's top-right weapon and Q lines, are gone (the bar has them); the bar sits under the subtitles; the card shows for 10 s. Photographed in the editor.

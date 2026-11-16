@@ -3346,14 +3346,14 @@ void AACDirector::TickBeat(float Step)
 		{
 			bTaughtParry = true;
 		}
-		Hint = bTaughtParry && After(12.0f) ? TEXT("") : TEXT("SPACE parry   SHIFT step   RMB aim   LMB fire");
+		Hint = TEXT("");   // the control bar shows the keys (his play, Nov 16: "UI puke")
 		static float DuelClockWas;   // (no initializer: the switch's later labels may jump past it)
 		static bool bDuelClockSet;
 		if (!bDuelClockSet || BeatClock < DuelClockWas)   // the first tick of this fight (after the ambush), or a retake
 		{
 			DuelClockWas = BeatClock;
 			ShowControls({ TEXT("SPACE|parry: as her blow lands, his knife turns it aside"), TEXT("SHIFT|a quick step out of the way"),
-				TEXT("RIGHT MOUSE|aim the pistol"), TEXT("LEFT MOUSE|fire"), TEXT("W A S D|move") }, 14.0f);
+				TEXT("RIGHT MOUSE|aim the pistol"), TEXT("LEFT MOUSE|fire"), TEXT("W A S D|move") }, 10.0f);
 		}
 		DuelClockWas = BeatClock;
 		bDuelClockSet = true;
@@ -3402,7 +3402,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelTwo:
-		Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
+		Hint = TEXT("");   // the control bar shows the keys (his play, Nov 16: "UI puke")
 		// A13: "Axon is gone" waited for him to be gone (it showed while he still limped in the doorway)
 		// His play, Nov 15 evening: "add it as part of the tip to aim for Axon's feet, because Clyde doesn't have it in him to
 		// kill him". The tip stays up for the fight's first half minute while Axon stands (it went at 14 s, before most players
@@ -3465,7 +3465,7 @@ void AACDirector::TickBeat(float Step)
 		break;
 
 	case EACBeat::DuelThree:
-		Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
+		Hint = TEXT("");   // the control bar shows the keys (his play, Nov 16: "UI puke")
 		// (claude-fight, Nov 15 night, his word: "the tools and the fight don't complement each other": one thing to work on,
 		// her guard, and three ways to work on it; when it breaks the knife has its job)
 		Tip = After(16.0f) ? TEXT("") : TEXT("Shots and parries wear her guard down. When it breaks, close in: LEFT MOUSE is the knife.");
@@ -3700,7 +3700,7 @@ void AACDirector::TickBeat(float Step)
 		}
 		else if (StepIndex == 2)
 		{
-			Hint = After(10.0f) ? TEXT("") : TEXT("LMB fire   RMB aim   SPACE parry   SHIFT step   R reload");
+			Hint = TEXT("");   // the control bar shows the keys (his play, Nov 16: "UI puke")
 			Tip = After(12.0f) ? TEXT("") : TEXT("Knock his bullet away as he fires: the shot after that is steady.");
 			if (Brother && Brother->bRoofRules && Brother->MaxPosture > 0.0f)
 			{

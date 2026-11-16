@@ -3300,11 +3300,11 @@ void AACCharge::Tick(float DeltaSeconds)
 			// His family's play: "the change in controls is not conveyed well ... you don't need to bother with parrying".
 			// One plain sentence over the keys says what is different here, and the keys are only the ones that matter
 			// (Space still sends a bullet back if it is timed, but nobody needs to know it).
-			Notes->Hint = (Arms && Arms->GetInt() == 0) ? TEXT("LMB cut   SHIFT dash   Q fury")
-				: TEXT("LMB cut   SHIFT dash   Q fury   F throw");   // one verb a key: the Workprint reads the last word as the verb
+			(void)Arms;
+			Notes->Hint = TEXT("");   // the control bar shows the keys (his play, Nov 16: "UI puke")
 			HintUntil = FPlatformTime::Seconds() + 9.0;
 			Notes->ShowControls({ TEXT("LEFT MOUSE|cut, with whatever is in his hand"), TEXT("SHIFT|dash through them"),
-				TEXT("Q|fury, when it is ready (top right)"), TEXT("F|throw the katana, once he has one"), TEXT("WALK OVER|a weapon ringed on the floor to take it") }, 14.0f);
+				TEXT("Q|fury, once its key has filled (bottom right)"), TEXT("F|throw the katana, once he has one"), TEXT("WALK OVER|a weapon ringed on the floor to take it") }, 10.0f);
 			ShowTip(TEXT("Nothing here can touch him. Forget the guard: cut, and dash through them."), 9.0f);
 		}
 	}
@@ -3771,7 +3771,7 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him, AACHUD* Hud)
 		else if (Charge->Arm == EArm::SawnOff) { Hand = FString::Printf(TEXT("SAWN-OFF   %d shell%s"), Charge->Shells, Charge->Shells == 1 ? TEXT("") : TEXT("s")); }
 		else { Hand = FString::Printf(TEXT("KNIFE   PISTOL %d"), Charge->Rounds); }
 		const float Taken = static_cast<float>(Real - Charge->ArmAt);
-		Hud->TypeAt(Hand, Right, Under, 17.0f, Taken < 0.6f && Charge->Arm != EArm::Pistol ? FMath::Lerp(Ink, Paper, Taken / 0.6f) : Paper, TEXT("TypedBold"), 60, 1);
+		if (false) Hud->TypeAt(Hand, Right, Under, 17.0f, Taken < 0.6f && Charge->Arm != EArm::Pistol ? FMath::Lerp(Ink, Paper, Taken / 0.6f) : Paper, TEXT("TypedBold"), 60, 1);
 		const float Ready = FMath::Clamp(1.0f - static_cast<float>((Charge->SuperReadyAt - Real) / FMath::Max(CVarChargeSuperCooldown.GetValueOnGameThread(), 1.0f)), 0.0f, 1.0f);
 		// (his play, Nov 16 00:00: "if the user doesn't use Q, or F and they have killed like 50 people already highlight it
 		// for them more prominently"): never used and fifty down, or ready and left a while, the key comes up large for a
@@ -3813,26 +3813,26 @@ void AACCharge::DrawOverlay(UCanvas* Canvas, const APawn* Him, AACHUD* Hud)
 			bQWas = bQ;
 			const float Buzz = FMath::Clamp(1.0f - static_cast<float>(Real - QBuzzAt) / 0.4f, 0.0f, 1.0f);
 			const float Gap = 14.0f * S;
-			const float Low = H * 0.87f;   // above the centred key line
+			const float Low = H * 0.95f;   // under the subtitles (the centred key line is gone)
 			float R = W * 0.97f;
 			const bool bSword = Charge->Arm == EArm::Sword;
 			R -= Hud->Chip(TEXT("F"), TEXT("throw"), R, Low, Hands->IsInputKeyDown(EKeys::F) && bSword, bSword ? 1.0f : 0.0f, 0.0f, true) + Gap;
 			R -= Hud->Chip(TEXT("Q"), Charge->bSuper ? TEXT("FURY!") : TEXT("fury"), R, Low, bQ && Ready >= 1.0f, Charge->bSuper ? 1.0f : Ready, Buzz, true) + Gap;
 			R -= Hud->Chip(TEXT("SHIFT"), TEXT("dash"), R, Low, Hands->IsInputKeyDown(EKeys::LeftShift), 1.0f, 0.0f, true) + Gap;
 			Hud->Chip(TEXT("LEFT MOUSE"), TEXT("cut"), R, Low, Hands->IsInputKeyDown(EKeys::LeftMouseButton), 1.0f, 0.0f, true);
-			Hud->Chip(TEXT("W A S D"), TEXT("move"), W * 0.03f, Low, Hands->IsInputKeyDown(EKeys::W) || Hands->IsInputKeyDown(EKeys::A) || Hands->IsInputKeyDown(EKeys::S) || Hands->IsInputKeyDown(EKeys::D));
+			Hud->Chip(TEXT("W A S D"), TEXT("move"), W * 0.14f, Low, Hands->IsInputKeyDown(EKeys::W) || Hands->IsInputKeyDown(EKeys::A) || Hands->IsInputKeyDown(EKeys::S) || Hands->IsInputKeyDown(EKeys::D));
 			const FString InHand = bSword ? FString(TEXT("IN HAND:  KATANA"))
 				: Charge->Arm == EArm::SawnOff ? FString::Printf(TEXT("IN HAND:  SAWN-OFF  %d"), Charge->Shells)
 				: FString::Printf(TEXT("IN HAND:  KNIFE + PISTOL  %d"), Charge->Rounds);
 			Hud->TypeAt(InHand, W * 0.97f + 1.5f * S, Low - 50.0f * S + 1.5f * S, 22.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.8f), TEXT("TypedBold"), 80, 1);
 			Hud->TypeAt(InHand, W * 0.97f, Low - 50.0f * S, 22.0f, Taken < 0.6f ? FMath::Lerp(Ink, Paper, Taken / 0.6f) : Paper, TEXT("TypedBold"), 80, 1);
 		}
-		if (Ready >= 1.0f && !Charge->bSuper)
+		if (false)   // the bar's Q (his play, Nov 16: "UI puke")
 		{
 			const float Pulse = 0.6f + 0.4f * FMath::Sin(Real * 6.0);
 			Hud->TypeAt(TEXT("Q   FURY"), Right, Under + 26.0f * S, 20.0f * (1.0f + 0.5f * QNag), FLinearColor(0.95f, 0.15f, 0.1f, FMath::Max(Pulse, QNag)), TEXT("TypedBold"), 200, 1);
 		}
-		else
+		else if (false)
 		{
 			Hud->TypeAt(TEXT("Q"), Right - 132.0f * S, Under + 27.0f * S, 16.0f, FLinearColor(0.965f, 0.949f, 0.902f, 0.35f), TEXT("TypedBold"), 0, -1);
 			Hud->PencilStroke(FVector2D(Right - 110.0f * S, Under + 37.0f * S), FVector2D(Right - 110.0f * S + 110.0f * S * Ready, Under + 37.0f * S), 2.4f * S,
